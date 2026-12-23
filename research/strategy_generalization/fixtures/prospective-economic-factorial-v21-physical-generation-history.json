@@ -1082,6 +1082,46 @@
         "nut_flush": "no exact matched high/low blocker pair found after 10000 deterministic boards",
         "nut_straight": "no exact matched high/low blocker pair found after 10000 deterministic boards"
       }
+    },
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
+      "artifact_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
+      "generation": 4,
+      "materialized_board_family_units": 72,
+      "materializer_sha256": "1dce20e7e7b48c54b001d85ccf8768ad56bc92558fbc3d71d6a39ed888221b01",
+      "progress_artifact_id": "prospective-economic-factorial-v21-physical-generation-4-progress.json",
+      "progress_sha256": "af92a665a71b4a891c274d37b9ab629e68330639a6a75df1cf403f984a9487be",
+      "protocol_sha256": "fd17cbc8a134bc853cec37239566979ddf05a98f9c634c49e40d66120a24d2d7",
+      "supersession_reason": "Superseded by generation 5: FH strata are reclassified from strict positive-weight compatible opponent-range beats; independent evaluator is now separately coded and independently cross-checked."
+    },
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-5.json",
+      "artifact_sha256": "a8f57aabb20961d248af688b56fd4b9619d53a888ebe99c8955bd662e666cb2f",
+      "board_search_cap_per_family": 10000,
+      "generation": 5,
+      "independent_oracle_source_sha256": "f8591a813edafef590746923602985b68539d7e0d0618f2d6fbbe4a34c90c87f",
+      "materialized_board_family_units": 72,
+      "materializer_sha256": "f8591a813edafef590746923602985b68539d7e0d0618f2d6fbbe4a34c90c87f",
+      "progress_artifact_id": "prospective-economic-factorial-v21-physical-generation-5-progress.json",
+      "progress_sha256": "4c8b561d2dc18fe1ecaac30cbc5fb805a1c11735e29f32c28939e87951846201",
+      "protocol_sha256": "fd17cbc8a134bc853cec37239566979ddf05a98f9c634c49e40d66120a24d2d7",
+      "stratum_status": {
+        "bluff_and_bluff_catcher": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "medium_showdown": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_high_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_low_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "straight_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "strong_non_nut": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY"
+      },
+      "supersedes_generation_4_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
+      "total_board_proposals": 101,
+      "unresolved_board_family_units": 0
     }
   ],
   "schema": "pe-555-prospective-economic-v21-generation-history/v1",

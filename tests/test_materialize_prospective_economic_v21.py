@@ -25,6 +25,34 @@ def test_independent_oracle_uses_exact_plo4_selection_and_matches_ranker() -> No
         physical.independent_best_hand(hole[:3], board)
 
 
+def test_standalone_five_card_evaluator_categories_and_tiebreaks(monkeypatch) -> None:
+    hands = {
+        0: ("2c", "5d", "8h", "Ts", "Kc"),
+        1: ("2c", "2d", "5h", "9s", "Kc"),
+        2: ("2c", "2d", "5h", "5s", "Kc"),
+        3: ("2c", "2d", "2h", "9s", "Kc"),
+        4: ("2c", "3d", "4h", "5s", "6c"),
+        5: ("2c", "5c", "8c", "Tc", "Kc"),
+        6: ("2c", "2d", "2h", "5s", "5c"),
+        7: ("2c", "2d", "2h", "2s", "Kc"),
+        8: ("2c", "3c", "4c", "5c", "6c"),
+    }
+    assert {category: physical.independent_five_card_value(cards)[0]
+            for category, cards in hands.items()} == {category: category for category in hands}
+    assert physical.independent_five_card_value(("2c", "3d", "4h", "5s", "Ac")) == (4, 3)
+    assert physical.independent_five_card_value(("2c", "2d", "5h", "5s", "Kc")) == (
+        2, 3, 0, 11
+    )
+    assert physical.independent_five_card_value(
+        ("Kc", "Kd", "Kh", "As", "Ac")
+    ) > physical.independent_five_card_value(("Qc", "Qd", "Qh", "As", "Ac"))
+    monkeypatch.setattr(physical.rows_export, "_evaluate_five",
+                        lambda _cards: (_ for _ in ()).throw(AssertionError("shared evaluator")))
+    assert physical.independent_best_hand(
+        ("5c", "6c", "7d", "9h"), ("2c", "3c", "4d", "8h", "Ks")
+    )[0] == 4
+
+
 def test_compatible_nuts_respects_hero_blockers_for_full_house() -> None:
     board = ("Ah", "As", "Kd", "7c", "2h")
     hero = ("Kc", "Ks", "Ac", "Qc")
@@ -99,9 +127,9 @@ def test_targeted_board_proposals_are_seeded_legal_and_shape_constrained() -> No
     ) == trip_board
 
 
-def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
+def test_generation_five_artifacts_bind_hashes_and_report_scope() -> None:
     fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
-                    "prospective-economic-factorial-v21-physical-generation-4.json")
+                    "prospective-economic-factorial-v21-physical-generation-5.json")
     fixture_bytes = fixture_path.read_bytes()
     document = json.loads(fixture_bytes)
     expected_hash = fixture_path.with_suffix(fixture_path.suffix + ".sha256").read_text().split()[0]
@@ -113,7 +141,7 @@ def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
     history_hash = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()[0]
     assert hashlib.sha256(fixture_bytes).hexdigest() == expected_hash
     progress_path = fixture_path.with_name(
-        "prospective-economic-factorial-v21-physical-generation-4-progress.json"
+        "prospective-economic-factorial-v21-physical-generation-5-progress.json"
     )
     progress_bytes = progress_path.read_bytes()
     progress_hash = progress_path.with_suffix(progress_path.suffix + ".sha256").read_text().split()[0]
@@ -123,7 +151,7 @@ def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
     assert len(progress["completed_family_search_records"]) == 72
     assert hashlib.sha256(history_bytes).hexdigest() == history_hash
     previous_generation = next(item for item in history["generations"]
-                               if item["generation"] == 3)
+                               if item["generation"] == 4)
     assert previous_generation["artifact_sha256"] == document["supersedes_fixture_sha256"]
     assert document["materializer_sha256"] == hashlib.sha256(
         Path(physical.__file__).read_bytes()
@@ -152,4 +180,19 @@ def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
                for row in document["contexts"]
                if row["design_slot"] == "negative_abstention_control_slot"
                for arm in design.SELECTIVE_ARMS)
+    full_house_contexts = [row for row in document["contexts"]
+                           if row["stratum"] in {"nut_full_house", "non_nut_full_house"}]
+    for pair_id in {row["matched_pair_id"] for row in full_house_contexts}:
+        pair = [row for row in full_house_contexts if row["matched_pair_id"] == pair_id]
+        assert len(pair) == 2
+        assert pair[0]["full_house_range_strictly_beaten"] == pair[1][
+            "full_house_range_strictly_beaten"
+        ]
+        expected_beaten = pair[0]["stratum"] == "non_nut_full_house"
+        assert pair[0]["full_house_range_strictly_beaten"] is expected_beaten
+        for row in pair:
+            assert row["category_max_full_house_rank"] is not None
+            assert row["board_wide_absolute_nuts_rank"]
+            assert row["hero_compatible_best_opponent_rank"]
+            assert row["weighted_range_effective_nuts_rank"]
 

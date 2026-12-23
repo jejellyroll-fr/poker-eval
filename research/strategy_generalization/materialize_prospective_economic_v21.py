@@ -55,6 +55,46 @@ def _cards_from_text(value: str) -> tuple[str, ...]:
     return tuple(value[index:index + 2] for index in range(0, len(value), 2))
 
 
+def independent_five_card_value(cards: tuple[str, ...] | list[str]) -> tuple[int, ...]:
+    """Standalone five-card ranker used by the physical-fixture oracle."""
+    if len(cards) != 5 or len(set(cards)) != 5 or any(card not in DECK for card in cards):
+        raise MaterializationError("five-card oracle requires five distinct standard-deck cards")
+    ranks = sorted((RANKS.index(card[0]) for card in cards), reverse=True)
+    counts: dict[int, int] = {}
+    for rank in ranks:
+        counts[rank] = counts.get(rank, 0) + 1
+    flush = all(card[1] == cards[0][1] for card in cards[1:])
+    unique = sorted(counts, reverse=True)
+    straight_high = None
+    if len(unique) == 5:
+        if unique[0] - unique[-1] == 4:
+            straight_high = unique[0]
+        elif unique == [12, 3, 2, 1, 0]:
+            straight_high = 3
+    groups = sorted(counts.items(), key=lambda item: (-item[1], -item[0]))
+    grouped_ranks = [rank for rank, _ in groups]
+    shape = tuple(count for _, count in groups)
+    if flush and straight_high is not None:
+        return (8, straight_high)
+    if shape == (4, 1):
+        return (7, grouped_ranks[0], grouped_ranks[1])
+    if shape == (3, 2):
+        return (6, grouped_ranks[0], grouped_ranks[1])
+    if flush:
+        return (5, *ranks)
+    if straight_high is not None:
+        return (4, straight_high)
+    if shape == (3, 1, 1):
+        return (3, *grouped_ranks)
+    if shape == (2, 2, 1):
+        pairs = sorted((rank for rank, count in groups if count == 2), reverse=True)
+        kicker = next(rank for rank, count in groups if count == 1)
+        return (2, pairs[0], pairs[1], kicker)
+    if shape == (2, 1, 1, 1):
+        return (1, *grouped_ranks)
+    return (0, *ranks)
+
+
 def independent_best_hand(hole: tuple[str, ...], board: tuple[str, ...]) -> tuple[int, ...]:
     """Exhaustively rank exactly two of four private plus three of five board cards."""
     if len(hole) != 4 or len(board) != 5:
@@ -66,7 +106,7 @@ def independent_best_hand(hole: tuple[str, ...], board: tuple[str, ...]) -> tupl
     best: tuple[int, ...] | None = None
     for private_pair in itertools.combinations(hole, 2):
         for board_triple in itertools.combinations(board, 3):
-            value = rows_export._evaluate_five([*private_pair, *board_triple])
+            value = independent_five_card_value((*private_pair, *board_triple))
             if best is None or value > best:
                 best = value
     if best is None:
@@ -87,7 +127,7 @@ def independent_absolute_nuts(board: tuple[str, ...]) -> tuple[int, ...]:
     best: tuple[int, ...] | None = None
     for private_pair in itertools.combinations(remaining, 2):
         for board_triple in itertools.combinations(board, 3):
-            value = rows_export._evaluate_five([*private_pair, *board_triple])
+            value = independent_five_card_value((*private_pair, *board_triple))
             if best is None or value > best:
                 best = value
     if best is None:
@@ -99,7 +139,7 @@ def _private_pair_rank_table(board: tuple[str, ...]) -> dict[tuple[str, str], tu
     remaining = [card for card in DECK if card not in board]
     board_triples = tuple(itertools.combinations(board, 3))
     return {
-        pair: max(rows_export._evaluate_five([*pair, *board_triple])
+        pair: max(independent_five_card_value((*pair, *board_triple))
                   for board_triple in board_triples)
         for pair in itertools.combinations(remaining, 2)
     }
@@ -119,6 +159,13 @@ def independent_compatible_nuts(
     if not compatible:
         raise MaterializationError("compatible-nuts oracle found no legal opponent hand")
     return max(compatible)
+
+
+def independent_category_maximum(board: tuple[str, ...], category: int) -> tuple[int, ...] | None:
+    """Maximum legal exact Omaha rank in one made-hand category."""
+    pair_ranks = _private_pair_rank_table(board)
+    candidates = [rank for rank in pair_ranks.values() if rank[0] == category]
+    return max(candidates) if candidates else None
 
 
 def _weighted_range(hands: list[tuple[str, ...]]) -> list[dict[str, Any]]:
@@ -164,14 +211,15 @@ def _compatible_opponent_range_ranks(
 
 
 def _stratum_matches(stratum: str, rank: tuple[int, ...], nuts: tuple[int, ...],
-                     family_index: int) -> bool:
+                     family_index: int,
+                     compatible_range_beaten: bool | None = None) -> bool:
     category = rank[0]
     if stratum.startswith("quads_"):
         return category == 7
     if stratum == "nut_full_house":
-        return category == 6 and rank >= nuts
+        return category == 6 and compatible_range_beaten is False
     if stratum == "non_nut_full_house":
-        return category == 6 and rank < nuts
+        return category == 6 and compatible_range_beaten is True
     if stratum == "nut_flush":
         return category == 5 and rank >= nuts
     if stratum == "non_nut_flush":
@@ -188,6 +236,20 @@ def _stratum_matches(stratum: str, rank: tuple[int, ...], nuts: tuple[int, ...],
         return category in (1, 2)
     if stratum == "bluff_and_bluff_catcher":
         return category == (0 if family_index == 0 else 1)
+    return False
+
+
+def _positive_weight_range_strictly_beats(
+    hero: tuple[str, ...], hero_rank: tuple[int, ...], board: tuple[str, ...],
+    opponent: list[tuple[str, ...]],
+) -> bool:
+    """Whether any positive-weight, card-compatible frozen range hand beats hero."""
+    hero_cards = set(hero)
+    for index, hand in enumerate(opponent):
+        if hero_cards.intersection(hand):
+            continue
+        if _range_weight(index) > 0 and independent_best_hand(hand, board) > hero_rank:
+            return True
     return False
 
 
@@ -324,7 +386,7 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
         live = [card for card in DECK if card not in board]
         candidate_groups: dict[tuple[tuple[int, ...], tuple[str, ...]],
                                 list[tuple[tuple[str, ...], float, float,
-                                           tuple[int, ...] | None]]] = defaultdict(list)
+                                           tuple[int, ...] | None, bool | None]]] = defaultdict(list)
         board_nuts: tuple[int, ...] | None = None
         pair_rank_table: dict[tuple[str, str], tuple[int, ...]] | None = None
         seen_cores: set[tuple[str, ...]] = set()
@@ -347,7 +409,8 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                 rank = independent_best_hand(hero, board)
                 if not _category_possible(stratum, rank[0], family_index):
                     continue
-                if stratum in {"nut_full_house", "nut_flush", "nut_straight", "straight_flush"}:
+                if stratum in {"nut_full_house", "non_nut_full_house", "nut_flush",
+                               "nut_straight", "straight_flush"}:
                     if pair_rank_table is None:
                         pair_rank_table = _private_pair_rank_table(board)
                     hero_nuts = independent_compatible_nuts(board, hero, pair_rank_table)
@@ -356,13 +419,23 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                                                stratum == "strong_non_nut"):
                         board_nuts = independent_absolute_nuts(board)
                     hero_nuts = board_nuts
-                if not _stratum_matches(stratum, rank, hero_nuts or (), family_index):
+                range_beaten = (
+                    _positive_weight_range_strictly_beats(hero, rank, board, opponent)
+                    if stratum in {"nut_full_house", "non_nut_full_house"} else None
+                )
+                if not _stratum_matches(stratum, rank, hero_nuts or (), family_index,
+                                         range_beaten):
                     continue
                 removed, compatible = _raw_removed_mass(hero, opponent)
                 if compatible <= 0.0:
                     continue
-                candidate_groups[(rank, core)].append((hero, removed, compatible, hero_nuts))
+                candidate_groups[(rank, core)].append(
+                    (hero, removed, compatible, hero_nuts, range_beaten)
+                )
         for (rank, _core), candidates in candidate_groups.items():
+            if stratum in {"nut_full_house", "non_nut_full_house"}:
+                candidate_status = stratum == "non_nut_full_house"
+                candidates = [item for item in candidates if item[4] is candidate_status]
             if len(candidates) < 2:
                 continue
             witness = next((item for item in candidates
@@ -390,6 +463,14 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                 "board": board, "board_family_key": board_key,
                 "high_hero": high[0], "low_hero": low[0],
                 "opponent": opponent, "rank": rank,
+                "full_house_range_strictly_beaten": high[4],
+                "high_compatible_best_rank": independent_compatible_nuts(
+                    board, high[0], pair_rank_table
+                ),
+                "low_compatible_best_rank": independent_compatible_nuts(
+                    board, low[0], pair_rank_table
+                ),
+                "board_wide_absolute_nuts_rank": board_nuts or independent_absolute_nuts(board),
                 "high_absolute_nuts_rank": max(
                     rank, independent_compatible_nuts(board, high[0], pair_rank_table)
                 ),
@@ -431,9 +512,11 @@ def _validate_context(context: dict[str, Any]) -> None:
                       for i in range(0, 8, 2))
     compatible_nuts = independent_compatible_nuts(board, hero_hand)
     hero_rank = independent_best_hand(hero_hand, board)
-    absolute_rank = max(hero_rank, compatible_nuts)
-    if context.get("absolute_nuts_rank") != list(absolute_rank):
-        raise MaterializationError("absolute nuts rank is not conditioned on hero blockers")
+    board_absolute_rank = independent_absolute_nuts(board)
+    if context.get("board_wide_absolute_nuts_rank") != list(board_absolute_rank):
+        raise MaterializationError("board-wide absolute nuts rank differs from independent oracle")
+    if context.get("hero_compatible_best_opponent_rank") != list(compatible_nuts):
+        raise MaterializationError("hero-compatible opponent rank differs from independent oracle")
     if context.get("absolute_nuts") != (hero_rank >= compatible_nuts):
         raise MaterializationError("absolute nuts indicator disagrees with compatible oracle")
     compatible = [row for row in context[f"range{opponent_seat}_rows"]
@@ -443,14 +526,33 @@ def _validate_context(context: dict[str, Any]) -> None:
     compatible_hands = [tuple(row["hand"][index:index + 2] for index in range(0, 8, 2))
                         for row in compatible]
     expected_best_range_rank = max(independent_best_hand(hand, board) for hand in compatible_hands)
-    if context.get("best_legal_opponent_range_rank") != list(expected_best_range_rank):
+    if context.get("weighted_range_effective_nuts_rank") != list(expected_best_range_rank):
         raise MaterializationError("best legal opponent range rank is inconsistent")
+    category_max = independent_category_maximum(board, 6)
+    if context.get("category_max_full_house_rank") != (list(category_max) if category_max else None):
+        raise MaterializationError("category-max full-house rank differs from independent oracle")
+    if context.get("stratum") in {"nut_full_house", "non_nut_full_house"}:
+        range_beaten = any(rank > hero_rank for rank in
+                           (independent_best_hand(hand, board) for hand in compatible_hands))
+        if context.get("full_house_range_strictly_beaten") is not range_beaten:
+            raise MaterializationError("full-house weighted-range stratum status is inconsistent")
+        expected_status = context["stratum"] == "non_nut_full_house"
+        if range_beaten is not expected_status:
+            raise MaterializationError("full-house context does not match its range gate")
 
 
 def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, variant: str,
                        hero_seat: int, board_seed: int, range_seed: int,
                        pot: int, stack: int) -> dict[str, Any]:
     hero = pair["high_hero"] if variant == "high_blocker" else pair["low_hero"]
+    variant_prefix = variant.split("_")[0]
+    compatible_best = pair.get(
+        f"{variant_prefix}_compatible_best_rank",
+        independent_compatible_nuts(tuple(pair["board"]), hero),
+    )
+    board_absolute = pair.get(
+        "board_wide_absolute_nuts_rank", independent_absolute_nuts(tuple(pair["board"]))
+    )
     hero_rows = _weighted_range([hero])
     opponent_rows = _weighted_range(pair["opponent"])
     ranges = (hero_rows, opponent_rows) if hero_seat == 0 else (opponent_rows, hero_rows)
@@ -462,8 +564,15 @@ def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, varian
         "hero_hand": "".join(hero),
         "hero_rank": list(pair["rank"]),
         "hero_category": CATEGORY_NAMES[pair["rank"][0]],
-        "absolute_nuts_rank": list(pair[f"{variant.split('_')[0]}_absolute_nuts_rank"]),
-        "absolute_nuts": pair["rank"] >= pair[f"{variant.split('_')[0]}_absolute_nuts_rank"],
+        "full_house_range_strictly_beaten": pair.get("full_house_range_strictly_beaten"),
+        "board_wide_absolute_nuts_rank": list(board_absolute),
+        "hero_compatible_best_opponent_rank": list(compatible_best),
+        "absolute_nuts_rank": list(board_absolute),
+        "absolute_nuts": pair["rank"] >= compatible_best,
+        "category_max_full_house_rank": (
+            list(independent_category_maximum(tuple(pair["board"]), 6))
+            if independent_category_maximum(tuple(pair["board"]), 6) else None
+        ),
         "board_family_key": pair["board_family_key"],
         "board_seed": board_seed, "range_seed": range_seed,
         "blocker_variant_seed": board_seed + (0 if variant == "high_blocker" else 1),
@@ -474,6 +583,9 @@ def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, varian
         "semantic_action_scope": "hero_root_only",
         "hero_seat": hero_seat, "opponent_seat": 1 - hero_seat,
         "best_legal_opponent_range_rank": list(max(
+            _compatible_opponent_range_ranks(hero, tuple(pair["board"]), pair["opponent"])
+        )),
+        "weighted_range_effective_nuts_rank": list(max(
             _compatible_opponent_range_ranks(hero, tuple(pair["board"]), pair["opponent"])
         )),
         "first_to_act": hero_seat,
@@ -508,7 +620,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
             if progress_path is not None:
                 progress = {
-                    "generation": "physical-v2.1-generation-4",
+                    "generation": "physical-v2.1-generation-5",
                     "protocol_sha256": abstract["design_sha256"],
                     "completed_family_search_records": family_search,
                     "matched_pairs": pairs,
@@ -536,7 +648,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
         if progress_path is not None:
             progress = {
-                "generation": "physical-v2.1-generation-4",
+                "generation": "physical-v2.1-generation-5",
                 "protocol_sha256": abstract["design_sha256"],
                 "completed_family_search_records": family_search,
                 "matched_pairs": pairs,
@@ -605,12 +717,21 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                 "range0": _range_text(ranges[0]), "range1": _range_text(ranges[1]),
                 "hero_hand": "".join(hero), "hero_rank": list(independent_best_hand(hero, board)),
                 "hero_category": CATEGORY_NAMES[independent_best_hand(hero, board)[0]],
-                "absolute_nuts_rank": list(max(
-                    independent_best_hand(hero, board), independent_compatible_nuts(board, hero)
-                )),
+                "board_wide_absolute_nuts_rank": list(independent_absolute_nuts(board)),
+                "hero_compatible_best_opponent_rank": list(
+                    independent_compatible_nuts(board, hero)
+                ),
+                "absolute_nuts_rank": list(independent_absolute_nuts(board)),
                 "absolute_nuts": (independent_best_hand(hero, board) >=
                                   independent_compatible_nuts(board, hero)),
+                "category_max_full_house_rank": (
+                    list(independent_category_maximum(board, 6))
+                    if independent_category_maximum(board, 6) else None
+                ),
                 "best_legal_opponent_range_rank": list(max(
+                    _compatible_opponent_range_ranks(hero, board, opponent)
+                )),
+                "weighted_range_effective_nuts_rank": list(max(
                     _compatible_opponent_range_ranks(hero, board, opponent)
                 )),
                 "compatible_opponent_mass": compatible_opponent_mass,
@@ -653,12 +774,17 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
     )
     return {
         "schema": "pe-555-prospective-economic-factorial-fixture/v2.1",
-        "materialization_generation": "physical-v2.1-generation-4",
-        "supersedes_fixture": superseded_fixture_id,
-        "supersedes_fixture_sha256": superseded_fixture_sha256,
+        "materialization_generation": "physical-v2.1-generation-5",
+        "supersedes_fixture": "prospective-economic-factorial-v21-physical-generation-4.json",
+        "supersedes_fixture_sha256": hashlib.sha256(
+            (Path(__file__).resolve().parents[2] / "research/strategy_generalization/fixtures/"
+             "prospective-economic-factorial-v21-physical-generation-4.json").read_bytes()
+        ).hexdigest(),
+        "supersedes_superseded_generation_3_sha256": superseded_fixture_sha256,
         "protocol_sha256": abstract["design_sha256"],
         "parent_lineage": abstract["parent_lineage"],
         "materializer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "independent_oracle_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "ranker_source_sha256": hashlib.sha256(Path(rows_export.__file__).read_bytes()).hexdigest(),
         "board_search": {
             "candidate_board_cap_per_family": MAX_BOARD_ATTEMPTS,
@@ -684,9 +810,9 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
         },
         "execution_status": "NOT EXECUTABLE: NATIVE TREES AND ACTION IDS NOT BOUND",
         "independent_oracle": {
-            "implementation": "independent_best_hand / independent_compatible_nuts",
+            "implementation": "standalone independent_five_card_value, independent_best_hand, and compatible/range gates",
             "rule": "enumerate exactly two private cards and three board cards",
-            "crosscheck": "generated hero/opponent ranks are compared with solver_profile_rows.omaha_best_value",
+            "crosscheck": "generated hero/opponent ranks are cross-checked against solver_profile_rows.omaha_best_value; no evaluator code is shared",
         },
         "stratum_status": statuses,
         "unsupported_reasons": unsupported,
