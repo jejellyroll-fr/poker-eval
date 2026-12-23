@@ -17,7 +17,6 @@ import math
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from xml.sax.saxutils import escape as xml_escape
 
 SCHEMA = "pe-economic-break-even/v1"
 ABS_TOL = 1e-12
@@ -291,7 +290,7 @@ def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: s
              '<rect width="100%" height="100%" fill="white"/>',
              f'<path d="M {margin} {margin} V {height-margin} H {width-margin}" fill="none" stroke="#333"/>',
              '<text x="450" y="30" text-anchor="middle" font-family="sans-serif" font-size="18">Fixed-policy EV across opponent model weight</text>',
-             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="13">Weight of {xml_escape(str(model_b))}</text>',
+             f'<text x="450" y="{height-18}" text-anchor="middle" font-family="sans-serif" font-size="13">Weight of {html.escape(str(model_b), quote=True)}</text>',
              '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="13">Expected value (chips)</text>']
     for tick in range(6):
         p = domain[0] + (domain[1] - domain[0]) * tick / 5
@@ -300,7 +299,7 @@ def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: s
         color = colors[index % len(colors)]
         p1, p2 = domain
         parts.append(f'<path d="M {x(p1):.2f} {y((1-p1)*row[model_a]+p1*row[model_b]):.2f} L {x(p2):.2f} {y((1-p2)*row[model_a]+p2*row[model_b]):.2f}" fill="none" stroke="{color}" stroke-width="3"/>')
-        parts.append(f'<text x="{width-220}" y="{70+index*22}" font-family="sans-serif" font-size="12" fill="{color}">— {xml_escape(str(candidate))}</text>')
+        parts.append(f'<text x="{width-220}" y="{70+index*22}" font-family="sans-serif" font-size="12" fill="{color}">— {html.escape(str(candidate), quote=True)}</text>')
     parts.append('</svg>')
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
