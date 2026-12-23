@@ -9,7 +9,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mixed_minimax_regret import _write_svg, solve_mixed_minimax_regret
+from mixed_minimax_regret import (
+    _artifact_reference,
+    _write_svg,
+    solve_mixed_minimax_regret,
+)
 
 HISTORICAL = ("target_solver", "target_category_argmax", "certified_transfer")
 
@@ -49,7 +53,7 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
         raise ValueError(f"hybrid matrix native certification incomplete: {path}")
     candidate_hashes = {**hybrid_hashes, **source_hashes}
     return matrix, {
-        "path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
+        **_artifact_reference(path), "sha256": hashlib.sha256(raw).hexdigest(),
         "schema": report["schema"], "native_count": expected,
         "native_certificate_scope": sorted(hybrid_candidates),
         "source_policy_rows": sorted(source_candidates),
@@ -144,10 +148,13 @@ def main() -> None:
     parser.add_argument("--matrix-v1", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json")
     parser.add_argument("--matrix-v2", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json")
     parser.add_argument("--output-root", type=Path, default=root / "research/strategy_generalization/results")
+    parser.add_argument("--generation", default="v3", help="new output generation; v1/v2 are preserved historical outputs")
     args = parser.parse_args()
+    if args.generation in {"v1", "v2"}:
+        parser.error("v1 and v2 are immutable historical output generations")
     for revision in ("v1", "v2"):
         path = args.matrix_v1 if revision == "v1" else args.matrix_v2
-        analyze(path, args.output_root / f"expanded-minimax-{revision}", revision)
+        analyze(path, args.output_root / f"expanded-minimax-{args.generation}" / revision, revision)
 
 
 if __name__ == "__main__":

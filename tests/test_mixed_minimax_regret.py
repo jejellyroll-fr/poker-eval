@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_regret
+from mixed_minimax_regret import (
+    load_historical_matrix,
+    solve_mixed_minimax_regret,
+    write_outputs,
+)
 
 
 def test_historical_eight_model_mixture_matches_independent_targets():
@@ -15,6 +20,10 @@ def test_historical_eight_model_mixture_matches_independent_targets():
     result, source_sha = load_historical_matrix(artifact)
     assert source_sha == result["source_artifact"]["sha256"]
     assert result["matrix_revision"] == "historical-opponent-robustness-v1"
+    assert result["source_artifact"]["path"] == (
+        "research/strategy_generalization/results/opponent-robustness-v1.json"
+    )
+    assert result["source_artifact"]["path_scope"] == "repository"
     assert result["candidate_weights"]["target_solver"] == 0.0
     assert result["candidate_weights"]["target_category_argmax"] == pytest.approx(0.6166706833270913, abs=1e-12)
     assert result["candidate_weights"]["certified_transfer"] == pytest.approx(0.3833293166729087, abs=1e-12)
@@ -41,6 +50,7 @@ def test_degenerate_equivalent_candidates_have_deterministic_solution():
     result = solve_mixed_minimax_regret(matrix)
     assert result["worst_case_expected_regret_chips"] == 0.0
     assert result["candidate_weights"] == {"a": 0.0, "z": 1.0}
+    assert result["equivalent_candidate_groups"] == [["a", "z"]]
 
 
 def test_positive_scaling_preserves_weights_and_scales_regret():
@@ -49,6 +59,47 @@ def test_positive_scaling_preserves_weights_and_scales_regret():
     scaled = solve_mixed_minimax_regret({c: {m: value * 7.0 for m, value in row.items()} for c, row in matrix.items()})
     assert scaled["candidate_weights"] == pytest.approx(base["candidate_weights"])
     assert scaled["worst_case_expected_regret_chips"] == pytest.approx(7.0 * base["worst_case_expected_regret_chips"])
+
+
+def test_large_scale_pivot_regression_keeps_the_mixed_vertex():
+    # This input used to lose the nonsingular mixed vertex during elimination.
+    matrix = {"a": {"x": 0.0, "y": 1e7}, "b": {"x": 1e7, "y": 0.0}}
+    result = solve_mixed_minimax_regret(matrix)
+    assert result["candidate_weights"] == pytest.approx({"a": 0.5, "b": 0.5})
+    assert result["worst_case_expected_regret_chips"] == pytest.approx(5e6)
+
+
+def test_twelve_by_twelve_worst_case_exceeds_combined_vertex_budget():
+    matrix = {
+        f"c{candidate:02d}": {
+            f"m{model:02d}": float(candidate == model)
+            for model in range(12)
+        }
+        for candidate in range(12)
+    }
+    with pytest.raises(ValueError, match="measured work budget"):
+        solve_mixed_minimax_regret(matrix)
+
+
+def test_svg_has_distinct_candidate_colors_and_an_escaped_legend(tmp_path):
+    matrix = {
+        "<policy>": {"m0": 1.0, "m1": 0.0, "m2": 0.0},
+        "policy-b": {"m0": 0.0, "m1": 1.0, "m2": 0.0},
+        "policy-c": {"m0": 0.0, "m1": 0.0, "m2": 1.0},
+        "policy-d": {"m0": 0.5, "m1": 0.25, "m2": 0.0},
+        "policy-e": {"m0": 0.0, "m1": 0.5, "m2": 0.25},
+    }
+    result = solve_mixed_minimax_regret(matrix)
+    write_outputs(result, tmp_path)
+    svg = ET.parse(tmp_path / "mixed-minimax-regret-v1.svg").getroot()
+    namespace = {"svg": "http://www.w3.org/2000/svg"}
+    rects = svg.findall("svg:rect", namespace)
+    fills = {rect.attrib["fill"] for rect in rects}
+    candidate_colors = fills - {"white", "#222222"}
+    assert len(candidate_colors) == len(matrix)
+    labels = [node.text for node in svg.findall("svg:text", namespace)]
+    assert "<policy>" in labels
+    assert "mixed policy" in labels
 
 
 def test_extreme_positive_rescaling_and_negative_ev_preserve_solution():

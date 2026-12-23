@@ -8,9 +8,11 @@ for each declared opponent model.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import csv
 import decimal
 import hashlib
+import html
 import itertools
 import json
 import math
@@ -18,9 +20,10 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-mixed-minimax-regret/v1"
+SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
+MAX_ENUMERATION_SYSTEMS = 250_000
 
 
 def _finite(value: Any, label: str) -> float:
@@ -33,6 +36,17 @@ def _finite(value: Any, label: str) -> float:
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
     return result
+
+
+def _artifact_reference(path: Path) -> dict[str, str]:
+    """Return checkout-independent path provenance for a matrix input."""
+    resolved = path.resolve()
+    repository_root = Path(__file__).resolve().parents[2]
+    try:
+        relative = resolved.relative_to(repository_root)
+    except ValueError:
+        return {"path": path.name, "path_scope": "external"}
+    return {"path": relative.as_posix(), "path_scope": "repository"}
 
 
 def _solve_square(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
@@ -74,8 +88,8 @@ def solve_mixed_minimax_regret(
     """Solve min_w max_m regret(w,m) by enumerating bounded LP vertices.
 
     `candidate_evs[candidate][model]` is a certified or otherwise declared
-    fixed-policy EV. This direct vertex enumerator is bounded to twelve
-    candidates and twelve models; larger problems need a separate LP backend.
+    fixed-policy EV. Exact vertex enumeration has a measured work budget;
+    larger problems need a separate LP backend.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -120,12 +134,32 @@ def solve_mixed_minimax_regret(
     candidates_list = list(candidates)
     models_list = list(model_ids)
 
-    solver_candidates = [candidate for candidate in candidates_list if not any(
+    rows_by_values: dict[tuple[float, ...], list[str]] = {}
+    for candidate in candidates_list:
+        row_key = tuple(values[candidate][model] for model in models_list)
+        rows_by_values.setdefault(row_key, []).append(candidate)
+    equivalent_candidate_groups = [group for group in rows_by_values.values() if len(group) > 1]
+    # Equal EV rows describe the same LP point. A stable, lexicographically
+    # last representative preserves the previous deterministic tie-breaking.
+    unique_candidates = [group[-1] for group in rows_by_values.values()]
+
+    solver_candidates = [candidate for candidate in unique_candidates if not any(
         other != candidate
         and all(values[other][model] >= values[candidate][model] for model in models_list)
         and any(values[other][model] > values[candidate][model] for model in models_list)
-        for other in candidates_list
+        for other in unique_candidates
     )]
+
+    maximum_support = min(len(solver_candidates), len(models_list))
+    enumeration_systems = len(solver_candidates) + sum(
+        math.comb(len(solver_candidates), support_size) * math.comb(len(models_list), support_size)
+        for support_size in range(2, maximum_support + 1)
+    )
+    if enumeration_systems > MAX_ENUMERATION_SYSTEMS:
+        raise ValueError(
+            "exact vertex enumeration exceeds the measured work budget: "
+            f"{enumeration_systems} support/model systems > {MAX_ENUMERATION_SYSTEMS}"
+        )
 
     # Pure policies are vertices with singleton support. For support size k>1,
     # an LP optimum has an equivalent vertex with k active model constraints.
@@ -186,6 +220,9 @@ def solve_mixed_minimax_regret(
         "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
         "candidate_ids": candidates_list,
         "opponent_model_ids": models_list,
+        "equivalent_candidate_groups": equivalent_candidate_groups,
+        "enumeration_systems": enumeration_systems,
+        "enumeration_system_limit": MAX_ENUMERATION_SYSTEMS,
         "candidate_ev_by_model_chips": values,
         "per_model_best_candidate_ev_chips": oracle,
         "regret_by_pure_candidate_and_model_chips": {
@@ -227,7 +264,9 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
         "duplicate_group": ["certified_transfer_seat0", duplicated_model_id],
         "provenance": "ranking_reversals from the same historical artifact",
     }
-    result["source_artifact"] = {"path": str(path), "sha256": hashlib.sha256(payload).hexdigest()}
+    result["source_artifact"] = {
+        **_artifact_reference(path), "sha256": hashlib.sha256(payload).hexdigest()
+    }
     return result, hashlib.sha256(payload).hexdigest()
 
 
@@ -267,26 +306,43 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
     mixed = result["expected_regret_by_model_chips"]
     values = [mixed[m] for m in models] + [regret[c][m] for c in candidates for m in models]
     maximum = max(values, default=1.0) or 1.0
-    width, height, margin = 1050, 620, 80
+    width, height, margin = 1050, 760, 80
     group_width = (width - 2 * margin) / max(1, len(models))
     bar_width = min(22.0, group_width / (len(candidates) + 2))
-    palette = ["#1769aa", "#e17c05", "#2d8a57", "#8e5bb7"]
+    palette = {}
+    for index, candidate in enumerate(candidates):
+        red, green, blue = (
+            round(channel * 255)
+            for channel in colorsys.hsv_to_rgb(index / max(1, len(candidates)), 0.68, 0.76)
+        )
+        palette[candidate] = f"#{red:02X}{green:02X}{blue:02X}"
+    plot_bottom = height - 190
+    plot_height = plot_bottom - 60
     elements = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
                 '<rect width="100%" height="100%" fill="white"/>',
                 '<text x="525" y="32" text-anchor="middle" font-family="sans-serif" font-size="18">Per-model regret: pure candidates and mixed policy</text>',
-                f'<path d="M {margin} 60 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>']
+                f'<path d="M {margin} 60 V {plot_bottom} H {width-margin}" fill="none" stroke="#333"/>']
     for model_index, model in enumerate(models):
         center = margin + group_width * (model_index + 0.5)
         entries = [(candidate, regret[candidate][model]) for candidate in candidates] + [("mixed", mixed[model])]
         start = center - len(entries) * bar_width / 2
         for item_index, (name, value) in enumerate(entries):
-            bar_height = (height - margin - 100) * value / maximum
-            color = "#222222" if name == "mixed" else palette[item_index % len(palette)]
+            bar_height = plot_height * value / maximum
+            color = "#222222" if name == "mixed" else palette[name]
             x = start + item_index * bar_width
-            y = height - margin - bar_height
+            y = plot_bottom - bar_height
             elements.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{bar_width-2:.2f}" height="{bar_height:.2f}" fill="{color}"/>')
-        label = model.replace("_seat0", "")
-        elements.append(f'<text x="{center:.2f}" y="{height-margin+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+        label = html.escape(model.replace("_seat0", ""))
+        elements.append(f'<text x="{center:.2f}" y="{plot_bottom+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+    legend_items = [(candidate, palette[candidate]) for candidate in candidates] + [("mixed policy", "#222222")]
+    rows_per_column = (len(legend_items) + 1) // 2
+    legend_top = height - 150
+    for index, (name, color) in enumerate(legend_items):
+        column, row = divmod(index, rows_per_column)
+        x = margin + column * ((width - 2 * margin) / 2)
+        y = legend_top + row * 22
+        elements.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="10" height="10" fill="{color}"/>')
+        elements.append(f'<text x="{x+16:.2f}" y="{y+9:.2f}" font-family="sans-serif" font-size="10">{html.escape(name)}</text>')
     elements.append('</svg>')
     path.write_text("\n".join(elements) + "\n", encoding="utf-8")
 

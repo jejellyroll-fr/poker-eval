@@ -76,6 +76,14 @@ def verify(
             for model in models}
     regret = {candidate: {model: best[model] - float(values[candidate][model])
                           for model in models} for candidate in candidates}
+    groups_by_row: dict[tuple[float, ...], list[str]] = {}
+    for candidate in candidates:
+        signature = tuple(float(values[candidate][model]) for model in models)
+        groups_by_row.setdefault(signature, []).append(candidate)
+    equivalent_candidate_groups = [group for group in groups_by_row.values() if len(group) > 1]
+    if solution.get("schema") == "pe-mixed-minimax-regret/v2":
+        _require(solution.get("equivalent_candidate_groups") == equivalent_candidate_groups,
+                 "equivalent candidate groups differ")
     for candidate in candidates:
         for model in models:
             _require(math.isclose(regret[candidate][model],
@@ -103,6 +111,8 @@ def verify(
     _require(set(active) == reported_active, "active constraint set differs")
 
     positive = [candidate for candidate, value in weights.items() if value > tolerance]
+    positive_groups = [group for group in groups_by_row.values()
+                       if any(weights[candidate] > tolerance for candidate in group)]
     dual_models = sorted(active)
     computed_dual = {model: 0.0 for model in models}
     if dual_witness is not None:
@@ -111,11 +121,11 @@ def verify(
         _distribution(supplied, "supplied dual witness", tolerance)
         computed_dual = supplied
     else:
-        _require(len(positive) == 2,
-                 "a dual witness is required for primal support sizes other than two")
+        _require(len(positive_groups) == 2,
+                 "a dual witness is required for primal support sizes other than two distinct EV rows")
         _require(len(dual_models) == 2,
                  "a dual witness is required when other than two opponent constraints bind")
-        first, second = positive
+        first, second = positive_groups[0][0], positive_groups[1][0]
         model_a, model_b = dual_models
         slope = ((regret[first][model_a] - regret[second][model_a]) -
                  (regret[first][model_b] - regret[second][model_b]))

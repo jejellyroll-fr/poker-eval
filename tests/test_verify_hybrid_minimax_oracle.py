@@ -118,6 +118,22 @@ def test_oracle_verifies_three_candidate_three_model_optimum_with_dual_witness()
         verify({"candidate_ev_by_model_chips": ev}, solution)
 
 
+def test_oracle_accepts_primal_support_spanning_equivalent_candidates():
+    from mixed_minimax_regret import solve_mixed_minimax_regret
+
+    matrix = {
+        "A": {"m0": 10.0, "m1": 0.0},
+        "A-copy": {"m0": 10.0, "m1": 0.0},
+        "B": {"m0": 0.0, "m1": 10.0},
+    }
+    solution = solve_mixed_minimax_regret(matrix)
+    assert solution["equivalent_candidate_groups"] == [["A", "A-copy"]]
+    solution["candidate_weights"] = {"A": 0.25, "A-copy": 0.25, "B": 0.5}
+    result = verify({"candidate_ev_by_model_chips": matrix}, solution)
+    assert result["verdict"] == "VERIFIED"
+    assert result["primal_dual_gap_chips"] == pytest.approx(0.0, abs=1e-12)
+
+
 def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(tmp_path):
     report = {
         "schema": "pe-hybrid-policy-ev-matrix/v1",
@@ -143,6 +159,8 @@ def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(t
     assert provenance["native_count"] == 1
     assert provenance["native_certificate_scope"] == ["hybrid-A"]
     assert provenance["source_policy_rows"] == ["source"]
+    assert provenance["path_scope"] == "external"
+    assert provenance["path"] == "matrix.json"
 
     report["native_certificates"]["native_certificate_count"] = 2
     artifact.write_text(json.dumps(report), encoding="utf-8")
