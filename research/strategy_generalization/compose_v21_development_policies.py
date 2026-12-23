@@ -374,6 +374,40 @@ def validate_manifest(document: dict[str, Any]) -> None:
     expected_ids = [candidate_id for arm, candidate_ids in
                     design["candidate_identity_contract"]["candidate_ids_by_arm"].items()
                     if arm != "frozen_minimax" for candidate_id in candidate_ids]
+    expected_arm_by_id = {
+        candidate_id: arm
+        for arm, candidate_ids in design["candidate_identity_contract"][
+            "candidate_ids_by_arm"].items()
+        for candidate_id in candidate_ids
+    }
+    expected_config_by_id: dict[str, dict[str, Any]] = {}
+    for arm, candidate_ids in design["candidate_identity_contract"][
+        "candidate_ids_by_arm"].items():
+        for candidate_id in candidate_ids:
+            config_id = candidate_id.split(";config=", 1)[1]
+            if arm == "constant_legal_action":
+                expected_config_by_id[candidate_id] = {"semantic_action": config_id}
+            elif arm in {"strength_only", "blocker_blind", "nuts_blocker_only",
+                         "conditional_blocker_aware", "compact_scorecard"}:
+                grid_name = "scorecard_grid" if arm == "compact_scorecard" else "transfer_selector_grid"
+                expected_config_by_id[candidate_id] = next(
+                    row for row in design[grid_name]["configurations"]
+                    if row["config_id"] == config_id
+                )
+            elif arm == "selective":
+                expected_config_by_id[candidate_id] = {
+                    "selection": "frozen development mean EV/tie-break contract"
+                }
+            elif arm == "solver_reference":
+                expected_config_by_id[candidate_id] = {
+                    "profile_identity": "target solver average profile per context/combo"
+                }
+            elif arm == "category_argmax":
+                expected_config_by_id[candidate_id] = {
+                    "profile_identity": "target solver action frequencies by exact category/combo"
+                }
+            else:
+                expected_config_by_id[candidate_id] = {"config_id": config_id}
     records = document.get("candidate_records", [])
     ids = [row.get("candidate_id") for row in records]
     if (ids != expected_ids or len(ids) != len(set(ids)) or
@@ -382,6 +416,12 @@ def validate_manifest(document: dict[str, Any]) -> None:
     if any(row.get("arm") == "frozen_minimax" for row in records):
         raise ComposerError("minimax must remain pending and outside this composer")
     for row in records:
+        candidate_id = row.get("candidate_id")
+        expected_arm = expected_arm_by_id.get(candidate_id)
+        expected_configuration = expected_config_by_id.get(candidate_id)
+        if (row.get("arm") != expected_arm or
+                row.get("configuration") != expected_configuration):
+            raise ComposerError("candidate payload does not match its frozen identity")
         if row.get("arm") == "constant_legal_action":
             expected_status = "MATERIALIZED_DEVELOPMENT_ONLY"
         elif row.get("arm") == "selective":

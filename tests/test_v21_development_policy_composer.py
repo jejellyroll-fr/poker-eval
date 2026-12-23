@@ -168,3 +168,12 @@ def test_manifest_validator_checks_present_embedded_hash() -> None:
     manifest["manifest_sha256"] = "0" * 64
     with pytest.raises(composer.ComposerError, match="embedded manifest hash"):
         composer.validate_manifest(manifest)
+
+
+def test_manifest_rejects_candidate_payload_relabeling() -> None:
+    manifest = composer.build_manifest()
+    candidate = next(row for row in manifest["candidate_records"]
+                     if row["arm"] == "blocker_blind")
+    candidate["configuration"]["threshold_numerator"] += 1
+    with pytest.raises(composer.ComposerError, match="payload does not match"):
+        composer.validate_manifest(manifest)
