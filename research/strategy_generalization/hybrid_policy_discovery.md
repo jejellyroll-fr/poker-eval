@@ -137,3 +137,19 @@ The generated policy documents preserve every other action probability from
 the category argmax policy and include a canonical full strategy hash. The
 donor policy is the certified transfer profile from the same tree and ordered
 ranges.
+
+## Registry-synchronized v4 generation
+
+After synchronizing this branch with the current registry-matrix source, v4
+records the exact `registry-ev-matrix-v2/matrix-report.json` digest and writes
+new immutable directories `hybrid-policy-discovery-v4/` and
+`hybrid-policy-discovery-v4-registry-v2/`. The v1, v2, and v3 directories stay
+unchanged. Reproduce v4 with:
+
+```sh
+python3 research/strategy_generalization/run_hybrid_policy_discovery.py \
+  --registry-v2-dir research/strategy_generalization/results/registry-ev-matrix-v2 \
+  --output-root research/strategy_generalization/results \
+  --native-executable build/release/tools/pe-plo4-certify \
+  --generation v4
+```

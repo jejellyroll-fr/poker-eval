@@ -151,6 +151,7 @@ def certify(
     _require(artifact_dir.is_relative_to(root),
              "certified artifact files must be under the repository root")
     matrix_path = next((path for path in (
+        artifact_dir / "hybrid-policy-ev-matrix-v4.json",
         artifact_dir / "hybrid-policy-ev-matrix-v3.json",
         artifact_dir / "hybrid-policy-ev-matrix-v1.json",
         artifact_dir / "hybrid-policy-ev-matrix-v2.json",
@@ -311,6 +312,7 @@ def _signed_delta_matrix(matrix: dict[str, Any]) -> dict[str, dict[str, float]]:
 def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     """Repair derived signed-delta outputs without rerunning native certificates."""
     matrix_path = next((path for path in (
+        artifact_dir / "hybrid-policy-ev-matrix-v4.json",
         artifact_dir / "hybrid-policy-ev-matrix-v3.json",
         artifact_dir / "hybrid-policy-ev-matrix-v1.json",
         artifact_dir / "hybrid-policy-ev-matrix-v2.json",

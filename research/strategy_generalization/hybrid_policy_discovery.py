@@ -589,8 +589,8 @@ def write_artifacts(
     """Persist deterministic hybrid policy, joint-profile, and EV documents."""
     from opponent_robustness import build_finite_model_set
 
-    _require(generation in {"v1", "v3"},
-             "supported hybrid artifact generations are v1 and v3")
+    _require(generation in {"v1", "v3", "v4"},
+             "supported hybrid artifact generations are v1, v3 and v4")
 
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
@@ -711,8 +711,8 @@ def write_registry_v2_hybrid_artifacts(
     """Persist the same eight hybrids against all nine canonical v2 opponents."""
     from opponent_robustness import load_fixture
 
-    _require(generation in {"v2", "v3"},
-             "supported registry hybrid generations are v2 and v3")
+    _require(generation in {"v2", "v3", "v4"},
+             "supported registry hybrid generations are v2, v3 and v4")
     manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
     models, records = load_registry_v2_opponents(root, registry_v2_dir)
     report, candidates = build_hybrid_report_inputs(
