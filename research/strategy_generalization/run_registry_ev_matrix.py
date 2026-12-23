@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess  # nosec B404: a validated local certifier is needed for native EV certificates.
 from pathlib import Path
@@ -205,6 +206,26 @@ def _run_certifier(
         raise SolverProfileError(f"native certificate JSON invalid for {label}") from error
 
 
+def _validate_exact_certificate(certificate: dict[str, Any], pair_id: str) -> list[float]:
+    scope = certificate.get("exactness_scope")
+    values = certificate.get("policy_value", {}).get("chips")
+    if (certificate.get("schema") != "pe-plo4-tree-certification/v1"
+            or certificate.get("mode") != "exact"
+            or certificate.get("guarantee") != "nash"
+            or not isinstance(scope, dict)
+            or scope.get("kind") != "exact_exhaustive_declared_tree_and_legal_deals"
+            or scope.get("br_mode") != "exact_best_response"
+            or scope.get("all_legal_deviations") is not True
+            or scope.get("zero_reach_rows_required") is not True
+            or certificate.get("verdict") != "certified"
+            or certificate.get("converged") is not True
+            or not isinstance(values, list) or len(values) != 2
+            or any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+                   for value in values)):
+        raise SolverProfileError(f"native exactness evidence failed for {pair_id}")
+    return values
+
+
 def _evaluate_version(
     *,
     version: str,
@@ -239,14 +260,11 @@ def _evaluate_version(
             )
             py_values = exhaustive_pair_policy_values(manifest, joint, ranges)
             certificate = _run_certifier(certifier, profile_path, ranges, pair_id)
+            native_values = _validate_exact_certificate(certificate, pair_id)
             cert_path = certificate_dir / f"{pair_id}.json"
             cert_bytes = (json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
             cert_path.write_bytes(cert_bytes)
-            native_values = certificate.get("policy_value", {}).get("chips")
-            if (not isinstance(native_values, list) or len(native_values) != 2 or
-                    certificate.get("verdict") != "certified" or
-                    not certificate.get("converged") or
-                    certificate.get("strategy_hash") != joint["strategy_hash"] or
+            if (certificate.get("strategy_hash") != joint["strategy_hash"] or
                     certificate.get("tree_hash") != data["target"]["tree_hash"] or
                     certificate.get("range_hashes") != data["target"]["range_hashes"]):
                 raise SolverProfileError(f"native fixed-policy evidence failed integrity checks for {pair_id}")

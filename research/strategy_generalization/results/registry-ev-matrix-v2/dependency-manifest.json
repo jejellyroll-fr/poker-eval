@@ -49,12 +49,14 @@
     }
   ],
   "dependencies": {
-    "matrix_generator_sha256": "ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d",
-    "native_certifier_sha256": "12626e50583ed154d7239c59ea2d55bc63c3a4870a25a3bce183d8cbc0e34a6a",
+    "matrix_generator_sha256": "3ecd99eddc0fe33364a42ef75ae29d1c9bcf51017828e659f89099a4995f609b",
+    "native_certifier_sha256": "7bf69865da157c6b0c494a1666ec292591e4fdec72563b61a2d1de02ada910ef",
     "ordered_range_hashes": [
       "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
       "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
     ],
+    "output_root": "research/strategy_generalization/results",
+    "output_root_is_external": false,
     "python_native_comparison_tolerance_chips": 1e-10,
     "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
@@ -75,7 +77,7 @@
     "opponent_count": 9,
     "pair_count": 36,
     "report_path": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
-    "report_sha256": "b49c9b0d0e9c48e41a780eb68ade46dd77eb7f3d084041e868e9dcea0cd616b2",
+    "report_sha256": "66da6fb93b203ffaff42fc4086d2e7b85819f83feaf0a78e735fd56946fc96bc",
     "root_ev_seats": [
       0,
       1
@@ -163,9 +165,11 @@
       "revision": "v1"
     }
   ],
+  "output_root": "research/strategy_generalization/results",
+  "output_root_is_external": false,
   "profile_count": 36,
   "report": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
-  "report_sha256": "b49c9b0d0e9c48e41a780eb68ade46dd77eb7f3d084041e868e9dcea0cd616b2",
+  "report_sha256": "66da6fb93b203ffaff42fc4086d2e7b85819f83feaf0a78e735fd56946fc96bc",
   "schema": "pe-555-registry-ev-matrix-dependency-manifest/v1",
   "source_lineage": {
     "candidate_origin_solver_convergence": "not inferred from policy files; separate training lineage is not part of this matrix evidence",

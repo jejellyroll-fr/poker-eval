@@ -72,9 +72,9 @@
   "generated_by": "pe-plo4-certify",
   "guarantee": "nash",
   "input": {
-    "frozen_strategy": "/private/tmp/poker-eval-555-registry-ev-matrix/research/strategy_generalization/results/registry-ev-matrix-v1/combined-profiles/certified_transfer__vs__certified_transfer_seat0.json",
+    "frozen_strategy": "../../research/strategy_generalization/results/registry-ev-matrix-v1/combined-profiles/certified_transfer__vs__certified_transfer_seat0.json",
     "max_iterations": 64,
-    "tree_manifest": "/private/tmp/poker-eval-555-registry-ev-matrix/research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json"
+    "tree_manifest": "../../research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json"
   },
   "issue": 632,
   "mode": "exact",

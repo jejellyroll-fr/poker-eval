@@ -26,7 +26,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__certified_transfer_seat0.json",
-          "certificate_sha256": "1d997226d6cd67cbaaa48e0a13c16856ec86b599ce3d4433e72d55e3466444b4",
+          "certificate_sha256": "e887ca654fb28c5813022ac9263cf114de8c7fe46ea171413802df3d3fc1b303",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -92,7 +92,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__check_call_passive_seat0.json",
-          "certificate_sha256": "b8991a9ef6bb62b528c2e7d7c8773a0fb0550249161c5cf1987d8ba4023d6167",
+          "certificate_sha256": "745e879a900021bb821fdd29cc4622946f24edbfd1b7b81962d4659f3d5e809c",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -158,7 +158,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__overfold_stress_seat0.json",
-          "certificate_sha256": "2f3e2bbcdcaa82073c424809f80909167e2e2576a24450ab69dd7149735cd74d",
+          "certificate_sha256": "93d97c660a8ee51909273dfae2e2e069dcd289f660bc621255e0667e712699c9",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -224,7 +224,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__same_aggregate_different_combo_seat0.json",
-          "certificate_sha256": "bb12976454b9654382293b9376eccca1dd4f0d480cbb01887f06ba875c96fa23",
+          "certificate_sha256": "a21ef5a9fc99bdf130d9923d57ad096671cef70d88c273d7a143a57bd718bf3d",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -290,7 +290,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__same_aggregate_different_combo_seat0@v2.json",
-          "certificate_sha256": "d8ed74e771d1d6c0bd6e685266167e3088d6ee4ce963fe6235646eae40517a9d",
+          "certificate_sha256": "cf5531f8123643fb504c0d5ffa8e8a5f67896b371bec9ab3cc4a279d05c14d50",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -356,7 +356,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_category_argmax_seat0.json",
-          "certificate_sha256": "8e15d87b0064f1d0b80978c78210b69b96d3c7f23ea05b8a66eac14921b684d6",
+          "certificate_sha256": "0a132709c42ddf9a875a9dc43f8fb2a728f491d29012e41810ec689f9ba4c125",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -422,7 +422,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_mixed_fit_seat0.json",
-          "certificate_sha256": "44379dc2369bc96efe17ad4375129014d06acc4c16e50ff86d3eef9f4c175b90",
+          "certificate_sha256": "337bdec96547d0a8559cb52b0baba9df829fa1cfc55eee98f0de77d2c6e4bc00",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -488,7 +488,7 @@
         "max_abs_python_native_delta_chips": 0.0,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_solver_seat0.json",
-          "certificate_sha256": "3cc7948454d851aca3b81676eaad6a486613c26cc255eb02706e219e5b501eee",
+          "certificate_sha256": "11ca7fdfeb09d27305dee53f3b65ea6bc59889141aac95bea26cce9c9d9e3e02",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -554,7 +554,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__underfold_stress_seat0.json",
-          "certificate_sha256": "9385732ac622e5e525dd5584cf68bae0a95cf4da6493a9fe3e350a7f80f18d80",
+          "certificate_sha256": "945f2f9226dc1924c394d79de1e49d09a58b1ab0d462a7a1ff183b62822e0f20",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -625,7 +625,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__certified_transfer_seat0.json",
-          "certificate_sha256": "9a76a21cfe31b97df65466eb6595565c3db121801e55b9eb27fa38b83ec28aaf",
+          "certificate_sha256": "064b77797d711a36b67c1fe3a3ffbd0d58e99e597830346955f129d9e253c435",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -694,7 +694,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__check_call_passive_seat0.json",
-          "certificate_sha256": "712478f04ef44d61f17eec0737b9bf6e47b17b60f67195fa9a23f76d936a098b",
+          "certificate_sha256": "453e7e1220b0c7cdf27f927968391d36f38a125ba08d68d9ceb8ce38990c7649",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -763,7 +763,7 @@
         "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__overfold_stress_seat0.json",
-          "certificate_sha256": "74736e8189ca705d69bd99ac17183955ba5c84fe2ce0b40504b06e4281962e3d",
+          "certificate_sha256": "cbf37ede50ac8184772e3eb0dd35893b2577f03fd2f38e80dd8f727ef01ddda2",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -832,7 +832,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0.json",
-          "certificate_sha256": "a92c797cadb8ff3889db2798e9d8c6ab18c1c45f98c2eed0663a6fbbec9875c6",
+          "certificate_sha256": "5b0235db7a463cffa5ae32a5048b3bcd7cbdc49c2e181113c064e492938069f8",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -901,7 +901,7 @@
         "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0@v2.json",
-          "certificate_sha256": "6376fc1039819caec3ab56bce5e2c20e2083011bb5505bd054cf70d78e4182e5",
+          "certificate_sha256": "32670cdfac047988b7c9ca243c934fb362ad48889aaec674a427b0b79deae74f",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -970,7 +970,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_category_argmax_seat0.json",
-          "certificate_sha256": "013be0beb3b344680498d06617fa7d70dc40aa2ddff6e5989ccb6da9d3a4475a",
+          "certificate_sha256": "c4c127bfb03ead685f1b39f2e6eb9c58267aeb33ac77778941685271b3d75cad",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1039,7 +1039,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_mixed_fit_seat0.json",
-          "certificate_sha256": "1bb2bde70384c4aa5841967005492bc081180b029703bed0c5181ec9a9848805",
+          "certificate_sha256": "07b92dcad2c630aa259a4395e52e42fa55d0c9b95924cacc0577c89ea2da51fa",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1108,7 +1108,7 @@
         "max_abs_python_native_delta_chips": 1.0658141036401503e-14,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_solver_seat0.json",
-          "certificate_sha256": "b70374a4f0ab80da5eb7de293a0e72e407131cebe3f85e6d557c509b7ff130b5",
+          "certificate_sha256": "15f9a5e42f74e559b7b82e9ea2864359d8d2a0175ddf6d8dfe8eb775b7b1a33a",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1177,7 +1177,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__underfold_stress_seat0.json",
-          "certificate_sha256": "97711b90407adbd819fc71768ebb7d63bf5729c9fb2504d45706b6aea3320acc",
+          "certificate_sha256": "07944c3508c529d1eef4717921dcc65382177d76cc01faf2933e5bbd251291b4",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1245,7 +1245,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__certified_transfer_seat0.json",
-          "certificate_sha256": "ab7f2d84183ddfb99eb66c7c55ffbe9964008b4a9df8e519303491d9f42d6ee5",
+          "certificate_sha256": "34dcc646381caec246d270859e3f740f19b0f742e542810178f70f61ece0686e",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1311,7 +1311,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__check_call_passive_seat0.json",
-          "certificate_sha256": "ee51544926952c8966b4eb34538e344021cbc798ffffb709f2c936cdf6ae5daa",
+          "certificate_sha256": "8cb026b81393ff589b3d8e0916f490f517b42e720b84c43f26016c2c5e2c2e1b",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1377,7 +1377,7 @@
         "max_abs_python_native_delta_chips": 0.0,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__overfold_stress_seat0.json",
-          "certificate_sha256": "07d0937312996616a8c643bb486febb415f938703255ebe11f8a2b01a07833cd",
+          "certificate_sha256": "f8800c23ab8857bb9492f7a1631b0ca621408ab3a0e2692938412cae8777be57",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1443,7 +1443,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__same_aggregate_different_combo_seat0.json",
-          "certificate_sha256": "ff7f68b125fe4e7277f097e498bf3799c28ab35d7e73bd0cfd02fc33009e86d9",
+          "certificate_sha256": "552074bb4794a619342b0434766ed31a5db5c8db5882b64270963aefac410e6a",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1509,7 +1509,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__same_aggregate_different_combo_seat0@v2.json",
-          "certificate_sha256": "28deb1ecc61d48d978039d3f05b3ae118ef44f6a2230f962d4d1173364e5fbe4",
+          "certificate_sha256": "60de528b568ea4c1ee17cce4ef60af298ef0ab71b9ce6f76c20ec85e65c23758",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1575,7 +1575,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_category_argmax_seat0.json",
-          "certificate_sha256": "06168bd980e0732b2eb6e146affeaf4b099bd8003ff008638fd8a16b7af4368e",
+          "certificate_sha256": "51c32bc0ee8ac0f6fe11c1164f803f16947bddd3e1b8b3a9c0d6d1bf0be69d69",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1641,7 +1641,7 @@
         "max_abs_python_native_delta_chips": 0.0,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_mixed_fit_seat0.json",
-          "certificate_sha256": "d0cc7c25157bc3c24654ace53912d1bf271b25e10569e1c83aa35cd225ebf5bd",
+          "certificate_sha256": "7b7909b23d599567044877d5c0d986f9326a8eae1b5349cfe0524479f37b3c3a",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1707,7 +1707,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_solver_seat0.json",
-          "certificate_sha256": "10e6048f6192c137242138479a87a2ced04ee5f8fb787a16e5c2caccd3e37ca0",
+          "certificate_sha256": "c9f0e548332478a82a434618bfff1c184dd849bab2d1d93d5082afbb6fb55825",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1773,7 +1773,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__underfold_stress_seat0.json",
-          "certificate_sha256": "87b03a01f39c91d3d1e40f3072892ac97871d5950086101133ae08671ab18ab3",
+          "certificate_sha256": "520cf802e6440242f51d86ff1a01cc7136c0395b5c364c29f55863b9baaf7cb9",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1841,7 +1841,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__certified_transfer_seat0.json",
-          "certificate_sha256": "5ebcc82982b1024d2e3222114ebbaa4ad0a661cd5971ffe71dc02013fd9654d4",
+          "certificate_sha256": "0eec3ff7d598135a4e2e2392394f3418448a197b3de11ac08d14191ce46d65ca",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1907,7 +1907,7 @@
         "max_abs_python_native_delta_chips": 3.552713678800501e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__check_call_passive_seat0.json",
-          "certificate_sha256": "9a6c836302e2862c65411e48163db7277a6ba663a077475fee6a1f866dd96f91",
+          "certificate_sha256": "2287c112919a2d557ea96f67cf81b476fec3bd19c36ddf78da8051f2030f4999",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -1973,7 +1973,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__overfold_stress_seat0.json",
-          "certificate_sha256": "a9a6318d706cdb7ce38c1c63d4974d0321d90451a594dae680fe7656760c8a38",
+          "certificate_sha256": "2b3336c16f2cc5feff77b5db77369fcc498325191d91ee684d5a8f8393819995",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2039,7 +2039,7 @@
         "max_abs_python_native_delta_chips": 1.7763568394002505e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__same_aggregate_different_combo_seat0.json",
-          "certificate_sha256": "f5991e385109d10cd06911149b45c6140a5562693e3ab35b05a4fec7a8618736",
+          "certificate_sha256": "de5a872a532593b80f1fbf53bc4afcc378558e2dbbe2c90d62fcfb3b499fe2d0",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2105,7 +2105,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__same_aggregate_different_combo_seat0@v2.json",
-          "certificate_sha256": "898d45d437e08797e0e1b61861fdfce4066c30890a3a1c85f5d3f393fc9b487a",
+          "certificate_sha256": "7397f62c502e7c34c6da80366e340268e0bdae7d92c3969659754f4f6bc5c2cf",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2171,7 +2171,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_category_argmax_seat0.json",
-          "certificate_sha256": "4d2282fe55942f8bcb802d10e041e965db696b82d205607524f5e4dc6284ff0b",
+          "certificate_sha256": "d0c49347936757822468a837fdee20852f7abc026f4f26f08537747c58dfc711",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2237,7 +2237,7 @@
         "max_abs_python_native_delta_chips": 5.329070518200751e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_mixed_fit_seat0.json",
-          "certificate_sha256": "f0c24f0c3cef93dbd9f779e218ad26a182c8e5923a145e0c6c0242cfc5e61765",
+          "certificate_sha256": "a8442eccec56e24cd5a752f4db6afc0ae88146338210e1eef24fc7daef0cf9e3",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2303,7 +2303,7 @@
         "max_abs_python_native_delta_chips": 7.105427357601002e-15,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_solver_seat0.json",
-          "certificate_sha256": "274190ad0a7c94bb9e6f4594af5c2c2c9433c4c64d317027066b8d29c541db50",
+          "certificate_sha256": "5c43f834fa999a4c596891d235774ea03118e76df2afb8fde1cd9be49b56177f",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2369,7 +2369,7 @@
         "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
         "native_fixed_policy_certificate": {
           "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-v2/native-certificates/target_solver__vs__underfold_stress_seat0.json",
-          "certificate_sha256": "9b0d658a4fe2c89a42ca0c494a4120f43fb42364942c8951c713bc8d32f4bb04",
+          "certificate_sha256": "45320cbaa841a7a9628e5968b278119ba73ed0a3825fb52ea6ed8a162ac9b572",
           "converged": true,
           "exactness_scope": {
             "all_legal_deviations": true,
@@ -2462,12 +2462,14 @@
     }
   ],
   "dependencies": {
-    "matrix_generator_sha256": "ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d",
-    "native_certifier_sha256": "12626e50583ed154d7239c59ea2d55bc63c3a4870a25a3bce183d8cbc0e34a6a",
+    "matrix_generator_sha256": "3ecd99eddc0fe33364a42ef75ae29d1c9bcf51017828e659f89099a4995f609b",
+    "native_certifier_sha256": "7bf69865da157c6b0c494a1666ec292591e4fdec72563b61a2d1de02ada910ef",
     "ordered_range_hashes": [
       "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
       "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
     ],
+    "output_root": "research/strategy_generalization/results",
+    "output_root_is_external": false,
     "python_native_comparison_tolerance_chips": 1e-10,
     "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",

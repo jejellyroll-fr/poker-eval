@@ -13,6 +13,7 @@ from run_registry_ev_matrix import (
     _load_policies,
     _report_path,
     _run_certifier,
+    _validate_exact_certificate,
 )
 from solver_profiles import SolverProfileError
 
@@ -32,6 +33,7 @@ def test_v1_v2_registry_policies_reconstruct_to_registered_hashes():
 
 
 def test_checked_in_registry_matrices_have_complete_native_and_python_evidence():
+    generator_hash = hashlib.sha256((ROOT / "research/strategy_generalization/run_registry_ev_matrix.py").read_bytes()).hexdigest()
     for version, expected_pairs in (("v1", 24), ("v2", 36)):
         output = ROOT / f"research/strategy_generalization/results/registry-ev-matrix-{version}"
         report_path = output / "matrix-report.json"
@@ -41,6 +43,8 @@ def test_checked_in_registry_matrices_have_complete_native_and_python_evidence()
         assert report["scope"]["pair_count"] == expected_pairs
         assert manifest["profile_count"] == expected_pairs
         assert manifest["report_sha256"] == hashlib.sha256(report_path.read_bytes()).hexdigest()
+        assert manifest["dependencies"]["matrix_generator_sha256"] == generator_hash
+        assert report["dependencies"]["matrix_generator_sha256"] == generator_hash
         assert manifest["ev_matrix"]["values_include_native_and_independent_python"] is True
         assert manifest["source_lineage"]["historical_source_sha256"] == (
             "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
@@ -70,6 +74,17 @@ def test_checked_in_registry_matrices_have_complete_native_and_python_evidence()
                     "combined_profile_sha256"
                 ]
         assert pair_count == expected_pairs
+
+
+def test_prior_generator_evidence_is_preserved_as_a_separate_generation():
+    prior_hash = "ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d"
+    for version in ("v1", "v2"):
+        path = ROOT / (
+            "research/strategy_generalization/results/"
+            f"registry-ev-matrix-{version}-prior-generator-20261222/dependency-manifest.json"
+        )
+        manifest = json.loads(path.read_text())
+        assert manifest["dependencies"]["matrix_generator_sha256"] == prior_hash
 
 
 def test_v1_matrix_matches_preserved_historical_hero_root_evs():
@@ -115,6 +130,20 @@ def test_native_certifier_rejects_executables_outside_build_roots(tmp_path):
     untrusted.chmod(0o755)
     with pytest.raises(SolverProfileError, match="repository build directory"):
         _run_certifier(untrusted, Path("profile.json"), ("range0", "range1"), "test")
+
+
+def test_native_certificate_requires_exhaustive_exactness_scope():
+    certificate = {
+        "schema": "pe-plo4-tree-certification/v1", "mode": "exact", "guarantee": "nash",
+        "exactness_scope": {"kind": "exact_exhaustive_declared_tree_and_legal_deals",
+                            "br_mode": "exact_best_response", "all_legal_deviations": True,
+                            "zero_reach_rows_required": True},
+        "verdict": "certified", "converged": True, "policy_value": {"chips": [1.0, 2.0]},
+    }
+    assert _validate_exact_certificate(certificate, "pair") == [1.0, 2.0]
+    certificate["exactness_scope"]["all_legal_deviations"] = False
+    with pytest.raises(SolverProfileError, match="exactness evidence"):
+        _validate_exact_certificate(certificate, "mutated-pair")
 
 
 def test_report_paths_are_relative_in_checkout_and_explicit_outside(tmp_path):

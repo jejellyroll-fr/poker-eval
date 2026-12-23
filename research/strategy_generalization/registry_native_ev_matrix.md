@@ -48,6 +48,10 @@ rtk pytest -q tests/test_registry_ev_matrix.py  # 7 passed
 
 Machine-readable reports and dependency manifests are in
 `results/registry-ev-matrix-v1/` and `results/registry-ev-matrix-v2/`.
+The earlier generated evidence, produced with matrix generator SHA-256
+`ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d`, is
+preserved under `results/registry-ev-matrix-v1-prior-generator-20261222/` and
+`results/registry-ev-matrix-v2-prior-generator-20261222/`.
 The exact historical source copy used for v1 comparisons is stored as
 `results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json`.
 
