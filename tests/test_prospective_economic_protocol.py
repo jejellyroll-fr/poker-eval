@@ -49,6 +49,21 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         self.assertEqual(coverage["positive_weight_eligible_hands"], 0)
         self.assertEqual(coverage["eligible_joint_mass"], "0")
 
+    def test_v2_builder_rejects_zero_weight_positive_context(self):
+        fixture = v2_generator.build_fixture()
+        context = next(row for row in fixture["contexts"]
+                       if row["context_id"] == "development-positive-1")
+        context.update({
+            "board": "3c7d9hKsKd",
+            "range0": "KcKh9s9c:0",
+            "range1": "AcAdQcQd:1",
+            "coverage_expectation": "positive",
+        })
+        with self.assertRaisesRegex(
+                ValueError,
+                "positive context development-positive-1 lacks compatible eligible mass"):
+            freeze.build_protocol(fixture)
+
     def test_colliding_opponent_hands_have_zero_eligible_joint_coverage(self):
         coverage = freeze.context_coverage(
             "3c7d9hKsKd",
@@ -59,6 +74,21 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         self.assertEqual(coverage["positive_weight_eligible_hands"], 1)
         self.assertEqual(coverage["compatible_positive_weight_eligible_hands"], 0)
         self.assertEqual(coverage["eligible_joint_mass"], "0")
+
+    def test_v2_builder_rejects_positive_context_without_compatible_opponent(self):
+        fixture = v2_generator.build_fixture()
+        context = next(row for row in fixture["contexts"]
+                       if row["context_id"] == "development-positive-1")
+        context.update({
+            "board": "3c7d9hKsKd",
+            "range0": "KcKh9s9c:1",
+            "range1": "KcAdJcTc:1,KhQcJs9c:1",
+            "coverage_expectation": "positive",
+        })
+        with self.assertRaisesRegex(
+                ValueError,
+                "positive context development-positive-1 lacks compatible eligible mass"):
+            freeze.build_protocol(fixture)
 
     def test_eligible_hand_with_compatible_opponent_has_joint_coverage(self):
         coverage = freeze.context_coverage(
