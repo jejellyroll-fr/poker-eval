@@ -160,6 +160,371 @@
     0.75,
     1.0
   ],
+  "candidate_identity_contract": {
+    "candidate_ids_by_arm": {
+      "a_only": [
+        "arm=a_only;grid=fixed;config=v2-quads-or-better"
+      ],
+      "blocker_blind": [
+        "arm=blocker_blind;grid=transfer64;config=c00-t00",
+        "arm=blocker_blind;grid=transfer64;config=c00-t01",
+        "arm=blocker_blind;grid=transfer64;config=c00-t02",
+        "arm=blocker_blind;grid=transfer64;config=c00-t03",
+        "arm=blocker_blind;grid=transfer64;config=c00-t04",
+        "arm=blocker_blind;grid=transfer64;config=c00-t05",
+        "arm=blocker_blind;grid=transfer64;config=c00-t06",
+        "arm=blocker_blind;grid=transfer64;config=c00-t07",
+        "arm=blocker_blind;grid=transfer64;config=c01-t00",
+        "arm=blocker_blind;grid=transfer64;config=c01-t01",
+        "arm=blocker_blind;grid=transfer64;config=c01-t02",
+        "arm=blocker_blind;grid=transfer64;config=c01-t03",
+        "arm=blocker_blind;grid=transfer64;config=c01-t04",
+        "arm=blocker_blind;grid=transfer64;config=c01-t05",
+        "arm=blocker_blind;grid=transfer64;config=c01-t06",
+        "arm=blocker_blind;grid=transfer64;config=c01-t07",
+        "arm=blocker_blind;grid=transfer64;config=c02-t00",
+        "arm=blocker_blind;grid=transfer64;config=c02-t01",
+        "arm=blocker_blind;grid=transfer64;config=c02-t02",
+        "arm=blocker_blind;grid=transfer64;config=c02-t03",
+        "arm=blocker_blind;grid=transfer64;config=c02-t04",
+        "arm=blocker_blind;grid=transfer64;config=c02-t05",
+        "arm=blocker_blind;grid=transfer64;config=c02-t06",
+        "arm=blocker_blind;grid=transfer64;config=c02-t07",
+        "arm=blocker_blind;grid=transfer64;config=c03-t00",
+        "arm=blocker_blind;grid=transfer64;config=c03-t01",
+        "arm=blocker_blind;grid=transfer64;config=c03-t02",
+        "arm=blocker_blind;grid=transfer64;config=c03-t03",
+        "arm=blocker_blind;grid=transfer64;config=c03-t04",
+        "arm=blocker_blind;grid=transfer64;config=c03-t05",
+        "arm=blocker_blind;grid=transfer64;config=c03-t06",
+        "arm=blocker_blind;grid=transfer64;config=c03-t07",
+        "arm=blocker_blind;grid=transfer64;config=c04-t00",
+        "arm=blocker_blind;grid=transfer64;config=c04-t01",
+        "arm=blocker_blind;grid=transfer64;config=c04-t02",
+        "arm=blocker_blind;grid=transfer64;config=c04-t03",
+        "arm=blocker_blind;grid=transfer64;config=c04-t04",
+        "arm=blocker_blind;grid=transfer64;config=c04-t05",
+        "arm=blocker_blind;grid=transfer64;config=c04-t06",
+        "arm=blocker_blind;grid=transfer64;config=c04-t07",
+        "arm=blocker_blind;grid=transfer64;config=c05-t00",
+        "arm=blocker_blind;grid=transfer64;config=c05-t01",
+        "arm=blocker_blind;grid=transfer64;config=c05-t02",
+        "arm=blocker_blind;grid=transfer64;config=c05-t03",
+        "arm=blocker_blind;grid=transfer64;config=c05-t04",
+        "arm=blocker_blind;grid=transfer64;config=c05-t05",
+        "arm=blocker_blind;grid=transfer64;config=c05-t06",
+        "arm=blocker_blind;grid=transfer64;config=c05-t07",
+        "arm=blocker_blind;grid=transfer64;config=c06-t00",
+        "arm=blocker_blind;grid=transfer64;config=c06-t01",
+        "arm=blocker_blind;grid=transfer64;config=c06-t02",
+        "arm=blocker_blind;grid=transfer64;config=c06-t03",
+        "arm=blocker_blind;grid=transfer64;config=c06-t04",
+        "arm=blocker_blind;grid=transfer64;config=c06-t05",
+        "arm=blocker_blind;grid=transfer64;config=c06-t06",
+        "arm=blocker_blind;grid=transfer64;config=c06-t07",
+        "arm=blocker_blind;grid=transfer64;config=c07-t00",
+        "arm=blocker_blind;grid=transfer64;config=c07-t01",
+        "arm=blocker_blind;grid=transfer64;config=c07-t02",
+        "arm=blocker_blind;grid=transfer64;config=c07-t03",
+        "arm=blocker_blind;grid=transfer64;config=c07-t04",
+        "arm=blocker_blind;grid=transfer64;config=c07-t05",
+        "arm=blocker_blind;grid=transfer64;config=c07-t06",
+        "arm=blocker_blind;grid=transfer64;config=c07-t07"
+      ],
+      "category_argmax": [
+        "arm=category_argmax;grid=fixed;config=category-modal-action"
+      ],
+      "compact_scorecard": [
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c00-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c01-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c02-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c03-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c04-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c05-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c06-t07",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t00",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t01",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t02",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t03",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t04",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t05",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t06",
+        "arm=compact_scorecard;grid=scorecard64;config=c07-t07"
+      ],
+      "conditional_blocker_aware": [
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c00-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c01-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c02-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c03-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c04-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c05-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c06-t07",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t00",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t01",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t02",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t03",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t04",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t05",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t06",
+        "arm=conditional_blocker_aware;grid=transfer64;config=c07-t07"
+      ],
+      "constant_legal_action": [
+        "arm=constant_legal_action;grid=semantic-action;config=check",
+        "arm=constant_legal_action;grid=semantic-action;config=bet_25",
+        "arm=constant_legal_action;grid=semantic-action;config=bet_33",
+        "arm=constant_legal_action;grid=semantic-action;config=bet_50",
+        "arm=constant_legal_action;grid=semantic-action;config=bet_75",
+        "arm=constant_legal_action;grid=semantic-action;config=bet_100"
+      ],
+      "frozen_minimax": [
+        "arm=frozen_minimax;grid=minimax;config=pending-development-matrix"
+      ],
+      "full_transfer": [
+        "arm=full_transfer;grid=fixed;config=complete-mapped-donor"
+      ],
+      "nuts_blocker_only": [
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c00-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c01-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c02-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c03-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c04-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c05-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c06-t07",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t00",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t01",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t02",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t03",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t04",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t05",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t06",
+        "arm=nuts_blocker_only;grid=transfer64;config=c07-t07"
+      ],
+      "selective": [
+        "arm=selective;grid=selection;config=development-ranking"
+      ],
+      "solver_reference": [
+        "arm=solver_reference;grid=fixed;config=root-average-profile"
+      ],
+      "strength_only": [
+        "arm=strength_only;grid=transfer64;config=c00-t00",
+        "arm=strength_only;grid=transfer64;config=c00-t01",
+        "arm=strength_only;grid=transfer64;config=c00-t02",
+        "arm=strength_only;grid=transfer64;config=c00-t03",
+        "arm=strength_only;grid=transfer64;config=c00-t04",
+        "arm=strength_only;grid=transfer64;config=c00-t05",
+        "arm=strength_only;grid=transfer64;config=c00-t06",
+        "arm=strength_only;grid=transfer64;config=c00-t07",
+        "arm=strength_only;grid=transfer64;config=c01-t00",
+        "arm=strength_only;grid=transfer64;config=c01-t01",
+        "arm=strength_only;grid=transfer64;config=c01-t02",
+        "arm=strength_only;grid=transfer64;config=c01-t03",
+        "arm=strength_only;grid=transfer64;config=c01-t04",
+        "arm=strength_only;grid=transfer64;config=c01-t05",
+        "arm=strength_only;grid=transfer64;config=c01-t06",
+        "arm=strength_only;grid=transfer64;config=c01-t07",
+        "arm=strength_only;grid=transfer64;config=c02-t00",
+        "arm=strength_only;grid=transfer64;config=c02-t01",
+        "arm=strength_only;grid=transfer64;config=c02-t02",
+        "arm=strength_only;grid=transfer64;config=c02-t03",
+        "arm=strength_only;grid=transfer64;config=c02-t04",
+        "arm=strength_only;grid=transfer64;config=c02-t05",
+        "arm=strength_only;grid=transfer64;config=c02-t06",
+        "arm=strength_only;grid=transfer64;config=c02-t07",
+        "arm=strength_only;grid=transfer64;config=c03-t00",
+        "arm=strength_only;grid=transfer64;config=c03-t01",
+        "arm=strength_only;grid=transfer64;config=c03-t02",
+        "arm=strength_only;grid=transfer64;config=c03-t03",
+        "arm=strength_only;grid=transfer64;config=c03-t04",
+        "arm=strength_only;grid=transfer64;config=c03-t05",
+        "arm=strength_only;grid=transfer64;config=c03-t06",
+        "arm=strength_only;grid=transfer64;config=c03-t07",
+        "arm=strength_only;grid=transfer64;config=c04-t00",
+        "arm=strength_only;grid=transfer64;config=c04-t01",
+        "arm=strength_only;grid=transfer64;config=c04-t02",
+        "arm=strength_only;grid=transfer64;config=c04-t03",
+        "arm=strength_only;grid=transfer64;config=c04-t04",
+        "arm=strength_only;grid=transfer64;config=c04-t05",
+        "arm=strength_only;grid=transfer64;config=c04-t06",
+        "arm=strength_only;grid=transfer64;config=c04-t07",
+        "arm=strength_only;grid=transfer64;config=c05-t00",
+        "arm=strength_only;grid=transfer64;config=c05-t01",
+        "arm=strength_only;grid=transfer64;config=c05-t02",
+        "arm=strength_only;grid=transfer64;config=c05-t03",
+        "arm=strength_only;grid=transfer64;config=c05-t04",
+        "arm=strength_only;grid=transfer64;config=c05-t05",
+        "arm=strength_only;grid=transfer64;config=c05-t06",
+        "arm=strength_only;grid=transfer64;config=c05-t07",
+        "arm=strength_only;grid=transfer64;config=c06-t00",
+        "arm=strength_only;grid=transfer64;config=c06-t01",
+        "arm=strength_only;grid=transfer64;config=c06-t02",
+        "arm=strength_only;grid=transfer64;config=c06-t03",
+        "arm=strength_only;grid=transfer64;config=c06-t04",
+        "arm=strength_only;grid=transfer64;config=c06-t05",
+        "arm=strength_only;grid=transfer64;config=c06-t06",
+        "arm=strength_only;grid=transfer64;config=c06-t07",
+        "arm=strength_only;grid=transfer64;config=c07-t00",
+        "arm=strength_only;grid=transfer64;config=c07-t01",
+        "arm=strength_only;grid=transfer64;config=c07-t02",
+        "arm=strength_only;grid=transfer64;config=c07-t03",
+        "arm=strength_only;grid=transfer64;config=c07-t04",
+        "arm=strength_only;grid=transfer64;config=c07-t05",
+        "arm=strength_only;grid=transfer64;config=c07-t06",
+        "arm=strength_only;grid=transfer64;config=c07-t07"
+      ]
+    },
+    "dedupe_key": "candidate_id plus canonical per-combo action distribution",
+    "format": "arm=<arm namespace>;grid=<grid namespace>;config=<canonical config id>",
+    "lexical_tie_break_identity": "candidate_id",
+    "matrix_row_identity": "candidate_id",
+    "uniqueness_scope": "all fixed arms and all arm-specific grid candidates across every grid"
+  },
   "candidate_outcomes_read": false,
   "complexity_and_duplicates": {
     "blocker_blind_vs_aware": "same two-feature architecture and 64-configuration budget",
@@ -9462,10 +9827,10 @@
     "realized_intervention": "measured separately from structural eligibility using frozen policy-dependent reach and changed action distribution",
     "selector_mask_precedes_threshold": true
   },
-  "design_sha256": "fd17cbc8a134bc853cec37239566979ddf05a98f9c634c49e40d66120a24d2d7",
+  "design_sha256": "cf37d9845bc52eaa141af157c4fce05f290c4a1d4bdce064953c8b35b8007bb2",
   "design_source_identities": {
     "generator_script_sha256": "19591c0d8c433cc62efc4631bd398ebdf4a939083a9910a186ac3216f3b53f01",
-    "module_sha256": "d49d56b868ee60c324aa192ee5ba314d0411b92e50d4731446ab1d392404caac"
+    "module_sha256": "9e3270be9939cf421eaacaab780f4c7e86d5bb1b5959a4cd30c9e4258413aa64"
   },
   "execution_status": "NOT EXECUTABLE: ABSTRACT DESIGN ONLY",
   "feature_transforms": {
@@ -9485,7 +9850,7 @@
     "context_aggregation": "average the matched high/low blocker variants within each board family, then weight board families equally; blocker variants are not independent units",
     "independent_certificate": "verify primal and dual witnesses against exact matrix and candidate hashes",
     "matrix_columns": "distinct frozen opponent behavior",
-    "matrix_rows": "candidate policy",
+    "matrix_rows": "candidate policy candidate_id from candidate_identity_contract",
     "objective": "minimize worst-case regret over declared opponent behaviors with simplex weights and scalar r",
     "opponent_behavior_prior": "uniform over distinct behavioral policy families",
     "optimal_mixture_tie_break": "maximize uniform-prior EV, then lexicographically maximize weights by candidate ID"
@@ -9598,642 +9963,642 @@
     ],
     "configurations": [
       {
-        "candidate_id": "grid-c00-t00",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c00-t01",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c00-t02",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c00-t03",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c00-t04",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c00-t05",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c00-t06",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c00-t07",
         "coefficients": [
           1,
           0,
           0
         ],
+        "config_id": "c00-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c01-t00",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c01-t01",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c01-t02",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c01-t03",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c01-t04",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c01-t05",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c01-t06",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c01-t07",
         "coefficients": [
           0,
           1,
           0
         ],
+        "config_id": "c01-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c02-t00",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c02-t01",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c02-t02",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c02-t03",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c02-t04",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c02-t05",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c02-t06",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c02-t07",
         "coefficients": [
           0,
           0,
           1
         ],
+        "config_id": "c02-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c03-t00",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c03-t01",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c03-t02",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c03-t03",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c03-t04",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c03-t05",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c03-t06",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c03-t07",
         "coefficients": [
           1,
           1,
           0
         ],
+        "config_id": "c03-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c04-t00",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c04-t01",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c04-t02",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c04-t03",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c04-t04",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c04-t05",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c04-t06",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c04-t07",
         "coefficients": [
           1,
           0,
           1
         ],
+        "config_id": "c04-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c05-t00",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c05-t01",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c05-t02",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c05-t03",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c05-t04",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c05-t05",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c05-t06",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c05-t07",
         "coefficients": [
           0,
           1,
           1
         ],
+        "config_id": "c05-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c06-t00",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c06-t01",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c06-t02",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c06-t03",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c06-t04",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c06-t05",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c06-t06",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c06-t07",
         "coefficients": [
           1,
           1,
           1
         ],
+        "config_id": "c06-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c07-t00",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c07-t01",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c07-t02",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c07-t03",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c07-t04",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c07-t05",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c07-t06",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c07-t07",
         "coefficients": [
           2,
           1,
           -1
         ],
+        "config_id": "c07-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       }
@@ -10321,578 +10686,578 @@
     ],
     "configurations": [
       {
-        "candidate_id": "grid-c00-t00",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c00-t01",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c00-t02",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c00-t03",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c00-t04",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c00-t05",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c00-t06",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c00-t07",
         "coefficients": [
           1,
           0
         ],
+        "config_id": "c00-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c01-t00",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c01-t01",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c01-t02",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c01-t03",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c01-t04",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c01-t05",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c01-t06",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c01-t07",
         "coefficients": [
           0,
           1
         ],
+        "config_id": "c01-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c02-t00",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c02-t01",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c02-t02",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c02-t03",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c02-t04",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c02-t05",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c02-t06",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c02-t07",
         "coefficients": [
           1,
           1
         ],
+        "config_id": "c02-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c03-t00",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c03-t01",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c03-t02",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c03-t03",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c03-t04",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c03-t05",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c03-t06",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c03-t07",
         "coefficients": [
           2,
           1
         ],
+        "config_id": "c03-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c04-t00",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c04-t01",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c04-t02",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c04-t03",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c04-t04",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c04-t05",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c04-t06",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c04-t07",
         "coefficients": [
           1,
           2
         ],
+        "config_id": "c04-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c05-t00",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c05-t01",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c05-t02",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c05-t03",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c05-t04",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c05-t05",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c05-t06",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c05-t07",
         "coefficients": [
           1,
           -1
         ],
+        "config_id": "c05-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c06-t00",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c06-t01",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c06-t02",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c06-t03",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c06-t04",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c06-t05",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c06-t06",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c06-t07",
         "coefficients": [
           -1,
           1
         ],
+        "config_id": "c06-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       },
       {
-        "candidate_id": "grid-c07-t00",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t00",
         "threshold_denominator": 8,
         "threshold_numerator": 0
       },
       {
-        "candidate_id": "grid-c07-t01",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t01",
         "threshold_denominator": 8,
         "threshold_numerator": 1
       },
       {
-        "candidate_id": "grid-c07-t02",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t02",
         "threshold_denominator": 8,
         "threshold_numerator": 2
       },
       {
-        "candidate_id": "grid-c07-t03",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t03",
         "threshold_denominator": 8,
         "threshold_numerator": 3
       },
       {
-        "candidate_id": "grid-c07-t04",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t04",
         "threshold_denominator": 8,
         "threshold_numerator": 4
       },
       {
-        "candidate_id": "grid-c07-t05",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t05",
         "threshold_denominator": 8,
         "threshold_numerator": 5
       },
       {
-        "candidate_id": "grid-c07-t06",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t06",
         "threshold_denominator": 8,
         "threshold_numerator": 6
       },
       {
-        "candidate_id": "grid-c07-t07",
         "coefficients": [
           2,
           -1
         ],
+        "config_id": "c07-t07",
         "threshold_denominator": 8,
         "threshold_numerator": 7
       }

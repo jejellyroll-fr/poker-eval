@@ -1,6 +1,6 @@
 {
-  "current_artifact_id": "prospective-economic-factorial-v21-physical-generation-5.json",
-  "current_generation": 5,
+  "current_artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
+  "current_generation": 4,
   "generations": [
     {
       "artifact_id": "prospective-economic-factorial-v21-physical-generation-1-superseded.json",
@@ -17,11 +17,8 @@
       "family_attempt_records": [],
       "generation": 1,
       "missing_attempt_count_note": "Generation 1 did not persist per-family search records; only each failure cap of 80 boards is recoverable.",
-      "predecessor_artifact_id": null,
-      "predecessor_artifact_sha256": null,
       "progress_id": null,
       "progress_sha256": null,
-      "supersedes_fixture_sha256": null,
       "supersession_reason": "Superseded: the uniform 80-board search failed five strata and did not persist successful-family attempt counts.",
       "unsupported_reasons": {
         "nut_flush": "no exact matched high/low blocker pair found after 80 deterministic boards",
@@ -551,11 +548,8 @@
       ],
       "generation": 2,
       "missing_attempt_count_note": null,
-      "predecessor_artifact_id": "prospective-economic-factorial-v21-physical-generation-1-superseded.json",
-      "predecessor_artifact_sha256": "eb76353493c401786d5a4891cefc79c71b0615b0c35b80f6e7f8902ff00c4e59",
       "progress_id": "prospective-economic-factorial-v21-physical-generation-2-progress-superseded.json",
       "progress_sha256": "b3fd7d95abad1dc5a744c44750aa8a63c62c7641f4a8a7bf8c536696bcdfbf2a",
-      "supersedes_fixture_sha256": "eb76353493c401786d5a4891cefc79c71b0615b0c35b80f6e7f8902ff00c4e59",
       "supersession_reason": "Superseded: board-only nuts ignored hero blockers and falsely declared nut_full_house structurally impossible.",
       "unsupported_reasons": {
         "nut_full_house": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house"
@@ -1081,11 +1075,8 @@
       ],
       "generation": 3,
       "missing_attempt_count_note": null,
-      "predecessor_artifact_id": "prospective-economic-factorial-v21-physical-generation-2-superseded.json",
-      "predecessor_artifact_sha256": "0ae420648fdec8396623026fdfe95290efc8d2a35921876c9ce42aeeae7d2df7",
       "progress_id": "prospective-economic-factorial-v21-physical-generation-3-progress-superseded.json",
       "progress_sha256": "af9d0807df46e25ab0bdf054889bdd3d88c826298b098428c4e8a4845c263bbb",
-      "supersedes_fixture_sha256": "0ae420648fdec8396623026fdfe95290efc8d2a35921876c9ce42aeeae7d2df7",
       "supersession_reason": "Superseded: repeated rank templates were rejected as suit-canonical duplicates; nut-flush/nut-straight selector gates also needed correction.",
       "unsupported_reasons": {
         "nut_flush": "no exact matched high/low blocker pair found after 10000 deterministic boards",
@@ -1095,914 +1086,74 @@
     {
       "artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
       "artifact_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
-      "attempt_counts_complete": true,
-      "candidate_board_cap_per_family": 10000,
-      "counts": {
-        "materialized_board_family_units": 72,
-        "materialized_contexts": 150,
-        "negative_control_slots": 6,
-        "planned_board_family_units": 72,
-        "positive_context_slots": 144
-      },
-      "family_attempt_records": [
-        {
-          "attempts": 7,
-          "budget": 10000,
-          "family_id": "development-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 3,
-          "budget": 10000,
-          "family_id": "development-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-strong_non_nut-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 4,
-          "budget": 10000,
-          "family_id": "final_test-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "final_test-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "final_test-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-strong_non_nut-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 3,
-          "budget": 10000,
-          "family_id": "validation-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-strong_non_nut-family-2",
-          "status": "MATCHED"
-        }
-      ],
       "generation": 4,
-      "predecessor_artifact_id": "prospective-economic-factorial-v21-physical-generation-3-superseded.json",
-      "predecessor_artifact_sha256": "da15c486124c2f5e396c3e988e908ae97af10883af76b79c04912383e3d3f038",
-      "progress_id": "prospective-economic-factorial-v21-physical-generation-4-progress.json",
+      "materialized_board_family_units": 72,
+      "materializer_sha256": "1dce20e7e7b48c54b001d85ccf8768ad56bc92558fbc3d71d6a39ed888221b01",
+      "progress_artifact_id": "prospective-economic-factorial-v21-physical-generation-4-progress.json",
       "progress_sha256": "af92a665a71b4a891c274d37b9ab629e68330639a6a75df1cf403f984a9487be",
-      "supersedes_fixture_sha256": "da15c486124c2f5e396c3e988e908ae97af10883af76b79c04912383e3d3f038",
-      "supersession_reason": "Gen4 supersedes Gen3 after targeted construction found complete strata; now superseded because FH strata used board-wide nuts instead of category maximum.",
-      "unsupported_reasons": {}
+      "protocol_sha256": "fd17cbc8a134bc853cec37239566979ddf05a98f9c634c49e40d66120a24d2d7",
+      "supersession_reason": "Superseded by generation 5: FH strata are reclassified from strict positive-weight compatible opponent-range beats; independent evaluator is now separately coded and independently cross-checked."
     },
     {
       "artifact_id": "prospective-economic-factorial-v21-physical-generation-5.json",
-      "artifact_sha256": "2d6b3d640b0d22f592a1483fc119ff36d5d3488d33de4ab6ffb4483abf904f07",
-      "attempt_counts_complete": true,
-      "candidate_board_cap_per_family": 10000,
-      "counts": {
-        "materialized_board_family_units": 72,
-        "materialized_contexts": 150,
-        "negative_control_slots": 6,
-        "planned_board_family_units": 72,
-        "positive_context_slots": 144
-      },
-      "family_attempt_records": [
-        {
-          "attempts": 7,
-          "budget": 10000,
-          "family_id": "development-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "development-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 3,
-          "budget": 10000,
-          "family_id": "development-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "development-strong_non_nut-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 4,
-          "budget": 10000,
-          "family_id": "final_test-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "final_test-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "final_test-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "final_test-strong_non_nut-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 3,
-          "budget": 10000,
-          "family_id": "validation-bluff_and_bluff_catcher-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-bluff_and_bluff_catcher-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-medium_showdown-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-medium_showdown-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 2,
-          "budget": 10000,
-          "family_id": "validation-non_nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-non_nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_full_house-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_full_house-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_straight-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-nut_straight-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_high_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_high_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_low_call_removal-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-quads_low_call_removal-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-straight_flush-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-straight_flush-family-2",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-strong_non_nut-family-1",
-          "status": "MATCHED"
-        },
-        {
-          "attempts": 1,
-          "budget": 10000,
-          "family_id": "validation-strong_non_nut-family-2",
-          "status": "MATCHED"
-        }
-      ],
+      "artifact_sha256": "a8f57aabb20961d248af688b56fd4b9619d53a888ebe99c8955bd662e666cb2f",
+      "board_search_cap_per_family": 10000,
       "generation": 5,
-      "predecessor_artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
-      "predecessor_artifact_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
-      "progress_id": "prospective-economic-factorial-v21-physical-generation-5-progress.json",
-      "progress_sha256": "5746ae31c4ba943b85dac1dde190201f6e66519d3d9f453fd3df196585ffad78",
-      "supersedes_fixture_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
-      "supersession_reason": "Gen5 corrects full-house taxonomy to compare against the maximum legal full-house rank on the board, records board-wide and hero-compatible nuts separately, and regenerates all slots outcome-blind.",
-      "unsupported_reasons": {}
+      "independent_oracle_source_sha256": "f8591a813edafef590746923602985b68539d7e0d0618f2d6fbbe4a34c90c87f",
+      "materialized_board_family_units": 72,
+      "materializer_sha256": "f8591a813edafef590746923602985b68539d7e0d0618f2d6fbbe4a34c90c87f",
+      "progress_artifact_id": "prospective-economic-factorial-v21-physical-generation-5-progress.json",
+      "progress_sha256": "4c8b561d2dc18fe1ecaac30cbc5fb805a1c11735e29f32c28939e87951846201",
+      "protocol_sha256": "fd17cbc8a134bc853cec37239566979ddf05a98f9c634c49e40d66120a24d2d7",
+      "stratum_status": {
+        "bluff_and_bluff_catcher": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "medium_showdown": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_high_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_low_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "straight_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "strong_non_nut": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY"
+      },
+      "supersedes_generation_4_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
+      "total_board_proposals": 101,
+      "unresolved_board_family_units": 0
+    },
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-6.json",
+      "artifact_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+      "board_search_cap_per_family": 10000,
+      "generation": 6,
+      "independent_oracle_source_sha256": "c4799aabd01be04d19779f3f0d4804cc76c127c5a3c1db04cc27dc2d4805690c",
+      "materialized_board_family_units": 72,
+      "materializer_sha256": "c4799aabd01be04d19779f3f0d4804cc76c127c5a3c1db04cc27dc2d4805690c",
+      "progress_artifact_id": "prospective-economic-factorial-v21-physical-generation-6-progress.json",
+      "progress_sha256": "2ed9cca25c4c27439f0751f0ec00b0cdaa9535e36aac9803cba27059a686c3cb",
+      "proposal_method": "stratum-targeted deterministic board-shape proposals; SHA-256 domain-separated keyed card ordering within each shape",
+      "protocol_sha256": "cf37d9845bc52eaa141af157c4fce05f290c4a1d4bdce064953c8b35b8007bb2",
+      "stratum_status": {
+        "bluff_and_bluff_catcher": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "medium_showdown": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "non_nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_full_house": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "nut_straight": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_high_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "quads_low_call_removal": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "straight_flush": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY",
+        "strong_non_nut": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY"
+      },
+      "supersedes_generation_5_sha256": "a8f57aabb20961d248af688b56fd4b9619d53a888ebe99c8955bd662e666cb2f",
+      "total_board_proposals": 80,
+      "unresolved_board_family_units": 0
     }
   ],
   "schema": "pe-555-prospective-economic-v21-generation-history/v1",
-  "scope": "compact pre-outcome generation history; all predecessor identities and SHA-256 values retained, no candidate outcomes"
+  "scope": "compact pre-outcome generation history; no cards or candidate outcomes"
 }

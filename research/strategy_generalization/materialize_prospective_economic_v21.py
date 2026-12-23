@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
-import random
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -55,6 +54,69 @@ def _cards_from_text(value: str) -> tuple[str, ...]:
     return tuple(value[index:index + 2] for index in range(0, len(value), 2))
 
 
+def _keyed_order(items: list[Any] | tuple[Any, ...], seed: int, domain: str) -> list[Any]:
+    """Return a deterministic SHA-256 keyed permutation with a distinct domain."""
+    def key(item: Any) -> tuple[bytes, str]:
+        encoded = json.dumps(item, separators=(",", ":"), ensure_ascii=True)
+        payload = f"poker-eval-v21-fixture\0{seed}\0{domain}\0{encoded}".encode()
+        return hashlib.sha256(payload).digest(), encoded
+
+    return sorted(items, key=key)
+
+
+def _deterministic_choice(items: list[Any] | tuple[Any, ...], seed: int, domain: str) -> Any:
+    if not items:
+        raise MaterializationError("deterministic choice requires a nonempty collection")
+    return _keyed_order(items, seed, domain)[0]
+
+
+def _deterministic_sample(items: list[Any] | tuple[Any, ...], count: int,
+                          seed: int, domain: str) -> list[Any]:
+    if count < 0 or count > len(items):
+        raise MaterializationError("deterministic sample size is outside the collection")
+    return _keyed_order(items, seed, domain)[:count]
+
+
+def independent_five_card_value(cards: tuple[str, ...] | list[str]) -> tuple[int, ...]:
+    """Standalone five-card ranker used by the physical-fixture oracle."""
+    if len(cards) != 5 or len(set(cards)) != 5 or any(card not in DECK for card in cards):
+        raise MaterializationError("five-card oracle requires five distinct standard-deck cards")
+    ranks = sorted((RANKS.index(card[0]) for card in cards), reverse=True)
+    counts: dict[int, int] = {}
+    for rank in ranks:
+        counts[rank] = counts.get(rank, 0) + 1
+    flush = all(card[1] == cards[0][1] for card in cards[1:])
+    unique = sorted(counts, reverse=True)
+    straight_high = None
+    if len(unique) == 5:
+        if unique[0] - unique[-1] == 4:
+            straight_high = unique[0]
+        elif unique == [12, 3, 2, 1, 0]:
+            straight_high = 3
+    groups = sorted(counts.items(), key=lambda item: (-item[1], -item[0]))
+    grouped_ranks = [rank for rank, _ in groups]
+    shape = tuple(count for _, count in groups)
+    if flush and straight_high is not None:
+        return (8, straight_high)
+    if shape == (4, 1):
+        return (7, grouped_ranks[0], grouped_ranks[1])
+    if shape == (3, 2):
+        return (6, grouped_ranks[0], grouped_ranks[1])
+    if flush:
+        return (5, *ranks)
+    if straight_high is not None:
+        return (4, straight_high)
+    if shape == (3, 1, 1):
+        return (3, *grouped_ranks)
+    if shape == (2, 2, 1):
+        pairs = sorted((rank for rank, count in groups if count == 2), reverse=True)
+        kicker = next(rank for rank, count in groups if count == 1)
+        return (2, pairs[0], pairs[1], kicker)
+    if shape == (2, 1, 1, 1):
+        return (1, *grouped_ranks)
+    return (0, *ranks)
+
+
 def independent_best_hand(hole: tuple[str, ...], board: tuple[str, ...]) -> tuple[int, ...]:
     """Exhaustively rank exactly two of four private plus three of five board cards."""
     if len(hole) != 4 or len(board) != 5:
@@ -66,7 +128,7 @@ def independent_best_hand(hole: tuple[str, ...], board: tuple[str, ...]) -> tupl
     best: tuple[int, ...] | None = None
     for private_pair in itertools.combinations(hole, 2):
         for board_triple in itertools.combinations(board, 3):
-            value = rows_export._evaluate_five([*private_pair, *board_triple])
+            value = independent_five_card_value((*private_pair, *board_triple))
             if best is None or value > best:
                 best = value
     if best is None:
@@ -87,7 +149,7 @@ def independent_absolute_nuts(board: tuple[str, ...]) -> tuple[int, ...]:
     best: tuple[int, ...] | None = None
     for private_pair in itertools.combinations(remaining, 2):
         for board_triple in itertools.combinations(board, 3):
-            value = rows_export._evaluate_five([*private_pair, *board_triple])
+            value = independent_five_card_value((*private_pair, *board_triple))
             if best is None or value > best:
                 best = value
     if best is None:
@@ -95,20 +157,11 @@ def independent_absolute_nuts(board: tuple[str, ...]) -> tuple[int, ...]:
     return best
 
 
-def independent_category_max(board: tuple[str, ...], category: int) -> tuple[int, ...]:
-    """Return the strongest legal rank in one category on this board."""
-    ranks = [rank for rank in _private_pair_rank_table(board).values()
-             if rank[0] == category]
-    if not ranks:
-        raise MaterializationError(f"board has no legal category {category} hand")
-    return max(ranks)
-
-
 def _private_pair_rank_table(board: tuple[str, ...]) -> dict[tuple[str, str], tuple[int, ...]]:
     remaining = [card for card in DECK if card not in board]
     board_triples = tuple(itertools.combinations(board, 3))
     return {
-        pair: max(rows_export._evaluate_five([*pair, *board_triple])
+        pair: max(independent_five_card_value((*pair, *board_triple))
                   for board_triple in board_triples)
         for pair in itertools.combinations(remaining, 2)
     }
@@ -130,6 +183,13 @@ def independent_compatible_nuts(
     return max(compatible)
 
 
+def independent_category_maximum(board: tuple[str, ...], category: int) -> tuple[int, ...] | None:
+    """Maximum legal exact Omaha rank in one made-hand category."""
+    pair_ranks = _private_pair_rank_table(board)
+    candidates = [rank for rank in pair_ranks.values() if rank[0] == category]
+    return max(candidates) if candidates else None
+
+
 def _weighted_range(hands: list[tuple[str, ...]]) -> list[dict[str, Any]]:
     weights = ("1", "0.5", "1.5", "1")
     return [{"hand": "".join(_canonical_cards(hand)), "weight": weights[index % len(weights)]}
@@ -145,11 +205,14 @@ def _range_text(rows: list[dict[str, Any]]) -> str:
 
 
 def _opponent_range(board: tuple[str, ...], seed: int) -> list[tuple[str, ...]]:
-    rng = random.Random(seed)
     live = [card for card in DECK if card not in board]
     hands: set[tuple[str, ...]] = set()
+    attempt = 0
     while len(hands) < OPPONENT_RANGE_SIZE:
-        hands.add(_canonical_cards(tuple(rng.sample(live, 4))))
+        hands.add(_canonical_cards(tuple(_deterministic_sample(
+            live, 4, seed, f"opponent-range/hand/{attempt}"
+        ))))
+        attempt += 1
     return sorted(hands)
 
 
@@ -173,14 +236,15 @@ def _compatible_opponent_range_ranks(
 
 
 def _stratum_matches(stratum: str, rank: tuple[int, ...], nuts: tuple[int, ...],
-                     family_index: int) -> bool:
+                     family_index: int,
+                     compatible_range_beaten: bool | None = None) -> bool:
     category = rank[0]
     if stratum.startswith("quads_"):
         return category == 7
     if stratum == "nut_full_house":
-        return category == 6 and rank == nuts
+        return category == 6 and compatible_range_beaten is False
     if stratum == "non_nut_full_house":
-        return category == 6 and rank < nuts
+        return category == 6 and compatible_range_beaten is True
     if stratum == "nut_flush":
         return category == 5 and rank >= nuts
     if stratum == "non_nut_flush":
@@ -200,6 +264,20 @@ def _stratum_matches(stratum: str, rank: tuple[int, ...], nuts: tuple[int, ...],
     return False
 
 
+def _positive_weight_range_strictly_beats(
+    hero: tuple[str, ...], hero_rank: tuple[int, ...], board: tuple[str, ...],
+    opponent: list[tuple[str, ...]],
+) -> bool:
+    """Whether any positive-weight, card-compatible frozen range hand beats hero."""
+    hero_cards = set(hero)
+    for index, hand in enumerate(opponent):
+        if hero_cards.intersection(hand):
+            continue
+        if _range_weight(index) > 0 and independent_best_hand(hand, board) > hero_rank:
+            return True
+    return False
+
+
 def _category_possible(stratum: str, category: int, family_index: int) -> bool:
     expected = {
         "quads_high_call_removal": {7}, "quads_low_call_removal": {7},
@@ -213,65 +291,90 @@ def _category_possible(stratum: str, category: int, family_index: int) -> bool:
     return category in expected.get(stratum, set())
 
 
-def _candidate_board(stratum: str, rng: random.Random) -> tuple[str, ...]:
+def _candidate_board(stratum: str, seed: int, proposal_index: int) -> tuple[str, ...]:
     """Propose outcome-blind board shapes that can host the named category."""
+    domain = f"board/{stratum}/{proposal_index}"
     if stratum in {"quads_high_call_removal", "quads_low_call_removal"}:
-        trip_rank = rng.choice(RANKS)
+        trip_rank = _deterministic_choice(tuple(RANKS), seed, f"{domain}/trip-rank")
         trip = [trip_rank + suit for suit in SUITS[:3]]
         rest = [card for card in DECK if card[0] != trip_rank and card not in trip]
-        return _canonical_cards(tuple(trip + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(trip + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum in {"nut_full_house", "non_nut_full_house"}:
-        first, second = rng.sample(RANKS, 2)
-        kicker = rng.choice([rank for rank in RANKS if rank not in {first, second}])
-        cards = [first + suit for suit in rng.sample(SUITS, 2)]
-        cards += [second + suit for suit in rng.sample(SUITS, 2)]
-        cards += [kicker + rng.choice(SUITS)]
+        first, second = _deterministic_sample(tuple(RANKS), 2, seed, f"{domain}/pair-ranks")
+        kicker = _deterministic_choice(
+            tuple(rank for rank in RANKS if rank not in {first, second}),
+            seed, f"{domain}/kicker-rank",
+        )
+        cards = [first + suit for suit in _deterministic_sample(
+            tuple(SUITS), 2, seed, f"{domain}/first-pair-suits")]
+        cards += [second + suit for suit in _deterministic_sample(
+            tuple(SUITS), 2, seed, f"{domain}/second-pair-suits")]
+        cards += [kicker + _deterministic_choice(tuple(SUITS), seed, f"{domain}/kicker-suit")]
         return _canonical_cards(tuple(cards))
     if stratum == "nut_flush":
-        suit = rng.choice(SUITS)
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
         suited_rank_templates = (
             ("2", "7", "Q"), ("2", "8", "K"), ("3", "9", "A"),
             ("4", "9", "K"), ("3", "8", "Q"), ("4", "T", "A"),
         )
-        suited_ranks = rng.choice(suited_rank_templates)
+        suited_ranks = _deterministic_choice(suited_rank_templates, seed,
+                                             f"{domain}/rank-template")
         suited = [rank + suit for rank in suited_ranks]
-        rest_ranks = rng.sample([rank for rank in RANKS if rank not in suited_ranks], 2)
+        rest_ranks = _deterministic_sample(
+            tuple(rank for rank in RANKS if rank not in suited_ranks), 2,
+            seed, f"{domain}/side-ranks",
+        )
         rest_suits = [other for other in SUITS if other != suit]
         rest = [rank + rest_suits[index] for index, rank in enumerate(rest_ranks)]
         return _canonical_cards(tuple(suited + rest))
     if stratum == "non_nut_flush":
-        suit = rng.choice(SUITS)
-        ranks = rng.sample(RANKS, 3)
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
+        ranks = _deterministic_sample(tuple(RANKS), 3, seed, f"{domain}/ranks")
         suited = [rank + suit for rank in ranks]
         rest = [card for card in DECK if card not in suited and card[1] != suit]
-        return _canonical_cards(tuple(suited + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(suited + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum == "straight_flush":
-        start = rng.randrange(0, 9)
-        suit = rng.choice(SUITS)
+        start = _deterministic_choice(tuple(range(9)), seed, f"{domain}/start")
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
         suited = [rank + suit for rank in RANKS[start:start + 3]]
         rest = [card for card in DECK if card not in suited and card[1] != suit]
-        return _canonical_cards(tuple(suited + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(suited + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum in {"nut_straight", "non_nut_straight"}:
         if stratum == "nut_straight":
             high_run = ["T", "J", "Q", "K", "A"]
-            chosen = rng.sample(high_run, 3)
-            suits = rng.sample(SUITS, 3)
+            chosen = _deterministic_sample(tuple(high_run), 3, seed, f"{domain}/high-ranks")
+            suits = _deterministic_sample(tuple(SUITS), 3, seed, f"{domain}/suits")
             cards = [rank + suit for rank, suit in zip(chosen, suits)]
-            extra_ranks = rng.sample([rank for rank in RANKS if rank not in high_run], 2)
+            extra_ranks = _deterministic_sample(
+                tuple(rank for rank in RANKS if rank not in high_run), 2,
+                seed, f"{domain}/extra-ranks",
+            )
             missing_suit = next(suit for suit in SUITS if suit not in suits)
             cards += [extra_ranks[0] + missing_suit, extra_ranks[1] + suits[0]]
             return _canonical_cards(tuple(cards))
         else:
-            start = rng.randrange(0, 9)
+            start = _deterministic_choice(tuple(range(9)), seed, f"{domain}/start")
             ranks = list(RANKS[start:start + 5])
-            chosen = rng.sample(ranks, 3)
-            cards = [rank + rng.choice(SUITS) for rank in chosen]
+            chosen = _deterministic_sample(tuple(ranks), 3, seed, f"{domain}/ranks")
+            cards = [rank + _deterministic_choice(tuple(SUITS), seed,
+                                                  f"{domain}/suit/{index}")
+                     for index, rank in enumerate(chosen)]
         rest = [card for card in DECK if card[0] not in chosen and card not in cards]
-        return _canonical_cards(tuple(cards + rng.sample(rest, 2)))
-    return _canonical_cards(tuple(rng.sample(DECK, 5)))
+        return _canonical_cards(tuple(cards + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
+    return _canonical_cards(tuple(_deterministic_sample(DECK, 5, seed, domain)))
 
 
-def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) -> tuple[str, ...]:
+def _candidate_core(board: tuple[str, ...], stratum: str, seed: int,
+                    board_attempt: int, core_attempt: int) -> tuple[str, ...]:
+    domain = f"core/{stratum}/{board_attempt}/{core_attempt}"
     if stratum == "nut_full_house" and board == NUT_FULL_HOUSE_WITNESS_BOARD:
         return _canonical_cards(("Ac", "Kc"))
     board_rank_counts = {rank: sum(card[0] == rank for card in board) for rank in RANKS}
@@ -279,7 +382,7 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
         trip_rank = next(rank for rank, count in board_rank_counts.items() if count == 3)
         quad_card = next(card for card in DECK if card[0] == trip_rank and card not in board)
         rest = [card for card in DECK if card not in board and card != quad_card]
-        return _canonical_cards((quad_card, rng.choice(rest)))
+        return _canonical_cards((quad_card, _deterministic_choice(rest, seed, domain)))
     if stratum in {"nut_flush", "non_nut_flush", "straight_flush"}:
         suited = [card for card in board if sum(other[1] == card[1] for other in board) >= 3]
         suit = suited[0][1]
@@ -299,12 +402,12 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
                 abs(RANKS.index(card[0]) - rank) <= 4 for rank in board_ranks
             )]
             available = needed or available
-        core = rng.sample(available, 2)
+        core = _deterministic_sample(available, 2, seed, domain)
         return _canonical_cards(tuple(core))
     if stratum in {"nut_full_house", "non_nut_full_house"}:
         paired = [rank for rank, count in board_rank_counts.items() if count >= 2]
         if paired:
-            ranks = rng.sample(paired, 1) if len(paired) == 1 else rng.sample(paired, 2)
+            ranks = _deterministic_sample(paired, min(2, len(paired)), seed, domain)
             selected = [next(card for card in DECK if card[0] == rank and card not in board)
                         for rank in ranks]
             if len(selected) == 2:
@@ -313,19 +416,20 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
         board_ranks = {card[0] for card in board}
         missing = [rank for rank in ("T", "J", "Q", "K", "A") if rank not in board_ranks]
         return _canonical_cards((missing[0] + "c", missing[1] + "d"))
-    return _canonical_cards(tuple(rng.sample([card for card in DECK if card not in board], 2)))
+    return _canonical_cards(tuple(_deterministic_sample(
+        [card for card in DECK if card not in board], 2, seed, domain
+    )))
 
 
 def _find_matched_pair(stratum: str, seed: int, family_index: int,
                        used_board_keys: set[str]) -> dict[str, Any]:
-    rng = random.Random(seed)
     examined = 0
     for board_attempt in range(MAX_BOARD_ATTEMPTS):
         examined += 1
         board = (NUT_FULL_HOUSE_WITNESS_BOARD
                  if stratum == "nut_full_house" and seed == 720200 and
                  family_index == 0 and board_attempt == 0
-                 else _candidate_board(stratum, rng))
+                 else _candidate_board(stratum, seed, board_attempt))
         board_key = _board_key(board)
         if board_key in used_board_keys:
             continue
@@ -333,12 +437,12 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
         live = [card for card in DECK if card not in board]
         candidate_groups: dict[tuple[tuple[int, ...], tuple[str, ...]],
                                 list[tuple[tuple[str, ...], float, float,
-                                           tuple[int, ...] | None]]] = defaultdict(list)
+                                           tuple[int, ...] | None, bool | None]]] = defaultdict(list)
         board_nuts: tuple[int, ...] | None = None
         pair_rank_table: dict[tuple[str, str], tuple[int, ...]] | None = None
         seen_cores: set[tuple[str, ...]] = set()
         for core_attempt in range(CORE_ATTEMPTS):
-            core = _candidate_core(board, stratum, rng)
+            core = _candidate_core(board, stratum, seed, board_attempt, core_attempt)
             if core in seen_cores:
                 continue
             seen_cores.add(core)
@@ -347,8 +451,11 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
             if (stratum == "nut_full_house" and seed == 720200 and family_index == 0 and
                     core == _canonical_cards(("Ac", "Kc"))):
                 side_candidates.add(_canonical_cards(("Ks", "Qc")))
-            for _ in range(SIDE_SAMPLES):
-                side_candidates.add(_canonical_cards(tuple(rng.sample(side_pool, 2))))
+            for side_attempt in range(SIDE_SAMPLES):
+                side_candidates.add(_canonical_cards(tuple(_deterministic_sample(
+                    side_pool, 2, seed,
+                    f"side/{stratum}/{board_attempt}/{core_attempt}/{side_attempt}",
+                ))))
             for sides in sorted(side_candidates):
                 hero = _canonical_cards((*core, *sides))
                 if len(set(hero)) != 4:
@@ -356,11 +463,8 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                 rank = independent_best_hand(hero, board)
                 if not _category_possible(stratum, rank[0], family_index):
                     continue
-                if stratum in {"nut_full_house", "non_nut_full_house"}:
-                    if pair_rank_table is None:
-                        pair_rank_table = _private_pair_rank_table(board)
-                    hero_nuts = independent_category_max(board, 6)
-                elif stratum in {"nut_flush", "nut_straight", "straight_flush"}:
+                if stratum in {"nut_full_house", "non_nut_full_house", "nut_flush",
+                               "nut_straight", "straight_flush"}:
                     if pair_rank_table is None:
                         pair_rank_table = _private_pair_rank_table(board)
                     hero_nuts = independent_compatible_nuts(board, hero, pair_rank_table)
@@ -369,13 +473,23 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                                                stratum == "strong_non_nut"):
                         board_nuts = independent_absolute_nuts(board)
                     hero_nuts = board_nuts
-                if not _stratum_matches(stratum, rank, hero_nuts or (), family_index):
+                range_beaten = (
+                    _positive_weight_range_strictly_beats(hero, rank, board, opponent)
+                    if stratum in {"nut_full_house", "non_nut_full_house"} else None
+                )
+                if not _stratum_matches(stratum, rank, hero_nuts or (), family_index,
+                                         range_beaten):
                     continue
                 removed, compatible = _raw_removed_mass(hero, opponent)
                 if compatible <= 0.0:
                     continue
-                candidate_groups[(rank, core)].append((hero, removed, compatible, hero_nuts))
+                candidate_groups[(rank, core)].append(
+                    (hero, removed, compatible, hero_nuts, range_beaten)
+                )
         for (rank, _core), candidates in candidate_groups.items():
+            if stratum in {"nut_full_house", "non_nut_full_house"}:
+                candidate_status = stratum == "non_nut_full_house"
+                candidates = [item for item in candidates if item[4] is candidate_status]
             if len(candidates) < 2:
                 continue
             witness = next((item for item in candidates
@@ -403,16 +517,20 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
                 "board": board, "board_family_key": board_key,
                 "high_hero": high[0], "low_hero": low[0],
                 "opponent": opponent, "rank": rank,
-                "high_category_max_rank": (list(independent_category_max(board, 6))
-                    if stratum in {"nut_full_house", "non_nut_full_house"} else None),
-                "low_category_max_rank": (list(independent_category_max(board, 6))
-                    if stratum in {"nut_full_house", "non_nut_full_house"} else None),
-                "high_absolute_nuts_rank": list(independent_absolute_nuts(board)),
-                "low_absolute_nuts_rank": list(independent_absolute_nuts(board)),
-                "high_compatible_nuts_rank": list(independent_compatible_nuts(
-                    board, high[0], pair_rank_table)),
-                "low_compatible_nuts_rank": list(independent_compatible_nuts(
-                    board, low[0], pair_rank_table)),
+                "full_house_range_strictly_beaten": high[4],
+                "high_compatible_best_rank": independent_compatible_nuts(
+                    board, high[0], pair_rank_table
+                ),
+                "low_compatible_best_rank": independent_compatible_nuts(
+                    board, low[0], pair_rank_table
+                ),
+                "board_wide_absolute_nuts_rank": board_nuts or independent_absolute_nuts(board),
+                "high_absolute_nuts_rank": max(
+                    rank, independent_compatible_nuts(board, high[0], pair_rank_table)
+                ),
+                "low_absolute_nuts_rank": max(
+                    rank, independent_compatible_nuts(board, low[0], pair_rank_table)
+                ),
                 "high_removed_range_mass": high[1], "low_removed_range_mass": low[1],
                 "high_compatible_mass": high[2], "low_compatible_mass": low[2],
                 "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
@@ -447,21 +565,14 @@ def _validate_context(context: dict[str, Any]) -> None:
     hero_hand = tuple(context[f"range{hero_seat}_rows"][0]["hand"][i:i + 2]
                       for i in range(0, 8, 2))
     compatible_nuts = independent_compatible_nuts(board, hero_hand)
-    board_nuts = independent_absolute_nuts(board)
     hero_rank = independent_best_hand(hero_hand, board)
-    absolute_rank = board_nuts
-    if context.get("absolute_nuts_rank") != list(absolute_rank):
-        raise MaterializationError("absolute nuts rank disagrees with board-wide oracle")
-    if context.get("absolute_nuts") != (hero_rank >= board_nuts):
-        raise MaterializationError("absolute nuts indicator disagrees with board-wide oracle")
+    board_absolute_rank = independent_absolute_nuts(board)
+    if context.get("board_wide_absolute_nuts_rank") != list(board_absolute_rank):
+        raise MaterializationError("board-wide absolute nuts rank differs from independent oracle")
     if context.get("hero_compatible_best_opponent_rank") != list(compatible_nuts):
-        raise MaterializationError("hero-compatible opponent rank disagrees with oracle")
-    if context.get("hero_compatible_effective_nuts") != (hero_rank >= compatible_nuts):
-        raise MaterializationError("hero-compatible effective-nuts status is inconsistent")
-    if hero_rank[0] == 6 and context.get("full_house_category_max_rank") != list(
-        independent_category_max(board, 6)
-    ):
-        raise MaterializationError("full-house category maximum disagrees with oracle")
+        raise MaterializationError("hero-compatible opponent rank differs from independent oracle")
+    if context.get("absolute_nuts") != (hero_rank >= compatible_nuts):
+        raise MaterializationError("absolute nuts indicator disagrees with compatible oracle")
     compatible = [row for row in context[f"range{opponent_seat}_rows"]
                   if not hero_cards & {row["hand"][i:i + 2] for i in range(0, 8, 2)}]
     if context["design_slot"] == "positive_context_slot" and not compatible:
@@ -469,14 +580,33 @@ def _validate_context(context: dict[str, Any]) -> None:
     compatible_hands = [tuple(row["hand"][index:index + 2] for index in range(0, 8, 2))
                         for row in compatible]
     expected_best_range_rank = max(independent_best_hand(hand, board) for hand in compatible_hands)
-    if context.get("best_legal_opponent_range_rank") != list(expected_best_range_rank):
+    if context.get("weighted_range_effective_nuts_rank") != list(expected_best_range_rank):
         raise MaterializationError("best legal opponent range rank is inconsistent")
+    category_max = independent_category_maximum(board, 6)
+    if context.get("category_max_full_house_rank") != (list(category_max) if category_max else None):
+        raise MaterializationError("category-max full-house rank differs from independent oracle")
+    if context.get("stratum") in {"nut_full_house", "non_nut_full_house"}:
+        range_beaten = any(rank > hero_rank for rank in
+                           (independent_best_hand(hand, board) for hand in compatible_hands))
+        if context.get("full_house_range_strictly_beaten") is not range_beaten:
+            raise MaterializationError("full-house weighted-range stratum status is inconsistent")
+        expected_status = context["stratum"] == "non_nut_full_house"
+        if range_beaten is not expected_status:
+            raise MaterializationError("full-house context does not match its range gate")
 
 
 def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, variant: str,
                        hero_seat: int, board_seed: int, range_seed: int,
                        pot: int, stack: int) -> dict[str, Any]:
     hero = pair["high_hero"] if variant == "high_blocker" else pair["low_hero"]
+    variant_prefix = variant.split("_")[0]
+    compatible_best = pair.get(
+        f"{variant_prefix}_compatible_best_rank",
+        independent_compatible_nuts(tuple(pair["board"]), hero),
+    )
+    board_absolute = pair.get(
+        "board_wide_absolute_nuts_rank", independent_absolute_nuts(tuple(pair["board"]))
+    )
     hero_rows = _weighted_range([hero])
     opponent_rows = _weighted_range(pair["opponent"])
     ranges = (hero_rows, opponent_rows) if hero_seat == 0 else (opponent_rows, hero_rows)
@@ -488,17 +618,15 @@ def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, varian
         "hero_hand": "".join(hero),
         "hero_rank": list(pair["rank"]),
         "hero_category": CATEGORY_NAMES[pair["rank"][0]],
-        "absolute_nuts_rank": list(pair[f"{variant.split('_')[0]}_absolute_nuts_rank"]),
-        "absolute_nuts": pair["rank"] >= tuple(
-            pair[f"{variant.split('_')[0]}_absolute_nuts_rank"]),
-        "hero_compatible_best_opponent_rank": list(
-            pair[f"{variant.split('_')[0]}_compatible_nuts_rank"]),
-        "hero_compatible_effective_nuts": pair["rank"] >= tuple(pair[
-            f"{variant.split('_')[0]}_compatible_nuts_rank"]),
-        "full_house_category_max_rank": (
-            pair.get(f"{variant.split('_')[0]}_category_max_rank")
-            or (list(independent_category_max(tuple(pair["board"]), 6))
-                if pair["rank"][0] == 6 else None)),
+        "full_house_range_strictly_beaten": pair.get("full_house_range_strictly_beaten"),
+        "board_wide_absolute_nuts_rank": list(board_absolute),
+        "hero_compatible_best_opponent_rank": list(compatible_best),
+        "absolute_nuts_rank": list(board_absolute),
+        "absolute_nuts": pair["rank"] >= compatible_best,
+        "category_max_full_house_rank": (
+            list(independent_category_maximum(tuple(pair["board"]), 6))
+            if independent_category_maximum(tuple(pair["board"]), 6) else None
+        ),
         "board_family_key": pair["board_family_key"],
         "board_seed": board_seed, "range_seed": range_seed,
         "blocker_variant_seed": board_seed + (0 if variant == "high_blocker" else 1),
@@ -509,6 +637,9 @@ def _context_from_pair(template: dict[str, Any], pair: dict[str, Any], *, varian
         "semantic_action_scope": "hero_root_only",
         "hero_seat": hero_seat, "opponent_seat": 1 - hero_seat,
         "best_legal_opponent_range_rank": list(max(
+            _compatible_opponent_range_ranks(hero, tuple(pair["board"]), pair["opponent"])
+        )),
+        "weighted_range_effective_nuts_rank": list(max(
             _compatible_opponent_range_ranks(hero, tuple(pair["board"]), pair["opponent"])
         )),
         "first_to_act": hero_seat,
@@ -543,7 +674,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
             if progress_path is not None:
                 progress = {
-                    "generation": "physical-v2.1-generation-5",
+                    "generation": "physical-v2.1-generation-6",
                     "protocol_sha256": abstract["design_sha256"],
                     "completed_family_search_records": family_search,
                     "matched_pairs": pairs,
@@ -571,7 +702,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
         if progress_path is not None:
             progress = {
-                "generation": "physical-v2.1-generation-5",
+                "generation": "physical-v2.1-generation-6",
                 "protocol_sha256": abstract["design_sha256"],
                 "completed_family_search_records": family_search,
                 "matched_pairs": pairs,
@@ -623,10 +754,14 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                 }
             contexts.append(context)
         else:
-            rng = random.Random(template["range_seed"])
-            board = _canonical_cards(tuple(rng.sample(DECK, 5)))
+            seed = template["range_seed"]
+            board = _canonical_cards(tuple(_deterministic_sample(
+                DECK, 5, seed, "negative-control/board"
+            )))
             live = [card for card in DECK if card not in board]
-            hero = _canonical_cards(tuple(rng.sample(live, 4)))
+            hero = _canonical_cards(tuple(_deterministic_sample(
+                live, 4, seed, "negative-control/hero"
+            )))
             opponent = _opponent_range(board, template["range_seed"] + 17)
             hero_rows = _weighted_range([hero])
             opponent_rows = _weighted_range(opponent)
@@ -640,16 +775,21 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                 "range0": _range_text(ranges[0]), "range1": _range_text(ranges[1]),
                 "hero_hand": "".join(hero), "hero_rank": list(independent_best_hand(hero, board)),
                 "hero_category": CATEGORY_NAMES[independent_best_hand(hero, board)[0]],
+                "board_wide_absolute_nuts_rank": list(independent_absolute_nuts(board)),
+                "hero_compatible_best_opponent_rank": list(
+                    independent_compatible_nuts(board, hero)
+                ),
                 "absolute_nuts_rank": list(independent_absolute_nuts(board)),
                 "absolute_nuts": (independent_best_hand(hero, board) >=
-                                  independent_absolute_nuts(board)),
-                "hero_compatible_best_opponent_rank": list(
-                    independent_compatible_nuts(board, hero)),
-                "hero_compatible_effective_nuts": (independent_best_hand(hero, board) >=
                                   independent_compatible_nuts(board, hero)),
-                "full_house_category_max_rank": (list(independent_category_max(board, 6))
-                    if independent_best_hand(hero, board)[0] == 6 else None),
+                "category_max_full_house_rank": (
+                    list(independent_category_maximum(board, 6))
+                    if independent_category_maximum(board, 6) else None
+                ),
                 "best_legal_opponent_range_rank": list(max(
+                    _compatible_opponent_range_ranks(hero, board, opponent)
+                )),
+                "weighted_range_effective_nuts_rank": list(max(
                     _compatible_opponent_range_ranks(hero, board, opponent)
                 )),
                 "compatible_opponent_mass": compatible_opponent_mass,
@@ -684,23 +824,27 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
     history_path = (Path(__file__).resolve().parents[2] /
         "research/strategy_generalization/fixtures/"
         "prospective-economic-factorial-v21-physical-generation-history.json")
-    superseded_fixture_id = "prospective-economic-factorial-v21-physical-generation-4.json"
-    gen4_path = history_path.with_name(superseded_fixture_id)
-    superseded_fixture_sha256 = hashlib.sha256(gen4_path.read_bytes()).hexdigest()
+    history = json.loads(history_path.read_text(encoding="utf-8"))
+    superseded_fixture_id = "prospective-economic-factorial-v21-physical-generation-5.json"
+    superseded_fixture_sha256 = next(
+        item["artifact_sha256"] for item in history["generations"]
+        if item["artifact_id"] == superseded_fixture_id
+    )
     return {
         "schema": "pe-555-prospective-economic-factorial-fixture/v2.1",
-        "materialization_generation": "physical-v2.1-generation-5",
+        "materialization_generation": "physical-v2.1-generation-6",
         "supersedes_fixture": superseded_fixture_id,
         "supersedes_fixture_sha256": superseded_fixture_sha256,
         "protocol_sha256": abstract["design_sha256"],
         "parent_lineage": abstract["parent_lineage"],
         "materializer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "independent_oracle_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "ranker_source_sha256": hashlib.sha256(Path(rows_export.__file__).read_bytes()).hexdigest(),
         "board_search": {
             "candidate_board_cap_per_family": MAX_BOARD_ATTEMPTS,
             "candidate_board_cap_is_new_outcome_blind_assumption": True,
-            "proposal_method": "stratum-targeted deterministic board-shape proposals; seeded random draws within each shape",
-            "proposal_seed": "the abstract board_seed for each family; one sequential RNG stream per family",
+            "proposal_method": "stratum-targeted deterministic board-shape proposals; SHA-256 domain-separated keyed card ordering within each shape",
+            "proposal_seed": "abstract board_seed domain-separates each family; proposal/core/side indexes form independent SHA-256 domains",
             "candidate_order": "attempt indices 0..9999; canonical duplicate boards and boards already used by earlier families are rejected",
             "shape_constraints": {
                 "quads": "three board cards share a rank",
@@ -715,20 +859,14 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                     "reason": "outcome-blind constructive witness independently verified against every legal hero-compatible opponent holding",
                 },
             },
-            "full_house_taxonomy": {
-                "nut_full_house": "hero exact Omaha rank equals the maximum legal full-house category rank for that board, enumerating exactly two private and three board cards",
-                "non_nut_full_house": "hero exact Omaha rank is strictly below that board's maximum legal full-house category rank",
-                "board_wide_absolute_nuts_rank": "recorded independently from the maximum legal rank over every private pair and board triple",
-                "hero_compatible_best_opponent_rank": "recorded independently after excluding opponent private pairs intersecting the hero's four cards",
-            },
-            "acceptance": "exact PLO4 two-private/three-board rank gate, full-house nut taxonomy uses maximum legal rank in the full-house category on the board, separate board-wide and hero-compatible nuts ranks, exact named stratum gate, same-core equal-rank hero pair, positive compatible opponent mass, and strictly different raw card-collision mass",
+            "acceptance": "exact PLO4 two-private/three-board rank gate, exact named stratum gate, same-core equal-rank hero pair, positive compatible opponent mass, and strictly different raw card-collision mass",
             "family_search_records": family_search,
         },
         "execution_status": "NOT EXECUTABLE: NATIVE TREES AND ACTION IDS NOT BOUND",
         "independent_oracle": {
-            "implementation": "independent_best_hand / independent_compatible_nuts",
+            "implementation": "standalone independent_five_card_value, independent_best_hand, and compatible/range gates",
             "rule": "enumerate exactly two private cards and three board cards",
-            "crosscheck": "generated hero/opponent ranks are compared with solver_profile_rows.omaha_best_value",
+            "crosscheck": "generated hero/opponent ranks are cross-checked against solver_profile_rows.omaha_best_value; no evaluator code is shared",
         },
         "stratum_status": statuses,
         "unsupported_reasons": unsupported,

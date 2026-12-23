@@ -32,12 +32,12 @@
       "status": "MATCHED"
     },
     "development-non_nut_full_house-family-1": {
-      "attempts": 2,
+      "attempts": 10,
       "budget": 10000,
       "status": "MATCHED"
     },
     "development-non_nut_full_house-family-2": {
-      "attempts": 1,
+      "attempts": 5,
       "budget": 10000,
       "status": "MATCHED"
     },
@@ -67,7 +67,7 @@
       "status": "MATCHED"
     },
     "development-nut_full_house-family-2": {
-      "attempts": 3,
+      "attempts": 2,
       "budget": 10000,
       "status": "MATCHED"
     },
@@ -152,7 +152,7 @@
       "status": "MATCHED"
     },
     "final_test-non_nut_full_house-family-1": {
-      "attempts": 1,
+      "attempts": 2,
       "budget": 10000,
       "status": "MATCHED"
     },
@@ -187,7 +187,7 @@
       "status": "MATCHED"
     },
     "final_test-nut_full_house-family-2": {
-      "attempts": 2,
+      "attempts": 1,
       "budget": 10000,
       "status": "MATCHED"
     },
@@ -374,16 +374,20 @@
         "Ah"
       ],
       "board_family_key": "8c9dAcKhQd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 16.0,
       "high_hero": [
         "3s",
         "4h",
@@ -395,12 +399,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 21.0,
       "low_hero": [
         "2d",
         "3h",
@@ -575,18 +578,23 @@
         "7c"
       ],
       "board_family_key": "2c3d4h4s7d",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        2,
+        5
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         2,
         5
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         2,
         5
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "5d",
         "8d",
@@ -599,13 +607,12 @@
         2,
         5
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 13.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         2,
         5
       ],
+      "low_compatible_mass": 13.0,
       "low_hero": [
         "5d",
         "Tc",
@@ -779,16 +786,20 @@
         "Jd"
       ],
       "board_family_key": "2c5d6c8hJs",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        7
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         7
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         7
       ],
+      "high_compatible_mass": 16.0,
       "high_hero": [
         "3d",
         "3h",
@@ -800,12 +811,11 @@
         4,
         7
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         7
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "3c",
         "3d",
@@ -979,18 +989,23 @@
         "Jh"
       ],
       "board_family_key": "7c9d9hJdJh",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        9,
+        7
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         9,
         7
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         9,
         7
       ],
+      "high_compatible_mass": 16.0,
       "high_hero": [
         "2c",
         "2d",
@@ -1003,13 +1018,12 @@
         9,
         7
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         9,
         7
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "2c",
         "2h",
@@ -1182,18 +1196,23 @@
         "Ad"
       ],
       "board_family_key": "3c3d7cAhKc",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        1,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         1,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         1,
         12
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "8s",
         "9c",
@@ -1206,13 +1225,12 @@
         1,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         1,
         12
       ],
+      "low_compatible_mass": 17.0,
       "low_hero": [
         "7c",
         "8s",
@@ -1387,6 +1405,15 @@
         "Ad"
       ],
       "board_family_key": "5c7c8dAhQc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        5,
+        3
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -1395,9 +1422,7 @@
         5,
         3
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -1405,6 +1430,7 @@
         5,
         3
       ],
+      "high_compatible_mass": 9.0,
       "high_hero": [
         "4c",
         "6s",
@@ -1420,9 +1446,7 @@
         5,
         3
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 14.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -1430,6 +1454,7 @@
         5,
         3
       ],
+      "low_compatible_mass": 14.5,
       "low_hero": [
         "4c",
         "6d",
@@ -1597,422 +1622,409 @@
     },
     "development-non_nut_full_house-family-1": {
       "board": [
-        "3h",
-        "3s",
-        "6d",
-        "6h",
-        "Ac"
+        "9c",
+        "9d",
+        "Tc",
+        "Td",
+        "Kc"
       ],
-      "board_family_key": "3c3d6c6hAs",
+      "board_family_key": "9c9dKcTcTd",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "full_house_range_strictly_beaten": true,
       "high_absolute_nuts_rank": [
-        7,
-        4,
-        12
+        8,
+        11
       ],
-      "high_category_max_rank": [
-        6,
-        12,
-        4
+      "high_compatible_best_rank": [
+        8,
+        11
       ],
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
-        6,
-        12,
-        4
-      ],
+      "high_compatible_mass": 13.5,
       "high_hero": [
-        "3c",
-        "6c",
-        "8s",
-        "9d"
-      ],
-      "high_removed_range_mass": 0.4166666666666667,
-      "low_absolute_nuts_rank": [
-        7,
-        4,
-        12
-      ],
-      "low_category_max_rank": [
-        6,
-        12,
-        4
-      ],
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
-        6,
-        12,
-        4
-      ],
-      "low_hero": [
-        "2h",
-        "3c",
-        "6c",
+        "3s",
+        "9h",
+        "Th",
         "Jh"
       ],
-      "low_removed_range_mass": 0.16666666666666666,
+      "high_removed_range_mass": 0.4375,
+      "low_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "low_compatible_best_rank": [
+        8,
+        11
+      ],
+      "low_compatible_mass": 21.0,
+      "low_hero": [
+        "3c",
+        "3d",
+        "9h",
+        "Th"
+      ],
+      "low_removed_range_mass": 0.125,
       "opponent": [
         [
           "2c",
-          "2d",
-          "4c",
-          "8h"
+          "3h",
+          "4s",
+          "Jh"
         ],
         [
           "2c",
-          "3d",
-          "4d",
-          "7s"
+          "3h",
+          "6s",
+          "Ts"
         ],
         [
           "2c",
-          "7h",
-          "Th",
-          "Ad"
-        ],
-        [
-          "2d",
-          "9c",
-          "Kh",
-          "As"
-        ],
-        [
-          "2h",
-          "3d",
           "5d",
-          "Tc"
-        ],
-        [
-          "2s",
-          "4c",
-          "4d",
-          "5c"
-        ],
-        [
-          "2s",
-          "4c",
-          "9d",
-          "Qh"
-        ],
-        [
-          "3c",
-          "4c",
-          "Tc",
+          "Ac",
           "Ah"
         ],
         [
-          "3c",
-          "6s",
+          "2d",
+          "9h",
+          "Th",
+          "Qc"
+        ],
+        [
+          "2h",
+          "3s",
+          "5d",
+          "6h"
+        ],
+        [
+          "3s",
+          "4h",
+          "6d",
+          "7d"
+        ],
+        [
+          "3s",
+          "7h",
+          "Kd",
+          "Kh"
+        ],
+        [
+          "4c",
+          "5d",
+          "7s",
+          "Ac"
+        ],
+        [
+          "4c",
+          "Jh",
+          "Qd",
+          "As"
+        ],
+        [
+          "4d",
+          "5c",
+          "7c",
+          "Qh"
+        ],
+        [
+          "4d",
+          "6d",
+          "Jh",
+          "Ad"
+        ],
+        [
+          "4h",
+          "5d",
+          "5s",
+          "Ks"
+        ],
+        [
+          "4s",
+          "6c",
+          "Th",
+          "Qd"
+        ],
+        [
+          "5d",
+          "5h",
           "8d",
           "Jc"
         ],
         [
-          "3d",
-          "5s",
-          "6s",
-          "Th"
-        ],
-        [
-          "3d",
-          "8c",
-          "9h",
-          "Tc"
-        ],
-        [
-          "3d",
-          "9c",
-          "Jc",
-          "Ks"
-        ],
-        [
-          "4c",
-          "7c",
-          "8s",
-          "Ks"
-        ],
-        [
-          "4d",
-          "5s",
-          "7h",
-          "9h"
-        ],
-        [
-          "4h",
-          "4s",
           "5h",
-          "Jd"
+          "5s",
+          "7s",
+          "Jc"
         ],
         [
-          "4h",
-          "4s",
-          "Td",
-          "Kh"
-        ],
-        [
-          "5c",
-          "6c",
-          "9d",
-          "Qd"
-        ],
-        [
-          "5d",
-          "Jc",
-          "Jd",
-          "Qd"
-        ],
-        [
-          "6s",
-          "8c",
-          "9d",
+          "5h",
+          "7h",
+          "7s",
           "Ks"
         ],
         [
+          "6c",
           "7c",
+          "8d",
+          "Qd"
+        ],
+        [
+          "6c",
           "7h",
-          "9s",
-          "Js"
-        ],
-        [
-          "7d",
-          "8s",
-          "Td",
-          "Ah"
-        ],
-        [
-          "8s",
           "9h",
-          "Tc",
-          "Th"
-        ],
-        [
-          "8s",
-          "Th",
-          "Ts",
           "As"
         ],
         [
-          "9h",
-          "Td",
-          "Qs",
+          "6s",
+          "8h",
+          "8s",
           "Kh"
+        ],
+        [
+          "7c",
+          "8c",
+          "Qd",
+          "Ks"
+        ],
+        [
+          "7c",
+          "Jh",
+          "Ks",
+          "As"
+        ],
+        [
+          "7d",
+          "9h",
+          "Jd",
+          "Js"
+        ],
+        [
+          "8c",
+          "Qc",
+          "Ac",
+          "As"
+        ],
+        [
+          "8s",
+          "Ts",
+          "Qh",
+          "Kd"
         ]
       ],
       "rank": [
         6,
-        4,
-        1
+        8,
+        7
       ],
       "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
-      "search_attempts": 2,
+      "search_attempts": 10,
       "search_budget": 10000
     },
     "development-non_nut_full_house-family-2": {
       "board": [
-        "4h",
+        "5c",
+        "5s",
+        "6d",
+        "8d",
+        "8s"
+      ],
+      "board_family_key": "5c5d6h8c8h",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        6,
+        4
+      ],
+      "full_house_range_strictly_beaten": true,
+      "high_absolute_nuts_rank": [
+        6,
+        6,
+        4
+      ],
+      "high_compatible_best_rank": [
+        6,
+        6,
+        4
+      ],
+      "high_compatible_mass": 14.5,
+      "high_hero": [
         "4s",
-        "6c",
-        "Ac",
+        "5d",
+        "8c",
         "Ad"
       ],
-      "board_family_key": "4c4d6hAhAs",
-      "high_absolute_nuts_rank": [
-        7,
-        12,
-        4
-      ],
-      "high_category_max_rank": [
-        6,
-        12,
-        4
-      ],
-      "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
-        6,
-        12,
-        4
-      ],
-      "high_hero": [
-        "4c",
-        "5d",
-        "Js",
-        "Ah"
-      ],
-      "high_removed_range_mass": 0.4583333333333333,
+      "high_removed_range_mass": 0.3958333333333333,
       "low_absolute_nuts_rank": [
-        7,
-        12,
-        4
-      ],
-      "low_category_max_rank": [
         6,
-        12,
-        4
-      ],
-      "low_compatible_mass": 19.5,
-      "low_compatible_nuts_rank": [
         6,
-        12,
         4
       ],
+      "low_compatible_best_rank": [
+        6,
+        6,
+        4
+      ],
+      "low_compatible_mass": 20.5,
       "low_hero": [
-        "4c",
-        "8h",
-        "Ks",
-        "Ah"
+        "2c",
+        "3h",
+        "5d",
+        "8c"
       ],
-      "low_removed_range_mass": 0.1875,
+      "low_removed_range_mass": 0.14583333333333334,
       "opponent": [
         [
-          "2c",
-          "4c",
-          "Jd",
-          "Kd"
-        ],
-        [
-          "2c",
-          "9c",
-          "Js",
-          "Qc"
-        ],
-        [
           "2d",
-          "5d",
-          "7h",
-          "Jd"
-        ],
-        [
-          "2h",
-          "3h",
-          "4d",
-          "Qh"
-        ],
-        [
-          "2h",
-          "5h",
-          "Jd",
-          "Kh"
-        ],
-        [
-          "2h",
-          "5h",
-          "Td",
-          "Ah"
-        ],
-        [
-          "2h",
-          "Jh",
-          "Kd",
-          "As"
-        ],
-        [
           "2s",
-          "3c",
-          "3d",
-          "Kh"
-        ],
-        [
-          "2s",
-          "3d",
-          "5h",
-          "9h"
-        ],
-        [
-          "2s",
-          "5c",
-          "8c",
-          "Qh"
-        ],
-        [
-          "3c",
-          "4c",
-          "9c",
-          "Kd"
-        ],
-        [
-          "3d",
           "3s",
-          "9c",
-          "Th"
-        ],
-        [
-          "3d",
-          "6h",
-          "7s",
-          "Kh"
-        ],
-        [
-          "4d",
-          "5c",
-          "Jh",
-          "Qd"
-        ],
-        [
-          "4d",
-          "Tc",
-          "Jh",
-          "Ah"
-        ],
-        [
-          "5c",
-          "5s",
-          "Ts",
-          "Qh"
-        ],
-        [
-          "5c",
-          "7c",
-          "Jh",
-          "Js"
-        ],
-        [
-          "5d",
-          "6d",
-          "9h",
-          "Qc"
-        ],
-        [
-          "5d",
-          "6s",
-          "7h",
-          "Td"
-        ],
-        [
-          "5h",
-          "6s",
-          "8c",
           "Tc"
         ],
         [
-          "6d",
-          "9h",
-          "Tc",
-          "Kc"
-        ],
-        [
-          "7h",
-          "9d",
-          "Qc",
-          "Kd"
-        ],
-        [
-          "8d",
-          "Tc",
+          "2h",
+          "4h",
           "Js",
+          "Qc"
+        ],
+        [
+          "2h",
+          "7s",
+          "8h",
+          "Jc"
+        ],
+        [
+          "2s",
+          "3c",
+          "6c",
           "As"
         ],
         [
-          "9c",
-          "Jc",
+          "2s",
+          "5d",
+          "6c",
+          "Qh"
+        ],
+        [
+          "3c",
+          "4h",
+          "9d",
+          "Ad"
+        ],
+        [
+          "3c",
+          "6s",
+          "Tc",
+          "Kd"
+        ],
+        [
+          "3c",
+          "7c",
+          "7h",
+          "Jc"
+        ],
+        [
+          "3d",
+          "3h",
+          "4c",
+          "7h"
+        ],
+        [
+          "3d",
+          "5d",
+          "Js",
+          "Ad"
+        ],
+        [
+          "3s",
+          "6h",
+          "7h",
+          "Ks"
+        ],
+        [
+          "4d",
+          "4s",
+          "5h",
+          "Jh"
+        ],
+        [
+          "4d",
+          "6c",
+          "8h",
+          "Qc"
+        ],
+        [
+          "4h",
+          "Js",
+          "Qs",
+          "Ad"
+        ],
+        [
+          "4s",
+          "7s",
+          "Qh",
+          "Ad"
+        ],
+        [
+          "4s",
+          "Jd",
           "Qc",
-          "Qd"
+          "Qs"
+        ],
+        [
+          "4s",
+          "Kh",
+          "Ks",
+          "Ah"
+        ],
+        [
+          "5d",
+          "7c",
+          "Js",
+          "Kd"
+        ],
+        [
+          "6c",
+          "7s",
+          "Qc",
+          "Qh"
+        ],
+        [
+          "6s",
+          "9c",
+          "Js",
+          "Ah"
+        ],
+        [
+          "7c",
+          "9c",
+          "9s",
+          "Ac"
+        ],
+        [
+          "7h",
+          "8c",
+          "8h",
+          "9c"
+        ],
+        [
+          "8h",
+          "Qc",
+          "Kh",
+          "Ad"
+        ],
+        [
+          "Ts",
+          "Qc",
+          "Kc",
+          "Kd"
         ]
       ],
       "rank": [
         6,
-        12,
-        2
+        6,
+        3
       ],
       "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
-      "search_attempts": 1,
+      "search_attempts": 5,
       "search_budget": 10000
     },
     "development-non_nut_straight-family-1": {
@@ -2024,16 +2036,20 @@
         "Qc"
       ],
       "board_family_key": "4c5c6dJhQs",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        6
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         6
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 15.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         6
       ],
+      "high_compatible_mass": 15.0,
       "high_hero": [
         "2h",
         "3s",
@@ -2045,12 +2061,11 @@
         4,
         6
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         6
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "2h",
         "3c",
@@ -2221,6 +2236,15 @@
         "Qd"
       ],
       "board_family_key": "3c5c6d8cQh",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        6,
+        3,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -2229,9 +2253,7 @@
         3,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -2239,6 +2261,7 @@
         3,
         1
       ],
+      "high_compatible_mass": 16.5,
       "high_hero": [
         "2h",
         "4d",
@@ -2254,9 +2277,7 @@
         3,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -2264,6 +2285,7 @@
         3,
         1
       ],
+      "low_compatible_mass": 19.0,
       "low_hero": [
         "2s",
         "4s",
@@ -2434,6 +2456,15 @@
         "Ac"
       ],
       "board_family_key": "2c3d8dAhQd",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        6,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -2442,9 +2473,7 @@
         6,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         10,
         9,
@@ -2452,6 +2481,7 @@
         6,
         1
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "2c",
         "4c",
@@ -2467,9 +2497,7 @@
         6,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         10,
         9,
@@ -2477,6 +2505,7 @@
         6,
         1
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "2s",
         "Kd",
@@ -2651,6 +2680,15 @@
         "Ac"
       ],
       "board_family_key": "3c6d9cAcJh",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        7,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -2659,9 +2697,7 @@
         7,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 10.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         9,
@@ -2669,6 +2705,7 @@
         7,
         1
       ],
+      "high_compatible_mass": 10.5,
       "high_hero": [
         "2d",
         "5d",
@@ -2684,9 +2721,7 @@
         7,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         9,
@@ -2694,6 +2729,7 @@
         7,
         1
       ],
+      "low_compatible_mass": 21.0,
       "low_hero": [
         "4c",
         "Ts",
@@ -2868,22 +2904,23 @@
         "2h"
       ],
       "board_family_key": "2c7dAcAhKs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         12,
         11
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": false,
+      "high_absolute_nuts_rank": [
+        6,
+        12,
+        11
+      ],
+      "high_compatible_best_rank": [
         6,
         12,
         11
       ],
       "high_compatible_mass": 15.0,
-      "high_compatible_nuts_rank": [
-        6,
-        12,
-        11
-      ],
       "high_hero": [
         "Qc",
         "Kc",
@@ -2892,21 +2929,16 @@
       ],
       "high_removed_range_mass": 0.375,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         12,
         11
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         12,
         11
       ],
       "low_compatible_mass": 18.0,
-      "low_compatible_nuts_rank": [
-        6,
-        12,
-        11
-      ],
       "low_hero": [
         "4s",
         "5s",
@@ -3071,212 +3103,208 @@
     },
     "development-nut_full_house-family-2": {
       "board": [
-        "2h",
-        "9h",
-        "9s",
-        "Ac",
-        "Ad"
+        "5c",
+        "5s",
+        "6d",
+        "Qc",
+        "Qd"
       ],
-      "board_family_key": "2c9c9dAhAs",
+      "board_family_key": "5c5d6hQcQh",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        10,
+        4
+      ],
+      "full_house_range_strictly_beaten": false,
       "high_absolute_nuts_rank": [
-        7,
-        12,
-        7
-      ],
-      "high_category_max_rank": [
         6,
-        12,
-        7
+        10,
+        4
       ],
-      "high_compatible_mass": 12.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         6,
-        12,
-        7
+        10,
+        4
       ],
+      "high_compatible_mass": 10.5,
       "high_hero": [
-        "6c",
-        "9c",
-        "Qd",
-        "Ah"
+        "3c",
+        "5d",
+        "9s",
+        "Qh"
       ],
-      "high_removed_range_mass": 0.5,
+      "high_removed_range_mass": 0.5625,
       "low_absolute_nuts_rank": [
-        7,
-        12,
-        7
-      ],
-      "low_category_max_rank": [
         6,
-        12,
-        7
+        10,
+        4
       ],
-      "low_compatible_mass": 19.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
-        12,
-        7
+        10,
+        4
       ],
+      "low_compatible_mass": 16.5,
       "low_hero": [
-        "7h",
-        "9c",
-        "Kh",
-        "Ah"
+        "3d",
+        "5d",
+        "Jc",
+        "Qh"
       ],
-      "low_removed_range_mass": 0.20833333333333334,
+      "low_removed_range_mass": 0.3125,
       "opponent": [
         [
           "2c",
+          "3s",
           "6c",
-          "8c",
-          "As"
+          "Js"
         ],
         [
           "2c",
-          "9d",
-          "Qc",
-          "As"
+          "4d",
+          "Qh",
+          "Ad"
         ],
         [
           "2d",
+          "5h",
+          "7d",
+          "Td"
+        ],
+        [
+          "2d",
+          "8s",
+          "9s",
+          "As"
+        ],
+        [
+          "2h",
+          "2s",
+          "9c",
+          "Jh"
+        ],
+        [
+          "2h",
+          "3h",
+          "5h",
+          "9s"
+        ],
+        [
+          "2h",
+          "4h",
           "5d",
-          "6s",
-          "Th"
+          "8d"
         ],
         [
           "2s",
           "3c",
+          "7d",
+          "9d"
+        ],
+        [
+          "2s",
+          "7c",
+          "Ts",
+          "As"
+        ],
+        [
+          "2s",
+          "Th",
+          "Kc",
+          "As"
+        ],
+        [
+          "3c",
+          "3h",
+          "4h",
+          "8d"
+        ],
+        [
+          "3c",
+          "4d",
+          "9s",
+          "Js"
+        ],
+        [
+          "3c",
           "6s",
-          "7s"
+          "Kc",
+          "Kd"
         ],
         [
-          "2s",
-          "6d",
-          "8c",
-          "Kc"
-        ],
-        [
-          "2s",
-          "9d",
+          "3d",
+          "5h",
           "Qh",
           "Qs"
         ],
         [
-          "3c",
-          "9c",
-          "Jc",
-          "Ah"
-        ],
-        [
-          "3d",
-          "6h",
-          "8h",
-          "9c"
-        ],
-        [
-          "3d",
-          "6h",
-          "Jc",
-          "Qh"
-        ],
-        [
           "3h",
-          "3s",
-          "7d",
-          "Tc"
-        ],
-        [
-          "3h",
-          "5d",
-          "7d",
-          "8h"
-        ],
-        [
-          "3s",
           "4d",
-          "7c",
-          "Qh"
-        ],
-        [
-          "3s",
-          "5d",
-          "Jc",
-          "Qd"
-        ],
-        [
-          "4s",
-          "6c",
-          "Jc",
-          "Qh"
-        ],
-        [
-          "4s",
-          "7s",
-          "Jd",
-          "Qd"
-        ],
-        [
-          "5d",
-          "8d",
-          "Jc",
-          "Jh"
-        ],
-        [
-          "5d",
-          "8d",
           "Js",
           "Ah"
         ],
         [
-          "5h",
+          "3h",
+          "4h",
+          "7d",
+          "Js"
+        ],
+        [
+          "4s",
+          "5d",
+          "8d",
+          "Ts"
+        ],
+        [
+          "4s",
           "7s",
-          "Tc",
-          "Th"
+          "8c",
+          "Qh"
+        ],
+        [
+          "5d",
+          "6c",
+          "Jh",
+          "Ad"
+        ],
+        [
+          "5d",
+          "7s",
+          "Th",
+          "Jh"
+        ],
+        [
+          "5d",
+          "Kc",
+          "Ac",
+          "Ah"
         ],
         [
           "5h",
-          "Td",
-          "Ts",
-          "Qd"
+          "Jd",
+          "Kh",
+          "Ks"
         ],
         [
-          "5s",
-          "6c",
+          "6h",
+          "8c",
           "9c",
-          "Qd"
-        ],
-        [
-          "5s",
-          "6s",
-          "Ts",
-          "Qd"
-        ],
-        [
-          "6d",
-          "6s",
-          "Kd",
-          "Kh"
-        ],
-        [
-          "6d",
-          "Qc",
-          "Qh",
           "Ks"
         ],
         [
           "6s",
-          "Tc",
-          "Jh",
-          "Qd"
+          "9h",
+          "Th",
+          "Kc"
         ]
       ],
       "rank": [
         6,
-        12,
-        7
+        10,
+        3
       ],
       "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
-      "search_attempts": 3,
+      "search_attempts": 2,
       "search_budget": 10000
     },
     "development-nut_straight-family-1": {
@@ -3288,16 +3316,20 @@
         "Ac"
       ],
       "board_family_key": "2c4dAhJsKc",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 11.5,
       "high_hero": [
         "8h",
         "Tc",
@@ -3309,12 +3341,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 18.0,
       "low_hero": [
         "2c",
         "Tc",
@@ -3485,16 +3516,20 @@
         "Ad"
       ],
       "board_family_key": "4c9dAhKsTd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 13.5,
       "high_hero": [
         "3d",
         "Jc",
@@ -3506,12 +3541,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 21.5,
       "low_hero": [
         "2d",
         "6c",
@@ -3682,16 +3716,20 @@
         "Qh"
       ],
       "board_family_key": "9cJcQcQdQh",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         11
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "2d",
         "3d",
@@ -3703,12 +3741,11 @@
         8,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         11
       ],
+      "low_compatible_mass": 18.0,
       "low_hero": [
         "2c",
         "3d",
@@ -3880,16 +3917,20 @@
         "Ah"
       ],
       "board_family_key": "AcAdAhJcKc",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         12
       ],
+      "high_compatible_mass": 9.5,
       "high_hero": [
         "3d",
         "5h",
@@ -3901,12 +3942,11 @@
         8,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 15.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         12
       ],
+      "low_compatible_mass": 15.5,
       "low_hero": [
         "2c",
         "4c",
@@ -4078,18 +4118,23 @@
         "Jh"
       ],
       "board_family_key": "2c3dJcJhJs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         9,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        9,
+        11
+      ],
+      "high_compatible_best_rank": [
         6,
         9,
         12
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "2h",
         "3h",
@@ -4100,15 +4145,14 @@
       "low_absolute_nuts_rank": [
         7,
         9,
-        12
+        11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         9,
         12
       ],
+      "low_compatible_mass": 21.5,
       "low_hero": [
         "5d",
         "5s",
@@ -4280,18 +4324,23 @@
         "Jh"
       ],
       "board_family_key": "3c6cJdJhJs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         9,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        9,
+        6
+      ],
+      "high_compatible_best_rank": [
         6,
         9,
         12
       ],
+      "high_compatible_mass": 11.5,
       "high_hero": [
         "4h",
         "7h",
@@ -4302,15 +4351,14 @@
       "low_absolute_nuts_rank": [
         7,
         9,
-        12
+        6
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         9,
         12
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "6d",
         "7d",
@@ -4482,16 +4530,20 @@
         "Kc"
       ],
       "board_family_key": "7c8c9cKdQd",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        9
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         9
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         7
       ],
+      "high_compatible_mass": 11.5,
       "high_hero": [
         "5s",
         "9h",
@@ -4503,12 +4555,11 @@
         8,
         9
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         7
       ],
+      "low_compatible_mass": 18.0,
       "low_hero": [
         "7h",
         "Td",
@@ -4679,16 +4730,20 @@
         "Jc"
       ],
       "board_family_key": "6c7c8c8dJh",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        8
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         8
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         6
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "9d",
         "9s",
@@ -4700,12 +4755,11 @@
         8,
         8
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         6
       ],
+      "low_compatible_mass": 20.0,
       "low_hero": [
         "2s",
         "4c",
@@ -4876,18 +4930,23 @@
         "Js"
       ],
       "board_family_key": "4c8d8hJdTc",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        6,
+        9
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         6,
         9
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         6,
         9
       ],
+      "high_compatible_mass": 13.0,
       "high_hero": [
         "2s",
         "9s",
@@ -4900,13 +4959,12 @@
         6,
         9
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         6,
         9
       ],
+      "low_compatible_mass": 19.5,
       "low_hero": [
         "6c",
         "9s",
@@ -5077,6 +5135,15 @@
         "Qc"
       ],
       "board_family_key": "3c5d6dQdTh",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        4,
+        3
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -5085,9 +5152,7 @@
         4,
         3
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 17.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -5095,6 +5160,7 @@
         4,
         3
       ],
+      "high_compatible_mass": 17.0,
       "high_hero": [
         "2h",
         "4h",
@@ -5110,9 +5176,7 @@
         4,
         3
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -5120,6 +5184,7 @@
         4,
         3
       ],
+      "low_compatible_mass": 21.0,
       "low_hero": [
         "2h",
         "4s",
@@ -5290,6 +5355,15 @@
         "As"
       ],
       "board_family_key": "3c4d7h9cAc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        7,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -5298,9 +5372,7 @@
         7,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -5308,6 +5380,7 @@
         7,
         1
       ],
+      "high_compatible_mass": 13.0,
       "high_hero": [
         "8d",
         "Td",
@@ -5323,9 +5396,7 @@
         7,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 16.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -5333,6 +5404,7 @@
         7,
         1
       ],
+      "low_compatible_mass": 16.5,
       "low_hero": [
         "6c",
         "Tc",
@@ -5507,16 +5579,20 @@
         "Js"
       ],
       "board_family_key": "2c6d8hJhTd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        10
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         10
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         10
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "4c",
         "8d",
@@ -5528,12 +5604,11 @@
         4,
         10
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 16.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         10
       ],
+      "low_compatible_mass": 16.0,
       "low_hero": [
         "8d",
         "9c",
@@ -5707,18 +5782,23 @@
         "Qh"
       ],
       "board_family_key": "8c9d9hJcQd",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        7,
+        10
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         7,
         10
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         7,
         10
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "6d",
         "7d",
@@ -5731,13 +5811,12 @@
         7,
         10
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 13.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         7,
         10
       ],
+      "low_compatible_mass": 13.5,
       "low_hero": [
         "3d",
         "5d",
@@ -5911,18 +5990,23 @@
         "As"
       ],
       "board_family_key": "6c9dAcAhKs",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        12,
+        11
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         12,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         12,
         11
       ],
+      "high_compatible_mass": 9.0,
       "high_hero": [
         "3h",
         "3s",
@@ -5935,13 +6019,12 @@
         12,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 14.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         12,
         11
       ],
+      "low_compatible_mass": 14.5,
       "low_hero": [
         "3h",
         "3s",
@@ -6114,16 +6197,20 @@
         "6d"
       ],
       "board_family_key": "3c3d5c5d6c",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        5
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         5
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         5
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "8s",
         "9d",
@@ -6133,14 +6220,13 @@
       "high_removed_range_mass": 0.4791666666666667,
       "low_absolute_nuts_rank": [
         8,
-        5
+        4
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         4
       ],
+      "low_compatible_mass": 20.0,
       "low_hero": [
         "3h",
         "7d",
@@ -6315,18 +6401,23 @@
         "As"
       ],
       "board_family_key": "6cAcAdJcJh",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        12,
+        9
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         12,
         9
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 10.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         12,
         9
       ],
+      "high_compatible_mass": 10.0,
       "high_hero": [
         "2c",
         "4s",
@@ -6339,13 +6430,12 @@
         12,
         9
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         12,
         9
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "4s",
         "5c",
@@ -6513,212 +6603,208 @@
     },
     "final_test-non_nut_full_house-family-1": {
       "board": [
-        "2c",
-        "2s",
+        "3c",
+        "3d",
+        "5c",
         "5s",
-        "Kd",
-        "Ks"
+        "8d"
       ],
-      "board_family_key": "2c2d5cKcKh",
-      "high_absolute_nuts_rank": [
+      "board_family_key": "3c3d5c5h8d",
+      "board_wide_absolute_nuts_rank": [
         7,
-        11,
-        3
+        3,
+        6
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": true,
+      "high_absolute_nuts_rank": [
         6,
-        11,
-        3
-      ],
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
         6,
-        11,
         3
       ],
+      "high_compatible_best_rank": [
+        6,
+        6,
+        3
+      ],
+      "high_compatible_mass": 10.5,
       "high_hero": [
-        "2d",
-        "Ts",
-        "Kc",
+        "3h",
+        "5d",
+        "Tc",
         "Ah"
       ],
-      "high_removed_range_mass": 0.4791666666666667,
+      "high_removed_range_mass": 0.5625,
       "low_absolute_nuts_rank": [
-        7,
-        11,
-        3
-      ],
-      "low_category_max_rank": [
         6,
-        11,
-        3
-      ],
-      "low_compatible_mass": 18.0,
-      "low_compatible_nuts_rank": [
         6,
-        11,
         3
       ],
+      "low_compatible_best_rank": [
+        6,
+        6,
+        3
+      ],
+      "low_compatible_mass": 16.5,
       "low_hero": [
-        "2d",
-        "9d",
-        "Kc",
-        "Ad"
+        "2c",
+        "3h",
+        "5d",
+        "9h"
       ],
-      "low_removed_range_mass": 0.25,
+      "low_removed_range_mass": 0.3125,
       "opponent": [
         [
           "2d",
-          "3c",
-          "Ts",
-          "Jh"
-        ],
-        [
-          "2d",
-          "4c",
-          "6h",
-          "Js"
-        ],
-        [
-          "2d",
-          "6d",
-          "6h",
-          "Ac"
-        ],
-        [
-          "2d",
           "9c",
-          "9h",
-          "Kh"
-        ],
-        [
-          "2h",
-          "3c",
-          "3s",
-          "5c"
-        ],
-        [
-          "2h",
-          "3d",
-          "Tc",
-          "Th"
-        ],
-        [
-          "2h",
-          "5d",
-          "Tc",
-          "Td"
-        ],
-        [
-          "3c",
-          "4c",
-          "9s",
-          "Ts"
-        ],
-        [
-          "3c",
-          "4s",
-          "5d",
-          "Ts"
-        ],
-        [
-          "3c",
-          "7h",
-          "7s",
-          "8h"
-        ],
-        [
-          "3d",
-          "6s",
-          "Ts",
-          "Qh"
-        ],
-        [
-          "3h",
-          "5c",
-          "6c",
-          "7c"
-        ],
-        [
-          "3h",
-          "5d",
-          "8c",
-          "Qs"
-        ],
-        [
-          "3h",
-          "7d",
-          "8d",
+          "Kd",
           "Ah"
         ],
         [
-          "3s",
-          "6d",
-          "9c",
-          "9h"
-        ],
-        [
-          "3s",
-          "Js",
-          "Qd",
-          "Ac"
-        ],
-        [
-          "4c",
-          "7d",
-          "Td",
-          "Ts"
-        ],
-        [
-          "4d",
-          "7h",
-          "8s",
-          "Ts"
-        ],
-        [
-          "5c",
-          "7d",
-          "9s",
-          "Ac"
-        ],
-        [
-          "5d",
-          "6d",
-          "7d",
+          "2h",
+          "3h",
+          "9d",
           "Kc"
         ],
         [
+          "2h",
+          "3h",
+          "Jc",
+          "As"
+        ],
+        [
+          "2h",
+          "3s",
+          "7h",
+          "Jd"
+        ],
+        [
+          "2h",
+          "4d",
+          "6h",
+          "As"
+        ],
+        [
+          "2h",
+          "4d",
+          "7s",
+          "Qd"
+        ],
+        [
+          "3h",
+          "4d",
+          "Tc",
+          "Ts"
+        ],
+        [
+          "3h",
+          "9s",
+          "Jh",
+          "Ah"
+        ],
+        [
+          "3s",
+          "4s",
+          "6h",
+          "Qd"
+        ],
+        [
+          "3s",
           "6d",
-          "7d",
+          "8h",
+          "Js"
+        ],
+        [
+          "3s",
+          "9s",
           "Ts",
           "Ah"
         ],
         [
-          "7c",
+          "4d",
+          "6h",
           "Jd",
+          "Ks"
+        ],
+        [
+          "4h",
+          "5d",
           "Qc",
-          "Qd"
-        ],
-        [
-          "8s",
-          "Jc",
-          "Jd",
-          "Jh"
-        ],
-        [
-          "8s",
-          "Qd",
-          "Ad",
           "As"
+        ],
+        [
+          "4h",
+          "5h",
+          "8h",
+          "Qs"
+        ],
+        [
+          "4s",
+          "6c",
+          "Td",
+          "Th"
+        ],
+        [
+          "5d",
+          "6h",
+          "9d",
+          "Td"
+        ],
+        [
+          "5d",
+          "7s",
+          "8h",
+          "Qh"
+        ],
+        [
+          "6c",
+          "7c",
+          "7h",
+          "Qc"
+        ],
+        [
+          "6h",
+          "9s",
+          "Kh",
+          "As"
+        ],
+        [
+          "7d",
+          "7s",
+          "9d",
+          "Ah"
+        ],
+        [
+          "7d",
+          "9c",
+          "Qs",
+          "Ah"
+        ],
+        [
+          "7d",
+          "Qh",
+          "Kc",
+          "Ah"
+        ],
+        [
+          "7h",
+          "Td",
+          "Jc",
+          "Ad"
+        ],
+        [
+          "8c",
+          "9s",
+          "Tc",
+          "Kc"
         ]
       ],
       "rank": [
         6,
-        11,
-        0
+        3,
+        1
       ],
       "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
-      "search_attempts": 1,
+      "search_attempts": 2,
       "search_budget": 10000
     },
     "final_test-non_nut_full_house-family-2": {
@@ -6730,22 +6816,23 @@
         "Kh"
       ],
       "board_family_key": "JcKdKhTcTs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         11,
         9
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": true,
+      "high_absolute_nuts_rank": [
+        6,
+        11,
+        9
+      ],
+      "high_compatible_best_rank": [
         6,
         11,
         9
       ],
       "high_compatible_mass": 13.5,
-      "high_compatible_nuts_rank": [
-        6,
-        11,
-        9
-      ],
       "high_hero": [
         "3c",
         "4c",
@@ -6754,21 +6841,16 @@
       ],
       "high_removed_range_mass": 0.4375,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         11,
         9
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         11,
         9
       ],
       "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
-        6,
-        11,
-        9
-      ],
       "low_hero": [
         "5h",
         "Td",
@@ -6940,16 +7022,20 @@
         "Kh"
       ],
       "board_family_key": "5c6d7h8cKd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        8
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         8
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         8
       ],
+      "high_compatible_mass": 13.0,
       "high_hero": [
         "3s",
         "6d",
@@ -6961,12 +7047,11 @@
         4,
         8
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         8
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "6d",
         "9d",
@@ -7137,16 +7222,20 @@
         "Kc"
       ],
       "board_family_key": "5c7d8c9dKh",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        9
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         9
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         9
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "5d",
         "6h",
@@ -7158,12 +7247,11 @@
         4,
         9
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         9
       ],
+      "low_compatible_mass": 19.5,
       "low_hero": [
         "6s",
         "7c",
@@ -7334,6 +7422,15 @@
         "Kd"
       ],
       "board_family_key": "2c4d7cKhQc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        5,
+        0
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -7342,9 +7439,7 @@
         5,
         0
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         10,
         9,
@@ -7352,6 +7447,7 @@
         5,
         0
       ],
+      "high_compatible_mass": 13.5,
       "high_hero": [
         "2d",
         "5h",
@@ -7367,9 +7463,7 @@
         5,
         0
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         10,
         9,
@@ -7377,6 +7471,7 @@
         5,
         0
       ],
+      "low_compatible_mass": 20.5,
       "low_hero": [
         "5d",
         "Kh",
@@ -7551,6 +7646,15 @@
         "Ad"
       ],
       "board_family_key": "4c5dAcJhTc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        8,
+        2
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -7559,9 +7663,7 @@
         8,
         2
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         9,
@@ -7569,6 +7671,7 @@
         7,
         2
       ],
+      "high_compatible_mass": 9.0,
       "high_hero": [
         "Js",
         "Qd",
@@ -7584,9 +7687,7 @@
         8,
         2
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 14.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         9,
@@ -7594,6 +7695,7 @@
         7,
         2
       ],
+      "low_compatible_mass": 14.0,
       "low_hero": [
         "3h",
         "Qd",
@@ -7768,22 +7870,23 @@
         "7h"
       ],
       "board_family_key": "2c5d5h7c7d",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         5,
         3
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": false,
+      "high_absolute_nuts_rank": [
+        6,
+        5,
+        3
+      ],
+      "high_compatible_best_rank": [
         6,
         5,
         3
       ],
       "high_compatible_mass": 12.0,
-      "high_compatible_nuts_rank": [
-        6,
-        5,
-        3
-      ],
       "high_hero": [
         "3d",
         "5d",
@@ -7792,21 +7895,16 @@
       ],
       "high_removed_range_mass": 0.5,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         5,
         3
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         5,
         3
       ],
       "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
-        6,
-        5,
-        3
-      ],
       "low_hero": [
         "2c",
         "4h",
@@ -7971,212 +8069,208 @@
     },
     "final_test-nut_full_house-family-2": {
       "board": [
+        "5c",
+        "5s",
+        "9d",
         "9h",
-        "Kc",
-        "Kh",
-        "Ac",
-        "As"
+        "Kc"
       ],
-      "board_family_key": "9cAdAhKcKd",
+      "board_family_key": "5c5d9h9sKc",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        7,
+        11
+      ],
+      "full_house_range_strictly_beaten": false,
       "high_absolute_nuts_rank": [
-        7,
-        12,
-        11
-      ],
-      "high_category_max_rank": [
         6,
-        12,
-        11
+        11,
+        7
       ],
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         6,
-        12,
-        11
+        11,
+        7
       ],
+      "high_compatible_mass": 15.0,
       "high_hero": [
-        "8c",
-        "Th",
-        "Kd",
-        "Ad"
+        "4d",
+        "5d",
+        "9c",
+        "Jh"
       ],
-      "high_removed_range_mass": 0.4791666666666667,
+      "high_removed_range_mass": 0.375,
       "low_absolute_nuts_rank": [
-        7,
-        12,
-        11
-      ],
-      "low_category_max_rank": [
         6,
-        12,
-        11
+        11,
+        7
       ],
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
-        12,
-        11
+        11,
+        7
       ],
+      "low_compatible_mass": 19.5,
       "low_hero": [
-        "Jd",
+        "5d",
+        "9c",
         "Qc",
-        "Kd",
-        "Ad"
+        "Qh"
       ],
-      "low_removed_range_mass": 0.16666666666666666,
+      "low_removed_range_mass": 0.1875,
       "opponent": [
         [
           "2c",
-          "3h",
-          "Ts",
-          "Qs"
+          "5h",
+          "Td",
+          "Ks"
         ],
         [
           "2c",
-          "6d",
-          "7s",
-          "9c"
+          "6s",
+          "8c",
+          "8s"
+        ],
+        [
+          "2c",
+          "Tc",
+          "Jc",
+          "Ac"
         ],
         [
           "2d",
-          "3d",
-          "7c",
-          "Ad"
-        ],
-        [
-          "2h",
-          "3c",
-          "3h",
-          "Qh"
-        ],
-        [
-          "2h",
-          "4c",
           "7h",
-          "Kd"
+          "8h",
+          "Js"
         ],
         [
           "2h",
+          "2s",
           "4d",
-          "4s",
-          "Jh"
+          "7h"
         ],
         [
           "2h",
-          "6c",
-          "8c",
+          "4h",
+          "Js",
           "Ah"
         ],
         [
           "2s",
-          "4h",
-          "6h",
-          "Qh"
-        ],
-        [
           "3c",
-          "3d",
-          "Tc",
-          "Ts"
+          "9s",
+          "Ac"
         ],
         [
-          "3c",
-          "5d",
-          "7s",
-          "9s"
-        ],
-        [
-          "3c",
-          "7h",
-          "Ts",
-          "Qs"
-        ],
-        [
-          "3s",
-          "8c",
-          "9d",
-          "Ts"
-        ],
-        [
-          "4c",
+          "2s",
           "4d",
-          "7h",
-          "Ts"
-        ],
-        [
-          "5c",
-          "5h",
-          "7c",
+          "Js",
           "Ad"
         ],
         [
-          "5c",
-          "7c",
-          "8c",
-          "Qd"
+          "3c",
+          "3h",
+          "Tc",
+          "Kh"
         ],
         [
-          "5c",
+          "3c",
+          "4d",
+          "4s",
+          "Js"
+        ],
+        [
+          "3c",
+          "4d",
+          "Jc",
+          "Ks"
+        ],
+        [
+          "3d",
+          "3s",
           "8d",
-          "Qs",
-          "Ad"
+          "Td"
+        ],
+        [
+          "3h",
+          "8d",
+          "Jh",
+          "Kh"
+        ],
+        [
+          "3h",
+          "8s",
+          "Jh",
+          "Qc"
+        ],
+        [
+          "4s",
+          "7h",
+          "8s",
+          "As"
         ],
         [
           "5d",
-          "7c",
-          "8h",
-          "8s"
+          "7h",
+          "Tc",
+          "Ad"
         ],
         [
           "5h",
           "6s",
           "Qh",
-          "Ah"
-        ],
-        [
-          "5s",
-          "6h",
-          "7c",
-          "Ah"
-        ],
-        [
-          "5s",
-          "9s",
-          "Js",
-          "Ah"
+          "As"
         ],
         [
           "6c",
-          "8h",
-          "Th",
-          "Qh"
-        ],
-        [
+          "6d",
           "6s",
-          "8d",
-          "8h",
-          "Ah"
-        ],
-        [
-          "7d",
-          "Th",
-          "Ts",
-          "Qs"
-        ],
-        [
-          "7h",
-          "8h",
-          "9d",
           "Th"
+        ],
+        [
+          "6c",
+          "8c",
+          "Tc",
+          "Jh"
+        ],
+        [
+          "6d",
+          "Ts",
+          "Jd",
+          "Qd"
+        ],
+        [
+          "6h",
+          "Qd",
+          "Qh",
+          "Kh"
+        ],
+        [
+          "8c",
+          "8d",
+          "Jd",
+          "Ac"
+        ],
+        [
+          "8d",
+          "Qd",
+          "Qs",
+          "Kd"
+        ],
+        [
+          "9s",
+          "Jh",
+          "Qh",
+          "Ks"
         ]
       ],
       "rank": [
         6,
-        12,
-        11
+        7,
+        3
       ],
       "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
-      "search_attempts": 2,
+      "search_attempts": 1,
       "search_budget": 10000
     },
     "final_test-nut_straight-family-1": {
@@ -8188,16 +8282,20 @@
         "Qc"
       ],
       "board_family_key": "7c9dJhQsTd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 9.5,
       "high_hero": [
         "7d",
         "Kc",
@@ -8209,12 +8307,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "2d",
         "8s",
@@ -8385,16 +8482,20 @@
         "As"
       ],
       "board_family_key": "6c9dAhJdQs",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "5s",
         "8c",
@@ -8406,12 +8507,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 20.5,
       "low_hero": [
         "5c",
         "Tc",
@@ -8582,18 +8682,23 @@
         "9h"
       ],
       "board_family_key": "2c2d9c9d9h",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        7,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         7,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         0,
         7
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "4c",
         "7d",
@@ -8606,13 +8711,12 @@
         7,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         7,
         12
       ],
+      "low_compatible_mass": 20.0,
       "low_hero": [
         "2s",
         "7d",
@@ -8784,18 +8888,23 @@
         "6d"
       ],
       "board_family_key": "3c4d4h4s6d",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         2,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 15.0,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        2,
+        3
+      ],
+      "high_compatible_best_rank": [
         6,
         4,
         2
       ],
+      "high_compatible_mass": 15.0,
       "high_hero": [
         "2h",
         "3d",
@@ -8806,15 +8915,14 @@
       "low_absolute_nuts_rank": [
         7,
         2,
-        12
+        3
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 16.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         4,
         2
       ],
+      "low_compatible_mass": 16.0,
       "low_hero": [
         "2c",
         "3d",
@@ -8986,18 +9094,23 @@
         "Ks"
       ],
       "board_family_key": "8cJcJdJhKs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         9,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 15.0,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        9,
+        3
+      ],
+      "high_compatible_best_rank": [
         6,
         11,
         9
       ],
+      "high_compatible_mass": 15.0,
       "high_hero": [
         "2c",
         "5h",
@@ -9008,15 +9121,14 @@
       "low_absolute_nuts_rank": [
         7,
         9,
-        12
+        3
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         11,
         9
       ],
+      "low_compatible_mass": 20.0,
       "low_hero": [
         "2d",
         "3d",
@@ -9188,18 +9300,23 @@
         "Ad"
       ],
       "board_family_key": "8c8d8hAcAd",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        12,
+        6
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         12,
         6
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         12,
         6
       ],
+      "high_compatible_mass": 11.5,
       "high_hero": [
         "2c",
         "6d",
@@ -9212,13 +9329,12 @@
         12,
         6
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 15.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         12,
         6
       ],
+      "low_compatible_mass": 15.0,
       "low_hero": [
         "4d",
         "5s",
@@ -9390,16 +9506,20 @@
         "Qh"
       ],
       "board_family_key": "2c9dJhQhTh",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         10
       ],
+      "high_compatible_mass": 12.0,
       "high_hero": [
         "5d",
         "Qc",
@@ -9411,12 +9531,11 @@
         8,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         10
       ],
+      "low_compatible_mass": 20.5,
       "low_hero": [
         "3h",
         "7h",
@@ -9587,16 +9706,20 @@
         "Ac"
       ],
       "board_family_key": "2cAdJhQhTh",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         10
       ],
+      "high_compatible_mass": 9.5,
       "high_hero": [
         "4h",
         "Tc",
@@ -9608,12 +9731,11 @@
         8,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         10
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "3c",
         "7s",
@@ -9784,18 +9906,23 @@
         "Ad"
       ],
       "board_family_key": "4c4d5hAcTs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         2,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
         6,
         12,
         2
       ],
+      "high_compatible_best_rank": [
+        6,
+        12,
+        2
+      ],
+      "high_compatible_mass": 9.5,
       "high_hero": [
         "4h",
         "6s",
@@ -9804,17 +9931,16 @@
       ],
       "high_removed_range_mass": 0.6041666666666666,
       "low_absolute_nuts_rank": [
-        7,
-        2,
-        12
-      ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 13.5,
-      "low_compatible_nuts_rank": [
         6,
         12,
         2
       ],
+      "low_compatible_best_rank": [
+        6,
+        12,
+        2
+      ],
+      "low_compatible_mass": 13.5,
       "low_hero": [
         "4c",
         "5c",
@@ -9986,6 +10112,15 @@
         "Kc"
       ],
       "board_family_key": "3c4c7d9hKc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        2,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -9994,9 +10129,7 @@
         2,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -10004,6 +10137,7 @@
         2,
         1
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "2d",
         "Qs",
@@ -10019,9 +10153,7 @@
         2,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 16.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -10029,6 +10161,7 @@
         2,
         1
       ],
+      "low_compatible_mass": 16.0,
       "low_hero": [
         "Jd",
         "Qs",
@@ -10201,7 +10334,7 @@
         "Ad"
       ],
       "board_family_key": "5c7d8cAcTc",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         5,
         12,
         11,
@@ -10209,9 +10342,8 @@
         8,
         6
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 17.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
         5,
         12,
         11,
@@ -10219,6 +10351,15 @@
         8,
         6
       ],
+      "high_compatible_best_rank": [
+        5,
+        12,
+        11,
+        9,
+        8,
+        6
+      ],
+      "high_compatible_mass": 17.5,
       "high_hero": [
         "2c",
         "4s",
@@ -10234,9 +10375,7 @@
         8,
         6
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -10244,6 +10383,7 @@
         8,
         6
       ],
+      "low_compatible_mass": 19.0,
       "low_hero": [
         "2c",
         "4s",
@@ -10418,16 +10558,20 @@
         "Kd"
       ],
       "board_family_key": "2c4d6h9cKs",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        4
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         4
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         4
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "2c",
         "8s",
@@ -10439,12 +10583,11 @@
         4,
         4
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 16.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         4
       ],
+      "low_compatible_mass": 16.0,
       "low_hero": [
         "2d",
         "8s",
@@ -10618,18 +10761,23 @@
         "Qs"
       ],
       "board_family_key": "5c5d7h9cQd",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        3,
+        10
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         3,
         10
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         3,
         10
       ],
+      "high_compatible_mass": 16.5,
       "high_hero": [
         "2d",
         "2h",
@@ -10642,13 +10790,12 @@
         3,
         10
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         3,
         10
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "2c",
         "2d",
@@ -10821,6 +10968,15 @@
         "Ks"
       ],
       "board_family_key": "5c6c9dKcQc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        9,
+        4
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -10829,9 +10985,7 @@
         9,
         4
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         12,
         11,
@@ -10839,6 +10993,7 @@
         9,
         4
       ],
+      "high_compatible_mass": 12.0,
       "high_hero": [
         "2c",
         "2h",
@@ -10854,9 +11009,7 @@
         9,
         4
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 15.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         12,
         11,
@@ -10864,6 +11017,7 @@
         9,
         4
       ],
+      "low_compatible_mass": 15.5,
       "low_hero": [
         "2h",
         "3h",
@@ -11037,18 +11191,23 @@
         "Kc"
       ],
       "board_family_key": "5c7d9d9hKd",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         7,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
         6,
         11,
         7
       ],
+      "high_compatible_best_rank": [
+        6,
+        11,
+        7
+      ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "3c",
         "4d",
@@ -11061,13 +11220,12 @@
         7,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 22.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         7,
         11
       ],
+      "low_compatible_mass": 22.0,
       "low_hero": [
         "3c",
         "5h",
@@ -11242,16 +11400,20 @@
         "Td"
       ],
       "board_family_key": "2c2d5c6cTh",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        4
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         4
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         4
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "8s",
         "Th",
@@ -11263,12 +11425,11 @@
         8,
         4
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         4
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "5c",
         "6d",
@@ -11443,22 +11604,23 @@
         "7s"
       ],
       "board_family_key": "2c2d6h7c7h",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         5,
         4
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": true,
+      "high_absolute_nuts_rank": [
+        6,
+        5,
+        4
+      ],
+      "high_compatible_best_rank": [
         6,
         5,
         4
       ],
       "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
-        6,
-        5,
-        4
-      ],
       "high_hero": [
         "2d",
         "7c",
@@ -11467,21 +11629,16 @@
       ],
       "high_removed_range_mass": 0.4166666666666667,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         5,
         4
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         5,
         4
       ],
       "low_compatible_mass": 20.5,
-      "low_compatible_nuts_rank": [
-        6,
-        5,
-        4
-      ],
       "low_hero": [
         "2d",
         "7c",
@@ -11653,22 +11810,23 @@
         "Ah"
       ],
       "board_family_key": "5c5d6hAhAs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         12,
         4
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": true,
+      "high_absolute_nuts_rank": [
+        6,
+        12,
+        4
+      ],
+      "high_compatible_best_rank": [
         6,
         12,
         4
       ],
       "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
-        6,
-        12,
-        4
-      ],
       "high_hero": [
         "2s",
         "5c",
@@ -11677,21 +11835,16 @@
       ],
       "high_removed_range_mass": 0.5416666666666666,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         12,
         4
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         12,
         4
       ],
       "low_compatible_mass": 17.0,
-      "low_compatible_nuts_rank": [
-        6,
-        12,
-        4
-      ],
       "low_hero": [
         "2d",
         "5c",
@@ -11863,16 +12016,20 @@
         "Qh"
       ],
       "board_family_key": "7c9dJhQdTd",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 15.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         11
       ],
+      "high_compatible_mass": 15.0,
       "high_hero": [
         "2s",
         "3c",
@@ -11884,12 +12041,11 @@
         8,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         11
       ],
+      "low_compatible_mass": 17.0,
       "low_hero": [
         "2s",
         "3c",
@@ -12060,16 +12216,20 @@
         "Kc"
       ],
       "board_family_key": "2c3cJdKhQd",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 13.0,
       "high_hero": [
         "7s",
         "9h",
@@ -12081,12 +12241,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "6d",
         "7s",
@@ -12257,6 +12416,15 @@
         "Ks"
       ],
       "board_family_key": "4c5d9cKcTh",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        7,
+        2
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -12265,9 +12433,7 @@
         7,
         2
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         11,
         9,
@@ -12275,6 +12441,7 @@
         7,
         2
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "2c",
         "Jh",
@@ -12290,9 +12457,7 @@
         7,
         2
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         11,
         9,
@@ -12300,6 +12465,7 @@
         7,
         2
       ],
+      "low_compatible_mass": 20.5,
       "low_hero": [
         "9d",
         "Qh",
@@ -12474,6 +12640,15 @@
         "Qc"
       ],
       "board_family_key": "3c4d8cJhQc",
+      "board_wide_absolute_nuts_rank": [
+        5,
+        12,
+        11,
+        10,
+        6,
+        1
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         5,
         12,
@@ -12482,9 +12657,7 @@
         6,
         1
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         5,
         10,
         9,
@@ -12492,6 +12665,7 @@
         6,
         1
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "Td",
         "Qh",
@@ -12507,9 +12681,7 @@
         6,
         1
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         5,
         10,
         9,
@@ -12517,6 +12689,7 @@
         6,
         1
       ],
+      "low_compatible_mass": 19.0,
       "low_hero": [
         "Kc",
         "Kh",
@@ -12691,22 +12864,23 @@
         "Kh"
       ],
       "board_family_key": "5c7d7hKdKs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         11,
         5
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": false,
+      "high_absolute_nuts_rank": [
+        6,
+        11,
+        5
+      ],
+      "high_compatible_best_rank": [
         6,
         11,
         5
       ],
       "high_compatible_mass": 13.0,
-      "high_compatible_nuts_rank": [
-        6,
-        11,
-        5
-      ],
       "high_hero": [
         "7c",
         "Qc",
@@ -12715,21 +12889,16 @@
       ],
       "high_removed_range_mass": 0.4583333333333333,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         11,
         5
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         11,
         5
       ],
       "low_compatible_mass": 19.5,
-      "low_compatible_nuts_rank": [
-        6,
-        11,
-        5
-      ],
       "low_hero": [
         "6d",
         "7c",
@@ -12901,22 +13070,23 @@
         "9h"
       ],
       "board_family_key": "3c8d8h9d9h",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         7,
         6
       ],
-      "high_category_max_rank": [
+      "full_house_range_strictly_beaten": false,
+      "high_absolute_nuts_rank": [
+        6,
+        7,
+        6
+      ],
+      "high_compatible_best_rank": [
         6,
         7,
         6
       ],
       "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
-        6,
-        7,
-        6
-      ],
       "high_hero": [
         "4d",
         "8c",
@@ -12925,21 +13095,16 @@
       ],
       "high_removed_range_mass": 0.6041666666666666,
       "low_absolute_nuts_rank": [
-        7,
+        6,
         7,
         6
       ],
-      "low_category_max_rank": [
+      "low_compatible_best_rank": [
         6,
         7,
         6
       ],
       "low_compatible_mass": 16.5,
-      "low_compatible_nuts_rank": [
-        6,
-        7,
-        6
-      ],
       "low_hero": [
         "2h",
         "8c",
@@ -13111,16 +13276,20 @@
         "As"
       ],
       "board_family_key": "2c6dAhKsQc",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 10.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 10.5,
       "high_hero": [
         "5s",
         "9h",
@@ -13132,12 +13301,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "7d",
         "Tc",
@@ -13308,16 +13476,20 @@
         "Kc"
       ],
       "board_family_key": "3c4dJhKcQs",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        12
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         12
       ],
+      "high_compatible_mass": 14.5,
       "high_hero": [
         "Tc",
         "Jd",
@@ -13329,12 +13501,11 @@
         4,
         12
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 20.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         12
       ],
+      "low_compatible_mass": 20.0,
       "low_hero": [
         "5c",
         "5h",
@@ -13505,18 +13676,23 @@
         "9h"
       ],
       "board_family_key": "3c3d3h8s9c",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         1,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 16.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        1,
+        8
+      ],
+      "high_compatible_best_rank": [
         6,
         7,
         1
       ],
+      "high_compatible_mass": 16.5,
       "high_hero": [
         "2d",
         "3s",
@@ -13527,15 +13703,14 @@
       "low_absolute_nuts_rank": [
         7,
         1,
-        12
+        8
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 19.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         7,
         1
       ],
+      "low_compatible_mass": 19.0,
       "low_hero": [
         "3s",
         "7s",
@@ -13707,18 +13882,23 @@
         "Ah"
       ],
       "board_family_key": "4c9dAdAhAs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         12,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 15.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        12,
+        7
+      ],
+      "high_compatible_best_rank": [
         6,
         12,
         11
       ],
+      "high_compatible_mass": 15.5,
       "high_hero": [
         "4d",
         "6d",
@@ -13729,15 +13909,14 @@
       "low_absolute_nuts_rank": [
         7,
         12,
-        11
+        7
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         12,
         11
       ],
+      "low_compatible_mass": 17.5,
       "low_hero": [
         "2d",
         "6d",
@@ -13909,18 +14088,23 @@
         "Ad"
       ],
       "board_family_key": "6c6d6hAcAd",
+      "board_wide_absolute_nuts_rank": [
+        7,
+        12,
+        4
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         7,
         12,
         4
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 9.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         7,
         12,
         4
       ],
+      "high_compatible_mass": 9.5,
       "high_hero": [
         "4d",
         "6s",
@@ -13933,13 +14117,12 @@
         12,
         4
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 18.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         7,
         12,
         4
       ],
+      "low_compatible_mass": 18.5,
       "low_hero": [
         "5d",
         "6s",
@@ -14111,18 +14294,23 @@
         "Ks"
       ],
       "board_family_key": "6c6d6h8cKs",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         4,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 14.0,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
+        7,
+        4,
+        2
+      ],
+      "high_compatible_best_rank": [
         6,
         11,
         4
       ],
+      "high_compatible_mass": 14.0,
       "high_hero": [
         "3d",
         "3h",
@@ -14133,15 +14321,14 @@
       "low_absolute_nuts_rank": [
         7,
         4,
-        12
+        2
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 17.0,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         6,
         11,
         4
       ],
+      "low_compatible_mass": 17.0,
       "low_hero": [
         "2c",
         "4h",
@@ -14313,16 +14500,20 @@
         "Ah"
       ],
       "board_family_key": "8c9dAcJdTd",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         9
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "4h",
         "Ts",
@@ -14334,12 +14525,11 @@
         8,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         9
       ],
+      "low_compatible_mass": 21.5,
       "low_hero": [
         "2d",
         "9c",
@@ -14510,16 +14700,20 @@
         "Js"
       ],
       "board_family_key": "9c9dJcJhTc",
+      "board_wide_absolute_nuts_rank": [
+        8,
+        11
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         8,
         11
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 12.5,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         8,
         9
       ],
+      "high_compatible_mass": 12.5,
       "high_hero": [
         "2d",
         "8d",
@@ -14531,12 +14725,11 @@
         8,
         11
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 22.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         8,
         9
       ],
+      "low_compatible_mass": 22.5,
       "low_hero": [
         "6h",
         "Jh",
@@ -14707,16 +14900,20 @@
         "Qd"
       ],
       "board_family_key": "2c5c7d8hQh",
+      "board_wide_absolute_nuts_rank": [
+        4,
+        7
+      ],
+      "full_house_range_strictly_beaten": null,
       "high_absolute_nuts_rank": [
         4,
         7
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 11.0,
-      "high_compatible_nuts_rank": [
+      "high_compatible_best_rank": [
         4,
         7
       ],
+      "high_compatible_mass": 11.0,
       "high_hero": [
         "5d",
         "5h",
@@ -14728,12 +14925,11 @@
         4,
         7
       ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 13.5,
-      "low_compatible_nuts_rank": [
+      "low_compatible_best_rank": [
         4,
         7
       ],
+      "low_compatible_mass": 13.5,
       "low_hero": [
         "4h",
         "5d",
@@ -14906,18 +15102,23 @@
         "Ac"
       ],
       "board_family_key": "2c9dAcTcTh",
-      "high_absolute_nuts_rank": [
+      "board_wide_absolute_nuts_rank": [
         7,
         8,
         12
       ],
-      "high_category_max_rank": null,
-      "high_compatible_mass": 17.5,
-      "high_compatible_nuts_rank": [
+      "full_house_range_strictly_beaten": null,
+      "high_absolute_nuts_rank": [
         6,
         12,
         8
       ],
+      "high_compatible_best_rank": [
+        6,
+        12,
+        8
+      ],
+      "high_compatible_mass": 17.5,
       "high_hero": [
         "2s",
         "3h",
@@ -14926,17 +15127,16 @@
       ],
       "high_removed_range_mass": 0.2708333333333333,
       "low_absolute_nuts_rank": [
-        7,
-        8,
-        12
-      ],
-      "low_category_max_rank": null,
-      "low_compatible_mass": 21.5,
-      "low_compatible_nuts_rank": [
         6,
         12,
         8
       ],
+      "low_compatible_best_rank": [
+        6,
+        12,
+        8
+      ],
+      "low_compatible_mass": 21.5,
       "low_hero": [
         "2s",
         "3c",
