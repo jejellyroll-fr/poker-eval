@@ -66,6 +66,20 @@ def test_unavailable_profiles_remain_pending_and_control_masks_are_false() -> No
                for profile in manifest["pending_input_evidence"].values())
     assert all(profile["root_action_ids"] == [["check", "bet:0.5", "bet:1"]]
                for profile in manifest["pending_input_evidence"].values())
+    assert all(
+        "crosswalked to the canonical combos of its hash-bound historical source ranges"
+        in row["pending_reason"]
+        for row in pending
+        if row["arm"] in {"strength_only", "blocker_blind", "nuts_blocker_only",
+                          "conditional_blocker_aware", "compact_scorecard", "a_only"}
+    )
+    assert all(
+        "does not map source combos to the different Gen6 target ranges or boards"
+        in row["pending_reason"]
+        for row in pending
+        if row["arm"] in {"strength_only", "blocker_blind", "nuts_blocker_only",
+                          "conditional_blocker_aware", "compact_scorecard", "a_only"}
+    )
     controls = manifest["negative_control_selector_gates"]
     assert len(controls) == 322
     for gate in controls:
