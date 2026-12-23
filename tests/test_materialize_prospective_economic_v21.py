@@ -1,0 +1,151 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+
+import materialize_prospective_economic_v21 as physical
+import prospective_economic_v21_design as design
+
+
+def test_independent_oracle_uses_exact_plo4_selection_and_matches_ranker() -> None:
+    hole = ("5c", "6c", "7d", "9h")
+    board = ("2c", "3c", "4d", "8h", "Ks")
+    rank = physical.independent_best_hand(hole, board)
+    assert rank == physical.rows_export.omaha_best_value(hole, list(board))
+    assert rank[0] == 4
+    with pytest.raises(physical.MaterializationError, match="exactly four"):
+        physical.independent_best_hand(hole[:3], board)
+
+
+def test_compatible_nuts_respects_hero_blockers_for_full_house() -> None:
+    board = ("Ah", "As", "Kd", "7c", "2h")
+    hero = ("Kc", "Ks", "Ac", "Qc")
+    hero_rank = physical.independent_best_hand(hero, board)
+    assert hero_rank == (6, 12, 11)  # aces full of kings
+    assert physical.independent_absolute_nuts(board) == (7, 12, 11)
+    compatible_nuts = physical.independent_compatible_nuts(board, hero)
+    assert compatible_nuts == hero_rank
+    tied_opponent = ("Ad", "Kh", "3c", "4c")
+    assert physical.independent_best_hand(tied_opponent, board) == hero_rank
+    assert len([card for card in physical.DECK if card not in board and card not in hero]) == 43
+    family = physical._find_matched_pair("nut_full_house", 720200, 0, set())
+    assert family["board"] == board
+    assert family["high_hero"] == physical._canonical_cards(hero)
+    assert family["rank"] == family["high_absolute_nuts_rank"]
+
+
+def test_matched_contexts_share_non_blocker_identity_and_keep_native_actions_pending() -> None:
+    board = ("2c", "3c", "4d", "8h", "Ks")
+    high = ("5c", "6c", "7d", "9h")
+    low = ("5c", "6c", "Td", "Jh")
+    opponent = [("Ac", "Ad", "7d", "Qs"), ("9c", "9d", "Tc", "Th")]
+    rank = physical.independent_best_hand(high, board)
+    assert physical.independent_best_hand(low, board) == rank
+    pair = {
+        "board": board, "board_family_key": physical._board_key(board),
+        "high_hero": high, "low_hero": low, "opponent": opponent, "rank": rank,
+        "high_absolute_nuts_rank": physical.independent_compatible_nuts(board, high),
+        "low_absolute_nuts_rank": physical.independent_compatible_nuts(board, low),
+        "high_removed_range_mass": 2 / 3, "low_removed_range_mass": 0.0,
+        "high_compatible_mass": 0.5, "low_compatible_mass": 1.5,
+        "raw_removed_mass_status": "RANGE_CARD_COLLISION_ONLY; CALL_CLASS_PENDING_NATIVE_POLICY",
+    }
+    base = design.build_abstract_design()["contexts"][0]
+    high_context = physical._context_from_pair(
+        base, pair, variant="high_blocker", hero_seat=0,
+        board_seed=123, range_seed=123, pot=60, stack=120,
+    )
+    low_context = physical._context_from_pair(
+        base, pair, variant="low_blocker", hero_seat=0,
+        board_seed=123, range_seed=123, pot=60, stack=120,
+    )
+    for field in ("board", "range_seed", "board_seed", "hero_seat", "pot", "stack",
+                  "action_history_identity", "action_support"):
+        assert high_context[field] == low_context[field]
+    assert high_context["raw_removed_range_mass"] > low_context["raw_removed_range_mass"]
+    assert all(value["status"] == "PENDING_NATIVE_TREE"
+               for value in high_context["action_support"].values())
+    physical._validate_context(high_context)
+    physical._validate_context(low_context)
+
+
+def test_fixture_bytes_are_canonical_and_outcome_blind() -> None:
+    document = {
+        "schema": "pe-555-prospective-economic-factorial-fixture/v2.1",
+        "candidate_outcomes_read": False,
+        "execution_status": "NOT EXECUTABLE: NATIVE TREES AND ACTION IDS NOT BOUND",
+    }
+    assert physical.fixture_bytes(document) == physical.fixture_bytes(document)
+
+
+def test_targeted_board_proposals_are_seeded_legal_and_shape_constrained() -> None:
+    trip_board = physical._candidate_board(
+        "quads_high_call_removal", random.Random(4242)
+    )
+    assert len(trip_board) == 5
+    assert max(sum(card[0] == rank for card in trip_board) for rank in physical.RANKS) == 3
+    flush_board = physical._candidate_board("nut_flush", random.Random(4242))
+    assert max(sum(card[1] == suit for card in flush_board) for suit in physical.SUITS) >= 3
+    assert physical._candidate_board(
+        "quads_high_call_removal", random.Random(4242)
+    ) == trip_board
+
+
+def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-4.json")
+    fixture_bytes = fixture_path.read_bytes()
+    document = json.loads(fixture_bytes)
+    expected_hash = fixture_path.with_suffix(fixture_path.suffix + ".sha256").read_text().split()[0]
+    superseded_path = fixture_path.with_name(
+        "prospective-economic-factorial-v21-physical-generation-3-superseded.json"
+    )
+    assert hashlib.sha256(fixture_bytes).hexdigest() == expected_hash
+    progress_path = fixture_path.with_name(
+        "prospective-economic-factorial-v21-physical-generation-4-progress.json"
+    )
+    progress_bytes = progress_path.read_bytes()
+    progress_hash = progress_path.with_suffix(progress_path.suffix + ".sha256").read_text().split()[0]
+    assert hashlib.sha256(progress_bytes).hexdigest() == progress_hash
+    progress = json.loads(progress_bytes)
+    assert progress["matched_family_count"] == 72
+    assert len(progress["completed_family_search_records"]) == 72
+    assert hashlib.sha256(superseded_path.read_bytes()).hexdigest() == document[
+        "supersedes_fixture_sha256"
+    ]
+    assert document["materializer_sha256"] == hashlib.sha256(
+        Path(physical.__file__).read_bytes()
+    ).hexdigest()
+    assert document["counts"]["planned_board_family_units"] == 72
+    assert document["counts"]["materialized_board_family_units"] == 72
+    assert document["scope_shortfall"] == {
+        "unresolved_board_families": 0,
+        "unresolved_positive_context_slots": 0,
+        "fraction_of_board_families_unresolved": 0,
+        "unresolved_strata": [],
+    }
+    witness = document["oracle_witnesses"]["nut_full_house"]
+    assert witness["hero_rank"] == witness["best_compatible_opponent_rank"] == [6, 12, 11]
+    assert witness["rank_tie_four_card_holdings_independent_audit"] == 820
+    assert document["stratum_status"]["nut_full_house"].startswith("MATERIALIZED")
+    assert document["execution_status"].startswith("NOT EXECUTABLE")
+    assert document["candidate_outcomes_read"] is False
+    assert len(document["board_search"]["family_search_records"]) == 72
+    assert all(row["native_tree_sha256"] is None
+               for row in document["contexts"]
+               if row["design_slot"] == "positive_context_slot")
+    assert all(support["status"] == "PENDING_NATIVE_TREE"
+               for row in document["contexts"] for support in row["action_support"].values())
+    assert all(not row["per_arm_coverage"][arm]["semantic_selector_scope"]
+               for row in document["contexts"]
+               if row["design_slot"] == "negative_abstention_control_slot"
+               for arm in design.SELECTIVE_ARMS)
+

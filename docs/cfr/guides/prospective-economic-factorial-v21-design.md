@@ -51,11 +51,32 @@ must be bound to the exact native action ID and tree hash. Missing sizes remain
 unsupported unless a separately identified tree is generated.
 
 The `generate_prospective_economic_v21_design.py` command deterministically
-writes the abstract design manifest. It does not generate native trees, policy
-profiles, candidate outcomes, or validation/final results. A separate
-stratified board/range materializer and independent legality/coverage oracle
-must produce the physical contexts. Native action IDs and tree hashes must
-then pass preflight before any candidate EV execution. The minimax mixture is
+writes the abstract design manifest. The separate
+`generate_prospective_economic_v21_fixture.py` command writes physical
+outcome-blind contexts. Generation 4 proposes boards from declared
+stratum-specific shapes, uses the abstract family seed with one deterministic
+RNG stream, rejects duplicate boards, and stops after 10,000 board proposals
+per family. It then verifies exact PLO4 ranks and matched same-core blocker
+pairs. Generations 1 and 2 are preserved as superseded artifacts with detached
+hashes. Generations 2 and 3 were superseded: generation 2 used an incorrect
+board-only nuts test, and generation 3's repeated rank templates caused
+canonical-board duplicates. Generation 4
+corrects nuts to exclude all four hero cards when enumerating compatible
+opponent holdings. The constructive `nut_full_house` witness has board
+`Ah As Kd 7c 2h`, hero `Kc Ks Ac Qc`, and rank A-full-of-K `(6, 12, 11)`.
+Exhaustive compatible two-private-pair enumeration gives the same maximum;
+the independent audit also found 820 tied four-card holdings among 123,410
+legal opponent holdings. Generation 4 materialized all 72 board families,
+144 positive contexts, and six controls. The materialized artifact is
+`research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-4.json`;
+its detached SHA-256, family search log, and progress checkpoint sit beside it.
+Each artifact records parent lineage and search records.
+
+No native trees, policy profiles, candidate outcomes, or validation/final
+results were generated. Raw blocker mass in these fixtures measures card
+collisions only; call-class removal still requires the frozen per-combo
+opponent policy. Native action IDs and tree hashes must pass preflight before
+any candidate EV execution. The minimax mixture is
 generated from development outcomes only, independently certified, and frozen
 before validation. The manifest binds the parent v2 reference-generation
 plan, r1 run manifest, runner, native lane, and donor/fallback identities; its
