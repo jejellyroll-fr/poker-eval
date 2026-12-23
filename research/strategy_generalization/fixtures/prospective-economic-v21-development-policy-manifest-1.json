@@ -44864,7 +44864,7 @@
   ],
   "execution_status": "NOT EXECUTABLE: candidate policy inputs and freeze gates pending",
   "generation": "development-policy-composer-v1",
-  "manifest_sha256": "64989f366d72690c49a497d23983a9726dc7434902edceb21ee8e932368255ce",
+  "manifest_sha256": "a656eb43f3b70e8e3fab502a8c275eaea7b713c56c3b09c94d91f48d2bafea3b",
   "minimax_candidate": {
     "candidate_id": "arm=frozen_minimax;grid=minimax;config=pending-development-matrix",
     "policy_distributions": [],
@@ -48158,7 +48158,7 @@
   "policy_scope": "development split only; root hero combo policies",
   "schema": "pe-555-v21-development-root-policy-manifest/v1",
   "source_sha256": {
-    "composer_module": "8e88879c371f3f6176801504a5ace0079db7b55088ddcc0c42a696961bf120eb",
+    "composer_module": "e0afb27ab87377692b72c3b3c7e29aea6dbfff102dd89522e05c508645b9be6a",
     "generator_script": "2a933924a62cb76a968f40c068ec294fbe71e0291a5eb48e3a8c67652b510804"
   }
 }

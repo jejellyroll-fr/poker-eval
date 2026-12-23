@@ -422,6 +422,9 @@ def validate_manifest(document: dict[str, Any]) -> None:
         if (row.get("arm") != expected_arm or
                 row.get("configuration") != expected_configuration):
             raise ComposerError("candidate payload does not match its frozen identity")
+        if (row.get("arm") == "constant_legal_action" and
+                row.get("semantic_action") != expected_configuration.get("semantic_action")):
+            raise ComposerError("constant action does not match its frozen candidate identity")
         if row.get("arm") == "constant_legal_action":
             expected_status = "MATERIALIZED_DEVELOPMENT_ONLY"
         elif row.get("arm") == "selective":
@@ -515,6 +518,8 @@ def validate_manifest(document: dict[str, Any]) -> None:
                          if context.get("split") == "development" and
                          context.get("design_slot") == "negative_abstention_control_slot"}
     for gate in controls:
+        if gate.get("arm") != expected_arm_by_id.get(gate.get("candidate_id")):
+            raise ComposerError("negative control arm does not match its candidate identity")
         if (set(gate.get("selector_eligible_by_context", {})) != expected_controls or
                 set(gate.get("selector_eligible_by_context", {}).values()) != {False}):
             raise ComposerError("every selective candidate must be selector-false on controls")
