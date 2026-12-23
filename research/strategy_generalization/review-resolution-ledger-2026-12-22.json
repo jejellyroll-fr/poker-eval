@@ -2640,7 +2640,7 @@
       "title": "docs(research): refresh issue 555 review ledger",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/733",
       "headRefName": "codex/555-review-ledger-20261222",
-      "headRefOid": "909e741e6925a666560d531e452742fba6707b56",
+      "headRefOid": "99b51086960af95c4c249fda0d0fa9333e4dab21",
       "baseRefName": "master",
       "baseRefOid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "isDraft": false,
@@ -2653,37 +2653,37 @@
       "mergeCommit": "8334d41af79c83e08fab88d17136e19fee337d7d",
       "checks": {
         "snapshot": {
-          "total": 38,
+          "total": 39,
           "queued": 33,
-          "pending": 1,
-          "success": 0,
-          "skipped": 4,
+          "pending": 0,
+          "success": 1,
+          "skipped": 5,
           "failure": 0,
           "other": 0
         },
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       },
       "dependencies": [],
       "child_prs": [],
       "check_snapshot": {
-        "total": 38,
+        "total": 39,
         "queued": 33,
-        "pending": 1,
-        "success": 0,
-        "skipped": 4,
+        "pending": 0,
+        "success": 1,
+        "skipped": 5,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       }
@@ -2972,7 +2972,7 @@
       "title": "[732] Compose v2.1 development root policies",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "headRefName": "codex/555-v21-native-combo-policy-composer",
-      "headRefOid": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "headRefOid": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "baseRefName": "codex/555-v21-native-action-preflight",
       "baseRefOid": "4aa902dd477b56088360c41e42b375d9a93f6811",
       "isDraft": false,
@@ -2982,7 +2982,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": "6873e3bbdaaacae4e91075a4b153605579a5d459",
+      "mergeCommit": "5848cc8f1561b8f4de86bf123fa1a5648fb5a7a4",
       "checks": {
         "snapshot": {
           "total": 36,
@@ -3029,9 +3029,9 @@
       "title": "[555] Bind prospective policy profiles to exact PLO4 combos",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/740",
       "headRefName": "codex/555-v21-combo-profile-bridge",
-      "headRefOid": "572616b9e70febfde00f72c08bfba454584c4cab",
+      "headRefOid": "a838c3e01f7f8fbaf1c854ce3255e4ce7a9eeb06",
       "baseRefName": "codex/555-v21-native-combo-policy-composer",
-      "baseRefOid": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "baseRefOid": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "isDraft": false,
       "mergeable": "MERGEABLE",
       "mergeStateStatus": "UNKNOWN",
@@ -3039,13 +3039,13 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": "e807830a70c79391466c14d5647f50d9dea641c0",
+      "mergeCommit": "bf5d93501c9c187843048f4c6941f06d7de8304d",
       "checks": {
         "snapshot": {
           "total": 36,
           "queued": 33,
-          "pending": 0,
-          "success": 1,
+          "pending": 1,
+          "success": 0,
           "skipped": 2,
           "failure": 0,
           "other": 0
@@ -3053,8 +3053,8 @@
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "SUCCESS",
-            "annotations": 0
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       },
@@ -3065,16 +3065,16 @@
       "check_snapshot": {
         "total": 36,
         "queued": 33,
-        "pending": 0,
-        "success": 1,
+        "pending": 1,
+        "success": 0,
         "skipped": 2,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "SUCCESS",
-            "annotations": 0
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       }
@@ -3357,7 +3357,7 @@
       "parent_pr": 739,
       "child_pr": 740,
       "base_branch": "codex/555-v21-native-combo-policy-composer",
-      "base_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "base_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "mergeability": "MERGEABLE",
       "merge_state": "PENDING_CHECKS"
     }
@@ -9685,7 +9685,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BDS",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991012",
@@ -9706,7 +9706,7 @@
       "duplicate_of": null,
       "reproduction_procedure": "Mutate a scorecard configuration threshold, relabel a candidate record arm, or change a constant candidate semantic_action while keeping its candidate ID; validate_manifest() must reject each mutation.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
-      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "corrective_commit_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "validation_result": "The current patch rejects the scorecard threshold and candidate-arm mutations with \"candidate payload does not match\" and rejects constant semantic_action relabeling with \"constant action\". The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
@@ -9716,7 +9716,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BDW",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991017",
@@ -9737,7 +9737,7 @@
       "duplicate_of": null,
       "reproduction_procedure": "Delete a gate or change a negative_control_selector_gates row arm while keeping candidate_id unchanged; validate_manifest() must reject both mutations.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (gate deletion); tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling (gate arm relabel).",
-      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "corrective_commit_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "validation_result": "The current patch rejects both missing gate coverage and mismatched gate.arm. The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
@@ -9747,7 +9747,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaK",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993450",
@@ -9768,7 +9768,7 @@
       "duplicate_of": null,
       "reproduction_procedure": "Mutate a scorecard configuration threshold, relabel a candidate record arm, or change a constant candidate semantic_action while keeping its candidate ID; validate_manifest() must reject each mutation.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
-      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "corrective_commit_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "validation_result": "The current patch rejects the scorecard threshold and candidate-arm mutations with \"candidate payload does not match\" and rejects constant semantic_action relabeling with \"constant action\". The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
@@ -9778,7 +9778,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaO",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993457",
@@ -9799,7 +9799,7 @@
       "duplicate_of": null,
       "reproduction_procedure": "Delete one gate from negative_control_selector_gates and call validate_manifest(); expect ComposerError.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (missing-gate mutation); complete ID-set condition rejects duplicate or unexpected IDs.",
-      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "corrective_commit_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "validation_result": "The missing-gate regression is present on the latest head. Parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
@@ -9809,7 +9809,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993463",
@@ -9830,7 +9830,7 @@
       "duplicate_of": null,
       "reproduction_procedure": "Change the RAISE_25 native_action_id in a development preflight while preserving semantic key/exact flag; _development_inputs() must reject.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (mutated RAISE_25 native_action_id).",
-      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "corrective_commit_sha": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "validation_result": "The wrong native descriptor regression is present on the latest head. Parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
@@ -10100,7 +10100,7 @@
     },
     "thread_count": 209,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T05:42:28Z",
+    "verified_at": "2026-12-23T06:04:01Z",
     "github_resolved": 209,
     "github_unresolved": 0,
     "github_outdated": 135,
@@ -10343,24 +10343,24 @@
     },
     {
       "pr": 733,
-      "head": "909e741e6925a666560d531e452742fba6707b56",
-      "status": "IN_PROGRESS",
-      "annotations": null,
-      "assessment": "Current #733 ledger head 909e741 Codacy is IN_PROGRESS; 33 other checks are queued and 4 are skipped."
+      "head": "99b51086960af95c4c249fda0d0fa9333e4dab21",
+      "status": "SUCCESS",
+      "annotations": 0,
+      "assessment": "Current #733 head 99b510 Codacy SUCCESS with 0 annotations."
     },
     {
       "pr": 739,
-      "head": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "head": "a4c85556879c87743b99e9c31209fb6e464c6aef",
       "status": "SUCCESS",
       "annotations": 0,
-      "assessment": "Current #739 head 06e3e64 Codacy SUCCESS with 0 annotations; all five review threads are resolved."
+      "assessment": "Current #739 head a4c8555 Codacy SUCCESS with 0 annotations; all five review threads are resolved."
     },
     {
       "pr": 740,
-      "head": "572616b9e70febfde00f72c08bfba454584c4cab",
-      "status": "SUCCESS",
-      "annotations": 0,
-      "assessment": "Current #740 head 572616b Codacy SUCCESS with 0 annotations; 33 other checks are queued and 2 are skipped."
+      "head": "a838c3e01f7f8fbaf1c854ce3255e4ce7a9eeb06",
+      "status": "IN_PROGRESS",
+      "annotations": null,
+      "assessment": "Current #740 head a838c33 Codacy is pending/in progress; 33 other checks are queued and 2 skipped."
     }
   ],
   "artifact_identity_snapshot": {
@@ -10416,14 +10416,14 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T05:44:21Z",
+    "captured_at": "2026-12-23T06:04:01Z",
     "pr_count": 39,
     "combined_check_runs": {
-      "total": 1420,
+      "total": 1421,
       "queued": 1162,
-      "pending": 3,
-      "success": 167,
-      "skipped": 86,
+      "pending": 4,
+      "success": 166,
+      "skipped": 87,
       "failure": 2,
       "other": 0
     },
@@ -10437,11 +10437,10 @@
     ],
     "codacy_success_prs": [
       733,
-      739,
-      740
+      739
     ],
     "in_progress_prs": [
-      733
+      740
     ],
     "codacy_not_reported_prs": []
   },
@@ -10547,6 +10546,23 @@
       "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
       "validation_result": "Current-head mutations reject scorecard configuration, candidate arm, and constant semantic_action relabeling. Parent verified 10/10 tests in standard, -O, and -OO modes, Ruff, and diff check.",
       "disposition_basis": "Candidate record arm/configuration and constant semantic action are bound to their frozen identity and covered by mutation tests."
+    },
+    {
+      "finding_id": "PR739-historical-source-combo-order-not-gen6-target-mapping",
+      "pr": 739,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
+      "github_thread_id": null,
+      "thread_url": null,
+      "thread_state": "NO_GITHUB_REVIEW_THREAD",
+      "path": "research/strategy_generalization/compose_v21_development_policies.py",
+      "original_observation": "Exact source-context combo mappings are recoverable for prospective-economic-v2-reference-r1/development-positive-1 and development-positive-2 from matching original fixture range hashes/tree identities and the profile API’s ascending-mask order. These historical source mappings are not mappings to #739 Gen6 target combos.",
+      "technical_root_cause": "The #739 donor/fallback inputs are distinct: a canonical-transfer-v2 artifact profile and target-fit-made-category-argmax-profile, on board 3d,Td,Kd,8h,Ks. No original target range rows/column mapping was found for those inputs. A source-column crosswalk for the two historical reference contexts cannot identify the different Gen6 target combos or supply all six v2.1 action probabilities.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "corrective_commit_sha": null,
+      "regression_test": "No regression can certify a Gen6 target mapping absent source range rows/column identity for the #739 donor/fallback inputs. Historical reference-profile source mappings remain scoped to their original source range hashes.",
+      "validation_result": "Separate read-only audit recovered source-column-to-canonical-combo order only for prospective-economic-v2-reference-r1/development-positive-{1,2} using their original fixture range hashes/tree identities and declared ascending-mask order. This does not map the #739 canonical-transfer-v2 or target-fit-made-category-argmax source columns to Gen6 target combos. Keep target donor/fallback policy inputs pending; no source lineage is marked fixed.",
+      "disposition_basis": "Historical source-context mapping is evidence for its source artifacts only; it does not fulfill #739’s Gen6 per-combo donor/fallback input requirement."
     }
   ],
   "supplemental_finding_disposition_counts": {
@@ -10554,6 +10570,6 @@
     "ALREADY_FIXED": 0,
     "DUPLICATE": 0,
     "OBSOLETE": 0,
-    "BLOCKED": 0
+    "BLOCKED": 1
   }
 }
