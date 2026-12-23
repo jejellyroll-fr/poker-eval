@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T01:55:21Z",
+  "snapshot_at": "2026-12-23T04:25:30Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -15,11 +15,11 @@
     "pull_requests_in_ledger": 34
   },
   "counts": {
-    "threads": 192,
-    "resolved": 192,
-    "outdated": 128,
-    "unresolved_outdated": 0,
-    "unresolved": 0,
+    "threads": 204,
+    "resolved": 197,
+    "outdated": 132,
+    "unresolved_outdated": 1,
+    "unresolved": 7,
     "by_pr": {
       "698": {
         "total": 1,
@@ -212,9 +212,27 @@
         "unresolved": 0,
         "resolved": 4,
         "outdated": 3
+      },
+      "736": {
+        "total": 6,
+        "unresolved": 2,
+        "resolved": 4,
+        "outdated": 4
+      },
+      "737": {
+        "total": 3,
+        "unresolved": 3,
+        "resolved": 0,
+        "outdated": 0
+      },
+      "738": {
+        "total": 3,
+        "unresolved": 2,
+        "resolved": 1,
+        "outdated": 0
       }
     },
-    "review_threads": 192,
+    "review_threads": 204,
     "github_resolved": 192,
     "github_unresolved": 0,
     "github_outdated": 127,
@@ -2767,6 +2785,175 @@
           }
         ]
       }
+    },
+    {
+      "number": 736,
+      "title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "headRefName": "codex/555-v21-protocol-layer",
+      "headRefOid": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "baseRefName": "codex/555-dev-candidate-evaluator",
+      "baseRefOid": "78d4119330cab29dabe1bc10c8cde8b6244ad1b1",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 5,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "c52aa6d9c89c0ca35b4236b4764e0fba90fcf8ab",
+      "checks": {
+        "snapshot": {
+          "total": 36,
+          "queued": 33,
+          "pending": 0,
+          "success": 1,
+          "skipped": 2,
+          "failure": 0,
+          "other": 0
+        },
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "success",
+            "annotations": 0
+          }
+        ]
+      },
+      "dependencies": [
+        735
+      ],
+      "child_prs": [
+        737
+      ],
+      "check_snapshot": {
+        "total": 36,
+        "queued": 33,
+        "pending": 0,
+        "success": 1,
+        "skipped": 2,
+        "failure": 0,
+        "other": 0,
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "success",
+            "annotations": 0
+          }
+        ]
+      }
+    },
+    {
+      "number": 737,
+      "title": "[732] Materialize outcome-blind v2.1 PLO4 fixtures",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/737",
+      "headRefName": "codex/555-v21-physical-fixtures",
+      "headRefOid": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "baseRefName": "codex/555-v21-protocol-layer",
+      "baseRefOid": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 14,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "a53d0aa6e0bdc7fdfea22d7474cd3b7ed92db830",
+      "checks": {
+        "snapshot": {
+          "total": 36,
+          "queued": 33,
+          "pending": 0,
+          "success": 0,
+          "skipped": 2,
+          "failure": 1,
+          "other": 0
+        },
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "action_required",
+            "annotations": 2
+          }
+        ]
+      },
+      "dependencies": [
+        736
+      ],
+      "child_prs": [
+        738
+      ],
+      "check_snapshot": {
+        "total": 36,
+        "queued": 33,
+        "pending": 0,
+        "success": 0,
+        "skipped": 2,
+        "failure": 1,
+        "other": 0,
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "action_required",
+            "annotations": 2
+          }
+        ]
+      }
+    },
+    {
+      "number": 738,
+      "title": "[732] Generate v2.1 native action identities",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/pull/738",
+      "headRefName": "codex/555-v21-native-action-preflight",
+      "headRefOid": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "baseRefName": "codex/555-v21-physical-fixtures",
+      "baseRefOid": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "isDraft": false,
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "UNKNOWN",
+      "changedFiles": 11,
+      "reviewDecision": "",
+      "state": "OPEN",
+      "mergedAt": null,
+      "mergeCommit": "a7eccdff0d077d066af73c9cd92626085dcaca37",
+      "checks": {
+        "snapshot": {
+          "total": 38,
+          "queued": 35,
+          "pending": 0,
+          "success": 1,
+          "skipped": 2,
+          "failure": 0,
+          "other": 0
+        },
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "success",
+            "annotations": 0
+          }
+        ]
+      },
+      "dependencies": [
+        737
+      ],
+      "child_prs": [],
+      "check_snapshot": {
+        "total": 38,
+        "queued": 35,
+        "pending": 0,
+        "success": 1,
+        "skipped": 2,
+        "failure": 0,
+        "other": 0,
+        "codacy": [
+          {
+            "status": "completed",
+            "conclusion": "success",
+            "annotations": 0
+          }
+        ]
+      }
     }
   ],
   "dependency_edges": [
@@ -3007,6 +3194,30 @@
       "child_pr": 730,
       "base_branch": "codex/555-economic-sensitivity",
       "base_sha": "a06cf6934f2e6636f04fbd836c9eab85db214d3d",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
+    },
+    {
+      "parent_pr": 735,
+      "child_pr": 736,
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "base_sha": "78d4119330cab29dabe1bc10c8cde8b6244ad1b1",
+      "mergeability": "MERGEABLE",
+      "merge_state": "PENDING_CHECKS"
+    },
+    {
+      "parent_pr": 736,
+      "child_pr": 737,
+      "base_branch": "codex/555-v21-protocol-layer",
+      "base_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "mergeability": "MERGEABLE",
+      "merge_state": "BLOCKED_REVIEW"
+    },
+    {
+      "parent_pr": 737,
+      "child_pr": 738,
+      "base_branch": "codex/555-v21-physical-fixtures",
+      "base_sha": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
       "mergeability": "MERGEABLE",
       "merge_state": "PENDING_CHECKS"
     }
@@ -8957,6 +9168,378 @@
       "provisional_disposition": "FIXED",
       "disposition_basis": "Current source and targeted regression suite address the observation; the GitHub thread is resolved.",
       "latest_comment_id": "5024721777"
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H47T6",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026626919",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": null,
+      "original_line": 170,
+      "resolved": false,
+      "outdated": true,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Freeze a scalar response feature for the blocker-blind grid**\n\nThe blocker-blind arm supplies `unconditioned_response` as `x2`, but that transform is defined as a three-component fold/call/raise frequency vector, whereas `transfer_selector_grid` requires two scalar features and a single Boolean comparison. For configurations with a nonzero second coefficient, the manifest therefore does not determine whether to transfer: selecting a component, reducing the vector, or applying an any/all comparison produces different policies. Freeze the scalar projection before freezing this design; otherwise implementing this arm requires an additional unregistered choice and the claimed matched two-feature comparison is not reproducible.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5026626919",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026626919",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Freeze a scalar response feature for the blocker-blind grid**\n\nThe blocker-blind arm supplies `unconditioned_response` as `x2`, but that transform is defined as a three-component fold/call/raise frequency vector, whereas `transfer_selector_grid` requires two scalar features and a single Boolean comparison. For configurations with a nonzero second coefficient, the manifest therefore does not determine whether to transfer: selecting a component, reducing the vector, or applying an any/all comparison produces different policies. Freeze the scalar projection before freezing this design; otherwise implementing this arm requires an additional unregistered choice and the claimed matched two-feature comparison is not reproducible.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H48p1",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636162",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": 155,
+      "original_line": 94,
+      "resolved": true,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Straight flushes lose the original rule <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_abstract_design()</i></b> marks <b><i>a_only</i></b> ineligible outside the two quads strata, although the arm\nspecification says to apply the v2 quads-or-better selector. The frozen v2 selector also selects\nstraight flushes, so this manifest makes the original-rule arm abstain throughout the straight-flush\nstratum.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe A-only arm excludes straight flushes despite specifying the original v2 quads-or-better selector.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[91-94]\n- research/strategy_generalization/prospective_economic_v21_design.py[126-169]\n- tests/test_prospective_economic_v21_design.py[33-43]\n## Recommended Fix\nMake the declared A-only scope and generated eligibility agree with the original selector, including straight flushes; update the generated fixture, guide, and tests together.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/cfd36f8f-af4a-4b19-8e39-5955c2315bf8?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/cfd36f8f-af4a-4b19-8e39-5955c2315bf8)",
+      "latest_comment_id": "5026636162",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636162",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Straight flushes lose the original rule <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_abstract_design()</i></b> marks <b><i>a_only</i></b> ineligible outside the two quads strata, although the arm\nspecification says to apply the v2 quads-or-better selector. The frozen v2 selector also selects\nstraight flushes, so this manifest makes the original-rule arm abstain throughout the straight-flush\nstratum.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe A-only arm excludes straight flushes despite specifying the original v2 quads-or-better selector.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[91-94]\n- research/strategy_generalization/prospective_economic_v21_design.py[126-169]\n- tests/test_prospective_economic_v21_design.py[33-43]\n## Recommended Fix\nMake the declared A-only scope and generated eligibility agree with the original selector, including straight flushes; update the generated fixture, guide, and tests together.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/cfd36f8f-af4a-4b19-8e39-5955c2315bf8?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/cfd36f8f-af4a-4b19-8e39-5955c2315bf8)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H48p3",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636166",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": null,
+      "original_line": 282,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Partially legal trees fail action preflight <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_abstract_design()</i></b> requires a <b><i>SUPPORTED</i></b> context mapping to contain all six semantic\nactions, rather than only the actions supported by its identified native tree. A tree with a legal\nhalf-pot bet but no quarter-pot bet cannot represent that supported action without either failing\nvalidation or marking the whole context <b><i>UNSUPPORTED</i></b>.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe mapping validator treats support as all-or-nothing even when a native tree supports only some requested bet sizes.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[269-287]\n- tests/test_prospective_economic_v21_design.py[57-74]\n## Recommended Fix\nRepresent supported and unsupported semantic actions individually. Require exact action IDs and tree identities for supported entries and an explicit reason for each unsupported size; test a check-and-half-pot-only tree.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/654afbd5-acac-410c-946c-7cb051024f63?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/654afbd5-acac-410c-946c-7cb051024f63)",
+      "latest_comment_id": "5026636166",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636166",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n3\\. Partially legal trees fail action preflight <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_abstract_design()</i></b> requires a <b><i>SUPPORTED</i></b> context mapping to contain all six semantic\nactions, rather than only the actions supported by its identified native tree. A tree with a legal\nhalf-pot bet but no quarter-pot bet cannot represent that supported action without either failing\nvalidation or marking the whole context <b><i>UNSUPPORTED</i></b>.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe mapping validator treats support as all-or-nothing even when a native tree supports only some requested bet sizes.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[269-287]\n- tests/test_prospective_economic_v21_design.py[57-74]\n## Recommended Fix\nRepresent supported and unsupported semantic actions individually. Require exact action IDs and tree identities for supported entries and an explicit reason for each unsupported size; test a check-and-half-pot-only tree.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/654afbd5-acac-410c-946c-7cb051024f63?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/654afbd5-acac-410c-946c-7cb051024f63)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H48p7",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636170",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": null,
+      "original_line": 170,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. The blocker-blind rule has no scalar input <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>blocker_blind</i></b> supplies <b><i>unconditioned_response</i></b> to the two-input transfer grid, but that feature\nis defined as a fold/call/raise vector and the grid&#x27;s <b><i>w2*x2</i></b> rule requires a scalar. No component\nor reduction is frozen, so implementations can produce different blocker-blind candidates from the\nsame manifest.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe blocker-blind arm feeds a three-component response vector into a scalar two-feature threshold rule.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[140-155]\n- research/strategy_generalization/prospective_economic_v21_design.py[170-170]\n## Recommended Fix\nFreeze the precise scalar response component or deterministic scalar transform used by this arm, including its normalization; update the generated manifest and test the specified input shape.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4)",
+      "latest_comment_id": "5026636170",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636170",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. The blocker-blind rule has no scalar input <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>blocker_blind</i></b> supplies <b><i>unconditioned_response</i></b> to the two-input transfer grid, but that feature\nis defined as a fold/call/raise vector and the grid&#x27;s <b><i>w2*x2</i></b> rule requires a scalar. No component\nor reduction is frozen, so implementations can produce different blocker-blind candidates from the\nsame manifest.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe blocker-blind arm feeds a three-component response vector into a scalar two-feature threshold rule.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[140-155]\n- research/strategy_generalization/prospective_economic_v21_design.py[170-170]\n## Recommended Fix\nFreeze the precise scalar response component or deterministic scalar transform used by this arm, including its normalization; update the generated manifest and test the specified input shape.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H48p9",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636176",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": 86,
+      "original_line": 65,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Different candidates share the same id <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_grid()</i></b> builds <b><i>candidate_id</i></b> from coefficient and threshold indexes without a grid or arm\nnamespace. Both grids therefore emit IDs such as <b><i>grid-c00-t00</i></b>, and several arms reuse\ntransfer-grid IDs, leaving the frozen lexical candidate-ID tie-break unable to distinguish different\ncandidate policies.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nGrid IDs collide across scorecard and transfer grids and across arms that use the transfer grid.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[61-68]\n- research/strategy_generalization/prospective_economic_v21_design.py[149-175]\n- research/strategy_generalization/prospective_economic_v21_design.py[177-191]\n## Recommended Fix\nSpecify and generate a unique full policy candidate ID incorporating arm, grid, and configuration. Use that ID consistently for duplicate canonicalization, matrix rows, and lexical tie-breaks; regenerate the fixture.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/fbe203bc-fc1a-4053-ab76-1a0e1d819af6?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/fbe203bc-fc1a-4053-ab76-1a0e1d819af6)",
+      "latest_comment_id": "5026636176",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636176",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Different candidates share the same id <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>_grid()</i></b> builds <b><i>candidate_id</i></b> from coefficient and threshold indexes without a grid or arm\nnamespace. Both grids therefore emit IDs such as <b><i>grid-c00-t00</i></b>, and several arms reuse\ntransfer-grid IDs, leaving the frozen lexical candidate-ID tie-break unable to distinguish different\ncandidate policies.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nGrid IDs collide across scorecard and transfer grids and across arms that use the transfer grid.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[61-68]\n- research/strategy_generalization/prospective_economic_v21_design.py[149-175]\n- research/strategy_generalization/prospective_economic_v21_design.py[177-191]\n## Recommended Fix\nSpecify and generate a unique full policy candidate ID incorporating arm, grid, and configuration. Use that ID consistently for duplicate canonicalization, matrix rows, and lexical tie-breaks; regenerate the fixture.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/fbe203bc-fc1a-4053-ab76-1a0e1d819af6?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/fbe203bc-fc1a-4053-ab76-1a0e1d819af6)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 736,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736",
+      "pr_title": "[732] Freeze abstract factorial v2.1 design and preflight",
+      "head_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "base_branch": "codex/555-dev-candidate-evaluator",
+      "thread_id": "PRRT_kwDOH_b8eM7H48qA",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636180",
+      "path": "research/strategy_generalization/prospective_economic_v21_design.py",
+      "line": 422,
+      "original_line": 259,
+      "resolved": true,
+      "outdated": true,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n5\\. Matched pairs can span different boards <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_abstract_design()</i></b> checks each pair&#x27;s high/low labels but never checks that its members\nshare a <b><i>board_family_id</i></b>. Swapping board-family IDs between two same-stratum rows preserves every\nchecked count and label while turning the accepted matched counterfactual into a comparison across\nboards.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe abstract-design validator accepts high/low pairs whose rows belong to different board families.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[250-259]\n- tests/test_prospective_economic_v21_design.py[16-30]\n## Recommended Fix\nRequire exactly one high and one low row per board-family ID and require each matched-pair ID to map to that same family. Add a mutation test that swaps family IDs between pairs.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/c57cb63e-575c-4cce-b728-904513cf59d9?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/c57cb63e-575c-4cce-b728-904513cf59d9)",
+      "latest_comment_id": "5026636180",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026636180",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n5\\. Matched pairs can span different boards <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_abstract_design()</i></b> checks each pair&#x27;s high/low labels but never checks that its members\nshare a <b><i>board_family_id</i></b>. Swapping board-family IDs between two same-stratum rows preserves every\nchecked count and label while turning the accepted matched counterfactual into a comparison across\nboards.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe abstract-design validator accepts high/low pairs whose rows belong to different board families.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[250-259]\n- tests/test_prospective_economic_v21_design.py[16-30]\n## Recommended Fix\nRequire exactly one high and one low row per board-family ID and require each matched-pair ID to map to that same family. Add a mutation test that swaps family IDs between pairs.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/c57cb63e-575c-4cce-b728-904513cf59d9?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/c57cb63e-575c-4cce-b728-904513cf59d9)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 737,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737",
+      "pr_title": "[732] Materialize outcome-blind v2.1 PLO4 fixtures",
+      "head_sha": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "base_branch": "codex/555-v21-protocol-layer",
+      "thread_id": "PRRT_kwDOH_b8eM7H6XIU",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027263072",
+      "path": "research/strategy_generalization/materialize_prospective_economic_v21.py",
+      "line": 371,
+      "original_line": 358,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Apply the compatible-opponent nuts gate to non-nut strata**\n\nFor non-nut strata, this branch compares the hero against board-only nuts rather than excluding the hero's cards, unlike the nut-stratum branch. This already misclassifies six committed `non_nut_full_house` contexts as non-nut even though their own `absolute_nuts` field is true. For example, development family 1 has board `2h8c8sJdJs` and hero `6c6s8dJc`: the hero blocks both possible opponent quads and cannot be beaten. These mislabeled families contaminate the frozen non-nut experimental sample. Use the compatible-opponent oracle for non-nut acceptance as well, then regenerate the affected fixtures.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027263072",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027263072",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Apply the compatible-opponent nuts gate to non-nut strata**\n\nFor non-nut strata, this branch compares the hero against board-only nuts rather than excluding the hero's cards, unlike the nut-stratum branch. This already misclassifies six committed `non_nut_full_house` contexts as non-nut even though their own `absolute_nuts` field is true. For example, development family 1 has board `2h8c8sJdJs` and hero `6c6s8dJc`: the hero blocks both possible opponent quads and cannot be beaten. These mislabeled families contaminate the frozen non-nut experimental sample. Use the compatible-opponent oracle for non-nut acceptance as well, then regenerate the affected fixtures.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P1",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 737,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737",
+      "pr_title": "[732] Materialize outcome-blind v2.1 PLO4 fixtures",
+      "head_sha": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "base_branch": "codex/555-v21-protocol-layer",
+      "thread_id": "PRRT_kwDOH_b8eM7H6XIX",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027263076",
+      "path": "research/strategy_generalization/materialize_prospective_economic_v21.py",
+      "line": 69,
+      "original_line": 69,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Use an independent evaluator for the oracle cross-check**\n\nThe purported independent oracle calls `rows_export._evaluate_five`, which is also the evaluator used by `rows_export.omaha_best_value`. Both functions enumerate the same private pairs and board triples, so the comparison in `_validate_context` cannot detect any hand-ranking defect in that shared evaluator. The nuts oracles also use this helper, leaving the advertised independent rank verification ineffective across the frozen fixtures. Implement the oracle's five-card ranking independently or cross-check against a genuinely separate evaluator.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027263076",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027263076",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Use an independent evaluator for the oracle cross-check**\n\nThe purported independent oracle calls `rows_export._evaluate_five`, which is also the evaluator used by `rows_export.omaha_best_value`. Both functions enumerate the same private pairs and board triples, so the comparison in `_validate_context` cannot detect any hand-ranking defect in that shared evaluator. The nuts oracles also use this helper, leaving the advertised independent rank verification ineffective across the frozen fixtures. Implement the oracle's five-card ranking independently or cross-check against a genuinely separate evaluator.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 737,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737",
+      "pr_title": "[732] Materialize outcome-blind v2.1 PLO4 fixtures",
+      "head_sha": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "base_branch": "codex/555-v21-protocol-layer",
+      "thread_id": "PRRT_kwDOH_b8eM7H6YDc",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027269950",
+      "path": "research/strategy_generalization/materialize_prospective_economic_v21.py",
+      "line": 69,
+      "original_line": 69,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Ranking errors can pass the fixture audit <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>independent_best_hand</i></b> and the compatible-nuts oracle call <b><i>rows_export._evaluate_five</i></b>, while\n<b><i>_validate_context</i></b> cross-checks their results against <b><i>rows_export.omaha_best_value</i></b>, which calls\nthat same five-card evaluator. If the solver evaluator misranks a category or tie-breaker, both\nsides produce the same wrong rank, so the fixture passes the independent showdown-oracle check\nrequired by the design.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe fixture’s purported independent Omaha oracle shares its five-card evaluator with the solver ranker it cross-checks, so evaluator errors pass both sides of validation.\n\n## Fix Focus Areas\n- research/strategy_generalization/materialize_prospective_economic_v21.py[58-105]\n- research/strategy_generalization/materialize_prospective_economic_v21.py[422-425]\n\n## Recommended Fix\nImplement an independently coded five-card rank evaluator for the fixture oracle and use it in all exhaustive hand and nuts calculations. Keep the solver ranker solely on the cross-check side, and test representative categories and tie-breakers against explicit expected ranks.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812)",
+      "latest_comment_id": "5027269950",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/737#discussion_r5027269950",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Ranking errors can pass the fixture audit <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>independent_best_hand</i></b> and the compatible-nuts oracle call <b><i>rows_export._evaluate_five</i></b>, while\n<b><i>_validate_context</i></b> cross-checks their results against <b><i>rows_export.omaha_best_value</i></b>, which calls\nthat same five-card evaluator. If the solver evaluator misranks a category or tie-breaker, both\nsides produce the same wrong rank, so the fixture passes the independent showdown-oracle check\nrequired by the design.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe fixture’s purported independent Omaha oracle shares its five-card evaluator with the solver ranker it cross-checks, so evaluator errors pass both sides of validation.\n\n## Fix Focus Areas\n- research/strategy_generalization/materialize_prospective_economic_v21.py[58-105]\n- research/strategy_generalization/materialize_prospective_economic_v21.py[422-425]\n\n## Recommended Fix\nImplement an independently coded five-card rank evaluator for the fixture oracle and use it in all exhaustive hand and nuts calculations. Keep the solver ranker solely on the cross-check side, and test representative categories and tie-breakers against explicit expected ranks.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 738,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738",
+      "pr_title": "[732] Generate v2.1 native action identities",
+      "head_sha": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "base_branch": "codex/555-v21-physical-fixtures",
+      "thread_id": "PRRT_kwDOH_b8eM7H61-4",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027476533",
+      "path": "research/strategy_generalization/native_action_preflight_v21.py",
+      "line": 220,
+      "original_line": 209,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "chatgpt-codex-connector",
+      "reviewer_association": "NONE",
+      "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Validate source identities before accepting parser attestation**\n\nIf the MPF parser, header, or validation harness changes without changing the generated tree JSON, the old attestation still passes these checks. The generator then publishes the current native source hashes alongside `PASSED` parser validation even though the recorded parser binary validated different sources. This defeats the source binding that the preflight is intended to provide. Compare the attestation's parser/header/harness hashes with the corresponding current files and reject stale attestations before reporting success.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027476533",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027476533",
+      "latest_comment_author": "chatgpt-codex-connector",
+      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Validate source identities before accepting parser attestation**\n\nIf the MPF parser, header, or validation harness changes without changing the generated tree JSON, the old attestation still passes these checks. The generator then publishes the current native source hashes alongside `PASSED` parser validation even though the recorded parser binary validated different sources. This defeats the source binding that the preflight is intended to provide. Compare the attestation's parser/header/harness hashes with the corresponding current files and reject stale attestations before reporting success.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 738,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738",
+      "pr_title": "[732] Generate v2.1 native action identities",
+      "head_sha": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "base_branch": "codex/555-v21-physical-fixtures",
+      "thread_id": "PRRT_kwDOH_b8eM7H62UR",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027478846",
+      "path": "research/strategy_generalization/native_action_preflight_v21.py",
+      "line": 221,
+      "original_line": 210,
+      "resolved": true,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Parser changes can retain a passing stamp <code>🐞 Bug</code> <code>☼ Reliability</code>\n\n<pre>\n<b><i>build_preflight</i></b> accepts a parser attestation after checking only its tree manifest, count, and\n<b><i>PASSED</i></b> result; the generator neither runs the harness nor verifies the attestation&#x27;s harness and\nbinary hashes. If the harness or executable changes while the generated trees stay the same,\nregeneration still reports that all trees passed validation under the recorded parser binary.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nA checked-in PASSED attestation is accepted without running or verifying the parser binary and harness it identifies.\n## Fix Focus Areas\n- research/strategy_generalization/generate_v21_native_action_preflight.py[17-24]\n- research/strategy_generalization/native_action_preflight_v21.py[200-210]\n- tests/CMakeLists.txt[422-441]\n## Recommended Fix\nMake validation an explicit generation or test step that runs the harness over every generated tree. Generate the attestation from that run, verify the current harness and executable hashes against it, and reject stale provenance rather than copying its PASSED result.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/6b4de7c4-362e-4637-bcf4-a35ad9e00e68?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/6b4de7c4-362e-4637-bcf4-a35ad9e00e68)",
+      "latest_comment_id": "5027478846",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027478846",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n2\\. Parser changes can retain a passing stamp <code>🐞 Bug</code> <code>☼ Reliability</code>\n\n<pre>\n<b><i>build_preflight</i></b> accepts a parser attestation after checking only its tree manifest, count, and\n<b><i>PASSED</i></b> result; the generator neither runs the harness nor verifies the attestation&#x27;s harness and\nbinary hashes. If the harness or executable changes while the generated trees stay the same,\nregeneration still reports that all trees passed validation under the recorded parser binary.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nA checked-in PASSED attestation is accepted without running or verifying the parser binary and harness it identifies.\n## Fix Focus Areas\n- research/strategy_generalization/generate_v21_native_action_preflight.py[17-24]\n- research/strategy_generalization/native_action_preflight_v21.py[200-210]\n- tests/CMakeLists.txt[422-441]\n## Recommended Fix\nMake validation an explicit generation or test step that runs the harness over every generated tree. Generate the attestation from that run, verify the current harness and executable hashes against it, and reject stale provenance rather than copying its PASSED result.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/6b4de7c4-362e-4637-bcf4-a35ad9e00e68?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/6b4de7c4-362e-4637-bcf4-a35ad9e00e68)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+    },
+    {
+      "pr": 738,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738",
+      "pr_title": "[732] Generate v2.1 native action identities",
+      "head_sha": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "base_branch": "codex/555-v21-physical-fixtures",
+      "thread_id": "PRRT_kwDOH_b8eM7H62UV",
+      "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027478850",
+      "path": "research/strategy_generalization/native_action_preflight_v21.py",
+      "line": 173,
+      "original_line": 162,
+      "resolved": false,
+      "outdated": false,
+      "reviewer": "qodo-code-review",
+      "reviewer_association": "NONE",
+      "original_observation": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Unsupported contexts vanish from gates <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_preflight</i></b> skips split and stratum aggregation when a fixture context is unsupported, leaving\nevery <b><i>unsupported_context_ids</i></b> list empty. On a mixed-support fixture, its gate reports only the\nsupported subset; with an attestation supplied, generation also rejects the fixture because it\ncompares the number of validated trees with all contexts, including those without trees.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe unsupported branch drops contexts before recording them in split/stratum action gates, and the attestation count includes contexts for which no tree was validated.\n## Fix Focus Areas\n- research/strategy_generalization/native_action_preflight_v21.py[159-183]\n- research/strategy_generalization/native_action_preflight_v21.py[184-208]\n- tests/test_materialize_prospective_economic_v21.py[257-272]\n## Recommended Fix\nRetain split and stratum metadata for unsupported contexts, add their IDs to each affected action gate, and define gate status using the intended complete-support rule. Compare the parser's validated-tree count with the number of emitted trees, and test mixed and wholly unsupported strata.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/fac0f9ad-cfc7-4935-8b27-7652d943f57a?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/fac0f9ad-cfc7-4935-8b27-7652d943f57a)",
+      "latest_comment_id": "5027478850",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/738#discussion_r5027478850",
+      "latest_comment_author": "qodo-code-review",
+      "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Unsupported contexts vanish from gates <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>build_preflight</i></b> skips split and stratum aggregation when a fixture context is unsupported, leaving\nevery <b><i>unsupported_context_ids</i></b> list empty. On a mixed-support fixture, its gate reports only the\nsupported subset; with an attestation supplied, generation also rejects the fixture because it\ncompares the number of validated trees with all contexts, including those without trees.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe unsupported branch drops contexts before recording them in split/stratum action gates, and the attestation count includes contexts for which no tree was validated.\n## Fix Focus Areas\n- research/strategy_generalization/native_action_preflight_v21.py[159-183]\n- research/strategy_generalization/native_action_preflight_v21.py[184-208]\n- tests/test_materialize_prospective_economic_v21.py[257-272]\n## Recommended Fix\nRetain split and stratum metadata for unsupported contexts, add their IDs to each affected action gate, and define gate status using the intended complete-support rule. Compare the parser's validated-tree count with the number of emitted trees, and test mixed and wholly unsupported strata.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/fac0f9ad-cfc7-4935-8b27-7652d943f57a?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/fac0f9ad-cfc7-4935-8b27-7652d943f57a)",
+      "severity": "P2",
+      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "duplicate_of": null,
+      "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
+      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "corrective_commit_sha": null,
+      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
+      "final_disposition": "BLOCKED",
+      "provisional_disposition": "BLOCKED",
+      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
     }
   ],
   "integration_events": [
@@ -9178,7 +9761,7 @@
   },
   "pagination_audit": {
     "source": "GitHub GraphQL reviewThreads(first:100), live fetch",
-    "pr_count": 34,
+    "pr_count": 37,
     "pages_by_pr": {
       "698": 1,
       "700": 1,
@@ -9213,15 +9796,18 @@
       "703": 1,
       "733": 1,
       "734": 1,
-      "735": 1
+      "735": 1,
+      "736": 1,
+      "737": 1,
+      "738": 1
     },
-    "thread_count": 192,
+    "thread_count": 204,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T01:55:21Z",
-    "github_resolved": 192,
-    "github_unresolved": 0,
-    "github_outdated": 128,
-    "github_unresolved_outdated": 0
+    "verified_at": "2026-12-23T04:25:30Z",
+    "github_resolved": 197,
+    "github_unresolved": 7,
+    "github_outdated": 132,
+    "github_unresolved_outdated": 1
   },
   "worked_branch_check_audit": {
     "observed_at": "2026-12-22T22:02:49Z",
@@ -9373,18 +9959,18 @@
     ]
   },
   "disposition_counts": {
-    "github_resolved": 192,
-    "github_unresolved": 0,
-    "github_outdated": 128,
+    "github_resolved": 197,
+    "github_unresolved": 7,
+    "github_outdated": 132,
     "technical_fixed": 103,
-    "technical_blocked": 86,
+    "technical_blocked": 98,
     "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently.",
     "technical_duplicate": 2,
     "technical_already_fixed": 1,
     "technical_obsolete": 0,
     "per_disposition": {
       "ALREADY_FIXED": 1,
-      "BLOCKED": 86,
+      "BLOCKED": 98,
       "DUPLICATE": 2,
       "FIXED": 103
     }
@@ -9442,10 +10028,31 @@
       "status": "PENDING",
       "annotations": null,
       "assessment": "Current #729 Codacy check is pending after f42c95a dual-oracle fix; prior-head findings are not attributed to this pending scan."
+    },
+    {
+      "pr": 736,
+      "head": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "status": "SUCCESS",
+      "annotations": 0,
+      "assessment": "Current head snapshot; these review comments have no correction replies, so finding dispositions remain separately evidence-based."
+    },
+    {
+      "pr": 737,
+      "head": "1ffd35bb0da150f6733f7bfebda2b3672e629b72",
+      "status": "ACTION_REQUIRED",
+      "annotations": 2,
+      "assessment": "Current head snapshot; these review comments have no correction replies, so finding dispositions remain separately evidence-based."
+    },
+    {
+      "pr": 738,
+      "head": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "status": "SUCCESS",
+      "annotations": 0,
+      "assessment": "Current head snapshot; these review comments have no correction replies, so finding dispositions remain separately evidence-based."
     }
   ],
   "artifact_identity_snapshot": {
-    "captured_at": "2026-12-23T01:55:21Z",
+    "captured_at": "2026-12-23T04:25:30Z",
     "artifacts": [
       {
         "pr": 728,
@@ -9497,20 +10104,21 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T01:55:21Z",
-    "pr_count": 34,
+    "captured_at": "2026-12-23T04:25:30Z",
+    "pr_count": 37,
     "combined_check_runs": {
-      "total": 1239,
-      "queued": 995,
+      "total": 1349,
+      "queued": 1096,
       "pending": 2,
-      "success": 163,
-      "skipped": 77,
-      "failure": 2,
+      "success": 165,
+      "skipped": 83,
+      "failure": 3,
       "other": 0
     },
     "action_required_prs": [
       731,
-      734
+      734,
+      737
     ],
     "pending_prs": [
       728,
