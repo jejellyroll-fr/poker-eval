@@ -184,3 +184,17 @@ def test_manifest_rejects_candidate_payload_relabeling() -> None:
     candidate["arm"] = "strength_only"
     with pytest.raises(composer.ComposerError, match="payload does not match"):
         composer.validate_manifest(manifest)
+
+
+def test_manifest_rejects_constant_action_and_control_arm_relabeling() -> None:
+    manifest = composer.build_manifest()
+    constant = next(row for row in manifest["candidate_records"]
+                    if row["arm"] == "constant_legal_action")
+    constant["semantic_action"] = "bet_25"
+    with pytest.raises(composer.ComposerError, match="constant action"):
+        composer.validate_manifest(manifest)
+
+    manifest = composer.build_manifest()
+    manifest["negative_control_selector_gates"][0]["arm"] = "strength_only"
+    with pytest.raises(composer.ComposerError, match="negative control arm"):
+        composer.validate_manifest(manifest)
