@@ -16,10 +16,10 @@
   },
   "counts": {
     "threads": 209,
-    "resolved": 207,
+    "resolved": 209,
     "outdated": 135,
     "unresolved_outdated": 0,
-    "unresolved": 2,
+    "unresolved": 0,
     "by_pr": {
       "698": {
         "total": 1,
@@ -233,8 +233,8 @@
       },
       "739": {
         "total": 5,
-        "unresolved": 2,
-        "resolved": 3,
+        "unresolved": 0,
+        "resolved": 5,
         "outdated": 0
       },
       "740": {
@@ -245,8 +245,8 @@
       }
     },
     "review_threads": 209,
-    "github_resolved": 207,
-    "github_unresolved": 2,
+    "github_resolved": 209,
+    "github_unresolved": 0,
     "github_outdated": 135,
     "github_unresolved_outdated": 0
   },
@@ -2640,7 +2640,7 @@
       "title": "docs(research): refresh issue 555 review ledger",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/733",
       "headRefName": "codex/555-review-ledger-20261222",
-      "headRefOid": "3770976f0412c98571f2cb502cee1fd0b935e11a",
+      "headRefOid": "31251e0d19e8e6e2a7cbcb6f96e9c0952be4cc33",
       "baseRefName": "master",
       "baseRefOid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "isDraft": false,
@@ -2655,8 +2655,8 @@
         "snapshot": {
           "total": 39,
           "queued": 33,
-          "pending": 1,
-          "success": 0,
+          "pending": 0,
+          "success": 1,
           "skipped": 5,
           "failure": 0,
           "other": 0
@@ -2664,8 +2664,8 @@
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       },
@@ -2674,16 +2674,16 @@
       "check_snapshot": {
         "total": 39,
         "queued": 33,
-        "pending": 1,
-        "success": 0,
+        "pending": 0,
+        "success": 1,
         "skipped": 5,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       }
@@ -2972,7 +2972,7 @@
       "title": "[732] Compose v2.1 development root policies",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "headRefName": "codex/555-v21-native-combo-policy-composer",
-      "headRefOid": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "headRefOid": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "baseRefName": "codex/555-v21-native-action-preflight",
       "baseRefOid": "4aa902dd477b56088360c41e42b375d9a93f6811",
       "isDraft": false,
@@ -2982,7 +2982,7 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": "64f283d348177751fd5eac2d6324978d1aed5ec3",
+      "mergeCommit": "6873e3bbdaaacae4e91075a4b153605579a5d459",
       "checks": {
         "snapshot": {
           "total": 36,
@@ -3029,9 +3029,9 @@
       "title": "[555] Bind prospective policy profiles to exact PLO4 combos",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/740",
       "headRefName": "codex/555-v21-combo-profile-bridge",
-      "headRefOid": "e16d29b9b85ff521ee28a74736e278b9888290c0",
+      "headRefOid": "572616b9e70febfde00f72c08bfba454584c4cab",
       "baseRefName": "codex/555-v21-native-combo-policy-composer",
-      "baseRefOid": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "baseRefOid": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "isDraft": false,
       "mergeable": "MERGEABLE",
       "mergeStateStatus": "UNKNOWN",
@@ -3039,18 +3039,24 @@
       "reviewDecision": "",
       "state": "OPEN",
       "mergedAt": null,
-      "mergeCommit": "c9dab7608ca0a538e45321fe010ec12ddc1b75ea",
+      "mergeCommit": "e807830a70c79391466c14d5647f50d9dea641c0",
       "checks": {
         "snapshot": {
           "total": 36,
-          "queued": 34,
-          "pending": 0,
+          "queued": 33,
+          "pending": 1,
           "success": 0,
           "skipped": 2,
           "failure": 0,
           "other": 0
         },
-        "codacy": []
+        "codacy": [
+          {
+            "name": "Codacy Static Code Analysis",
+            "status": "IN_PROGRESS",
+            "annotations": null
+          }
+        ]
       },
       "dependencies": [
         739
@@ -3058,13 +3064,19 @@
       "child_prs": [],
       "check_snapshot": {
         "total": 36,
-        "queued": 34,
-        "pending": 0,
+        "queued": 33,
+        "pending": 1,
         "success": 0,
         "skipped": 2,
         "failure": 0,
         "other": 0,
-        "codacy": []
+        "codacy": [
+          {
+            "name": "Codacy Static Code Analysis",
+            "status": "IN_PROGRESS",
+            "annotations": null
+          }
+        ]
       }
     }
   ],
@@ -3345,7 +3357,7 @@
       "parent_pr": 739,
       "child_pr": 740,
       "base_branch": "codex/555-v21-native-combo-policy-composer",
-      "base_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "base_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "mergeability": "MERGEABLE",
       "merge_state": "PENDING_CHECKS"
     }
@@ -9673,14 +9685,14 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BDS",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991012",
       "path": "research/strategy_generalization/compose_v21_development_policies.py",
       "line": 353,
       "original_line": 353,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
@@ -9690,28 +9702,28 @@
       "latest_comment_author": "chatgpt-codex-connector",
       "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Bind candidate payloads to their frozen identities**\n\nThe validator checks the candidate ID list but does not bind each record's semantics or configuration to that ID. For example, replacing the `check` candidate's `semantic_action` and `contexts` with the `bet_100` candidate's values passes validation, as does changing a scorecard configuration's threshold numerator to `999`. `serialize_manifest()` then accepts and hashes these documents, allowing policies or configurations that contradict the frozen design to retain valid candidate identities. Derive the expected arm, action, and configuration from each candidate ID and compare the record against them.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
       "severity": "P2",
-      "technical_root_cause": "The current head derives the expected arm and configuration from each candidate ID and rejects an arm relabel or a scorecard configuration mutation. However, the constant candidate top-level semantic_action is still not compared with the semantic action encoded by candidate_id/configuration; coordinated semantic_action and per-combo distribution relabeling may pass.",
+      "technical_root_cause": "Candidate identity validation previously did not bind record payload fields to the frozen candidate ID. The current head derives the expected arm/configuration and constant semantic action from the design identity and validates the constant action before distributions.",
       "duplicate_of": null,
-      "reproduction_procedure": "For a constant_legal_action record, keep candidate_id/configuration fixed, change semantic_action to another supported action and rewrite all per-combo native_action_id values to that action; validation should reject. Current tests cover config threshold mutation and candidate arm relabeling, not semantic_action relabeling.",
-      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling rejects a scorecard threshold change and a candidate arm relabeling. It does not mutate constant semantic_action plus contexts.",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "validation_result": "The current head verifies candidate ID-to-arm/configuration mapping with two mutation cases. The original semantic_action/context mutation remains admissible by source inspection, so the full thread finding remains BLOCKED.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "Resolution is tracked independently. Current evidence closes arm/config identity mutations but not constant semantic_action identity."
+      "reproduction_procedure": "Mutate a scorecard configuration threshold, relabel a candidate record arm, or change a constant candidate semantic_action while keeping its candidate ID; validate_manifest() must reject each mutation.",
+      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "validation_result": "The current patch rejects the scorecard threshold and candidate-arm mutations with \"candidate payload does not match\" and rejects constant semantic_action relabeling with \"constant action\". The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current-head identity checks and mutation regressions address candidate arm, configuration, and constant semantic-action binding; GitHub resolution is separately confirmed."
     },
     {
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BDW",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027991017",
       "path": "research/strategy_generalization/compose_v21_development_policies.py",
       "line": 431,
       "original_line": 431,
-      "resolved": false,
+      "resolved": true,
       "outdated": false,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
@@ -9721,21 +9733,21 @@
       "latest_comment_author": "chatgpt-codex-connector",
       "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Require complete negative-control candidate coverage**\n\nIf `negative_control_selector_gates` is removed or replaced with an empty list, `validate_manifest()` succeeds because it only checks gates that are present. Duplicating one candidate's gate while omitting another also passes. Consequently, serialization can certify a manifest without the required selector-false evidence for all 322 selective configurations. Compare the gate candidate IDs and arms against the complete expected selective candidate set, rejecting missing, duplicate, and unexpected entries before checking their masks.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
       "severity": "P2",
-      "technical_root_cause": "The validator requires the exact complete set of 322 selective candidate IDs and rejects missing, duplicate, or unexpected gate IDs. The per-gate loop still does not compare gate.arm with the arm encoded by candidate_id.",
+      "technical_root_cause": "The validator now requires the exact complete selective candidate ID set and exact count, and each gate arm is compared against the arm derived from its candidate ID.",
       "duplicate_of": null,
-      "reproduction_procedure": "Mutate a negative_control_selector_gates row arm while keeping candidate_id and selector mask unchanged; validate_manifest() should reject the mismatched pair.",
-      "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id covers deletion only. The new test_manifest_rejects_candidate_payload_relabeling mutates candidate_records arm, not a negative-control gate arm.",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "validation_result": "Current coverage validation checks gate candidate ID set/cardinality and control masks but source contains no gate.arm identity check. The thread remains unresolved and technically BLOCKED.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "The ID coverage correction does not satisfy the thread’s explicit candidate-ID/arm-pair requirement."
+      "reproduction_procedure": "Delete a gate or change a negative_control_selector_gates row arm while keeping candidate_id unchanged; validate_manifest() must reject both mutations.",
+      "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (gate deletion); tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling (gate arm relabel).",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "validation_result": "The current patch rejects both missing gate coverage and mismatched gate.arm. The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Both exact coverage and candidate-ID/arm correspondence are implemented and covered by deterministic mutations."
     },
     {
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaK",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993450",
@@ -9752,21 +9764,21 @@
       "latest_comment_author": "qodo-code-review",
       "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Candidates can carry the wrong policies <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>validate_manifest()</i></b> checks candidate IDs but does not check that each record&#x27;s arm, configuration,\nstatus, or semantic action belongs to that ID. A constant candidate can therefore be relabeled with\nanother supported action and matching distributions, or a pending candidate can carry a different\ngrid configuration, while serialization still accepts it.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe manifest validator checks candidate IDs but allows a record's arm, configuration, status, or semantic action to disagree with its frozen identity.\n\n## Fix Focus Areas\n- research/strategy_generalization/compose_v21_development_policies.py[346-365]\n- research/strategy_generalization/compose_v21_development_policies.py[387-410]\n\n## Recommended Fix\nDerive the expected arm and configuration for every candidate from the design identity contract. Require constants to have their matching semantic action and materialized status, and pending arms to retain their expected configurations and pending statuses. Add mutation tests for mismatched actions and grid configurations.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/5772e2b9-7506-4c9a-af4a-b62acb80b3fa)",
       "severity": "P2",
-      "technical_root_cause": "The current head derives the expected arm and configuration from each candidate ID and rejects an arm relabel or a scorecard configuration mutation. However, the constant candidate top-level semantic_action is still not compared with the semantic action encoded by candidate_id/configuration; coordinated semantic_action and per-combo distribution relabeling may pass.",
+      "technical_root_cause": "Candidate identity validation previously did not bind record payload fields to the frozen candidate ID. The current head derives the expected arm/configuration and constant semantic action from the design identity and validates the constant action before distributions.",
       "duplicate_of": null,
-      "reproduction_procedure": "For a constant_legal_action record, keep candidate_id/configuration fixed, change semantic_action to another supported action and rewrite all per-combo native_action_id values to that action; validation should reject. Current tests cover config threshold mutation and candidate arm relabeling, not semantic_action relabeling.",
-      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling rejects a scorecard threshold change and a candidate arm relabeling. It does not mutate constant semantic_action plus contexts.",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "validation_result": "The current head verifies candidate ID-to-arm/configuration mapping with two mutation cases. The original semantic_action/context mutation remains admissible by source inspection, so the full thread finding remains BLOCKED.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "Resolution is tracked independently. Current evidence closes arm/config identity mutations but not constant semantic_action identity."
+      "reproduction_procedure": "Mutate a scorecard configuration threshold, relabel a candidate record arm, or change a constant candidate semantic_action while keeping its candidate ID; validate_manifest() must reject each mutation.",
+      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "validation_result": "The current patch rejects the scorecard threshold and candidate-arm mutations with \"candidate payload does not match\" and rejects constant semantic_action relabeling with \"constant action\". The parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current-head identity checks and mutation regressions address candidate arm, configuration, and constant semantic-action binding; GitHub resolution is separately confirmed."
     },
     {
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaO",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993457",
@@ -9787,8 +9799,8 @@
       "duplicate_of": null,
       "reproduction_procedure": "Delete one gate from negative_control_selector_gates and call validate_manifest(); expect ComposerError.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (missing-gate mutation); complete ID-set condition rejects duplicate or unexpected IDs.",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "validation_result": "The regression is visible on the current PR patch. Live checks are 33 queued, 2 skipped, and Codacy SUCCESS; no passing target test run is inferred from queued checks.",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "validation_result": "The missing-gate regression is present on the latest head. Parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
       "disposition_basis": "The reported missing/subset gate acceptance is corrected and the deletion mutation is present; GitHub resolution is tracked separately."
@@ -9797,7 +9809,7 @@
       "pr": 739,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739",
       "pr_title": "[732] Compose v2.1 development root policies",
-      "head_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "head_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "base_branch": "codex/555-v21-native-action-preflight",
       "thread_id": "PRRT_kwDOH_b8eM7H8BaR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/739#discussion_r5027993463",
@@ -9818,8 +9830,8 @@
       "duplicate_of": null,
       "reproduction_procedure": "Change the RAISE_25 native_action_id in a development preflight while preserving semantic key/exact flag; _development_inputs() must reject.",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id (mutated RAISE_25 native_action_id).",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "validation_result": "The regression is visible on the current PR patch. Live checks are 33 queued, 2 skipped, and Codacy SUCCESS; no passing target test run is inferred from queued checks.",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "validation_result": "The wrong native descriptor regression is present on the latest head. Parent verified the focused suite at 10/10 in standard, -O, and -OO modes; Ruff and git diff --check passed.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
       "disposition_basis": "The reported stale descriptor mutation is rejected by an explicit regression on the current head; GitHub resolution is tracked separately."
@@ -10088,9 +10100,9 @@
     },
     "thread_count": 209,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T05:37:06Z",
-    "github_resolved": 207,
-    "github_unresolved": 2,
+    "verified_at": "2026-12-23T05:42:28Z",
+    "github_resolved": 209,
+    "github_unresolved": 0,
     "github_outdated": 135,
     "github_unresolved_outdated": 0
   },
@@ -10244,20 +10256,20 @@
     ]
   },
   "disposition_counts": {
-    "github_resolved": 207,
-    "github_unresolved": 2,
+    "github_resolved": 209,
+    "github_unresolved": 0,
     "github_outdated": 135,
-    "technical_fixed": 112,
-    "technical_blocked": 92,
+    "technical_fixed": 115,
+    "technical_blocked": 89,
     "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently.",
     "technical_duplicate": 4,
     "technical_already_fixed": 1,
     "technical_obsolete": 0,
     "per_disposition": {
       "ALREADY_FIXED": 1,
-      "BLOCKED": 92,
+      "BLOCKED": 89,
       "DUPLICATE": 4,
-      "FIXED": 112,
+      "FIXED": 115,
       "OBSOLETE": 0
     }
   },
@@ -10301,13 +10313,6 @@
       "assessment": "Current #735 head 78d4119 Codacy success with 0 annotations."
     },
     {
-      "pr": 733,
-      "head": "3770976f0412c98571f2cb502cee1fd0b935e11a",
-      "status": "IN_PROGRESS",
-      "annotations": null,
-      "assessment": "Current #733 ledger head 3770976 Codacy check is IN_PROGRESS; 33 other checks are queued and 5 are skipped."
-    },
-    {
       "pr": 729,
       "prior_head": "efd3629d55e742c2e3fc175c79857ed26e81542c",
       "head": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
@@ -10337,18 +10342,25 @@
       "assessment": "Current head Codacy completed successfully with 0 annotations."
     },
     {
-      "pr": 739,
-      "head": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
+      "pr": 733,
+      "head": "31251e0d19e8e6e2a7cbcb6f96e9c0952be4cc33",
       "status": "SUCCESS",
       "annotations": 0,
-      "assessment": "Current #739 head 4c6dac7 Codacy SUCCESS with 0 annotations; 36 total checks (33 queued, 2 skipped, 1 success). Two Codex review threads remain unresolved."
+      "assessment": "Current #733 ledger head Codacy Static Code Analysis SUCCESS with 0 annotations."
+    },
+    {
+      "pr": 739,
+      "head": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "status": "SUCCESS",
+      "annotations": 0,
+      "assessment": "Current #739 head 06e3e64 Codacy SUCCESS with 0 annotations; all five review threads are resolved."
     },
     {
       "pr": 740,
-      "head": "e16d29b9b85ff521ee28a74736e278b9888290c0",
-      "status": "NOT_REPORTED",
+      "head": "572616b9e70febfde00f72c08bfba454584c4cab",
+      "status": "IN_PROGRESS",
       "annotations": null,
-      "assessment": "Current #740 head e16d29b has 36 checks (34 queued, 2 skipped); no Codacy check-run entry is present."
+      "assessment": "Current #740 head 572616b Codacy Static Code Analysis is IN_PROGRESS; the other checks are 33 queued and 2 skipped."
     }
   ],
   "artifact_identity_snapshot": {
@@ -10404,13 +10416,13 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T05:38:39Z",
+    "captured_at": "2026-12-23T05:42:28Z",
     "pr_count": 39,
     "combined_check_runs": {
       "total": 1421,
-      "queued": 1163,
+      "queued": 1162,
       "pending": 3,
-      "success": 166,
+      "success": 167,
       "skipped": 87,
       "failure": 2,
       "other": 0
@@ -10424,14 +10436,13 @@
       729
     ],
     "codacy_success_prs": [
+      733,
       739
     ],
     "in_progress_prs": [
-      733
-    ],
-    "codacy_not_reported_prs": [
       740
-    ]
+    ],
+    "codacy_not_reported_prs": []
   },
   "supplemental_findings": [
     {
@@ -10463,7 +10474,7 @@
       "technical_root_cause": "validate_manifest() did not enforce status by arm. It now requires MATERIALIZED_DEVELOPMENT_ONLY for constant actions, PENDING_DEVELOPMENT_SELECTION for selective, and INPUT_PROFILE_PENDING for other pending candidates.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
-      "corrective_commit_sha": "720af7e65b910a86321c79b1e55489bea4c35505",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id",
       "validation_result": "Mutation to status READY raises ComposerError matching \"status does not match\". The regression is present on the inspected PR patch; target GitHub checks remain queued, so no passing test run is claimed.",
       "disposition_basis": "This supplemental row tracks the independent status-gate mutation only; it does not claim full candidate payload identity binding."
@@ -10480,7 +10491,7 @@
       "technical_root_cause": "validate_manifest() previously checked only gates supplied. It now requires the complete expected selective candidate ID set and exact count.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
-      "corrective_commit_sha": "720af7e65b910a86321c79b1e55489bea4c35505",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id",
       "validation_result": "Deleting a gate raises ComposerError matching \"cover every selective candidate\"; the exact set/cardinality check also rejects duplicates and unexpected candidate IDs. The regression is present on the inspected PR patch; target GitHub checks remain queued, so no passing test run is claimed.",
       "disposition_basis": "This supplemental row covers missing/duplicate/unexpected candidate ID coverage, not the separate gate arm correspondence requirement."
@@ -10497,7 +10508,7 @@
       "technical_root_cause": "_development_inputs() checked semantic keys/exact booleans but not the exact native ID, label, sizing index, or rational size. It now checks all four against EXPECTED_NATIVE_ACTIONS.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
-      "corrective_commit_sha": "720af7e65b910a86321c79b1e55489bea4c35505",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_mutations_reject_pending_status_control_omission_and_wrong_action_id",
       "validation_result": "Changing RAISE_25 native_action_id to RAISE_33 raises ComposerError matching \"incorrect native action mapping\". The regression is present on the inspected PR patch; target GitHub checks remain queued, so no passing test run is claimed.",
       "disposition_basis": "Exact descriptor mismatch now fails under a deterministic mutation regression."
@@ -10514,7 +10525,7 @@
       "technical_root_cause": "validate_manifest() did not recompute the embedded hash when present. It now hashes the canonical document without manifest_sha256 and rejects mismatch before other gates.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
-      "corrective_commit_sha": "720af7e65b910a86321c79b1e55489bea4c35505",
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
       "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_validator_checks_present_embedded_hash",
       "validation_result": "A deliberately replaced embedded digest of 64 zeroes raises ComposerError matching \"embedded manifest hash\". The regression is present on the inspected PR patch; target GitHub checks remain queued, so no passing test run is claimed.",
       "disposition_basis": "Mutated embedded digest is deterministically rejected on the current head."
@@ -10527,14 +10538,14 @@
       "thread_url": null,
       "thread_state": "NO_GITHUB_REVIEW_THREAD",
       "path": "research/strategy_generalization/compose_v21_development_policies.py",
-      "original_observation": "Candidate-record arm and configuration fields could be relabeled while preserving frozen candidate IDs.",
-      "technical_root_cause": "validate_manifest() previously checked the candidate ID list but did not derive expected arm/configuration mappings from IDs. It now builds expected_arm_by_id and expected_config_by_id from the design identity contract and compares both fields for every record.",
+      "original_observation": "Candidate-record arm, configuration, and constant semantic_action fields could be relabeled while preserving frozen candidate IDs.",
+      "technical_root_cause": "validate_manifest() now derives expected arm, configuration, and constant semantic action from the design identity contract and rejects mismatch before validating distributions.",
       "final_disposition": "FIXED",
       "provisional_disposition": "FIXED",
-      "corrective_commit_sha": "4c6dac7e12160c9dcfb7d6cf205f492869fb89ef",
-      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling (scorecard threshold mutation and candidate arm relabel).",
-      "validation_result": "Both mutations raise ComposerError(\"candidate payload does not match its frozen identity\"). Current checks show 33 queued, 2 skipped, Codacy SUCCESS; no passing test run is claimed from the live check snapshot. Constant top-level semantic_action binding is tracked as residual evidence in the #739 review-thread rows.",
-      "disposition_basis": "This supplemental row is limited to arm/configuration payload identity and does not claim semantic_action identity is fully bound."
+      "corrective_commit_sha": "06e3e64a26366220b98f6e7a18834adf65697d91",
+      "regression_test": "tests/test_v21_development_policy_composer.py::test_manifest_rejects_candidate_payload_relabeling; tests/test_v21_development_policy_composer.py::test_manifest_rejects_constant_action_and_control_arm_relabeling.",
+      "validation_result": "Current-head mutations reject scorecard configuration, candidate arm, and constant semantic_action relabeling. Parent verified 10/10 tests in standard, -O, and -OO modes, Ruff, and diff check.",
+      "disposition_basis": "Candidate record arm/configuration and constant semantic action are bound to their frozen identity and covered by mutation tests."
     }
   ],
   "supplemental_finding_disposition_counts": {
