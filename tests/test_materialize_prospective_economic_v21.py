@@ -105,9 +105,12 @@ def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
     fixture_bytes = fixture_path.read_bytes()
     document = json.loads(fixture_bytes)
     expected_hash = fixture_path.with_suffix(fixture_path.suffix + ".sha256").read_text().split()[0]
-    superseded_path = fixture_path.with_name(
-        "prospective-economic-factorial-v21-physical-generation-3-superseded.json"
+    history_path = fixture_path.with_name(
+        "prospective-economic-factorial-v21-physical-generation-history.json"
     )
+    history_bytes = history_path.read_bytes()
+    history = json.loads(history_bytes)
+    history_hash = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()[0]
     assert hashlib.sha256(fixture_bytes).hexdigest() == expected_hash
     progress_path = fixture_path.with_name(
         "prospective-economic-factorial-v21-physical-generation-4-progress.json"
@@ -118,9 +121,10 @@ def test_generation_four_artifacts_bind_hashes_and_report_scope() -> None:
     progress = json.loads(progress_bytes)
     assert progress["matched_family_count"] == 72
     assert len(progress["completed_family_search_records"]) == 72
-    assert hashlib.sha256(superseded_path.read_bytes()).hexdigest() == document[
-        "supersedes_fixture_sha256"
-    ]
+    assert hashlib.sha256(history_bytes).hexdigest() == history_hash
+    previous_generation = next(item for item in history["generations"]
+                               if item["generation"] == 3)
+    assert previous_generation["artifact_sha256"] == document["supersedes_fixture_sha256"]
     assert document["materializer_sha256"] == hashlib.sha256(
         Path(physical.__file__).read_bytes()
     ).hexdigest()

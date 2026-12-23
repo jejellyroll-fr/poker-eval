@@ -47887,7 +47887,7 @@
     "rule": "enumerate exactly two private cards and three board cards"
   },
   "materialization_generation": "physical-v2.1-generation-4",
-  "materializer_sha256": "4fe51f0386339521704825d71a7a73aeb0227c6c019a3e2293557aec2699d4f2",
+  "materializer_sha256": "1dce20e7e7b48c54b001d85ccf8768ad56bc92558fbc3d71d6a39ed888221b01",
   "oracle_witnesses": {
     "nut_full_house": {
       "best_compatible_opponent_rank": [

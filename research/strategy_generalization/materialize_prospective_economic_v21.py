@@ -642,14 +642,20 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                   "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY")
         for stratum in design.STRATA
     }
-    superseded_path = (Path(__file__).resolve().parents[2] /
+    history_path = (Path(__file__).resolve().parents[2] /
         "research/strategy_generalization/fixtures/"
-        "prospective-economic-factorial-v21-physical-generation-3-superseded.json")
+        "prospective-economic-factorial-v21-physical-generation-history.json")
+    history = json.loads(history_path.read_text(encoding="utf-8"))
+    superseded_fixture_id = "prospective-economic-factorial-v21-physical-generation-3-superseded.json"
+    superseded_fixture_sha256 = next(
+        item["artifact_sha256"] for item in history["generations"]
+        if item["artifact_id"] == superseded_fixture_id
+    )
     return {
         "schema": "pe-555-prospective-economic-factorial-fixture/v2.1",
         "materialization_generation": "physical-v2.1-generation-4",
-        "supersedes_fixture": "prospective-economic-factorial-v21-physical-generation-3-superseded.json",
-        "supersedes_fixture_sha256": hashlib.sha256(superseded_path.read_bytes()).hexdigest(),
+        "supersedes_fixture": superseded_fixture_id,
+        "supersedes_fixture_sha256": superseded_fixture_sha256,
         "protocol_sha256": abstract["design_sha256"],
         "parent_lineage": abstract["parent_lineage"],
         "materializer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

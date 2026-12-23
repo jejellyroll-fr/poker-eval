@@ -1,0 +1,1089 @@
+{
+  "current_artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
+  "current_generation": 4,
+  "generations": [
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-1-superseded.json",
+      "artifact_sha256": "eb76353493c401786d5a4891cefc79c71b0615b0c35b80f6e7f8902ff00c4e59",
+      "attempt_counts_complete": false,
+      "candidate_board_cap_per_family": 80,
+      "counts": {
+        "materialized_board_family_units": 42,
+        "materialized_contexts": 90,
+        "negative_control_slots": 6,
+        "planned_board_family_units": 72,
+        "positive_context_slots": 144
+      },
+      "family_attempt_records": [],
+      "generation": 1,
+      "missing_attempt_count_note": "Generation 1 did not persist per-family search records; only each failure cap of 80 boards is recoverable.",
+      "progress_id": null,
+      "progress_sha256": null,
+      "supersession_reason": "Superseded: the uniform 80-board search failed five strata and did not persist successful-family attempt counts.",
+      "unsupported_reasons": {
+        "nut_flush": "no exact matched high/low blocker pair found after 80 deterministic boards",
+        "nut_full_house": "no exact matched high/low blocker pair found after 80 deterministic boards",
+        "quads_high_call_removal": "no exact matched high/low blocker pair found after 80 deterministic boards",
+        "quads_low_call_removal": "no exact matched high/low blocker pair found after 80 deterministic boards",
+        "straight_flush": "no exact matched high/low blocker pair found after 80 deterministic boards"
+      }
+    },
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-2-superseded.json",
+      "artifact_sha256": "0ae420648fdec8396623026fdfe95290efc8d2a35921876c9ce42aeeae7d2df7",
+      "attempt_counts_complete": true,
+      "candidate_board_cap_per_family": 10000,
+      "counts": {
+        "materialized_board_family_units": 66,
+        "materialized_contexts": 138,
+        "negative_control_slots": 6,
+        "planned_board_family_units": 72,
+        "positive_context_slots": 144
+      },
+      "family_attempt_records": [
+        {
+          "attempts": 7,
+          "budget": 10000,
+          "family_id": "development-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 11,
+          "budget": 10000,
+          "family_id": "development-nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 10,
+          "budget": 10000,
+          "family_id": "development-nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "development-nut_full_house-family-1",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "development-nut_full_house-family-2",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 3,
+          "budget": 10000,
+          "family_id": "development-nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 5,
+          "budget": 10000,
+          "family_id": "development-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 3,
+          "budget": 10000,
+          "family_id": "development-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 4,
+          "budget": 10000,
+          "family_id": "final_test-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 13,
+          "budget": 10000,
+          "family_id": "final_test-nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 25,
+          "budget": 10000,
+          "family_id": "final_test-nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_full_house-family-1",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_full_house-family-2",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 8,
+          "budget": 10000,
+          "family_id": "final_test-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 3,
+          "budget": 10000,
+          "family_id": "validation-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 94,
+          "budget": 10000,
+          "family_id": "validation-nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 14,
+          "budget": 10000,
+          "family_id": "validation-nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_full_house-family-1",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_full_house-family-2",
+          "reason": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 2,
+          "budget": 10000,
+          "family_id": "validation-nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 2,
+          "budget": 10000,
+          "family_id": "validation-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 5,
+          "budget": 10000,
+          "family_id": "validation-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        }
+      ],
+      "generation": 2,
+      "missing_attempt_count_note": null,
+      "progress_id": "prospective-economic-factorial-v21-physical-generation-2-progress-superseded.json",
+      "progress_sha256": "b3fd7d95abad1dc5a744c44750aa8a63c62c7641f4a8a7bf8c536696bcdfbf2a",
+      "supersession_reason": "Superseded: board-only nuts ignored hero blockers and falsely declared nut_full_house structurally impossible.",
+      "unsupported_reasons": {
+        "nut_full_house": "STRUCTURALLY IMPOSSIBLE: any legal Omaha full house requires a repeated board/private rank; the same board admits a legal four-of-a-kind holding using exactly two private and three board cards, which strictly outranks every full house"
+      }
+    },
+    {
+      "artifact_id": "prospective-economic-factorial-v21-physical-generation-3-superseded.json",
+      "artifact_sha256": "da15c486124c2f5e396c3e988e908ae97af10883af76b79c04912383e3d3f038",
+      "attempt_counts_complete": true,
+      "candidate_board_cap_per_family": 10000,
+      "counts": {
+        "materialized_board_family_units": 60,
+        "materialized_contexts": 126,
+        "negative_control_slots": 6,
+        "planned_board_family_units": 72,
+        "positive_context_slots": 144
+      },
+      "family_attempt_records": [
+        {
+          "attempts": 7,
+          "budget": 10000,
+          "family_id": "development-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "development-nut_flush-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 3,
+          "budget": 10000,
+          "family_id": "development-nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "development-nut_straight-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "development-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 4,
+          "budget": 10000,
+          "family_id": "final_test-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_flush-family-1",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_flush-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 2,
+          "budget": 10000,
+          "family_id": "final_test-nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 2,
+          "budget": 10000,
+          "family_id": "final_test-nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_straight-family-1",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "final_test-nut_straight-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "final_test-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 3,
+          "budget": 10000,
+          "family_id": "validation-bluff_and_bluff_catcher-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-bluff_and_bluff_catcher-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-medium_showdown-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-medium_showdown-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_straight-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-non_nut_straight-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_flush-family-1",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_flush-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-nut_full_house-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-nut_full_house-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_straight-family-1",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 0,
+          "budget": 10000,
+          "family_id": "validation-nut_straight-family-2",
+          "reason": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+          "status": "UNSUPPORTED_BY_STRUCTURAL_PREFLIGHT"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_high_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_high_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_low_call_removal-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-quads_low_call_removal-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-straight_flush-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-straight_flush-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-strong_non_nut-family-1",
+          "reason": null,
+          "status": "MATCHED"
+        },
+        {
+          "attempts": 1,
+          "budget": 10000,
+          "family_id": "validation-strong_non_nut-family-2",
+          "reason": null,
+          "status": "MATCHED"
+        }
+      ],
+      "generation": 3,
+      "missing_attempt_count_note": null,
+      "progress_id": "prospective-economic-factorial-v21-physical-generation-3-progress-superseded.json",
+      "progress_sha256": "af9d0807df46e25ab0bdf054889bdd3d88c826298b098428c4e8a4845c263bbb",
+      "supersession_reason": "Superseded: repeated rank templates were rejected as suit-canonical duplicates; nut-flush/nut-straight selector gates also needed correction.",
+      "unsupported_reasons": {
+        "nut_flush": "no exact matched high/low blocker pair found after 10000 deterministic boards",
+        "nut_straight": "no exact matched high/low blocker pair found after 10000 deterministic boards"
+      }
+    }
+  ],
+  "schema": "pe-555-prospective-economic-v21-generation-history/v1",
+  "scope": "compact pre-outcome generation history; no cards or candidate outcomes"
+}

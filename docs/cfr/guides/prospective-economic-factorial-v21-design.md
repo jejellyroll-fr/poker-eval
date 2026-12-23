@@ -57,8 +57,10 @@ outcome-blind contexts. Generation 4 proposes boards from declared
 stratum-specific shapes, uses the abstract family seed with one deterministic
 RNG stream, rejects duplicate boards, and stops after 10,000 board proposals
 per family. It then verifies exact PLO4 ranks and matched same-core blocker
-pairs. Generations 1 and 2 are preserved as superseded artifacts with detached
-hashes. Generations 2 and 3 were superseded: generation 2 used an incorrect
+pairs. The compact generation-history manifest preserves prior generation IDs,
+SHA-256 values, per-family attempt records, caps, and supersession reasons;
+the superseded raw JSON exports are not included. Generations 2 and 3 were
+superseded: generation 2 used an incorrect
 board-only nuts test, and generation 3's repeated rank templates caused
 canonical-board duplicates. Generation 4
 corrects nuts to exclude all four hero cards when enumerating compatible
