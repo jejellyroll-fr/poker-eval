@@ -313,7 +313,7 @@
   },
   "schema": "pe-economic-sensitivity-pareto/v1",
   "source_artifacts": {
-    "break_even_report_sha256": "f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca",
+    "break_even_report_sha256_declared_unverified": "f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca",
     "mixed_minimax_report": {
       "path": "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json",
       "sha256": "9fa72621119c92ff46c6e4dde0209fbcef22ae7603f0e5f6957fe35b37c908a7"
@@ -333,6 +333,14 @@
     "semantics": "opponent type sampled once before hand",
     "solver_model_id": "target_solver_seat0"
   },
+  "two_model_sensitivity_prior_ids": [
+    "solver_passive_p_0",
+    "solver_passive_p_0.25",
+    "solver_passive_p_0.5",
+    "solver_passive_p_0.576691851512",
+    "solver_passive_p_0.75",
+    "solver_passive_p_1"
+  ],
   "weight_semantics": {
     "hero_policy_mixture": "probability of selecting a complete candidate policy before the hand",
     "opponent_model_prior": "probability mass over fixed opponent model IDs before the hand",

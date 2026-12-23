@@ -2,7 +2,7 @@
 
 Historical matrix SHA-256: `c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8`.
 #712 mixed-minimax report SHA-256: `9fa72621119c92ff46c6e4dde0209fbcef22ae7603f0e5f6957fe35b37c908a7`.
-#713 break-even report SHA-256: `f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca`.
+#713 break-even report SHA-256 (scenario declaration; not verified against a report artifact): `f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca`.
 
 Hero mixture weights select a complete policy before the hand. Opponent prior weights select a fixed opponent model before the hand. They are separate quantities.
 
