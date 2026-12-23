@@ -2640,7 +2640,7 @@
       "title": "docs(research): refresh issue 555 review ledger",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/733",
       "headRefName": "codex/555-review-ledger-20261222",
-      "headRefOid": "31251e0d19e8e6e2a7cbcb6f96e9c0952be4cc33",
+      "headRefOid": "909e741e6925a666560d531e452742fba6707b56",
       "baseRefName": "master",
       "baseRefOid": "95ab199a31e62c42a5ac571a44644fb6e4d11f28",
       "isDraft": false,
@@ -2653,37 +2653,37 @@
       "mergeCommit": "8334d41af79c83e08fab88d17136e19fee337d7d",
       "checks": {
         "snapshot": {
-          "total": 39,
+          "total": 38,
           "queued": 33,
-          "pending": 0,
-          "success": 1,
-          "skipped": 5,
+          "pending": 1,
+          "success": 0,
+          "skipped": 4,
           "failure": 0,
           "other": 0
         },
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "SUCCESS",
-            "annotations": 0
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       },
       "dependencies": [],
       "child_prs": [],
       "check_snapshot": {
-        "total": 39,
+        "total": 38,
         "queued": 33,
-        "pending": 0,
-        "success": 1,
-        "skipped": 5,
+        "pending": 1,
+        "success": 0,
+        "skipped": 4,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "SUCCESS",
-            "annotations": 0
+            "status": "IN_PROGRESS",
+            "annotations": null
           }
         ]
       }
@@ -3044,8 +3044,8 @@
         "snapshot": {
           "total": 36,
           "queued": 33,
-          "pending": 1,
-          "success": 0,
+          "pending": 0,
+          "success": 1,
           "skipped": 2,
           "failure": 0,
           "other": 0
@@ -3053,8 +3053,8 @@
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       },
@@ -3065,16 +3065,16 @@
       "check_snapshot": {
         "total": 36,
         "queued": 33,
-        "pending": 1,
-        "success": 0,
+        "pending": 0,
+        "success": 1,
         "skipped": 2,
         "failure": 0,
         "other": 0,
         "codacy": [
           {
             "name": "Codacy Static Code Analysis",
-            "status": "IN_PROGRESS",
-            "annotations": null
+            "status": "SUCCESS",
+            "annotations": 0
           }
         ]
       }
@@ -10343,10 +10343,10 @@
     },
     {
       "pr": 733,
-      "head": "31251e0d19e8e6e2a7cbcb6f96e9c0952be4cc33",
-      "status": "SUCCESS",
-      "annotations": 0,
-      "assessment": "Current #733 ledger head Codacy Static Code Analysis SUCCESS with 0 annotations."
+      "head": "909e741e6925a666560d531e452742fba6707b56",
+      "status": "IN_PROGRESS",
+      "annotations": null,
+      "assessment": "Current #733 ledger head 909e741 Codacy is IN_PROGRESS; 33 other checks are queued and 4 are skipped."
     },
     {
       "pr": 739,
@@ -10358,9 +10358,9 @@
     {
       "pr": 740,
       "head": "572616b9e70febfde00f72c08bfba454584c4cab",
-      "status": "IN_PROGRESS",
-      "annotations": null,
-      "assessment": "Current #740 head 572616b Codacy Static Code Analysis is IN_PROGRESS; the other checks are 33 queued and 2 skipped."
+      "status": "SUCCESS",
+      "annotations": 0,
+      "assessment": "Current #740 head 572616b Codacy SUCCESS with 0 annotations; 33 other checks are queued and 2 are skipped."
     }
   ],
   "artifact_identity_snapshot": {
@@ -10416,14 +10416,14 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T05:42:28Z",
+    "captured_at": "2026-12-23T05:44:21Z",
     "pr_count": 39,
     "combined_check_runs": {
-      "total": 1421,
+      "total": 1420,
       "queued": 1162,
       "pending": 3,
       "success": 167,
-      "skipped": 87,
+      "skipped": 86,
       "failure": 2,
       "other": 0
     },
@@ -10437,10 +10437,11 @@
     ],
     "codacy_success_prs": [
       733,
-      739
+      739,
+      740
     ],
     "in_progress_prs": [
-      740
+      733
     ],
     "codacy_not_reported_prs": []
   },
