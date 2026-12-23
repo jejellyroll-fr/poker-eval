@@ -72,7 +72,7 @@
   "generated_by": "pe-plo4-certify",
   "guarantee": "nash",
   "input": {
-    "frozen_strategy": "research/strategy_generalization/results/hybrid-policy-discovery-v3/combined-profiles/hybrid-AB__vs__check_call_passive_seat0.json",
+    "frozen_strategy": "build/hybrid-certification-inputs-v1/hybrid-AB__vs__check_call_passive_seat0.json",
     "max_iterations": 64,
     "tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json"
   },
