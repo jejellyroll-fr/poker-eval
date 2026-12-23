@@ -20,6 +20,13 @@ therefore change the document identity while preserving a numeric matrix
 projection; a changed EV, model ID, matrix schema, or projection revision
 invalidates the numeric dependency.
 
+An exact-only legacy dependency does not need to invent a semantic projection:
+omit `semantic_projection` when the compatibility rule is `document_exact`.
+Semantic dependencies must provide a nonempty projection name and schema plus
+a valid projection digest. For `pe-candidate-opponent-ev-matrix/v1`, sidecar
+generation uses the same canonical matrix normalization and digest as
+`ev_matrix_sha256`, including numeric normalization and stable map ordering.
+
 Every generated artifact has its own sidecar contract and lists direct inputs.
 Consumers validate those records recursively, so a final report detects stale
 transitive inputs through its intermediate report dependencies. Producers

@@ -121,6 +121,14 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             "candidate-a": {"stress": -1, "passive": 2},
         }
         self.assertEqual(ev_matrix_sha256(MATRIX), ev_matrix_sha256(reordered))
+        matrix_contract = _contract(
+            "matrix", "matrix/v1", b"matrix",
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", reordered)},
+        )
+        self.assertEqual(
+            matrix_contract["semantic_projections"]["ev_matrix"]["sha256"],
+            ev_matrix_sha256(MATRIX),
+        )
 
         semantic_binding = dependency_reference(
             historical, role="historical EV matrix", projection="ev_matrix"
@@ -139,6 +147,58 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ArtifactContractError, "producer revision differs"):
             validate_dependency(exact_binding, same_bytes_new_producer)
+
+    def test_exact_only_dependency_does_not_require_semantic_projection(self):
+        legacy = _contract(
+            "legacy-input", "legacy/v1", b"legacy bytes", {}, revision="legacy-r1"
+        )
+        exact = dependency_reference(
+            legacy, role="legacy source", compatibility="document_exact"
+        )
+        self.assertNotIn("semantic_projection", exact)
+        self.assertEqual(exact["document_sha256"], document_sha256(b"legacy bytes"))
+        validate_dependency(exact, legacy)
+        validate_dependency_closure(
+            _contract("consumer", "consumer/v1", b"consumer", {}, [exact]),
+            {"legacy-input": legacy},
+        )
+
+    def test_missing_dependency_identities_are_rejected_directly_and_transitively(self):
+        source = _contract(
+            "source", "source/v1", b"source", {"ev": ("ev/v1", MATRIX)}
+        )
+        exact_ref = dependency_reference(
+            source, role="exact source", compatibility="document_exact"
+        )
+        bad_exact = {**exact_ref, "document_sha256": None}
+        with self.assertRaisesRegex(ArtifactContractError, "document SHA-256"):
+            validate_dependency(bad_exact, source)
+        bad_exact_revision = {**exact_ref, "producer_revision": None}
+        with self.assertRaisesRegex(ArtifactContractError, "producer revision"):
+            validate_dependency(bad_exact_revision, source)
+
+        semantic_ref = dependency_reference(source, role="EV matrix", projection="ev")
+        bad_semantic = {
+            **semantic_ref,
+            "semantic_projection": {**semantic_ref["semantic_projection"], "sha256": None},
+        }
+        with self.assertRaisesRegex(ArtifactContractError, "projection SHA-256"):
+            validate_dependency(bad_semantic, source)
+
+        consumer = _contract(
+            "consumer", "consumer/v1", b"consumer", {}, dependencies=[bad_semantic]
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "projection SHA-256"):
+            validate_dependency_closure(consumer, {"source": source})
+
+        bad_current = {
+            **source,
+            "semantic_projections": {
+                "ev": {"schema": "ev/v1", "sha256": None},
+            },
+        }
+        with self.assertRaisesRegex(ArtifactContractError, "current projection SHA-256"):
+            validate_dependency(semantic_ref, bad_current)
 
     def test_legacy_sensitivity_gate_rejects_matrix_equivalent_registry_generation(self):
         matrix_path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"

@@ -115,9 +115,18 @@ def build_contract(
         if not isinstance(name, str) or not name:
             raise ArtifactContractError("semantic projection names must be nonempty strings")
         projection_schema, value = semantic_projections[name]
+        if not isinstance(projection_schema, str) or not projection_schema:
+            raise ArtifactContractError("semantic projection schema is required")
+        if projection_schema == MATRIX_SCHEMA:
+            try:
+                projection_sha256 = ev_matrix_sha256(value)
+            except (TypeError, AttributeError) as error:
+                raise ArtifactContractError("EV matrix projection must be a mapping") from error
+        else:
+            projection_sha256 = semantic_sha256(projection_schema, value)
         projections[name] = {
             "schema": projection_schema,
-            "sha256": semantic_sha256(projection_schema, value),
+            "sha256": projection_sha256,
         }
     return {
         "schema": CONTRACT_SCHEMA,
@@ -137,10 +146,10 @@ def dependency_reference(
     contract: Mapping[str, Any],
     *,
     role: str,
-    projection: str,
+    projection: str | None = None,
     compatibility: str = "semantic_projection",
 ) -> dict[str, Any]:
-    """Bind a consumer to one upstream artifact and semantic projection."""
+    """Bind a consumer to exact document bytes or a named semantic projection."""
     if compatibility not in {"document_exact", "semantic_projection"}:
         raise ArtifactContractError("unsupported dependency compatibility policy")
     artifact = contract.get("artifact")
@@ -148,41 +157,90 @@ def dependency_reference(
     producer = contract.get("producer")
     if not isinstance(artifact, Mapping) or not isinstance(projections, Mapping):
         raise ArtifactContractError("malformed upstream artifact contract")
-    semantic = projections.get(projection)
-    if not isinstance(semantic, Mapping):
-        raise ArtifactContractError(f"upstream contract lacks projection {projection!r}")
-    return {
+    if not isinstance(role, str) or not role:
+        raise ArtifactContractError("dependency role is required")
+    reference = {
         "artifact_id": artifact.get("id"),
         "artifact_schema": artifact.get("schema"),
         "role": role,
         "compatibility": compatibility,
         "document_sha256": artifact.get("document_sha256"),
-        "semantic_projection": {
-            "name": projection,
-            "schema": semantic.get("schema"),
-            "sha256": semantic.get("sha256"),
-        },
         "producer_revision": producer.get("revision") if isinstance(producer, Mapping) else None,
     }
+    _require_nonempty_string(reference["artifact_id"], "artifact ID")
+    _require_nonempty_string(reference["artifact_schema"], "artifact schema")
+    _require_sha256(reference["document_sha256"], "document SHA-256")
+    _require_nonempty_string(reference["producer_revision"], "producer revision")
+    if compatibility == "document_exact":
+        if projection is not None:
+            semantic = projections.get(projection)
+            if not isinstance(semantic, Mapping):
+                raise ArtifactContractError(f"upstream contract lacks projection {projection!r}")
+            reference["semantic_projection"] = {
+                "name": projection,
+                "schema": semantic.get("schema"),
+                "sha256": semantic.get("sha256"),
+            }
+        return reference
+    _require_nonempty_string(projection, "semantic projection name")
+    semantic = projections.get(projection)
+    if not isinstance(semantic, Mapping):
+        raise ArtifactContractError(f"upstream contract lacks projection {projection!r}")
+    reference["semantic_projection"] = {
+        "name": projection,
+        "schema": semantic.get("schema"),
+        "sha256": semantic.get("sha256"),
+    }
+    return reference
+
+
+def _require_nonempty_string(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ArtifactContractError(f"{label} is required")
+    return value
+
+
+def _require_sha256(value: Any, label: str) -> str:
+    if not isinstance(value, str) or len(value) != 64:
+        raise ArtifactContractError(f"{label} must be a 64-character lowercase SHA-256")
+    if any(character not in "0123456789abcdef" for character in value):
+        raise ArtifactContractError(f"{label} must be a 64-character lowercase SHA-256")
+    return value
 
 
 def validate_dependency(reference: Mapping[str, Any], current: Mapping[str, Any]) -> None:
     """Validate a recorded dependency against the current artifact contract."""
+    if not isinstance(reference, Mapping) or not isinstance(current, Mapping):
+        raise ArtifactContractError("dependency and current contract must be objects")
     artifact = current.get("artifact")
     projections = current.get("semantic_projections")
     if current.get("schema") != CONTRACT_SCHEMA or not isinstance(artifact, Mapping):
         raise ArtifactContractError("current dependency has an unsupported contract")
-    if reference.get("artifact_id") != artifact.get("id"):
+    artifact_id = _require_nonempty_string(artifact.get("id"), "current artifact ID")
+    artifact_schema = _require_nonempty_string(artifact.get("schema"), "current artifact schema")
+    current_sha256 = _require_sha256(
+        artifact.get("document_sha256"), "current document SHA-256"
+    )
+    producer = current.get("producer")
+    if not isinstance(producer, Mapping):
+        raise ArtifactContractError("current producer identity is malformed")
+    current_revision = _require_nonempty_string(
+        producer.get("revision"), "current producer revision"
+    )
+    if reference.get("artifact_id") != artifact_id:
         raise ArtifactContractError("dependency artifact ID differs")
-    if reference.get("artifact_schema") != artifact.get("schema"):
+    if reference.get("artifact_schema") != artifact_schema:
         raise ArtifactContractError("dependency artifact schema differs")
+    _require_nonempty_string(reference.get("role"), "dependency role")
+    _require_sha256(reference.get("document_sha256"), "dependency document SHA-256")
+    reference_revision = _require_nonempty_string(
+        reference.get("producer_revision"), "dependency producer revision"
+    )
     policy = reference.get("compatibility")
     if policy == "document_exact":
-        if reference.get("document_sha256") != artifact.get("document_sha256"):
+        if reference["document_sha256"] != current_sha256:
             raise ArtifactContractError("dependency document SHA-256 differs")
-        producer = current.get("producer")
-        current_revision = producer.get("revision") if isinstance(producer, Mapping) else None
-        if reference.get("producer_revision") != current_revision:
+        if reference_revision != current_revision:
             raise ArtifactContractError("dependency producer revision differs")
         return
     if policy != "semantic_projection":
@@ -190,11 +248,23 @@ def validate_dependency(reference: Mapping[str, Any], current: Mapping[str, Any]
     expected = reference.get("semantic_projection")
     if not isinstance(expected, Mapping) or not isinstance(projections, Mapping):
         raise ArtifactContractError("dependency semantic projection is malformed")
-    current_projection = projections.get(expected.get("name"))
+    name = _require_nonempty_string(expected.get("name"), "dependency projection name")
+    expected_schema = _require_nonempty_string(
+        expected.get("schema"), "dependency projection schema"
+    )
+    expected_sha256 = _require_sha256(
+        expected.get("sha256"), "dependency projection SHA-256"
+    )
+    current_projection = projections.get(name)
     if not isinstance(current_projection, Mapping):
         raise ArtifactContractError("current dependency lacks the required semantic projection")
-    if (expected.get("schema") != current_projection.get("schema")
-            or expected.get("sha256") != current_projection.get("sha256")):
+    current_schema = _require_nonempty_string(
+        current_projection.get("schema"), "current projection schema"
+    )
+    current_projection_sha256 = _require_sha256(
+        current_projection.get("sha256"), "current projection SHA-256"
+    )
+    if expected_schema != current_schema or expected_sha256 != current_projection_sha256:
         raise ArtifactContractError("dependency semantic projection differs")
 
 

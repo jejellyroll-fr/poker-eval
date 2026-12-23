@@ -44,7 +44,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["artifact_id", "artifact_schema", "role", "compatibility", "document_sha256", "semantic_projection", "producer_revision"],
+        "required": ["artifact_id", "artifact_schema", "role", "compatibility", "document_sha256", "producer_revision"],
         "properties": {
           "artifact_id": {"type": "string", "minLength": 1},
           "artifact_schema": {"type": "string", "minLength": 1},
@@ -62,7 +62,13 @@
               "sha256": {"$ref": "#/$defs/sha256"}
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"compatibility": {"const": "semantic_projection"}}},
+            "then": {"required": ["semantic_projection"]}
+          }
+        ]
       }
     }
   },
