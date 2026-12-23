@@ -30,6 +30,15 @@ CONSTANT_ACTIONS = {
     "bet_50": "RAISE_50", "bet_75": "RAISE_75", "bet_100": "RAISE_100",
 }
 
+EXPECTED_NATIVE_ACTIONS = {
+    "check": ("CALL", None, None),
+    "bet_25": ("RAISE_25", 0, (1, 4)),
+    "bet_33": ("RAISE_33", 1, (33, 100)),
+    "bet_50": ("RAISE_50", 2, (1, 2)),
+    "bet_75": ("RAISE_75", 3, (3, 4)),
+    "bet_100": ("RAISE_100", 4, (1, 1)),
+}
+
 
 class ComposerError(ValueError):
     """Raised when input lineage or exact action support is incomplete."""
@@ -109,6 +118,19 @@ def _development_inputs(
             raise ComposerError(f"development context {context_id} lacks exact action mapping")
         if any(item.get("exact") is not True for item in action_map):
             raise ComposerError(f"development context {context_id} has non-exact action mapping")
+        for semantic, native_id in CONSTANT_ACTIONS.items():
+            expected_id, expected_index, expected_fraction = EXPECTED_NATIVE_ACTIONS[semantic]
+            action = action_by_semantic[native_id]
+            fraction = action.get("fraction_of_pot_exact_rational")
+            actual_fraction = (None if fraction is None else
+                               (fraction.get("numerator"), fraction.get("denominator")))
+            if (action.get("native_action_id") != expected_id or
+                    action.get("native_label") != expected_id or
+                    action.get("native_size_index") != expected_index or
+                    actual_fraction != expected_fraction):
+                raise ComposerError(
+                    f"development context {context_id} has an incorrect native action mapping"
+                )
         range_payload = {
             "hero_seat": hero_seat,
             "hero_range": source[f"range{hero_seat}_rows"],
@@ -314,6 +336,12 @@ def build_manifest() -> dict[str, Any]:
 
 
 def validate_manifest(document: dict[str, Any]) -> None:
+    embedded_hash = document.get("manifest_sha256")
+    if embedded_hash is not None:
+        unhashed = dict(document)
+        unhashed.pop("manifest_sha256", None)
+        if embedded_hash != sha256_value(unhashed):
+            raise ComposerError("embedded manifest hash does not match manifest contents")
     if document.get("execution_status", "").startswith("EXECUTABLE"):
         raise ComposerError("development composer manifest cannot claim execution readiness")
     if document.get("candidate_outcomes_read") is not False or document.get(
@@ -353,6 +381,15 @@ def validate_manifest(document: dict[str, Any]) -> None:
         raise ComposerError("candidate IDs must be unique and fully represented")
     if any(row.get("arm") == "frozen_minimax" for row in records):
         raise ComposerError("minimax must remain pending and outside this composer")
+    for row in records:
+        if row.get("arm") == "constant_legal_action":
+            expected_status = "MATERIALIZED_DEVELOPMENT_ONLY"
+        elif row.get("arm") == "selective":
+            expected_status = "PENDING_DEVELOPMENT_SELECTION"
+        else:
+            expected_status = "INPUT_PROFILE_PENDING"
+        if row.get("status") != expected_status:
+            raise ComposerError("candidate status does not match its frozen arm gate")
     context_ids = set(document.get("development_context_ids", []))
     if len(context_ids) != 50 or document.get("development_context_count") != 50:
         raise ComposerError("manifest must bind exactly the 50 development contexts")
@@ -425,6 +462,15 @@ def validate_manifest(document: dict[str, Any]) -> None:
                     ) is not expected_scope:
                         raise ComposerError("A-only designed scope differs from frozen v2 selector")
     controls = document.get("negative_control_selector_gates", [])
+    expected_control_ids = {
+        candidate_id
+        for arm in SELECTIVE_ARMS
+        for candidate_id in design["candidate_identity_contract"][
+            "candidate_ids_by_arm"][arm]
+    }
+    if (len(controls) != len(expected_control_ids) or
+            {gate.get("candidate_id") for gate in controls} != expected_control_ids):
+        raise ComposerError("negative control gates must cover every selective candidate exactly")
     expected_controls = {context["context_id"] for context in fixture["contexts"]
                          if context.get("split") == "development" and
                          context.get("design_slot") == "negative_abstention_control_slot"}

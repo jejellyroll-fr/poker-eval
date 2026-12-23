@@ -135,3 +135,36 @@ def test_manifest_bytes_are_deterministic_and_self_hashed() -> None:
     document = json.loads(first)
     stored_hash = document.pop("manifest_sha256")
     assert stored_hash == composer.sha256_value(document)
+
+
+def test_mutations_reject_pending_status_control_omission_and_wrong_action_id() -> None:
+    manifest = composer.build_manifest()
+
+    mutated = copy.deepcopy(manifest)
+    pending = next(row for row in mutated["candidate_records"]
+                   if row["status"] == "INPUT_PROFILE_PENDING")
+    pending["status"] = "READY"
+    with pytest.raises(composer.ComposerError, match="status does not match"):
+        composer.validate_manifest(mutated)
+
+    mutated = copy.deepcopy(manifest)
+    mutated["negative_control_selector_gates"].pop()
+    with pytest.raises(composer.ComposerError, match="cover every selective candidate"):
+        composer.validate_manifest(mutated)
+
+    fixture = json.loads(composer.FIXTURE_PATH.read_bytes())
+    native = json.loads(composer.NATIVE_PATH.read_bytes())
+    native_context = next(row for row in native["contexts"]
+                          if row.get("split") == "development")
+    raise_25 = next(row for row in native_context["action_map"]
+                    if row["semantic_action_id"] == "RAISE_25")
+    raise_25["native_action_id"] = "RAISE_33"
+    with pytest.raises(composer.ComposerError, match="incorrect native action mapping"):
+        composer._development_inputs(fixture, native)
+
+
+def test_manifest_validator_checks_present_embedded_hash() -> None:
+    manifest = json.loads(composer.serialize_manifest(composer.build_manifest()))
+    manifest["manifest_sha256"] = "0" * 64
+    with pytest.raises(composer.ComposerError, match="embedded manifest hash"):
+        composer.validate_manifest(manifest)
