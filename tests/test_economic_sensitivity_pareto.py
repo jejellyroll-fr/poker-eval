@@ -126,3 +126,15 @@ def test_distinct_sensitivity_points_and_named_priors_get_collision_free_ids(tmp
     assert generated[0] != generated[1]
     assert all(name in report["opponent_model_priors"] for name in generated)
     assert report["opponent_model_priors"]["solver_passive_p_0.1"] == {model: 1.0 / len(models) for model in models}
+
+
+def test_svg_escapes_untrusted_policy_ids(tmp_path):
+    report = analyze_sensitivity(MATRIX, MINIMAX, SCENARIOS)
+    policy_id = "</text><script>alert(1)</script><text>"
+    report["candidate_policy_mixtures"][policy_id] = next(iter(report["candidate_policy_mixtures"].values()))
+    for values in report["expected_ev_chips_by_prior_and_policy_mixture"].values():
+        values[policy_id] = 0.0
+    write_report(report, tmp_path)
+    svg = (tmp_path / "economic-sensitivity-pareto-v1.svg").read_text(encoding="utf-8")
+    assert "<script>" not in svg
+    assert "&lt;/text&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;text&gt;" in svg

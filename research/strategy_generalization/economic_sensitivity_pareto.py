@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import html
 import json
 import math
 from collections.abc import Mapping
@@ -235,7 +236,8 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
         color = colors[policy_index % len(colors)]
         coords = " ".join(f"{point_x(result['opponent_model_priors'][name][passive]):.2f},{point_y(values[name][policy]):.2f}" for name in p_names)
         parts.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2.5"/>')
-        parts.append(f'<text x="{plot_right+18}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {policy}</text>')
+        safe_policy = html.escape(str(policy), quote=True)
+        parts.append(f'<text x="{plot_right+18}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {safe_policy}</text>')
     for name in p_names:
         p = result["opponent_model_priors"][name][passive]
         parts.append(f'<circle cx="{point_x(p):.2f}" cy="{point_y(values[name][policies[0]]):.2f}" r="2.5" fill="#333"/>')
