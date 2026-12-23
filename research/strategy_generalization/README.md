@@ -633,3 +633,27 @@ argmax, and `33.3731343284` for both transferred mappings. This is distinct
 from the one-seat fixed-opponent EV results. All values are bounded to the
 specified tree, weighted ranges and policy family; no population claim
 follows.
+# Exact v2.1 combo profile binding
+
+`bind_v21_combo_profile_rows.py` accepts a producer-supplied root profile only
+when it includes the explicit `combo_columns` permutation (`cards_mask` plus
+`source_column`) and one action-probability vector per source column. The
+adapter checks that the masks exactly cover the frozen development hero range,
+the actor, board, action history, root, tree, action map and weighted ranges
+match the frozen context, and the ordered native actions and normalized
+vectors are valid. It emits rows sorted by `cards_mask` while retaining each
+original source column and the fixture, range, tree and action map hashes.
+
+Example:
+
+```sh
+python research/strategy_generalization/bind_v21_combo_profile_rows.py \
+  --source-profile /path/to/producer-profile.json \
+  --context-id development-example \
+  --output /path/to/bound-profile.json
+```
+
+This adapter cannot recover combo identities missing from an existing profile.
+It does not alter frozen v2 donor or fallback files and does not compute EV.
+Profiles without explicit combo order remain unavailable to candidate
+composition.
