@@ -29,7 +29,12 @@ rules are stored in the JSON design manifest. These choices are new
 preregistration assumptions, not facts inherited from v2.
 
 Each sizing and action must pass a per-stratum, per-arm coverage gate before
-candidate EV evaluation. Blocker masses use pre-removal joint mass as the
+candidate EV evaluation. Support is recorded per action and size; supported
+actions bind the exact native action ID, complete tree action-ID list, and
+valid tree SHA-256. Unsupported actions require a reason. Measured arm
+eligibility remains pending until coverage is calculated after materialization.
+Matched variants share a board seed; their range seeds differ while all
+non-blocker context fields are frozen equal. Blocker masses use pre-removal joint mass as the
 denominator. Opponent action classes come from the frozen per-combo opponent
 policy; stronger/weaker/tie classes come from an independent legal Omaha
 showdown oracle. Matched blocker variants are paired descriptively and do not
@@ -50,4 +55,6 @@ stratified board/range materializer and independent legality/coverage oracle
 must produce the physical contexts. Native action IDs and tree hashes must
 then pass preflight before any candidate EV execution. The minimax mixture is
 generated from development outcomes only, independently certified, and frozen
-before validation.
+before validation. The manifest binds the parent v2 reference-generation
+plan, r1 run manifest, runner, native lane, and donor/fallback identities; its
+own canonical self-hash and generator source hashes are also recorded.

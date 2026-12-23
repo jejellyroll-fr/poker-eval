@@ -9,11 +9,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 from typing import Any
 
 SCHEMA = "pe-555-prospective-economic-factorial-design/v2.1"
 PARENT_PROTOCOL_SHA256 = "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5"
 PARENT_FIXTURE_SHA256 = "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f"
+V2_R1_GENERATION_PLAN_SHA256 = "8f856ac7cb9650c0be8c0a7d212cb6bac856db74fb48d681f3ca9ea63f849db7"
+V2_R1_RUN_MANIFEST_SHA256 = "f5f90e6f25199c52012e74a477a5f3e81434a57d904798b6db9d37757a9a721f"
+V2_R1_RUNNER_SHA256 = "9fb397456eaa3dae905750be5300149613203f82124a5df4c15223f406643026"
+V2_NATIVE_LANE_SHA256 = "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8"
+V2_DONOR_POLICY_SHA256 = "c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
+V2_DONOR_ARTIFACT_SHA256 = "ab971f6ec114edb067f4dfe7f69e537cb7edd2a3f3888bf32a0c2e438b6a709e"
+V2_FALLBACK_POLICY_SHA256 = "ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a"
+V2_CANDIDATE_PROCEDURE_SHA256 = "10ecbf1ee55af2f88e312863b8fba0c7a555f527ae60c9f4f349634050fd77a6"
+V2_SEMANTIC_MAPPER_SHA256 = "425f14575e0f0eaec1a0ad232fdee7917a46c69df48cd23f1426b388375c3d50"
+V2_OPPONENT_SOURCE_SHA256 = "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386"
 SPLITS = ("development", "validation", "final_test")
 STRATA = (
     "quads_high_call_removal", "quads_low_call_removal",
@@ -52,6 +63,16 @@ def _require(condition: bool, message: str) -> None:
         raise DesignError(message)
 
 
+def _is_sha256(value: Any) -> bool:
+    if not isinstance(value, str) or len(value) != 64:
+        return False
+    try:
+        int(value, 16)
+    except ValueError:
+        return False
+    return True
+
+
 def canonical_sha256(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
                          ensure_ascii=False, allow_nan=False).encode("utf-8")
@@ -68,6 +89,13 @@ def _grid(coefficients: tuple[tuple[int, ...], ...]) -> list[dict[str, Any]]:
     ]
 
 
+def _arm(mechanism: str, inputs: list[str], fallback: str,
+         training: str = "none", selection: str = "none") -> dict[str, Any]:
+    return {"scope": "hero_root_decision_only", "mechanism": mechanism,
+            "inputs": inputs, "fallback": fallback, "training_data": training,
+            "selection": selection}
+
+
 def build_abstract_design() -> dict[str, Any]:
     """Build deterministic IDs and split/family manifest, without card outcomes."""
     contexts: list[dict[str, Any]] = []
@@ -76,6 +104,7 @@ def build_abstract_design() -> dict[str, Any]:
             for family_index in range(2):
                 context_id = f"{split}-{stratum}-family-{family_index + 1}"
                 board_family_id = f"{split}-{stratum}-board-{family_index + 1}"
+                board_seed = 720000 + split_index * 10000 + stratum_index * 100 + family_index * 10
                 for variant_index, variant in enumerate(("high_blocker", "low_blocker")):
                     contexts.append({
                         "context_id": f"{context_id}-{variant}",
@@ -84,15 +113,17 @@ def build_abstract_design() -> dict[str, Any]:
                         "board_family_id": board_family_id,
                         "matched_pair_id": context_id,
                         "blocker_variant": variant,
-                        "seed": (720000 + split_index * 10000 + stratum_index * 100 +
-                                 family_index * 10 + variant_index),
+                        "board_seed": board_seed,
+                        "range_seed": board_seed + variant_index,
                         "design_slot": "positive_context_slot",
                         "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
-                        "arm_eligibility": {
+                        "designed_arm_scope": {
                             arm: (arm != "a_only" or stratum.startswith("quads_"))
                             for arm in ARMS
                         },
-                        "native_action_mapping_status": "PENDING_NATIVE_TREE",
+                        "arm_eligibility_status": {arm: "PENDING_COVERAGE" for arm in ARMS},
+                        "action_support": {label: {"status": "PENDING_NATIVE_TREE"}
+                                           for label in ACTION_LABELS},
                     })
         for control_index in range(2):
             contexts.append({
@@ -100,14 +131,22 @@ def build_abstract_design() -> dict[str, Any]:
                 "split": split,
                 "stratum": "negative_abstention_control",
                 "board_family_id": f"{split}-negative-board-{control_index + 1}",
-                "seed": 729000 + split_index * 100 + control_index,
+                "board_seed": 729000 + split_index * 100 + control_index,
+                "range_seed": 729000 + split_index * 100 + control_index,
                 "design_slot": "negative_abstention_control_slot",
                 "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
-                "arm_eligibility": {arm: False for arm in ARMS},
-                "required_policy_change": {arm: False for arm in SELECTIVE_ARMS},
-                "native_action_mapping_status": "PENDING_NATIVE_TREE",
+                "designed_arm_scope": {arm: False for arm in SELECTIVE_ARMS},
+                "arm_eligibility_status": {arm: "PENDING_ZERO_MASS_ORACLE" for arm in ARMS},
+                "control_requirements": {
+                    "all_selective_selectors_false_per_combo": True,
+                    "realized_policy_delta_zero": True,
+                    "realized_reach_zero": True,
+                    "validation_status": "PENDING_MATERIALIZATION_AND_POLICY_EXECUTION",
+                },
+                "action_support": {label: {"status": "PENDING_NATIVE_TREE"}
+                                   for label in ACTION_LABELS},
             })
-    return {
+    document = {
         "schema": SCHEMA,
         "protocol_id": "plo4-semantic-hybrid-factorial-v2.1",
         "execution_status": "NOT EXECUTABLE: ABSTRACT DESIGN ONLY",
@@ -116,6 +155,16 @@ def build_abstract_design() -> dict[str, Any]:
             "v2_fixture_sha256": PARENT_FIXTURE_SHA256,
             "v2_bytes_preserved": True,
             "supersedes_v2": False,
+            "v2_r1_generation_plan_sha256": V2_R1_GENERATION_PLAN_SHA256,
+            "v2_r1_run_manifest_sha256": V2_R1_RUN_MANIFEST_SHA256,
+            "v2_r1_runner_sha256": V2_R1_RUNNER_SHA256,
+            "v2_native_lane_binary_sha256": V2_NATIVE_LANE_SHA256,
+            "v2_donor_policy_sha256": V2_DONOR_POLICY_SHA256,
+            "v2_donor_source_artifact_sha256": V2_DONOR_ARTIFACT_SHA256,
+            "v2_fallback_policy_sha256": V2_FALLBACK_POLICY_SHA256,
+            "v2_candidate_procedure_sha256": V2_CANDIDATE_PROCEDURE_SHA256,
+            "v2_semantic_mapper_sha256": V2_SEMANTIC_MAPPER_SHA256,
+            "v2_opponent_source_sha256": V2_OPPONENT_SOURCE_SHA256,
         },
         "new_outcome_blind_assumptions": {
             "strata": list(STRATA),
@@ -141,8 +190,11 @@ def build_abstract_design() -> dict[str, Any]:
             "normalization": "all thresholded feature values are finite and in [0,1]",
             "category_strength": "ordered exact Omaha made-hand category index normalized to [0,1]",
             "within_category_rank": "exact rank over unblocked legal opponent holdings normalized within category; never condition ranking on hero blockers",
-            "unconditioned_response": "pre-removal range-weighted fold/call/raise frequency vector",
+            "unconditioned_call_frequency": "pre-removal range-weighted call frequency scalar in [0,1]",
             "removed_class_mass": "removed class mass divided by pre-removal joint mass",
+            "weaker_call_removed_mass": "pre-removal joint weight of opponent holdings called by the frozen opponent policy and ranked strictly weaker than hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass",
+            "stronger_call_removed_mass": "pre-removal joint weight of opponent holdings called by the frozen opponent policy and ranked strictly stronger than hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass",
+            "tie_call_removed_mass": "pre-removal joint weight of called holdings tied with hero by the independent legal showdown oracle, divided by total pre-removal compatible joint mass; reported separately",
             "absolute_nuts": "Boolean from the independent exhaustive legal Omaha oracle, encoded as 0 or 1",
             "response_classification": "frozen opponent policy action per combo; stronger/weaker/tie from independent legal showdown oracle",
         },
@@ -161,18 +213,18 @@ def build_abstract_design() -> dict[str, Any]:
             "tie_break_for_identical_grid_outputs": "lexical candidate ID",
         },
         "arm_specifications": {
-            "solver_reference": "context-specific frozen native solver average profile",
-            "constant_legal_action": "one root policy for each exact legal semantic action: check and each listed bet size; other rows retain target profile",
-            "strength_only": "apply transfer_selector_grid to category_strength and within_category_rank",
-            "category_argmax": "development-only target-solver action frequencies by exact made category; empty category falls back; ties use lexical native action ID",
-            "full_transfer": "copy complete mapped donor action distributions for the hero at all mapped decision/combo rows; mapping failure falls back and counts abstention",
-            "a_only": "apply the v2 quads-or-better selector; copy complete mapped donor distribution; mapping failure falls back and counts abstention",
-            "blocker_blind": "apply transfer_selector_grid to category_strength and unconditioned_response only; removal, reach and conditional response features are forbidden",
-            "nuts_blocker_only": "apply transfer_selector_grid to absolute_nuts and removed_value_call_mass",
-            "conditional_blocker_aware": "apply transfer_selector_grid to removed_weaker_call_mass and removed_stronger_call_mass",
-            "compact_scorecard": "apply scorecard_grid to category_strength, removed_weaker_call_mass and removed_stronger_call_mass",
-            "selective": "select among complete development-generated candidates by mean independent-context EV, then maximum regret, then lower complexity, then lexical candidate ID",
-            "frozen_minimax": "derive only after the exact development EV matrix; require independent certificate and freeze the resulting mixture hash before validation",
+            "solver_reference": _arm("retain frozen context-specific native solver average profile", [], "none"),
+            "constant_legal_action": _arm("one pure root action policy per exact supported semantic action", ["native_action_support"], "not_applicable"),
+            "strength_only": _arm("transfer iff grid score meets threshold", ["category_strength", "within_category_rank"], "frozen_fallback", "development_only_grid_selection"),
+            "category_argmax": _arm("choose modal target-solver action by exact made category", ["target_solver_root_action_frequency", "exact_made_category"], "frozen_fallback", "development_only", "highest_frequency_then_lexical_native_action_id"),
+            "full_transfer": _arm("copy complete mapped donor action distribution per combo at hero root", ["donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
+            "a_only": _arm("copy complete mapped donor distribution iff v2 quads-or-better selector matches", ["exact_omaha_category", "donor_root_distribution", "certified_semantic_mapping"], "frozen_fallback_and_count_abstention"),
+            "blocker_blind": _arm("transfer iff grid score meets threshold", ["category_strength", "unconditioned_call_frequency"], "frozen_fallback", "development_only_grid_selection"),
+            "nuts_blocker_only": _arm("transfer iff grid score meets threshold", ["absolute_nuts", "stronger_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
+            "conditional_blocker_aware": _arm("transfer iff grid score meets threshold", ["weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_grid_selection"),
+            "compact_scorecard": _arm("transfer iff sparse integer score reaches threshold", ["category_strength", "weaker_call_removed_mass", "stronger_call_removed_mass"], "frozen_fallback", "development_only_scorecard_grid_selection"),
+            "selective": _arm("select candidate by frozen deterministic development ranking", ["independent_context_ev", "maximum_regret", "complexity", "candidate_id"], "lexical_final_tie_break", "development_only", "mean_ev_then_max_regret_then_lower_complexity_then_lexical_id"),
+            "frozen_minimax": _arm("solve certified simplex minimax regret after development matrix", ["development_ev_matrix", "distinct_opponent_behaviors"], "not_applicable", "development_only_after_ev_matrix", "independent_primal_dual_certificate_then_frozen_mixture_hash"),
         },
         "minimax_procedure": {
             "matrix_rows": "candidate policy",
@@ -208,9 +260,22 @@ def build_abstract_design() -> dict[str, Any]:
             "seed_rule": "context seed is deterministic from split, stratum and board-family index",
             "weighted_joint_mass": "sum hero_weight * opponent_weight over legal disjoint pairs",
         },
+        "pending_execution_bindings": {
+            "v2_source_bindings": "all parent v2 generation/run/donor/fallback/lane hashes are recorded above",
+            "v21_module_and_script_sha256": "recorded by generator output; see design-source identities",
+            "native_tree_and_profile_hashes": "PENDING_PHYSICAL_CONTEXT_AND_TREE_GENERATION",
+        },
+        "design_source_identities": {
+            "module_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "generator_script_sha256": hashlib.sha256(
+                Path(__file__).with_name("generate_prospective_economic_v21_design.py").read_bytes()
+            ).hexdigest(),
+        },
         "candidate_outcomes_read": False,
         "contexts": contexts,
     }
+    document["design_sha256"] = canonical_sha256(document)
+    return document
 
 
 def validate_abstract_design(document: dict[str, Any]) -> None:
@@ -223,7 +288,16 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
     _require(document.get("arms") == list(ARMS), "v2.1 arm order or membership differs")
     arm_specs = document.get("arm_specifications")
     _require(isinstance(arm_specs, dict) and set(arm_specs) == set(ARMS) and
-             all(isinstance(value, str) and value.strip() for value in arm_specs.values()),
+             all(isinstance(value, dict) and
+                 {"scope", "mechanism", "inputs", "fallback", "training_data", "selection"}
+                 .issubset(value) and
+                 value.get("scope") == "hero_root_decision_only" and
+                 isinstance(value.get("mechanism"), str) and value["mechanism"].strip() and
+                 isinstance(value.get("inputs"), list) and
+                 isinstance(value.get("fallback"), str) and value["fallback"].strip() and
+                 isinstance(value.get("training_data"), str) and value["training_data"].strip() and
+                 isinstance(value.get("selection"), str) and value["selection"].strip()
+                 for value in arm_specs.values()),
              "every candidate arm requires an operational specification")
     transfer_grid = document.get("transfer_selector_grid", {})
     scorecard_grid = document.get("scorecard_grid", {})
@@ -233,6 +307,23 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
     _require(document.get("semantic_action_labels") == list(ACTION_LABELS) and
              document.get("bet_sizes_pot_fraction") == list(BET_SIZES),
              "semantic action set differs from frozen v2.1 sizes")
+    lineage = document.get("parent_lineage", {})
+    for key in ("v2_r1_generation_plan_sha256", "v2_r1_run_manifest_sha256",
+                "v2_r1_runner_sha256", "v2_native_lane_binary_sha256",
+                "v2_donor_policy_sha256", "v2_donor_source_artifact_sha256",
+                "v2_fallback_policy_sha256", "v2_candidate_procedure_sha256",
+                "v2_semantic_mapper_sha256", "v2_opponent_source_sha256"):
+        _require(_is_sha256(lineage.get(key)), f"parent lineage identity is invalid: {key}")
+    source_ids = document.get("design_source_identities", {})
+    _require(_is_sha256(source_ids.get("module_sha256")) and
+             _is_sha256(source_ids.get("generator_script_sha256")),
+             "v2.1 generator source identities are required")
+    recorded_design_sha = document.get("design_sha256")
+    without_hash = dict(document)
+    without_hash.pop("design_sha256", None)
+    _require(_is_sha256(recorded_design_sha) and
+             recorded_design_sha == canonical_sha256(without_hash),
+             "abstract design self-generation hash differs")
     contexts = document.get("contexts")
     _require(isinstance(contexts, list) and len(contexts) == 150,
              "v2.1 abstract design must contain 144 positive contexts and six controls")
@@ -253,38 +344,56 @@ def validate_abstract_design(document: dict[str, Any]) -> None:
             pairs: dict[str, list[dict[str, Any]]] = {}
             for row in stratum_rows:
                 pairs.setdefault(row.get("matched_pair_id"), []).append(row)
-            _require(len(stratum_rows) == 4 and len(families) == 2 and len(pairs) == 2 and
+        _require(len(stratum_rows) == 4 and len(families) == 2 and len(pairs) == 2 and
                      all({item.get("blocker_variant") for item in pair} ==
-                         {"high_blocker", "low_blocker"} for pair in pairs.values()),
+                         {"high_blocker", "low_blocker"} and
+                         len({item.get("board_seed") for item in pair}) == 1 and
+                         len({item.get("board_family_id") for item in pair}) == 1
+                         for pair in pairs.values()),
                      f"{split}/{stratum} must have two matched high/low board families")
+        for row in positives:
+            scope = row.get("designed_arm_scope")
+            states = row.get("arm_eligibility_status")
+            _require(isinstance(scope, dict) and set(scope) == set(ARMS) and
+                     all(isinstance(value, bool) for value in scope.values()) and
+                     isinstance(states, dict) and set(states) == set(ARMS) and
+                     all(value == "PENDING_COVERAGE" for value in states.values()),
+                     "positive design slots must keep measured arm eligibility pending")
         for row in negatives:
-            changes = row.get("required_policy_change")
-            _require(isinstance(changes, dict) and
-                     all(changes.get(arm) is False for arm in SELECTIVE_ARMS),
+            scope = row.get("designed_arm_scope")
+            requirements = row.get("control_requirements", {})
+            _require(isinstance(scope, dict) and
+                     all(scope.get(arm) is False for arm in SELECTIVE_ARMS) and
+                     all(value == "PENDING_ZERO_MASS_ORACLE"
+                         for value in row.get("arm_eligibility_status", {}).values()) and
+                     requirements.get("all_selective_selectors_false_per_combo") is True and
+                     requirements.get("realized_policy_delta_zero") is True and
+                     requirements.get("realized_reach_zero") is True and
+                     requirements.get("validation_status") ==
+                     "PENDING_MATERIALIZATION_AND_POLICY_EXECUTION",
                      "negative controls must require abstention by selective arms")
     for row in contexts:
-        mapping_status = row.get("native_action_mapping_status")
-        _require(mapping_status in {"PENDING_NATIVE_TREE", "SUPPORTED", "UNSUPPORTED"},
-                 "invalid native action mapping status")
-        mapping = row.get("native_action_mapping")
-        if mapping_status == "SUPPORTED":
-            expected_actions = {
-                "check": "check", "bet_25": "bet:0.25", "bet_33": "bet:0.33",
-                "bet_50": "bet:0.5", "bet_75": "bet:0.75", "bet_100": "bet:1.0",
-            }
-            _require(isinstance(mapping, dict) and
-                     all(label in mapping and isinstance(mapping[label], dict) and
-                         mapping[label].get("semantic_action") == expected_actions[label] and
-                         isinstance(mapping[label].get("action_id"), str) and
-                         len(mapping[label]["action_id"]) > 0 and
-                         isinstance(mapping[label].get("tree_sha256"), str) and
-                         len(mapping[label]["tree_sha256"]) == 64
-                         for label in ACTION_LABELS),
-                     "supported mappings require exact action IDs and tree hashes")
-        elif mapping_status == "UNSUPPORTED":
-            reason = row.get("native_action_mapping_reason")
-            _require(isinstance(reason, str) and reason,
-                     "unsupported mappings require a reason")
+        support = row.get("action_support")
+        _require(isinstance(support, dict) and set(support) == set(ACTION_LABELS),
+                 "per-action native support statuses are required")
+        expected_actions = {
+            "check": "check", "bet_25": "bet:0.25", "bet_33": "bet:0.33",
+            "bet_50": "bet:0.5", "bet_75": "bet:0.75", "bet_100": "bet:1.0",
+        }
+        for label, item in support.items():
+            _require(isinstance(item, dict) and
+                     item.get("status") in {"PENDING_NATIVE_TREE", "SUPPORTED", "UNSUPPORTED"},
+                     f"invalid action support state for {label}")
+            if item.get("status") == "SUPPORTED":
+                tree_ids = item.get("tree_action_ids")
+                _require(item.get("semantic_action") == expected_actions[label] and
+                         isinstance(item.get("action_id"), str) and
+                         isinstance(tree_ids, list) and item["action_id"] in tree_ids and
+                         _is_sha256(item.get("tree_sha256")),
+                         f"supported action {label} must bind exact tree action ID and SHA-256")
+            if item.get("status") == "UNSUPPORTED":
+                _require(isinstance(item.get("reason"), str) and item["reason"].strip(),
+                         f"unsupported action {label} requires a reason")
 
 
 def serialize_design(document: dict[str, Any]) -> str:

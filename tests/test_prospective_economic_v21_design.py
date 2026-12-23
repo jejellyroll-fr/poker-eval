@@ -13,7 +13,13 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 import prospective_economic_v21_design as design
 
 
-def test_design_has_72_stratum_slots_and_six_negative_controls() -> None:
+def reseal(document: dict) -> None:
+    payload = dict(document)
+    payload.pop("design_sha256", None)
+    document["design_sha256"] = design.canonical_sha256(payload)
+
+
+def test_design_has_72_board_families_144_context_slots_and_six_controls() -> None:
     document = design.build_abstract_design()
     design.validate_abstract_design(document)
 
@@ -25,12 +31,11 @@ def test_design_has_72_stratum_slots_and_six_negative_controls() -> None:
                    for row in contexts) == 2
     assert len(document["transfer_selector_grid"]["configurations"]) == 64
     assert len(document["scorecard_grid"]["configurations"]) == 64
-    assert document["arm_specifications"]["blocker_blind"].endswith(
-        "removal, reach and conditional response features are forbidden"
-    )
+    blind_inputs = document["arm_specifications"]["blocker_blind"]["inputs"]
+    assert blind_inputs == ["category_strength", "unconditioned_call_frequency"]
 
 
-def test_a_only_abstains_outside_quads_strata() -> None:
+def test_a_only_is_scoped_to_quads_but_measured_eligibility_stays_pending() -> None:
     document = design.build_abstract_design()
     lower = [row for row in document["contexts"]
              if row["design_slot"] == "positive_context_slot" and
@@ -39,8 +44,14 @@ def test_a_only_abstains_outside_quads_strata() -> None:
              if row["design_slot"] == "positive_context_slot" and
              row["stratum"].startswith("quads_")]
 
-    assert lower and all(row["arm_eligibility"]["a_only"] is False for row in lower)
-    assert quads and all(row["arm_eligibility"]["a_only"] is True for row in quads)
+    assert lower and all(row["designed_arm_scope"]["a_only"] is False for row in lower)
+    assert quads and all(row["designed_arm_scope"]["a_only"] is True for row in quads)
+    assert all(row["arm_eligibility_status"]["a_only"] == "PENDING_COVERAGE"
+               for row in lower + quads)
+    for pair_id in {row["matched_pair_id"] for row in lower + quads}:
+        pair = [row for row in lower + quads if row["matched_pair_id"] == pair_id]
+        assert len({row["board_seed"] for row in pair}) == 1
+        assert len({row["range_seed"] for row in pair}) == 2
 
 
 def test_negative_controls_require_selective_arm_abstention() -> None:
@@ -50,28 +61,55 @@ def test_negative_controls_require_selective_arm_abstention() -> None:
     assert len(controls) == 6
     for control in controls:
         assert control["positive_mass_status"].startswith("PENDING_MATERIALIZATION")
-        assert all(control["required_policy_change"][arm] is False
-                   for arm in design.SELECTIVE_ARMS)
+        requirements = control["control_requirements"]
+        assert requirements["all_selective_selectors_false_per_combo"] is True
+        assert requirements["realized_policy_delta_zero"] is True
+        assert requirements["realized_reach_zero"] is True
 
 
 def test_unsupported_exact_action_is_explicit_and_never_substituted() -> None:
     document = design.build_abstract_design()
     row = document["contexts"][0]
-    row["native_action_mapping_status"] = "UNSUPPORTED"
-    row["native_action_mapping_reason"] = "bet:0.25 absent from this tree"
+    row["action_support"]["bet_25"] = {
+        "status": "UNSUPPORTED", "reason": "bet:0.25 absent from this tree"
+    }
+    reseal(document)
     design.validate_abstract_design(document)
 
-    row["native_action_mapping_status"] = "SUPPORTED"
-    row["native_action_mapping"] = {
-        "check": {"semantic_action": "check", "action_id": "check", "tree_sha256": "a" * 64},
-        "bet_25": {"semantic_action": "bet:0.33", "action_id": "bet:0.33", "tree_sha256": "a" * 64},
-        "bet_33": {"semantic_action": "bet:0.33", "action_id": "bet:0.33", "tree_sha256": "a" * 64},
-        "bet_50": {"semantic_action": "bet:0.5", "action_id": "bet:0.5", "tree_sha256": "a" * 64},
-        "bet_75": {"semantic_action": "bet:0.75", "action_id": "bet:0.75", "tree_sha256": "a" * 64},
-        "bet_100": {"semantic_action": "bet:1.0", "action_id": "bet:1.0", "tree_sha256": "a" * 64},
+    row["action_support"]["bet_25"] = {
+        "status": "SUPPORTED", "semantic_action": "bet:0.25", "action_id": "native-25",
+        "tree_action_ids": ["native-33"], "tree_sha256": "a" * 64,
     }
-    with pytest.raises(design.DesignError, match="exact action IDs"):
+    reseal(document)
+    with pytest.raises(design.DesignError, match="exact tree action ID"):
         design.validate_abstract_design(document)
+
+
+def test_full_transfer_is_root_only_and_blind_call_feature_is_scalar() -> None:
+    document = design.build_abstract_design()
+    assert all(spec["scope"] == "hero_root_decision_only"
+               for spec in document["arm_specifications"].values())
+    assert "complete mapped donor action distribution per combo" in (
+        document["arm_specifications"]["full_transfer"]["mechanism"]
+    )
+    assert "unconditioned_call_frequency" in document["arm_specifications"]["blocker_blind"]["inputs"]
+    assert document["arm_specifications"]["nuts_blocker_only"]["inputs"] == [
+        "absolute_nuts", "stronger_call_removed_mass"
+    ]
+    assert "strictly weaker than hero" in document["feature_transforms"][
+        "weaker_call_removed_mass"
+    ]
+    assert "strictly stronger than hero" in document["feature_transforms"][
+        "stronger_call_removed_mass"
+    ]
+
+
+def test_parent_and_generator_hashes_are_valid() -> None:
+    document = design.build_abstract_design()
+    lineage = document["parent_lineage"]
+    assert lineage["v2_r1_run_manifest_sha256"] == design.V2_R1_RUN_MANIFEST_SHA256
+    assert design._is_sha256(document["design_source_identities"]["module_sha256"])
+    assert design._is_sha256(document["design_sha256"])
 
 
 def test_lineage_and_sample_size_are_bound() -> None:
@@ -82,6 +120,7 @@ def test_lineage_and_sample_size_are_bound() -> None:
         design.validate_abstract_design(mutated)
     mutated = copy.deepcopy(document)
     mutated["contexts"].pop()
+    reseal(mutated)
     with pytest.raises(design.DesignError, match="144 positive contexts"):
         design.validate_abstract_design(mutated)
 
@@ -89,6 +128,7 @@ def test_lineage_and_sample_size_are_bound() -> None:
 def test_underspecified_candidate_arm_is_rejected() -> None:
     document = design.build_abstract_design()
     del document["arm_specifications"]["blocker_blind"]
+    reseal(document)
     with pytest.raises(design.DesignError, match="operational specification"):
         design.validate_abstract_design(document)
 
