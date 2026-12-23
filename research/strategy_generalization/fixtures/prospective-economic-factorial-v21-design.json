@@ -1,0 +1,5446 @@
+{
+  "action_mapping_contract": {
+    "current_status": "PENDING_NATIVE_TREE_AND_ACTION_ID_RESOLUTION",
+    "identity_rule": "exact semantic action ID only; no nearest-size substitution",
+    "missing_action": "UNSUPPORTED unless a separately identified tree is generated",
+    "native_tree_sha256_required_for_supported_action": true
+  },
+  "arm_specifications": {
+    "a_only": "apply the v2 quads-or-better selector; copy complete mapped donor distribution; mapping failure falls back and counts abstention",
+    "blocker_blind": "apply transfer_selector_grid to category_strength and unconditioned_response only; removal, reach and conditional response features are forbidden",
+    "category_argmax": "development-only target-solver action frequencies by exact made category; empty category falls back; ties use lexical native action ID",
+    "compact_scorecard": "apply scorecard_grid to category_strength, removed_weaker_call_mass and removed_stronger_call_mass",
+    "conditional_blocker_aware": "apply transfer_selector_grid to removed_weaker_call_mass and removed_stronger_call_mass",
+    "constant_legal_action": "one root policy for each exact legal semantic action: check and each listed bet size; other rows retain target profile",
+    "frozen_minimax": "derive only after the exact development EV matrix; require independent certificate and freeze the resulting mixture hash before validation",
+    "full_transfer": "copy complete mapped donor action distributions for the hero at all mapped decision/combo rows; mapping failure falls back and counts abstention",
+    "nuts_blocker_only": "apply transfer_selector_grid to absolute_nuts and removed_value_call_mass",
+    "selective": "select among complete development-generated candidates by mean independent-context EV, then maximum regret, then lower complexity, then lexical candidate ID",
+    "solver_reference": "context-specific frozen native solver average profile",
+    "strength_only": "apply transfer_selector_grid to category_strength and within_category_rank"
+  },
+  "arms": [
+    "solver_reference",
+    "constant_legal_action",
+    "strength_only",
+    "category_argmax",
+    "full_transfer",
+    "a_only",
+    "blocker_blind",
+    "nuts_blocker_only",
+    "conditional_blocker_aware",
+    "compact_scorecard",
+    "selective",
+    "frozen_minimax"
+  ],
+  "bet_sizes_pot_fraction": [
+    0.25,
+    0.33,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "candidate_outcomes_read": false,
+  "complexity_and_duplicates": {
+    "blocker_blind_vs_aware": "same two-feature architecture and 64-configuration budget",
+    "duplicate_configurations": "canonicalize behavioral duplicates but count them inside the fixed 64-config budget; do not replenish",
+    "other_arms": "disclose actual feature/parameter complexity; do not claim matched complexity"
+  },
+  "contexts": [
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-quads_high_call_removal-board-1",
+      "context_id": "development-quads_high_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720000,
+      "split": "development",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-quads_high_call_removal-board-1",
+      "context_id": "development-quads_high_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720001,
+      "split": "development",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-quads_high_call_removal-board-2",
+      "context_id": "development-quads_high_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720010,
+      "split": "development",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-quads_high_call_removal-board-2",
+      "context_id": "development-quads_high_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720011,
+      "split": "development",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-quads_low_call_removal-board-1",
+      "context_id": "development-quads_low_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720100,
+      "split": "development",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-quads_low_call_removal-board-1",
+      "context_id": "development-quads_low_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720101,
+      "split": "development",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-quads_low_call_removal-board-2",
+      "context_id": "development-quads_low_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720110,
+      "split": "development",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-quads_low_call_removal-board-2",
+      "context_id": "development-quads_low_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720111,
+      "split": "development",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_full_house-board-1",
+      "context_id": "development-nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720200,
+      "split": "development",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_full_house-board-1",
+      "context_id": "development-nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720201,
+      "split": "development",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_full_house-board-2",
+      "context_id": "development-nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720210,
+      "split": "development",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_full_house-board-2",
+      "context_id": "development-nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720211,
+      "split": "development",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_full_house-board-1",
+      "context_id": "development-non_nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720300,
+      "split": "development",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_full_house-board-1",
+      "context_id": "development-non_nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720301,
+      "split": "development",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_full_house-board-2",
+      "context_id": "development-non_nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720310,
+      "split": "development",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_full_house-board-2",
+      "context_id": "development-non_nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720311,
+      "split": "development",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_flush-board-1",
+      "context_id": "development-nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720400,
+      "split": "development",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_flush-board-1",
+      "context_id": "development-nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720401,
+      "split": "development",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_flush-board-2",
+      "context_id": "development-nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720410,
+      "split": "development",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_flush-board-2",
+      "context_id": "development-nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720411,
+      "split": "development",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_flush-board-1",
+      "context_id": "development-non_nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720500,
+      "split": "development",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_flush-board-1",
+      "context_id": "development-non_nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720501,
+      "split": "development",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_flush-board-2",
+      "context_id": "development-non_nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720510,
+      "split": "development",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_flush-board-2",
+      "context_id": "development-non_nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720511,
+      "split": "development",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_straight-board-1",
+      "context_id": "development-nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720600,
+      "split": "development",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_straight-board-1",
+      "context_id": "development-nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720601,
+      "split": "development",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-nut_straight-board-2",
+      "context_id": "development-nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720610,
+      "split": "development",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-nut_straight-board-2",
+      "context_id": "development-nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720611,
+      "split": "development",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_straight-board-1",
+      "context_id": "development-non_nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720700,
+      "split": "development",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_straight-board-1",
+      "context_id": "development-non_nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720701,
+      "split": "development",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-non_nut_straight-board-2",
+      "context_id": "development-non_nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720710,
+      "split": "development",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-non_nut_straight-board-2",
+      "context_id": "development-non_nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720711,
+      "split": "development",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-straight_flush-board-1",
+      "context_id": "development-straight_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720800,
+      "split": "development",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-straight_flush-board-1",
+      "context_id": "development-straight_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720801,
+      "split": "development",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-straight_flush-board-2",
+      "context_id": "development-straight_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720810,
+      "split": "development",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-straight_flush-board-2",
+      "context_id": "development-straight_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720811,
+      "split": "development",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-strong_non_nut-board-1",
+      "context_id": "development-strong_non_nut-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720900,
+      "split": "development",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-strong_non_nut-board-1",
+      "context_id": "development-strong_non_nut-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720901,
+      "split": "development",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-strong_non_nut-board-2",
+      "context_id": "development-strong_non_nut-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720910,
+      "split": "development",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-strong_non_nut-board-2",
+      "context_id": "development-strong_non_nut-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 720911,
+      "split": "development",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-medium_showdown-board-1",
+      "context_id": "development-medium_showdown-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721000,
+      "split": "development",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-medium_showdown-board-1",
+      "context_id": "development-medium_showdown-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721001,
+      "split": "development",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-medium_showdown-board-2",
+      "context_id": "development-medium_showdown-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721010,
+      "split": "development",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-medium_showdown-board-2",
+      "context_id": "development-medium_showdown-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721011,
+      "split": "development",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-bluff_and_bluff_catcher-board-1",
+      "context_id": "development-bluff_and_bluff_catcher-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721100,
+      "split": "development",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-bluff_and_bluff_catcher-board-1",
+      "context_id": "development-bluff_and_bluff_catcher-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721101,
+      "split": "development",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "development-bluff_and_bluff_catcher-board-2",
+      "context_id": "development-bluff_and_bluff_catcher-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721110,
+      "split": "development",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "development-bluff_and_bluff_catcher-board-2",
+      "context_id": "development-bluff_and_bluff_catcher-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "development-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 721111,
+      "split": "development",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "development-negative-board-1",
+      "context_id": "development-negative-control-1",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729000,
+      "split": "development",
+      "stratum": "negative_abstention_control"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "development-negative-board-2",
+      "context_id": "development-negative-control-2",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729001,
+      "split": "development",
+      "stratum": "negative_abstention_control"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-quads_high_call_removal-board-1",
+      "context_id": "validation-quads_high_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730000,
+      "split": "validation",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-quads_high_call_removal-board-1",
+      "context_id": "validation-quads_high_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730001,
+      "split": "validation",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-quads_high_call_removal-board-2",
+      "context_id": "validation-quads_high_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730010,
+      "split": "validation",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-quads_high_call_removal-board-2",
+      "context_id": "validation-quads_high_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730011,
+      "split": "validation",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-quads_low_call_removal-board-1",
+      "context_id": "validation-quads_low_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730100,
+      "split": "validation",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-quads_low_call_removal-board-1",
+      "context_id": "validation-quads_low_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730101,
+      "split": "validation",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-quads_low_call_removal-board-2",
+      "context_id": "validation-quads_low_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730110,
+      "split": "validation",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-quads_low_call_removal-board-2",
+      "context_id": "validation-quads_low_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730111,
+      "split": "validation",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_full_house-board-1",
+      "context_id": "validation-nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730200,
+      "split": "validation",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_full_house-board-1",
+      "context_id": "validation-nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730201,
+      "split": "validation",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_full_house-board-2",
+      "context_id": "validation-nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730210,
+      "split": "validation",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_full_house-board-2",
+      "context_id": "validation-nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730211,
+      "split": "validation",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_full_house-board-1",
+      "context_id": "validation-non_nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730300,
+      "split": "validation",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_full_house-board-1",
+      "context_id": "validation-non_nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730301,
+      "split": "validation",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_full_house-board-2",
+      "context_id": "validation-non_nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730310,
+      "split": "validation",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_full_house-board-2",
+      "context_id": "validation-non_nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730311,
+      "split": "validation",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_flush-board-1",
+      "context_id": "validation-nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730400,
+      "split": "validation",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_flush-board-1",
+      "context_id": "validation-nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730401,
+      "split": "validation",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_flush-board-2",
+      "context_id": "validation-nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730410,
+      "split": "validation",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_flush-board-2",
+      "context_id": "validation-nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730411,
+      "split": "validation",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_flush-board-1",
+      "context_id": "validation-non_nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730500,
+      "split": "validation",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_flush-board-1",
+      "context_id": "validation-non_nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730501,
+      "split": "validation",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_flush-board-2",
+      "context_id": "validation-non_nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730510,
+      "split": "validation",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_flush-board-2",
+      "context_id": "validation-non_nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730511,
+      "split": "validation",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_straight-board-1",
+      "context_id": "validation-nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730600,
+      "split": "validation",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_straight-board-1",
+      "context_id": "validation-nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730601,
+      "split": "validation",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-nut_straight-board-2",
+      "context_id": "validation-nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730610,
+      "split": "validation",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-nut_straight-board-2",
+      "context_id": "validation-nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730611,
+      "split": "validation",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_straight-board-1",
+      "context_id": "validation-non_nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730700,
+      "split": "validation",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_straight-board-1",
+      "context_id": "validation-non_nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730701,
+      "split": "validation",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-non_nut_straight-board-2",
+      "context_id": "validation-non_nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730710,
+      "split": "validation",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-non_nut_straight-board-2",
+      "context_id": "validation-non_nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730711,
+      "split": "validation",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-straight_flush-board-1",
+      "context_id": "validation-straight_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730800,
+      "split": "validation",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-straight_flush-board-1",
+      "context_id": "validation-straight_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730801,
+      "split": "validation",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-straight_flush-board-2",
+      "context_id": "validation-straight_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730810,
+      "split": "validation",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-straight_flush-board-2",
+      "context_id": "validation-straight_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730811,
+      "split": "validation",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-strong_non_nut-board-1",
+      "context_id": "validation-strong_non_nut-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730900,
+      "split": "validation",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-strong_non_nut-board-1",
+      "context_id": "validation-strong_non_nut-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730901,
+      "split": "validation",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-strong_non_nut-board-2",
+      "context_id": "validation-strong_non_nut-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730910,
+      "split": "validation",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-strong_non_nut-board-2",
+      "context_id": "validation-strong_non_nut-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 730911,
+      "split": "validation",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-medium_showdown-board-1",
+      "context_id": "validation-medium_showdown-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731000,
+      "split": "validation",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-medium_showdown-board-1",
+      "context_id": "validation-medium_showdown-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731001,
+      "split": "validation",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-medium_showdown-board-2",
+      "context_id": "validation-medium_showdown-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731010,
+      "split": "validation",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-medium_showdown-board-2",
+      "context_id": "validation-medium_showdown-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731011,
+      "split": "validation",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-bluff_and_bluff_catcher-board-1",
+      "context_id": "validation-bluff_and_bluff_catcher-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731100,
+      "split": "validation",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-bluff_and_bluff_catcher-board-1",
+      "context_id": "validation-bluff_and_bluff_catcher-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731101,
+      "split": "validation",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "validation-bluff_and_bluff_catcher-board-2",
+      "context_id": "validation-bluff_and_bluff_catcher-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731110,
+      "split": "validation",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "validation-bluff_and_bluff_catcher-board-2",
+      "context_id": "validation-bluff_and_bluff_catcher-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "validation-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 731111,
+      "split": "validation",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "validation-negative-board-1",
+      "context_id": "validation-negative-control-1",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729100,
+      "split": "validation",
+      "stratum": "negative_abstention_control"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "validation-negative-board-2",
+      "context_id": "validation-negative-control-2",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729101,
+      "split": "validation",
+      "stratum": "negative_abstention_control"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-quads_high_call_removal-board-1",
+      "context_id": "final_test-quads_high_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740000,
+      "split": "final_test",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-quads_high_call_removal-board-1",
+      "context_id": "final_test-quads_high_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_high_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740001,
+      "split": "final_test",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-quads_high_call_removal-board-2",
+      "context_id": "final_test-quads_high_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740010,
+      "split": "final_test",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-quads_high_call_removal-board-2",
+      "context_id": "final_test-quads_high_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_high_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740011,
+      "split": "final_test",
+      "stratum": "quads_high_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-quads_low_call_removal-board-1",
+      "context_id": "final_test-quads_low_call_removal-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740100,
+      "split": "final_test",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-quads_low_call_removal-board-1",
+      "context_id": "final_test-quads_low_call_removal-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_low_call_removal-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740101,
+      "split": "final_test",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-quads_low_call_removal-board-2",
+      "context_id": "final_test-quads_low_call_removal-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740110,
+      "split": "final_test",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": true,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-quads_low_call_removal-board-2",
+      "context_id": "final_test-quads_low_call_removal-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-quads_low_call_removal-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740111,
+      "split": "final_test",
+      "stratum": "quads_low_call_removal"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_full_house-board-1",
+      "context_id": "final_test-nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740200,
+      "split": "final_test",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_full_house-board-1",
+      "context_id": "final_test-nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740201,
+      "split": "final_test",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_full_house-board-2",
+      "context_id": "final_test-nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740210,
+      "split": "final_test",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_full_house-board-2",
+      "context_id": "final_test-nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740211,
+      "split": "final_test",
+      "stratum": "nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_full_house-board-1",
+      "context_id": "final_test-non_nut_full_house-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740300,
+      "split": "final_test",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_full_house-board-1",
+      "context_id": "final_test-non_nut_full_house-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_full_house-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740301,
+      "split": "final_test",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_full_house-board-2",
+      "context_id": "final_test-non_nut_full_house-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740310,
+      "split": "final_test",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_full_house-board-2",
+      "context_id": "final_test-non_nut_full_house-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_full_house-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740311,
+      "split": "final_test",
+      "stratum": "non_nut_full_house"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_flush-board-1",
+      "context_id": "final_test-nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740400,
+      "split": "final_test",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_flush-board-1",
+      "context_id": "final_test-nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740401,
+      "split": "final_test",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_flush-board-2",
+      "context_id": "final_test-nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740410,
+      "split": "final_test",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_flush-board-2",
+      "context_id": "final_test-nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740411,
+      "split": "final_test",
+      "stratum": "nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_flush-board-1",
+      "context_id": "final_test-non_nut_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740500,
+      "split": "final_test",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_flush-board-1",
+      "context_id": "final_test-non_nut_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740501,
+      "split": "final_test",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_flush-board-2",
+      "context_id": "final_test-non_nut_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740510,
+      "split": "final_test",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_flush-board-2",
+      "context_id": "final_test-non_nut_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740511,
+      "split": "final_test",
+      "stratum": "non_nut_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_straight-board-1",
+      "context_id": "final_test-nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740600,
+      "split": "final_test",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_straight-board-1",
+      "context_id": "final_test-nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740601,
+      "split": "final_test",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-nut_straight-board-2",
+      "context_id": "final_test-nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740610,
+      "split": "final_test",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-nut_straight-board-2",
+      "context_id": "final_test-nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740611,
+      "split": "final_test",
+      "stratum": "nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_straight-board-1",
+      "context_id": "final_test-non_nut_straight-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740700,
+      "split": "final_test",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_straight-board-1",
+      "context_id": "final_test-non_nut_straight-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_straight-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740701,
+      "split": "final_test",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-non_nut_straight-board-2",
+      "context_id": "final_test-non_nut_straight-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740710,
+      "split": "final_test",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-non_nut_straight-board-2",
+      "context_id": "final_test-non_nut_straight-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-non_nut_straight-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740711,
+      "split": "final_test",
+      "stratum": "non_nut_straight"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-straight_flush-board-1",
+      "context_id": "final_test-straight_flush-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740800,
+      "split": "final_test",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-straight_flush-board-1",
+      "context_id": "final_test-straight_flush-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-straight_flush-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740801,
+      "split": "final_test",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-straight_flush-board-2",
+      "context_id": "final_test-straight_flush-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740810,
+      "split": "final_test",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-straight_flush-board-2",
+      "context_id": "final_test-straight_flush-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-straight_flush-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740811,
+      "split": "final_test",
+      "stratum": "straight_flush"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-strong_non_nut-board-1",
+      "context_id": "final_test-strong_non_nut-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740900,
+      "split": "final_test",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-strong_non_nut-board-1",
+      "context_id": "final_test-strong_non_nut-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-strong_non_nut-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740901,
+      "split": "final_test",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-strong_non_nut-board-2",
+      "context_id": "final_test-strong_non_nut-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740910,
+      "split": "final_test",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-strong_non_nut-board-2",
+      "context_id": "final_test-strong_non_nut-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-strong_non_nut-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 740911,
+      "split": "final_test",
+      "stratum": "strong_non_nut"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-medium_showdown-board-1",
+      "context_id": "final_test-medium_showdown-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741000,
+      "split": "final_test",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-medium_showdown-board-1",
+      "context_id": "final_test-medium_showdown-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-medium_showdown-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741001,
+      "split": "final_test",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-medium_showdown-board-2",
+      "context_id": "final_test-medium_showdown-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741010,
+      "split": "final_test",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-medium_showdown-board-2",
+      "context_id": "final_test-medium_showdown-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-medium_showdown-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741011,
+      "split": "final_test",
+      "stratum": "medium_showdown"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-bluff_and_bluff_catcher-board-1",
+      "context_id": "final_test-bluff_and_bluff_catcher-family-1-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741100,
+      "split": "final_test",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-bluff_and_bluff_catcher-board-1",
+      "context_id": "final_test-bluff_and_bluff_catcher-family-1-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-1",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741101,
+      "split": "final_test",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "high_blocker",
+      "board_family_id": "final_test-bluff_and_bluff_catcher-board-2",
+      "context_id": "final_test-bluff_and_bluff_catcher-family-2-high_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741110,
+      "split": "final_test",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": true,
+        "category_argmax": true,
+        "compact_scorecard": true,
+        "conditional_blocker_aware": true,
+        "constant_legal_action": true,
+        "frozen_minimax": true,
+        "full_transfer": true,
+        "nuts_blocker_only": true,
+        "selective": true,
+        "solver_reference": true,
+        "strength_only": true
+      },
+      "blocker_variant": "low_blocker",
+      "board_family_id": "final_test-bluff_and_bluff_catcher-board-2",
+      "context_id": "final_test-bluff_and_bluff_catcher-family-2-low_blocker",
+      "design_slot": "positive_context_slot",
+      "matched_pair_id": "final_test-bluff_and_bluff_catcher-family-2",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_STRATUM_SELECTOR_AND_RANGE_VALIDATION",
+      "seed": 741111,
+      "split": "final_test",
+      "stratum": "bluff_and_bluff_catcher"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "final_test-negative-board-1",
+      "context_id": "final_test-negative-control-1",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729200,
+      "split": "final_test",
+      "stratum": "negative_abstention_control"
+    },
+    {
+      "arm_eligibility": {
+        "a_only": false,
+        "blocker_blind": false,
+        "category_argmax": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "constant_legal_action": false,
+        "frozen_minimax": false,
+        "full_transfer": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "solver_reference": false,
+        "strength_only": false
+      },
+      "board_family_id": "final_test-negative-board-2",
+      "context_id": "final_test-negative-control-2",
+      "design_slot": "negative_abstention_control_slot",
+      "native_action_mapping_status": "PENDING_NATIVE_TREE",
+      "positive_mass_status": "PENDING_MATERIALIZATION_AND_ZERO_MASS_VALIDATION",
+      "required_policy_change": {
+        "a_only": false,
+        "blocker_blind": false,
+        "compact_scorecard": false,
+        "conditional_blocker_aware": false,
+        "nuts_blocker_only": false,
+        "selective": false,
+        "strength_only": false
+      },
+      "seed": 729201,
+      "split": "final_test",
+      "stratum": "negative_abstention_control"
+    }
+  ],
+  "coverage_gate": {
+    "before_candidate_ev": "per stratum, sizing, action and arm; both positive-weight eligible hero mass and positive-weight compatible opponent mass are required",
+    "negative_controls": "all selective-arm selectors must be false for every combo; realized policy delta and reach must be zero",
+    "realized_intervention": "measured separately from structural eligibility using frozen policy-dependent reach and changed action distribution"
+  },
+  "execution_status": "NOT EXECUTABLE: ABSTRACT DESIGN ONLY",
+  "feature_transforms": {
+    "absolute_nuts": "Boolean from the independent exhaustive legal Omaha oracle, encoded as 0 or 1",
+    "category_strength": "ordered exact Omaha made-hand category index normalized to [0,1]",
+    "normalization": "all thresholded feature values are finite and in [0,1]",
+    "removed_class_mass": "removed class mass divided by pre-removal joint mass",
+    "response_classification": "frozen opponent policy action per combo; stronger/weaker/tie from independent legal showdown oracle",
+    "unconditioned_response": "pre-removal range-weighted fold/call/raise frequency vector",
+    "within_category_rank": "exact rank over unblocked legal opponent holdings normalized within category; never condition ranking on hero blockers"
+  },
+  "minimax_procedure": {
+    "certificate_tolerance_chips": 1e-10,
+    "context_aggregation": "equal weight per independent context; matched blocker variants are paired descriptively and are not extra independent families",
+    "independent_certificate": "verify primal and dual witnesses against exact matrix and candidate hashes",
+    "matrix_columns": "distinct frozen opponent behavior",
+    "matrix_rows": "candidate policy",
+    "objective": "minimize worst-case regret over declared opponent behaviors with simplex weights and scalar r",
+    "opponent_behavior_prior": "uniform over distinct behavioral policy families",
+    "optimal_mixture_tie_break": "maximize uniform-prior EV, then lexicographically maximize weights by candidate ID"
+  },
+  "new_outcome_blind_assumptions": {
+    "a_only_scope": "eligible only in the two quads strata; abstains elsewhere",
+    "evaluation_scope": "unopened river root only",
+    "family_layout": "two independent board families per stratum per split",
+    "feature_budget": "matched heuristic arms use at most two features and 64 deterministic configurations",
+    "matched_counterfactual": "each family has one high-blocker and one low-blocker context; match board and all non-blocker context fields",
+    "minimax_freeze": "generate only after the development EV matrix and independent certificate; freeze before validation",
+    "negative_control_scope": [
+      "a_only",
+      "strength_only",
+      "blocker_blind",
+      "nuts_blocker_only",
+      "conditional_blocker_aware",
+      "compact_scorecard",
+      "selective"
+    ],
+    "positive_context_definition": "per-arm named-stratum selector has positive-weight hero mass and at least one legal positive-weight compatible opponent holding",
+    "sample_size_rationale": "two matched board families per stratum are a bounded descriptive pilot, not population-level power",
+    "scorecard_budget": "sparse integer linear rule with at most three features",
+    "selective_selection": "development mean EV, then maximum regret, then lower complexity, then lexical arm ID",
+    "strata": [
+      "quads_high_call_removal",
+      "quads_low_call_removal",
+      "nut_full_house",
+      "non_nut_full_house",
+      "nut_flush",
+      "non_nut_flush",
+      "nut_straight",
+      "non_nut_straight",
+      "straight_flush",
+      "strong_non_nut",
+      "medium_showdown",
+      "bluff_and_bluff_catcher"
+    ]
+  },
+  "parent_lineage": {
+    "supersedes_v2": false,
+    "v2_bytes_preserved": true,
+    "v2_fixture_sha256": "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f",
+    "v2_protocol_sha256": "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5"
+  },
+  "protocol_id": "plo4-semantic-hybrid-factorial-v2.1",
+  "range_generation": {
+    "seed_rule": "context seed is deterministic from split, stratum and board-family index",
+    "status": "PENDING_STRATIFIED_BOARD_AND_RANGE_MATERIALIZATION",
+    "weighted_joint_mass": "sum hero_weight * opponent_weight over legal disjoint pairs"
+  },
+  "schema": "pe-555-prospective-economic-factorial-design/v2.1",
+  "scorecard_grid": {
+    "coefficients": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        -1
+      ]
+    ],
+    "configurations": [
+      {
+        "candidate_id": "grid-c00-t00",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c00-t01",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c00-t02",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c00-t03",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c00-t04",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c00-t05",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c00-t06",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c00-t07",
+        "coefficients": [
+          1,
+          0,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c01-t00",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c01-t01",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c01-t02",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c01-t03",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c01-t04",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c01-t05",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c01-t06",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c01-t07",
+        "coefficients": [
+          0,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c02-t00",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c02-t01",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c02-t02",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c02-t03",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c02-t04",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c02-t05",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c02-t06",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c02-t07",
+        "coefficients": [
+          0,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c03-t00",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c03-t01",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c03-t02",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c03-t03",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c03-t04",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c03-t05",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c03-t06",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c03-t07",
+        "coefficients": [
+          1,
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c04-t00",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c04-t01",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c04-t02",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c04-t03",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c04-t04",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c04-t05",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c04-t06",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c04-t07",
+        "coefficients": [
+          1,
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c05-t00",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c05-t01",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c05-t02",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c05-t03",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c05-t04",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c05-t05",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c05-t06",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c05-t07",
+        "coefficients": [
+          0,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c06-t00",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c06-t01",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c06-t02",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c06-t03",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c06-t04",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c06-t05",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c06-t06",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c06-t07",
+        "coefficients": [
+          1,
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c07-t00",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c07-t01",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c07-t02",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c07-t03",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c07-t04",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c07-t05",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c07-t06",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c07-t07",
+        "coefficients": [
+          2,
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      }
+    ],
+    "rule": "transfer donor iff a*x1 + b*x2 + c*x3 >= tau; otherwise retain fallback",
+    "thresholds": [
+      {
+        "denominator": 8,
+        "numerator": 0
+      },
+      {
+        "denominator": 8,
+        "numerator": 1
+      },
+      {
+        "denominator": 8,
+        "numerator": 2
+      },
+      {
+        "denominator": 8,
+        "numerator": 3
+      },
+      {
+        "denominator": 8,
+        "numerator": 4
+      },
+      {
+        "denominator": 8,
+        "numerator": 5
+      },
+      {
+        "denominator": 8,
+        "numerator": 6
+      },
+      {
+        "denominator": 8,
+        "numerator": 7
+      }
+    ],
+    "tie_break_for_identical_grid_outputs": "lexical candidate ID"
+  },
+  "semantic_action_labels": [
+    "check",
+    "bet_25",
+    "bet_33",
+    "bet_50",
+    "bet_75",
+    "bet_100"
+  ],
+  "transfer_selector_grid": {
+    "coefficients": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        -1
+      ]
+    ],
+    "configurations": [
+      {
+        "candidate_id": "grid-c00-t00",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c00-t01",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c00-t02",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c00-t03",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c00-t04",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c00-t05",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c00-t06",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c00-t07",
+        "coefficients": [
+          1,
+          0
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c01-t00",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c01-t01",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c01-t02",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c01-t03",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c01-t04",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c01-t05",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c01-t06",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c01-t07",
+        "coefficients": [
+          0,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c02-t00",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c02-t01",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c02-t02",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c02-t03",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c02-t04",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c02-t05",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c02-t06",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c02-t07",
+        "coefficients": [
+          1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c03-t00",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c03-t01",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c03-t02",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c03-t03",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c03-t04",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c03-t05",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c03-t06",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c03-t07",
+        "coefficients": [
+          2,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c04-t00",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c04-t01",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c04-t02",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c04-t03",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c04-t04",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c04-t05",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c04-t06",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c04-t07",
+        "coefficients": [
+          1,
+          2
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c05-t00",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c05-t01",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c05-t02",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c05-t03",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c05-t04",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c05-t05",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c05-t06",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c05-t07",
+        "coefficients": [
+          1,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c06-t00",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c06-t01",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c06-t02",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c06-t03",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c06-t04",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c06-t05",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c06-t06",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c06-t07",
+        "coefficients": [
+          -1,
+          1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      },
+      {
+        "candidate_id": "grid-c07-t00",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 0
+      },
+      {
+        "candidate_id": "grid-c07-t01",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 1
+      },
+      {
+        "candidate_id": "grid-c07-t02",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 2
+      },
+      {
+        "candidate_id": "grid-c07-t03",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 3
+      },
+      {
+        "candidate_id": "grid-c07-t04",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 4
+      },
+      {
+        "candidate_id": "grid-c07-t05",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 5
+      },
+      {
+        "candidate_id": "grid-c07-t06",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 6
+      },
+      {
+        "candidate_id": "grid-c07-t07",
+        "coefficients": [
+          2,
+          -1
+        ],
+        "threshold_denominator": 8,
+        "threshold_numerator": 7
+      }
+    ],
+    "rule": "transfer donor iff w1*x1 + w2*x2 >= tau; otherwise retain fallback",
+    "thresholds": [
+      {
+        "denominator": 8,
+        "numerator": 0
+      },
+      {
+        "denominator": 8,
+        "numerator": 1
+      },
+      {
+        "denominator": 8,
+        "numerator": 2
+      },
+      {
+        "denominator": 8,
+        "numerator": 3
+      },
+      {
+        "denominator": 8,
+        "numerator": 4
+      },
+      {
+        "denominator": 8,
+        "numerator": 5
+      },
+      {
+        "denominator": 8,
+        "numerator": 6
+      },
+      {
+        "denominator": 8,
+        "numerator": 7
+      }
+    ],
+    "tie_break_for_identical_grid_outputs": "lexical candidate ID"
+  }
+}
