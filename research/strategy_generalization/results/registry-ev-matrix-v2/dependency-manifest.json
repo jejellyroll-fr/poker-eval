@@ -60,7 +60,7 @@
     "python_native_comparison_tolerance_chips": 1e-10,
     "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
-    "registry_bound_consumer_sha256": "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db",
+    "registry_bound_consumer_sha256": "062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8",
     "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
     "reproduction_ranges": {
       "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
@@ -77,7 +77,7 @@
     "opponent_count": 9,
     "pair_count": 36,
     "report_path": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
-    "report_sha256": "66da6fb93b203ffaff42fc4086d2e7b85819f83feaf0a78e735fd56946fc96bc",
+    "report_sha256": "f026fe3a4738427d83916e1cc31457f0c27af49f58ea01477356a176936d403c",
     "root_ev_seats": [
       0,
       1
@@ -169,7 +169,7 @@
   "output_root_is_external": false,
   "profile_count": 36,
   "report": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
-  "report_sha256": "66da6fb93b203ffaff42fc4086d2e7b85819f83feaf0a78e735fd56946fc96bc",
+  "report_sha256": "f026fe3a4738427d83916e1cc31457f0c27af49f58ea01477356a176936d403c",
   "schema": "pe-555-registry-ev-matrix-dependency-manifest/v1",
   "source_lineage": {
     "candidate_origin_solver_convergence": "not inferred from policy files; separate training lineage is not part of this matrix evidence",
@@ -178,7 +178,7 @@
     "historical_source_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
     "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
-    "registry_bound_consumer_sha256": "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db",
+    "registry_bound_consumer_sha256": "062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8",
     "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511"
   },
   "status": "EXACT_FIXED_POLICY_MATRIX_PYTHON_NATIVE_AGREEMENT"

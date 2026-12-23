@@ -2473,7 +2473,7 @@
     "python_native_comparison_tolerance_chips": 1e-10,
     "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
     "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
-    "registry_bound_consumer_sha256": "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db",
+    "registry_bound_consumer_sha256": "062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8",
     "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
     "reproduction_ranges": {
       "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
