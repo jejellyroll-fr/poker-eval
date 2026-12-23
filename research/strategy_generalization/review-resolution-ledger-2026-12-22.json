@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T00:09:36Z",
+  "snapshot_at": "2026-12-23T00:12:09Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -11026,9 +11026,10 @@
     {
       "pr": 713,
       "head": "99a8d798f683f9000228353f756973f5c931416f",
-      "status": "IN_PROGRESS",
+      "status": "SUCCESS",
       "prior_head_action_required_annotations": 2,
-      "assessment": "The prior two warnings were false positives on XML text escaping; removed xml.sax import and use html.escape. Awaiting current-head scan."
+      "assessment": "Previous two warnings on native xml.sax text escaping were removed by using html.escape for SVG text; the current head scan is successful.",
+      "annotations": 0
     },
     {
       "pr": 728,
