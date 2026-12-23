@@ -7,7 +7,7 @@
     "build_command": "cmake --build /private/tmp/v21-preflight-audit-build2 --target validate_v21_native_action_preflight -j4",
     "configure_command": "cmake -S . -B /private/tmp/v21-preflight-audit-build2 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_LTO=OFF -DFORCE_ENABLE_LTO=OFF",
     "result": "PASSED",
-    "run_result": "loaded and validated all 150 generated trees; native root action labels and exact sizing profile passed",
+    "run_result": "loaded and validated all 150 emitted generation-6 trees; native root action labels and exact sizing profile passed",
     "toolchain": {
       "build_type": "Release",
       "c_compiler": "AppleClang 21.0.0",
@@ -37,14 +37,14 @@
       "target": "arm64-apple-darwin27.0"
     }
   },
-  "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
-  "parent_fixture_sha256": "2d6b3d640b0d22f592a1483fc119ff36d5d3488d33de4ab6ffb4483abf904f07",
+  "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-6.json",
+  "parent_fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
   "result": "PASSED",
   "schema": "pe-555-v21-native-mpf-parser-attestation/v1",
   "source_sha256": {
     "include/poker_eval/engine/solvers/cfr/mpf_tree.h": "a6650c33d32af8574cf814cff3f73b19cf3e76092638abd6e24335a46de0b9cb",
-    "research/strategy_generalization/generate_v21_native_action_preflight.py": "5e9dbdd1957c66c2f1e01a41f25cdc4c8ebccf5580569245c35b96d92d707bae",
-    "research/strategy_generalization/native_action_preflight_v21.py": "0fcbed18491041521f388e280dccbc2ed9c354bc5abbe0fbf4256c75909615ff",
+    "research/strategy_generalization/generate_v21_native_action_preflight.py": "3f152e9067201932dc6d05290241cfe7e0d27e43d6c0356f54179f4b695406ad",
+    "research/strategy_generalization/native_action_preflight_v21.py": "35e3eed4f688d37c3f921a5e6fe2b8480939ace4699aeda8776e7454c6fd4aab",
     "src/engine/solvers/cfr/mpf_tree.c": "9120dacf3d570e728537785c645d61e4d7d26a1904cdb4d85d200f6c3a07de86",
     "tests/validate_v21_native_action_preflight.c": "f339ee7b754715c363cf757c69e1ec70813c34fd1e623bf1528d0057f57f195c"
   },
@@ -60,9 +60,9 @@
     "cmake_version": "4.4.0",
     "target": "arm64-apple-darwin27.0"
   },
-  "tree_manifest_sha256": "7b600d35fa03383a17d45221a1ffbdd2b639f2cdb387ecaa169ae73f72792d11",
+  "tree_manifest_sha256": "1d6b7f1d1499b3c1ba403a3b19dbfbfc2b0e96890e0bded6756624226e7d30d7",
   "validated_tree_count": 150,
-  "validation_command": "CMake target validate_v21_native_action_preflight; executable run over all 150 generated tree JSON files; exit code 0",
+  "validation_command": "CMake target validate_v21_native_action_preflight; executable run over all 150 emitted generation-6 tree JSON files; exit code 0",
   "validation_scope": "MPF JSON load + mpf_tree_validate + exact root player/check/raise structure, exact five bet fractions, CALL/RAISE semantic labels for every generated context",
   "validation_stdout_artifact_id": "prospective-economic-factorial-v21-native-action-preflight-1-parser-validation.stdout.txt",
   "validation_stdout_sha256": "20811481a8bce8a2907f8fbd48201c6a1a9bf77bce3b313a53ca544ac437d614"

@@ -9,7 +9,7 @@ from pathlib import Path
 import native_action_preflight_v21 as native
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-5.json"
+FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6.json"
 OUTPUT = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-native-action-preflight-1.json"
 ATTESTATION = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-native-action-preflight-1-parser-attestation.json"
 

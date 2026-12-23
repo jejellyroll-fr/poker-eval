@@ -210,7 +210,7 @@ def test_generation_six_artifacts_bind_hashes_and_report_scope() -> None:
 
 def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
     fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
-                    "prospective-economic-factorial-v21-physical-generation-5.json")
+                    "prospective-economic-factorial-v21-physical-generation-6.json")
     fixture_bytes = fixture_path.read_bytes()
     output_path = (ROOT / "research/strategy_generalization/fixtures/"
                    "prospective-economic-factorial-v21-native-action-preflight-1.json")
@@ -294,7 +294,7 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
 
 def _read_native_preflight_fixture() -> dict:
     fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
-                    "prospective-economic-factorial-v21-physical-generation-5.json")
+                    "prospective-economic-factorial-v21-physical-generation-6.json")
     return json.loads(fixture_path.read_bytes())
 
 

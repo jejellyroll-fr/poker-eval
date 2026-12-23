@@ -162,8 +162,8 @@ def build_action_map(context: dict[str, Any], tree: dict[str, Any]) -> dict[str,
 def build_preflight(
     fixture: dict[str, Any], parser_attestation: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    if fixture.get("materialization_generation") != "physical-v2.1-generation-5":
-        raise ValueError("native preflight is pinned to physical generation 5")
+    if fixture.get("materialization_generation") != "physical-v2.1-generation-6":
+        raise ValueError("native preflight is pinned to physical generation 6")
     contexts: list[dict[str, Any]] = []
     strata: dict[str, dict[str, Any]] = {}
 
@@ -267,7 +267,7 @@ def build_preflight(
             raise ValueError("independent replay binary must be distinguished from original")
     return {
         "schema": "pe-555-v21-native-action-preflight/v1",
-        "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
+        "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-6.json",
         "parent_fixture_sha256": hashlib.sha256(canonical_bytes(fixture)).hexdigest(),
         "native_tree_schema": "MPF tree JSON v1; river root; call plus five exact pot-sizing raises",
         "native_tree_source_sha256": native_source_hashes(),
@@ -295,7 +295,7 @@ def build_preflight(
         "native_parser_attestation": parser_attestation,
         "native_parser_attestation_sha256": (
             sha256(parser_attestation) if parser_attestation is not None else None),
-        "execution_status": "NOT EXECUTABLE: native parser validation and all protocol policy gates remain pending",
+        "execution_status": "NOT EXECUTABLE: protocol policy coverage and all scientific gates remain pending",
         "candidate_outcomes_read": False,
         "contexts": contexts,
     }
