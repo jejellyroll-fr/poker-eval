@@ -206,16 +206,32 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
                    "prospective-economic-factorial-v21-native-action-preflight-1.json")
     output_bytes = output_path.read_bytes()
     document = json.loads(output_bytes)
+    attestation_path = output_path.with_name(
+        "prospective-economic-factorial-v21-native-action-preflight-1-parser-attestation.json")
+    attestation_bytes = attestation_path.read_bytes()
+    attestation = json.loads(attestation_bytes)
+    attestation_hash = attestation_path.with_suffix(
+        attestation_path.suffix + ".sha256").read_text().split()[0]
+    assert hashlib.sha256(attestation_bytes).hexdigest() == attestation_hash
     output_hash = output_path.with_suffix(output_path.suffix + ".sha256").read_text().split()[0]
     assert hashlib.sha256(output_bytes).hexdigest() == output_hash
     assert document["parent_fixture_sha256"] == hashlib.sha256(fixture_bytes).hexdigest()
+    assert document["native_parser_attestation_sha256"] == native_preflight.sha256(attestation)
+    assert attestation["result"] == "PASSED"
+    assert attestation["validated_tree_count"] == 150
+    assert len(attestation["native_parser_binary_sha256"]) == 64
     assert native_preflight.canonical_bytes(native_preflight.build_preflight(
-        json.loads(fixture_bytes))) == output_bytes
+        json.loads(fixture_bytes), attestation)) == output_bytes
     for source_path, source_hash in document["native_tree_source_sha256"].items():
         assert hashlib.sha256((ROOT / source_path).read_bytes()).hexdigest() == source_hash
     assert document["context_count"] == document["supported_context_count"] == 150
     assert document["candidate_outcomes_read"] is False
-    assert document["parser_validation_status"].startswith("NOT RUN")
+    assert document["parser_validation_status"].startswith("PASSED")
+    assert attestation["mpf_tree_source_sha256"] == document[
+        "native_tree_source_sha256"]["src/engine/solvers/cfr/mpf_tree.c"]
+    assert attestation["mpf_tree_header_sha256"] == document[
+        "native_tree_source_sha256"]["include/poker_eval/engine/solvers/cfr/mpf_tree.h"]
+    assert document["native_parser_attestation_sha256"] == native_preflight.sha256(attestation)
     assert document["execution_status"].startswith("NOT EXECUTABLE")
     for row in document["contexts"]:
         tree = row["tree"]
@@ -230,6 +246,11 @@ def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
         for action in row["action_map"][1:]:
             assert action["exact"] is True
             assert action["native_label"] == action["semantic_action_id"]
+            fraction = action["fraction_of_pot_exact_rational"]
+            assert fraction["source"] == (
+                "frozen v2.1 semantic sizing ID; no nearest-size substitution")
+            assert fraction["numerator"] / fraction["denominator"] == action[
+                "fraction_of_unopened_pot"]
         for support in row["support"].values():
             assert support["status"] == "SUPPORTED_STRUCTURAL_PREFLIGHT"
             assert support["native_tree_sha256"] == row["tree_sha256"]

@@ -1,0 +1,29 @@
+{
+  "candidate_outcomes_read": false,
+  "ev_or_policy_execution": "NOT RUN",
+  "mpf_tree_header_sha256": "a6650c33d32af8574cf814cff3f73b19cf3e76092638abd6e24335a46de0b9cb",
+  "mpf_tree_source_sha256": "9120dacf3d570e728537785c645d61e4d7d26a1904cdb4d85d200f6c3a07de86",
+  "native_parser_binary_path": "tests/validate_v21_native_action_preflight",
+  "native_parser_binary_sha256": "e54678432c7efcad27b94ac6060455db83707d22a100b9d11ddccf568630dca4",
+  "native_parser_harness_source_sha256": "f339ee7b754715c363cf757c69e1ec70813c34fd1e623bf1528d0057f57f195c",
+  "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
+  "parent_fixture_sha256": "2d6b3d640b0d22f592a1483fc119ff36d5d3488d33de4ab6ffb4483abf904f07",
+  "result": "PASSED",
+  "schema": "pe-555-v21-native-mpf-parser-attestation/v1",
+  "toolchain": {
+    "build_bindings": "OFF",
+    "build_examples": "OFF",
+    "build_gpu": "OFF",
+    "build_tests": "ON",
+    "build_type": "Release",
+    "c_compiler": "/usr/bin/cc",
+    "c_compiler_id": "AppleClang",
+    "c_compiler_version": "21.0.0 (clang-2100.4.1.1)",
+    "cmake_version": "4.4.0",
+    "target": "arm64-apple-darwin27.0"
+  },
+  "tree_manifest_sha256": "7b600d35fa03383a17d45221a1ffbdd2b639f2cdb387ecaa169ae73f72792d11",
+  "validated_tree_count": 150,
+  "validation_command": "CMake target validate_v21_native_action_preflight; executable run over all 150 generated tree JSON files; exit code 0",
+  "validation_scope": "MPF JSON load + mpf_tree_validate + exact root player/check/raise structure, exact five bet fractions, CALL/RAISE semantic labels for every generated context"
+}

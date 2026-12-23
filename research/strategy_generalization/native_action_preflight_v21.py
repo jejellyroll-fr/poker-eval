@@ -10,6 +10,10 @@ from typing import Any
 SIZINGS = (("pot_25", 0.25, "RAISE_25"), ("pot_33", 0.33, "RAISE_33"),
            ("pot_50", 0.50, "RAISE_50"), ("pot_75", 0.75, "RAISE_75"),
            ("pot_100", 1.00, "RAISE_100"))
+SIZING_RATIONALS = {
+    "RAISE_25": (1, 4), "RAISE_33": (33, 100), "RAISE_50": (1, 2),
+    "RAISE_75": (3, 4), "RAISE_100": (1, 1),
+}
 SEMANTIC_ACTIONS = ("CHECK", *(label for _, _, label in SIZINGS))
 RANK_INDEX = {rank: index for index, rank in enumerate("23456789TJQKA")}
 SUIT_INDEX = {suit: index for index, suit in enumerate("cdhs")}
@@ -120,6 +124,11 @@ def build_action_map(context: dict[str, Any], tree: dict[str, Any]) -> dict[str,
     actions.extend({"semantic_action_id": label, "native_action_id": label,
                     "native_action_type": "raise", "native_size_index": index,
                     "fraction_of_unopened_pot": fraction, "native_label": label,
+                    "fraction_of_pot_exact_rational": {
+                        "numerator": SIZING_RATIONALS[label][0],
+                        "denominator": SIZING_RATIONALS[label][1],
+                        "source": "frozen v2.1 semantic sizing ID; no nearest-size substitution",
+                    },
                     "exact": True}
                    for index, (_semantic, fraction, label) in enumerate(SIZINGS))
     action_identity = sha256(actions)
@@ -139,7 +148,9 @@ def build_action_map(context: dict[str, Any], tree: dict[str, Any]) -> dict[str,
             "action_map_sha256": action_identity, "support": support}
 
 
-def build_preflight(fixture: dict[str, Any]) -> dict[str, Any]:
+def build_preflight(
+    fixture: dict[str, Any], parser_attestation: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     if fixture.get("materialization_generation") != "physical-v2.1-generation-5":
         raise ValueError("native preflight is pinned to physical generation 5")
     contexts: list[dict[str, Any]] = []
@@ -186,6 +197,17 @@ def build_preflight(fixture: dict[str, Any]) -> dict[str, Any]:
         }
         for stratum, data in strata.items()
     }
+    if parser_attestation is not None:
+        tree_manifest_hash = sha256([
+            {"context_id": row["context_id"], "tree_sha256": row["tree_sha256"]}
+            for row in contexts if row.get("tree_sha256") is not None
+        ])
+        if parser_attestation.get("tree_manifest_sha256") != tree_manifest_hash:
+            raise ValueError("native parser attestation does not bind this tree manifest")
+        if parser_attestation.get("validated_tree_count") != len(contexts):
+            raise ValueError("native parser attestation count does not match contexts")
+        if parser_attestation.get("result") != "PASSED":
+            raise ValueError("native parser attestation is not a pass")
     return {
         "schema": "pe-555-v21-native-action-preflight/v1",
         "parent_fixture_id": "prospective-economic-factorial-v21-physical-generation-5.json",
@@ -193,7 +215,12 @@ def build_preflight(fixture: dict[str, Any]) -> dict[str, Any]:
         "native_tree_schema": "MPF tree JSON v1; river root; call plus five exact pot-sizing raises",
         "native_tree_source_sha256": native_source_hashes(),
         "native_sizing_profile": [
-            {"semantic_action_id": label, "fraction": fraction, "native_label": label}
+            {"semantic_action_id": label, "fraction": fraction, "native_label": label,
+             "fraction_of_pot_exact_rational": {
+                 "numerator": SIZING_RATIONALS[label][0],
+                 "denominator": SIZING_RATIONALS[label][1],
+                 "source": "frozen v2.1 semantic sizing ID; no nearest-size substitution",
+             }}
             for _, fraction, label in SIZINGS
         ],
         "native_check_mapping": "CHECK -> CALL at unopened root where snapshot.to_call=0",
@@ -202,7 +229,13 @@ def build_preflight(fixture: dict[str, Any]) -> dict[str, Any]:
                                         for row in contexts),
         "per_stratum_action_support_context_counts": strata,
         "per_split_stratum_sizing_support_gate": support_gate,
-        "parser_validation_status": "NOT RUN: no execution-capable call; structural JSON/schema generation only",
+        "parser_validation_status": (
+            "PASSED: native MPF C parser loaded and validated every generated tree"
+            if parser_attestation is not None else
+            "NOT RUN: structural JSON/schema generation only"),
+        "native_parser_attestation": parser_attestation,
+        "native_parser_attestation_sha256": (
+            sha256(parser_attestation) if parser_attestation is not None else None),
         "execution_status": "NOT EXECUTABLE: native parser validation and all protocol policy gates remain pending",
         "candidate_outcomes_read": False,
         "contexts": contexts,
