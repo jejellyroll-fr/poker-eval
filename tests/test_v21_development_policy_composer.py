@@ -177,3 +177,10 @@ def test_manifest_rejects_candidate_payload_relabeling() -> None:
     candidate["configuration"]["threshold_numerator"] += 1
     with pytest.raises(composer.ComposerError, match="payload does not match"):
         composer.validate_manifest(manifest)
+
+    manifest = composer.build_manifest()
+    candidate = next(row for row in manifest["candidate_records"]
+                     if row["arm"] == "blocker_blind")
+    candidate["arm"] = "strength_only"
+    with pytest.raises(composer.ComposerError, match="payload does not match"):
+        composer.validate_manifest(manifest)
