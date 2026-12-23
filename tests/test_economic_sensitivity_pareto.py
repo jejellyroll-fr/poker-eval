@@ -110,3 +110,19 @@ def test_rejects_nonfinite_or_bad_prior_scenario(tmp_path):
     path.write_text(json.dumps(changed), encoding="utf-8")
     with pytest.raises(ValueError, match="finite"):
         analyze_sensitivity(MATRIX, MINIMAX, path)
+
+
+def test_distinct_sensitivity_points_and_named_priors_get_collision_free_ids(tmp_path):
+    changed = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    models = list(next(iter(json.loads(MATRIX.read_text(encoding="utf-8"))["candidate_ev_by_model_chips"].values())))
+    changed["two_model_passive_weights"] = [0.1, 0.10000000000001]
+    changed["opponent_priors"]["solver_passive_p_0.1"] = {model: 1.0 / len(models) for model in models}
+    path = tmp_path / "colliding-scenario-names.json"
+    path.write_text(json.dumps(changed), encoding="utf-8")
+
+    report = analyze_sensitivity(MATRIX, MINIMAX, path)
+    generated = report["two_model_sensitivity_prior_ids"]
+    assert len(generated) == 2
+    assert generated[0] != generated[1]
+    assert all(name in report["opponent_model_priors"] for name in generated)
+    assert report["opponent_model_priors"]["solver_passive_p_0.1"] == {model: 1.0 / len(models) for model in models}
