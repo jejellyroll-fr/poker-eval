@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
-import random
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -53,6 +52,29 @@ def _cards_from_text(value: str) -> tuple[str, ...]:
     if len(value) % 2:
         raise MaterializationError("card string must contain complete two-character cards")
     return tuple(value[index:index + 2] for index in range(0, len(value), 2))
+
+
+def _keyed_order(items: list[Any] | tuple[Any, ...], seed: int, domain: str) -> list[Any]:
+    """Return a deterministic SHA-256 keyed permutation with a distinct domain."""
+    def key(item: Any) -> tuple[bytes, str]:
+        encoded = json.dumps(item, separators=(",", ":"), ensure_ascii=True)
+        payload = f"poker-eval-v21-fixture\0{seed}\0{domain}\0{encoded}".encode()
+        return hashlib.sha256(payload).digest(), encoded
+
+    return sorted(items, key=key)
+
+
+def _deterministic_choice(items: list[Any] | tuple[Any, ...], seed: int, domain: str) -> Any:
+    if not items:
+        raise MaterializationError("deterministic choice requires a nonempty collection")
+    return _keyed_order(items, seed, domain)[0]
+
+
+def _deterministic_sample(items: list[Any] | tuple[Any, ...], count: int,
+                          seed: int, domain: str) -> list[Any]:
+    if count < 0 or count > len(items):
+        raise MaterializationError("deterministic sample size is outside the collection")
+    return _keyed_order(items, seed, domain)[:count]
 
 
 def independent_five_card_value(cards: tuple[str, ...] | list[str]) -> tuple[int, ...]:
@@ -183,11 +205,14 @@ def _range_text(rows: list[dict[str, Any]]) -> str:
 
 
 def _opponent_range(board: tuple[str, ...], seed: int) -> list[tuple[str, ...]]:
-    rng = random.Random(seed)
     live = [card for card in DECK if card not in board]
     hands: set[tuple[str, ...]] = set()
+    attempt = 0
     while len(hands) < OPPONENT_RANGE_SIZE:
-        hands.add(_canonical_cards(tuple(rng.sample(live, 4))))
+        hands.add(_canonical_cards(tuple(_deterministic_sample(
+            live, 4, seed, f"opponent-range/hand/{attempt}"
+        ))))
+        attempt += 1
     return sorted(hands)
 
 
@@ -266,65 +291,90 @@ def _category_possible(stratum: str, category: int, family_index: int) -> bool:
     return category in expected.get(stratum, set())
 
 
-def _candidate_board(stratum: str, rng: random.Random) -> tuple[str, ...]:
+def _candidate_board(stratum: str, seed: int, proposal_index: int) -> tuple[str, ...]:
     """Propose outcome-blind board shapes that can host the named category."""
+    domain = f"board/{stratum}/{proposal_index}"
     if stratum in {"quads_high_call_removal", "quads_low_call_removal"}:
-        trip_rank = rng.choice(RANKS)
+        trip_rank = _deterministic_choice(tuple(RANKS), seed, f"{domain}/trip-rank")
         trip = [trip_rank + suit for suit in SUITS[:3]]
         rest = [card for card in DECK if card[0] != trip_rank and card not in trip]
-        return _canonical_cards(tuple(trip + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(trip + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum in {"nut_full_house", "non_nut_full_house"}:
-        first, second = rng.sample(RANKS, 2)
-        kicker = rng.choice([rank for rank in RANKS if rank not in {first, second}])
-        cards = [first + suit for suit in rng.sample(SUITS, 2)]
-        cards += [second + suit for suit in rng.sample(SUITS, 2)]
-        cards += [kicker + rng.choice(SUITS)]
+        first, second = _deterministic_sample(tuple(RANKS), 2, seed, f"{domain}/pair-ranks")
+        kicker = _deterministic_choice(
+            tuple(rank for rank in RANKS if rank not in {first, second}),
+            seed, f"{domain}/kicker-rank",
+        )
+        cards = [first + suit for suit in _deterministic_sample(
+            tuple(SUITS), 2, seed, f"{domain}/first-pair-suits")]
+        cards += [second + suit for suit in _deterministic_sample(
+            tuple(SUITS), 2, seed, f"{domain}/second-pair-suits")]
+        cards += [kicker + _deterministic_choice(tuple(SUITS), seed, f"{domain}/kicker-suit")]
         return _canonical_cards(tuple(cards))
     if stratum == "nut_flush":
-        suit = rng.choice(SUITS)
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
         suited_rank_templates = (
             ("2", "7", "Q"), ("2", "8", "K"), ("3", "9", "A"),
             ("4", "9", "K"), ("3", "8", "Q"), ("4", "T", "A"),
         )
-        suited_ranks = rng.choice(suited_rank_templates)
+        suited_ranks = _deterministic_choice(suited_rank_templates, seed,
+                                             f"{domain}/rank-template")
         suited = [rank + suit for rank in suited_ranks]
-        rest_ranks = rng.sample([rank for rank in RANKS if rank not in suited_ranks], 2)
+        rest_ranks = _deterministic_sample(
+            tuple(rank for rank in RANKS if rank not in suited_ranks), 2,
+            seed, f"{domain}/side-ranks",
+        )
         rest_suits = [other for other in SUITS if other != suit]
         rest = [rank + rest_suits[index] for index, rank in enumerate(rest_ranks)]
         return _canonical_cards(tuple(suited + rest))
     if stratum == "non_nut_flush":
-        suit = rng.choice(SUITS)
-        ranks = rng.sample(RANKS, 3)
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
+        ranks = _deterministic_sample(tuple(RANKS), 3, seed, f"{domain}/ranks")
         suited = [rank + suit for rank in ranks]
         rest = [card for card in DECK if card not in suited and card[1] != suit]
-        return _canonical_cards(tuple(suited + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(suited + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum == "straight_flush":
-        start = rng.randrange(0, 9)
-        suit = rng.choice(SUITS)
+        start = _deterministic_choice(tuple(range(9)), seed, f"{domain}/start")
+        suit = _deterministic_choice(tuple(SUITS), seed, f"{domain}/suit")
         suited = [rank + suit for rank in RANKS[start:start + 3]]
         rest = [card for card in DECK if card not in suited and card[1] != suit]
-        return _canonical_cards(tuple(suited + rng.sample(rest, 2)))
+        return _canonical_cards(tuple(suited + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
     if stratum in {"nut_straight", "non_nut_straight"}:
         if stratum == "nut_straight":
             high_run = ["T", "J", "Q", "K", "A"]
-            chosen = rng.sample(high_run, 3)
-            suits = rng.sample(SUITS, 3)
+            chosen = _deterministic_sample(tuple(high_run), 3, seed, f"{domain}/high-ranks")
+            suits = _deterministic_sample(tuple(SUITS), 3, seed, f"{domain}/suits")
             cards = [rank + suit for rank, suit in zip(chosen, suits)]
-            extra_ranks = rng.sample([rank for rank in RANKS if rank not in high_run], 2)
+            extra_ranks = _deterministic_sample(
+                tuple(rank for rank in RANKS if rank not in high_run), 2,
+                seed, f"{domain}/extra-ranks",
+            )
             missing_suit = next(suit for suit in SUITS if suit not in suits)
             cards += [extra_ranks[0] + missing_suit, extra_ranks[1] + suits[0]]
             return _canonical_cards(tuple(cards))
         else:
-            start = rng.randrange(0, 9)
+            start = _deterministic_choice(tuple(range(9)), seed, f"{domain}/start")
             ranks = list(RANKS[start:start + 5])
-            chosen = rng.sample(ranks, 3)
-            cards = [rank + rng.choice(SUITS) for rank in chosen]
+            chosen = _deterministic_sample(tuple(ranks), 3, seed, f"{domain}/ranks")
+            cards = [rank + _deterministic_choice(tuple(SUITS), seed,
+                                                  f"{domain}/suit/{index}")
+                     for index, rank in enumerate(chosen)]
         rest = [card for card in DECK if card[0] not in chosen and card not in cards]
-        return _canonical_cards(tuple(cards + rng.sample(rest, 2)))
-    return _canonical_cards(tuple(rng.sample(DECK, 5)))
+        return _canonical_cards(tuple(cards + _deterministic_sample(
+            rest, 2, seed, f"{domain}/side-cards"
+        )))
+    return _canonical_cards(tuple(_deterministic_sample(DECK, 5, seed, domain)))
 
 
-def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) -> tuple[str, ...]:
+def _candidate_core(board: tuple[str, ...], stratum: str, seed: int,
+                    board_attempt: int, core_attempt: int) -> tuple[str, ...]:
+    domain = f"core/{stratum}/{board_attempt}/{core_attempt}"
     if stratum == "nut_full_house" and board == NUT_FULL_HOUSE_WITNESS_BOARD:
         return _canonical_cards(("Ac", "Kc"))
     board_rank_counts = {rank: sum(card[0] == rank for card in board) for rank in RANKS}
@@ -332,7 +382,7 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
         trip_rank = next(rank for rank, count in board_rank_counts.items() if count == 3)
         quad_card = next(card for card in DECK if card[0] == trip_rank and card not in board)
         rest = [card for card in DECK if card not in board and card != quad_card]
-        return _canonical_cards((quad_card, rng.choice(rest)))
+        return _canonical_cards((quad_card, _deterministic_choice(rest, seed, domain)))
     if stratum in {"nut_flush", "non_nut_flush", "straight_flush"}:
         suited = [card for card in board if sum(other[1] == card[1] for other in board) >= 3]
         suit = suited[0][1]
@@ -352,12 +402,12 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
                 abs(RANKS.index(card[0]) - rank) <= 4 for rank in board_ranks
             )]
             available = needed or available
-        core = rng.sample(available, 2)
+        core = _deterministic_sample(available, 2, seed, domain)
         return _canonical_cards(tuple(core))
     if stratum in {"nut_full_house", "non_nut_full_house"}:
         paired = [rank for rank, count in board_rank_counts.items() if count >= 2]
         if paired:
-            ranks = rng.sample(paired, 1) if len(paired) == 1 else rng.sample(paired, 2)
+            ranks = _deterministic_sample(paired, min(2, len(paired)), seed, domain)
             selected = [next(card for card in DECK if card[0] == rank and card not in board)
                         for rank in ranks]
             if len(selected) == 2:
@@ -366,19 +416,20 @@ def _candidate_core(board: tuple[str, ...], stratum: str, rng: random.Random) ->
         board_ranks = {card[0] for card in board}
         missing = [rank for rank in ("T", "J", "Q", "K", "A") if rank not in board_ranks]
         return _canonical_cards((missing[0] + "c", missing[1] + "d"))
-    return _canonical_cards(tuple(rng.sample([card for card in DECK if card not in board], 2)))
+    return _canonical_cards(tuple(_deterministic_sample(
+        [card for card in DECK if card not in board], 2, seed, domain
+    )))
 
 
 def _find_matched_pair(stratum: str, seed: int, family_index: int,
                        used_board_keys: set[str]) -> dict[str, Any]:
-    rng = random.Random(seed)
     examined = 0
     for board_attempt in range(MAX_BOARD_ATTEMPTS):
         examined += 1
         board = (NUT_FULL_HOUSE_WITNESS_BOARD
                  if stratum == "nut_full_house" and seed == 720200 and
                  family_index == 0 and board_attempt == 0
-                 else _candidate_board(stratum, rng))
+                 else _candidate_board(stratum, seed, board_attempt))
         board_key = _board_key(board)
         if board_key in used_board_keys:
             continue
@@ -391,7 +442,7 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
         pair_rank_table: dict[tuple[str, str], tuple[int, ...]] | None = None
         seen_cores: set[tuple[str, ...]] = set()
         for core_attempt in range(CORE_ATTEMPTS):
-            core = _candidate_core(board, stratum, rng)
+            core = _candidate_core(board, stratum, seed, board_attempt, core_attempt)
             if core in seen_cores:
                 continue
             seen_cores.add(core)
@@ -400,8 +451,11 @@ def _find_matched_pair(stratum: str, seed: int, family_index: int,
             if (stratum == "nut_full_house" and seed == 720200 and family_index == 0 and
                     core == _canonical_cards(("Ac", "Kc"))):
                 side_candidates.add(_canonical_cards(("Ks", "Qc")))
-            for _ in range(SIDE_SAMPLES):
-                side_candidates.add(_canonical_cards(tuple(rng.sample(side_pool, 2))))
+            for side_attempt in range(SIDE_SAMPLES):
+                side_candidates.add(_canonical_cards(tuple(_deterministic_sample(
+                    side_pool, 2, seed,
+                    f"side/{stratum}/{board_attempt}/{core_attempt}/{side_attempt}",
+                ))))
             for sides in sorted(side_candidates):
                 hero = _canonical_cards((*core, *sides))
                 if len(set(hero)) != 4:
@@ -620,7 +674,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
             if progress_path is not None:
                 progress = {
-                    "generation": "physical-v2.1-generation-5",
+                    "generation": "physical-v2.1-generation-6",
                     "protocol_sha256": abstract["design_sha256"],
                     "completed_family_search_records": family_search,
                     "matched_pairs": pairs,
@@ -648,7 +702,7 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
             }
         if progress_path is not None:
             progress = {
-                "generation": "physical-v2.1-generation-5",
+                "generation": "physical-v2.1-generation-6",
                 "protocol_sha256": abstract["design_sha256"],
                 "completed_family_search_records": family_search,
                 "matched_pairs": pairs,
@@ -700,10 +754,14 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
                 }
             contexts.append(context)
         else:
-            rng = random.Random(template["range_seed"])
-            board = _canonical_cards(tuple(rng.sample(DECK, 5)))
+            seed = template["range_seed"]
+            board = _canonical_cards(tuple(_deterministic_sample(
+                DECK, 5, seed, "negative-control/board"
+            )))
             live = [card for card in DECK if card not in board]
-            hero = _canonical_cards(tuple(rng.sample(live, 4)))
+            hero = _canonical_cards(tuple(_deterministic_sample(
+                live, 4, seed, "negative-control/hero"
+            )))
             opponent = _opponent_range(board, template["range_seed"] + 17)
             hero_rows = _weighted_range([hero])
             opponent_rows = _weighted_range(opponent)
@@ -767,20 +825,16 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
         "research/strategy_generalization/fixtures/"
         "prospective-economic-factorial-v21-physical-generation-history.json")
     history = json.loads(history_path.read_text(encoding="utf-8"))
-    superseded_fixture_id = "prospective-economic-factorial-v21-physical-generation-3-superseded.json"
+    superseded_fixture_id = "prospective-economic-factorial-v21-physical-generation-5.json"
     superseded_fixture_sha256 = next(
         item["artifact_sha256"] for item in history["generations"]
         if item["artifact_id"] == superseded_fixture_id
     )
     return {
         "schema": "pe-555-prospective-economic-factorial-fixture/v2.1",
-        "materialization_generation": "physical-v2.1-generation-5",
-        "supersedes_fixture": "prospective-economic-factorial-v21-physical-generation-4.json",
-        "supersedes_fixture_sha256": hashlib.sha256(
-            (Path(__file__).resolve().parents[2] / "research/strategy_generalization/fixtures/"
-             "prospective-economic-factorial-v21-physical-generation-4.json").read_bytes()
-        ).hexdigest(),
-        "supersedes_superseded_generation_3_sha256": superseded_fixture_sha256,
+        "materialization_generation": "physical-v2.1-generation-6",
+        "supersedes_fixture": superseded_fixture_id,
+        "supersedes_fixture_sha256": superseded_fixture_sha256,
         "protocol_sha256": abstract["design_sha256"],
         "parent_lineage": abstract["parent_lineage"],
         "materializer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -789,8 +843,8 @@ def build_fixture(progress_path: Path | None = None) -> dict[str, Any]:
         "board_search": {
             "candidate_board_cap_per_family": MAX_BOARD_ATTEMPTS,
             "candidate_board_cap_is_new_outcome_blind_assumption": True,
-            "proposal_method": "stratum-targeted deterministic board-shape proposals; seeded random draws within each shape",
-            "proposal_seed": "the abstract board_seed for each family; one sequential RNG stream per family",
+            "proposal_method": "stratum-targeted deterministic board-shape proposals; SHA-256 domain-separated keyed card ordering within each shape",
+            "proposal_seed": "abstract board_seed domain-separates each family; proposal/core/side indexes form independent SHA-256 domains",
             "candidate_order": "attempt indices 0..9999; canonical duplicate boards and boards already used by earlier families are rejected",
             "shape_constraints": {
                 "quads": "three board cards share a rank",

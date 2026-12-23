@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import random
 import sys
 from pathlib import Path
 
@@ -116,20 +115,30 @@ def test_fixture_bytes_are_canonical_and_outcome_blind() -> None:
 
 def test_targeted_board_proposals_are_seeded_legal_and_shape_constrained() -> None:
     trip_board = physical._candidate_board(
-        "quads_high_call_removal", random.Random(4242)
+        "quads_high_call_removal", 4242, 0
     )
     assert len(trip_board) == 5
     assert max(sum(card[0] == rank for card in trip_board) for rank in physical.RANKS) == 3
-    flush_board = physical._candidate_board("nut_flush", random.Random(4242))
+    flush_board = physical._candidate_board("nut_flush", 4242, 0)
     assert max(sum(card[1] == suit for card in flush_board) for suit in physical.SUITS) >= 3
     assert physical._candidate_board(
-        "quads_high_call_removal", random.Random(4242)
+        "quads_high_call_removal", 4242, 0
     ) == trip_board
+    assert physical._candidate_board("quads_high_call_removal", 4242, 1) != trip_board
 
 
-def test_generation_five_artifacts_bind_hashes_and_report_scope() -> None:
+def test_sha256_sampling_is_reproducible_and_domain_separated() -> None:
+    first = physical._deterministic_sample(physical.DECK, 8, 177, "board/family-1")
+    assert first == physical._deterministic_sample(physical.DECK, 8, 177, "board/family-1")
+    assert first != physical._deterministic_sample(physical.DECK, 8, 177, "range/family-1")
+    assert physical._opponent_range(tuple(first[:5]), 177) == physical._opponent_range(
+        tuple(first[:5]), 177
+    )
+
+
+def test_generation_six_artifacts_bind_hashes_and_report_scope() -> None:
     fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
-                    "prospective-economic-factorial-v21-physical-generation-5.json")
+                    "prospective-economic-factorial-v21-physical-generation-6.json")
     fixture_bytes = fixture_path.read_bytes()
     document = json.loads(fixture_bytes)
     expected_hash = fixture_path.with_suffix(fixture_path.suffix + ".sha256").read_text().split()[0]
@@ -141,7 +150,7 @@ def test_generation_five_artifacts_bind_hashes_and_report_scope() -> None:
     history_hash = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()[0]
     assert hashlib.sha256(fixture_bytes).hexdigest() == expected_hash
     progress_path = fixture_path.with_name(
-        "prospective-economic-factorial-v21-physical-generation-5-progress.json"
+        "prospective-economic-factorial-v21-physical-generation-6-progress.json"
     )
     progress_bytes = progress_path.read_bytes()
     progress_hash = progress_path.with_suffix(progress_path.suffix + ".sha256").read_text().split()[0]
@@ -151,7 +160,7 @@ def test_generation_five_artifacts_bind_hashes_and_report_scope() -> None:
     assert len(progress["completed_family_search_records"]) == 72
     assert hashlib.sha256(history_bytes).hexdigest() == history_hash
     previous_generation = next(item for item in history["generations"]
-                               if item["generation"] == 4)
+                               if item["generation"] == 5)
     assert previous_generation["artifact_sha256"] == document["supersedes_fixture_sha256"]
     assert document["materializer_sha256"] == hashlib.sha256(
         Path(physical.__file__).read_bytes()

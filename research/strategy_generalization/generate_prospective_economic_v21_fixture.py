@@ -8,8 +8,8 @@ from pathlib import Path
 from materialize_prospective_economic_v21 import build_fixture, fixture_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-5.json"
-PROGRESS = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-5-progress.json"
+OUTPUT = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6.json"
+PROGRESS = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6-progress.json"
 
 
 def main() -> None:
