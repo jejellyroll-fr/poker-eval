@@ -67,13 +67,13 @@ def test_oracle_rejects_deliberate_primal_and_identity_mutations(mutation, messa
         verify(matrix, broken)
 
 
-@pytest.mark.parametrize("witness", [
-    {"passive": 1.2, "overfold": -0.2},
-    {"passive": 0.7, "overfold": 0.3},
+@pytest.mark.parametrize("witness, message", [
+    ({"passive": 1.2, "overfold": -0.2}, "dual witness is infeasible"),
+    ({"passive": 0.7, "overfold": 0.3}, "primal-dual objective gap exceeds tolerance"),
 ])
-def test_oracle_rejects_invalid_or_weak_dual_witness(witness):
+def test_oracle_rejects_invalid_or_nonoptimal_dual_witness(witness, message):
     matrix, solution = fixture()
-    with pytest.raises(OracleError):
+    with pytest.raises(OracleError, match=message):
         verify(matrix, solution, dual_witness=witness)
 
 

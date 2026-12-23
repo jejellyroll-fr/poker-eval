@@ -139,10 +139,9 @@ def verify(
                        for model in models)
         for candidate in candidates
     }
+    # This minimum is the dual objective by definition. The gap and
+    # complementary-slackness checks below are the substantive certificates.
     dual_lower_bound = min(dual_by_candidate.values())
-    _require(all(value >= dual_lower_bound - tolerance
-                 for value in dual_by_candidate.values()),
-             "dual lower bound is not feasible for every candidate")
     _require(abs(primal_objective - dual_lower_bound) <= tolerance,
              "primal-dual objective gap exceeds tolerance")
     for candidate in positive:
