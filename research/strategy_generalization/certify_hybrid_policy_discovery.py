@@ -9,6 +9,7 @@ import html
 import json
 import math
 import os
+import shutil
 import subprocess  # nosec B404: a validated local native certifier is required for verification.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -201,6 +202,17 @@ def certify(
     range0 = "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1"
     range1 = "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
     jobs = _load_profile_jobs(matrix, artifact_dir)
+    # Keep the native argv profile path stable when callers choose a different
+    # artifact output directory. Verify staged bytes against the source matrix.
+    native_input_dir = root / "build/hybrid-certification-inputs-v1"
+    native_input_dir.mkdir(parents=True, exist_ok=True)
+    native_jobs = []
+    for profile_path, candidate_id, model_id, expected, expected_hash in jobs:
+        native_profile = native_input_dir / profile_path.name
+        shutil.copyfile(profile_path, native_profile)
+        _require(canonical_profile_hash(_read(native_profile)) == expected_hash,
+                 f"staged native profile differs from source matrix for {profile_path.name}")
+        native_jobs.append((native_profile, candidate_id, model_id, expected, expected_hash))
 
     def run(job: tuple[Path, str, str, float, str]) -> dict[str, Any]:
         profile_path, candidate_id, model_id, expected, expected_hash = job
@@ -244,7 +256,7 @@ def certify(
 
     rows = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(run, job) for job in jobs]
+        futures = [pool.submit(run, job) for job in native_jobs]
         for future in as_completed(futures):
             rows.append(future.result())
     rows.sort(key=lambda row: (row["candidate"], row["model"]))

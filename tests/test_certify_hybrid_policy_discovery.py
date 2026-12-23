@@ -95,14 +95,14 @@ def test_certifier_loads_only_expected_profiles_with_matrix_policy_hashes(tmp_pa
         _load_profile_jobs(narrowed, artifact_dir)
 
 
-def _scratch_certification_root(root: Path):
+def _scratch_certification_root(root: Path, output_name="hybrids"):
     source_matrix, source_profiles = _matrix_and_profile_dir()
     model_id = source_matrix["model_set"][0]
     source_profile = json.loads(
         (source_profiles / f"hybrid-A__vs__{model_id}.json").read_text()
     )
     candidate_ids = list(source_matrix["intervention_count"])
-    artifact_dir = root / "research" / "hybrids"
+    artifact_dir = root / "research" / output_name
     profile_dir = artifact_dir / "combined-profiles"
     profile_dir.mkdir(parents=True)
     for candidate in candidate_ids:
@@ -158,15 +158,17 @@ def _scratch_certification_root(root: Path):
 
 def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
     ledgers = []
-    for name in ("checkout-a", "checkout-b"):
+    for name, output_name in (("checkout-a", "hybrids"),
+                              ("checkout-b", "alternate-output/location")):
         root = tmp_path / name
         root.mkdir()
-        artifact_dir, executable, manifest = _scratch_certification_root(root)
+        artifact_dir, executable, manifest = _scratch_certification_root(root, output_name)
 
         def fake_run(argv, *, cwd, check, capture_output, text,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
+            assert profile_path.parent == root / "build/hybrid-certification-inputs-v1"
             profile = json.loads(profile_path.read_text(encoding="utf-8"))
             stem = profile_path.stem.removeprefix("hybrid-")
             candidate, model = stem.split("__vs__", 1)

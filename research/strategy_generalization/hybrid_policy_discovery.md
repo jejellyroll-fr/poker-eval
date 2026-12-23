@@ -70,7 +70,12 @@ measurements. The legacy `candidate_coverage` field remains the number of
 serialized decision rows and is explicitly labeled as distinct from realized
 reach or eligible-hand mass.
 
-Native certificates now receive root-relative manifest and profile paths.
+Native certificates retain the native payload and receive root-relative paths.
+Profiles are staged under the stable
+`build/hybrid-certification-inputs-v1/` path after their bytes are checked
+against the source matrix, so certificate bytes do not depend on the selected
+artifact output directory. Certificate file hashes therefore cover the exact
+native JSON bytes, including those stable input references.
 The certifier rejects missing, stale, extra or hash-mismatched combined
 profiles, and verifies policy, tree, ordered-range and EV identities against
 the source matrix. Its canonical source-matrix digest excludes its own native
