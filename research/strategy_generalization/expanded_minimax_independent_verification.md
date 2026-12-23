@@ -36,40 +36,47 @@ the 12-by-12 worst case exceeds that budget and is rejected before vertex
 solves begin. The historical 11-by-9 campaign fits under the budget. A larger
 family requires a separate LP backend rather than a longer unchecked search.
 
-New generated reports use `results/expanded-minimax-v3/{v1,v2}/`; the existing
-`expanded-minimax-v1` and `expanded-minimax-v2` directories are preserved.
-The legacy reports record source matrix digests from an earlier artifact
-generation. The current dependent hybrid matrix files have different byte
-digests (their numeric EV cells currently match), so the legacy reports remain
-historical and are not certified against the current source bytes until the
-v3 reports are regenerated.
-Matrix paths inside the repository are stored relative to the repository root.
-External inputs are labeled `path_scope: external` and do not record a
-checkout-specific absolute path.
+The current reports are generated only from the two immutable v4 source
+matrices. `expanded-minimax-v4/canonical/` uses the 8-model matrix with byte
+SHA-256 `fce8086aefa9e4984c66aa3012683402833c5ce388d3be64601a92dc74cc447b`
+and numeric semantic SHA-256
+`d4681f9e2b0313e6060fa5adf28cf03c5c0455da092c4f3ac3e6c671e4e75b5b`.
+`expanded-minimax-v4/registry-v2/` uses the 9-model matrix with byte SHA-256
+`8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417` and
+numeric semantic SHA-256
+`014c3efe1a1d41d2161b76d306fe40da82c6cc4bc7f77e68ddcd595f3d1c1a70`.
+The semantic digest is over sorted model IDs, candidate IDs, and exact parsed
+EV values; the byte digest binds the complete source artifact. The existing
+`expanded-minimax-v1` and `expanded-minimax-v2` directories remain
+byte-for-byte unchanged and are labeled historical because their recorded
+source byte digests came from earlier artifact generations. Matrix paths
+inside the repository are stored relative to the repository root. External
+inputs are labeled `path_scope: external` and do not record a checkout-specific
+absolute path.
 
 ## Reproduction
 
-After the source matrices from the dependent hybrid-discovery PR are present,
-regenerate the new immutable output generation, then run the independent
-oracle:
+After the dependent hybrid-discovery v4 matrices are present, regenerate both
+immutable v4 report variants, then run the independent oracle for each input:
 
 ```sh
-python3 research/strategy_generalization/expanded_minimax_analysis.py --generation v3
+python3 research/strategy_generalization/expanded_minimax_analysis.py --generation v4
 ```
 
 ```sh
 python3 research/strategy_generalization/verify_hybrid_minimax_oracle.py \
-  --matrix research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json \
-  --solution research/strategy_generalization/results/expanded-minimax-v3/v1/mixed-minimax-v1.json \
-  --output research/strategy_generalization/results/expanded-minimax-v3/v1/independent-primal-dual-v3.json
+  --matrix research/strategy_generalization/results/hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json \
+  --solution research/strategy_generalization/results/expanded-minimax-v4/canonical/mixed-minimax-v4.json \
+  --output research/strategy_generalization/results/expanded-minimax-v4/canonical/independent-primal-dual-v4.json
 python3 research/strategy_generalization/verify_hybrid_minimax_oracle.py \
-  --matrix research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json \
-  --solution research/strategy_generalization/results/expanded-minimax-v3/v2/mixed-minimax-v2.json \
-  --output research/strategy_generalization/results/expanded-minimax-v3/v2/independent-primal-dual-v3.json
-python3 -m pytest -q tests/test_verify_hybrid_minimax_oracle.py
+  --matrix research/strategy_generalization/results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json \
+  --solution research/strategy_generalization/results/expanded-minimax-v4/registry-v2/mixed-minimax-v4-registry-v2.json \
+  --output research/strategy_generalization/results/expanded-minimax-v4/registry-v2/independent-primal-dual-v4-registry-v2.json
+python3 -m pytest -q tests/test_mixed_minimax_regret.py tests/test_verify_hybrid_minimax_oracle.py
 ```
 
-For both historical and registry-v2 matrices, the binding opponent constraints
-are `check_call_passive_seat0` and `overfold_stress_seat0`. The independent
-lower bound matches the primal objective within `1.2e-16` chips. The weights
-are 0.6555412789 on hybrid A and 0.3444587211 on target category argmax.
+Both v4 reports have worst-case regret `0.5346821938886247` chips. The binding
+opponent constraints are `check_call_passive_seat0` and
+`overfold_stress_seat0`. The independent lower bound matches the primal
+objective with a gap of `1.11e-16` chips. The weights are 0.6555412789 on
+hybrid A and 0.3444587211 on target category argmax.

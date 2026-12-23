@@ -21,8 +21,12 @@ HISTORICAL = ("target_solver", "target_category_argmax", "certified_transfer")
 def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]]:
     raw = path.read_bytes()
     report = json.loads(raw)
-    if report.get("schema") != "pe-hybrid-policy-ev-matrix/v1" and \
-            report.get("schema") != "pe-hybrid-policy-ev-matrix/v2":
+    if report.get("schema") not in {
+        "pe-hybrid-policy-ev-matrix/v1",
+        "pe-hybrid-policy-ev-matrix/v2",
+        "pe-hybrid-policy-ev-matrix/v3",
+        "pe-hybrid-policy-ev-matrix/v4",
+    }:
         raise ValueError(f"unsupported hybrid matrix schema: {path}")
     matrix = report.get("candidate_ev_by_model_chips")
     models = report.get("model_set")
@@ -30,6 +34,16 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
         raise ValueError(f"hybrid matrix candidates or models are missing: {path}")
     if len(set(models)) != len(models) or any(set(row) != set(models) for row in matrix.values()):
         raise ValueError(f"hybrid matrix dimensions differ from its declared models: {path}")
+    semantic_payload = {
+        "candidate_ev_by_model_chips": {
+            candidate: {model: float(matrix[candidate][model]) for model in sorted(models)}
+            for candidate in sorted(matrix)
+        },
+        "model_set": sorted(models),
+    }
+    semantic_hash = hashlib.sha256(json.dumps(
+        semantic_payload, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")).hexdigest()
     ledger = report.get("native_certificates", {})
     hybrid_hashes = dict(report.get("candidate_policy_hashes", {}))
     source_hashes = dict(report.get("source_policy_hashes", {}))
@@ -54,6 +68,7 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
     candidate_hashes = {**hybrid_hashes, **source_hashes}
     return matrix, {
         **_artifact_reference(path), "sha256": hashlib.sha256(raw).hexdigest(),
+        "semantic_sha256": semantic_hash,
         "schema": report["schema"], "native_count": expected,
         "native_certificate_scope": sorted(hybrid_candidates),
         "source_policy_rows": sorted(source_candidates),
@@ -145,16 +160,16 @@ def analyze(matrix_path: Path, output_dir: Path, revision: str) -> dict[str, Any
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--matrix-v1", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json")
-    parser.add_argument("--matrix-v2", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v2/hybrid-policy-ev-matrix-v2.json")
+    parser.add_argument("--matrix-v4", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json")
+    parser.add_argument("--matrix-v4-registry", type=Path, default=root / "research/strategy_generalization/results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json")
     parser.add_argument("--output-root", type=Path, default=root / "research/strategy_generalization/results")
-    parser.add_argument("--generation", default="v3", help="new output generation; v1/v2 are preserved historical outputs")
+    parser.add_argument("--generation", default="v4", help="new output generation; v1/v2 are preserved historical outputs")
     args = parser.parse_args()
     if args.generation in {"v1", "v2"}:
         parser.error("v1 and v2 are immutable historical output generations")
-    for revision in ("v1", "v2"):
-        path = args.matrix_v1 if revision == "v1" else args.matrix_v2
-        analyze(path, args.output_root / f"expanded-minimax-{args.generation}" / revision, revision)
+    generation_dir = args.output_root / f"expanded-minimax-{args.generation}"
+    analyze(args.matrix_v4, generation_dir / "canonical", "v4")
+    analyze(args.matrix_v4_registry, generation_dir / "registry-v2", "v4-registry-v2")
 
 
 if __name__ == "__main__":

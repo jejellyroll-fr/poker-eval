@@ -161,6 +161,16 @@ def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(t
     assert provenance["source_policy_rows"] == ["source"]
     assert provenance["path_scope"] == "external"
     assert provenance["path"] == "matrix.json"
+    assert len(provenance["sha256"]) == 64
+    assert len(provenance["semantic_sha256"]) == 64
+
+    # v4 keeps the same semantic identity when JSON whitespace/key order changes,
+    # while the full byte digest remains bound to the exact input file.
+    report["schema"] = "pe-hybrid-policy-ev-matrix/v4"
+    artifact.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    _, v4_provenance = load_matrix(artifact)
+    assert v4_provenance["semantic_sha256"] == provenance["semantic_sha256"]
+    assert v4_provenance["sha256"] != provenance["sha256"]
 
     report["native_certificates"]["native_certificate_count"] = 2
     artifact.write_text(json.dumps(report), encoding="utf-8")
