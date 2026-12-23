@@ -14,6 +14,7 @@ from hybrid_policy_discovery import (
     build_hybrid_candidates,
     build_report,
     evaluate_hybrid_matrix,
+    verify_registry_v2_control_rows,
 )
 from opponent_robustness import load_fixture
 from solver_profile_rows import parse_weighted_range
@@ -119,6 +120,15 @@ def test_summary_outputs_use_recomputed_signed_deltas(tmp_path):
     assert float(rows[("target_solver", "target_solver_seat0")]
                  ["delta_vs_argmax_chips"]) == pytest.approx(-8.711897919231683)
     assert "target_solver" in (tmp_path / "hybrid-policy-ev-matrix.md").read_text()
+    attribution = tmp_path / "hybrid-policy-intervention-attribution.csv"
+    assert attribution.exists()
+    with attribution.open(encoding="utf-8") as handle:
+        attribution_rows = list(csv.DictReader(handle))
+    assert attribution_rows
+    assert {row["intervention"] for row in attribution_rows} >= {"A", "B", "C"}
+    assert "Intervention reach and marginal EV attribution" in (
+        tmp_path / "hybrid-policy-ev-matrix.md"
+    ).read_text()
     svg = (tmp_path / "hybrid-policy-ev-delta.svg").read_text()
     assert "target_solver" in svg
     assert "-8.7119" in svg
@@ -137,3 +147,57 @@ def test_intervention_coordinates_are_unique_and_retain_ordered_hand_ids():
         "B": ("fold", "call"),
         "C": ("fold", "call"),
     }
+
+
+def test_intervention_attribution_reports_policy_reach_and_marginal_ev():
+    report = build_report(ROOT)
+    model = report["model_set"][0]
+    candidate = report["intervention_provenance"]["AB"]["attribution_by_model"][model]
+    reach = candidate["intervention_reach_probability_by_node_and_hero_combo"]
+
+    assert sum(reach["0"].values()) == pytest.approx(1.0, abs=1e-12)
+    assert report["candidate_coverage_semantics"].startswith(
+        "candidate_coverage is the number of serialized policy decision rows"
+    )
+    assert set(candidate["interventions"]) == {"A", "B"}
+    for intervention_id in ("A", "B"):
+        attribution = candidate["interventions"][intervention_id]
+        assert 0.0 <= attribution["reach_probability"] <= 1.0
+        assert attribution["zero_reach"] is (attribution["reach_probability"] == 0.0)
+        without_intervention = "B" if intervention_id == "A" else "A"
+        expected_delta = (
+            report["candidate_ev_by_model_chips"]["AB"][model]
+            - report["candidate_ev_by_model_chips"][without_intervention][model]
+        )
+        assert attribution["marginal_root_ev_delta_chips"] == pytest.approx(
+            expected_delta, abs=1e-12
+        )
+
+
+def test_registry_v2_controls_match_certified_source_matrix():
+    candidates = ("none", "target_category_argmax", "target_solver", "certified_transfer")
+    sources = ("target_category_argmax", "target_category_argmax",
+               "target_solver", "certified_transfer")
+    expected = {name: 10.0 + index for index, name in enumerate(sources)}
+    result = {
+        "model_set": ["model0"],
+        "candidate_ev_by_model_chips": {
+            name: {"model0": expected[source]} for name, source in zip(candidates, sources)
+        },
+    }
+    registry_report = {
+        "candidate_by_opponent": {
+            source: {
+                "model0": {"independent_python_root_ev_chips_by_seat": [0.0, value]}
+            }
+            for source, value in {
+                "target_category_argmax": expected["target_category_argmax"],
+                "target_solver": expected["target_solver"],
+                "certified_transfer": expected["certified_transfer"],
+            }.items()
+        }
+    }
+    verify_registry_v2_control_rows(result, registry_report)
+    result["candidate_ev_by_model_chips"]["none"]["model0"] += 0.01
+    with pytest.raises(SolverProfileError, match="registry control EV mismatch"):
+        verify_registry_v2_control_rows(result, registry_report)

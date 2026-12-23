@@ -1,0 +1,199 @@
+import copy
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+
+from certify_hybrid_policy_discovery import (
+    _canonical_digest,
+    _certifier_argv,
+    _load_profile_jobs,
+    _source_matrix_digest,
+    certify,
+)
+from solver_profiles import SolverProfileError
+
+
+def _matrix_and_profile_dir():
+    artifact_dir = ROOT / "research/strategy_generalization/results/hybrid-policy-discovery-v1"
+    matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
+    return matrix, artifact_dir / "combined-profiles"
+
+
+def test_source_matrix_digest_excludes_derived_certifier_outputs():
+    matrix, _ = _matrix_and_profile_dir()
+    before = _source_matrix_digest(matrix)
+    matrix["native_certificates"] = {"source_matrix_sha256": "previous"}
+    matrix["delta_vs_argmax_chips"] = {"derived": {"m": 999.0}}
+    matrix["report_correction"] = {"derived": True}
+    assert _source_matrix_digest(matrix) == before
+
+
+def test_native_certifier_argv_is_independent_of_checkout_path(tmp_path):
+    arguments = []
+    for dirname in ("checkout-one", "different-checkout-path"):
+        root = tmp_path / dirname
+        executable = root / "build" / "pe-plo4-certify"
+        manifest = root / "research" / "tree.json"
+        profile = root / "research" / "hybrids" / "profile.json"
+        executable.parent.mkdir(parents=True)
+        manifest.parent.mkdir(parents=True)
+        profile.parent.mkdir(parents=True)
+        executable.write_bytes(b"not executed")
+        manifest.write_text("{}", encoding="utf-8")
+        profile.write_text("{}", encoding="utf-8")
+        arguments.append(_certifier_argv(
+            root, executable, manifest, profile, "range0", "range1"
+        ))
+    assert arguments[0] == arguments[1]
+    assert str(tmp_path) not in " ".join(arguments[0])
+
+
+def test_certifier_loads_only_expected_profiles_with_matrix_policy_hashes(tmp_path):
+    matrix, source_profiles = _matrix_and_profile_dir()
+    candidate_ids = list(matrix["intervention_count"])
+    model_id = matrix["model_set"][0]
+    narrowed = copy.deepcopy(matrix)
+    narrowed["model_set"] = [model_id]
+    narrowed["candidate_ev_by_model_chips"] = {
+        candidate: {model_id: matrix["candidate_ev_by_model_chips"][candidate][model_id]}
+        for candidate in candidate_ids
+    }
+    narrowed["combined_policy_hashes"] = {
+        candidate: {model_id: matrix["combined_policy_hashes"][candidate][model_id]}
+        for candidate in candidate_ids
+    }
+    artifact_dir = tmp_path / "artifacts"
+    profile_dir = artifact_dir / "combined-profiles"
+    profile_dir.mkdir(parents=True)
+    for candidate in candidate_ids:
+        name = f"hybrid-{candidate}__vs__{model_id}.json"
+        shutil.copyfile(source_profiles / name, profile_dir / name)
+
+    jobs = _load_profile_jobs(narrowed, artifact_dir)
+    assert len(jobs) == len(candidate_ids)
+
+    stale = profile_dir / "hybrid-target_solver__vs__target_solver_seat0.json"
+    stale.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(SolverProfileError, match="exact expected candidate/model set"):
+        _load_profile_jobs(narrowed, artifact_dir)
+    stale.unlink()
+
+    first = profile_dir / f"hybrid-{candidate_ids[0]}__vs__{model_id}.json"
+    profile = json.loads(first.read_text(encoding="utf-8"))
+    profile["strategy_hash"] = "sha256:" + "0" * 64
+    first.write_text(json.dumps(profile), encoding="utf-8")
+    with pytest.raises(SolverProfileError, match="combined profile hash differs"):
+        _load_profile_jobs(narrowed, artifact_dir)
+
+
+def _scratch_certification_root(root: Path):
+    source_matrix, source_profiles = _matrix_and_profile_dir()
+    model_id = source_matrix["model_set"][0]
+    source_profile = json.loads(
+        (source_profiles / f"hybrid-A__vs__{model_id}.json").read_text()
+    )
+    candidate_ids = list(source_matrix["intervention_count"])
+    artifact_dir = root / "research" / "hybrids"
+    profile_dir = artifact_dir / "combined-profiles"
+    profile_dir.mkdir(parents=True)
+    for candidate in candidate_ids:
+        profile_path = profile_dir / f"hybrid-{candidate}__vs__{model_id}.json"
+        profile_path.write_text(json.dumps(source_profile), encoding="utf-8")
+
+    manifest = {
+        "tree_hash": source_profile["tree_hash"],
+        "ranges": [{"hash": value} for value in source_profile["range_hashes"]],
+    }
+    manifest_path = (root / "research" / "strategy_generalization" / "results" /
+                     "fixed-opponent-plo4-v1" /
+                     "plo4-solver-two-raise-1-tree-manifest.json")
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    build_dir = root / "build"
+    build_dir.mkdir()
+    executable = build_dir / "pe-plo4-certify"
+    executable.write_bytes(b"mock executable")
+    executable.chmod(0o755)
+
+    values = {candidate: 100.0 + index for index, candidate in enumerate(candidate_ids)}
+    values["target_category_argmax"] = values["none"]
+    matrix = {
+        "schema": "pe-hybrid-policy-ev-matrix/v1",
+        "evaluation_kind": "test",
+        "model_set": [model_id],
+        "candidate_ev_by_model_chips": {
+            candidate: {model_id: value} for candidate, value in values.items()
+        },
+        "intervention_count": source_matrix["intervention_count"],
+        "combined_policy_hashes": {
+            candidate: {model_id: source_profile["strategy_hash"]}
+            for candidate in candidate_ids
+        },
+        "candidate_policy_hashes": {
+            candidate: source_profile["strategy_hash"] for candidate in candidate_ids
+        },
+        "manifest_hash": _canonical_digest(manifest),
+        "ranges_sha256": [
+            hashlib.sha256(value.encode("utf-8")).hexdigest()
+            for value in (
+                "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+                "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
+            )
+        ],
+        "intervention_provenance": {},
+    }
+    matrix_path = artifact_dir / "hybrid-policy-ev-matrix-v1.json"
+    matrix_path.write_text(json.dumps(matrix), encoding="utf-8")
+    return artifact_dir, executable, manifest
+
+
+def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
+    ledgers = []
+    for name in ("checkout-a", "checkout-b"):
+        root = tmp_path / name
+        root.mkdir()
+        artifact_dir, executable, manifest = _scratch_certification_root(root)
+
+        def fake_run(argv, *, cwd, check, capture_output, text,
+                     root=root, artifact_dir=artifact_dir, manifest=manifest):
+            assert cwd == root
+            profile_path = root / argv[argv.index("--frozen-strategy") + 1]
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+            stem = profile_path.stem.removeprefix("hybrid-")
+            candidate, model = stem.split("__vs__", 1)
+            matrix = json.loads(
+                (artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text()
+            )
+            certificate = {
+                "schema": "pe-plo4-tree-certification/v1",
+                "verdict": "certified",
+                "converged": True,
+                "strategy_hash": profile["strategy_hash"],
+                "tree_hash": manifest["tree_hash"],
+                "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
+                "policy_value": {"chips": [0.0, matrix[
+                    "candidate_ev_by_model_chips"][candidate][model]]},
+                "input": {
+                    "tree_manifest": argv[argv.index("--tree-manifest") + 1],
+                    "frozen_strategy": argv[argv.index("--frozen-strategy") + 1],
+                },
+            }
+            return SimpleNamespace(stdout=json.dumps(certificate))
+
+        with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run):
+            first = certify(root, artifact_dir, executable, workers=1)
+            second = certify(root, artifact_dir, executable, workers=1)
+        assert first["source_matrix_sha256"] == second["source_matrix_sha256"]
+        assert first["certificates"] == second["certificates"]
+        ledgers.append(first)
+
+    assert ledgers[0]["certificates"] == ledgers[1]["certificates"]

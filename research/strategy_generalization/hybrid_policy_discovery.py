@@ -36,6 +36,27 @@ FIXED_RANGE_TEXT = (
     "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
     "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
 )
+SOURCE_INPUT_PATHS = {
+    "tree_manifest": (
+        "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+        "plo4-solver-two-raise-1-tree-manifest.json"
+    ),
+    "target_solver": (
+        "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+        "plo4-solver-two-raise-1-source-profile.json"
+    ),
+    "target_category_argmax": (
+        "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+        "target-fit-made-category-argmax-profile.json"
+    ),
+    "certified_transfer": (
+        "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
+        "v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+    ),
+    "historical_model_report": (
+        "research/strategy_generalization/results/opponent-robustness-v1.json"
+    ),
+}
 
 
 def _sha256(data: bytes) -> str:
@@ -44,6 +65,11 @@ def _sha256(data: bytes) -> str:
 
 def _file_sha256(path: Path) -> str:
     return _sha256(path.read_bytes())
+
+
+def _source_file_hashes(root: Path) -> dict[str, str]:
+    return {name: _file_sha256(root / relative)
+            for name, relative in SOURCE_INPUT_PATHS.items()}
 
 
 def _json_digest(value: Any) -> str:
@@ -145,6 +171,97 @@ def _validate_pair(
              "hybrid experiment requires the frozen ordered fixture ranges")
 
 
+def _policy_node_combo_reach_probability(
+    manifest: Mapping[str, Any],
+    profile: Mapping[str, Any],
+    ranges_text: tuple[str, str],
+    *,
+    hero_seat: int,
+) -> dict[str, dict[str, float]]:
+    """Return normalized reach mass for every node and ordered hero combo.
+
+    Reach integrates the declared independent weighted ranges over legal
+    disjoint private-hand pairs and the complete fixed policy. It is a
+    probability under that finite joint prior, not a row-count coverage
+    measure.
+    """
+    from solver_profile_rows import parse_weighted_range
+
+    _require(hero_seat in (0, 1), "hero seat must be 0 or 1")
+    nodes = {int(node["id"]): node for node in manifest["nodes"]}
+    _require(bool(nodes), "tree manifest has no nodes")
+    policy = {int(row["node"]): row["probabilities"]
+              for row in profile["decisions"]}
+    _require(set(policy) == {node_id for node_id, node in nodes.items()
+                             if node.get("terminal") is not True},
+             "complete policy decision nodes do not match the tree")
+    ranges = [parse_weighted_range(ranges_text[seat], f"range{seat}")
+              for seat in (0, 1)]
+    joint_mass = 0.0
+    for hand0 in ranges[0]:
+        for hand1 in ranges[1]:
+            if hand0["mask"] & hand1["mask"] == 0:
+                joint_mass += float(hand0["weight"]) * float(hand1["weight"])
+    _require(math.isfinite(joint_mass) and joint_mass > 0.0,
+             "fixed-opponent ranges have zero compatible mass")
+
+    indegree = {node_id: 0 for node_id in nodes}
+    for node in nodes.values():
+        for edge in node.get("actions", []):
+            child = int(edge["child"])
+            _require(child in nodes, "tree edge points to an absent node")
+            indegree[child] += 1
+    ready = sorted(node_id for node_id, degree in indegree.items() if degree == 0)
+    order: list[int] = []
+    while ready:
+        node_id = ready.pop(0)
+        order.append(node_id)
+        for edge in nodes[node_id].get("actions", []):
+            child = int(edge["child"])
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+                ready.sort()
+    _require(len(order) == len(nodes), "tree manifest contains a cycle")
+    roots = [node_id for node_id, node in nodes.items()
+             if not any(int(edge["child"]) == node_id
+                        for parent in nodes.values()
+                        for edge in parent.get("actions", []))]
+    _require(roots == [0], "tree must have the single root node 0")
+
+    hero_combo_count = len(ranges[hero_seat])
+    reached = {node_id: [0.0] * hero_combo_count for node_id in nodes}
+    for combo0, hand0 in enumerate(ranges[0]):
+        for combo1, hand1 in enumerate(ranges[1]):
+            if hand0["mask"] & hand1["mask"]:
+                continue
+            prior = (float(hand0["weight"]) * float(hand1["weight"]) / joint_mass)
+            hero_combo = combo0 if hero_seat == 0 else combo1
+            pair_reach = {0: 1.0}
+            for node_id in order:
+                reach = pair_reach.get(node_id, 0.0)
+                reached[node_id][hero_combo] += prior * reach
+                node = nodes[node_id]
+                if node.get("terminal") is True:
+                    continue
+                actor = int(node["player"])
+                actor_combo = combo0 if actor == 0 else combo1
+                action_rows = policy[node_id]
+                _require(len(action_rows) == len(node["actions"]),
+                         f"policy action count differs at node {node_id}")
+                for action, edge in enumerate(node["actions"]):
+                    probability = float(action_rows[action][actor_combo])
+                    _require(math.isfinite(probability) and 0.0 <= probability <= 1.0,
+                             f"invalid action probability at node {node_id}")
+                    child = int(edge["child"])
+                    pair_reach[child] = (pair_reach.get(child, 0.0)
+                                         + reach * probability)
+    return {
+        str(node_id): {str(combo): value for combo, value in enumerate(values)}
+        for node_id, values in reached.items()
+    }
+
+
 def evaluate_hybrid_matrix(
     manifest: dict[str, Any],
     candidates: Mapping[str, dict[str, Any]],
@@ -158,8 +275,10 @@ def evaluate_hybrid_matrix(
     _require(bool(opponent_models), "opponent set is empty")
     matrix: dict[str, dict[str, float]] = {}
     combined_hashes: dict[str, dict[str, str]] = {}
+    attribution_by_candidate_model: dict[str, dict[str, dict[str, Any]]] = {}
     for candidate_id, hero in candidates.items():
         matrix[candidate_id], combined_hashes[candidate_id] = {}, {}
+        attribution_by_candidate_model[candidate_id] = {}
         for model_id, opponent in opponent_models.items():
             joint = compose_one_seat_policy(hero, opponent, 0)
             _validate_pair(manifest, joint, ranges)
@@ -167,6 +286,15 @@ def evaluate_hybrid_matrix(
             _require(math.isfinite(value), "root EV is nonfinite")
             matrix[candidate_id][model_id] = value
             combined_hashes[candidate_id][model_id] = joint["strategy_hash"]
+            attribution_by_candidate_model[candidate_id][model_id] = {
+                "hero_seat": 1,
+                "root_ev_chips": value,
+                "intervention_reach_probability_by_node_and_hero_combo": (
+                    _policy_node_combo_reach_probability(
+                        manifest, joint, ranges, hero_seat=1
+                    )
+                ),
+            }
     interaction: dict[str, dict[str, float]] = {}
     for model_id in opponent_models:
         v = {subset: matrix[subset][model_id] for subset in SUBSETS}
@@ -200,6 +328,35 @@ def evaluate_hybrid_matrix(
         }
         for candidate_id in matrix
     }
+    for candidate_id, model_values in attribution_by_candidate_model.items():
+        for model_id, model_record in model_values.items():
+            model_record["overall_root_ev_delta_vs_none_chips"] = (
+                matrix[candidate_id][model_id] - matrix["none"][model_id]
+            )
+            for intervention_id in (() if candidate_id == "none" else candidate_id):
+                prior_subset = candidate_id.replace(intervention_id, "") or "none"
+                model_record.setdefault("interventions", {})[intervention_id] = {
+                    "intervention_node": INTERVENTIONS[intervention_id]["node"],
+                    "ordered_hero_combo_index": INTERVENTIONS[intervention_id]["combo"],
+                    "hero_hand": INTERVENTIONS[intervention_id]["hand"],
+                    "reach_probability": model_record[
+                        "intervention_reach_probability_by_node_and_hero_combo"
+                    ][str(INTERVENTIONS[intervention_id]["node"])][
+                        str(INTERVENTIONS[intervention_id]["combo"])
+                    ],
+                    "zero_reach": model_record[
+                        "intervention_reach_probability_by_node_and_hero_combo"
+                    ][str(INTERVENTIONS[intervention_id]["node"])][
+                        str(INTERVENTIONS[intervention_id]["combo"])
+                    ] == 0.0,
+                    "marginal_root_ev_delta_chips": (
+                        matrix[candidate_id][model_id] - matrix[prior_subset][model_id]
+                    ),
+                    "marginal_delta_semantics": (
+                        "candidate root EV minus the same subset with this single "
+                        "intervention reverted; other intervention cells are held fixed"
+                    ),
+                }
     return {
         "schema": "pe-hybrid-policy-ev-matrix/v1",
         "evaluation_kind": "retrospective_in_sample_fixed_policy_root_ev",
@@ -226,6 +383,11 @@ def evaluate_hybrid_matrix(
         "weak_dominance": dominance,
         "finite_model_ev_equivalence_classes": equivalence,
         "candidate_coverage": {key: len(_rows(profile)) for key, profile in candidates.items()},
+        "candidate_coverage_semantics": (
+            "candidate_coverage is the number of serialized policy decision rows, "
+            "not realized policy reach or eligible-hand mass"
+        ),
+        "intervention_attribution_by_candidate_model": attribution_by_candidate_model,
         "candidate_policy_hashes": {key: profile["strategy_hash"]
                                     for key, profile in candidates.items()},
         "manifest_hash": _json_digest(manifest),
@@ -271,6 +433,20 @@ def summarize_candidate_economics(
     return dominance, equivalence
 
 
+def attach_intervention_attribution(
+    report: Mapping[str, Any], provenance: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Bind reach and marginal EV attribution beside each intervention list."""
+    by_candidate = report.get("intervention_attribution_by_candidate_model")
+    _require(isinstance(by_candidate, dict), "intervention attribution is required")
+    for candidate_id, details in provenance.items():
+        candidate_attribution = by_candidate.get(candidate_id)
+        _require(isinstance(candidate_attribution, dict),
+                 f"intervention attribution is missing for {candidate_id}")
+        details["attribution_by_model"] = candidate_attribution
+    return provenance
+
+
 def verify_baseline_rows(
     result: Mapping[str, Any],
     existing_matrix: Mapping[str, Mapping[str, float]],
@@ -287,28 +463,92 @@ def verify_baseline_rows(
             raise SolverProfileError(f"baseline EV mismatch for {model_id}")
 
 
+def verify_registry_v2_control_rows(
+    result: Mapping[str, Any],
+    registry_report: Mapping[str, Any],
+    *,
+    tolerance: float = 1e-9,
+) -> None:
+    """Bind the v2 hybrid controls to the independently certified source matrix."""
+    candidate_ev = result.get("candidate_ev_by_model_chips")
+    model_set = result.get("model_set")
+    source = registry_report.get("candidate_by_opponent")
+    _require(isinstance(candidate_ev, dict) and isinstance(model_set, list),
+             "hybrid result matrix and model_set are required")
+    _require(isinstance(source, dict), "registry source candidate matrix is required")
+    controls = {
+        "none": "target_category_argmax",
+        "target_category_argmax": "target_category_argmax",
+        "target_solver": "target_solver",
+        "certified_transfer": "certified_transfer",
+    }
+    for candidate_id, source_candidate_id in controls.items():
+        _require(candidate_id in candidate_ev,
+                 f"hybrid control row is missing: {candidate_id}")
+        source_row = source.get(source_candidate_id)
+        _require(isinstance(source_row, dict),
+                 f"registry source control row is missing: {source_candidate_id}")
+        _require(set(candidate_ev[candidate_id]) == set(model_set),
+                 f"hybrid control model set differs: {candidate_id}")
+        _require(set(source_row) == set(model_set),
+                 f"registry control model set differs: {source_candidate_id}")
+        for model_id in model_set:
+            cell = source_row[model_id]
+            root_evs = cell.get("independent_python_root_ev_chips_by_seat")
+            _require(isinstance(root_evs, list) and len(root_evs) == 2,
+                     f"registry source EV vector is missing for {source_candidate_id}/{model_id}")
+            expected = float(root_evs[1])
+            observed = float(candidate_ev[candidate_id][model_id])
+            _require(math.isfinite(expected) and math.isfinite(observed),
+                     f"non-finite registry control EV for {candidate_id}/{model_id}")
+            if not math.isclose(observed, expected, rel_tol=0.0, abs_tol=tolerance):
+                raise SolverProfileError(
+                    f"registry control EV mismatch for {candidate_id}/{model_id}"
+                )
+
+
+def build_hybrid_report_inputs(
+    manifest: dict[str, Any],
+    target: dict[str, Any],
+    argmax: dict[str, Any],
+    transfer: dict[str, Any],
+    models: Mapping[str, dict[str, Any]],
+    ranges: tuple[str, str],
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Build candidates, evaluate all reference controls, and attach provenance."""
+    from solver_profile_rows import parse_weighted_range
+
+    hands = parse_weighted_range(ranges[1], "range1")
+    candidates, provenance = build_hybrid_candidates(
+        target, argmax, transfer, ["".join(row["cards"]) for row in hands]
+    )
+    report = evaluate_hybrid_matrix(
+        manifest, candidates, models, ranges,
+        reference_candidates={"target_solver": target,
+                              "target_category_argmax": argmax,
+                              "certified_transfer": transfer},
+    )
+    report["intervention_provenance"] = attach_intervention_attribution(
+        report, provenance
+    )
+    report["model_set"] = list(models)
+    report["model_policy_hashes"] = {
+        key: value["strategy_hash"] for key, value in models.items()
+    }
+    return report, candidates
+
+
 def build_report(root: Any) -> dict[str, Any]:
     """Rebuild the historical experiment from checked-in frozen documents."""
     from opponent_robustness import build_finite_model_set
-    from solver_profile_rows import parse_weighted_range
-
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
-    parsed_hero_range = parse_weighted_range(ranges[1], "range1")
-    ordered_combos = ["".join(row["cards"]) for row in parsed_hero_range]
-    candidates, provenance = build_hybrid_candidates(
-        target, argmax, transfer, ordered_combos
-    )
-    existing = evaluate_existing_candidates(
+    result, _ = build_hybrid_report_inputs(
         manifest, target, argmax, transfer, models, ranges
-    )
-    result = evaluate_hybrid_matrix(
-        manifest, candidates, models, ranges, reference_candidates=existing
     )
     verify_baseline_rows(result, build_existing_matrix(
         manifest, target, argmax, transfer, models, ranges
     ))
-    result["intervention_provenance"] = provenance
     result["source_policy_hashes"] = {
         "target_solver": target["strategy_hash"],
         "target_category_argmax": argmax["strategy_hash"],
@@ -322,9 +562,7 @@ def build_report(root: Any) -> dict[str, Any]:
 
 
 def evaluate_existing_candidates(
-    manifest: dict[str, Any], target: dict[str, Any], argmax: dict[str, Any],
-    transfer: dict[str, Any], models: Mapping[str, dict[str, Any]],
-    ranges: tuple[str, str],
+    target: dict[str, Any], argmax: dict[str, Any], transfer: dict[str, Any]
 ) -> dict[str, dict[str, Any]]:
     """Return complete seat-1 candidate policies for the control family."""
     return {"target_solver": target, "target_category_argmax": argmax,
@@ -339,31 +577,27 @@ def build_existing_matrix(
     """Recompute the original three candidates for the control comparison."""
     from opponent_robustness import evaluate_finite_opponent_set
 
-    candidates = evaluate_existing_candidates(manifest, target, argmax,
-                                               transfer, models, ranges)
+    candidates = evaluate_existing_candidates(target, argmax, transfer)
     return evaluate_finite_opponent_set(
         manifest, target, candidates, models, ranges
     )["candidate_ev_by_model_chips"]
 
 
-def write_artifacts(root: Path, output_dir: Path) -> dict[str, Any]:
+def write_artifacts(
+    root: Path, output_dir: Path, *, generation: str = "v1"
+) -> dict[str, Any]:
     """Persist deterministic hybrid policy, joint-profile, and EV documents."""
     from opponent_robustness import build_finite_model_set
 
+    _require(generation in {"v1", "v3"},
+             "supported hybrid artifact generations are v1 and v3")
+
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
-    from solver_profile_rows import parse_weighted_range
-
-    hands = parse_weighted_range(ranges[1], "range1")
-    candidates, provenance = build_hybrid_candidates(
-        target, argmax, transfer, ["".join(row["cards"]) for row in hands]
+    report, candidates = build_hybrid_report_inputs(
+        manifest, target, argmax, transfer, models, ranges
     )
-    report = evaluate_hybrid_matrix(
-        manifest, candidates, models, ranges,
-        reference_candidates={"target_solver": target,
-                              "target_category_argmax": argmax,
-                              "certified_transfer": transfer},
-    )
+    provenance = report["intervention_provenance"]
     verify_baseline_rows(
         report,
         build_existing_matrix(manifest, target, argmax, transfer, models, ranges),
@@ -388,7 +622,6 @@ def write_artifacts(root: Path, output_dir: Path) -> dict[str, Any]:
                 json.dumps(joint, indent=2, sort_keys=True, allow_nan=False) + "\n",
                 encoding="utf-8",
             )
-    report["intervention_provenance"] = provenance
     report["source_policy_hashes"] = {
         "target_solver": target["strategy_hash"],
         "target_category_argmax": argmax["strategy_hash"],
@@ -398,22 +631,15 @@ def write_artifacts(root: Path, output_dir: Path) -> dict[str, Any]:
         key: value["strategy_hash"] for key, value in models.items()
     }
     report["model_set"] = list(models)
-    report["source_file_sha256"] = {
-        name: _file_sha256(root / relative)
-        for name, relative in {
-            "tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
-            "target_solver": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json",
-            "target_category_argmax": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json",
-            "certified_transfer": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json",
-            "historical_model_report": "research/strategy_generalization/results/opponent-robustness-v1.json",
-        }.items()
-    }
+    report["source_file_sha256"] = _source_file_hashes(root)
     report["native_certificates"] = {
         "status": "not_generated",
         "expected_count": len(candidates) * len(models),
         "certificate_contract": "pe-plo4-tree-certification/v1",
     }
-    path = output_dir / "hybrid-policy-ev-matrix-v1.json"
+    report["schema"] = f"pe-hybrid-policy-ev-matrix/{generation}"
+    report["artifact_generation"] = f"hybrid-policy-discovery-{generation}"
+    path = output_dir / f"hybrid-policy-ev-matrix-{generation}.json"
     path.write_text(json.dumps(report, indent=2, sort_keys=True,
                                allow_nan=False) + "\n", encoding="utf-8")
     return report
@@ -480,23 +706,20 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def write_registry_v2_hybrid_artifacts(
-    root: Path, registry_v2_dir: Path, output_dir: Path
+    root: Path, registry_v2_dir: Path, output_dir: Path, *, generation: str = "v2"
 ) -> dict[str, Any]:
     """Persist the same eight hybrids against all nine canonical v2 opponents."""
     from opponent_robustness import load_fixture
-    from solver_profile_rows import parse_weighted_range
 
+    _require(generation in {"v2", "v3"},
+             "supported registry hybrid generations are v2 and v3")
     manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
     models, records = load_registry_v2_opponents(root, registry_v2_dir)
-    hands = parse_weighted_range(ranges[1], "range1")
-    candidates, provenance = build_hybrid_candidates(
-        target, argmax, transfer, ["".join(row["cards"]) for row in hands]
+    report, candidates = build_hybrid_report_inputs(
+        manifest, target, argmax, transfer, models, ranges
     )
-    report = evaluate_hybrid_matrix(
-        manifest, candidates, models, ranges,
-        reference_candidates={"target_solver": target,
-                              "target_category_argmax": argmax,
-                              "certified_transfer": transfer},
+    verify_registry_v2_control_rows(
+        report, _read_json(registry_v2_dir / "matrix-report.json")
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "policies").mkdir(exist_ok=True)
@@ -511,7 +734,8 @@ def write_registry_v2_hybrid_artifacts(
             path = output_dir / "combined-profiles" / f"hybrid-{candidate_id}__vs__{model_id}.json"
             path.write_text(json.dumps(joint, indent=2, sort_keys=True,
                                        allow_nan=False) + "\n", encoding="utf-8")
-    report["schema"] = "pe-hybrid-policy-ev-matrix/v2"
+    report["schema"] = f"pe-hybrid-policy-ev-matrix/{generation}"
+    report["artifact_generation"] = f"hybrid-policy-discovery-{generation}-registry-v2"
     report["registry_revision"] = "v2"
     report["registry_source_matrix_sha256"] = hashlib.sha256(
         (registry_v2_dir / "matrix-report.json").read_bytes()
@@ -521,25 +745,15 @@ def write_registry_v2_hybrid_artifacts(
         key: value["strategy_hash"] for key, value in models.items()
     }
     report["model_set"] = list(models)
-    report["intervention_provenance"] = provenance
     report["source_policy_hashes"] = {
         "target_solver": target["strategy_hash"],
         "target_category_argmax": argmax["strategy_hash"],
         "certified_transfer": transfer["strategy_hash"],
     }
-    report["source_file_sha256"] = {
-        name: _file_sha256(root / relative)
-        for name, relative in {
-            "tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
-            "target_solver": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json",
-            "target_category_argmax": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json",
-            "certified_transfer": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json",
-            "historical_model_report": "research/strategy_generalization/results/opponent-robustness-v1.json",
-        }.items()
-    }
+    report["source_file_sha256"] = _source_file_hashes(root)
     report["native_certificates"] = {"status": "not_generated",
                                        "expected_count": 8 * len(models)}
-    (output_dir / "hybrid-policy-ev-matrix-v2.json").write_text(
+    (output_dir / f"hybrid-policy-ev-matrix-{generation}.json").write_text(
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )

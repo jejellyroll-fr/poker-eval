@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from hybrid_policy_discovery import summarize_candidate_economics
-from solver_profiles import _require
+from solver_profiles import SolverProfileError, _require, canonical_profile_hash
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -28,6 +28,115 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _canonical_digest(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _source_matrix_digest(matrix: dict[str, Any]) -> str:
+    """Digest immutable matrix inputs, excluding derived reports and cert output."""
+    derived_fields = {
+        "native_certificates", "delta_vs_argmax_chips",
+        "absolute_delta_vs_argmax_chips", "delta_semantics", "weak_dominance",
+        "finite_model_ev_equivalence_classes", "report_correction",
+    }
+    source = {key: value for key, value in matrix.items() if key not in derived_fields}
+    return _canonical_digest(source)
+
+
+def _expected_certificate_pairs(matrix: dict[str, Any]) -> set[tuple[str, str]]:
+    expected_candidates = {"none", "A", "B", "C", "AB", "AC", "BC", "ABC"}
+    candidates = matrix.get("intervention_count")
+    models = matrix.get("model_set")
+    matrix_values = matrix.get("candidate_ev_by_model_chips")
+    combined_hashes = matrix.get("combined_policy_hashes")
+    _require(isinstance(candidates, dict) and candidates,
+             "intervention candidate identities are required")
+    _require(set(candidates) == expected_candidates,
+             "all eight declared hybrid intervention candidates are required")
+    _require(isinstance(models, list) and models and len(set(models)) == len(models),
+             "unique model identities are required")
+    _require(isinstance(matrix_values, dict) and isinstance(combined_hashes, dict),
+             "candidate EV and combined policy matrices are required")
+    _require(set(candidates) <= set(matrix_values),
+             "intervention candidates are absent from the EV matrix")
+    _require(set(candidates) <= set(combined_hashes),
+             "intervention candidates are absent from combined policy hashes")
+    expected: set[tuple[str, str]] = set()
+    for candidate_id in candidates:
+        candidate_values = matrix_values[candidate_id]
+        candidate_hashes = combined_hashes[candidate_id]
+        _require(isinstance(candidate_values, dict) and set(candidate_values) == set(models),
+                 f"candidate EV row is incomplete: {candidate_id}")
+        _require(isinstance(candidate_hashes, dict) and set(candidate_hashes) == set(models),
+                 f"combined policy hash row is incomplete: {candidate_id}")
+        for model_id in models:
+            value = float(candidate_values[model_id])
+            digest = candidate_hashes[model_id]
+            _require(math.isfinite(value), f"candidate EV is nonfinite: {candidate_id}/{model_id}")
+            bare_digest = digest.removeprefix("sha256:") if isinstance(digest, str) else ""
+            _require(len(bare_digest) == 64 and
+                     all(character in "0123456789abcdef" for character in bare_digest),
+                     f"combined policy hash is malformed: {candidate_id}/{model_id}")
+            expected.add((candidate_id, model_id))
+    return expected
+
+
+def _load_profile_jobs(
+    matrix: dict[str, Any], artifact_dir: Path
+) -> list[tuple[Path, str, str, float, str]]:
+    """Require the precise candidate-by-model profile set and identities."""
+    expected = _expected_certificate_pairs(matrix)
+    profile_dir = artifact_dir / "combined-profiles"
+    expected_names = {
+        f"hybrid-{candidate_id}__vs__{model_id}.json"
+        for candidate_id, model_id in expected
+    }
+    actual_names = {path.name for path in profile_dir.glob("*.json")}
+    _require(actual_names == expected_names,
+             "combined profile files do not match the exact expected candidate/model set")
+    jobs = []
+    for candidate_id, model_id in sorted(expected):
+        profile_path = profile_dir / f"hybrid-{candidate_id}__vs__{model_id}.json"
+        profile = _read(profile_path)
+        expected_hash = matrix["combined_policy_hashes"][candidate_id][model_id]
+        _require(profile.get("strategy_hash") == expected_hash,
+                 f"combined profile hash differs from matrix for {candidate_id}/{model_id}")
+        _require(canonical_profile_hash(profile) == expected_hash,
+                 f"combined profile content differs from matrix for {candidate_id}/{model_id}")
+        expected_ev = float(matrix["candidate_ev_by_model_chips"][candidate_id][model_id])
+        jobs.append((profile_path, candidate_id, model_id, expected_ev, expected_hash))
+    return jobs
+
+
+def _certifier_argv(
+    root: Path,
+    executable: Path,
+    manifest_path: Path,
+    profile_path: Path,
+    range0: str,
+    range1: str,
+) -> list[str]:
+    """Build a stable root-relative native invocation for certificate bytes."""
+    try:
+        executable_relative = executable.resolve(strict=True).relative_to(root)
+        manifest_relative = manifest_path.resolve(strict=True).relative_to(root)
+        profile_relative = profile_path.resolve(strict=True).relative_to(root)
+    except ValueError as error:
+        raise SolverProfileError(
+            "native inputs must be inside the repository root for reproducible certificates"
+        ) from error
+    return [
+        f"./{executable_relative.as_posix()}",
+        "--tree-manifest", manifest_relative.as_posix(),
+        "--frozen-strategy", profile_relative.as_posix(),
+        "--range0", range0,
+        "--range1", range1,
+        "--max-iterations", "64",
+    ]
+
+
 def certify(
     root: Path,
     artifact_dir: Path,
@@ -36,12 +145,18 @@ def certify(
     workers: int = 8,
     tolerance: float = 1e-9,
 ) -> dict[str, Any]:
+    root = root.resolve(strict=True)
+    artifact_dir = artifact_dir.resolve(strict=True)
+    _require(artifact_dir.is_relative_to(root),
+             "certified artifact files must be under the repository root")
     matrix_path = next((path for path in (
+        artifact_dir / "hybrid-policy-ev-matrix-v3.json",
         artifact_dir / "hybrid-policy-ev-matrix-v1.json",
         artifact_dir / "hybrid-policy-ev-matrix-v2.json",
     ) if path.exists()), None)
     _require(matrix_path is not None, "no hybrid EV matrix report found")
     matrix = _read(matrix_path)
+    source_matrix_sha256 = _source_matrix_digest(matrix)
     deltas = _signed_delta_matrix(matrix)
     dominance, equivalence = summarize_candidate_economics(
         matrix["candidate_ev_by_model_chips"], tuple(matrix["model_set"])
@@ -71,25 +186,28 @@ def certify(
     )
     manifest_path = (root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                      "plo4-solver-two-raise-1-tree-manifest.json")
+    manifest = _read(manifest_path)
+    _require(_canonical_digest(manifest) == matrix.get("manifest_hash"),
+             "tree manifest identity differs from source EV matrix")
+    expected_range_hashes = [hashlib.sha256(value.encode("utf-8")).hexdigest()
+                             for value in (
+                                 "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+                                 "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
+                             )]
+    _require(matrix.get("ranges_sha256") == expected_range_hashes,
+             "ordered range identities differ from source EV matrix")
     cert_dir = artifact_dir / "native-certificates"
     cert_dir.mkdir(parents=True, exist_ok=True)
     range0 = "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1"
     range1 = "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
-    jobs = []
-    for profile_path in sorted((artifact_dir / "combined-profiles").glob("*.json")):
-        stem = profile_path.stem.removeprefix("hybrid-")
-        candidate_id, model_id = stem.split("__vs__", 1)
-        expected = float(matrix["candidate_ev_by_model_chips"][candidate_id][model_id])
-        certificate_path = cert_dir / f"{stem}.json"
-        jobs.append((profile_path, certificate_path, candidate_id, model_id, expected))
+    jobs = _load_profile_jobs(matrix, artifact_dir)
 
-    def run(job: tuple[Path, Path, str, str, float]) -> dict[str, Any]:
-        profile_path, certificate_path, candidate_id, model_id, expected = job
+    def run(job: tuple[Path, str, str, float, str]) -> dict[str, Any]:
+        profile_path, candidate_id, model_id, expected, expected_hash = job
+        certificate_path = cert_dir / f"hybrid-{candidate_id}__vs__{model_id}.json"
         completed = subprocess.run(  # nosec B603: static argv; executable is validated under the build root.
-            ["./pe-plo4-certify", "--tree-manifest", str(manifest_path),
-             "--frozen-strategy", str(profile_path), "--range0", range0,
-             "--range1", range1, "--max-iterations", "64"],
-            cwd=executable.parent, check=True, capture_output=True, text=True,
+            _certifier_argv(root, executable, manifest_path, profile_path, range0, range1),
+            cwd=root, check=True, capture_output=True, text=True,
         )
         certificate = json.loads(completed.stdout)
         _require(certificate.get("schema") == "pe-plo4-tree-certification/v1",
@@ -98,11 +216,16 @@ def certify(
                  certificate.get("converged") is True,
                  f"native certification failed for {profile_path.name}")
         profile = _read(profile_path)
-        expected_hash = profile["strategy_hash"]
-        if not str(expected_hash).startswith("sha256:"):
-            expected_hash = "sha256:" + str(expected_hash)
-        _require(certificate.get("strategy_hash") == expected_hash,
+        native_expected_hash = expected_hash
+        if not native_expected_hash.startswith("sha256:"):
+            native_expected_hash = "sha256:" + native_expected_hash
+        _require(certificate.get("strategy_hash") == native_expected_hash,
                  f"native policy identity differs for {profile_path.name}")
+        _require(certificate.get("tree_hash") == manifest.get("tree_hash"),
+                 f"native tree identity differs for {profile_path.name}")
+        _require(certificate.get("range_hashes") == [
+            entry["hash"] for entry in manifest["ranges"]
+        ], f"native ordered-range identity differs for {profile_path.name}")
         native_ev = float(certificate["policy_value"]["chips"][1])
         _require(math.isfinite(native_ev) and
                  math.isclose(native_ev, expected, rel_tol=0.0, abs_tol=tolerance),
@@ -136,8 +259,11 @@ def certify(
             row["abs_delta_chips"] for row in rows
         ),
         "certificates": rows,
-        "source_matrix_sha256": _digest(matrix_path),
+        "source_matrix_sha256": source_matrix_sha256,
         "source_matrix_semantic_sha256": matrix.get("matrix_semantic_sha256"),
+        "source_matrix_digest_semantics": (
+            "canonical JSON source matrix excluding native_certificates"
+        ),
     }
     matrix["native_certificates"] = ledger
     matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True,
@@ -173,6 +299,7 @@ def _signed_delta_matrix(matrix: dict[str, Any]) -> dict[str, dict[str, float]]:
 def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     """Repair derived signed-delta outputs without rerunning native certificates."""
     matrix_path = next((path for path in (
+        artifact_dir / "hybrid-policy-ev-matrix-v3.json",
         artifact_dir / "hybrid-policy-ev-matrix-v1.json",
         artifact_dir / "hybrid-policy-ev-matrix-v2.json",
     ) if path.exists()), None)
@@ -238,6 +365,31 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
                     "native_certificate_sha256": cert.get("certificate_sha256", ""),
                     "native_abs_delta_chips": format(float(cert.get("abs_delta_chips", 0.0)), ".17g"),
                 })
+    attribution_path = artifact_dir / "hybrid-policy-intervention-attribution.csv"
+    with attribution_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=[
+            "candidate", "opponent_model", "intervention", "node",
+            "hero_combo_index", "hero_hand", "reach_probability", "zero_reach",
+            "marginal_root_ev_delta_chips", "marginal_delta_semantics",
+        ])
+        writer.writeheader()
+        for candidate, details in matrix.get("intervention_provenance", {}).items():
+            for model, model_record in details.get("attribution_by_model", {}).items():
+                for intervention, row in model_record.get("interventions", {}).items():
+                    writer.writerow({
+                        "candidate": candidate,
+                        "opponent_model": model,
+                        "intervention": intervention,
+                        "node": row["intervention_node"],
+                        "hero_combo_index": row["ordered_hero_combo_index"],
+                        "hero_hand": row["hero_hand"],
+                        "reach_probability": format(row["reach_probability"], ".17g"),
+                        "zero_reach": str(row["zero_reach"]).lower(),
+                        "marginal_root_ev_delta_chips": format(
+                            row["marginal_root_ev_delta_chips"], ".17g"
+                        ),
+                        "marginal_delta_semantics": row["marginal_delta_semantics"],
+                    })
     lines = [
         "# Hybrid policy EV matrix",
         "",
@@ -271,6 +423,27 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
         cells = " | ".join(format(deltas[candidate][model], ".12g")
                            for model in matrix["model_set"])
         lines.append(f"| {candidate} | {cells} |")
+    lines.extend(["", "## Intervention reach and marginal EV attribution", "",
+                  ("Reach is the compatible-joint-prior probability of reaching the "
+                   "declared hero combo at the intervention node under the complete "
+                   "candidate policy and opponent model. Each marginal delta compares "
+                   "the candidate with that one intervention reverted while holding "
+                   "other intervention cells fixed. These deltas are not additive when "
+                   "interventions interact."), "",
+                  ("| Candidate | Opponent | Intervention | Node | Hero combo | Reach | "
+                   "Zero reach | Marginal EV delta (chips) |"),
+                  "|---|---|---|---:|---|---:|---|---:|"])
+    for candidate, details in matrix.get("intervention_provenance", {}).items():
+        for model, model_record in details.get("attribution_by_model", {}).items():
+            for intervention, row in model_record.get("interventions", {}).items():
+                lines.append(
+                    f"| {html.escape(candidate)} | {html.escape(model)} | "
+                    f"{html.escape(intervention)} | {row['intervention_node']} | "
+                    f"{html.escape(row['hero_hand'])} | "
+                    f"{row['reach_probability']:.12g} | "
+                    f"{str(row['zero_reach']).lower()} | "
+                    f"{row['marginal_root_ev_delta_chips']:.12g} |"
+                )
     lines.extend([
         "", "## Native verification", "",
         (f"Certified pairs: {matrix['native_certificates']['native_certificate_count']}; "

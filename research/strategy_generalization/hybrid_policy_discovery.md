@@ -40,6 +40,43 @@ It records finite-model EV-equivalence classes separately; these do not imply
 behavioral-policy equivalence. Both generations currently contain 28 weak
 dominance relations and two finite-model EV-equivalence classes.
 
+## Reproducible v3 attribution generation
+
+The immutable v3 output directories add policy-dependent per-node/per-combo
+reach and intervention-level EV attribution while preserving the original v1
+and registry-v2 result directories:
+
+- `results/hybrid-policy-discovery-v3/` — historical eight-model family,
+  64 native certificates.
+- `results/hybrid-policy-discovery-v3-registry-v2/` — registry-v2 nine-model
+  family, 72 native certificates.
+
+Every certificate is certified. The maximum absolute Python/native root-EV
+difference is `7.105427357601002e-15` chips in each family. Candidate root-EV
+matrices in v3 are exactly equal to their corresponding v1/v2 matrices; v3 is
+an evidence-format and provenance correction, not a new experiment. The v3
+matrix SHA-256 values are `f3a30be31fa269f15d42d85141e8c00e123b8ac6640dfa1359fc6f697f71cb2e`
+and `7b1b2b13d6cd2bf9d2f10a59968a5feb8090a9ba7a40e1da6a049ecc9d488126`,
+respectively.
+
+For each active intervention, the JSON provenance records its hero seat, node,
+ordered combo index and hand, normalized compatible-joint-prior reach under
+each candidate/opponent pair, and an exact zero-reach flag. The marginal root
+EV delta compares that candidate with the same subset after reverting only
+that intervention and leaving other edits fixed. Marginal deltas are not
+additive when interventions interact. The dedicated
+`hybrid-policy-intervention-attribution.csv` and Markdown table expose the same
+measurements. The legacy `candidate_coverage` field remains the number of
+serialized decision rows and is explicitly labeled as distinct from realized
+reach or eligible-hand mass.
+
+Native certificates now receive root-relative manifest and profile paths.
+The certifier rejects missing, stale, extra or hash-mismatched combined
+profiles, and verifies policy, tree, ordered-range and EV identities against
+the source matrix. Its canonical source-matrix digest excludes its own native
+certificate ledger and derived delta/dominance fields; repeated certification
+produces the same digest and certificate rows.
+
 The experiment is retrospective and in-sample. It does not estimate
 population opponent frequencies, profitability, or transfer to another tree.
 The three decision labels are tied to the declared fixture and do not define a
@@ -47,7 +84,8 @@ prospective semantic transfer rule.
 
 ## Reproduction
 
-From a clean checkout with the canonical registry matrix files present:
+From a clean checkout with the canonical registry matrix files present, add a
+new v3 generation without rewriting the preserved v1/v2 directories:
 
 ```sh
 cmake --preset release
@@ -55,17 +93,20 @@ cmake --build --preset release --target pe-plo4-certify -j 8
 python3 research/strategy_generalization/run_hybrid_policy_discovery.py \
   --registry-v2-dir research/strategy_generalization/results/registry-ev-matrix-v2 \
   --output-root research/strategy_generalization/results \
-  --native-executable build/release/tools/pe-plo4-certify
-python3 -m pytest -q tests/test_hybrid_policy_discovery.py
+  --native-executable build/release/tools/pe-plo4-certify \
+  --generation v3
+python3 -m pytest -q tests/test_hybrid_policy_discovery.py \
+  tests/test_certify_hybrid_policy_discovery.py
 ```
 
-The runner regenerates complete hero policies and combined policy documents,
-recomputes the matrix using compatible-hand traversal, certifies each
-hybrid/model pair with `pe-plo4-certify`, and checks native root EV against
-the Python value. It writes 64 certificates for historical v1 and 72 for
-registry v2. The exact registry-v2 report digest is included as a source
-dependency. Existing target solver, argmax, and transfer candidates are
-included as controls and retain their prior native certificate lineage.
+The runner writes into `hybrid-policy-discovery-v3` and
+`hybrid-policy-discovery-v3-registry-v2`. It regenerates complete hero policies
+and combined profiles, recomputes fixed-policy EVs with compatible-hand
+traversal, certifies each hybrid/model pair natively, and checks root EVs,
+policy hashes, tree identity, ordered ranges and source-matrix lineage. V1/v2
+remain available unchanged for historical comparison. `--generation
+refresh-v1-v2` is an explicit legacy mode for maintainers who intentionally
+need to rewrite those older generations.
 
 To regenerate only the derived JSON/CSV/Markdown/SVG delta reports from
 existing EV matrices and certificates, without rerunning native certificates:
