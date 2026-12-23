@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T04:25:30Z",
+  "snapshot_at": "2026-12-23T04:31:20Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -16,10 +16,10 @@
   },
   "counts": {
     "threads": 204,
-    "resolved": 197,
+    "resolved": 198,
     "outdated": 132,
-    "unresolved_outdated": 1,
-    "unresolved": 7,
+    "unresolved_outdated": 0,
+    "unresolved": 6,
     "by_pr": {
       "698": {
         "total": 1,
@@ -215,8 +215,8 @@
       },
       "736": {
         "total": 6,
-        "unresolved": 2,
-        "resolved": 4,
+        "unresolved": 1,
+        "resolved": 5,
         "outdated": 4
       },
       "737": {
@@ -9180,25 +9180,25 @@
       "path": "research/strategy_generalization/prospective_economic_v21_design.py",
       "line": null,
       "original_line": 170,
-      "resolved": false,
+      "resolved": true,
       "outdated": true,
       "reviewer": "chatgpt-codex-connector",
       "reviewer_association": "NONE",
       "original_observation": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Freeze a scalar response feature for the blocker-blind grid**\n\nThe blocker-blind arm supplies `unconditioned_response` as `x2`, but that transform is defined as a three-component fold/call/raise frequency vector, whereas `transfer_selector_grid` requires two scalar features and a single Boolean comparison. For configurations with a nonzero second coefficient, the manifest therefore does not determine whether to transfer: selecting a component, reducing the vector, or applying an any/all comparison produces different policies. Freeze the scalar projection before freezing this design; otherwise implementing this arm requires an additional unregistered choice and the claimed matched two-feature comparison is not reproducible.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
-      "latest_comment_id": "5026626919",
-      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5026626919",
-      "latest_comment_author": "chatgpt-codex-connector",
-      "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Freeze a scalar response feature for the blocker-blind grid**\n\nThe blocker-blind arm supplies `unconditioned_response` as `x2`, but that transform is defined as a three-component fold/call/raise frequency vector, whereas `transfer_selector_grid` requires two scalar features and a single Boolean comparison. For configurations with a nonzero second coefficient, the manifest therefore does not determine whether to transfer: selecting a component, reducing the vector, or applying an any/all comparison produces different policies. Freeze the scalar projection before freezing this design; otherwise implementing this arm requires an additional unregistered choice and the claimed matched two-feature comparison is not reproducible.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "latest_comment_id": "5027706955",
+      "latest_comment_url": "https://github.com/jejellyroll-fr/poker-eval/pull/736#discussion_r5027706955",
+      "latest_comment_author": "jejellyroll-fr",
+      "latest_comment": "This is fixed in the current #736 head `9c9deb26afeb0ebc12e814a3307b89705301ab6c`. The frozen blocker-blind arm now takes `unconditioned_call_frequency` as a scalar pre-removal range-weighted call frequency in [0,1], rather than the three-component response vector. The canonical feature transform is recorded in the design manifest. `tests/test_prospective_economic_v21_design.py::test_full_transfer_is_root_only_and_blind_call_feature_is_scalar` covers this contract. The duplicate Qodo observation `48p7` points to the same scalar/vector mismatch.",
       "severity": "P2",
-      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "technical_root_cause": "The blocker-blind arm previously supplied a three-component response vector to a two-scalar selector grid. The current manifest defines a scalar pre-removal range-weighted call frequency.",
       "duplicate_of": null,
       "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
-      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
-      "corrective_commit_sha": null,
-      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+      "regression_test": "tests/test_prospective_economic_v21_design.py::test_full_transfer_is_root_only_and_blind_call_feature_is_scalar",
+      "corrective_commit_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "validation_result": "Current design contract declares unconditioned_call_frequency as scalar in [0,1]; named test asserts the blocker-blind feature is scalar.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "Current source/spec and the named regression establish the scalar feature without a new scientific choice; thread replied to with evidence and resolved."
     },
     {
       "pr": 736,
@@ -9283,15 +9283,15 @@
       "latest_comment_author": "qodo-code-review",
       "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n4\\. The blocker-blind rule has no scalar input <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>blocker_blind</i></b> supplies <b><i>unconditioned_response</i></b> to the two-input transfer grid, but that feature\nis defined as a fold/call/raise vector and the grid&#x27;s <b><i>w2*x2</i></b> rule requires a scalar. No component\nor reduction is frozen, so implementations can produce different blocker-blind candidates from the\nsame manifest.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe blocker-blind arm feeds a three-component response vector into a scalar two-feature threshold rule.\n## Fix Focus Areas\n- research/strategy_generalization/prospective_economic_v21_design.py[140-155]\n- research/strategy_generalization/prospective_economic_v21_design.py[170-170]\n## Recommended Fix\nFreeze the precise scalar response component or deterministic scalar transform used by this arm, including its normalization; update the generated manifest and test the specified input shape.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/86a8bceb-233a-4dd2-ad1f-326c0970a6d4)",
       "severity": "P2",
-      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
-      "duplicate_of": null,
+      "technical_root_cause": "Same blocker-blind vector-versus-scalar mismatch as PRRT_kwDOH_b8eM7H47T6.",
+      "duplicate_of": "PRRT_kwDOH_b8eM7H47T6",
       "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
-      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
-      "corrective_commit_sha": null,
-      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+      "regression_test": "tests/test_prospective_economic_v21_design.py::test_full_transfer_is_root_only_and_blind_call_feature_is_scalar",
+      "corrective_commit_sha": "9c9deb26afeb0ebc12e814a3307b89705301ab6c",
+      "validation_result": "Covered by the same current scalar feature contract and regression as the canonical thread.",
+      "final_disposition": "DUPLICATE",
+      "provisional_disposition": "DUPLICATE",
+      "disposition_basis": "Same root cause and fix as PRRT_kwDOH_b8eM7H47T6; retain this thread’s own GitHub resolution/outdated state."
     },
     {
       "pr": 736,
@@ -9438,15 +9438,15 @@
       "latest_comment_author": "qodo-code-review",
       "latest_comment": "<img src=\"https://img.shields.io/badge/Medium-634FD1?style=flat-square\" height=\"20px\" alt=\"Remediation recommended\">\n\n1\\. Ranking errors can pass the fixture audit <code>🐞 Bug</code> <code>≡ Correctness</code>\n\n<pre>\n<b><i>independent_best_hand</i></b> and the compatible-nuts oracle call <b><i>rows_export._evaluate_five</i></b>, while\n<b><i>_validate_context</i></b> cross-checks their results against <b><i>rows_export.omaha_best_value</i></b>, which calls\nthat same five-card evaluator. If the solver evaluator misranks a category or tie-breaker, both\nsides produce the same wrong rank, so the fixture passes the independent showdown-oracle check\nrequired by the design.\n</pre>\n\n\n<details>\n<summary><strong>Agent Prompt</strong></summary>\n\n```\n## Issue description\nThe fixture’s purported independent Omaha oracle shares its five-card evaluator with the solver ranker it cross-checks, so evaluator errors pass both sides of validation.\n\n## Fix Focus Areas\n- research/strategy_generalization/materialize_prospective_economic_v21.py[58-105]\n- research/strategy_generalization/materialize_prospective_economic_v21.py[422-425]\n\n## Recommended Fix\nImplement an independently coded five-card rank evaluator for the fixture oracle and use it in all exhaustive hand and nuts calculations. Keep the solver ranker solely on the cross-check side, and test representative categories and tie-breakers against explicit expected ranks.\n```\n\n<code>ⓘ Copy this prompt and use it to remediate the issue with your preferred AI generation tools</code>\n</details>\n\n[Dismiss ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812?action=dismiss&origin=git) | [View ↗](https://app.qodo.ai/findings/09d31e43-188d-4d5e-9ef3-fa8fb507c812)",
       "severity": "P2",
-      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
-      "duplicate_of": null,
+      "technical_root_cause": "Same shared-five-card-evaluator problem described by PRRT_kwDOH_b8eM7H6XIX: both purported oracle and solver comparison use rows_export._evaluate_five.",
+      "duplicate_of": "PRRT_kwDOH_b8eM7H6XIX",
       "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
-      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
+      "regression_test": "Missing: a truly independent five-card evaluator and category/tie-breaker cross-check remain required on the canonical 6XIX finding.",
       "corrective_commit_sha": null,
-      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+      "validation_result": "No independent evaluator exists at the current head; the duplicate shares the canonical unresolved correction gap.",
+      "final_disposition": "DUPLICATE",
+      "provisional_disposition": "DUPLICATE",
+      "disposition_basis": "Duplicate observation of the same root cause as PRRT_kwDOH_b8eM7H6XIX; do not treat the duplicate as independently fixed."
     },
     {
       "pr": 738,
@@ -9469,15 +9469,15 @@
       "latest_comment_author": "chatgpt-codex-connector",
       "latest_comment": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Validate source identities before accepting parser attestation**\n\nIf the MPF parser, header, or validation harness changes without changing the generated tree JSON, the old attestation still passes these checks. The generator then publishes the current native source hashes alongside `PASSED` parser validation even though the recorded parser binary validated different sources. This defeats the source binding that the preflight is intended to provide. Compare the attestation's parser/header/harness hashes with the corresponding current files and reject stale attestations before reporting success.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
       "severity": "P2",
-      "technical_root_cause": "Not yet independently verified; current review observation has no corrective owner reply or finding-specific validation in the thread snapshot.",
+      "technical_root_cause": "Parser attestation acceptance checked the tree manifest, tree count and PASSED result but did not compare the attested parser/header/harness and generator source digests with current bytes.",
       "duplicate_of": null,
       "reproduction_procedure": "See the exact review observation in the linked GitHub thread.",
-      "regression_test": "Missing: no finding-specific regression or current correction evidence in the live thread comments.",
-      "corrective_commit_sha": null,
-      "validation_result": "No finding-specific correction evidence was present on the inspected PR head; resolved GitHub state alone is not treated as proof.",
-      "final_disposition": "BLOCKED",
-      "provisional_disposition": "BLOCKED",
-      "disposition_basis": "New finding row; retain BLOCKED until a specific correction and validation are evidenced. Thread state is recorded independently."
+      "regression_test": "tests/test_materialize_prospective_economic_v21.py::test_native_action_preflight_binds_exact_tree_actions_and_parent",
+      "corrective_commit_sha": "2af92f470b8cbb00b9642c61c543e99237d3e363",
+      "validation_result": "Current preflight compares parser_attestation.source_sha256 with native_source_hashes() plus implementation_source_hashes(). The regression mutates the attested Python source digest and requires rejection with “source hashes do not match current bytes”; it also checks attestation and parent bindings.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "disposition_basis": "The fix is present on the inspected #738 head and has a mutation regression for changed source identity. The GitHub thread remains unresolved; its state is not changed by this technical disposition."
     },
     {
       "pr": 738,
@@ -9803,7 +9803,7 @@
     },
     "thread_count": 204,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T04:25:30Z",
+    "verified_at": "2026-12-23T04:31:20Z",
     "github_resolved": 197,
     "github_unresolved": 7,
     "github_outdated": 132,
@@ -9959,20 +9959,20 @@
     ]
   },
   "disposition_counts": {
-    "github_resolved": 197,
-    "github_unresolved": 7,
+    "github_resolved": 198,
+    "github_unresolved": 6,
     "github_outdated": 132,
-    "technical_fixed": 103,
-    "technical_blocked": 98,
+    "technical_fixed": 105,
+    "technical_blocked": 94,
     "policy": "Thread state reflects current GitHub; technical disposition requires evidence and is tracked independently.",
-    "technical_duplicate": 2,
+    "technical_duplicate": 4,
     "technical_already_fixed": 1,
     "technical_obsolete": 0,
     "per_disposition": {
       "ALREADY_FIXED": 1,
-      "BLOCKED": 98,
-      "DUPLICATE": 2,
-      "FIXED": 103
+      "BLOCKED": 94,
+      "DUPLICATE": 4,
+      "FIXED": 105
     }
   },
   "codacy_audit": [
@@ -10052,7 +10052,7 @@
     }
   ],
   "artifact_identity_snapshot": {
-    "captured_at": "2026-12-23T04:25:30Z",
+    "captured_at": "2026-12-23T04:31:20Z",
     "artifacts": [
       {
         "pr": 728,
@@ -10104,7 +10104,7 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T04:25:30Z",
+    "captured_at": "2026-12-23T04:31:20Z",
     "pr_count": 37,
     "combined_check_runs": {
       "total": 1349,
