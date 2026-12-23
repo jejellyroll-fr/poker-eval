@@ -639,7 +639,7 @@ follows.
 when it includes the explicit `combo_columns` permutation (`cards_mask` plus
 `source_column`) and one action-probability vector per source column. The
 adapter checks that the masks exactly cover the frozen development hero range,
-the actor, board, action history, root, tree, action map and weighted ranges
+the actor, first-to-act seat, board, action history, root, tree, action map and weighted ranges
 match the frozen context, and the ordered native actions and normalized
 vectors are valid. It emits rows sorted by `cards_mask` while retaining each
 original source column and the fixture, range, tree and action map hashes.

@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import native_action_preflight_v21 as preflight
+
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6.json"
 NATIVE_PATH = ROOT / "research/strategy_generalization/fixtures/prospective-economic-factorial-v21-native-action-preflight-1.json"
@@ -84,9 +86,30 @@ def bind_profile_rows(
         raise ComboProfileError("combo profile binding is restricted to development contexts")
     if native_context.get("status") != "SUPPORTED_STRUCTURAL_PREFLIGHT":
         raise ComboProfileError("profile context lacks exact native structural support")
+    expected_tree = preflight.build_native_tree(source_context)
+    expected_native = preflight.build_action_map(source_context, expected_tree)
+    expected_first_to_act = expected_tree["nodes"][0]["snapshot"]["first_to_act"]
+    if (native_context.get("tree") != expected_tree or
+            native_context.get("tree_sha256") != preflight.sha256(expected_tree) or
+            native_context.get("action_map") != expected_native["action_map"] or
+            native_context.get("action_map_sha256") !=
+            preflight.sha256(expected_native["action_map"])):
+        raise ComboProfileError("native tree or action map differs from its reconstructed context")
+    expected_parent_hash = preflight.sha256(fixture)
+    if native.get("parent_fixture_sha256") != expected_parent_hash:
+        raise ComboProfileError("native preflight is not bound to the supplied fixture")
+    if (native_context.get("split") != source_context.get("split") or
+            native_context.get("stratum") != source_context.get("stratum") or
+            native_context.get("board_family_id") !=
+            source_context.get("board_family_id")):
+        raise ComboProfileError("native context metadata differs from frozen fixture")
+    if (source_context.get("first_to_act") != expected_first_to_act or
+            profile.get("first_to_act") != expected_first_to_act):
+        raise ComboProfileError("source first-to-act seat differs from reconstructed native root")
     hero_seat = source_context.get("hero_seat")
-    if (isinstance(profile.get("actor_seat"), bool) or
-            profile.get("actor_seat") != hero_seat):
+    actor_seat = profile.get("actor_seat")
+    if (isinstance(actor_seat, bool) or not isinstance(actor_seat, int) or
+            actor_seat != hero_seat):
         raise ComboProfileError("profile actor must match the frozen hero seat")
     if profile.get("root_node_id") != native_context.get("tree", {}).get("root"):
         raise ComboProfileError("profile root node does not match the native tree root")
@@ -115,6 +138,8 @@ def bind_profile_rows(
         raise ComboProfileError("source action order must exactly match native preflight")
 
     hero_rows = source_context.get(f"range{hero_seat}_rows", [])
+    if not hero_rows:
+        raise ComboProfileError("frozen hero range is empty")
     expected_masks = {_mask(row.get("hand", "")) for row in hero_rows}
     if len(expected_masks) != len(hero_rows):
         raise ComboProfileError("frozen hero range contains duplicate physical combos")
@@ -162,7 +187,10 @@ def bind_profile_rows(
         for value in vector:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ComboProfileError("action probability must be numeric")
-            probability = float(value)
+            try:
+                probability = float(value)
+            except (OverflowError, TypeError, ValueError):
+                raise ComboProfileError("action probability must be finite and representable") from None
             if not math.isfinite(probability) or probability < 0 or probability > 1:
                 raise ComboProfileError("action probability must be finite and in [0, 1]")
             probabilities.append(probability)
@@ -189,7 +217,7 @@ def bind_profile_rows(
         "actor_seat": hero_seat,
         "board": source_context["board"],
         "action_history_identity": source_context["action_history_identity"],
-        "first_to_act": source_context["first_to_act"],
+        "first_to_act": expected_first_to_act,
         "root_node_id": profile["root_node_id"],
         "ordered_actions": expected_ids,
         "context_sha256": _canonical_sha(source_context),
