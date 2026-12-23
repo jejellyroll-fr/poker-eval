@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 import materialize_prospective_economic_v21 as physical
+import native_action_preflight_v21 as native_preflight
 import prospective_economic_v21_design as design
 
 
@@ -195,4 +196,56 @@ def test_generation_five_full_house_taxonomy_uses_category_maximum() -> None:
                 assert row["hero_compatible_best_opponent_rank"] == list(
                     physical.independent_compatible_nuts(board, hero))
                 physical._validate_context(row)
+
+
+def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-5.json")
+    fixture_bytes = fixture_path.read_bytes()
+    output_path = (ROOT / "research/strategy_generalization/fixtures/"
+                   "prospective-economic-factorial-v21-native-action-preflight-1.json")
+    output_bytes = output_path.read_bytes()
+    document = json.loads(output_bytes)
+    output_hash = output_path.with_suffix(output_path.suffix + ".sha256").read_text().split()[0]
+    assert hashlib.sha256(output_bytes).hexdigest() == output_hash
+    assert document["parent_fixture_sha256"] == hashlib.sha256(fixture_bytes).hexdigest()
+    assert native_preflight.canonical_bytes(native_preflight.build_preflight(
+        json.loads(fixture_bytes))) == output_bytes
+    for source_path, source_hash in document["native_tree_source_sha256"].items():
+        assert hashlib.sha256((ROOT / source_path).read_bytes()).hexdigest() == source_hash
+    assert document["context_count"] == document["supported_context_count"] == 150
+    assert document["candidate_outcomes_read"] is False
+    assert document["parser_validation_status"].startswith("NOT RUN")
+    assert document["execution_status"].startswith("NOT EXECUTABLE")
+    for row in document["contexts"]:
+        tree = row["tree"]
+        assert native_preflight.sha256(tree) == row["tree_sha256"]
+        assert native_preflight.sha256(row["action_map"]) == row["action_map_sha256"]
+        assert [action["semantic_action_id"] for action in row["action_map"]] == [
+            "CHECK", "RAISE_25", "RAISE_33", "RAISE_50", "RAISE_75", "RAISE_100"
+        ]
+        assert row["support"]["CHECK"]["native_label"] == "CALL"
+        assert len(tree["betProfiles"][0]["sizes"]) == 5
+        assert tree["betProfiles"][0]["pot_sizing"] is True
+        for action in row["action_map"][1:]:
+            assert action["exact"] is True
+            assert action["native_label"] == action["semantic_action_id"]
+        for support in row["support"].values():
+            assert support["status"] == "SUPPORTED_STRUCTURAL_PREFLIGHT"
+            assert support["native_tree_sha256"] == row["tree_sha256"]
+    for split in ("development", "validation", "final_test"):
+        for stratum in design.STRATA:
+            gate = document["per_split_stratum_sizing_support_gate"][stratum][split]
+            assert set(gate) == set(native_preflight.SEMANTIC_ACTIONS)
+            assert all(value["supported_context_count"] == 4 for value in gate.values())
+
+
+def test_native_action_preflight_rejects_nearest_size_substitution() -> None:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-5.json")
+    fixture = json.loads(fixture_path.read_bytes())
+    context = fixture["contexts"][0]
+    context["stack"] = context["pot"] - 1
+    with pytest.raises(ValueError, match="effective stack must exceed the pot"):
+        native_preflight.build_native_tree(context)
 
