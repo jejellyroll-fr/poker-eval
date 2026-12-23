@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "snapshot_at": "2026-12-23T01:49:50Z",
+  "snapshot_at": "2026-12-23T01:55:21Z",
   "repository": "jejellyroll-fr/poker-eval",
   "default_branch": {
     "name": "master",
@@ -2064,7 +2064,7 @@
       "title": "[555] Freeze prospective economic hybrid validation protocol",
       "url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "headRefName": "codex/555-prospective-economic-protocol",
-      "headRefOid": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "headRefOid": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "baseRefName": "codex/555-heldout-campaign",
       "baseRefOid": "7fc67bd190732695707e1533ded23235e39addf4",
       "isDraft": false,
@@ -2100,17 +2100,17 @@
         "snapshot": {
           "total": 36,
           "queued": 33,
-          "pending": 0,
+          "pending": 1,
           "success": 0,
           "skipped": 2,
-          "failure": 1,
+          "failure": 0,
           "other": 0
         },
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "action_required",
-            "annotations": 6
+            "status": "pending",
+            "conclusion": null,
+            "annotations": null
           }
         ]
       },
@@ -2121,16 +2121,16 @@
       "check_snapshot": {
         "total": 36,
         "queued": 33,
-        "pending": 0,
+        "pending": 1,
         "success": 0,
         "skipped": 2,
-        "failure": 1,
+        "failure": 0,
         "other": 0,
         "codacy": [
           {
-            "status": "completed",
-            "conclusion": "action_required",
-            "annotations": 6
+            "status": "pending",
+            "conclusion": null,
+            "annotations": null
           }
         ]
       }
@@ -2187,9 +2187,9 @@
         },
         "codacy": [
           {
-            "status": "in_progress",
+            "status": "pending",
             "conclusion": null,
-            "annotations": 0
+            "annotations": null
           }
         ]
       },
@@ -2207,9 +2207,9 @@
         "other": 0,
         "codacy": [
           {
-            "status": "in_progress",
+            "status": "pending",
             "conclusion": null,
-            "annotations": 0
+            "annotations": null
           }
         ]
       }
@@ -7418,7 +7418,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxLgK",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023180752",
@@ -7449,7 +7449,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxLgR",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023180759",
@@ -7480,7 +7480,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJh",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206925",
@@ -7511,7 +7511,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJo",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206938",
@@ -7542,7 +7542,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJs",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206942",
@@ -7573,7 +7573,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJw",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206947",
@@ -7604,7 +7604,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ2",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206958",
@@ -7635,7 +7635,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ5",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206962",
@@ -7666,7 +7666,7 @@
       "pr": 728,
       "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
       "pr_title": "[555] Freeze prospective economic hybrid validation protocol",
-      "head_sha": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "head_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
       "base_branch": "codex/555-heldout-campaign",
       "thread_id": "PRRT_kwDOH_b8eM7HxPJ_",
       "thread_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728#discussion_r5023206974",
@@ -9217,7 +9217,7 @@
     },
     "thread_count": 192,
     "has_next_page_remaining": false,
-    "verified_at": "2026-12-23T01:49:50Z",
+    "verified_at": "2026-12-23T01:55:21Z",
     "github_resolved": 192,
     "github_unresolved": 0,
     "github_outdated": 128,
@@ -9400,10 +9400,12 @@
     },
     {
       "pr": 728,
-      "head": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
-      "status": "ACTION_REQUIRED",
-      "annotations": 6,
-      "assessment": "Current #728 head 4d9a15b Codacy action_required with 6 annotations; findings remain a separate hosted-analysis blocker from ledger correctness."
+      "head": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
+      "status": "PENDING",
+      "annotations": null,
+      "assessment": "The new current #728 head 57a8075 Codacy check is pending; 6 annotations belonged to prior head 4d9a15b and are not current.",
+      "prior_head": "4d9a15b9219ddfaf44c5ba62ac0b2c74629852b0",
+      "prior_head_action_required_annotations": 6
     },
     {
       "pr": 734,
@@ -9437,13 +9439,13 @@
       "pr": 729,
       "prior_head": "efd3629d55e742c2e3fc175c79857ed26e81542c",
       "head": "f42c95a0d76491afdb3c3d28ce855ed71604cb3d",
-      "status": "IN_PROGRESS",
-      "annotations": 0,
-      "assessment": "After focused dual-oracle correction, current Codacy run is in progress; the previous head had success with 0 annotations."
+      "status": "PENDING",
+      "annotations": null,
+      "assessment": "Current #729 Codacy check is pending after f42c95a dual-oracle fix; prior-head findings are not attributed to this pending scan."
     }
   ],
   "artifact_identity_snapshot": {
-    "captured_at": "2026-12-23T01:49:50Z",
+    "captured_at": "2026-12-23T01:55:21Z",
     "artifacts": [
       {
         "pr": 728,
@@ -9495,24 +9497,47 @@
     ]
   },
   "ci_snapshot": {
-    "captured_at": "2026-12-23T01:49:50Z",
+    "captured_at": "2026-12-23T01:55:21Z",
     "pr_count": 34,
     "combined_check_runs": {
       "total": 1239,
       "queued": 995,
-      "pending": 1,
-      "success": 164,
+      "pending": 2,
+      "success": 163,
       "skipped": 77,
       "failure": 2,
       "other": 0
     },
     "action_required_prs": [
-      728,
       731,
       734
     ],
-    "in_progress_prs": [
+    "pending_prs": [
+      728,
       729
     ]
+  },
+  "supplemental_findings": [
+    {
+      "finding_id": "PR728-development-runner-binary-identity",
+      "pr": 728,
+      "pr_url": "https://github.com/jejellyroll-fr/poker-eval/pull/728",
+      "github_thread_id": null,
+      "thread_url": null,
+      "thread_state": "NO_GITHUB_REVIEW_THREAD",
+      "path": "research/strategy_generalization/run_prospective_economic_v2_development.py",
+      "original_observation": "The development runner accepted an arbitrary binary override, recorded the selected executable SHA, but did not compare that SHA with the frozen native lane identity in the v2 reference-generation artifact.",
+      "technical_root_cause": "Runner trusted the caller-supplied binary path and recorded its digest without binding it to the hash-verified reference-generation artifact and its declared native_lane_binary_sha256.",
+      "final_disposition": "FIXED",
+      "provisional_disposition": "FIXED",
+      "corrective_commit_sha": "57a80757baca21023c3e61ca4fdb61c4a212c53b",
+      "regression_test": "tests/test_prospective_economic_v2_development_runner.py::test_checked_in_generation_pins_the_declared_native_lane; tests/test_prospective_economic_v2_development_runner.py::test_alternate_executable_path_and_content_are_rejected_before_launch",
+      "validation_result": "Three focused runner tests passed; Ruff and git diff --check passed. Validation checks the frozen reference-generation SHA-256 8f856ac7cb9650c0be8c0a7d212cb6bac856db74fb48d681f3ca9ea63f849db7, fixture/protocol parent bindings, declared native-lane SHA-256 d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8, and actual binary bytes before output creation or subprocess launch.",
+      "disposition_basis": "The fix is on the current #728 head and includes a regression that rejects both an alternate executable path and changed executable content before any launch; the record is supplemental evidence and does not change GitHub thread counts."
+    }
+  ],
+  "supplemental_finding_disposition_counts": {
+    "FIXED": 1,
+    "BLOCKED": 0
   }
 }
