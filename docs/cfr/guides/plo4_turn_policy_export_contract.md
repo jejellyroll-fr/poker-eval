@@ -63,7 +63,12 @@ compatible weighted private-hand pairs and the legal river cards for each
 pair. For a four-card turn board and two disjoint four-card hands, it verifies
 40 legal rivers and assigns `1/40` conditional chance to each. The marginal
 river distribution is weighted by the compatible joint range mass. The
-regression fixture has nine compatible pairs and 40 runouts per pair.
+regression fixture has nine compatible pairs and 40 runouts per pair. Private
+hands are identified independent of card ordering, positive weights are
+multiplied with decimal arithmetic so finite inputs do not underflow or
+overflow, and an explicit 4,096-pair Cartesian cap is checked before pair
+rows are materialized. `joint_weight` and `joint_weighted_mass` are JSON
+numbers when representable as finite floats and decimal strings otherwise.
 
 The independent chance foundation remains a separate range-compatibility
 check. The native producer binds policy rows to the same legal-river chance
@@ -89,7 +94,20 @@ completed solver. The broader contract still requires:
   river chance semantics.
 
 The validator rejects heuristic producers, incomplete combo coverage, swapped
-range order, invalid probabilities, unsupported chance semantics, and stale
-export hashes. Tests exercise those boundaries. The bounded producer does not
-claim conformance to the broader contract because its action histories,
-multi-size nodes, and turn-to-river continuation are unsupported.
+range order, malformed board cards, duplicate physical combos, missing
+compatible positive joint mass, duplicate actions, policy rows that differ
+from the declared tree-action list, invalid probabilities, unsupported chance
+semantics, and stale export hashes. Range and policy hashes are recomputed from
+canonical content; `1` and `1.0` have the same weight identity and card
+permutations have the same physical-hand identity. A tree hash binds the
+in-document node/action declarations, but those declarations are not compared
+with an independently trusted native tree artifact.
+
+No trusted native tree or policy artifacts exist for this broader contract.
+The accepted input status is `unverified_native_claim`, and the returned
+validation object explicitly reports `provenance_status: UNVERIFIED`. The
+validator therefore checks structural integrity and internal hash bindings;
+it does not certify solver origin, actual tree legality, iteration/averaging
+mode, or strategic correctness. The bounded producer does not claim conformance
+to the broader contract because its action histories, multi-size nodes, and
+turn-to-river continuation are unsupported.
