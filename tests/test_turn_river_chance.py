@@ -76,3 +76,37 @@ def test_incompatible_private_combo_pairs_are_excluded():
     assert result["compatible_pair_count"] == 1
     assert result["pair_rows"][0]["seat0_cards"] == "QsQhJsJh"
 
+
+def test_reordered_copy_of_one_physical_hand_is_rejected():
+    with pytest.raises(TurnRiverChanceError, match="duplicate"):
+        enumerate_turn_river_chance("2c3c4c5c", [
+            [
+                {"cards": "AsAhKsKh", "weight": 1.0},
+                {"cards": "KhKsAhAs", "weight": 1.0},
+            ],
+            [{"cards": "AcAdKcKd", "weight": 1.0}],
+        ])
+
+
+@pytest.mark.parametrize("weight", [1e-200, 1e200, 1e308])
+def test_range_weight_scale_does_not_remove_positive_joint_mass(weight):
+    result = enumerate_turn_river_chance("2c3c4c5c", [
+        [{"cards": "AsAhKsKh", "weight": weight}],
+        [{"cards": "AcAdKcKd", "weight": weight}],
+    ])
+    assert result["compatible_pair_count"] == 1
+    assert result["marginal_probability_sum"] == pytest.approx(1.0, abs=1e-14)
+
+
+def test_oversized_cartesian_pair_output_is_rejected_before_materialization():
+    from itertools import combinations
+
+    from turn_river_chance import DECK
+
+    hands = ["".join(cards) for cards in combinations(DECK, 4)][:65]
+    with pytest.raises(TurnRiverChanceError, match="pair limit"):
+        enumerate_turn_river_chance("2c3c4c5c", [
+            [{"cards": cards, "weight": 1.0} for cards in hands],
+            [{"cards": cards, "weight": 1.0} for cards in hands],
+        ])
+
