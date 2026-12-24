@@ -85,7 +85,7 @@ static int mask_uses_only_ranks(StdDeck_CardMask mask, int first_rank)
 static int shortdeck_validate_deal(StdDeck_CardMask pockets[],
                                    StdDeck_CardMask board,
                                    StdDeck_CardMask dead, int npockets,
-                                   int nboard)
+                                   int nboard, int allow_combined_dead)
 {
   StdDeck_CardMask used, overlap;
   if (!pockets || npockets < 1 || npockets > ENUM_MAXPLAYERS ||
@@ -93,18 +93,20 @@ static int shortdeck_validate_deal(StdDeck_CardMask pockets[],
       pe_shortdeck_validate_cards(dead) || StdDeck_numCards(board) != nboard)
     return 1;
   StdDeck_CardMask_AND(overlap, board, dead);
-  if (!StdDeck_CardMask_IS_EMPTY(overlap))
+  if (!allow_combined_dead && !StdDeck_CardMask_IS_EMPTY(overlap))
     return 1;
-  StdDeck_CardMask_OR(used, board, dead);
+  used = board;
   for (int i = 0; i < npockets; ++i)
   {
     if (pe_shortdeck_validate_cards(pockets[i]) || StdDeck_numCards(pockets[i]) != 2)
       return 1;
     StdDeck_CardMask_AND(overlap, used, pockets[i]);
-    if (!StdDeck_CardMask_IS_EMPTY(overlap))
+    if (!StdDeck_CardMask_IS_EMPTY(overlap) ||
+        (!allow_combined_dead && StdDeck_CardMask_ANY_SET(dead, pockets[i])))
       return 1;
     StdDeck_CardMask_OR(used, used, pockets[i]);
   }
+  StdDeck_CardMask_OR(used, used, dead);
   return StdDeck_numCards(used) + 5 - nboard > ShortDeck_N_CARDS;
 }
 
@@ -1798,7 +1800,7 @@ static int enumExhaustive_with_override(
   int idx;
 
   if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
-      (!result || shortdeck_validate_deal(pockets, board, dead, npockets, nboard)))
+      (!result || shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem)))
     return 1;
   enumResultClear(result);
   if (npockets > ENUM_MAXPLAYERS)
@@ -2813,7 +2815,7 @@ static int enumSample_with_override(
   int numCards;
 
   if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
-      (!result || niter < 1 || shortdeck_validate_deal(pockets, board, dead, npockets, nboard)))
+      (!result || niter < 1 || shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem)))
     return 1;
   enumResultClear(result);
   if (npockets > ENUM_MAXPLAYERS)

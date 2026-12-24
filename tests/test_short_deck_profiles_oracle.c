@@ -355,7 +355,11 @@ static void test_selected_suits_and_validation(void)
     TEST_ASSERT_EQUAL_UINT(19, result.nsamples);
     enumResultFree(&result);
     enumResultClear(&result);
-    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem, pockets, board,
+    /* Historical game accepts a combined exclusion mask. Explicit profiles
+     * require dead cards to be disjoint from the known deal. */
+    TEST_ASSERT_EQUAL_INT(0, enumExhaustive(game_sdholdem, pockets, board,
+                                          pockets[0], 2, 5, 0, &result));
+    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem_straight_first, pockets, board,
                                           pockets[0], 2, 5, 0, &result));
     TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem, pockets, board,
                                           bad, 2, 5, 0, &result));
