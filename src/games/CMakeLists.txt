@@ -12,6 +12,7 @@ set(GAMES_SOURCES
     rules_pineapple.c
     rules_badugi.c
     badugi_eval.c
+    split_draw.c
     triple_draw.c
     deck_manila.c
     wildcard_policy.c
