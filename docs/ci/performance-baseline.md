@@ -101,8 +101,8 @@ All values are medians unless said otherwise; times are in minutes.
   It does not depend on the sizes chosen for the other strata. It overlaps the
   other two columns.
 - **Use 145.9 as the runner-minute "before".** Other views can be lower only
-  because some macOS Intel jobs never got a runner, not because they were
-  cheaper.
+  because some jobs, mostly macOS Intel, never got a runner, not because they
+  were cheaper.
 
 Runner-minutes by OS, all-green sets (medians, so they do not add up exactly):
 macOS Intel 62.3, Linux x64 56.4, Windows 19.1, Linux arm64 8.2.
@@ -165,8 +165,9 @@ Facts:
   of a user (or a token acting for one), not by a concurrency group.
 
 Inference: hundreds of cancellations within minutes point to a script or an API
-loop, as the web interface cancels one run at a time. **Who or what issued it is
-unknown** from the API data.
+loop, as the web interface cancels one run at a time. The sampled annotations all name
+the same account; **which person, script or session used it is unknown** from
+the API data.
 
 Why they were still queued: the backlog was hours long. In a separate look at
 229 successful or failed runs created between 19:00 and 22:00 UTC on 22
