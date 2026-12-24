@@ -272,6 +272,26 @@ if __name__ == "__main__":
                 skip_match=match)
             self.assertEqual(ok, expected, record["reason"])
 
+    def test_a_body_that_would_never_run_is_red(self):
+        header = "import unittest\n"
+        sources = {
+            "tests/test_async.py": "async def test_a():\n    assert False\n",
+            "tests/test_generator.py": "def test_a():\n    assert False\n    yield\n",
+            "tests/test_method.py": header + "class T(unittest.TestCase):\n"
+            "    async def test_a(self):\n        self.fail()\n",
+        }
+        for path, source in sources.items():
+            with self.subTest(path=path):
+                self.write(path, source)
+                ok, record = python_tests.run_file(self.root, path, "cases", "normal")
+                self.assertFalse(ok)
+                self.assertIn("never run", record["output"])
+        path = "tests/test_isolated.py"
+        self.write(path, header + "class T(unittest.IsolatedAsyncioTestCase):\n"
+                   "    async def test_a(self):\n        pass\n")
+        ok, record = python_tests.run_file(self.root, path, "cases", "normal")
+        self.assertTrue(ok, record["output"])
+
     def test_zero_cases_is_red(self):
         self.write("tests/test_none.py",
                    "import unittest\nclass T(unittest.TestCase):\n    pass\n")

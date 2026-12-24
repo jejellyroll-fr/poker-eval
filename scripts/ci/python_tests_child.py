@@ -93,6 +93,20 @@ def function_cases(module):
         yield unittest.FunctionTestCase(value, description=name)
 
 
+def reject_never_run(suite):
+    """Calling an `async def` or a generator runs none of its body, and the
+    case would pass.  IsolatedAsyncioTestCase awaits its coroutines itself."""
+    for case in suite:
+        if isinstance(case, unittest.FunctionTestCase):
+            body = case._testFunc
+        else:
+            body = getattr(case, case._testMethodName, None)
+        if inspect.isgeneratorfunction(body) or inspect.isasyncgenfunction(body) \
+                or (inspect.iscoroutinefunction(body) and not isinstance(
+                    case, unittest.IsolatedAsyncioTestCase)):
+            raise SystemExit("%s: its body would never run" % case.id())
+
+
 def run_cases(path, root):
     name = os.path.splitext(os.path.relpath(path, root))[0].replace(os.sep, ".")
     if not all(part.isidentifier() for part in name.split(".")):
@@ -107,6 +121,7 @@ def run_cases(path, root):
     suite = unittest.TestSuite()
     suite.addTests(flatten(unittest.defaultTestLoader.loadTestsFromModule(module)))
     suite.addTests(function_cases(module))
+    reject_never_run(suite)
     result = unittest.TextTestRunner(verbosity=1).run(suite)
     skipped = ["%s: %s" % (case.id(), reason) for case, reason in result.skipped]
     status = 0 if result.wasSuccessful() else 1
