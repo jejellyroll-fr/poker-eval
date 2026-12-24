@@ -122,7 +122,7 @@ static void check_hand(const int *cards, int n, int trips_first)
 static void test_exhaustive_five(void)
 {
     const unsigned expected_counts[9] = {122400, 193536, 36288, 16128, 6120,
-                                         480, 1728, 288, 24};
+                                         1728, 480, 288, 24};
     unsigned counts[2][9] = {{0}};
     for (int a = 0; a < 32; ++a)
     for (int b = a+1; b < 33; ++b)
@@ -226,13 +226,23 @@ static void test_equity_reference(void)
                 enum_result_t result;
                 enumResultClear(&result);
                 int game = p ? game_sdholdem : game_sdholdem_straight_first;
-                TEST_ASSERT_EQUAL_INT(1, CalculateEquityForRanges(
-                    game, ranges, 2, board, dead, 2, false, 0, 0, &result));
+                ShortDeck_CardMask ordered[2] = {hands[reverse], hands[1-reverse]};
+                TEST_ASSERT_EQUAL_INT(0, enumExhaustive(
+                    game, ordered, board, dead, 2, 3, 0, &result));
                 TEST_ASSERT_EQUAL_UINT(406, result.nsamples);
                 TEST_ASSERT_EQUAL_UINT(wtl[reverse ? 2 : 0], result.nwinhi[0]);
                 TEST_ASSERT_EQUAL_UINT(wtl[1], result.ntiehi[0]);
                 TEST_ASSERT_EQUAL_UINT(wtl[reverse ? 0 : 2], result.nlosehi[0]);
                 double ev = (2.0 * wtl[reverse ? 2 : 0] + wtl[1]) / 812.0;
+                TEST_ASSERT_DOUBLE_WITHIN(1e-12, ev, result.ev[0] / result.nsamples);
+                enumResultFree(&result);
+                enumResultClear(&result);
+                TEST_ASSERT_EQUAL_INT(1, CalculateEquityForRanges(
+                    game, ranges, 2, board, dead, 2, false, 0, 0, &result));
+                TEST_ASSERT_EQUAL_UINT(1, result.nsamples);
+                TEST_ASSERT_EQUAL_UINT(wtl[reverse ? 2 : 0], result.nwinhi[0]);
+                TEST_ASSERT_EQUAL_UINT(wtl[1], result.ntiehi[0]);
+                TEST_ASSERT_EQUAL_UINT(wtl[reverse ? 0 : 2], result.nlosehi[0]);
                 TEST_ASSERT_DOUBLE_WITHIN(1e-12, ev, result.ev[0]);
                 TEST_ASSERT_DOUBLE_WITHIN(1e-12, 1.0-ev, result.ev[1]);
                 enumResultFree(&result);
@@ -262,10 +272,18 @@ static void test_sampled_equity_fixed_seed(void)
             enum_result_t result;
             enumResultClear(&result);
             pe_rng_seed_current(764003);
+            TEST_ASSERT_EQUAL_INT(0, enumSample(
+                p ? game_sdholdem : game_sdholdem_straight_first,
+                hands, board, dead, 2, 3, 100000, 0, &result));
+            TEST_ASSERT_EQUAL_UINT(100000, result.nsamples);
+            TEST_ASSERT_DOUBLE_WITHIN(0.009487, expected, result.ev[0] / result.nsamples);
+            enumResultFree(&result);
+            enumResultClear(&result);
+            pe_rng_seed_current(764003);
             TEST_ASSERT_EQUAL_INT(1, CalculateEquityForRanges(
                 p ? game_sdholdem : game_sdholdem_straight_first,
                 ranges, 2, board, dead, 2, true, 100000, 0, &result));
-            TEST_ASSERT_EQUAL_UINT(100000, result.nsamples);
+            TEST_ASSERT_EQUAL_UINT(1, result.nsamples);
             TEST_ASSERT_DOUBLE_WITHIN(0.009487, expected, result.ev[0]);
             TEST_ASSERT_DOUBLE_WITHIN(1e-12, 1.0, result.ev[0]+result.ev[1]);
             if (repeat) TEST_ASSERT_DOUBLE_WITHIN(1e-12, previous, result.ev[0]);
@@ -275,6 +293,81 @@ static void test_sampled_equity_fixed_seed(void)
     }
 }
 
+static void test_selected_suits_and_validation(void)
+{
+    /* A-6-7-8-9 on the board, plus two eights in the pocket. */
+    int cards[] = {parse_card("6s"), parse_card("7d"), parse_card("9h"),
+                   parse_card("8c"), parse_card("Ac"), parse_card("8d"),
+                   parse_card("8h")};
+    for (int a = 0; a < 4; ++a)
+    for (int b = 0; b < 4; ++b) if (b != a)
+    for (int c = 0; c < 4; ++c) if (c != a && c != b)
+    for (int d = 0; d < 4; ++d) if (d != a && d != b && d != c)
+    {
+        int permutation[] = {a,b,c,d}, permuted[7];
+        for (int i = 0; i < 7; ++i)
+            permuted[i] = permutation[suit_of(cards[i])] * 9 + cards[i] % 9;
+        ShortDeck_CardMask mask = mask_of(permuted, 7);
+        for (int p = 0; p < 2; ++p)
+        {
+            HandVal value, selected_value, repeat_value;
+            ShortDeck_CardMask selected, repeat, outside, complement;
+            TEST_ASSERT_EQUAL_INT(0, pe_shortdeck_evaluate_best(
+                mask, 7, profile(p), &value, &selected));
+            TEST_ASSERT_EQUAL_UINT32(oracle_best(cards, 7, p), value);
+            TEST_ASSERT_EQUAL_INT(5, StdDeck_numCards(selected));
+            StdDeck_CardMask_NOT(complement, mask);
+            StdDeck_CardMask_AND(outside, selected, complement);
+            TEST_ASSERT_TRUE(StdDeck_CardMask_IS_EMPTY(outside));
+            TEST_ASSERT_EQUAL_INT(0, pe_shortdeck_evaluate(
+                selected, 5, profile(p), &selected_value));
+            TEST_ASSERT_EQUAL_UINT32(value, selected_value);
+            TEST_ASSERT_EQUAL_INT(0, pe_shortdeck_evaluate_best(
+                mask, 7, profile(p), &repeat_value, &repeat));
+            StdDeck_CardMask_AND(outside, selected, repeat);
+            TEST_ASSERT_EQUAL_INT(5, StdDeck_numCards(outside));
+            TEST_ASSERT_EQUAL_UINT32(value, repeat_value);
+        }
+    }
+
+    ShortDeck_CardMask mask = mask_of(cards, 7), bad, dead, pockets[2], board;
+    HandVal value = 123;
+    StdDeck_CardMask_RESET(bad);
+    StdDeck_CardMask_SET(bad, StdDeck_MAKE_CARD(StdDeck_Rank_2, 0));
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_validate_cards(bad));
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_evaluate(mask, 4, profile(0), &value));
+    TEST_ASSERT_EQUAL_UINT32(123, value);
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_evaluate(mask, 6, profile(0), &value));
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_evaluate(mask, 7, (shortdeck_profile_t)99, &value));
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_evaluate(mask, 7, profile(0), NULL));
+    TEST_ASSERT_EQUAL_INT(-1, pe_shortdeck_evaluate_best(mask, 7, profile(0), &value, NULL));
+
+    board = mask_of(cards, 5);
+    pockets[0] = mask_of(cards+5, 2);
+    int other[] = {parse_card("Ks"), parse_card("Qd")};
+    pockets[1] = mask_of(other, 2);
+    StdDeck_CardMask_RESET(dead);
+    enum_result_t result;
+    enumResultClear(&result);
+    TEST_ASSERT_EQUAL_INT(0, enumSample(game_sdholdem, pockets, board, dead,
+                                       2, 5, 19, 0, &result));
+    TEST_ASSERT_EQUAL_UINT(19, result.nsamples);
+    enumResultFree(&result);
+    enumResultClear(&result);
+    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem, pockets, board,
+                                          pockets[0], 2, 5, 0, &result));
+    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem, pockets, board,
+                                          bad, 2, 5, 0, &result));
+    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem, pockets, board,
+                                          dead, 2, 4, 0, &result));
+    TEST_ASSERT_EQUAL_INT(1, enumSample(game_sdholdem, pockets, board, dead,
+                                       2, 5, 0, 0, &result));
+    pockets[1] = pockets[0];
+    TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game_sdholdem_straight_first,
+                                          pockets, board, dead, 2, 5, 0, &result));
+    enumResultFree(&result);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -282,5 +375,6 @@ int main(void)
     RUN_TEST(test_best_five_of_six_and_seven);
     RUN_TEST(test_equity_reference);
     RUN_TEST(test_sampled_equity_fixed_seed);
+    RUN_TEST(test_selected_suits_and_validation);
     return UNITY_END();
 }
