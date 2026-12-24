@@ -78,7 +78,7 @@ def _ranking_cards(cards):
     result = []
     for card in cards:
         if isinstance(card, str):
-            if len(card) != 2 or card == "__":
+            if len(card) != 2 or not card.isascii() or card == "__":
                 raise ValueError("invalid or unknown card: " + card)
             try:
                 card = _pokereval.string2card(card)
@@ -129,6 +129,8 @@ meaning that the card is unknown.
                 "direction": direction,
                 "hand_cards": counts,
                 "omaha_board": name in ("high", "low_8"),
+                "omaha_cards": ({"hand_cards": (4, 6), "board_cards": (3, 5)}
+                                if name in ("high", "low_8") else None),
                 "operations": {
                     "rank": True, "winners": bool(games),
                     "exact_equity": bool(games), "sampled_equity": bool(games),

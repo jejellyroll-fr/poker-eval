@@ -334,7 +334,8 @@ class ExplicitRankingTest(unittest.TestCase):
     def test_invalid_and_unsupported(self):
         hand = "As 2d 3c 4h 5s".split()
         self.assertEqual(self.pe.rank("a5", hand[:4])["status"], "insufficient_cards")
-        for invalid in (hand + ["As"], ["__"] + hand[1:], hand + ["6c", "7c", "8c"]):
+        for invalid in (hand + ["As"], ["__"] + hand[1:], hand + ["6c", "7c", "8c"],
+                        ["éS"] + hand[1:], ["\ud800s"] + hand[1:]):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.pe.rank("a5", invalid)
         with self.assertRaises(ValueError):
@@ -351,6 +352,13 @@ class ExplicitRankingTest(unittest.TestCase):
         self.assertTrue(caps["rules"]["badugi"]["operations"]["exact_equity"])
         self.assertFalse(caps["rules"]["razz_27"]["operations"]["exact_equity"])
         self.assertFalse(caps["rules"]["razz_27"]["operations"]["winners"])
+        for rule in ("high", "low_8"):
+            self.assertEqual(caps["rules"][rule]["omaha_cards"],
+                             {"hand_cards": (4, 6), "board_cards": (3, 5)})
+        self.assertIsNone(caps["rules"]["razz_27"]["omaha_cards"])
+        for operation in (self.pe.winners, self.pe.poker_eval):
+            with self.subTest(operation=operation), self.assertRaises(RuntimeError):
+                operation(game="razz_27", pockets=[hand], board=[])
 
 
 if __name__ == "__main__":

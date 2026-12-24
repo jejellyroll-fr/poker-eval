@@ -61,7 +61,7 @@ in the `PokerEval` class documentation.
 
 `PokerEval.ranking_capabilities(version=1)` returns a new dictionary with
 `version` and `rules`. Each canonical rule describes its aliases,
-direction, hand-card bounds, Omaha-board support, operation flags and
+direction, hand-card bounds, Omaha-board support and bounds, operation flags and
 `legacy_games`. The latter lists the historical game names for which
 `winners` and `poker_eval` provide exact and sampled equity. Those APIs
 retain their own dealing rules, board sizes and argument validation.
@@ -74,6 +74,8 @@ components are implemented and tested.
 The legacy `winners` and `poker_eval` accept game names, not canonical
 rule IDs. Their return formats and behavior remain unchanged. A listed
 game can use a different number of dealt cards than the generic rank rule.
+The `omaha_cards` field gives separate hand and board bounds when supported,
+and is `None` otherwise.
 For example, Hold'em accepts two hole cards with a board, whereas
 `rank("high", hand, board)` uses Omaha rules. For Hold'em ranking, pass
 the combined 5–7 cards as the hand.
