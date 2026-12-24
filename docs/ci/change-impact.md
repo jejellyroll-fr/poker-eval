@@ -20,11 +20,15 @@ without a proven parent, unreadable configuration, any error.
 Documents, research, examples and baselines are not excluded by extension: the
 planner looks for who reads them (CTest, workflows, scripts).
 
+A check whose inputs changed outside its own workflow path filter is reported as
+a complementary validation, not as kept: GitHub does not start it.
+
 ## Adding or renaming a pull request job
 
 Catalogue it in `.github/ci/change-impact.yml`. The planner's tests, run by the
-`inventory` job in normal, `-O` and `-OO` modes, fail until it is there. That job
-is not required.
+`inventory` job in normal, `-O` and `-OO` modes, fail until it is there. While
+nothing reads the plan, that shows as a failed step and the job stays green, so
+open the step when you change the planner or a workflow.
 
 ```sh
 python3 -m unittest scripts/ci/tests/test_change_impact.py
@@ -40,6 +44,9 @@ python3 scripts/ci/change_impact.py --base origin/master --head HEAD
    plan would have skipped.
 4. Treat a retargeted pull request as full, or subscribe to `edited`.
 5. Decide the arm64 label and the weekly jobs separately.
+6. Make the planner's test step blocking.
+7. Do not list a path-filtered job as required in a full plan when GitHub would
+   not start it.
 
 The reference search is textual: a test that lists a directory, or builds a path
 from pieces, is not seen. A replay over past pull requests found no planner

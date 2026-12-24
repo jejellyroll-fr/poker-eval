@@ -75,6 +75,10 @@ December, where the job failed on an executed step and no required job failed in
 those runs. Cancelled runs and earlier attempts are invisible to that count, so
 zero is weak evidence.
 
+**Decision (24 December 2026): the macOS Intel tests and `cppcheck` stay on pull
+requests.** No coverage was removed from pull requests, and none of the rows
+below has been applied. They are kept as a record of the options and their cost.
+
 **Safe now** means the signal is kept elsewhere or caught no defect in that
 window. It does not mean the selection mechanism exists: selecting one leg of a
 matrix needs a split job, a computed matrix or change-impact detection.
