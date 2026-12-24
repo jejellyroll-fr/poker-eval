@@ -201,6 +201,41 @@ checks instead of 32. None of those five carries a branch filter now; their
 triggers stay narrowed by `paths`, by the changed files, or by the `macos-arm64`
 label, and `macos-arm64.yml` keeps its filter because its legs run on demand.
 
+## Superseded runs
+
+Every workflow that runs on `pull_request`, except `macos-arm64.yml`, declares
+the same group:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+| Run | Group | Effect |
+|---|---|---|
+| pull request, first attempt | workflow + PR number | a new push cancels the previous revision |
+| any re-run | workflow + run id | cancels nothing, is cancelled by no push |
+| push to `master`, tag, schedule, dispatch | workflow + run id | never cancelled, never left pending |
+
+A group shared by pushes would not be enough even with `cancel-in-progress:
+false`: GitHub keeps one pending run per group and drops the older one. The
+re-run case is why `github.run_attempt` is read: a re-run keeps the event of the
+original run, so a group keyed on the event or the ref would let a re-run of an
+old commit cancel a newer run. The price is that a re-run of the latest revision
+is not cancelled by the next push; cancel it by hand if it is stale.
+
+The one exception is `macos-arm64.yml`, where a push to `master` or
+`development` also supersedes the previous run of that branch, because the
+hosted arm64 pool is scarce and its legs are not required checks (see *macOS
+arm64 legs*).
+
+A pull request gets this behaviour once its merge commit contains the block, so
+a stacked pull request needs it in its head or base branch.
+
+`release.yml` declares no group. `scripts/ci/tests/test_workflow_concurrency.py`
+replays these rules on simulated events.
+
 ## macOS arm64 legs
 
 `macos-arm64.yml` builds and tests on the hosted Apple Silicon image
@@ -228,8 +263,14 @@ first attempt keeps the ref in the group and still supersedes the previous
 push, while a re-run joins a group named after its own run id:
 
 ```yaml
-group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && github.ref || github.run_id }}"
+group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}"
+cancel-in-progress: true
 ```
+
+Only `push` and `pull_request` runs share a group. The nightly and a manual
+dispatch are keyed on their run id, like a re-run, so nothing cancels them. A
+push to `master` that cancels the previous one is specific to this workflow (see
+*Superseded runs*): an intermediate commit can end up without an arm64 run.
 
 ### A `failure` conclusion without a single step
 
