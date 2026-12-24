@@ -101,6 +101,13 @@ jobs:
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
           --no-install-recommends lcov libomp-dev
     
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: cmake-${{ matrix.preset }}
+        compiler: ${{ matrix.compiler }}
+
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
       run: |
@@ -141,6 +148,10 @@ jobs:
         set -e
         cmake --build --preset ${{ matrix.preset }} --parallel
         cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
+
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
 
     - name: Add MinGW build DLLs to PATH
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
