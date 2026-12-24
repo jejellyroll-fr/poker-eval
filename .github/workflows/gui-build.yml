@@ -152,3 +152,35 @@ jobs:
       - name: Headless usage smoke
         shell: bash
         run: SDL_VIDEODRIVER=dummy "${{ matrix.binary }}" --help
+
+      # --help returns before SDL_Init. This starts the event loop on the dummy
+      # video driver, checks it is still running, then asks it to quit: SDL
+      # turns SIGTERM into SDL_QUIT, so a healthy GUI exits with status 0.
+      - name: Headless launch smoke
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_RENDER_DRIVER: software
+        run: |
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/${{ matrix.binary }}" &
+          pid=$!
+          sleep 5
+          if ! kill -0 "$pid" 2>/dev/null; then
+            status=0
+            wait "$pid" || status=$?
+            echo "GUI exited during startup with status $status"
+            exit 1
+          fi
+          kill -TERM "$pid"
+          for _ in $(seq 1 30); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            kill -KILL "$pid"
+            echo "GUI did not quit within 30 s of SIGTERM"
+            exit 1
+          fi
+          wait "$pid"
