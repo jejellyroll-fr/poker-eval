@@ -82,6 +82,27 @@ static int mask_uses_only_ranks(StdDeck_CardMask mask, int first_rank)
   return 1;
 }
 
+/* Legacy split enumeration accepts the historical combined dead mask.
+ * Check available cards before invoking the sampling macros, which otherwise
+ * cannot terminate when the deck is exhausted. */
+static int split_draw_deal_possible(StdDeck_CardMask pockets[], StdDeck_CardMask board,
+                                    StdDeck_CardMask effective_dead, int npockets, int nboard)
+{
+  StdDeck_CardMask used, overlap;
+  int missing = 0;
+  if (!pockets || npockets < 1 || npockets > ENUM_MAXPLAYERS ||
+      nboard != 0 || !StdDeck_CardMask_IS_EMPTY(board)) return 0;
+  StdDeck_CardMask_RESET(used);
+  for (int i = 0; i < npockets; ++i) {
+    int count = StdDeck_numCards(pockets[i]);
+    StdDeck_CardMask_AND(overlap, used, pockets[i]);
+    if (count > 5 || !StdDeck_CardMask_IS_EMPTY(overlap)) return 0;
+    missing += 5 - count;
+    StdDeck_CardMask_OR(used, used, pockets[i]);
+  }
+  return missing <= StdDeck_N_CARDS - StdDeck_numCards(effective_dead);
+}
+
 static enum_gameparams_t enum_gameparams[] = {
     /* must be in same order as enum_game_t */
     /* {game, minpocket, maxpocket, maxboard, haslopot, hashipot, low_qualifier, name} */
@@ -2714,7 +2735,7 @@ static int enumExhaustive_with_override(
   }
   else if (game == game_badacey || game == game_badeucy)
   {
-    if (nboard != 0 || !StdDeck_CardMask_IS_EMPTY(board)) return 1;
+    if (!split_draw_deal_possible(pockets, board, effective_dead, npockets, nboard)) return 1;
     StdDeck_CardMask unsharedCards[ENUM_MAXPLAYERS];
     int numToDeal[ENUM_MAXPLAYERS];
     for (idx = 0; idx < npockets; ++idx) {
@@ -3466,7 +3487,7 @@ static int enumSample_with_override(
   }
   else if (game == game_badacey || game == game_badeucy)
   {
-    if (nboard != 0 || !StdDeck_CardMask_IS_EMPTY(board)) return 1;
+    if (!split_draw_deal_possible(pockets, board, effective_dead, npockets, nboard)) return 1;
     StdDeck_CardMask unsharedCards[ENUM_MAXPLAYERS];
     int numToDeal[ENUM_MAXPLAYERS];
     for (idx = 0; idx < npockets; ++idx) {

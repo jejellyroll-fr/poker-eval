@@ -83,5 +83,14 @@ class SplitDrawProfiles(unittest.TestCase):
             self.pe.split_equity(self.a, [[], []])
 
 
+class SplitCapabilities(unittest.TestCase):
+    def test_legacy_winners_not_advertised(self):
+        from pokereval import PokerEval
+        rules = PokerEval().ranking_capabilities()["rules"]
+        for rule in ("badacey_a5_v1", "badeucey_27_v1"):
+            self.assertFalse(rules[rule]["operations"]["winners"])
+            self.assertTrue(rules[rule]["operations"]["exact_equity"])
+
+
 if __name__ == "__main__":
     unittest.main()

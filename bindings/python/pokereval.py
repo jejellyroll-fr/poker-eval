@@ -138,7 +138,7 @@ meaning that the card is unknown.
                 "omaha_cards": ({"hand_cards": (4, 6), "board_cards": (3, 5)}
                                 if name in ("high", "low_8") else None),
                 "operations": {
-                    "rank": True, "winners": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
+                    "rank": True, "winners": bool(games),
                     "exact_equity": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
                     "sampled_equity": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
                 },
@@ -577,6 +577,8 @@ o.winners(game = 'holdem', pockets = [ [ '__', 'As' ], [ 'Ks', 'Kd'] ])
 it is strictly equivalent as calling
 o.winners(game = 'holdem', pockets = [ [ 'Ks', 'Kd'] ]).
 """
+        if isinstance(kwargs.get("game"), str) and kwargs["game"].lower() in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("use the explicit profile equity method")
         index2index = {}
         normalized_pockets = []
         normalized_index = 0

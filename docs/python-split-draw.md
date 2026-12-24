@@ -29,4 +29,13 @@ seeded generator. `share_units` divided by `denominator` gives each seat's
 share. The `badugi_units` and `low_units` entries each use half of that
 denominator. Units are integers, including for ties. Inputs beyond the exact
 limit raise `NotImplementedError`. Invalid or overlapping cards raise
-`ValueError`. Historical scalar APIs retain their existing semantics.
+`ValueError`. The historical scalar API cannot represent two independently awarded halves.
+Use `split_rank` and `split_equity` for the composite result. Badeucey scalar
+evaluation now uses the correct 2-7 low fallback when no Badugi is available,
+which can change the scalar value for such holdings. The profiles are not
+accepted by the legacy `winners` method.
+
+| Profile | Rank | Exact equity | Sampled equity | Legacy winners |
+| --- | --- | --- | --- | --- |
+| badacey_a5_v1 | yes | yes | yes | no |
+| badeucey_27_v1 | yes | yes | yes | no |
