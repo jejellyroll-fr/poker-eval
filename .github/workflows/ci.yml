@@ -46,6 +46,11 @@ jobs:
         python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py \
           scripts/ci/tests/test_validation_gates.py -v
 
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-release
+
     - name: Configure Release Build
       run: |
         mkdir build
@@ -62,6 +67,10 @@ jobs:
       run: |
         cd build
         make -j"$(nproc)"
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
 
     - name: Compute benchmark regression guard
       run: |
@@ -155,6 +164,11 @@ jobs:
       with:
         python-version: '3.x'
 
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-cross-module
+
     - name: Configure
       run: |
         cmake -S . -B build-cross \
@@ -189,6 +203,10 @@ jobs:
         fi
         ctest --test-dir build-cross --output-on-failure -R "$pattern"
 
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
     # The configure above passes ENABLE_OPENMP=OFF, so test_cfr_parallel only
     # covers its single-thread fallback here. The parallel loop in
     # cfr_parallel.c is compiled and run by the Backend Parity Matrix job, whose
@@ -210,6 +228,11 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-experimental
 
     - name: Configure Experimental API Build
       run: |
@@ -240,6 +263,10 @@ jobs:
         test -n "$lib"
         nm -g --defined-only "$lib" | grep -q poker_eval_calculate_equity
         test -x build-experimental/tests/test_modern_equity
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
 
     - name: Test Experimental API
       run: ctest --test-dir build-experimental --output-on-failure
@@ -396,6 +423,12 @@ jobs:
       with:
         python-version: '3.x'
 
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-native-debug
+
     - name: Configure native test build
       run: |
         cmake -S . -B build-native \
@@ -411,6 +444,10 @@ jobs:
     # and overrides CMAKE_BUILD_PARALLEL_LEVEL, so the cap above never applied.
     - name: Build native test build
       run: cmake --build build-native
+
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
 
     # Debug builds pay the most for the `slow` group: the PLO5 solve alone took
     # 614 s of the 1056 s this suite cost on ubuntu-24.04-arm. A pull request
@@ -435,6 +472,11 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-portable
 
     - name: Configure portable build
       run: |
@@ -468,6 +510,10 @@ jobs:
         ctest --test-dir build-portable --output-on-failure \
           -R '^(test_simd_operations|test_pe_runtime)$'
 
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
   backend-parity-matrix:
     name: Backend Parity Matrix
     runs-on: ubuntu-latest
@@ -481,6 +527,11 @@ jobs:
       with:
         python-version: '3.x'
 
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-parity
+
     - name: Configure parity build
       run: |
         cmake -S . -B build-parity \
@@ -493,6 +544,10 @@ jobs:
 
     - name: Build parity targets
       run: cmake --build build-parity --parallel
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
 
     - name: Run CPU backend parity
       run: |

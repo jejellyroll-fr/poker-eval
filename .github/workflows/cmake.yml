@@ -101,6 +101,13 @@ jobs:
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
           --no-install-recommends lcov libomp-dev
     
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: cmake-${{ matrix.preset }}
+        compiler: ${{ matrix.compiler }}
+
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
       run: |
@@ -142,6 +149,10 @@ jobs:
         cmake --build --preset ${{ matrix.preset }} --parallel
         cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
 
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
+
     - name: Add MinGW build DLLs to PATH
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
       shell: pwsh
@@ -170,6 +181,25 @@ jobs:
         else
           ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60
         fi
+
+    # One leg, on the tree it has just built: every Python test that needs
+    # nothing built (normal, -O, -OO), then the ones CTest registered with a
+    # library or a tool, again under -O and -OO. See scripts/ci/python_tests.py.
+    - name: Python tests (inventory, -O and -OO)
+      if: matrix.preset == 'linux-gcc'
+      timeout-minutes: 10
+      shell: bash
+      run: |
+        python3 -m pip install --require-hashes \
+          -r .github/ci/python-tests-requirements.txt
+        # The same rule as the Test step: a pull request skips `slow`.
+        exclude=()
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          exclude=(--exclude-label slow)
+        fi
+        python3 scripts/ci/python_tests.py run \
+          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4 \
+          "${exclude[@]}"
     
 
 
