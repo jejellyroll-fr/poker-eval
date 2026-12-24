@@ -3919,8 +3919,11 @@ done:
 }
 
 #include "ranking_api.h"
+#include "shortdeck_python_api.h"
 
 static PyMethodDef base_methods[] = {
+    {"shortdeck_rank_native", py_shortdeck_rank, METH_VARARGS, "Rank an explicit Short Deck profile."},
+    {"shortdeck_equity_native", py_shortdeck_equity, METH_VARARGS, "Evaluate explicit Short Deck equity."},
     {"rank_low_native", (PyCFunction)py_rank_low_native, METH_VARARGS, "Evaluate an explicit low rule."},
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
