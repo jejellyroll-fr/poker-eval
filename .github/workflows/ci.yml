@@ -479,7 +479,7 @@ jobs:
 
     - name: Test runtime dispatch and runtime probing
       run: |
-        ctest --test-dir build-portable --output-on-failure \
+        ctest --test-dir build-portable --output-on-failure --no-tests=error \
           -R '^(test_simd_operations|test_pe_runtime)$'
 
   backend-parity-matrix:

@@ -8,6 +8,7 @@ grep/find/tar:
 """
 
 import os
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -80,6 +81,21 @@ class PortableBuildProof(unittest.TestCase):
                                "Build portable build")
         self.assertIn("--target", narrowed)
         sanitizers = load("infra-sanitizers.yml")
+
+        def options(workflow, job, step):
+            return dict(re.findall(r"-D(\w+)=(\w+)",
+                                   step_script(workflow, job, step)))
+
+        portable = options("ci.yml", "test-portable-dispatch",
+                           "Configure portable build")
+        valgrind = options("infra-sanitizers.yml", "valgrind",
+                           "Configure (Release)")
+        portable.pop("CMAKE_EXPORT_COMPILE_COMMANDS")
+        # EXAMPLES only adds targets; every other option must be the same, or
+        # the Valgrind build no longer covers what the portable job skips.
+        self.assertEqual(portable.pop("BUILD_EXAMPLES"), "OFF")
+        self.assertEqual(valgrind.pop("BUILD_EXAMPLES"), "ON")
+        self.assertEqual(valgrind, portable)
         self.assertNotIn("--target",
                          step_script("infra-sanitizers.yml", "valgrind", "Build"))
         self.assertNotIn("if", sanitizers["jobs"]["valgrind"])
