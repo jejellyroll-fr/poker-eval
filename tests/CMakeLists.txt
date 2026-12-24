@@ -2407,6 +2407,11 @@ set_tests_properties(test_range_integration PROPERTIES LABELS "range;equity;inte
 
 # Phase 5: Code Coverage Tests
 add_unity_test(test_enumerate_multigame test_enumerate_multigame.c)
+add_unity_test(test_short_deck_profiles_oracle test_short_deck_profiles_oracle.c)
+add_test(NAME test_short_deck_exhaustive_seven COMMAND test_short_deck_profiles_oracle)
+set_tests_properties(test_short_deck_exhaustive_seven PROPERTIES
+    ENVIRONMENT "PE_SHORTDECK_EXHAUSTIVE_SEVEN=1"
+    LABELS "equity;oracle;short-deck" TIMEOUT 900)
 set_tests_properties(test_enumerate_multigame PROPERTIES
     LABELS "equity;coverage;phase5" TIMEOUT 120)
 
@@ -3191,3 +3196,7 @@ if(TARGET pe-preflop-solve)
         PASS_REGULAR_EXPRESSION "need --sampling-policy adaptive-variance"
         TIMEOUT 60)
 endif()
+
+# Independent Badacey/Badeucey subset and lowball oracle (#765).
+add_unity_test(test_split_draw_oracle test_split_draw_oracle.c)
+set_tests_properties(test_split_draw_oracle PROPERTIES LABELS "core;equity;split" TIMEOUT 600)
