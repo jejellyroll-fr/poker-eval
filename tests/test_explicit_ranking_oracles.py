@@ -52,6 +52,51 @@ def badugi_key(cards):
     raise ValueError("empty hand")
 
 
+def short_five_key(cards, trips_first):
+    """Independent 36-card high ranking, ordered strongest first."""
+    ranks = sorted(("23456789TJQKA".index(c[0]) + 2 for c in cards), reverse=True)
+    counts = Counter(ranks)
+    groups = sorted(((n, r) for r, n in counts.items()), reverse=True)
+    flush = len({c[1] for c in cards}) == 1
+    straight = 0
+    if len(counts) == 5:
+        if ranks[0] - ranks[-1] == 4:
+            straight = ranks[0]
+        elif ranks == [14, 9, 8, 7, 6]:
+            straight = 9
+    if flush and straight:
+        return (8, straight)
+    if groups[0][0] == 4:
+        return (7, groups[0][1], groups[1][1])
+    if flush:
+        return (6, *ranks)
+    if groups[0][0] == 3 and groups[1][0] == 2:
+        return (5, groups[0][1], groups[1][1])
+    if groups[0][0] == 3:
+        return (4 if trips_first else 3, groups[0][1],
+                *sorted((r for r in counts if r != groups[0][1]), reverse=True))
+    if straight:
+        return (3 if trips_first else 4, straight)
+    if groups[0][0] == 2:
+        return (2 if groups[1][0] == 2 else 1, *(r for _, r in groups))
+    return (0, *ranks)
+
+
+def short_runout_counts(hero, villain, flop, trips_first):
+    used = hero + villain + flop
+    deck = [r + s for r in "6789TJQKA" for s in SUITS]
+    if len(set(used)) != len(used) or not set(used) <= set(deck):
+        raise ValueError("invalid Short Deck deal")
+    counts = [0, 0, 0]
+    for runout in itertools.combinations((c for c in deck if c not in used), 2):
+        def best(hole):
+            return max(short_five_key(five, trips_first)
+                       for five in itertools.combinations(hole + flop + list(runout), 5))
+        a, b = best(hero), best(villain)
+        counts[0 if a > b else 1 if a == b else 2] += 1
+    return counts
+
+
 def combinatorial_a5_counts():
     # Choose ranks, suits and, for repeated ranks, their multiplicities.
     from math import comb
@@ -84,6 +129,17 @@ def record_score(test, scores, key, value, hand):
 
 
 class ReferenceCounts(unittest.TestCase):
+    def test_short_deck_consumer_vectors(self):
+        path = os.path.join(os.path.dirname(__file__), "fixtures", "wave1-ranking-v1.json")
+        with open(path, encoding="utf-8") as source:
+            vectors = json.load(source)
+        for case in vectors["short_deck"]:
+            for profile, trips_first in (("straight_first", False), ("trips_first", True)):
+                counts = short_runout_counts(case["hero"].split(), case["villain"].split(),
+                                             case["flop"].split(), trips_first)
+                self.assertEqual(sum(counts), case["runouts"])
+                self.assertEqual(counts, case[profile], (case["hero"], profile))
+
     def test_a5_and_eight_qualifier_exhaustive(self):
         # C(8,5)*4**5 independently counts qualifying rank/suit choices.
         from math import comb
@@ -249,6 +305,8 @@ class ExplicitRankingTest(unittest.TestCase):
         for case in vectors["ranking"]:
             keys, values = [], []
             rule = case["rule"]
+            dealt = [card for hand in case["hands"] for card in hand.split()]
+            self.assertEqual(len(dealt), len(set(dealt)), case)
             for hand in case["hands"]:
                 cards = hand.split()
                 if rule in ("low_27", "razz_27"):

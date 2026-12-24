@@ -43,7 +43,7 @@
       "rule": "low_27",
       "hands": [
         "As 2s 3s 4s 5s",
-        "Kc Kd 3h 4s 6s"
+        "Kc Kd 3h 4d 6s"
       ],
       "rank_keys": [
         [
@@ -237,7 +237,7 @@
       "rule": "low_8",
       "hands": [
         "9c 8d 6h 3s 2c",
-        "8c 7d 6h 3s Ac"
+        "8c 7d 6d 3h Ac"
       ],
       "rank_keys": [
         null,
