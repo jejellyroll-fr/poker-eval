@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Offline tests of scripts/ci/analyze_actions.py on a synthetic data set."""
 
+import argparse
 import importlib.util
 import json
 import re
@@ -19,6 +20,51 @@ SPEC.loader.exec_module(aa)
 
 def load_report():
     return aa.analyze(FIXTURES)
+
+
+class FetchSafetyTest(unittest.TestCase):
+    def test_a_full_last_page_is_an_error(self):
+        api = aa.Api("o/r", 50)
+        api.get = lambda path, **params: [{}] * 100
+        with self.assertRaisesRegex(SystemExit, "truncated"):
+            list(api.paged("actions/runs", None, max_pages=3))
+
+    def test_a_directory_takes_one_selection(self):
+        args = argparse.Namespace(**dict.fromkeys(aa.SELECTION, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            aa.check_selection(Path(tmp), args)
+            aa.check_selection(Path(tmp), args)
+            args.since = 2
+            with self.assertRaisesRegex(SystemExit, "another selection"):
+                aa.check_selection(Path(tmp), args)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "runs.jsonl").write_text("")
+            with self.assertRaisesRegex(SystemExit, "unknown selection"):
+                aa.check_selection(Path(tmp), args)
+
+    def test_pull_requests_on_one_commit_stay_apart(self):
+        runs = [{"head_sha": "s", "event": "pull_request", "head_branch": b}
+                for b in ("one", "two")]
+        self.assertEqual(len(aa.group_sets(runs)), 2)
+
+    def test_a_dropped_job_ends_the_set_without_costing_compute(self):
+        def job(number, runner, end):
+            return {"id": number, "run_id": 1, "run_attempt": 1,
+                    "name": f"job {number}", "status": "completed",
+                    "conclusion": "success" if runner else "cancelled",
+                    "created_at": "2026-01-01T10:00:00Z",
+                    "started_at": "2026-01-01T10:00:00Z",
+                    "completed_at": end, "runner_id": runner,
+                    "runner_name": "r" if runner else "", "labels": [],
+                    "steps": []}
+        result = aa.analyze_set([{
+            "id": 1, "path": ".github/workflows/ci.yml", "event": "pull_request",
+            "head_sha": "s", "head_branch": "b", "conclusion": "cancelled",
+            "run_attempt": 1, "created_at": "2026-01-01T10:00:00Z",
+            "jobs": [job(1, 7, "2026-01-01T10:30:00Z"),
+                     job(2, 0, "2026-01-01T12:00:00Z")]}])
+        self.assertEqual(result["duration_s"], 7200)
+        self.assertEqual(result["compute_s"], 1800)
 
 
 class AnalyzeFixtureTest(unittest.TestCase):

@@ -1,7 +1,10 @@
 # CI performance baseline
 
-Measured state of GitHub Actions at commit `95ab199a`, before any optimisation.
-Later changes must be compared with these figures using the same tool and the
+GitHub Actions between 15 and 23 December 2026, before any optimisation
+(`master` was at `95ab199a` at the end of the window). The runs sampled cover many
+head commits, and a few workflow files changed during the window; the fetched
+data is not committed, so these figures are tied to the window, not to one
+commit. Later changes must be compared with these figures using the same tool and the
 same definitions.
 
 ## Reproduce
@@ -23,7 +26,7 @@ deleted, so keep the fetched directory with any comparison made against it.
 
 ## Method
 
-- Sample: 974 runs, 94 sets. A set is every run for one head SHA and one event.
+- Sample: 974 runs, 95 sets. A set is every run for one head SHA and one event.
 - Pull-request candidates were drawn evenly across 15-23 December from the
   `CI Pipeline` runs that succeeded (40), were cancelled (12) or failed (5), plus
   every run of the two stacked branches of pull requests #739 and #740. Sets are
@@ -92,8 +95,10 @@ All values are medians unless said otherwise; times are in minutes.
 | Runnable jobs per set | 32 | 32 | 32 |
 | Runner-minutes | **145.9** (132-159) | 145.7 | 129.4 |
 | Time to the seven required checks | 13.8 (n=18) | 22.6, p95 277 (n=35) | 79.5, p95 393 |
-| Set duration | 70.0 (n=18) | 117.4, p95 846 (n=35) | 395, p95 846 |
+| Set duration | 70.0 (n=18) | 117.4, p95 1147 (n=35) | 882, p95 1147 |
 
+- Set duration ends with the last job to finish, including one GitHub dropped
+  without ever giving it a runner.
 - The first column is the best case: runners were mostly free, although one set
   still needed 76 minutes to the required checks.
 - The second is the "green candidate" stratum: sets drawn evenly from
@@ -111,7 +116,7 @@ Mean minutes per all-green set by step category: test 53.6, build 37.8,
 install 31.9, mixed 8.6, configure 7.1, setup 4.3. About 30 of the 32 jobs
 compile something from source.
 
-A push to `master` costs more: 217.9 runner-minutes (n=4), because the `slow`
+A push to `master` costs more: 215.8 runner-minutes (n=5), because the `slow`
 tests and the macOS arm64 legs run there.
 
 ### Required checks and critical path
@@ -197,14 +202,14 @@ passed. None of the seven is a required check.
 | 32-34 runnable jobs | Confirmed, upper bound low | median 32, range 32-35 |
 | 8 macOS Intel jobs | Confirmed | median 8 |
 | ~154 runner-minutes per successful PR | Roughly confirmed | 145.9 (n=19), range 132-159 |
-| ~58 min total (3 runs) | Load-dependent | 70 best case (n=18); 117.4 green candidates (n=35), p95 846 |
+| ~58 min total (3 runs) | Load-dependent | 70 best case (n=18); 117.4 green candidates (n=35), p95 1147 |
 | ~17 min to the required checks | Load-dependent | 13.8 best case (n=18); 22.6 green candidates (n=35), p95 277 |
 | Superseded runs almost never cancelled | Confirmed | of the 11 workflows of a stacked PR only `release-check.yml` has `concurrency` (6 of 23 files have it); see #739/#740 |
 | No ccache | Confirmed | no workflow mentions it |
 | CTest essentially sequential | Confirmed | only the arm64 native job passes `--parallel`; no test preset used by `cmake.yml` sets `jobs` |
 | Redundant compilations | Confirmed | ~30 compiling jobs per set, no shared cache or artefact |
 | macOS SDL2 install 22-34 min | Confirmed, tail is worse | median 27.5, p95 39.8, max 48.4 (n=41, pull requests) |
-| Research Python tests in CI to be checked | Not settled here | some `test_*.py` files are named by no workflow or CMake file; needs a dedicated inventory |
+| Research Python tests in CI to be checked | Settled afterwards (#755) | its inventory of every Python test file found five on `master` that no job ran, two of which fail |
 | #739/#740: 132 workflows on 12 revisions, all cancelled | Confirmed | exactly 132 pull-request runs |
 | Latest revisions: 32 jobs cancelled without runner each | Confirmed | 32 + 2 skipped on both heads |
 

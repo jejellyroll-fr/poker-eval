@@ -104,6 +104,9 @@ class Api:
             yield from items
             if len(items) < 100:
                 return
+        raise SystemExit(
+            f"listing of {path} still full after {max_pages} pages: it would "
+            "be truncated; narrow --since/--until")
 
 
 def spread(items, count):
@@ -131,9 +134,30 @@ def load_runs(path):
     return runs
 
 
+SELECTION = ("repo", "since", "until", "green", "cancelled", "failed", "push",
+             "schedule", "branch")
+
+
+def check_selection(out, args):
+    """Refuse to add one selection of runs to another one's directory.
+
+    Fetching the same selection again resumes where it stopped.
+    """
+    wanted = {name: getattr(args, name) for name in SELECTION}
+    path = out / "selection.json"
+    if path.exists():
+        if json.loads(path.read_text()) != wanted:
+            raise SystemExit(f"{out} holds another selection; use a new --out")
+    elif (out / "runs.jsonl").exists():
+        raise SystemExit(f"{out} holds runs of an unknown selection; "
+                         "use a new --out")
+    path.write_text(json.dumps(wanted, indent=1, sort_keys=True) + "\n")
+
+
 def fetch(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    check_selection(out, args)
     api = Api(args.repo, args.max_calls)
     runs = load_runs(out / "runs.jsonl")
     manifest_path = out / "sample.json"
@@ -170,12 +194,12 @@ def fetch(args):
                           event="push", branch="master", created=window)
         want(spread(distinct_shas(found), args.push), "push", "master-push")
     if args.schedule:
-        found = list(api.paged("actions/workflows/ci.yml/runs",
-                               "workflow_runs", event="schedule",
-                               max_pages=1))
-        want(distinct_shas(found[:args.schedule]), "schedule", "schedule")
+        found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
+                          event="schedule", created=window)
+        want(distinct_shas(found)[-args.schedule:], "schedule", "schedule")
     for branch in args.branch:
-        found = api.paged("actions/runs", "workflow_runs", branch=branch)
+        found = api.paged("actions/runs", "workflow_runs", branch=branch,
+                          created=window)
         for run in found:
             wanted[(run["head_sha"], run["event"])] = f"branch:{branch}"
 
@@ -537,6 +561,10 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
     ends = []
     compiling = 0
     for wf, job in jobs:
+        # A job dropped without a runner costs no compute, but the set was not
+        # over before GitHub gave up on it.
+        if job_state(job) == "no_runner" and job.get("completed_at"):
+            ends.append(job["completed_at"])
         if job_state(job) != "ran":
             continue
         duration = seconds(job.get("started_at"), job.get("completed_at")) or 0.0
@@ -620,7 +648,8 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
 def group_sets(runs):
     sets = collections.defaultdict(list)
     for run in runs:
-        sets[(run["head_sha"], run["event"])].append(run)
+        # Two pull requests can share a head commit; their branches differ.
+        sets[(run["head_sha"], run["event"], run.get("head_branch") or "")].append(run)
     return sets
 
 
@@ -787,7 +816,7 @@ def peak_concurrency(runs):
 def superseded(runs, sample):
     """Obsolete revisions of the branches whose every run was fetched."""
     heads = collections.defaultdict(list)
-    for (sha, event), members in group_sets(runs).items():
+    for (sha, event, _), members in group_sets(runs).items():
         if str(sample.get(f"{sha}:{event}", "")).startswith("branch:"):
             heads[(members[0].get("head_branch"), event)].append(members)
     out = []
@@ -836,7 +865,7 @@ def analyze(data_dir):
     sample = (json.loads(sample_path.read_text())
               if sample_path.exists() else {})
     sets = []
-    for (sha, event), members in group_sets(runs).items():
+    for (sha, event, _), members in group_sets(runs).items():
         result = analyze_set(members)
         result["stratum"] = sample.get(f"{sha}:{event}", "unsampled")
         sets.append(result)
