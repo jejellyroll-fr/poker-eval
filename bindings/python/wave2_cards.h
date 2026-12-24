@@ -1,3 +1,5 @@
+#ifndef POKEREVAL_WAVE2_CARDS_H
+#define POKEREVAL_WAVE2_CARDS_H
 /* Validated numeric card lists for the explicit Wave 2 APIs.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -56,3 +58,5 @@ static int wave2_uint64(PyObject *object, uint64_t *value)
   *value = (uint64_t)PyLong_AsUnsignedLongLong(object);
   return PyErr_Occurred() ? -1 : 0;
 }
+
+#endif
