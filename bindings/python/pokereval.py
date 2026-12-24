@@ -49,7 +49,13 @@ def seed(seed):
 
 # Explicit ranking rules are separate from the historical game/equity API.
 # Each legacy game listed below has its own dealing constraints.
+_SPLIT_DRAW_PROFILES_V1 = {
+    "badacey_a5_v1": 1,
+    "badeucey_27_v1": 2,
+}
+
 _RANK_RULES_V1 = {
+    **{name: ((), "composite", (5, 5), ()) for name in _SPLIT_DRAW_PROFILES_V1},
     "high": (("hi", "standard_high"), "higher", (5, 7), ("holdem", "omaha", "7stud")),
     "low_8": (("eight_or_better", "a5_8"), "lower", (5, 7), ("holdem8", "omaha8", "7stud8")),
     "a5": (("a5_low", "ace_to_five"), "lower", (5, 7), ("a5_triple_draw",)),
@@ -132,10 +138,15 @@ meaning that the card is unknown.
                 "omaha_cards": ({"hand_cards": (4, 6), "board_cards": (3, 5)}
                                 if name in ("high", "low_8") else None),
                 "operations": {
-                    "rank": True, "winners": bool(games),
-                    "exact_equity": bool(games), "sampled_equity": bool(games),
+                    "rank": True, "winners": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
+                    "exact_equity": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
+                    "sampled_equity": bool(games) or name in _SPLIT_DRAW_PROFILES_V1,
                 },
                 "legacy_games": list(games),
+                "profile": {"deck": "standard_52", "badugi_ace": "low",
+                    "low_ace": "low" if name == "badacey_a5_v1" else "high",
+                    "low_qualification": "none", "equity_method": "split_equity",
+                    "unknown_pockets": True} if name in _SPLIT_DRAW_PROFILES_V1 else None,
             }
         return {"version": 1, "rules": rules}
 
@@ -151,10 +162,26 @@ meaning that the card is unknown.
         board = _ranking_cards([] if board is None else board)
         if len(set(hand + board)) != len(hand + board):
             raise ValueError("duplicate card")
-        if board and name not in ("high", "low_8"):
-            raise ValueError("board is unavailable for this rule")
         result = {"version": 1, "rule": name, "status": "insufficient_cards",
                   "value": None, "direction": direction, "cards": []}
+        if name in _SPLIT_DRAW_PROFILES_V1:
+            if board or len(hand) > 5:
+                raise ValueError("split draw requires five cards and no board")
+            if len(hand) < 5:
+                return result
+            badugi_value, badugi_cards, low_value, low_cards = (
+                _pokereval.split_rank_native(_SPLIT_DRAW_PROFILES_V1[name], hand))
+            low_rule = "a5" if name == "badacey_a5_v1" else "low_27"
+            result.update(status="evaluated", components={
+                "badugi": {"value": badugi_value, "direction": "higher",
+                           "cards": badugi_cards, "ace": "low"},
+                low_rule: {"value": low_value, "direction": "lower",
+                           "cards": low_cards, "ace": "low" if low_rule == "a5" else "high",
+                           "qualification": "none"},
+            })
+            return result
+        if board and name not in ("high", "low_8"):
+            raise ValueError("board is unavailable for this rule")
         if board:
             if len(hand) > 6 or len(board) > 5:
                 raise ValueError("Omaha requires 4 to 6 hole and 3 to 5 board cards")
@@ -178,6 +205,35 @@ meaning that the card is unknown.
             value, selected = _pokereval.rank_low_native(native_rule, hand)
         result.update(status="evaluated", value=value, cards=selected)
         return result
+
+    def split_rank(self, rule, hand, *, version=1):
+        """Rank the two components of a complete Badacey or Badeucey hand."""
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        return self.rank(name, hand, version=version)
+
+    def split_equity(self, rule, players, dead=None, *, samples=0, seed=0, version=1):
+        """Return exact share units for split draw, or seeded sampled shares.
+
+        Pockets can contain zero through five known cards. Missing cards are
+        drawn without replacement. Zero samples enumerates up to 1,000,000
+        deals. Positive samples use a local seeded generator. The denominator
+        applies to share_units, and half of it applies to each component.
+        """
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        if type(samples) is not int or not 0 <= samples <= 10000000:
+            raise ValueError("samples must be an integer from 0 to 10000000")
+        if type(seed) is not int or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        if not isinstance(players, (list, tuple)):
+            raise TypeError("players must be a list or tuple")
+        pockets = [_ranking_cards(pocket) for pocket in players]
+        return _pokereval.split_equity_native(
+            _SPLIT_DRAW_PROFILES_V1[name], pockets,
+            _ranking_cards([] if dead is None else dead), samples, seed)
 
     def best(self, side, hand, board=None):
         """\

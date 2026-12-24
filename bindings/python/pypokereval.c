@@ -3919,8 +3919,11 @@ done:
 }
 
 #include "ranking_api.h"
+#include "split_python_api.h"
 
 static PyMethodDef base_methods[] = {
+    {"split_rank_native", py_split_rank, METH_VARARGS, "Rank both split draw components."},
+    {"split_equity_native", py_split_equity, METH_VARARGS, "Evaluate split draw equity."},
     {"rank_low_native", (PyCFunction)py_rank_low_native, METH_VARARGS, "Evaluate an explicit low rule."},
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
