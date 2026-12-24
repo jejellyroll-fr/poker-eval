@@ -3234,6 +3234,10 @@ endif()
 # hosted runners when run alone, so neighbours on the same CPUs cannot turn
 # them into timeouts.
 foreach(_pe_budget
+        pe_preflop_tree_flop_resolves_with_mpf:1800
+        plo4_certify_full_range:900
+        test_akq_game:600
+        test_cfr_chance_nodes:600
         test_wop_vad_heldout_games:600
         test_wop_vad_exhaustive_games:600
         test_extended_analytical_games:600
