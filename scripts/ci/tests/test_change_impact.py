@@ -87,9 +87,11 @@ CORPUS = {
     "tests/test_reader.py":
         'DOC = ROOT / "docs" / "used.md"\nfrom research.pkg.mod import run\n'
         "# see docs/comment.md\n"
+        "# rebuilt from benchmarks/baseline/c.json\n"
         'BASELINE = "benchmarks/baseline/c.json"\n',
     "tests/CMakeLists.txt": "add_test(x ${CMAKE_SOURCE_DIR}/docs/fixture.md)\n",
     ".github/workflows/sequence-form.yml": "      run: cat docs/seq.md examples/nlhe_hu/b.json\n",
+    "scripts/ci/reader.py": 'open("docs/infra.md")\n',
     "scripts/benchmarks/reader.py": 'open("docs/bench.md")\n',
     "benchmarks/solver/probe.py": 'open("docs/chain/data.json")\n',
     "docs/chain/data.json": '{"evidence": "docs/chain/evidence.md"}\n',
@@ -146,6 +148,7 @@ GOLDEN = {
         (FULL_SUITE | PARTIAL_TESTS | {SMOKE}, {"benchmarks"}, False),
     "benchmarks/baseline/a.json": ({RELEASE, SMOKE}, {"benchmarks"}, False),
     "benchmarks/baseline/c.json": (FULL_SUITE | {SMOKE}, {"benchmarks"}, False),
+    "docs/infra.md": (set(), {"documentation"}, True),
     "scripts/benchmarks/a.py": ({SMOKE}, {"benchmarks"}, False),
     "scripts/research/generate_stud_draw_a.py": (FULL_SUITE, {"tests"}, False),
     "scripts/run_gpu_multigame_validation.sh":
@@ -552,11 +555,15 @@ CODE_MUTANTS = [
      "            pass"),
     ('                impact_reasons.append(f"path filter of {workflow.name}: '
      '{_sample(matched)}")', "                pass"),
-    ("                if _is_comment(line):", "                if False:"),
-    ("                if recurse and referrer not in visited[origin]:",
-     "                if False:"),
-    ('            added[origin].full.append(f"{origin}: reference chain is too deep '
-     'to follow")', "            pass"),
+    ("        if not _is_comment(line):", "        if True:"),
+    ('        pending = [(target, regex) for target, regex in candidates',
+     '        pending = [(target, regex) for target, regex in candidates[:0]'),
+    ("        start = text.find(token, last)", "        start = -1"),
+    ("            if effects[referrer][1] and new:", "            if False:"),
+    ("            added[path].inputs |= effect.inputs", "            pass"),
+    ("            added[path].workflows |= effect.workflows", "            pass"),
+    ("            added[path].full.extend(", "            str("),
+    ("                added[path].full.append(reason)", "                pass"),
     ("                impacts[path].full.append(\n", "                str(\n"),
     ("        uncertainties.append(str(error))\n    if not changes",
      "        pass\n    if not changes"),

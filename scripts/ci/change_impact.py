@@ -23,6 +23,7 @@ configuration alone cannot weaken them:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import subprocess
@@ -75,6 +76,7 @@ LICENSING_REFERRERS = {
     "ci/research_image_license_leads.py",
     "tests/test_licensing_inventory.py",
 }
+VIA_LIMIT = 10
 MAX_REFERENCE_DEPTH = 8
 
 
@@ -107,6 +109,7 @@ class Impact:
 # Globs and configuration
 # --------------------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
 def glob_to_regex(pattern: str) -> re.Pattern:
     """GitHub path-filter semantics: ** crosses directories, * does not."""
     out = []
@@ -375,6 +378,28 @@ def _is_comment(line: str) -> bool:
     return line.lstrip().startswith(("#", "//", "/*", "*", "rem ", "REM "))
 
 
+WORD = re.compile(r"[A-Za-z0-9_]+")
+
+
+def _search(referrer: str, text: str, token: str, candidates: list, hits: set) -> None:
+    """Add (referrer, target) for each candidate matched on a line of `text`."""
+    start = text.find(token)
+    while start != -1:
+        first = text.rfind("\n", 0, start) + 1
+        last = text.find("\n", start)
+        last = len(text) if last == -1 else last
+        pending = [(target, regex) for target, regex in candidates
+                   if target != referrer and (referrer, target) not in hits]
+        if not pending:
+            return
+        line = text[first:last]
+        if not _is_comment(line):
+            for target, regex in pending:
+                if regex.search(line):
+                    hits.add((referrer, target))
+        start = text.find(token, last)
+
+
 def follow_references(paths: list, config: dict, corpus, revs: list) -> dict:
     """Breadth-first closure: who reads each path, directly or indirectly.
 
@@ -382,48 +407,72 @@ def follow_references(paths: list, config: dict, corpus, revs: list) -> dict:
     Returns {path: Impact} holding only what the references add.
     """
     added = {p: Impact() for p in paths}
-    visited = {p: {p} for p in paths}
-    frontier = {p: {p} for p in paths}  # target -> changed paths leading to it
-    files = [item for rev in revs for item in corpus(rev).items()]
+    # Which changed paths lead somewhere is a bit mask, so that a change of
+    # hundreds of files costs one walk of the references, not one per file.
+    visited = {p: 1 << i for i, p in enumerate(paths)}
+    bit = dict(visited)
+    frontier = dict(visited)  # target -> changed paths newly leading to it
+    effects, readers, steps = {}, {}, {}
+    # Word index: a pattern can only match a file holding every word of its
+    # token, so its longest word tells which files are worth searching.
+    files = [(referrer, text, set(WORD.findall(text)))
+             for rev in revs for referrer, text in corpus(rev).items()]
     for _ in range(MAX_REFERENCE_DEPTH):
         if not frontier:
-            return added
-        by_token: dict = {}
+            break
+        by_word: dict = {}
         for target in frontier:
             for token, pattern in reference_patterns(target):
-                by_token.setdefault(token, []).append((target, re.compile(pattern)))
+                word = max(WORD.findall(token), key=len, default="")
+                by_word.setdefault(word, {}).setdefault(token, []).append(
+                    (target, re.compile(pattern)))
         hits = set()  # (referrer, target)
-        for referrer, text in files:
-            present = [token for token in by_token if token in text]
-            if not present:
-                continue
-            for line in text.splitlines():
-                if _is_comment(line):
-                    continue
-                for token in present:
-                    if token not in line:
-                        continue
-                    for target, regex in by_token[token]:
-                        if (referrer, target) in hits or referrer == target:
-                            continue
-                        if regex.search(line):
-                            hits.add((referrer, target))
+        for referrer, text, words in files:
+            wanted = by_word.keys() & words
+            if "" in by_word:  # a token without any word: always search it
+                wanted = wanted | {""}
+            for word in wanted:
+                for token, candidates in by_word[word].items():
+                    _search(referrer, text, token, candidates, hits)
         next_frontier: dict = {}
         for referrer, target in sorted(hits):
-            for origin in sorted(frontier[target]):
-                impact = added[origin]
-                step = f"{referrer} -> {target}"
-                if step not in impact.via:
-                    impact.via.append(step)
-                recurse = _referrer_effect(referrer, config, impact)
-                if recurse and referrer not in visited[origin]:
-                    visited[origin].add(referrer)
-                    next_frontier.setdefault(referrer, set()).add(origin)
+            if referrer not in effects:  # asked once per reader, not per path
+                effect = Impact()
+                effects[referrer] = (effect, _referrer_effect(referrer, config, effect))
+            mask = frontier[target]
+            step = f"{referrer} -> {target}"
+            steps[step] = steps.get(step, 0) | mask
+            readers[referrer] = readers.get(referrer, 0) | mask
+            new = mask & ~visited.get(referrer, 0)
+            if effects[referrer][1] and new:
+                visited[referrer] = visited.get(referrer, 0) | new
+                next_frontier[referrer] = next_frontier.get(referrer, 0) | new
         frontier = next_frontier
-    for origins in frontier.values():
-        for origin in origins:
-            added[origin].full.append(f"{origin}: reference chain is too deep to follow")
+    for referrer, mask in readers.items():
+        effect = effects[referrer][0]
+        for path in _members(paths, mask):
+            added[path].inputs |= effect.inputs
+            added[path].workflows |= effect.workflows
+            added[path].full.extend(r for r in effect.full if r not in added[path].full)
+    listed = 0  # paths whose chain is already long enough to be reported
+    for step, mask in steps.items():
+        for path in _members(paths, mask & ~listed):
+            added[path].via.append(step)
+            if len(added[path].via) == VIA_LIMIT:
+                listed |= bit[path]
+    for mask in frontier.values():
+        for path in _members(paths, mask):
+            reason = f"{path}: reference chain is too deep to follow"
+            if reason not in added[path].full:
+                added[path].full.append(reason)
     return added
+
+
+def _members(paths: list, mask: int):
+    while mask:
+        low = mask & -mask
+        yield paths[low.bit_length() - 1]
+        mask ^= low
 
 
 def _referrer_effect(referrer: str, config: dict, impact: Impact) -> bool:
@@ -452,7 +501,8 @@ def _referrer_effect(referrer: str, config: dict, impact: Impact) -> bool:
     return True
 
 
-def classify(changes: list, config: dict, corpus=None, revs=()) -> dict:
+def classify(changes: list, config: dict, corpus=None, revs=(),
+             already_full: bool = False) -> dict:
     """{path: Impact} for every change."""
     impacts, to_follow = {}, []
     for change in changes:
@@ -468,7 +518,10 @@ def classify(changes: list, config: dict, corpus=None, revs=()) -> dict:
         if follow and not impact.full:
             to_follow.append(path)
         impacts[path] = impact
-    if to_follow:
+    # References can only add jobs: once the plan is full they change nothing,
+    # and on a large change the search is the expensive part.
+    searched = not (already_full or any(i.full for i in impacts.values()))
+    if to_follow and searched:
         if corpus is None or not revs:
             for path in to_follow:
                 impacts[path].full.append(
@@ -484,8 +537,9 @@ def classify(changes: list, config: dict, corpus=None, revs=()) -> dict:
     for path, impact in impacts.items():
         if path.startswith("research/"):
             impact.domains.add(
-                "research-native-dependent" if "ctest-data" in impact.inputs
-                else "research-standalone"
+                # Without the search, nothing shows the file is standalone.
+                "research-standalone" if searched and "ctest-data" not in impact.inputs
+                else "research-native-dependent"
             )
     return impacts
 
@@ -589,7 +643,7 @@ def build_plan(changes: list, config: dict, workflows: dict, corpus=None, revs=(
     uncertainties = list(uncertainties)
     impacts = {}
     try:
-        impacts = classify(changes, config, corpus, revs)
+        impacts = classify(changes, config, corpus, revs, bool(uncertainties))
     except Uncertain as error:
         uncertainties.append(str(error))
     if not changes and not uncertainties:
@@ -615,7 +669,7 @@ def build_plan(changes: list, config: dict, workflows: dict, corpus=None, revs=(
         if change.renamed_to:
             record["renamed_to"] = change.renamed_to
         if impact.via:
-            record["read_by"] = impact.via[:10]
+            record["read_by"] = impact.via[:VIA_LIMIT]
         changed.append(record)
     return {
         "schema_version": SCHEMA_VERSION,
