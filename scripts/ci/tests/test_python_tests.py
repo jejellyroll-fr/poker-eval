@@ -146,6 +146,35 @@ add_test(NAME d COMMAND Python3::Interpreter -m unittest tests.test_module)
         self.assertIn("missing", python_tests.check_sidecars(self.root)[1][0])
 
 
+@unittest.skipUnless(python_tests.has_pytest(), "pytest is not installed")
+class Pytest(Repository):
+    SOURCE = """
+import pytest
+
+@pytest.mark.parametrize("value", [1, 2])
+def test_values(value, tmp_path):
+    assert value == 1
+"""
+
+    def test_fixtures_and_plain_classes_are_given_to_pytest(self):
+        self.write("tests/test_fixture.py", "def test_a(tmp_path):\n    pass\n")
+        self.write("tests/test_class.py",
+                   "class TestA:\n    def test_a(self):\n        pass\n")
+        self.write("tests/test_import.py", self.SOURCE)
+        tests, problems = self.inventory()
+        self.assertEqual(problems, [])
+        self.assertEqual({t["kind"] for t in tests.values()}, {"pytest"})
+
+    def test_a_failing_case_is_red_in_every_mode(self):
+        self.write("tests/test_import.py", self.SOURCE)
+        for mode in ("normal", "O", "OO"):
+            ok, record = python_tests.run_file(
+                self.root, "tests/test_import.py", "pytest", mode)
+            self.assertFalse(ok)
+            self.assertEqual((record["reason"], record["ran"]), ("exit 1", 2),
+                             record["output"])
+
+
 class Modes(Repository):
     modes = ("normal", "O", "OO")
 

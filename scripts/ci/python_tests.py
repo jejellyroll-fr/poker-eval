@@ -19,12 +19,16 @@ Commands:
   run     check, prove that each mode can go red, then run the tests
   list    print the inventory
 
-Only the standard library is used, so there is nothing to install or lock.
+Files that import pytest, take fixtures or use plain `Test*` classes run under
+pytest; everything else needs only the standard library.  The test-only
+dependencies are locked, with hashes, in
+.github/ci/python-tests-requirements.txt.
 """
 import argparse
 import ast
 import concurrent.futures
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -38,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHILD = os.path.join(HERE, "python_tests_child.py")
 DEFAULT_ROOT = os.path.dirname(os.path.dirname(HERE))
 MANIFEST = ".github/ci/python-tests.json"
+REQUIREMENTS = ".github/ci/python-tests-requirements.txt"
 TEST_NAME = re.compile(
     r"^(test[^/]*|[^/]*_test|pytest_[^/]*|unitary_test[^/]*)\.py$")
 NOT_A_TEST = ("__init__.py", "conftest.py")
@@ -94,7 +99,7 @@ def read(root, path):
 
 
 def classify(source, path):
-    """Return how a file executes: "cases" or "script".
+    """Return how a file executes: "cases", "pytest" or "script".
 
     A file that would exit 0 without running anything is an error.
     """
@@ -117,6 +122,24 @@ def classify(source, path):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         and node.name.startswith("test_")
     ]
+    plain_classes = any(
+        isinstance(node, ast.ClassDef) and node.name.startswith("Test")
+        and node.name not in cases and not node.bases
+        and any(getattr(item, "name", "").startswith("test_") for item in node.body)
+        for node in tree.body)
+    fixtures = any(
+        len(node.args.args) > len(node.args.defaults)
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"))
+    imports_pytest = any(
+        (isinstance(node, ast.Import)
+         and any(alias.name.split(".")[0] == "pytest" for alias in node.names))
+        or (isinstance(node, ast.ImportFrom)
+            and (node.module or "").split(".")[0] == "pytest")
+        for node in ast.walk(tree))
+    if plain_classes or fixtures \
+            or (imports_pytest and (cases or functions)):
+        return "pytest"
     if cases:
         return "cases"
     main_guard = any(
@@ -297,6 +320,9 @@ def child_environment(level, extra=None):
     # order of strings shows up as a mode that fails on its own.
     environment["PYTHONHASHSEED"] = str(level)
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Only the pinned pytest, without whatever plugins the host has.
+    environment["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    environment.pop("PYTEST_ADDOPTS", None)
     if level:
         # The variable, not only the flag, so that child interpreters started
         # by a test run optimised too.
@@ -338,7 +364,7 @@ def run_file(root, path, kind, mode, arguments=(), extra=None, cwd=None,
             reason = "the process exited before reporting"
         if status:
             reason = "exit %d" % status
-        elif not reason and kind == "cases" and not report["ran"]:
+        elif not reason and kind != "script" and not report["ran"]:
             reason = "no test ran"
         elif not reason and len(report["skipped"]) > allow_skips:
             reason = "%d skipped, %d allowed: %s" % (
@@ -376,6 +402,24 @@ CANARIES = {
 }
 
 
+PYTEST_CANARIES = {
+    "test_canary_fixture.py": (
+        "pytest", "def test_red(tmp_path):\n    assert 1 == 2\n"),
+    "test_canary_class.py": (
+        "pytest", "class TestRed:\n    def test_red(self):\n"
+        "        assert 1 == 2\n"),
+    "test_canary_pytest_import.py": (
+        "pytest", "import pytest, test_canary_helper\n"
+        "def test_red():\n    test_canary_helper.check()\n"),
+    "test_canary_pytest_skip.py": (
+        "pytest", "import pytest\ndef test_skip():\n    pytest.skip('canary')\n"),
+}
+
+
+def has_pytest():
+    return importlib.util.find_spec("pytest") is not None
+
+
 def prove_modes_go_red(modes, verbose=True):
     """Run deliberately failing files through the runner in every mode."""
     green = []
@@ -384,7 +428,10 @@ def prove_modes_go_red(modes, verbose=True):
         helper = os.path.join(root, "test_canary_helper.py")
         with open(helper, "w", encoding="utf-8") as handle:
             handle.write("def check():\n    assert 1 == 2\n")
-        for name, (kind, source) in CANARIES.items():
+        canaries = dict(CANARIES)
+        if has_pytest():
+            canaries.update(PYTEST_CANARIES)
+        for name, (kind, source) in canaries.items():
             with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
                 handle.write(source)
             for mode in modes:
@@ -392,9 +439,10 @@ def prove_modes_go_red(modes, verbose=True):
                 if ok:
                     green.append("%s [%s]" % (name, mode))
     if verbose:
-        print("canaries: %d failing files x %d modes, %d went red"
-              % (len(CANARIES), len(modes),
-                 len(CANARIES) * len(modes) - len(green)))
+        print("canaries: %d failing files x %d modes, %d went red%s"
+              % (len(canaries), len(modes),
+                 len(canaries) * len(modes) - len(green),
+                 "" if has_pytest() else " (pytest absent: its canaries not run)"))
     return green
 
 
@@ -519,6 +567,14 @@ def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest):
         print("error: these failing files passed, the run proves nothing: %s"
               % ", ".join(green))
         return 1
+    needs_pytest = [t["path"] for t in tests if t["kind"] == "pytest"
+                    and t["owner"] in ("standalone", "ctest")]
+    if needs_pytest and not has_pytest():
+        print("error: %d file(s) need pytest, which %s does not have: %s\n"
+              "install with: python3 -m pip install --require-hashes -r %s"
+              % (len(needs_pytest), sys.executable, ", ".join(needs_pytest),
+                 REQUIREMENTS))
+        return 1
     before = git(root, "status", "--porcelain")
     by_path = {test["path"]: test for test in tests}
     jobs = []
@@ -567,7 +623,7 @@ def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest):
     failed = [r for r in records if r["reason"]]
     for mode in modes:
         selected = [r for r in records if r["mode"] == mode]
-        print("%-6s %3d file runs, %4d unittest/function cases, %d skipped, "
+        print("%-6s %3d file runs, %4d test cases, %d skipped, "
               "%d failed, %.0fs cpu-wall" % (
                   mode, len(selected), sum(r["ran"] or 0 for r in selected),
                   sum(r["skipped"] for r in selected),

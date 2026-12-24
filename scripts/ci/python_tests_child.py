@@ -113,6 +113,36 @@ def run_cases(path, root):
     return status, result.testsRun, skipped
 
 
+class PytestCounter:
+    """pytest plugin: how many tests were reached, and which were skipped."""
+
+    def __init__(self):
+        self.ran = 0
+        self.skipped = []
+
+    def pytest_runtest_logreport(self, report):
+        # An xfail is reported as skipped: it has to be declared as well.
+        if report.skipped:
+            self.skipped.append(report.nodeid)
+        if report.skipped or report.when == "call":
+            self.ran += 1
+
+    def pytest_collectreport(self, report):
+        if report.skipped:
+            self.skipped.append(report.nodeid or str(report.fspath))
+
+
+def run_pytest(path, root):
+    """pytest rewrites the asserts of test modules, so they survive `-O`."""
+    import pytest
+
+    counter = PytestCounter()
+    status = pytest.main(
+        [path, "-q", "-p", "no:cacheprovider", "--rootdir", root],
+        plugins=[counter])
+    return int(status), counter.ran, counter.skipped
+
+
 def run_script(path, arguments):
     module = types.ModuleType("__main__")
     module.__file__ = path
@@ -140,7 +170,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Run one Python test file.")
     parser.add_argument("--result", required=True, help="JSON report to write")
     parser.add_argument("--root", required=True)
-    parser.add_argument("--kind", required=True, choices=("cases", "script"))
+    parser.add_argument("--kind", required=True, choices=("cases", "pytest", "script"))
     parser.add_argument("--optimize", required=True, type=int, choices=(0, 1, 2))
     parser.add_argument("path")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -159,6 +189,9 @@ def main(argv=None):
     if options.kind == "cases":
         sys.path.insert(1, root)
         status, ran, skipped = run_cases(path, root)
+    elif options.kind == "pytest":
+        sys.path.insert(1, root)
+        status, ran, skipped = run_pytest(path, root)
     else:
         status, ran, skipped = run_script(path, options.arguments)
 
