@@ -1799,10 +1799,11 @@ static int enumExhaustive_with_override(
 {
   int idx;
 
-  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
-      (!result || shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem)))
-    return 1;
+  if (!result) return 1;
   enumResultClear(result);
+  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
+      shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem))
+    return 1;
   if (npockets > ENUM_MAXPLAYERS)
     return 1;
   /* Optional: initialize global eval cache for exhaustive if requested */
@@ -2814,10 +2815,11 @@ static int enumSample_with_override(
   int idx;
   int numCards;
 
-  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
-      (!result || niter < 1 || shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem)))
-    return 1;
+  if (!result) return 1;
   enumResultClear(result);
+  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
+      (niter < 1 || shortdeck_validate_deal(pockets, board, dead, npockets, nboard, game == game_sdholdem)))
+    return 1;
   if (npockets > ENUM_MAXPLAYERS)
     return 1;
 
@@ -3900,6 +3902,8 @@ int enumResultAlloc(enum_result_t *result, int nplayers,
 enum_gameparams_t *
 enumGameParams(enum_game_t game)
 {
+  if (game == game_sdholdem_straight_first)
+    return &enum_gameparams[game_NUMGAMES];
   if (game >= 0 && game < game_NUMGAMES)
     return &enum_gameparams[game];
   else

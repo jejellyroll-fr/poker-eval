@@ -90,10 +90,10 @@ typedef enum {
      and four upcards, high only, ranked with the official Sökö order
      (four-card straight and four-card flush sit above one pair). */
   game_soko,
+  game_NUMGAMES,
   /* Internal equity dispatch for the explicit straight-first profile.
-   * Other legacy game APIs do not support this value. Append to preserve ordinals. */
-  game_sdholdem_straight_first,
-  game_NUMGAMES
+   * Keep outside the legacy game range and its public name registry. */
+  game_sdholdem_straight_first = game_NUMGAMES + 1
 } enum_game_t;
 
 typedef struct {
