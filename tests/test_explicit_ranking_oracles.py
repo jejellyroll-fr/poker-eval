@@ -204,6 +204,15 @@ class ExplicitRankingTest(unittest.TestCase):
                     equity = self.pe.poker_eval(game=game, pockets=ordered, board=[])
                     self.assertEqual(len(equity), len(ordered))
 
+    def test_omaha_eight_qualifier(self):
+        board = "2c 3d 7h".split()
+        no_low = self.pe.rank("low_8", "9c 8d Ks Qs".split(), board)
+        low = self.pe.rank("low_8", "8c 6d Ks Qs".split(), board)
+        self.assertEqual(no_low["status"], "unqualified")
+        self.assertEqual(low["status"], "evaluated")
+        selected = set(map(decode_card, low["cards"]))
+        self.assertEqual(selected, set("8c 6d 2c 3d 7h".split()))
+
     def test_explicit_27_best_five(self):
         from test_python_draw_oracles import best_lowball_27_key
 
