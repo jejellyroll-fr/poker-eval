@@ -147,8 +147,11 @@ if(Python3_FOUND)
         add_test(NAME test_explicit_ranking_oracles
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_explicit_ranking_oracles.py)
+        # Exhaustive reference rankings: 34-51 s on the hosted runners, too
+        # close to the 60 s that CI passes to `ctest --timeout`.
         set_tests_properties(test_explicit_ranking_oracles PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+            TIMEOUT 180
         )
     endif()
 else()
