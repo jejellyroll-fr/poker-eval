@@ -60,8 +60,12 @@ jobs:
       - name: Run licensing inventory regression fixtures
         run: python3 -m unittest tests.test_licensing_inventory -v
       # Here, not in the required Python step: the planner runs in shadow mode and
-      # its tests take about half a minute per interpreter mode.
+      # its tests take about half a minute per interpreter mode. Some of them
+      # read the real workflows, so a change elsewhere can fail them: while
+      # nothing reads the plan, that is reported and does not redden the job.
+      # Make this step blocking before the plan is ever acted on.
       - name: Test the change-impact planner (normal, -O and -OO)
+        continue-on-error: true
         run: |
           python3 -m pip install PyYAML==6.0.3
           for mode in '' -O -OO; do

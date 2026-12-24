@@ -769,11 +769,14 @@ class WorkflowContractTest(Base):
             self.assertIn("BUILD_TESTS=OFF", text, entry["check"])
 
     def test_wheel_tests_match_the_cibuildwheel_command(self):
-        text = (WORKFLOWS / "release-check.yml").read_text(encoding="utf-8")
-        command = re.search(r"CIBW_TEST_COMMAND: \"(.*)\"", text).group(1)
-        files = set(re.findall(r"\{project\}/(tests/\S+\.py)", command))
         rule = next(r for r in self.config["rules"] if r.get("name") == "wheel-tests")
-        self.assertEqual(files, set(rule["match"]))
+        for workflow in ("release-check.yml", "release.yml", "macos-arm64.yml"):
+            text = (WORKFLOWS / workflow).read_text(encoding="utf-8")
+            command = re.search(r"CIBW_TEST_COMMAND: \"(.*)\"", text).group(1)
+            files = re.findall(r"\{project\}/(tests/\S+\.py)", command)
+            self.assertTrue(files, workflow)
+            for path in files:
+                self.assertTrue(ci.matches_any(path, rule["match"]), f"{workflow}: {path}")
 
     def test_installed_files_are_covered(self):
         text = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")

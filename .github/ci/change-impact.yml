@@ -111,13 +111,12 @@ rules:
     exclude: ["tests/**/*.md", "tests/**/*.py"]
     inputs: [test-source]
   - name: wheel-tests
-    # CIBW_TEST_COMMAND of release-check.yml runs these against the wheel.
+    # The CIBW_TEST_COMMAND of release-check.yml, release.yml and
+    # macos-arm64.yml runs some of these against the built wheel. A pattern
+    # rather than a list: a new wheel test does not need a rule change.
     match:
-      - "tests/test_python_rng_seed.py"
-      - "tests/test_python_draw_games.py"
-      - "tests/test_python_draw_oracles.py"
-      - "tests/test_python_hand_features.py"
-      - "tests/test_python_card_string_leak.py"
+      - "tests/test_python_*.py"
+      - "tests/test_explicit_ranking_oracles.py"
     inputs: [wheel-tests]
     domains: [python-bindings, packaging]
 
