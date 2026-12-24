@@ -46,6 +46,52 @@ def seed(seed):
     _pokereval.set_base_seed(seed)
 
 
+
+# Explicit ranking rules are separate from the historical game/equity API.
+# Each legacy game listed below has its own dealing constraints.
+_RANK_RULES_V1 = {
+    "high": (("hi", "standard_high"), "higher", (5, 7), ("holdem", "omaha", "7stud")),
+    "low_8": (("eight_or_better", "a5_8"), "lower", (5, 7), ("holdem8", "omaha8", "7stud8")),
+    "a5": (("a5_low", "ace_to_five"), "lower", (5, 7), ("a5_triple_draw",)),
+    "razz": (("a5_razz",), "lower", (5, 7), ("razz",)),
+    "low_27": (("27", "27_lowball", "lowball27"), "lower", (5, 7), ("lowball27", "27_triple_draw")),
+    "razz_27": (("27_razz",), "lower", (5, 7), ()),
+    "badugi": (("classic_badugi",), "lower", (4, 4), ("badugi",)),
+}
+
+
+def _ranking_rule(rule, version):
+    if type(version) is not int or version != 1:
+        raise NotImplementedError("unsupported ranking API version")
+    if not isinstance(rule, str):
+        raise TypeError("rule must be a string")
+    name = rule.lower()
+    for canonical, (aliases, direction, counts, games) in _RANK_RULES_V1.items():
+        if name == canonical or name in aliases:
+            return canonical, direction, counts
+    raise NotImplementedError("unsupported ranking rule: " + rule)
+
+
+def _ranking_cards(cards):
+    if not isinstance(cards, (list, tuple)):
+        raise TypeError("cards must be a list or tuple")
+    result = []
+    for card in cards:
+        if isinstance(card, str):
+            if len(card) != 2 or card == "__":
+                raise ValueError("invalid or unknown card: " + card)
+            try:
+                card = _pokereval.string2card(card)
+            except RuntimeError as exc:
+                raise ValueError("invalid card") from exc
+        elif type(card) is not int:
+            raise TypeError("card must be a string or integer")
+        if not 0 <= card < 52:
+            raise ValueError("invalid or unknown card")
+        result.append(card)
+    return result
+
+
 class PokerEval:
     """\
 Evaluate the strengh of a poker hand for a given poker variant.
@@ -71,6 +117,65 @@ the following table:
 The string __ (two underscore) or the number 255 are placeholders
 meaning that the card is unknown.
 """
+
+    @staticmethod
+    def ranking_capabilities(version=1):
+        """Describe explicit ranking rules and their legacy equity game names."""
+        _ranking_rule("high", version)
+        rules = {}
+        for name, (aliases, direction, counts, games) in _RANK_RULES_V1.items():
+            rules[name] = {
+                "aliases": list(aliases),
+                "direction": direction,
+                "hand_cards": counts,
+                "omaha_board": name in ("high", "low_8"),
+                "operations": {
+                    "rank": True, "winners": bool(games),
+                    "exact_equity": bool(games), "sampled_equity": bool(games),
+                },
+                "legacy_games": list(games),
+            }
+        return {"version": 1, "rules": rules}
+
+    def rank(self, rule, hand, board=None, *, version=1):
+        """Rank known cards under an explicit rule. See docs/python-ranking.md.
+
+        Results have status evaluated, unqualified or insufficient_cards.
+        Lower values win for low rules, higher values for high. Values are
+        comparable only within the same rule and API version.
+        """
+        name, direction, (minimum, maximum) = _ranking_rule(rule, version)
+        hand = _ranking_cards(hand)
+        board = _ranking_cards([] if board is None else board)
+        if len(set(hand + board)) != len(hand + board):
+            raise ValueError("duplicate card")
+        if board and name not in ("high", "low_8"):
+            raise ValueError("board is unavailable for this rule")
+        result = {"version": 1, "rule": name, "status": "insufficient_cards",
+                  "value": None, "direction": direction, "cards": []}
+        if board:
+            if len(hand) > 6 or len(board) > 5:
+                raise ValueError("Omaha requires 4 to 6 hole and 3 to 5 board cards")
+            if len(hand) < 4 or len(board) < 3:
+                return result
+        else:
+            if len(hand) > maximum:
+                raise ValueError("too many cards for " + name)
+            if len(hand) < minimum:
+                return result
+        if name in ("high", "low_8"):
+            value, description = _pokereval.eval_hand(
+                "hi" if name == "high" else "low", hand, board)
+            if description[0] == "Nothing":
+                result["status"] = "unqualified"
+                return result
+            selected = description[1:]
+        else:
+            native_rule = ("a5" if name in ("a5", "razz") else
+                           "low_27" if name in ("low_27", "razz_27") else "badugi")
+            value, selected = _pokereval.rank_low_native(native_rule, hand)
+        result.update(status="evaluated", value=value, cards=selected)
+        return result
 
     def best(self, side, hand, board=None):
         """\

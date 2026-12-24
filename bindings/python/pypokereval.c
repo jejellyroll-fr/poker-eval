@@ -3837,7 +3837,10 @@ done:
   return result;
 }
 
+#include "ranking_api.h"
+
 static PyMethodDef base_methods[] = {
+    {"rank_low_native", (PyCFunction)py_rank_low_native, METH_VARARGS, "Evaluate an explicit low rule."},
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
     {"get_base_seed", (PyCFunction)py_get_base_seed, METH_NOARGS,
