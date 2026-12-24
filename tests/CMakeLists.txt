@@ -3191,3 +3191,7 @@ if(TARGET pe-preflop-solve)
         PASS_REGULAR_EXPRESSION "need --sampling-policy adaptive-variance"
         TIMEOUT 60)
 endif()
+
+# Independent Badacey/Badeucey subset and lowball oracle (#765).
+add_unity_test(test_split_draw_oracle test_split_draw_oracle.c)
+set_tests_properties(test_split_draw_oracle PROPERTIES LABELS "core;equity;split" TIMEOUT 600)
