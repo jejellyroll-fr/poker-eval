@@ -117,6 +117,7 @@ rules:
     match:
       - "tests/test_python_*.py"
       - "tests/test_explicit_ranking_oracles.py"
+      - "tests/fixtures/**"  # read by the wheel tests
     inputs: [wheel-tests]
     domains: [python-bindings, packaging]
 

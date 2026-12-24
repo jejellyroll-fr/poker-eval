@@ -109,7 +109,7 @@ GOLDEN = {
     "src/core/a.c": (NATIVE | {OMAHA, SMOKE},
                      {"shared-components", "evaluator-equity"}, False),
     "include/poker_eval/solver/pe_solver.h":
-        (NATIVE | {OMAHA, SMOKE, ORACLE}, {"shared-headers", "cfr-solvers"}, False),
+        (NATIVE | {OMAHA, SMOKE}, {"shared-headers", "cfr-solvers"}, False),
     "src/solver/domain/plo4_river_tree.c":
         (NATIVE | {OMAHA, SMOKE, ORACLE},
          {"shared-components", "cfr-solvers", "plo4-5-6"}, False),
@@ -128,6 +128,9 @@ GOLDEN = {
     "tests/test_a.py": (FULL_SUITE, {"tests"}, False),
     "tests/test_python_rng_seed.py":
         (FULL_SUITE | WHEELS | {A_WHEEL},
+         {"tests", "python-bindings", "packaging"}, False),
+    "tests/fixtures/wave1-ranking-v1.json":
+        (FULL_SUITE | PARTIAL_TESTS | WHEELS | {A_WHEEL},
          {"tests", "python-bindings", "packaging"}, False),
     "tests/notes.md": (set(), {"documentation"}, False),
     "bindings/python/pypokereval.c":
@@ -149,8 +152,8 @@ GOLDEN = {
     "benchmarks/solver/a.py": (FULL_SUITE | {SMOKE}, {"benchmarks"}, False),
     "benchmarks/solver/a.c":
         (FULL_SUITE | PARTIAL_TESTS | {SMOKE}, {"benchmarks"}, False),
-    "benchmarks/baseline/a.json": ({RELEASE, SMOKE}, {"benchmarks"}, False),
-    "benchmarks/baseline/c.json": (FULL_SUITE | {SMOKE}, {"benchmarks"}, False),
+    "benchmarks/baseline/a.json": ({RELEASE}, {"benchmarks"}, False),
+    "benchmarks/baseline/c.json": (FULL_SUITE, {"benchmarks"}, False),
     "docs/infra.md": (set(), {"documentation"}, True),
     "docs/macro.md": (FULL_SUITE, {"documentation"}, False),
     "scripts/benchmarks/a.py": ({SMOKE}, {"benchmarks"}, False),
@@ -204,6 +207,14 @@ def change_status(module, path, config, workflows, **kwargs):
                              corpus, ["head"], **kwargs)
 
 
+# Jobs that read the path although their own path filter never starts them.
+GOLDEN_UNSTARTED = {
+    "include/poker_eval/solver/pe_solver.h": {ORACLE},
+    "benchmarks/baseline/a.json": {SMOKE},
+    "benchmarks/baseline/c.json": {SMOKE},
+}
+
+
 def golden_failures(module, config, workflows, first_only=False) -> list:
     failures = []
     for path, (jobs, domains, full) in GOLDEN.items():
@@ -225,6 +236,11 @@ def golden_failures(module, config, workflows, first_only=False) -> list:
         if full and not (NATIVE | {INVENTORY, OMAHA, SMOKE, ORACLE, SEQ, SBOM, STALL}
                          | CACHE) - GONE <= selected:
             failures.append(f"{path}: a full plan is missing jobs")
+        unstarted = {name for name in (SMOKE, ORACLE)
+                     if any(v.startswith(name) and "does not start it" in v
+                            for v in plan["complementary_validations"])}
+        if unstarted != GOLDEN_UNSTARTED.get(path, set()):
+            failures.append(f"{path}: unstarted jobs {sorted(unstarted)}")
         if path in GOLDEN_SCHEDULE:
             weekly = {name for name in (WEEKLY_SAN, WEEKLY_BENCH)
                       if any(v.startswith(name)

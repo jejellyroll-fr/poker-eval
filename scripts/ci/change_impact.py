@@ -603,11 +603,20 @@ def select_jobs(impacts: dict, config: dict, workflows: dict, full: bool,
         read = sorted(p for p, i in impacts.items() if entry["workflow"] in i.workflows)
         if read:
             impact_reasons.append(f"{entry['workflow']} reads: {_sample(read)}")
+        unstarted = []  # read by the job, but outside the filter that starts it
         if workflow and workflow.paths:
-            globs = workflow.paths + entry.get("extra_paths", [])
-            matched = sorted(p for p in impacts if matches_any(p, globs))
+            matched = sorted(p for p in impacts if matches_any(p, workflow.paths))
             if matched:
                 impact_reasons.append(f"path filter of {workflow.name}: {_sample(matched)}")
+            else:
+                unstarted = sorted(
+                    p for p in impacts if matches_any(p, entry.get("extra_paths", []))
+                )
+            if unstarted:
+                complementary.append(
+                    f"{entry['check']} ({entry['workflow']}): reads {_sample(unstarted)}, "
+                    "but its path filter does not start it"
+                )
         reasons += impact_reasons
         record = {
             "id": f"{entry['workflow']}/{entry['job']}/{entry['check']}",
@@ -639,7 +648,10 @@ def select_jobs(impacts: dict, config: dict, workflows: dict, full: bool,
         if record["reasons"]:
             selected.append(record)
         else:
-            record["reasons"] = ["no changed path is an input of this job"]
+            record["reasons"] = [
+                "its path filter does not start it" if unstarted
+                else "no changed path is an input of this job"
+            ]
             skipped.append(record)
     return selected, skipped, complementary
 
