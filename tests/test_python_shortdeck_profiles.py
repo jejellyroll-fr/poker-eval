@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+import pypokereval
 
 # CTest supplies the source wrapper and the built extension separately.
 if os.environ.get("WAVE2_SOURCE_WRAPPER"):
@@ -61,6 +62,11 @@ class ShortDeckProfiles(unittest.TestCase):
         fraction = lambda r: r["shares"][0][0] / r["shares"][0][1]
         # Six worst-case standard errors for 100,000 independent draws.
         self.assertLess(abs(fraction(mc)-fraction(exact)), 0.009487)
+
+    def test_native_sampling_arguments(self):
+        for samples, seed in ((2**64, 0), (0, -1), (False, 0), (0, True)):
+            with self.assertRaises((TypeError, OverflowError)):
+                pypokereval.shortdeck_equity_native(1, [[12, 25], [11, 24]], [], [], samples, seed)
 
     def test_invalid(self):
         for cards in (["2h", "As", "Ks", "Qs", "Js"], ["As"]*5, ["__"]*5):
