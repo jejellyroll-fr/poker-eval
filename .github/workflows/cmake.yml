@@ -167,9 +167,12 @@ jobs:
     - name: Python tests (inventory, -O and -OO)
       if: matrix.preset == 'linux-gcc'
       timeout-minutes: 10
-      run: >-
-        python3 scripts/ci/python_tests.py run
-        --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4
+      shell: bash
+      run: |
+        python3 -m pip install --require-hashes \
+          -r .github/ci/python-tests-requirements.txt
+        python3 scripts/ci/python_tests.py run \
+          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4
     
 
 
