@@ -59,7 +59,7 @@ jobs:
     - name: Run Core Regression Tests
       run: |
         cd build
-        ctest --output-on-failure -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
+        ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
     # A pull request skips the `slow` group (see tests/CMakeLists.txt): in a
     # Release build those four cases cost about two and a half minutes of this
@@ -68,10 +68,11 @@ jobs:
     - name: Run Full Test Suite
       run: |
         cd build
+        echo "CPUs: $(nproc)"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --output-on-failure -LE slow
+          ctest --output-on-failure --parallel 4 --no-tests=error -LE slow
         else
-          ctest --output-on-failure
+          ctest --output-on-failure --parallel 4 --no-tests=error
         fi
 
     # Issue #332: the four-card turn at 512 combos is where the sweep's missing
@@ -399,10 +400,11 @@ jobs:
     # skips the group; pushes and the nightly keep the full suite.
     - name: Run native test suite
       run: |
+        echo "CPUs: $(getconf _NPROCESSORS_ONLN)"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --test-dir build-native --output-on-failure --timeout 300 -LE slow
+          ctest --test-dir build-native --output-on-failure --timeout 300 --parallel 4 --no-tests=error -LE slow
         else
-          ctest --test-dir build-native --output-on-failure --timeout 300
+          ctest --test-dir build-native --output-on-failure --timeout 300 --parallel 4 --no-tests=error
         fi
 
   test-portable-dispatch:
@@ -444,7 +446,9 @@ jobs:
 
     - name: Test runtime dispatch and runtime probing
       run: |
-        ctest --test-dir build-portable --output-on-failure \
+        # A pattern that matches only some of the names still passes.
+        ctest --test-dir build-portable -N -R '^(test_simd_operations|test_pe_runtime)$' | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-portable --output-on-failure --no-tests=error \
           -R '^(test_simd_operations|test_pe_runtime)$'
 
   backend-parity-matrix:
@@ -481,7 +485,9 @@ jobs:
         # cfr_parallel.c is compiled. The build step above already builds the
         # test binary with the rest of `all`, so running it costs no extra
         # configure and no extra engine build.
-        ctest --test-dir build-parity --output-on-failure \
+        # A pattern that matches only some of the names still passes.
+        ctest --test-dir build-parity -N -R '^(test_backend_parity|test_cfr_parallel)$' | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-parity --output-on-failure --no-tests=error \
           -R '^(test_backend_parity|test_cfr_parallel)$'
 
     - name: Run GPU parity when a runner is available
