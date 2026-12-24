@@ -331,7 +331,13 @@ def static_impact(path: str, config: dict) -> tuple:
     return impact, follow
 
 
+# The planner's own probe paths and rules name files without reading them.
+SELF_REFERENCES = (".github/ci/change-impact.yml", "scripts/ci/tests/test_change_impact.py")
+
+
 def is_referrer(path: str) -> bool:
+    if path in SELF_REFERENCES:
+        return False
     if path.endswith(".md") or path.startswith("tests/unity/") or path in PATH_LISTINGS:
         return False
     name = path.rsplit("/", 1)[-1]

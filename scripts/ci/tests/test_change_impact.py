@@ -323,7 +323,7 @@ class Repos:
                         str(self.shallow)], check=True, env=GIT_ENV, capture_output=True)
 
 
-def git_failures(module, repos) -> list:
+def git_failures(module, repos, first_only=False) -> list:
     failures = []
 
     def plan(base, head, root=None, **kwargs):
@@ -338,6 +338,8 @@ def git_failures(module, repos) -> list:
             failures.append(name)
 
     def scenario(name, check):
+        if first_only and failures:
+            return  # a mutant is killed by one failure; the rest is only slow
         try:
             expect(name, check())
         except Exception as error:  # a crash is a failure of the scenario
@@ -655,7 +657,7 @@ class GitTest(Base):
                 continue
             checks = (lambda: golden_failures(module, self.config, self.workflows),
                       lambda: safety_failures(module, self.config, self.workflows),
-                      lambda: git_failures(module, self.repos))
+                      lambda: git_failures(module, self.repos, first_only=True))
             for check in checks:
                 try:
                     if check():
