@@ -490,8 +490,22 @@ jobs:
           -DENABLE_OPENMP=OFF \
           -DENABLE_NATIVE_ARCH=OFF
 
+    # On push and pull_request only the two tests run below are built. That every
+    # target compiles in this configuration is then proven by the Valgrind job of
+    # infra-sanitizers.yml, which runs on the same events and builds everything
+    # with the same options plus BUILD_EXAMPLES=ON, a superset. Keep the full
+    # build here if that job stops doing so. Other events (the weekly schedule,
+    # a manual dispatch) do not run Valgrind, so they build everything here.
     - name: Build portable build
-      run: cmake --build build-portable --parallel
+      run: |
+        case "${{ github.event_name }}" in
+          push|pull_request)
+            cmake --build build-portable --target test_simd_operations test_pe_runtime --parallel
+            ;;
+          *)
+            cmake --build build-portable --parallel
+            ;;
+        esac
 
     - name: Verify no ISA flag leaked into global compile flags
       run: |
@@ -507,7 +521,7 @@ jobs:
 
     - name: Test runtime dispatch and runtime probing
       run: |
-        ctest --test-dir build-portable --output-on-failure \
+        ctest --test-dir build-portable --output-on-failure --no-tests=error \
           -R '^(test_simd_operations|test_pe_runtime)$'
 
     - name: ccache statistics
