@@ -234,7 +234,12 @@ A pull request gets this behaviour once its merge commit contains the block, so
 a stacked pull request needs it in its head or base branch.
 
 `release.yml` declares no group. `scripts/ci/tests/test_workflow_concurrency.py`
-replays these rules on simulated events.
+replays these rules on simulated events; `Release Build & Tests` runs it.
+
+The licensing inventory runs on `pull_request`, and on `push` only for `master`
+and tags: a branch without a pull request gets no inventory until one is opened.
+
+The runner-minutes saved by cancelling superseded runs have not been measured.
 
 ## macOS arm64 legs
 

@@ -555,7 +555,10 @@ def check_no_double_trigger(workflows):
         and "push" in document["on"]
         and any(
             is_triggered(document, push(f"refs/heads/{branch}"))
+            # `development` has been a pull request head here, and the
+            # inventory must not run twice for it either.
             for branch in ("feature", "codex/555-topic", "ci/topic")
+            + (("development",) if filename == "licensing-inventory.yml" else ())
         )
     ]
 
@@ -813,6 +816,10 @@ MUTATIONS = (
      check_reruns_isolated),
     ("unfiltered push next to pull_request",
      set_on("licensing-inventory.yml", "push", None), check_no_double_trigger),
+    ("inventory run twice for a development pull request",
+     set_on("licensing-inventory.yml", "push",
+            {"branches": ["master", "development"], "tags": ["**"]}),
+     check_no_double_trigger),
     ("tags no longer inventoried",
      set_on("licensing-inventory.yml", "push", {"branches": ["master"]}),
      check_push_and_publication_coverage),

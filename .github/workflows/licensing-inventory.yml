@@ -2,11 +2,12 @@ name: Licensing inventory (report only)
 
 on:
   pull_request:
-  # Branches are limited to the long-lived ones so that a pull request is not
-  # inventoried twice (push and pull_request). Every tag, hence every release,
-  # is still covered.
+  # Only master and tags on push, so that a pull request is not inventoried
+  # twice (push and pull_request), whatever its head branch is. Every other
+  # branch is covered through its pull request; every tag, hence every release,
+  # is covered here.
   push:
-    branches: [ master, development ]
+    branches: [ master ]
     tags: [ '**' ]
 
 # A new push to a pull request cancels the run of the previous revision. Every

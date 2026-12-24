@@ -35,6 +35,13 @@ jobs:
       with:
         python-version: '3.x'
 
+    # Fails fast: the concurrency rules are only protected if something runs
+    # their tests. See docs/ci.md, "Superseded runs".
+    - name: Check the workflow concurrency rules
+      run: |
+        python3 -m pip install PyYAML==6.0.3
+        python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py -v
+
     - name: Configure Release Build
       run: |
         mkdir build
