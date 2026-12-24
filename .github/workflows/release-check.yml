@@ -83,6 +83,10 @@ jobs:
         with:
           release: "15.2"
           usesh: true
+          # Each VM image cache is about 1 GB and one written by a pull request
+          # serves that pull request only: they filled the 10 GB repository
+          # quota and would evict every other cache, the compiler cache first.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
           prepare: pkg install -y cmake gmake
           run: |
             cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
