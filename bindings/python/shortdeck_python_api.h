@@ -26,14 +26,21 @@ static PyObject *py_shortdeck_rank(PyObject *self, PyObject *args)
 static PyObject *py_shortdeck_equity(PyObject *self, PyObject *args)
 {
   int profile, samples, i, j, status, count;
-  unsigned long long seed;
-  PyObject *players, *board_input, *dead_input, *shares;
+  uint64_t seed, sample_count;
+  PyObject *players, *board_input, *dead_input, *samples_input, *seed_input, *shares;
   StdDeck_CardMask pockets[ENUM_MAXPLAYERS], board, dead, used, next;
   enum_result_t result;
   uint64_t denominator;
   (void)self;
-  if (!PyArg_ParseTuple(args, "iOOOiK", &profile, &players, &board_input,
-                        &dead_input, &samples, &seed)) return NULL;
+  if (!PyArg_ParseTuple(args, "iOOOOO", &profile, &players, &board_input,
+                        &dead_input, &samples_input, &seed_input)) return NULL;
+  if (wave2_uint64(samples_input, &sample_count) < 0 ||
+      wave2_uint64(seed_input, &seed) < 0) return NULL;
+  if (sample_count > 10000000u) {
+    PyErr_SetString(PyExc_ValueError, "invalid sample count");
+    return NULL;
+  }
+  samples = (int)sample_count;
   if (profile != PE_SD_TRIPS_FIRST_V1 && profile != PE_SD_STRAIGHT_FIRST_V1) {
     PyErr_SetString(PyExc_ValueError, "unknown Short Deck profile");
     return NULL;

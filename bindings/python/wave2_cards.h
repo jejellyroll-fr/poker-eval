@@ -45,3 +45,14 @@ static PyObject *wave2_mask_cards(StdDeck_CardMask mask)
   }
   return result;
 }
+
+/* Parse without the modulo conversion performed by PyArg_ParseTuple's K. */
+static int wave2_uint64(PyObject *object, uint64_t *value)
+{
+  if (!PyLong_Check(object) || PyBool_Check(object)) {
+    PyErr_SetString(PyExc_TypeError, "expected an unsigned integer");
+    return -1;
+  }
+  *value = (uint64_t)PyLong_AsUnsignedLongLong(object);
+  return PyErr_Occurred() ? -1 : 0;
+}
