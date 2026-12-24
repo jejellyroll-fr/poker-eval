@@ -61,6 +61,41 @@ jobs:
           export LD_LIBRARY_PATH="$RUNNER_TEMP/pokereval/lib:$LD_LIBRARY_PATH"
           ./ci/build/install_check
 
+      # The examples check shares this runner: apart from BUILD_EXAMPLES the
+      # configuration is the one above, so only the example objects are compiled
+      # on top of the libraries already built. It comes after the install so the
+      # installed tree never contains examples. The conditions keep it reporting
+      # when an install step fails, as it did as a separate job.
+      - name: Configure (examples)
+        id: examples_configure
+        if: ${{ !cancelled() }}
+        run: |
+          cmake -S . -B build \
+            -DBUILD_TESTS=OFF \
+            -DBUILD_EXAMPLES=ON \
+            -DBUILD_BINDINGS=OFF \
+            -DBUILD_GPU=OFF \
+            -DENABLE_OPENMP=OFF
+
+      - name: Build examples
+        id: examples_build
+        if: ${{ !cancelled() && steps.examples_configure.outcome == 'success' }}
+        run: cmake --build build --target pineapple_example drawmaha_example pe_minimal pe_round_smoke_test -j
+
+      - name: Run pe_minimal
+        if: ${{ !cancelled() && steps.examples_build.outcome == 'success' }}
+        run: |
+          export DYLD_LIBRARY_PATH="${{ github.workspace }}/build/lib:$DYLD_LIBRARY_PATH"
+          export LD_LIBRARY_PATH="${{ github.workspace }}/build/lib:$LD_LIBRARY_PATH"
+          ./build/src/examples/pe_minimal
+
+      - name: Run pe_round_smoke_test
+        if: ${{ !cancelled() && steps.examples_build.outcome == 'success' }}
+        run: |
+          export DYLD_LIBRARY_PATH="${{ github.workspace }}/build/lib:$DYLD_LIBRARY_PATH"
+          export LD_LIBRARY_PATH="${{ github.workspace }}/build/lib:$LD_LIBRARY_PATH"
+          ./build/src/examples/pe_round_smoke_test
+
   # The matrix above builds with ENABLE_OPENMP=OFF, so it never exercises the
   # exported targets that reference OpenMP::OpenMP_C. Consuming an OpenMP build
   # is what caught the missing find_dependency(OpenMP) in the package config.
