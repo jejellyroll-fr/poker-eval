@@ -1,6 +1,7 @@
 {
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
+    {"path": "scripts/ci/tests/test_change_impact.py", "owner": "workflow", "workflow": ".github/workflows/licensing-inventory.yml", "mentions": "scripts/ci/tests/test_change_impact.py", "reason": "shadow-mode planner: kept out of the required Linux GCC step"},
     {
       "path": "tests/test_licensing_inventory.py",
       "owner": "workflow",
