@@ -37,9 +37,12 @@ runs:
               -o "Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources"
               -o "Dir::Etc::sourceparts=-"
               -o "Acquire::Retries=3"
+              -o "Acquire::http::Timeout=30"
+              -o "Acquire::https::Timeout=30"
             )
-            { sudo apt-get update "${apt_options[@]}" &&
-              sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            # Time limits: a hanging mirror must cost the cache, not the job.
+            { sudo timeout 180 apt-get update "${apt_options[@]}" &&
+              sudo DEBIAN_FRONTEND=noninteractive timeout 180 apt-get install -y \
                 --no-install-recommends ccache; } ||
               echo "::warning::could not install ccache; building without a compiler cache"
             ;;

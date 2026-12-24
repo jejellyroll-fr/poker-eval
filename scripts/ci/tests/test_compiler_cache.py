@@ -69,6 +69,12 @@ def test_unrecognized_output_gives_no_fingerprint(tmp_path):
     assert fingerprint(tmp_path, "cc: error: unrecognized option\n") == ""
 
 
+@needs_cmake
+def test_an_unexpanded_native_line_gives_no_fingerprint(tmp_path):
+    line = " /usr/libexec/gcc/cc1 -E -quiet /dev/null -march=native"
+    assert fingerprint(tmp_path, f"{line}\n") == ""
+
+
 @pytest.fixture
 def project(tmp_path):
     """A one-file project including the module, with a stand-in for ccache."""

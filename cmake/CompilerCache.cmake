@@ -23,6 +23,11 @@ function(pe_native_fingerprint_from_output output result)
     string(REGEX MATCH "[^\n]*(\"-cc1\"|cc1(plus)?(\\.exe)?\"? +-E )[^\n]*" _line "${output}")
     # Clang records the working directory on that line; it is not CPU related.
     string(REGEX REPLACE "\"?-f(debug|coverage)-compilation-dir=[^\" ]*\"?" "" _line "${_line}")
+    # A line that still says "native" was not expanded: it is the same on every
+    # CPU and would let one CPU's objects be served to another.
+    if(_line MATCHES "=native")
+        set(_line "")
+    endif()
     set(${result} "${_line}" PARENT_SCOPE)
 endfunction()
 
@@ -112,6 +117,11 @@ if(_pe_native_flags)
         set(CMAKE_${_pe_lang}_COMPILER_LAUNCHER
             "${CMAKE_COMMAND}" -E env "CCACHE_EXTRAFILES=${_pe_file}"
             ${CMAKE_${_pe_lang}_COMPILER_LAUNCHER})
-        message(STATUS "ccache: ${_pe_lang} cache entries are specific to this CPU (${_pe_native_flags})")
+        # Show what "native" became here, so a log proves it was expanded.
+        string(REGEX MATCH "(-march=|-target-cpu\"? +\"?)[A-Za-z0-9._+-]+" _pe_cpu
+            "${_pe_fingerprint}")
+        string(REPLACE "\"" "" _pe_cpu "${_pe_cpu}")
+        message(STATUS "ccache: ${_pe_lang} cache entries are specific to this CPU "
+            "(${_pe_native_flags} expands to ${_pe_cpu})")
     endforeach()
 endif()
