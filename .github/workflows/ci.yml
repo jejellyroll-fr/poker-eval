@@ -59,6 +59,8 @@ jobs:
     - name: Run Core Regression Tests
       run: |
         cd build
+        # A pattern that matches only some of the names still passes.
+        ctest -N -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants" | grep -qx 'Total Tests: 3'
         ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
     # A pull request skips the `slow` group (see tests/CMakeLists.txt): in a
@@ -84,13 +86,13 @@ jobs:
       run: |
         # -V for the same reason as the step above: the residues this case
         # prints when it passes are the point of the step.
-        ctest --test-dir build -V -R "^test_wide_sweep$"
+        ctest --test-dir build -V --no-tests=error -R "^test_wide_sweep$"
 
     - name: Run PLO4 Turn Fingerprint
       run: |
         # -V, not --output-on-failure: the point of this step is the numbers the
         # case prints when it passes, and ctest swallows them otherwise.
-        ctest --test-dir build -V -R "^plo4_turn_tail_fingerprint$"
+        ctest --test-dir build -V --no-tests=error -R "^plo4_turn_tail_fingerprint$"
 
     - name: Performance Benchmark (Quiet Mode)
       run: |
@@ -277,7 +279,7 @@ jobs:
       run: |
         cd build
         # Fast smoke pass so an obvious breakage fails before the long run
-        ctest --output-on-failure -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
+        ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
     - name: Run Full Test Suite with Sanitizers
       run: |
@@ -289,7 +291,7 @@ jobs:
         # -LE sanitizer-skip drops the tests quarantined in tests/CMakeLists.txt
         # as correct but too slow under instrumentation, matching
         # infra-sanitizers.yml; they keep running in the unsanitized suite.
-        ctest --output-on-failure --timeout 900 -LE sanitizer-skip
+        ctest --output-on-failure --no-tests=error --timeout 900 -LE sanitizer-skip
 
   benchmark-performance:
     name: Performance Benchmarks
@@ -500,6 +502,8 @@ jobs:
             'backend=(cuda|opencl) .*available'; then
           gpu_expected=1
         fi
+        # Checked before `set +e`: without a GPU the status below is ignored.
+        ctest --test-dir build-parity -N -R '^test_solver_gpu_parity$' | grep -qx 'Total Tests: 1'
         set +e
         ctest --test-dir build-parity --output-on-failure \
           -R '^test_solver_gpu_parity$'
