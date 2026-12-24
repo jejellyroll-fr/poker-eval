@@ -1,0 +1,229 @@
+"""Independent rule references for explicit low rankings (#757).
+
+These keys are ordered best first and do not use native scores.  In particular,
+A-5 ignores straights and flushes and Badugi selects a distinct rank and suit.
+"""
+import itertools
+from collections import Counter
+import os
+import random
+import sys
+import unittest
+
+try:
+    from pokereval import PokerEval
+except ImportError:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "bindings", "python"))
+    from pokereval import PokerEval
+
+RANKS = "A23456789TJQK"
+SUITS = "cdhs"
+DECK = tuple(r + s for r in RANKS for s in SUITS)
+
+
+def a5_key(cards):
+    """Five-card ace-to-five key, lowest first. Ranks range from 1 to 13."""
+    counts = Counter(RANKS.index(c[0]) + 1 for c in cards)
+    groups = sorted(((n, r) for r, n in counts.items()), reverse=True)
+    shape = tuple(n for n, _ in groups)
+    category = {(1, 1, 1, 1, 1): 0, (2, 1, 1, 1): 1,
+                (2, 2, 1): 2, (3, 1, 1): 3, (3, 2): 4, (4, 1): 5}[shape]
+    return category, tuple(r for _, r in groups)
+
+
+def qualifies_eight(cards):
+    ranks = {RANKS.index(c[0]) + 1 for c in cards}
+    return len(ranks) == 5 and max(ranks) <= 8
+
+
+def best_a5(cards):
+    return min(a5_key(h) for h in itertools.combinations(cards, 5))
+
+
+def badugi_key(cards):
+    """Most distinct ranks/suits, then smallest descending rank tuple."""
+    for size in range(min(4, len(cards)), 0, -1):
+        keys = [tuple(sorted((RANKS.index(c[0]) + 1 for c in h), reverse=True))
+                for h in itertools.combinations(cards, size)
+                if len({c[0] for c in h}) == size and len({c[1] for c in h}) == size]
+        if keys:
+            return -size, min(keys)
+    raise ValueError("empty hand")
+
+
+def combinatorial_a5_counts():
+    # Choose ranks, suits and, for repeated ranks, their multiplicities.
+    from math import comb
+    return (comb(13, 5) * 4**5,
+            13 * comb(4, 2) * comb(12, 3) * 4**3,
+            comb(13, 2) * comb(4, 2)**2 * 11 * 4,
+            13 * comb(4, 3) * comb(12, 2) * 4**2,
+            13 * comb(4, 3) * 12 * comb(4, 2),
+            13 * 12 * 4)
+
+
+def decode_card(card):
+    """Decode the documented numeric card representation."""
+    return "23456789TJQKA"[card % 13] + "hdcs"[card // 13]
+
+
+def check_order(test, scores):
+    # Equal reference keys must have equal values, and every adjacent distinct
+    # reference key must be ordered in the same direction by the engine.
+    ordered = sorted(scores.items())
+    for (a, x), (b, y) in zip(ordered, ordered[1:]):
+        test.assertLess(x, y, (a, x, b, y))
+
+
+def record_score(test, scores, key, value, hand):
+    if key in scores:
+        test.assertEqual(scores[key], value, hand)
+    else:
+        scores[key] = value
+
+
+class ReferenceCounts(unittest.TestCase):
+    def test_a5_and_eight_qualifier_exhaustive(self):
+        # C(8,5)*4**5 independently counts qualifying rank/suit choices.
+        from math import comb
+        expected = combinatorial_a5_counts()
+        self.assertEqual(expected, (1317888, 1098240, 123552, 54912, 3744, 624))
+        counts = [0] * 6
+        qualified = total = 0
+        for hand in itertools.combinations(DECK, 5):
+            counts[a5_key(hand)[0]] += 1
+            qualified += qualifies_eight(hand)
+            total += 1
+        self.assertEqual(total, comb(52, 5))
+        self.assertEqual(tuple(counts), expected)
+        self.assertEqual(qualified, comb(8, 5) * 4**5)
+
+    def test_badugi_exhaustive(self):
+        counts = Counter(-badugi_key(hand)[0] for hand in itertools.combinations(DECK, 4))
+        self.assertEqual(counts, {4: 17160, 3: 154440, 2: 96252, 1: 2873})
+        self.assertEqual(sum(counts.values()), 270725)
+
+    def test_reference_boundaries(self):
+        self.assertEqual(a5_key("As 2d 3c 4h 5s".split()), (0, (5, 4, 3, 2, 1)))
+        self.assertLess(a5_key("9c 8d 6h 3s 2c".split()), a5_key("As 2d 3c 3h 4s".split()))
+        self.assertFalse(qualifies_eight("9c 8d 6h 3s 2c".split()))
+        self.assertTrue(qualifies_eight("8c 7d 6h 3s Ac".split()))
+        self.assertEqual(badugi_key("6d 6s 9h 7s".split()), (-3, (9, 7, 6)))
+        self.assertEqual(badugi_key("Ah As Ad Ac".split()), (-1, (1,)))
+        self.assertEqual(badugi_key("2h 2s 3s Kh".split()), (-2, (3, 2)))
+        self.assertEqual(best_a5("2s 3h 4d 5c 6s 8h 9d".split()), (0, (6, 5, 4, 3, 2)))
+
+
+class ExplicitRankingTest(unittest.TestCase):
+    def setUp(self):
+        self.pe = PokerEval()
+
+    def test_native_a5_and_eight_exhaustive(self):
+        from math import comb
+        scores = {}
+        qualified = total = 0
+        for hand in itertools.combinations(DECK, 5):
+            key = a5_key(hand)
+            result = self.pe.rank("a5", hand)
+            self.assertEqual(result["status"], "evaluated", hand)
+            self.assertEqual(result["direction"], "lower", hand)
+            record_score(self, scores, key, result["value"], hand)
+            low = self.pe.rank("low_8", hand)
+            if key[0] == 0 and key[1][0] <= 8:
+                self.assertEqual(low["status"], "evaluated", hand)
+                self.assertEqual(low["value"], result["value"], hand)
+                qualified += 1
+            else:
+                self.assertEqual(low["status"], "unqualified", hand)
+                self.assertIsNone(low["value"], hand)
+            total += 1
+        self.assertEqual((total, qualified), (comb(52, 5), comb(8, 5) * 4**5))
+        check_order(self, scores)
+
+    def test_native_badugi_exhaustive(self):
+        scores = {}
+        counts = Counter()
+        for hand in itertools.combinations(DECK, 4):
+            key = badugi_key(hand)
+            result = self.pe.rank("badugi", hand)
+            self.assertEqual(result["status"], "evaluated", hand)
+            self.assertEqual(result["direction"], "lower", hand)
+            selected = tuple(map(decode_card, result["cards"]))
+            self.assertTrue(set(selected) <= set(hand), (hand, selected))
+            self.assertEqual(len(selected), -key[0], (hand, selected))
+            self.assertEqual(badugi_key(selected), key, (hand, selected))
+            counts[len(selected)] += 1
+            record_score(self, scores, key, result["value"], hand)
+        self.assertEqual(counts, {4: 17160, 3: 154440, 2: 96252, 1: 2873})
+        check_order(self, scores)
+
+    def test_best_five_razz_and_legacy(self):
+        cases = [
+            "9c 8d 6h 3s 2c",
+            "As 2d 3c 4h 5s",
+            "8c 7d 6h 3s Ac",
+            "As Ad 2c 3h 4s",
+            "2s 3h 4d 5c 6s 8h",
+            "2s 3h 4d 5c 6s 8h 9d",
+            "Ah As 3d 3c 4h 4c Ks",
+        ]
+        for text in cases:
+            hand = text.split()
+            expected = best_a5(hand)
+            for rule in ("a5", "razz"):
+                with self.subTest(hand=hand, rule=rule):
+                    result = self.pe.rank(rule, hand)
+                    self.assertEqual(result["status"], "evaluated")
+                    selected = tuple(map(decode_card, result["cards"]))
+                    self.assertEqual(len(selected), 5)
+                    self.assertTrue(set(selected) <= set(hand))
+                    self.assertEqual(a5_key(selected), expected)
+        nine = "9c 8d 6h 3s 2c".split()
+        wheel = "As 2d 3c 4h 5s".split()
+        self.assertEqual(self.pe.rank("low_8", nine)["status"], "unqualified")
+        self.assertEqual(self.pe.rank("low_8", wheel)["status"], "evaluated")
+        self.assertEqual(self.pe.best("low", nine, [])[1], ["Nothing"])
+        self.assertEqual(self.pe.best("low", wheel, [])[1][0], "NoPair")
+        self.assertEqual(self.pe.best("hi", wheel, [])[1][0], "Straight")
+
+    def test_winners_match_references_and_ties(self):
+        for game, hands, reference in (
+            ("lowball", ["9c 8d 6h 3s 2c", "As 2d 3c 4h 5s"], a5_key),
+            ("razz", ["2s 3h 4d 5c 6s 8h 9d", "As 2h 4c 5d 7s Kh Qc"], best_a5),
+            ("badugi", ["6d 6s 9h 7s", "Jd 3s 5h 5c"], badugi_key),
+            ("badugi", ["Ah As Ad Ac", "2h 3h 4h 5h"], badugi_key),
+        ):
+            hands = [h.split() for h in hands]
+            for ordered in (hands, hands[::-1]):
+                keys = [reference(h) for h in ordered]
+                expected = [i for i, key in enumerate(keys) if key == min(keys)]
+                with self.subTest(game=game, hands=ordered):
+                    winners = self.pe.winners(game=game, pockets=ordered, board=[])
+                    self.assertEqual(sorted(winners["low"]), expected)
+                    equity = self.pe.poker_eval(game=game, pockets=ordered, board=[])
+                    self.assertEqual(len(equity), len(ordered))
+
+    def test_invalid_and_unsupported(self):
+        hand = "As 2d 3c 4h 5s".split()
+        self.assertEqual(self.pe.rank("a5", hand[:4])["status"], "insufficient_cards")
+        for invalid in (hand + ["As"], ["__"] + hand[1:], hand + ["6c", "7c", "8c"]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.pe.rank("a5", invalid)
+        with self.assertRaises(ValueError):
+            self.pe.rank("a5", hand, ["6c"])
+        with self.assertRaises(NotImplementedError):
+            self.pe.rank("dramaha", hand)
+        with self.assertRaises(NotImplementedError):
+            self.pe.rank("a5", hand, version=999)
+        with self.assertRaises(TypeError):
+            self.pe.rank("a5", None)
+        caps = self.pe.ranking_capabilities()
+        self.assertEqual(caps["version"], 1)
+        self.assertTrue(caps["rules"]["badugi"]["operations"]["rank"])
+        self.assertTrue(caps["rules"]["badugi"]["operations"]["exact_equity"])
+        self.assertFalse(caps["rules"]["razz_27"]["operations"]["exact_equity"])
+        self.assertFalse(caps["rules"]["razz_27"]["operations"]["winners"])
+
+
+if __name__ == "__main__":
+    unittest.main()
