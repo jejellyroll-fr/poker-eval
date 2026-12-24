@@ -14,6 +14,16 @@ on:
     - cron: '0 2 * * 1'
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   test-release:
     name: Release Build & Tests
@@ -27,6 +37,14 @@ jobs:
       uses: actions/setup-python@v6
       with:
         python-version: '3.x'
+
+    # Fails fast: the concurrency rules are only protected if something runs
+    # their tests. See docs/ci.md, "Superseded runs".
+    - name: Check the workflow concurrency rules
+      run: |
+        python3 -m pip install PyYAML==6.0.3
+        python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py \
+          scripts/ci/tests/test_validation_gates.py -v
 
     - name: Configure Release Build
       run: |
@@ -439,9 +457,12 @@ jobs:
 
     - name: Verify no ISA flag leaked into global compile flags
       run: |
-        set -eu
-        if rg -n -- '-mavx2|-mavx512f|-march=native' build-portable/compile_commands.json \
-          | rg -v 'eval_7c_simd\.c|ofc_simd\.c'; then
+        set -euo pipefail
+        # grep, not rg: the runner has no ripgrep, and a missing command made
+        # this condition false, so the check passed without reading anything.
+        test -s build-portable/compile_commands.json
+        if grep -nE -- '-mavx2|-mavx512f|-march=native' build-portable/compile_commands.json \
+          | grep -vE 'eval_7c_simd\.c|ofc_simd\.c'; then
           echo "An ISA-specific flag leaked into the portable build" >&2
           exit 1
         fi
