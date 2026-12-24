@@ -129,6 +129,18 @@ class ReleasePackaging(unittest.TestCase):
                 self.assertIn("bin/pe_tool", members)
                 self.assertIn("lib/liba.a", members)
 
+    def test_cmake_probe_binaries_are_neither_shipped_nor_enough(self):
+        probe = ("build/CMakeFiles/3.31/CompilerIdC/a.out", True)
+        library = ("build/lib/liba.a", False)
+        for job, step in self.STEPS:
+            with self.subTest(job=job):
+                result, _ = self.package(job, step, [probe, library])
+                self.assertNotEqual(result.returncode, 0)
+                result, members = self.package(
+                    job, step, [probe, library, ("build/tools/pe_tool", True)])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("bin/a.out", members)
+
     def test_missing_binaries_or_libraries_fail(self):
         for job, step in self.STEPS:
             for built in ([("build/lib/liba.a", False)], [("build/tools/pe_tool", True)]):

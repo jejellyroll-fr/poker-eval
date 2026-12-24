@@ -66,9 +66,11 @@ jobs:
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \;
+          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/lib/ \;
           # -perm -u+x works with GNU and BSD find; -perm +111 is BSD only.
-          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \;
+          # CMakeFiles/ holds CMake's own probe binaries: without the exclusion
+          # bin/ is never empty and they ship in the archive.
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/bin/ \;
           for dir in bin lib; do
             [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
           done
@@ -136,8 +138,8 @@ jobs:
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \;
-          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \;
+          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/lib/ \;
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/bin/ \;
           for dir in bin lib; do
             [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
           done
