@@ -3192,6 +3192,10 @@ if(TARGET pe-preflop-solve)
         TIMEOUT 60)
 endif()
 
+# Independent Badacey/Badeucey subset and lowball oracle (#765).
+add_unity_test(test_split_draw_oracle test_split_draw_oracle.c)
+set_tests_properties(test_split_draw_oracle PROPERTIES LABELS "core;equity;split" TIMEOUT 600)
+
 # ---------------------------------------------------------------------------
 # Scheduling under `ctest --parallel` (see docs/ci.md). Nothing below adds,
 # removes or relabels a test; a sequential run is unaffected apart from order.
