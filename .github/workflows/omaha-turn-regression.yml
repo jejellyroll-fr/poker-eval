@@ -34,6 +34,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
   reference-turn:
     name: PLO6 n=2000 fingerprint and time envelope
