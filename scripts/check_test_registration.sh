@@ -1,5 +1,6 @@
 #!/bin/bash
-# Fail when a .c file directly under tests/ has no CMake entry.
+# Fail when a .c file directly under tests/ has no CMake entry, or when a
+# Python test file has no way to run.
 #
 # A file with no entry is never compiled by any build and never run by ctest,
 # so it silently rots, and tests/ and tests/CMakeLists.txt drift apart.
@@ -11,6 +12,9 @@
 #
 # Comment lines are removed before the search, so a file named only in a
 # comment does not count as registered.
+#
+# Python test files have their own rules (found by name, run or registered or
+# listed with a reason), checked by scripts/ci/python_tests.py, called last.
 #
 # The other half of the problem, an entry that never becomes a target, is a
 # configure-time error in tests/CMakeLists.txt, so it needs neither a build
@@ -65,3 +69,5 @@ if [ "$missing" -ne 0 ]; then
 fi
 
 echo "ok: all $total .c files in tests/ have a CMake entry"
+
+python3 "$SCRIPT_DIR/ci/python_tests.py" check

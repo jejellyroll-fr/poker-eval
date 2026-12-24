@@ -124,6 +124,20 @@ if(Python3_FOUND)
         set_tests_properties(test_python_card_string_leak PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
+
+        add_test(NAME test_python_soko
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_soko.py)
+        set_tests_properties(test_python_soko PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_draw_oracles
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_draw_oracles.py)
+        set_tests_properties(test_python_draw_oracles PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
     endif()
 else()
     message(WARNING "Python 3 not found, Python binding will not be built")
