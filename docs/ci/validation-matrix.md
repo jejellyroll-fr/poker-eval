@@ -35,8 +35,8 @@ means `push` to `master`.
 | Shared libraries | Linux and macOS presets, `install-test` | |
 | Static libraries | `Windows MSVC` R, `install-test-static` | |
 | Installed package consumed through `find_package` | the three install jobs | checks shared and static artefacts are what they claim |
-| OpenMP on | presets (default `ON`), backend parity, `install-test-openmp` | |
-| OpenMP off | release R, native R, `ASan + UBSan` R | |
+| OpenMP on | `Linux GCC`, `Linux Clang`, `Windows MSVC`, `Windows MinGW`, backend parity, `install-test-openmp` | `macOS Clang (Intel)` asks for it but finds none and builds single-threaded |
+| OpenMP off | release R, native R, `ASan + UBSan` R, macOS Intel | |
 | Portable build (`ENABLE_NATIVE_ARCH=OFF`) | portable job, Linux presets, native, `ASan + UBSan`, arm64 | |
 | No ISA flag leaks into global flags | portable job | at `95ab199a` this step could not fail: `rg` was absent from the runner (#746) |
 | SIMD runtime dispatch and probing | portable job, every test suite | `validate_7c_random` and `validate_7c_nfs_heavy` are disabled for a known SIMD mismatch |
@@ -111,6 +111,14 @@ requests.
 
 The first row also means that the `slow` label alone does not say a test is
 skipped on pull requests.
+
+## Tests that no pull request job runs
+
+| Tests | Run by |
+|---|---|
+| `test_range_equity_unity`, `test_range_equity_comprehensive`, `test_range_equity_mt`, `test_range_equity_seed_determinism`, `test_video_poker_derivation` (all `slow`) | `push` to `master` and the other non-PR runs, on legs that register them (the `mt` and seed tests need OpenMP) |
+| `validate_7c_random`, `validate_7c_nfs_heavy`, the OpenCL device tests | nobody: disabled |
+| `pe_monker_preflop_advisor_differential` | nobody: skipped without private files |
 
 ## Labels that select tests
 

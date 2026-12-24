@@ -34,7 +34,8 @@ Lint the Python files the branch changes, with `ruff` if installed:
 git diff --name-only --diff-filter=d origin/master...HEAD -- '*.py' | xargs -r ruff check
 ```
 
-Then the tests of what you changed. One development tree, one target, one test:
+Then the tests of what you changed. One development tree, one target, one test
+(macOS verified with `test_rake`):
 
 ```sh
 cmake -S . -B build/dev -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON \
@@ -85,7 +86,8 @@ On macOS 27 the Apple clang 17 sanitizer runtime spins in
 Homebrew llvm 22 with the 26.5 SDK. Leak detection stays off on macOS
 (`detect_leaks=1` aborts the runtime); Linux covers it.
 
-484 tests passed with `slow` also excluded, about 230 s of test time.
+484 tests passed, about 230 s of test time. All `slow` tests are also labelled
+`sanitizer-skip`, so this selects the same tests as CI.
 
 ```sh
 cmake -S . -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_SANITIZERS=ON \
@@ -98,10 +100,10 @@ cmake --build build/asan --parallel 4
 ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \
 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
   ctest --test-dir build/asan --output-on-failure --timeout 300 --parallel 4 \
-  -LE 'sanitizer-skip|slow'
+  -LE sanitizer-skip
 ```
 
-The required CI job excludes only `sanitizer-skip`. Prove the instrumentation
+Prove the instrumentation
 works before trusting a clean run: a small use-after-free built with the same
 flags must report `AddressSanitizer: heap-use-after-free`. `test_wide_sweep`
 stays in the sanitizer lane on purpose: its 2,000-combo cases give the deepest

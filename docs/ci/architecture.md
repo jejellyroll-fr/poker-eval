@@ -19,7 +19,7 @@ has changed yet. Measured figures are in
 |---|---|---|---|---|
 | 0, local | before a push | catch what costs seconds to find | nothing is enforced | the commands in [local-validation.md](local-validation.md): targeted tests, lint, registration checks |
 | 1, pull request | `pull_request` | decide whether the change can merge | every build workflow, 30 runnable jobs on a typical C change (32 at the baseline, before the examples merge) | required checks unchanged; the other jobs selected by what the change touches |
-| 2, after merge | `push` to `master` | extended and complementary configurations | the same jobs as tier 1 except wheels, FreeBSD, the Omaha gate and the solver benchmark smoke, plus the `slow` tests | receives what leaves tier 1 |
+| 2, after merge | `push` to `master` | extended and complementary configurations | the same jobs as tier 1 except the `release-check.yml` wheels and FreeBSD, the Omaha gate and the solver benchmark smoke; plus the macOS arm64 legs (with their wheel) and the `slow` tests | receives what leaves tier 1 |
 | 3, scheduled and release | weekly, nightly, tags, manual | exhaustive certification | weekly `ci.yml` (Monday, adds Debug + Sanitizers and benchmarks), weekly wheels, nightly macOS arm64, `release.yml` | weekly run of the `sanitizer-skip` tests, FreeBSD in the weekly release check |
 
 `ci.yml` is scheduled **weekly**. The only nightly run is `macos-arm64.yml`.
@@ -47,7 +47,9 @@ is not a required check.
 2. Required jobs cannot move into a reusable workflow: the check would be renamed
    to `caller / job`.
 3. A job that leaves tier 1 must run on every `push` to `master`, and `master`
-   runs must not be cancelled (see *Superseded runs* in docs/ci.md). The Omaha
+   runs must not be cancelled (see *Superseded runs* in docs/ci.md; the
+   exception kept there is `macos-arm64.yml`, where a newer push supersedes the
+   older run, so it cannot compensate for every commit). The Omaha
    gate, the solver benchmark smoke and `release-check.yml` have no `push`
    trigger today, so they need one first.
 4. Somebody has to read `master`. A tier 2 failure blocks nothing by itself:
@@ -80,8 +82,8 @@ matrix needs a split job, a computed matrix or change-impact detection.
 | Job | Proposed pull request rule | Class | Evidence | Compensation | Risk | Jobs, minutes saved |
 |---|---|---|---|---|---|---|
 | `cppcheck` | not on pull requests | safe now | cannot turn a run red | every `master` push | a finding is seen after merge | 1, 1.9 |
-| `Native Tests (macos-15-intel)` | not on pull requests | safe now, two conditions | 16 unique heads: 15 test timeouts, 1 timing-variance assertion; no platform defect identified | same test names on arm64 Linux (required) and in the macOS Intel CMake leg; Debug x86_64 under ASan (required) | a macOS-only Debug assertion lands on `master`; those timeouts turn `master` red unless fixed first | 1, 15.6 |
-| GUI, macOS Intel and Windows legs | when `tools/**`, `include/**`, CMake files, the workflow or the SDL2 action change | safe now | 1 unique head, an SDL2 download failure | Linux GUI leg on every pull request, all legs on `master` | a compiler-specific GUI break from a `src/**` change lands on `master` | 2, 30.9 |
+| `Native Tests (macos-15-intel)` | not on pull requests | safe now, two conditions | 16 unique heads: 15 test timeouts, 1 timing-variance assertion; no platform defect identified | every test it passed at the baseline also passed on arm64 Linux (required) and in the macOS Intel CMake leg; Debug x86_64 under ASan (required) | a macOS-only Debug assertion lands on `master`; those timeouts turn `master` red unless fixed first | 1, 15.6 |
+| GUI, macOS Intel and Windows legs | when `tools/**`, `include/**`, CMake files, the workflow or the SDL2 action change | safe now | 1 unique head, an SDL2 download failure | Linux GUI leg on every pull request, all legs on `master` | a compiler-specific GUI break from a `src/**` change lands on `master` | 2, about 4 once SDL2 is no longer built from source (30.9 at the baseline) |
 | GPU (both) and CUDA compile | when `src/gpu/**`, `include/**`, `src/solver/adapters/compute_*`, GPU examples, CMake files or the workflows change | safe now | unique: CUDA 1 (build), GPU Linux 0, GPU macOS 1 (checkout failure) | every `master` push | a `src/core/**` change that breaks device code lands on `master`; add `src/core/**` to the filter if in doubt | 3, 5.5 |
 | Install tests, macOS Intel legs | when `include/**`, CMake files, `ci/install_check/**` or the examples change | safe now | 1 unique head, a checkout failure | Linux shared, static and OpenMP on every pull request | a dylib install or rpath break from `src/**` lands on `master` | 2, 4.0 or more (examples time not included) |
 | `macOS Clang (Intel)` (CMake) | only on macOS-sensitive paths | needs evidence | 2 unique heads (dependency download, timing-variance assertion) | `master` push | it is the only pull request run of `pe_metal_cfr_parity` and `test_compute_regret_gpu`, and the only macOS test signal left once the native leg moves | 1, 8.7 |
@@ -99,25 +101,26 @@ Kept on every pull request, with the reason:
 
 ### Projected effect
 
-Projections from those medians, tiering only, for a change to core C that touches
-no header, CMake file, GUI or GPU source. Nothing here was measured on a changed
-workflow. The sum of medians for the current jobs is about 151 runner-minutes
-(the baseline median per pull request is 145.9).
+Projections from those medians for a change to core C that touches no header,
+CMake file, GUI or GPU source. Nothing here was measured on a changed workflow.
+The sum of medians at the baseline is about 151 runner-minutes (the baseline
+median per pull request is 145.9). "In effect" removes the SDL2 source build
+(about 2 minutes assumed for that job) and the separate examples jobs; it leaves
+out the time of the example steps inside the install tests and of the new SDL2
+download and launch smoke.
 
-| Scenario | Jobs | Runner-minutes | Saved |
-|---|---|---|---|
-| in effect | 30 | 151 | |
-| safe-now rows | 21 | 91 | 40 % |
-| plus needs-evidence rows except the research one | 19 | 79 | 48 % |
-| research or documentation-only change, with change-impact | 8 | 54 | 64 % |
-| floor: the required checks alone | 7 | 54 | 65 % |
+| Scenario | Jobs | Runner-minutes | Saved against the baseline | Saved by tiering alone |
+|---|---|---|---|---|
+| baseline `95ab199a` | 32 | 151 | | |
+| in effect | 30 | 122 | 20 % | |
+| safe-now rows | 21 | 91 | 40 % | 25 % |
+| plus needs-evidence rows except the research one | 19 | 79 | 48 % | 35 % |
+| research or documentation-only change, with change-impact | 8 | 54 | 64 % | 56 % |
+| floor: the required checks alone | 7 | 54 | 65 % | 56 % |
 
 - The seven required checks are about 54 of those minutes. Tiering cannot reach a
   60 to 75 % reduction on a C change; shorter required jobs (compiler cache,
   parallel `ctest`) have to supply the rest.
-- About 27 of the minutes are one SDL2 source build on macOS Intel, which the
-  pinned framework removes. Without it the base is about 124 minutes and the
-  safe-now rows save about 27 %. Do not add the two gains.
 - 10 to 14 jobs is not reachable for a C change by frequency alone. Merging the
   three Linux install jobs would lower the job count without lowering coverage.
 - Under load it is queueing, not execution, that sets the feedback time, so the
