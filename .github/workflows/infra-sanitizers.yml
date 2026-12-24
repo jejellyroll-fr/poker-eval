@@ -153,6 +153,9 @@ jobs:
             -DENABLE_OPENMP=OFF \
             -DENABLE_NATIVE_ARCH=OFF
 
+      # Keep this a full build: on push and pull_request the portable dispatch
+      # job of ci.yml builds only the two tests it runs and relies on this step
+      # to prove that every target compiles in that configuration.
       - name: Build
         run: cmake --build build-vg --parallel
 
