@@ -71,6 +71,9 @@ jobs:
       # Nothing reads the plan, so no job is removed or conditioned by it.
       - name: Change-impact plan (shadow, informational)
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        # Informational only: it must not turn the inventory red or hold it up.
+        continue-on-error: true
+        timeout-minutes: 5
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -87,7 +90,7 @@ jobs:
             || echo "::warning::history fetch failed; the plan will be a full one"
           labels=()
           IFS=',' read -r -a names <<< "$PR_LABELS"
-          for name in "${names[@]}"; do labels+=(--label "$name"); done
+          for name in "${names[@]}"; do labels+=("--label=$name"); done
           python3 scripts/ci/change_impact.py --root . \
             --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF" \
             --head-repo "$HEAD_REPO" --base-repo "$BASE_REPO" "${labels[@]}" \

@@ -71,6 +71,10 @@ rules:
     match: ["src/gpu/**"]
     inputs: [gpu]
     domains: [gpu-backend]
+  - name: gpu-opencl-kernels
+    # Compiled as host C and listed by tests that run even with BUILD_GPU=OFF.
+    match: ["src/gpu/opencl/**"]
+    inputs: [ctest-data, test-source]
   - name: gpu-public-headers
     match: ["include/poker_eval/gpu/**"]
     domains: [gpu-backend]
@@ -317,7 +321,7 @@ jobs:
   - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-15-intel)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
   - {workflow: release-check.yml, job: freebsd, check: "Build (FreeBSD x86_64)",
-     consumes: [native-library, python-binding, c-api, installed-notices]}
+     consumes: [native-library, gpu, python-binding, c-api, installed-notices]}
 
   - {workflow: licensing-inventory.yml, job: inventory, check: "inventory", always: true}
 

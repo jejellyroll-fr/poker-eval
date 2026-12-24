@@ -69,7 +69,7 @@ FULL_SUITE = {RELEASE, EXPERIMENTAL, NATIVE_ARM, NATIVE_MAC, GCC, CLANG, MACOS,
 # Jobs that compile test sources but run only some cases.
 PARTIAL_TESTS = {CROSS, PORTABLE, PARITY, VALGRIND, GUI_W}
 GPU_SET = {GCC, CLANG, MACOS, MSVC, MINGW, PARITY, CPPCHECK, GPU_L, GPU_M, CUDA,
-           GUI_W, A_REL}
+           GUI_W, A_REL, "Build (FreeBSD x86_64)"}
 EXAMPLES_SET = {RELEASE, GCC, CLANG, MACOS, MSVC, MINGW, VALGRIND, CPPCHECK,
                 EX_L, EX_M, A_REL,
                 "install-test (ubuntu-latest)", "install-test (macos-15-intel)"}
@@ -114,6 +114,8 @@ GOLDEN = {
         (NATIVE | {OMAHA, SMOKE, ORACLE},
          {"shared-components", "cfr-solvers", "plo4-5-6"}, False),
     "src/gpu/kernel.cu": (GPU_SET, {"gpu-backend"}, False),
+    "src/gpu/opencl/kernel.cl":
+        (GPU_SET | FULL_SUITE | PARTIAL_TESTS, {"gpu-backend"}, False),
     "include/poker_eval/gpu/a.h": (NATIVE, {"shared-headers", "gpu-backend"}, False),
     "src/examples/a.c": (EXAMPLES_SET, {"shared-components"}, False),
     "src/benchmarks/a.c": (EXAMPLES_SET, {"shared-components"}, False),

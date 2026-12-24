@@ -839,7 +839,8 @@ def main(argv=None) -> int:
     if args.output:
         args.output.write_text(text, encoding="utf-8")
     if args.summary:
-        with args.summary.open("a", encoding="utf-8") as handle:
+        # A file name need not be valid UTF-8; the summary must still be written.
+        with args.summary.open("a", encoding="utf-8", errors="backslashreplace") as handle:
             handle.write(markdown_summary(plan))
     return 0
 
