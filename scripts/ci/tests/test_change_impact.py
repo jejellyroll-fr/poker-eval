@@ -75,6 +75,9 @@ EXAMPLES_SET = {RELEASE, GCC, CLANG, MACOS, MSVC, MINGW, VALGRIND, CPPCHECK,
                 "install-test (ubuntu-latest)", "install-test (macos-15-intel)"}
 # examples-build.yml is being folded into install-test; accept both trees.
 GONE = set() if (WORKFLOWS / "examples-build.yml").exists() else {EX_L, EX_M}
+# Added by the compiler-cache change; a full plan has to keep both legs.
+CACHE = ({"ccache gcc", "ccache clang"}
+         if (WORKFLOWS / "ccache-measure.yml").exists() else set())
 PACKAGED = INST | WHEELS | {FREEBSD, A_WHEEL}
 NATIVE = (FULL_SUITE | PARTIAL_TESTS | GPU_SET | EXAMPLES_SET | PACKAGED
           | {GUI_L, GUI_M})
@@ -211,7 +214,7 @@ def golden_failures(module, config, workflows) -> list:
         if not full and selected != jobs | REQUIRED | {INVENTORY} | labelled:
             failures.append(f"{path}: selection differs from impact+required+inventory")
         if full and not (NATIVE | {INVENTORY, OMAHA, SMOKE, ORACLE, SEQ, SBOM, STALL}
-                         ) - GONE <= selected:
+                         | CACHE) - GONE <= selected:
             failures.append(f"{path}: a full plan is missing jobs")
         if path in GOLDEN_SCHEDULE:
             weekly = {name for name in (WEEKLY_SAN, WEEKLY_BENCH)
