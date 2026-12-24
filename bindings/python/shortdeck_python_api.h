@@ -50,7 +50,7 @@ static PyObject *py_shortdeck_equity(PyObject *self, PyObject *args)
     return NULL;
   }
   count = (int)PyList_GET_SIZE(players);
-  if (count < 2 || count > ENUM_MAXPLAYERS || samples < 0 || samples > 10000000) {
+  if (count < 2 || count > 10 || samples < 0 || samples > 10000000) {
     PyErr_SetString(PyExc_ValueError, "invalid player or sample count");
     return NULL;
   }

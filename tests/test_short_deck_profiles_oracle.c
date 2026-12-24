@@ -419,9 +419,48 @@ static void test_exhaustive_seven(void)
     printf("Exhaustive seven-card comparisons per profile: %lu\n",count);
 }
 
+static void test_range_entry_points(void)
+{
+    int h[] = {parse_card("As"), parse_card("Ad")};
+    int v[] = {parse_card("Kc"), parse_card("Ks")};
+    int f[] = {parse_card("6s"), parse_card("7d"), parse_card("9h")};
+    ShortDeck_CardMask hands[] = {mask_of(h, 2), mask_of(v, 2)};
+    ShortDeck_CardMask board = mask_of(f, 3), dead;
+    ShortDeck_CardMask_RESET(dead);
+    PlayerRange ranges[] = {{&hands[0], NULL, 1, 1}, {&hands[1], NULL, 1, 1}};
+    double invested[] = {1, 1}, stacks[] = {1, 1};
+    MultiwayPotState state = {ranges, stacks, invested, 2};
+    MultiwayEquityOptions options = {false, 0, 0};
+    MultiwayEquityResult multi;
+    enum_result_t result;
+    for (int p = 0; p < 2; ++p) {
+        enum_game_t game = p ? game_sdholdem : game_sdholdem_straight_first;
+        enumResultClear(&result);
+        TEST_ASSERT_EQUAL_INT(1, CalculateEquityForRanges(game, ranges, 2, board, dead,
+                                                         2, false, 0, 0, &result));
+        double expected = p ? 347.0/406 : 351.0/406;
+        TEST_ASSERT_DOUBLE_WITHIN(1e-10, expected, result.ev[0]);
+        enumResultClear(&result);
+        TEST_ASSERT_EQUAL_INT(1, CalculateEquityForRanges_MT(game, ranges, 2, board, dead,
+                                                            2, 0, 0, 0, &result, 2));
+        TEST_ASSERT_DOUBLE_WITHIN(1e-10, expected, result.ev[0]);
+        TEST_ASSERT_EQUAL_INT(1, CalculateMultiwayEquity(game, &state, board, dead, 2, &options, &multi));
+        TEST_ASSERT_DOUBLE_WITHIN(1e-10, expected, multi.equity[0]);
+    }
+    StdDeck_CardMask_RESET(hands[0]);
+    StdDeck_CardMask_SET(hands[0], StdDeck_MAKE_CARD(StdDeck_Rank_2, StdDeck_Suit_HEARTS));
+    StdDeck_CardMask_SET(hands[0], StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_SPADES));
+    TEST_ASSERT_EQUAL_INT(-1, CalculateEquityForRanges(game_sdholdem, ranges, 2, board, dead,
+                                                     2, false, 0, 0, &result));
+    TEST_ASSERT_EQUAL_INT(-1, CalculateEquityForRanges_MT(game_sdholdem, ranges, 2, board, dead,
+                                                        2, 0, 0, 0, &result, 2));
+    TEST_ASSERT_EQUAL_INT(-1, CalculateMultiwayEquity(game_sdholdem, &state, board, dead, 2, &options, &multi));
+}
+
 int main(void)
 {
     UNITY_BEGIN();
+    RUN_TEST(test_range_entry_points);
     RUN_TEST(test_exhaustive_five);
     RUN_TEST(test_best_five_of_six_and_seven);
     RUN_TEST(test_equity_reference);

@@ -320,6 +320,7 @@ int CalculateEquityForRangesStats(
     enum_result_t* aggregated_results,
     RangeEquityStats* stats
 ) {
+    if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     if (stats)
         memset(stats->ev_variance, 0, sizeof(stats->ev_variance));
     RANGE_DEBUG("RangeEquity: CalculateEquityForRanges(game=%d, players=%d, montecarlo=%d, iter=%d, board_to_deal=%d)\n",

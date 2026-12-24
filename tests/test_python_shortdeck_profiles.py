@@ -63,6 +63,22 @@ class ShortDeckProfiles(unittest.TestCase):
         # Six worst-case standard errors for 100,000 independent draws.
         self.assertLess(abs(fraction(mc)-fraction(exact)), 0.009487)
 
+    def test_capabilities_and_player_limit(self):
+        for rule in (self.st, self.tr):
+            cap = self.pe.ranking_capabilities()["rules"][rule]
+            self.assertFalse(cap["operations"]["winners"])
+            self.assertEqual(cap["profile"]["rank_total_cards"], (5, 7))
+            self.assertEqual(self.pe.rank(rule, [], ["As", "Ks", "Qs", "Js", "Ts"])["status"], "evaluated")
+        deck = [n for n in range(52) if n % 13 >= 4]
+        board = ["As", "Ks", "Qs", "Js", "Ts"]
+        used = {n for n in deck if n % 13 in (8, 9, 10, 11, 12) and n // 13 == 3}
+        rest = [n for n in deck if n not in used]
+        players = [rest[i:i+2] for i in range(0, 22, 2)]
+        with self.assertRaises(ValueError):
+            self.pe.shortdeck_equity(self.tr, players, board)
+        result = self.pe.shortdeck_equity(self.tr, players[:10], board)
+        self.assertEqual(sum(a for a, _ in result["shares"]), result["shares"][0][1])
+
     def test_native_sampling_arguments(self):
         for samples, seed in ((2**64, 0), (0, -1), (False, 0), (0, True)):
             with self.assertRaises((TypeError, OverflowError)):

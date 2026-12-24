@@ -90,7 +90,8 @@ typedef enum {
      and four upcards, high only, ranked with the official Sökö order
      (four-card straight and four-card flush sit above one pair). */
   game_soko,
-  /* Explicit Short Deck straight-first profile. Append to preserve ordinals. */
+  /* Internal equity dispatch for the explicit straight-first profile.
+   * Other legacy game APIs do not support this value. Append to preserve ordinals. */
   game_sdholdem_straight_first,
   game_NUMGAMES
 } enum_game_t;

@@ -133,18 +133,19 @@ meaning that the card is unknown.
             rules[name] = {
                 "aliases": list(aliases),
                 "direction": direction,
-                "hand_cards": counts,
+                "hand_cards": (0, 7) if name in _SHORTDECK_PROFILES_V1 else counts,
                 "omaha_board": name in ("high", "low_8"),
                 "omaha_cards": ({"hand_cards": (4, 6), "board_cards": (3, 5)}
                                 if name in ("high", "low_8") else None),
                 "operations": {
-                    "rank": True, "winners": bool(games) or name in _SHORTDECK_PROFILES_V1,
+                    "rank": True, "winners": bool(games),
                     "exact_equity": bool(games) or name in _SHORTDECK_PROFILES_V1,
                     "sampled_equity": bool(games) or name in _SHORTDECK_PROFILES_V1,
                 },
                 "legacy_games": list(games),
                 "profile": {"deck": "short_36", "ace": "high_or_a6789",
-                    "equity_method": "shortdeck_equity", "unknown_pockets": False,
+                    "equity_method": "shortdeck_equity", "rank_total_cards": (5, 7),
+                    "rank_board_cards": (0, 5), "unknown_pockets": False,
                     "profiles": {"trips_before_straight": name == "short_deck_trips_first_v1",
                                  "flush_before_full_house": True}} if name in _SHORTDECK_PROFILES_V1 else None,
             }
@@ -566,6 +567,8 @@ o.winners(game = 'holdem', pockets = [ [ '__', 'As' ], [ 'Ks', 'Kd'] ])
 it is strictly equivalent as calling
 o.winners(game = 'holdem', pockets = [ [ 'Ks', 'Kd'] ]).
 """
+        if isinstance(kwargs.get("game"), str) and kwargs["game"].lower() in _SHORTDECK_PROFILES_V1:
+            raise NotImplementedError("use the explicit profile equity method")
         index2index = {}
         normalized_pockets = []
         normalized_index = 0
