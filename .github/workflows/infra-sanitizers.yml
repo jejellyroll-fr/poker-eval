@@ -30,6 +30,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -182,7 +189,11 @@ jobs:
           # errors, so we capture its status in a construct exempt from
           # errexit (`|| BENCH_RC=$?`) instead of letting `set -e` abort here;
           # the threshold checks below decide the outcome.
+          # --errors-for-leak-kinds=none keeps leaks out of the error count and
+          # the exit code (they have their own byte threshold below), so both
+          # now mean memory errors only.
           valgrind --leak-check=full --error-exitcode=42 \
+            --errors-for-leak-kinds=none \
             --log-file="$LOG" \
             "$BIN" --iters 50 --deals 50 --csv /tmp/cfr_omaha_river.csv \
             || BENCH_RC=$?
@@ -204,10 +215,11 @@ jobs:
             echo "No usable Valgrind ERROR SUMMARY — the run did not complete cleanly"; cat "$LOG"; exit 1
           fi
 
-          # A non-leak benchmark crash still fails the job (we preserved the
-          # real exit code above instead of discarding it). 42 is Valgrind's
-          # own "errors found" code, which the threshold check below handles.
-          if [ "$BENCH_RC" -ne 0 ] && [ "$BENCH_RC" -ne 42 ]; then
+          # A memory error (rc 42) fails the job, like a benchmark crash.
+          if ! grep -qE "ERROR SUMMARY: 0 errors" "$LOG"; then
+            echo "Valgrind reported memory errors:"; cat "$LOG"; exit 1
+          fi
+          if [ "$BENCH_RC" -ne 0 ]; then
             echo "Benchmark execution failed under Valgrind (rc=$BENCH_RC)"; exit 1
           fi
 
