@@ -275,11 +275,14 @@ jobs:
   - {workflow: infra-sanitizers.yml, job: cppcheck, check: "cppcheck (non-blocking)",
      consumes: [native-library, gpu, examples]}
 
-  # `retiring`: being folded into install-test; ignored once the workflow is gone.
+  - {workflow: ccache-measure.yml, job: measure, check: "ccache gcc", optional: true}
+  - {workflow: ccache-measure.yml, job: measure, check: "ccache clang", optional: true}
+  # `optional`: the workflow is being removed or added by a sibling change; the
+  # entry is ignored in a tree that does not have it.
   - {workflow: examples-build.yml, job: examples-build, check: "examples-build (ubuntu-latest)",
-     consumes: [native-library, examples], retiring: true}
+     consumes: [native-library, examples], optional: true}
   - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-15-intel)",
-     consumes: [native-library, examples], retiring: true}
+     consumes: [native-library, examples], optional: true}
 
   - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (ubuntu-latest)",
      consumes: [native-library, gpu]}

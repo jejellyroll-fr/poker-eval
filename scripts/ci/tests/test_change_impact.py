@@ -714,7 +714,7 @@ class WorkflowContractTest(Base):
 
     def test_no_stale_catalogue_entry(self):
         for entry in self.config["jobs"]:
-            if entry.get("retiring") and entry["workflow"] not in self.workflows:
+            if entry.get("optional") and entry["workflow"] not in self.workflows:
                 continue
             self.assertIn(entry["workflow"], self.workflows)
             self.assertIn(entry["job"], self.workflows[entry["workflow"]].jobs)
@@ -734,7 +734,7 @@ class WorkflowContractTest(Base):
         self.assertRegex(pyproject, r"(?m)^BUILD_TESTS = false$")
         for entry in self.config["jobs"]:
             consumes = set(entry.get("consumes", []))
-            if entry.get("retiring") and entry["workflow"] not in self.workflows:
+            if entry.get("optional") and entry["workflow"] not in self.workflows:
                 continue
             if not consumes or consumes & {"test-source", "ctest-data"}:
                 continue
