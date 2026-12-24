@@ -98,9 +98,9 @@ jobs:
     - name: Test
       run: ctest --preset macos --output-on-failure --timeout 60
 
-    # The Intel GUI leg builds against the official SDL2. What `brew install
-    # sdl2` gives users is sdl2-compat over SDL3: cover it here, outside pull
-    # requests, in a build directory of its own.
+    # Pull requests check a pinned sdl2-compat in the Intel leg of
+    # gui-build.yml. This checks what `brew install sdl2` ships to users today,
+    # outside pull requests, in a build directory of its own.
     #
     # Bottles only: --force-bottle applies to the formulae named on the command
     # line, hence the dependencies listed with them. A missing bottle fails the

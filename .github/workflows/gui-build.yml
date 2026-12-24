@@ -158,3 +158,38 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: bash scripts/ci/gui_launch_smoke.sh "${{ matrix.binary }}"
+
+      # Homebrew's `sdl2` is now sdl2-compat over SDL3, which this leg built
+      # against until it moved to the official SDL2. Keep that covered on pull
+      # requests, from the upstream disk image: nothing is compiled but the GUI.
+      - name: Install sdl2-compat and SDL3 (macOS)
+        if: runner.os == 'macOS'
+        uses: ./.github/actions/setup-sdl2-macos
+        with:
+          flavor: sdl2-compat
+          version: '2.32.76'
+          sha256: '29083527ded9b0db92dee14f79bf5dbd3f4c9495b87b02310ba5996ec8a4c9d7'
+
+      # CMAKE_PREFIX_PATH still names the SDL2 above and wins over any hint, so
+      # it is replaced for this build.
+      - name: Build GUI against sdl2-compat (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          CMAKE_PREFIX_PATH="$PE_SDL2_COMPAT_PREFIX" cmake -S . -B build-compat \
+            -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=ON -DBUILD_BINDINGS=OFF \
+            -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF
+          for variable in PE_SDL2_INCLUDE_DIR PE_SDL2_LIBRARY; do
+            grep -E "^${variable}:[A-Z]+=" build-compat/CMakeCache.txt
+            grep -qE "^${variable}:[A-Z]+=${PE_SDL2_COMPAT_PREFIX}/" build-compat/CMakeCache.txt
+          done
+          cmake --build build-compat --target poker-eval-trainer-gui -j
+
+      # sdl2-compat opens SDL3 at run time, so linking proves nothing about it.
+      - name: Headless launch smoke (sdl2-compat)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          sdl3="$PE_SDL2_COMPAT_PREFIX/SDL2.framework/Versions/A/Frameworks/SDL3.framework/Versions/A/SDL3"
+          PE_SMOKE_REQUIRE_LIBRARY="$sdl3" \
+            bash scripts/ci/gui_launch_smoke.sh build-compat/tools/poker-eval-trainer-gui
