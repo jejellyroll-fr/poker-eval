@@ -45,6 +45,7 @@
 #include <poker_eval/games/eval_drawmaha.h>
 #include <poker_eval/games/eval_pineapple.h>
 #include <poker_eval/games/badugi_eval.h>
+#include <poker_eval/games/split_draw.h>
 
 #include <poker_eval/deck/deck_std.h>
 #include <poker_eval/games/rules_std.h>
@@ -108,8 +109,8 @@ static enum_gameparams_t enum_gameparams[] = {
     {game_pineapple8, 3, 3, 5, 1, 1, LOW_QUALIFIER_8, "Pineapple Hi/Lo"},
     {game_27_triple_draw, 5, 5, 0, 1, 0, LOW_QUALIFIER_NONE, "2-7 Triple Draw"},
     {game_a5_triple_draw, 5, 5, 0, 1, 0, LOW_QUALIFIER_NONE, "A-5 Triple Draw"},
-    {game_badacey, 5, 5, 5, 1, 1, LOW_QUALIFIER_NONE, "Badacey"},
-    {game_badeucy, 5, 5, 5, 1, 1, LOW_QUALIFIER_NONE, "Badeucy"},
+    {game_badacey, 5, 5, 0, 1, 1, LOW_QUALIFIER_NONE, "Badacey"},
+    {game_badeucy, 5, 5, 0, 1, 1, LOW_QUALIFIER_NONE, "Badeucy"},
     {game_badugi, 4, 4, 0, 1, 0, LOW_QUALIFIER_NONE, "Badugi"},
     /* Fusion holds 2 hole cards preflop, 3 on the flop and 4 from the turn
        on, and is evaluated Omaha-style, so it accepts 2..4 hole cards. */
@@ -993,6 +994,22 @@ static LowHandVal drawmaha_variant_low(StdDeck_CardMask hand, enum_game_t varian
     err = 0;                                                  \
   })
 
+/* The legacy result has separate high/low fields. Use high for Badugi
+ * and low for the five-card component. Offset the Badugi value to keep
+ * HandVal_NOTHING reserved for an absent high hand. */
+#define INNER_LOOP_SPLIT_DRAW \
+  INNER_LOOP({ \
+    StdDeck_CardMask _hand; \
+    pe_split_draw_rank_t _rank; \
+    StdDeck_CardMask_OR(_hand, pockets[i], unsharedCards[i]); \
+    err = pe_split_draw_rank(game == game_badacey ? PE_SPLIT_BADACEY_A5 : \
+                             PE_SPLIT_BADEUCEY_27, _hand, &_rank); \
+    if (!err) { \
+      hival[i] = _rank.badugi_value + 1u; \
+      loval[i] = _rank.low_value; \
+    } \
+  })
+
 #define INNER_LOOP_5DRAW                                      \
   INNER_LOOP({                                                \
     JokerDeck_CardMask _hand;                                 \
@@ -1868,6 +1885,8 @@ static int enumExhaustive_with_override(
     case game_pineapple8:
     case game_archie:
     case game_badugi_hilo:
+    case game_badacey:
+    case game_badeucy:
       mode = enum_ordering_mode_hilo;
       break;
     case game_doubleflop_holdem:
@@ -1882,8 +1901,6 @@ static int enumExhaustive_with_override(
     case game_pineapple_lazy:
     case game_27_triple_draw:
     case game_a5_triple_draw:
-    case game_badacey:
-    case game_badeucy:
     case game_badugi:
     case game_fusion:
     case game_courchevel:
@@ -2695,6 +2712,18 @@ static int enumExhaustive_with_override(
       return 1;
     }
   }
+  else if (game == game_badacey || game == game_badeucy)
+  {
+    if (nboard != 0 || !StdDeck_CardMask_IS_EMPTY(board)) return 1;
+    StdDeck_CardMask unsharedCards[ENUM_MAXPLAYERS];
+    int numToDeal[ENUM_MAXPLAYERS];
+    for (idx = 0; idx < npockets; ++idx) {
+      numToDeal[idx] = 5 - StdDeck_numCards(pockets[idx]);
+      if (numToDeal[idx] < 0) return 1;
+    }
+    ENUM_STDDECK_ENUMERATE_MULTI_FROM_DEAD(npockets, numToDeal, effective_dead,
+                                           unsharedCards, INNER_LOOP_SPLIT_DRAW);
+  }
   else if (game == game_27_triple_draw)
   {
     /* Triple draw is a draw poker game with no board */
@@ -2870,6 +2899,8 @@ static int enumSample_with_override(
     case game_pineapple8:
     case game_archie:
     case game_badugi_hilo:
+    case game_badacey:
+    case game_badeucy:
       mode = enum_ordering_mode_hilo;
       break;
     case game_doubleflop_holdem:
@@ -2884,8 +2915,6 @@ static int enumSample_with_override(
     case game_pineapple_lazy:
     case game_27_triple_draw:
     case game_a5_triple_draw:
-    case game_badacey:
-    case game_badeucy:
     case game_badugi:
     case game_fusion:
     case game_courchevel:
@@ -3434,6 +3463,18 @@ static int enumSample_with_override(
     DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, unsharedCards,
                                    npockets, numToDeal,
                                    effective_dead, niter, INNER_LOOP_ARCHIE);
+  }
+  else if (game == game_badacey || game == game_badeucy)
+  {
+    if (nboard != 0 || !StdDeck_CardMask_IS_EMPTY(board)) return 1;
+    StdDeck_CardMask unsharedCards[ENUM_MAXPLAYERS];
+    int numToDeal[ENUM_MAXPLAYERS];
+    for (idx = 0; idx < npockets; ++idx) {
+      numToDeal[idx] = 5 - StdDeck_numCards(pockets[idx]);
+      if (numToDeal[idx] < 0) return 1;
+    }
+    DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, unsharedCards, npockets,
+                                  numToDeal, effective_dead, niter, INNER_LOOP_SPLIT_DRAW);
   }
   else if (game == game_badugi)
   {

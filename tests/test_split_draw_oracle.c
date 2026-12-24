@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include <poker_eval/games/split_draw.h>
+#include <poker_eval/core/enumdefs.h>
+#include <poker_eval/core/pcg_rng.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -258,6 +260,23 @@ static void complete_fixture(const char **texts, int players, int rule, int kind
     CHECK(pe_split_draw_equity((pe_split_draw_rule_t)rule, pockets, players,
                               empty, 0, 0, &actual) == PE_SPLIT_OK);
     check_equity(&actual, &expected, players);
+    /* Historical game IDs now expose both halves through hi/lo results. */
+    {
+        enum_result_t legacy;
+        enumResultClear(&legacy);
+        CHECK(enumExhaustive(rule == PE_SPLIT_BADACEY_A5 ? game_badacey : game_badeucy,
+                             pockets, empty, empty, players, 0, 0, &legacy) == 0);
+        CHECK(legacy.nsamples == 1);
+        for (i = 0; i < players; ++i) {
+            uint64_t bad = 0, low = 0;
+            for (int k = 1; k <= players; ++k) {
+                bad += (uint64_t)legacy.nsharehi[i][k] * (2520u / (unsigned)k);
+                low += (uint64_t)legacy.nsharelo[i][k] * (2520u / (unsigned)k);
+            }
+            CHECK(bad == expected.badugi_units[i] && low == expected.low_units[i]);
+        }
+        enumResultFree(&legacy);
+    }
     for (i = 0; i < players / 2; ++i) {
         StdDeck_CardMask tmp = pockets[i];
         pockets[i] = pockets[players-1-i]; pockets[players-1-i] = tmp;
@@ -324,6 +343,34 @@ static void restricted_draws(void)
         CHECK(expected.deals == 120);
         CHECK(pe_split_draw_equity((pe_split_draw_rule_t)rule, pockets, 3, dead, 0, 0, &actual) == PE_SPLIT_OK);
         check_equity(&actual, &expected, 3);
+        {
+            enum_result_t legacy;
+            enum_game_t game = rule == PE_SPLIT_BADACEY_A5 ? game_badacey : game_badeucy;
+            enumResultClear(&legacy);
+            CHECK(enumExhaustive_dispatch(game, pockets, (StdDeck_CardMask){0}, dead,
+                                          3, 0, 0, &legacy) == 0);
+            CHECK(legacy.nsamples == expected.deals);
+            for (i = 0; i < 3; ++i) {
+                uint64_t bad = 0, low = 0;
+                for (int k = 1; k <= 3; ++k) {
+                    bad += (uint64_t)legacy.nsharehi[i][k] * (2520u / (unsigned)k);
+                    low += (uint64_t)legacy.nsharelo[i][k] * (2520u / (unsigned)k);
+                }
+                CHECK(bad == expected.badugi_units[i] && low == expected.low_units[i]);
+            }
+            enumResultFree(&legacy);
+            enumResultClear(&legacy);
+            pe_rng_seed_current(1234567);
+            CHECK(enumSample(game, pockets, (StdDeck_CardMask){0}, dead,
+                             3, 0, 100000, 0, &legacy) == 0);
+            CHECK(legacy.nsamples == 100000);
+            for (i = 0; i < 3; ++i) {
+                double difference = legacy.ev[i] / legacy.nsamples -
+                    (double)expected.share_units[i] / (double)expected.denominator;
+                CHECK(difference >= -0.009486833 && difference <= 0.009486833);
+            }
+            enumResultFree(&legacy);
+        }
         /* Bound declared before sampling. Hoeffding, [0,1] per-deal share,
          * epsilon = 6 sqrt(1/(4N)); failure probability <= 2 exp(-18). */
         {
