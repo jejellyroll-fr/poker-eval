@@ -33,6 +33,7 @@
       "path": "tests/test_monker_preflop_advisor_diff.py",
       "owner": "ctest",
       "allow_skips": 1,
+      "skip_match": ["real Monker pair or PreflopAdvisor checkout absent", ": exit 77"],
       "configuration_dependent": true,
       "reason": "optional differential against private files that are not in the repository; skips in CI"
     },
@@ -40,6 +41,7 @@
       "path": "tests/test_python_draw_oracles.py",
       "owner": "ctest",
       "allow_skips": 1,
+      "skip_match": ["set POKEREVAL_ORACLE"],
       "reason": "one case compares with an external evaluator named by POKEREVAL_ORACLE"
     },
     {

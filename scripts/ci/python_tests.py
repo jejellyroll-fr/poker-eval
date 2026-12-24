@@ -261,6 +261,7 @@ def inventory(root):
         record = {
             "path": path, "owner": owner, "registered": path in registered,
             "allow_skips": allowed_skips(entry), "kind": None,
+            "skip_match": entry.get("skip_match"),
             "reason": entry.get("reason", ""),
             "binding": registered.get(path, (False, ""))[1].startswith("bindings"),
             "optional": bool(entry.get("configuration_dependent")),
@@ -341,7 +342,7 @@ def child_environment(level, extra=None):
 
 
 def run_file(root, path, kind, mode, arguments=(), extra=None, cwd=None,
-             allow_skips=0, python=None, timeout=TIMEOUT):
+             allow_skips=0, python=None, timeout=TIMEOUT, skip_match=None):
     """Run one file in one mode.  Return (ok, record)."""
     level = MODES[mode]
     with tempfile.TemporaryDirectory() as directory:
@@ -379,6 +380,12 @@ def run_file(root, path, kind, mode, arguments=(), extra=None, cwd=None,
             reason = "%d skipped, %d allowed: %s" % (
                 len(report["skipped"]), allow_skips,
                 "; ".join(report["skipped"]))
+        elif not reason and skip_match:
+            unexpected = [skip for skip in report["skipped"]
+                          if not any(text in skip for text in skip_match)]
+            if unexpected:
+                reason = "skip not declared in skip_match: %s" % (
+                    "; ".join(unexpected))
     return not reason, {
         "path": path, "mode": mode, "reason": reason, "output": output,
         "ran": report["ran"], "skipped": len(report["skipped"]),
@@ -603,7 +610,8 @@ def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest,
                 continue
             for mode in modes:
                 jobs.append(((root, test["path"], test["kind"], mode),
-                             {"allow_skips": test["allow_skips"]}))
+                             {"allow_skips": test["allow_skips"],
+                              "skip_match": test["skip_match"]}))
         if not jobs:
             print("error: the selection is empty")
             return 1
@@ -631,6 +639,7 @@ def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest,
                     "arguments": item["arguments"],
                     "extra": item["environment"], "cwd": item["cwd"],
                     "allow_skips": test["allow_skips"],
+                    "skip_match": test["skip_match"],
                     "python": item["python"], "timeout": item["timeout"],
                 }))
         if not replayed:

@@ -233,6 +233,45 @@ class T(unittest.TestCase):
                 self.root, path, kind, "normal", allow_skips=1)
             self.assertTrue(ok)
 
+    def test_a_replayed_unittest_file_keeps_its_entry_point(self):
+        path = "tests/test_entry.py"
+        self.write(path, """\
+import sys
+import unittest
+TOOL = None
+class T(unittest.TestCase):
+    def test_tool(self):
+        self.assertEqual(TOOL, "helper")
+def main():
+    global TOOL
+    TOOL = sys.argv[2]
+    result = unittest.main(argv=[sys.argv[0]], exit=False)
+    return 0 if result.result.wasSuccessful() else 1
+if __name__ == "__main__":
+    raise SystemExit(main())
+""")
+        for mode in ("normal", "O", "OO"):
+            with self.subTest(mode=mode):
+                ok, record = python_tests.run_file(
+                    self.root, path, "cases", mode, ("--tool", "helper"))
+                self.assertTrue(ok, record["output"])
+                self.assertEqual(record["ran"], 1)
+                ok, _ = python_tests.run_file(
+                    self.root, path, "cases", mode, ("--tool", "other"))
+                self.assertFalse(ok)
+
+    def test_a_skip_other_than_the_declared_one_fails(self):
+        path = "tests/test_skip.py"
+        self.write(path,
+                          "import unittest\nclass T(unittest.TestCase):\n"
+                          "    def test_a(self):\n        self.skipTest('no tool')\n")
+        kind = "cases"
+        for match, expected in ((["no tool"], True), (["set ORACLE"], False)):
+            ok, record = python_tests.run_file(
+                self.root, path, kind, "normal", allow_skips=1,
+                skip_match=match)
+            self.assertEqual(ok, expected, record["reason"])
+
     def test_zero_cases_is_red(self):
         self.write("tests/test_none.py",
                    "import unittest\nclass T(unittest.TestCase):\n    pass\n")

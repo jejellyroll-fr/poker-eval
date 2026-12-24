@@ -166,6 +166,32 @@ def run_script(path, arguments):
     return status, None, skipped
 
 
+def run_entry_point(path, arguments):
+    """A `unittest` file given arguments reads them in its own `main()`:
+    importing its cases would leave that setup out.  Run it as a script and
+    record what its runner did."""
+    results = []
+    run = unittest.TextTestRunner.run
+
+    def recording_run(runner, test):
+        results.append(run(runner, test))
+        return results[-1]
+
+    unittest.TextTestRunner.run = recording_run
+    try:
+        status, _, skipped = run_script(path, arguments)
+    finally:
+        unittest.TextTestRunner.run = run
+    if not results:
+        # Exit 77 before any case ran is one skip; anything else ran nothing.
+        return status, len(skipped), skipped
+    skipped = ["%s: %s" % (case.id(), reason)
+               for result in results for case, reason in result.skipped]
+    if status == 0 and not all(result.wasSuccessful() for result in results):
+        status = 1
+    return status, sum(result.testsRun for result in results), skipped
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run one Python test file.")
     parser.add_argument("--result", required=True, help="JSON report to write")
@@ -188,7 +214,10 @@ def main(argv=None):
     sys.path[0] = os.path.dirname(path)
     if options.kind == "cases":
         sys.path.insert(1, root)
-        status, ran, skipped = run_cases(path, root)
+        if options.arguments:
+            status, ran, skipped = run_entry_point(path, options.arguments)
+        else:
+            status, ran, skipped = run_cases(path, root)
     elif options.kind == "pytest":
         sys.path.insert(1, root)
         status, ran, skipped = run_pytest(path, root)
