@@ -92,6 +92,7 @@ CORPUS = {
     "tests/CMakeLists.txt": "add_test(x ${CMAKE_SOURCE_DIR}/docs/fixture.md)\n",
     ".github/workflows/sequence-form.yml": "      run: cat docs/seq.md examples/nlhe_hu/b.json\n",
     "scripts/ci/reader.py": 'open("docs/infra.md")\n',
+    "tests/macro.c": '#define DOC "docs/macro.md"\n',
     "scripts/benchmarks/reader.py": 'open("docs/bench.md")\n',
     "benchmarks/solver/probe.py": 'open("docs/chain/data.json")\n',
     "docs/chain/data.json": '{"evidence": "docs/chain/evidence.md"}\n',
@@ -149,6 +150,7 @@ GOLDEN = {
     "benchmarks/baseline/a.json": ({RELEASE, SMOKE}, {"benchmarks"}, False),
     "benchmarks/baseline/c.json": (FULL_SUITE | {SMOKE}, {"benchmarks"}, False),
     "docs/infra.md": (set(), {"documentation"}, True),
+    "docs/macro.md": (FULL_SUITE, {"documentation"}, False),
     "scripts/benchmarks/a.py": ({SMOKE}, {"benchmarks"}, False),
     "scripts/research/generate_stud_draw_a.py": (FULL_SUITE, {"tests"}, False),
     "scripts/run_gpu_multigame_validation.sh":
@@ -200,9 +202,11 @@ def change_status(module, path, config, workflows, **kwargs):
                              corpus, ["head"], **kwargs)
 
 
-def golden_failures(module, config, workflows) -> list:
+def golden_failures(module, config, workflows, first_only=False) -> list:
     failures = []
     for path, (jobs, domains, full) in GOLDEN.items():
+        if first_only and failures:
+            break  # a mutant is killed by one failure; the rest is only slow
         jobs = jobs - GONE
         plan = change_status(module, path, config, workflows)
         selected = {j["check"] for j in plan["required_jobs"]}
@@ -556,6 +560,7 @@ CODE_MUTANTS = [
     ('                impact_reasons.append(f"path filter of {workflow.name}: '
      '{_sample(matched)}")', "                pass"),
     ("        if not _is_comment(line):", "        if True:"),
+    ("    if DIRECTIVE.match(line):", "    if False:"),
     ('        pending = [(target, regex) for target, regex in candidates',
      '        pending = [(target, regex) for target, regex in candidates[:0]'),
     ("        start = text.find(token, last)", "        start = -1"),
@@ -662,7 +667,7 @@ class GitTest(Base):
             if module is None:
                 survivors.append(f"mutant no longer applies: {old!r}")
                 continue
-            checks = (lambda: golden_failures(module, self.config, self.workflows),
+            checks = (lambda: golden_failures(module, self.config, self.workflows, first_only=True),
                       lambda: safety_failures(module, self.config, self.workflows),
                       lambda: git_failures(module, self.repos, first_only=True))
             for check in checks:
@@ -681,7 +686,7 @@ class ConfigMutationTest(Base):
         survivors, total = [], 0
         for label, damaged in config_mutants(self.config):
             total += 1
-            if not golden_failures(ci, damaged, self.workflows):
+            if not golden_failures(ci, damaged, self.workflows, first_only=True):
                 survivors.append(label)
         self.assertGreater(total, 100)
         self.assertEqual(sorted(set(survivors) - EQUIVALENT), [])

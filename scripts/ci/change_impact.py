@@ -374,7 +374,13 @@ def reference_patterns(path: str) -> list:
     return patterns
 
 
+# `#define DOC "..."` and `#include "..."` start like a comment and are not one.
+DIRECTIVE = re.compile(r"\s*#\s*(?:define|include|embed|if|ifdef|ifndef|elif|pragma)\b")
+
+
 def _is_comment(line: str) -> bool:
+    if DIRECTIVE.match(line):
+        return False
     return line.lstrip().startswith(("#", "//", "/*", "*", "rem ", "REM "))
 
 
