@@ -66,8 +66,12 @@ jobs:
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \; 2>/dev/null || true
-          find build -type f -perm +111 ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \; 2>/dev/null || true
+          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \;
+          # -perm -u+x works with GNU and BSD find; -perm +111 is BSD only.
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \;
+          for dir in bin lib; do
+            [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
+          done
           ASSET="poker-eval-${RELEASE_TAG}-${{ matrix.asset_suffix }}"
           cd release_pkg && tar -czvf "../${ASSET}" ./*
           echo "ASSET_NAME=${ASSET}" >> "$GITHUB_ENV"
@@ -132,8 +136,11 @@ jobs:
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \; 2>/dev/null || true
-          find build -type f -executable ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" -exec cp -p {} release_pkg/bin/ \; 2>/dev/null || true
+          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) -exec cp -p {} release_pkg/lib/ \;
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" -exec cp -p {} release_pkg/bin/ \;
+          for dir in bin lib; do
+            [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
+          done
           cd release_pkg && tar -czvf "../poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" ./*
 
       - name: Retain release asset for validation
@@ -202,7 +209,8 @@ jobs:
             mkdir -p release_pkg/share/licenses/poker-eval
             cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
             cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-            find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \; 2>/dev/null || true
+            find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \;
+            [ -n "$(ls -A release_pkg/lib)" ] || { echo "release_pkg/lib is empty" >&2; exit 1; }
             tar -czvf poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz -C release_pkg .
 
       - name: Retain release asset for validation

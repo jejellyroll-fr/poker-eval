@@ -22,6 +22,9 @@ concurrency:
 # under src/gpu/ were never compiled anywhere. This job compiles and links them
 # in the official nvidia/cuda devel container. It needs no GPU: nvcc compiles
 # device code to cubin/PTX at build time, so a toolkit alone is enough.
+permissions:
+  contents: read
+
 jobs:
   cuda-build:
     runs-on: ubuntu-latest
