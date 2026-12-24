@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <stdlib.h>
 
 void setUp(void) {}
 void tearDown(void) {}
@@ -368,6 +369,56 @@ static void test_selected_suits_and_validation(void)
     enumResultFree(&result);
 }
 
+/* Optional full seven-card campaign. Cache independently calculated five-card
+ * values by combinatorial number system index, then enumerate all 21 subsets.
+ * Set PE_SHORTDECK_EXHAUSTIVE_SEVEN=1 to enable this longer test. */
+static void test_exhaustive_seven(void)
+{
+    static uint32_t values[2][376992];
+    static unsigned choose[37][6];
+    unsigned long count = 0;
+    for (int n = 0; n <= 36; ++n) {
+        choose[n][0] = 1;
+        if (n) for (int k = 1; k <= 5; ++k)
+            choose[n][k] = choose[n-1][k-1] + choose[n-1][k];
+    }
+    for (int a=0; a<32; ++a) for (int b=a+1; b<33; ++b)
+    for (int c=b+1; c<34; ++c) for (int d=c+1; d<35; ++d)
+    for (int e=d+1; e<36; ++e) {
+        int cards[] = {a,b,c,d,e};
+        unsigned index = choose[a][1]+choose[b][2]+choose[c][3]+choose[d][4]+choose[e][5];
+        for (int p=0; p<2; ++p) values[p][index] = oracle_five(cards,p);
+    }
+    for (int a=0; a<30; ++a) for (int b=a+1; b<31; ++b)
+    for (int c=b+1; c<32; ++c) for (int d=c+1; d<33; ++d)
+    for (int e=d+1; e<34; ++e) for (int f=e+1; f<35; ++f)
+    for (int g=f+1; g<36; ++g) {
+        int cards[] = {a,b,c,d,e,f,g};
+        uint32_t best[2] = {0,0};
+        ShortDeck_CardMask mask = mask_of(cards,7);
+        for (int i=0; i<3; ++i) for (int j=i+1; j<4; ++j)
+        for (int k=j+1; k<5; ++k) for (int l=k+1; l<6; ++l)
+        for (int m=l+1; m<7; ++m) {
+            unsigned index = choose[cards[i]][1]+choose[cards[j]][2]+
+                choose[cards[k]][3]+choose[cards[l]][4]+choose[cards[m]][5];
+            for (int p=0; p<2; ++p)
+                if (values[p][index] > best[p]) best[p] = values[p][index];
+        }
+        for (int p=0; p<2; ++p) {
+            HandVal actual = 0;
+            if (pe_shortdeck_evaluate(mask,7,profile(p),&actual) || actual != best[p]) {
+                char msg[256];
+                snprintf(msg,sizeof(msg),"seven-card mismatch profile=%d cards=%d,%d,%d,%d,%d,%d,%d expected=%08x actual=%08x",
+                         p,a,b,c,d,e,f,g,(unsigned)best[p],(unsigned)actual);
+                TEST_FAIL_MESSAGE(msg);
+            }
+        }
+        ++count;
+    }
+    TEST_ASSERT_EQUAL_UINT(8347680, count);
+    printf("Exhaustive seven-card comparisons per profile: %lu\n",count);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -376,5 +427,6 @@ int main(void)
     RUN_TEST(test_equity_reference);
     RUN_TEST(test_sampled_equity_fixed_seed);
     RUN_TEST(test_selected_suits_and_validation);
+    if (getenv("PE_SHORTDECK_EXHAUSTIVE_SEVEN")) RUN_TEST(test_exhaustive_seven);
     return UNITY_END();
 }
