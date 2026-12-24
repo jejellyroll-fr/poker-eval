@@ -71,6 +71,25 @@ class IsaLeakCheck(unittest.TestCase):
         self.assertNotEqual(self.run_check(None).returncode, 0)
 
 
+class PortableBuildProof(unittest.TestCase):
+    """The portable job builds two targets on push and pull_request; the
+    Valgrind job is what still proves that everything compiles there."""
+
+    def test_a_targeted_build_keeps_the_full_one_on_the_same_events(self):
+        narrowed = step_script("ci.yml", "test-portable-dispatch",
+                               "Build portable build")
+        self.assertIn("--target", narrowed)
+        sanitizers = load("infra-sanitizers.yml")
+        self.assertNotIn("--target",
+                         step_script("infra-sanitizers.yml", "valgrind", "Build"))
+        self.assertNotIn("if", sanitizers["jobs"]["valgrind"])
+        ci = load("ci.yml")
+        for event in ("push", "pull_request"):
+            with self.subTest(event=event):
+                self.assertIn(event, sanitizers["on"])
+                self.assertEqual(sanitizers["on"][event], ci["on"][event])
+
+
 @unittest.skipIf(os.name == "nt", "the steps under test are POSIX shell")
 class ValgrindGate(unittest.TestCase):
     def run_gate(self, errors, exit_code):
