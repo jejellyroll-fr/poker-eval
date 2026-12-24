@@ -59,6 +59,13 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Set up ccache
+        uses: ./.github/actions/setup-ccache
+        with:
+          key: asan-ubsan
+          compiler: clang
+          max-size: '600M'
+
       - name: Configure (ASan + UBSan, Debug)
         env:
           CC: clang
@@ -77,6 +84,10 @@ jobs:
 
       - name: Build
         run: cmake --build build-san --parallel
+
+      - name: ccache statistics
+        if: always()
+        uses: ./.github/actions/ccache-report
 
       - name: Smoke pass (core regression)
         run: |
@@ -135,6 +146,11 @@ jobs:
           echo "could not install valgrind" >&2
           exit 1
 
+      - name: Set up ccache
+        uses: ./.github/actions/setup-ccache
+        with:
+          key: valgrind
+
       - name: Configure (Release)
         run: |
           cmake -S . -B build-vg \
@@ -148,6 +164,10 @@ jobs:
 
       - name: Build
         run: cmake --build build-vg --parallel
+
+      - name: ccache statistics
+        if: always()
+        uses: ./.github/actions/ccache-report
 
       - name: Run short solve under Valgrind
         run: |
