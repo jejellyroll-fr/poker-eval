@@ -475,10 +475,6 @@ jobs:
     - name: Build portable build
       run: cmake --build build-portable --parallel
 
-    - name: ccache statistics
-      if: always()
-      uses: ./.github/actions/ccache-report
-
     - name: Verify no ISA flag leaked into global compile flags
       run: |
         set -eu
@@ -492,6 +488,10 @@ jobs:
       run: |
         ctest --test-dir build-portable --output-on-failure \
           -R '^(test_simd_operations|test_pe_runtime)$'
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
 
   backend-parity-matrix:
     name: Backend Parity Matrix
