@@ -234,6 +234,12 @@ def load_manifest(root):
     return entries
 
 
+def allowed_skips(entry, platform=sys.platform):
+    """A number, or a number per sys.platform (0 on a platform not named)."""
+    allowed = entry.get("allow_skips", 0)
+    return allowed.get(platform, 0) if isinstance(allowed, dict) else allowed
+
+
 def inventory(root):
     """Return (tests, problems): one record per Python test file."""
     manifest = load_manifest(root)
@@ -241,6 +247,9 @@ def inventory(root):
     paths = [path for path in git_files(root, "*.py") if is_test_file(path)]
     tests, problems = [], []
     for path in sorted(set(manifest) - set(paths)):
+        # "pending": declared ahead of a change that is not merged yet.
+        if manifest[path].get("pending"):
+            continue
         problems.append("%s: listed in %s but there is no such test file; "
                         "delete the entry" % (path, MANIFEST))
     for path in paths:
@@ -251,7 +260,7 @@ def inventory(root):
                 else "standalone"
         record = {
             "path": path, "owner": owner, "registered": path in registered,
-            "allow_skips": entry.get("allow_skips", 0), "kind": None,
+            "allow_skips": allowed_skips(entry), "kind": None,
             "reason": entry.get("reason", ""),
             "binding": registered.get(path, (False, ""))[1].startswith("bindings"),
             "optional": bool(entry.get("configuration_dependent")),

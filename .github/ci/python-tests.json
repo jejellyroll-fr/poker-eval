@@ -59,6 +59,13 @@
       "reason": "9 of 9 cases fail on master 95ab199a against the current binding (empty expanded ranges, argument types); never run by CI"
     },
     {
+      "path": "scripts/ci/tests/test_setup_sdl2_macos.py",
+      "owner": "standalone",
+      "pending": true,
+      "allow_skips": {"linux": 5, "win32": 5},
+      "reason": "five cases need hdiutil, lipo and clang: they run on macOS only, and no CI job runs this file there yet"
+    },
+    {
       "path": "src/examples/test.py",
       "owner": "excluded",
       "reason": "example that calls a locally built pokenum, not a test"

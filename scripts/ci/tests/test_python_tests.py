@@ -135,6 +135,16 @@ add_test(NAME d COMMAND Python3::Interpreter -m unittest tests.test_module)
         with self.assertRaisesRegex(python_tests.InventoryError, "needs a reason"):
             self.inventory()
 
+    def test_skips_per_platform_and_entries_for_files_to_come(self):
+        entry = {"allow_skips": {"linux": 5}}
+        self.assertEqual(python_tests.allowed_skips(entry, "linux"), 5)
+        self.assertEqual(python_tests.allowed_skips(entry, "darwin"), 0)
+        self.assertEqual(python_tests.allowed_skips({"allow_skips": 1}, "x"), 1)
+        self.write("tests/test_a.py", PASSING)
+        self.manifest([{"path": "tests/test_later.py", "owner": "standalone",
+                        "pending": True, "reason": "r"}])
+        self.assertEqual(self.inventory()[1], [])
+
     def test_sha256_sidecars(self):
         self.write("fixtures/data.json", "{}")
         self.write("fixtures/data.sha256",
