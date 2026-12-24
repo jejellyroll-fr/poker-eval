@@ -5,6 +5,7 @@
 import importlib.util
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -72,6 +73,20 @@ class AnalyzeFixtureTest(unittest.TestCase):
         self.assertEqual(self.report["slowest_steps"][0]["median_min"], 10.0)
         self.assertEqual(self.report["peak_concurrency"],
                          {"all": 7, "macos": 1})
+
+    def test_job_tables_ignore_push_runs(self):
+        push = json.loads((FIXTURES / "runs.jsonl").read_text().split("\n")[0])
+        push.update(id=99, event="push", head_sha="c" * 40)
+        step = push["jobs"][0]["steps"][3]
+        step["completed_at"] = "2026-01-05T10:55:00Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "runs.jsonl").write_text(
+                (FIXTURES / "runs.jsonl").read_text() + json.dumps(push) + "\n")
+            report = aa.analyze(tmp)
+        self.assertEqual(report["slowest_steps"],
+                         self.report["slowest_steps"])
+        self.assertEqual(report["config_timings"],
+                         self.report["config_timings"])
 
     def test_cancellation_cluster_and_annotation(self):
         cluster = self.report["cancel_clusters"][0]

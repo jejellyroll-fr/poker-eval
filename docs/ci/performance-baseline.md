@@ -29,7 +29,10 @@ deleted, so keep the fetched directory with any comparison made against it.
   every run of the two stacked branches of pull requests #739 and #740. Sets are
   classified afterwards from all their runs. This is a stratified sample, not a
   random one: do not read the class proportions as rates of the repository.
-- The workflow layout was the same for the whole window (32 runnable jobs).
+- Pull-request sets kept the same job count over the window (32 runnable jobs);
+  the contents of some workflow files did change during it.
+- Per-job and per-step tables use pull-request runs only, since pushes and
+  scheduled runs also run the `slow` tests.
 - A job with no runner is not compute time. A skipped job is counted apart.
 - Runner-minutes are raw wall-clock minutes, with no billing multiplier.
 - p95 is nearest-rank and given only when n >= 20.
@@ -83,16 +86,23 @@ pull request runs it twice for each commit.
 Three views of the same window, because queueing changes the picture completely.
 All values are medians unless said otherwise; times are in minutes.
 
-| Indicator | All green (n=19) | Required checks green (n=44) | Required green, something else not (n=25) |
+| Indicator | All green (n=19) | Green candidates with required checks green (n=36) | Required green, something else not (n=25) |
 |---|---|---|---|
 | Workflows per set | 12 | 12 | 12 |
-| Runnable jobs per set | 32 | 32 (max 35) | 32 |
-| Runner-minutes | 145.9 (132-159) | 142.1, p95 158.7 | 129.4 |
-| Time to the seven required checks | 13.8 (n=18) | 29.1, p95 343 (n=43) | 79.5, p95 393 |
-| Set duration | 70.0 (n=18) | 127.5, p95 846 (n=43) | 395, p95 846 |
+| Runnable jobs per set | 32 | 32 | 32 |
+| Runner-minutes | **145.9** (132-159) | 145.7 | 129.4 |
+| Time to the seven required checks | 13.8 (n=18) | 22.6, p95 277 (n=35) | 79.5, p95 393 |
+| Set duration | 70.0 (n=18) | 117.4, p95 846 (n=35) | 395, p95 846 |
 
-The third column is a subset of the second. "All green" sets ran when runners
-were free: it is the best case, not the usual one.
+- The first column is the best case: runners were mostly free, although one set
+  still needed 76 minutes to the required checks.
+- The second is the "green candidate" stratum: sets drawn evenly from
+  successful `CI Pipeline` runs, then kept when the seven required checks passed.
+  It does not depend on the sizes chosen for the other strata. It overlaps the
+  other two columns.
+- **Use 145.9 as the runner-minute "before".** Other views can be lower only
+  because some macOS Intel jobs never got a runner, not because they were
+  cheaper.
 
 Runner-minutes by OS, all-green sets (medians, so they do not add up exactly):
 macOS Intel 62.3, Linux x64 56.4, Windows 19.1, Linux arm64 8.2.
@@ -111,30 +121,30 @@ queue + execution. Execution medians for successful jobs:
 
 | Required check | Execution | of which build | of which test |
 |---|---|---|---|
-| Windows MinGW | 10.9 | 4.7 | 4.1 |
-| Native Tests (ubuntu-24.04-arm) | 10.4 | 0.5 | 9.7 |
-| ASan + UBSan (full suite) | 8.7 | 0.7 | 7.6 |
-| Windows MSVC | 8.4 | 3.1 | 4.6 |
-| Release Build & Tests | 5.9 | 1.7 | 3.0 (+1.2 mixed) |
-| Linux GCC | 4.9 | 1.4 | 3.0 |
-| Linux Clang | 4.9 | 0.8 | 3.3 |
+| Windows MinGW | 10.5 | 4.7 | 3.3 |
+| Native Tests (ubuntu-24.04-arm) | 10.3 | 0.5 | 9.6 |
+| ASan + UBSan (full suite) | 9.3 | 0.7 | 8.2 |
+| Windows MSVC | 8.3 | 3.1 | 4.4 |
+| Release Build & Tests | 5.8 | 1.7 | 2.8 (+1.2 mixed) |
+| Linux GCC | 4.8 | 1.4 | 2.9 |
+| Linux Clang | 4.5 | 0.8 | 3.1 |
 
-ASan + UBSan finished last most often (22 of 43 sets), then Release Build &
-Tests (11) and Windows MinGW (7). For the last check to finish, the median
-queue was 21.9 minutes and the median execution 9.2. In the congested column
-above the queue of the last check was 67.6 minutes against 9.3 of execution.
-**Under load, queueing and not execution sets the feedback time.**
+In the green-candidate stratum ASan + UBSan finished last most often (18 of 35
+sets), then Release Build & Tests (10) and Windows MinGW (5). For the last check
+to finish, the median queue was 14.3 minutes and the median execution 8.4. In the
+congested column above, the queue of the last check was 67.6 minutes against 9.3
+of execution. **Under load, queueing and not execution sets the feedback time.**
 
 ### Most expensive steps
 
-| Step (successful jobs) | n | median | p95 | max |
+| Step (successful pull-request jobs) | n | median | p95 | max |
 |---|---|---|---|---|
-| GUI, macOS Intel: `brew install sdl2` | 51 | 27.1 | 46.3 | 48.4 |
-| Native Tests (macos-15-intel): test | 54 | 14.6 | 27.7 | 29.3 |
-| Native Tests (ubuntu-24.04-arm): test | 61 | 9.7 | 22.4 | 22.8 |
-| ASan + UBSan: full suite | 60 | 7.6 | 12.5 | 12.6 |
-| macOS Clang (Intel): test | 49 | 6.5 | 12.5 | 15.9 |
-| Experimental API: test | 63 | 6.1 | 7.1 | 8.0 |
+| GUI, macOS Intel: `brew install sdl2` | 41 | 27.5 | 39.8 | 48.4 |
+| Native Tests (macos-15-intel): test | 42 | 12.8 | 19.5 | 21.0 |
+| Native Tests (ubuntu-24.04-arm): test | 49 | 9.6 | 10.0 | 10.0 |
+| ASan + UBSan: full suite | 50 | 8.2 | 12.6 | 12.6 |
+| macOS Clang (Intel): test | 39 | 6.2 | 10.3 | 12.2 |
+| Experimental API: test | 50 | 6.2 | 7.4 | 8.0 |
 
 ## Why the runs of #739 and #740 were cancelled
 
@@ -145,13 +155,16 @@ Facts:
   runner**; no code of those revisions was built or tested.
 - 10 of the 12 revisions were still live when the next one was pushed. Most
   workflows have no `concurrency` block, so nothing superseded them.
-- Their runs ended in one burst: 249 runs on 34 SHAs, all of campaign #555
-  branches, concluded between 07:40:44 and 07:46:08 UTC on 23 December, with 580
-  cancelled jobs, none with a runner. Their median age was 155 minutes.
-- All 42 sampled annotations from the burst say the run was cancelled on request of a
-  user (or a token acting for one), not by a concurrency group.
+- Their runs ended in one burst between 07:40 and 07:47 UTC on 23 December. A
+  listing of the 1,000 most recent runs (back to 22 December 23:26) holds **at
+  least 887** runs ended cancelled in that interval, on 80 SHAs: 807 pull-request,
+  79 push and 1 `workflow_run`; 886 of them on branches of campaign #555.
+- The fetched sample holds 249 of those runs (34 SHAs, median age 155 minutes):
+  their 580 cancelled jobs had all never received a runner.
+- All 42 sampled annotations from the burst say the run was cancelled on request
+  of a user (or a token acting for one), not by a concurrency group.
 
-Inference: 249 cancellations in under six minutes points to a script or an API
+Inference: hundreds of cancellations within minutes point to a script or an API
 loop, as the web interface cancels one run at a time. **Who or what issued it is
 unknown** from the API data.
 
@@ -162,7 +175,8 @@ started from about 01:00 on 23 December. Across the whole sample no more than 18
 jobs, of which 5 macOS, were seen running at once. That matches the concurrency
 limits GitHub documents for a free account (20 jobs, 5 macOS), which were not
 checked against this account; the sample is partial, so it does not prove what
-held every slot.
+held every slot. Another repository of the same owner (`fpdb-3`, 627 runs on
+22-23 December) may share the account limit; its overlap was not analysed.
 
 ## Runner acquisition failures
 
@@ -182,13 +196,13 @@ passed. None of the seven is a required check.
 | 32-34 runnable jobs | Confirmed, upper bound low | median 32, range 32-35 |
 | 8 macOS Intel jobs | Confirmed | median 8 |
 | ~154 runner-minutes per successful PR | Roughly confirmed | 145.9 (n=19), range 132-159 |
-| ~58 min total (3 runs) | Refuted as typical | 70 min best case, 127.5 across n=43, p95 846 |
-| ~17 min to the required checks | Refuted as typical | 13.8 best case, 29.1 across n=43, p95 343 |
+| ~58 min total (3 runs) | Load-dependent | 70 best case (n=18); 117.4 green candidates (n=35), p95 846 |
+| ~17 min to the required checks | Load-dependent | 13.8 best case (n=18); 22.6 green candidates (n=35), p95 277 |
 | Superseded runs almost never cancelled | Confirmed | of the 11 workflows of a stacked PR only `release-check.yml` has `concurrency` (6 of 23 files have it); see #739/#740 |
 | No ccache | Confirmed | no workflow mentions it |
 | CTest essentially sequential | Confirmed | only the arm64 native job passes `--parallel`; no test preset used by `cmake.yml` sets `jobs` |
 | Redundant compilations | Confirmed | ~30 compiling jobs per set, no shared cache or artefact |
-| macOS SDL2 install 22-34 min | Confirmed, tail is worse | median 27.1, p95 46.3 (n=51) |
+| macOS SDL2 install 22-34 min | Confirmed, tail is worse | median 27.5, p95 39.8, max 48.4 (n=41, pull requests) |
 | Research Python tests in CI to be checked | Not settled here | some `test_*.py` files are named by no workflow or CMake file; needs a dedicated inventory |
 | #739/#740: 132 workflows on 12 revisions, all cancelled | Confirmed | exactly 132 pull-request runs |
 | Latest revisions: 32 jobs cancelled without runner each | Confirmed | 32 + 2 skipped on both heads |
@@ -197,6 +211,5 @@ passed. None of the seven is a required check.
 
 - One nine-day window dominated by an intensive multi-agent campaign. Queue
   figures depend on that load and will not repeat under normal use.
-- Successful job medians mix pull requests (without `slow` tests) and pushes.
 - No cache hit rate exists yet, as there is no compiler cache.
 - Test counts and coverage are not derived from this telemetry.

@@ -842,6 +842,9 @@ def analyze(data_dir):
         sets.append(result)
     sets.sort(key=lambda s: (s["created_at"], s["head_sha"], s["event"]))
 
+    # Push and schedule runs also run the `slow` tests: keep them out of the
+    # per-job tables so they describe pull requests only.
+    pr_runs = [r for r in runs if r["event"] == "pull_request"]
     groups = {}
     for event in sorted({s["event"] for s in sets}):
         for klass in sorted({s["class"] for s in sets if s["event"] == event}):
@@ -853,13 +856,18 @@ def analyze(data_dir):
         [s for s in pr if s["required_ok"]])
     groups["pull_request/required_ok_first_attempt"] = aggregate(
         [s for s in pr if s["required_ok"] and not s["rerun"]])
+    # Green candidates were drawn evenly from successful CI Pipeline runs, so
+    # this figure does not depend on the sizes chosen for the other strata.
+    groups["pull_request/required_ok_green_candidates"] = aggregate(
+        [s for s in pr
+         if s["required_ok"] and s["stratum"] == "green-candidate"])
     return {
         "required_checks": list(REQUIRED_CHECKS),
         "n_runs": len(runs),
         "n_sets": len(sets),
         "groups": groups,
-        "config_timings": config_timings(runs),
-        "slowest_steps": slowest_steps(runs),
+        "config_timings": config_timings(pr_runs),
+        "slowest_steps": slowest_steps(pr_runs),
         "peak_concurrency": peak_concurrency(runs),
         "superseded": superseded(runs, sample),
         "cancel_clusters": cancel_clusters(runs),
@@ -919,7 +927,7 @@ def to_markdown(report):
                 ("duration", "set duration")):
             lines.append(f"| {label} | {stat_cells(group[key])} |")
         lines.append("")
-    lines += ["## Successful job configurations (median minutes)", "",
+    lines += ["## Successful pull-request jobs (median minutes)", "",
               ("| workflow :: job | n | exec | queue | install | configure | "
               "build | test | mixed |"), "|---|---|---|---|---|---|---|---|---|"]
     ordered = sorted(report["config_timings"].items(),
@@ -929,7 +937,7 @@ def to_markdown(report):
             "execution", "queue", "install", "configure", "build", "test",
             "mixed"))
         lines.append(f"| {key} | {entry['execution']['n']} | {cells} |")
-    lines += ["", "## Slowest steps (successful jobs, minutes)", "",
+    lines += ["", "## Slowest pull-request steps (successful jobs, minutes)", "",
               "| workflow :: job | step | n | median | p95 | max |",
               "|---|---|---|---|---|---|"]
     for r in report["slowest_steps"]:
