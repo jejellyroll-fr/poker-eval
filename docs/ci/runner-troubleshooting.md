@@ -70,5 +70,8 @@ gh api "repos/{owner}/{repo}/actions/cache/usage"
 gh cache list --sort size_in_bytes --limit 20
 ```
 
+A compiler cache that restores nothing is only a slower build: the first run
+after a compiler or image update is cold until `master` saves again.
+
 GitHub evicts the least recently used entries past the repository quota. An entry
 created by a pull request run is visible to that pull request only.

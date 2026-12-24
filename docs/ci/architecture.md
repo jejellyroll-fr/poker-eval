@@ -119,8 +119,10 @@ download and launch smoke.
 | floor: the required checks alone | 7 | 54 | 65 % | 56 % |
 
 - The seven required checks are about 54 of those minutes. Tiering cannot reach a
-  60 to 75 % reduction on a C change; shorter required jobs (compiler cache,
-  parallel `ctest`) have to supply the rest.
+  60 to 75 % reduction on a C change; shorter required jobs have to supply the
+  rest. Parallel `ctest` and a compiler cache are now in effect (see
+  docs/ci.md) and are not part of the projection above; their effect on whole
+  runs is still to be measured.
 - 10 to 14 jobs is not reachable for a C change by frequency alone. Merging the
   three Linux install jobs would lower the job count without lowering coverage.
 - Under load it is queueing, not execution, that sets the feedback time, so the

@@ -81,9 +81,10 @@ means `push` to `master`.
 | Property | Jobs | Note |
 |---|---|---|
 | Binding tests in the source tree | presets except MinGW (bindings off) | |
-| Research and strategy tests | `ctest` registrations in the full suites | some need `numpy` or other modules and are skipped or absent without them |
-| Benchmark tooling tests | `solver-benchmark-smoke.yml` | path-filtered pull requests only |
-| Test files run by no job | | at `95ab199a`, for example `tests/test_audit_root_ev_from_rows.py` and `tests/test_strategy_analysis_examples.py` (#750) |
+| Every other Python test file, normal, `-O` and `-OO` | `Linux GCC` (`scripts/ci/python_tests.py`) | a new file runs or fails the check; exceptions in `.github/ci/python-tests.json` |
+| Tests that need built artefacts | `ctest` registrations in the full suites | replayed under `-O` and `-OO` by the `Linux GCC` step |
+| Change-impact planner | `licensing-inventory.yml` | not required (shadow mode) |
+| Known broken, not run | none | `tests/test_multiway_equity.py`, `tests/test_range_equity.py` are listed with a reason and named by every run (#751) |
 | Installed wheel, Linux and macOS Intel | `release-check.yml` | pull requests and weekly |
 | Installed wheel, macOS arm64 | `macos-arm64.yml` | label, push, nightly |
 | Installed wheel, Windows | `release.yml` only | **not exercised before a release** |

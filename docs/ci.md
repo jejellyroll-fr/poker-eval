@@ -13,6 +13,7 @@ them the macOS Intel legs, the wheels and the release build check.
 | [ci/local-validation.md](ci/local-validation.md) | reproducing checks on macOS and Linux |
 | [ci/runner-troubleshooting.md](ci/runner-troubleshooting.md) | failures that are not code failures |
 | [ci/performance-baseline.md](ci/performance-baseline.md) | measured state before optimisation |
+| [ci/change-impact.md](ci/change-impact.md) | which jobs a change affects (shadow mode) |
 
 A push that changes only Markdown files or `docs/` runs no build: the
 push-triggered build workflows carry `paths-ignore` for `**.md` and `docs/**`
@@ -251,6 +252,48 @@ The licensing inventory runs on `pull_request`, and on `push` only for `master`
 and tags: a branch without a pull request gets no inventory until one is opened.
 
 The runner-minutes saved by cancelling superseded runs have not been measured.
+
+## Tests run in parallel
+
+The full `ctest` steps of `ci.yml` and `cmake.yml` pass `--parallel 4
+--no-tests=error`; sanitizer jobs stay serial. The scheduling rules are the last
+block of `tests/CMakeLists.txt`: two suites that share a file take a
+`RESOURCE_LOCK`, wall-clock checks are `RUN_SERIAL`, OpenMP-heavy cases reserve
+cores, long cases carry `COST` so they start first, and `TIMEOUT` is a hang guard
+kept well above the slowest run. A new test that writes a fixed path or judges
+elapsed time needs one of these.
+
+A filtered step also checks how many tests its pattern selects: a pattern that
+matches only some of the names still passes.
+
+## Compiler cache
+
+The Linux jobs compile through ccache (`.github/actions/setup-ccache`). Only runs
+on `master` save the cache; pull requests read it. With `-march=native`,
+`cmake/CompilerCache.cmake` hashes what the compiler expands it to on that CPU
+into every entry, and disables ccache when it cannot tell. A failed or slow
+install leaves the job building without a cache.
+
+- Off for a job: set `CCACHE_DISABLE=1`.
+- Locally: configure with `-DPOKER_EVAL_CCACHE=ON`.
+- Each job prints what it restored and its hit rate (`ccache-report`).
+- `ccache-measure.yml` measures cold, warm and invalidation builds when the cache
+  code changes; it gates nothing.
+
+Windows, macOS, GPU device code, wheels and release artefacts are built without
+a cache.
+
+## Python tests
+
+`scripts/ci/python_tests.py` finds Python test files by name and fails when one
+has no way to run. `Linux GCC` runs them normally, under `-O` and under `-OO`,
+from a hash-locked environment. `.github/ci/python-tests.json` holds the
+exceptions only (run elsewhere, excluded or known broken, each with a reason).
+
+```sh
+python3 scripts/ci/python_tests.py check
+python3 scripts/ci/python_tests.py run --jobs 4
+```
 
 ## Examples and installed packages
 

@@ -1,0 +1,46 @@
+# Change-impact plan (shadow mode)
+
+`scripts/ci/change_impact.py` reads the diff of a pull request and prints which
+jobs the change can affect, and why. **Nothing reads the plan**: no job is
+removed or made conditional. The `inventory` job of `licensing-inventory.yml`
+writes it to its step summary.
+
+## What the plan says
+
+Impacted domains and inputs, required jobs with a reason each, skippable jobs,
+complementary validations, uncertainties, and `full_validation` with its
+reasons. The seven required checks are always selected. The script always exits
+0.
+
+Any doubt means full validation: CI infrastructure (`.github/`, `ci/`,
+`scripts/ci/`), a path no rule covers, unknown change status, shallow history, a
+missing or ambiguous merge base, an empty diff, a fork, a stacked pull request
+without a proven parent, unreadable configuration, any error.
+
+Documents, research, examples and baselines are not excluded by extension: the
+planner looks for who reads them (CTest, workflows, scripts).
+
+## Adding or renaming a pull request job
+
+Catalogue it in `.github/ci/change-impact.yml`. The planner's tests, run by the
+`inventory` job in normal, `-O` and `-OO` modes, fail until it is there. That job
+is not required.
+
+```sh
+python3 -m unittest scripts/ci/tests/test_change_impact.py
+python3 scripts/ci/change_impact.py --base origin/master --head HEAD
+```
+
+## Before the plan may skip anything
+
+1. Run the planner and its rules from the base commit, not the pull request's.
+2. Leave required jobs unconditioned; condition only non-required jobs, at step
+   level or through a gate job that always reports.
+3. Collect plans on real pull requests and explain every failure of a job the
+   plan would have skipped.
+4. Treat a retargeted pull request as full, or subscribe to `edited`.
+5. Decide the arm64 label and the weekly jobs separately.
+
+The reference search is textual: a test that lists a directory, or builds a path
+from pieces, is not seen. A replay over past pull requests found no planner
+error, which is not evidence of safety.
