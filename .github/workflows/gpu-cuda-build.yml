@@ -17,6 +17,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 # BUILD_GPU defaults to ON, yet no job ever had a CUDA toolkit installed, so
 # find_package(CUDA QUIET) silently took the no-op branch and the CUDA sources
 # under src/gpu/ were never compiled anywhere. This job compiles and links them
