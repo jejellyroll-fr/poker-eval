@@ -3220,7 +3220,7 @@ endforeach()
 if(OpenMP_FOUND)
     foreach(_pe_processors
             test_video_poker_derivation:4
-            test_enumerate_dispatch:2)
+            test_enumerate_dispatch:4)
         string(REPLACE ":" ";" _pe_processors "${_pe_processors}")
         list(GET _pe_processors 0 _pe_name)
         list(GET _pe_processors 1 _pe_count)
