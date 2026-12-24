@@ -489,9 +489,18 @@ def parse_ctest(root, document):
                     "arguments": command[index + 1:], "environment": environment,
                     "cwd": properties.get("WORKING_DIRECTORY"),
                     "timeout": float(properties.get("TIMEOUT", TIMEOUT)),
+                    "labels": properties.get("LABELS", []),
                 })
                 break
     return collected
+
+
+def split_by_label(collected, excluded):
+    """Separate the tests carrying an excluded CTest label from the others."""
+    kept, left_out = [], []
+    for item in collected:
+        (left_out if set(item["labels"]) & set(excluded) else kept).append(item)
+    return kept, left_out
 
 
 def missing_from_ctest(tests, collected, require_bindings):
@@ -562,7 +571,8 @@ def execute(jobs, parallel):
     return records
 
 
-def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest):
+def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest,
+                exclude_labels=()):
     if command_check(root):
         return 1
     tests, _ = inventory(root)
@@ -605,6 +615,12 @@ def command_run(root, modes, build_dir, require_bindings, parallel, only_ctest):
             print("error: registered in CMake but not collected by CTest in %s: "
                   "%s" % (build_dir, ", ".join(missing)))
             return 1
+        # Only the replay: collection was checked on the whole list above.
+        collected, left_out = split_by_label(collected, exclude_labels)
+        for item in left_out:
+            print("not replayed, label %s: %s" % (
+                ",".join(sorted(set(item["labels"]) & set(exclude_labels))),
+                item["path"]))
         for item in collected:
             test = by_path.get(item["path"])
             if not test or test["owner"] != "ctest":
@@ -663,6 +679,8 @@ def main(argv=None):
                         help="the build tree has the Python binding")
     parser.add_argument("--only-ctest", action="store_true",
                         help="with --build-dir, skip the standalone tests")
+    parser.add_argument("--exclude-label", action="append", default=[],
+                        help="CTest label not to replay, as `ctest -LE`")
     parser.add_argument("--jobs", type=int, default=1)
     options = parser.parse_args(argv)
     root = os.path.realpath(options.root)
@@ -678,7 +696,8 @@ def main(argv=None):
             return command_list(root)
         build_dir = options.build_dir and os.path.abspath(options.build_dir)
         return command_run(root, modes, build_dir, options.require_bindings,
-                           max(1, options.jobs), options.only_ctest)
+                           max(1, options.jobs), options.only_ctest,
+                           options.exclude_label)
     except InventoryError as error:
         print("error: %s" % error)
         return 1

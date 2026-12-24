@@ -259,6 +259,16 @@ class Collection(Repository):
         self.assertEqual(collected[0]["arguments"], ["/bin/tool"])
         self.assertEqual(collected[0]["environment"], {"K": "v=w"})
 
+    def test_an_excluded_label_is_not_replayed(self):
+        document = self.document()
+        document["tests"][0]["properties"].append(
+            {"name": "LABELS", "value": ["solver", "slow"]})
+        collected = python_tests.parse_ctest(self.root, document)
+        kept, left_out = python_tests.split_by_label(collected, ["slow"])
+        self.assertEqual([c["name"] for c in kept], ["b"])
+        self.assertEqual([c["name"] for c in left_out], ["a"])
+        self.assertEqual(python_tests.split_by_label(collected, [])[1], [])
+
     def test_a_registration_that_was_not_collected_is_reported(self):
         collected = python_tests.parse_ctest(self.root, self.document())
         tests = [

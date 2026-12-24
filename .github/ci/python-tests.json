@@ -30,12 +30,6 @@
       "reason": "mutation campaign: recompiles the solver once per mutant"
     },
     {
-      "path": "tests/plo4_certify_full_range.py",
-      "owner": "ctest",
-      "configuration_dependent": true,
-      "reason": "registered only with POKER_EVAL_EXPERIMENTAL"
-    },
-    {
       "path": "tests/test_monker_preflop_advisor_diff.py",
       "owner": "ctest",
       "allow_skips": 1,

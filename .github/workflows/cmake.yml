@@ -171,8 +171,14 @@ jobs:
       run: |
         python3 -m pip install --require-hashes \
           -r .github/ci/python-tests-requirements.txt
+        # The same rule as the Test step: a pull request skips `slow`.
+        exclude=()
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          exclude=(--exclude-label slow)
+        fi
         python3 scripts/ci/python_tests.py run \
-          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4
+          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4 \
+          "${exclude[@]}"
     
 
 
