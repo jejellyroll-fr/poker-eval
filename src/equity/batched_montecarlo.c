@@ -1405,6 +1405,9 @@ int enumSampleBatched(enum_game_t game, StdDeck_CardMask pockets[],
                       int npockets, int nboard, int niter, int orderflag,
                       enum_result_t *result)
 {
+    if (game == game_sdholdem || game == game_sdholdem_straight_first ||
+        game == game_badacey || game == game_badeucy)
+        return enumSample(game, pockets, board, dead, npockets, nboard, niter, orderflag, result);
     BoardBatch *batch = NULL;
     BatchEvalResults *batchResults = NULL;
     StubBatch *stubBatch = NULL;

@@ -8,6 +8,7 @@ grep/find/tar:
 """
 
 import os
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -69,6 +70,40 @@ class IsaLeakCheck(unittest.TestCase):
 
     def test_missing_compile_database_fails(self):
         self.assertNotEqual(self.run_check(None).returncode, 0)
+
+
+class PortableBuildProof(unittest.TestCase):
+    """The portable job builds two targets on push and pull_request; the
+    Valgrind job is what still proves that everything compiles there."""
+
+    def test_a_targeted_build_keeps_the_full_one_on_the_same_events(self):
+        narrowed = step_script("ci.yml", "test-portable-dispatch",
+                               "Build portable build")
+        self.assertIn("--target", narrowed)
+        sanitizers = load("infra-sanitizers.yml")
+
+        def options(workflow, job, step):
+            return dict(re.findall(r"-D(\w+)=(\w+)",
+                                   step_script(workflow, job, step)))
+
+        portable = options("ci.yml", "test-portable-dispatch",
+                           "Configure portable build")
+        valgrind = options("infra-sanitizers.yml", "valgrind",
+                           "Configure (Release)")
+        portable.pop("CMAKE_EXPORT_COMPILE_COMMANDS")
+        # EXAMPLES only adds targets; every other option must be the same, or
+        # the Valgrind build no longer covers what the portable job skips.
+        self.assertEqual(portable.pop("BUILD_EXAMPLES"), "OFF")
+        self.assertEqual(valgrind.pop("BUILD_EXAMPLES"), "ON")
+        self.assertEqual(valgrind, portable)
+        self.assertNotIn("--target",
+                         step_script("infra-sanitizers.yml", "valgrind", "Build"))
+        self.assertNotIn("if", sanitizers["jobs"]["valgrind"])
+        ci = load("ci.yml")
+        for event in ("push", "pull_request"):
+            with self.subTest(event=event):
+                self.assertIn(event, sanitizers["on"])
+                self.assertEqual(sanitizers["on"][event], ci["on"][event])
 
 
 @unittest.skipIf(os.name == "nt", "the steps under test are POSIX shell")
