@@ -1,0 +1,127 @@
+{
+  "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
+  "entries": [
+    {
+      "path": "tests/test_licensing_inventory.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/licensing-inventory.yml",
+      "mentions": "tests.test_licensing_inventory",
+      "reason": "needs spdx-tools, installed by that unfiltered workflow"
+    },
+    {
+      "path": "research/sequence_form/test_solve.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/sequence-form.yml",
+      "mentions": "research/sequence_form/run.sh --self-test",
+      "reason": "needs pyspiel and numpy from the pinned research image (run.sh discovers test_*.py)"
+    },
+    {
+      "path": "research/sequence_form/test_gambit_crosscheck.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/sequence-form.yml",
+      "mentions": "research/sequence_form/run.sh --self-test",
+      "reason": "needs pyspiel and pygambit from the pinned research image (run.sh discovers test_*.py)"
+    },
+    {
+      "path": "scripts/research/test_solver_oracle_mutations.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/solver-oracle-mutations.yml",
+      "mentions": "scripts/research/test_solver_oracle_mutations.py",
+      "reason": "mutation campaign: recompiles the solver once per mutant"
+    },
+    {
+      "path": "tests/plo4_certify_full_range.py",
+      "owner": "ctest",
+      "configuration_dependent": true,
+      "reason": "registered only with POKER_EVAL_EXPERIMENTAL"
+    },
+    {
+      "path": "tests/test_monker_preflop_advisor_diff.py",
+      "owner": "ctest",
+      "allow_skips": 1,
+      "configuration_dependent": true,
+      "reason": "optional differential against private files that are not in the repository; skips in CI"
+    },
+    {
+      "path": "tests/test_python_draw_oracles.py",
+      "owner": "ctest",
+      "allow_skips": 1,
+      "reason": "one case compares with an external evaluator named by POKEREVAL_ORACLE"
+    },
+    {
+      "path": "tests/test_multiway_equity.py",
+      "owner": "broken",
+      "reason": "2 of 3 cases fail on master 95ab199a: the hold'em range syntax they pass is not expanded by bindings/python/pokereval.py; never run by CI"
+    },
+    {
+      "path": "tests/test_range_equity.py",
+      "owner": "broken",
+      "reason": "9 of 9 cases fail on master 95ab199a against the current binding (empty expanded ranges, argument types); never run by CI"
+    },
+    {
+      "path": "src/examples/test.py",
+      "owner": "excluded",
+      "reason": "example that calls a locally built pokenum, not a test"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/parsing/test_parsing.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package (bindings/CMakeLists.txt), needs defusedxml"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/pytest_test_rand_int_chi_square.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/pytest_test_rand_int_sum_abs.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/test.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/test2.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/test_old.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_test_omaha5_6.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_tests_holdem.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_tests_low27.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_tests_lows.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_tests_omaha.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    },
+    {
+      "path": "bindings/cython/python/pokereval/unitary_tests_omaha_low.py",
+      "owner": "excluded",
+      "reason": "deprecated standalone Cython package, not built"
+    }
+  ]
+}
