@@ -108,7 +108,10 @@ if(_pe_native_flags)
             message(WARNING
                 "Cannot determine what ${_pe_native_flags} expands to for ${_pe_lang}; "
                 "compiler cache disabled for ${_pe_lang} to avoid sharing CPU-specific objects.")
-            set(CMAKE_${_pe_lang}_COMPILER_LAUNCHER "")
+            # Dropping the launcher is not enough when the compiler itself is a
+            # link to ccache: disable ccache for every compile of this language.
+            set(CMAKE_${_pe_lang}_COMPILER_LAUNCHER
+                "${CMAKE_COMMAND}" -E env CCACHE_DISABLE=1)
             continue()
         endif()
 

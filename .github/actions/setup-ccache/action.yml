@@ -41,8 +41,8 @@ runs:
               -o "Acquire::https::Timeout=30"
             )
             # Time limits: a hanging mirror must cost the cache, not the job.
-            { sudo timeout 180 apt-get update "${apt_options[@]}" &&
-              sudo DEBIAN_FRONTEND=noninteractive timeout 180 apt-get install -y \
+            { sudo timeout 45 apt-get update "${apt_options[@]}" &&
+              sudo DEBIAN_FRONTEND=noninteractive timeout 75 apt-get install -y \
                 --no-install-recommends ccache; } ||
               echo "::warning::could not install ccache; building without a compiler cache"
             ;;
@@ -122,6 +122,9 @@ runs:
     - name: Restore and save the cache
       if: steps.identify.outputs.usable == 'true' && steps.policy.outputs.save == 'true'
       uses: actions/cache@v6
+      env:
+        # A stalled download must cost the cache, not the job's time limit.
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
       with:
         path: ${{ steps.identify.outputs.dir }}
         key: ${{ steps.identify.outputs.base }}${{ steps.identify.outputs.cpu }}-${{ hashFiles('src/**', 'include/**', 'tests/**/*.c', 'tests/**/*.cpp', 'tests/**/*.h', 'bindings/**/*.c', 'bindings/**/*.cpp', 'bindings/**/*.h', 'tools/**', 'cmake/**', '**/CMakeLists.txt') }}
@@ -132,6 +135,8 @@ runs:
     - name: Restore the cache (read only)
       if: steps.identify.outputs.usable == 'true' && steps.policy.outputs.save != 'true'
       uses: actions/cache/restore@v6
+      env:
+        SEGMENT_DOWNLOAD_TIMEOUT_MINS: '2'
       with:
         path: ${{ steps.identify.outputs.dir }}
         key: ${{ steps.identify.outputs.base }}${{ steps.identify.outputs.cpu }}-${{ hashFiles('src/**', 'include/**', 'tests/**/*.c', 'tests/**/*.cpp', 'tests/**/*.h', 'bindings/**/*.c', 'bindings/**/*.cpp', 'bindings/**/*.h', 'tools/**', 'cmake/**', '**/CMakeLists.txt') }}
@@ -151,6 +156,8 @@ runs:
         mkdir -p "$CACHE_DIR"
         # Settings come from this action only, never from a restored archive.
         rm -f "$CACHE_DIR/ccache.conf"
+        # Measured before ccache writes its own files into the directory.
+        restored=$(du -sk "$CACHE_DIR" | cut -f1)
         {
           echo "CCACHE_DIR=$CACHE_DIR"
           echo "CCACHE_MAXSIZE=$CACHE_MAX_SIZE"
@@ -161,6 +168,6 @@ runs:
         {
           echo "ccache: $(ccache --version | head -n 1)"
           echo "restore took about $(($(date +%s) - CACHE_START)) s"
-          echo "restored $(du -sk "$CACHE_DIR" | cut -f1) KiB (close to 0 means a cold cache)"
+          echo "restored $restored KiB (close to 0 means a cold cache)"
           echo "will save: $CACHE_SAVE"
         } | tee -a "$GITHUB_STEP_SUMMARY"

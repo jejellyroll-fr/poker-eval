@@ -137,6 +137,33 @@ def test_native_build_hashes_the_expanded_cpu(project):
 
 
 @needs_posix_cc
+def test_a_failed_probe_disables_a_masquerading_compiler(project):
+    """The compiler itself is a link to ccache and "native" cannot be expanded."""
+    shim = project / "bin" / "ccache"
+    real = shutil.which("cc")
+    shim.write_text(
+        "#!/bin/sh\n"
+        'case " $* " in *" -### "*) exit 1 ;; esac\n'
+        'echo "${CCACHE_DISABLE:-enabled} $*" >> "$SHIM_LOG"\n'
+        f'exec "{real}" "$@"\n'
+    )
+    masquerade = project / "bin" / "cc"
+    masquerade.symlink_to(shim)
+    flag = "-mcpu=native" if has_mcpu_native() else "-march=native"
+
+    configure, seen = build(
+        project,
+        f"-DCMAKE_C_COMPILER={masquerade}",
+        f"-DCMAKE_C_FLAGS={flag}",
+        launcher=False,
+    )
+
+    # CMake wraps long warnings: compare without the line breaks.
+    assert "compiler cache disabled for C" in " ".join(configure.stderr.split())
+    assert seen == ["1"]
+
+
+@needs_posix_cc
 def test_without_a_launcher_nothing_changes(project):
     _, seen = build(project, "-DCMAKE_C_FLAGS=-O1", launcher=False)
     assert seen == []
