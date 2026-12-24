@@ -43,18 +43,25 @@ on:
     - cron: '41 4 * * *'
   workflow_dispatch:
 
-# A new push to a pull request cancels the run of the previous revision. Every
-# other event, and every re-run, gets a group of its own (the run id), so it is
-# neither cancelled nor left pending behind another run.
-#
-# The re-run clause matters here: a re-run keeps the event of the original run,
-# and a group keyed on it let `gh run rerun` of an older commit cancel the run
-# that was building (run 44473395372 killed 44474725243 on 2026-11-19). Pushes
-# no longer supersede each other either, so every commit that lands on master
-# keeps its arm64 validation, at the price of a longer queue on a busy day.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Two pushes to the same ref supersede each other: a stale run must not hold
+  # the scarce arm64 pool while a newer commit waits behind it. A re-run must
+  # never do that, and scoping by `event_name` alone does not separate the two:
+  # a re-run keeps `github.event_name == 'push'`, so `gh run rerun` of an older
+  # commit joined the same group and cancelled the push that was building (run
+  # 44473395372 killed 44474725243 on 2026-11-19).
+  #
+  # `github.run_attempt` is 1 for every fresh run and 2 and up for a re-run, so
+  # a first attempt keeps the ref in the group and still supersedes the
+  # previous push, while a re-run joins a group named after its own run id and
+  # can neither cancel nor be cancelled.
+  #
+  # Only `push` and `pull_request` runs supersede each other. This is the one
+  # workflow where a push to `master` may cancel the run of the previous one:
+  # the pool is scarce and these legs are not required checks. A nightly or a
+  # manual dispatch also gets a group of its own, so nothing cancels it.
+  group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}"
+  cancel-in-progress: true
 
 permissions:
   contents: read

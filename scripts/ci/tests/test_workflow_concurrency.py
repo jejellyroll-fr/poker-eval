@@ -3,7 +3,8 @@
 A new push to a pull request must cancel the runs of the previous revision, and
 nothing else may ever be cancelled or dropped: not another pull request, not
 another workflow, not a re-run's neighbours, not a master, tag, scheduled,
-manual or publication run.
+manual or publication run. The single exception is listed in
+`SUPERSEDING_PUSHES`.
 
 The tests read the real workflow files, evaluate their `concurrency` expressions
 with a small evaluator and replay GitHub's queueing rules on simulated events:
@@ -35,6 +36,14 @@ REQUIRED_CHECK_WORKFLOWS = ("ci.yml", "cmake.yml", "infra-sanitizers.yml")
 # They validate nothing: each inspects one completed run, serialised on that
 # run's id so it is not re-run twice. `check_workflow_run_consumers` covers them.
 WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml")
+
+# The only runs besides a pull request's that a newer one may cancel: a push to
+# these branches replaces the previous arm64 run, because that hosted pool is
+# scarce and the legs are not required checks. Exact file and events; adding an
+# entry is a decision to lose validations.
+SUPERSEDING_PUSHES = {
+    "macos-arm64.yml": ("push to master", "push to development"),
+}
 
 DEFAULT_PR_TYPES = ("opened", "synchronize", "reopened")
 
@@ -509,7 +518,11 @@ def check_reruns_isolated(workflows):
 
 
 def check_non_pr_runs_never_cancelled(workflows):
-    """Three of a kind, then every kind together: all must be running."""
+    """Three of a kind, then every kind together: all must be running.
+
+    The pairs in `SUPERSEDING_PUSHES` must do the opposite, keeping only the
+    newest run, so that the exception cannot silently disappear either.
+    """
     problems = []
     for filename in workflows:
         if filename in WATCHERS:
@@ -518,7 +531,11 @@ def check_non_pr_runs_never_cancelled(workflows):
             actions = Actions(workflows)
             for _ in range(3):
                 actions.deliver(event, only=filename)
-            if any(run.state != "running" for run in actions.runs):
+            states = [run.state for run in actions.runs]
+            if label in SUPERSEDING_PUSHES.get(filename, ()):
+                if states != ["cancelled", "cancelled", "running"]:
+                    problems.append(f"{filename}: {label} no longer supersedes")
+            elif any(state != "running" for state in states):
                 problems.append(f"{filename}: {label} runs cancel or queue each other")
         actions = Actions(workflows)
         for event in NON_PR_EVENTS.values():
@@ -708,6 +725,14 @@ def concurrency_of(workflows, filename):
     return workflows[filename]["concurrency"]
 
 
+def copy_arm64_concurrency(filename):
+    def mutate(workflows):
+        workflows[filename]["concurrency"] = dict(
+            concurrency_of(workflows, "macos-arm64.yml")
+        )
+    return mutate
+
+
 def set_group(filename, group, cancel=None):
     def mutate(workflows):
         block = concurrency_of(workflows, filename)
@@ -771,6 +796,21 @@ MUTATIONS = (
      set_key("release.yml", "concurrency",
              {"group": "release", "cancel-in-progress": False}),
      check_non_pr_runs_never_cancelled),
+    ("arm64 push exception copied to a required check",
+     copy_arm64_concurrency("cmake.yml"), check_non_pr_runs_never_cancelled),
+    ("arm64 nightly and dispatch superseding again",
+     set_group("macos-arm64.yml",
+               "macos-arm64-${{ github.event_name }}-"
+               "${{ github.run_attempt == 1 && github.ref || github.run_id }}"),
+     check_non_pr_runs_never_cancelled),
+    ("arm64 pushes no longer superseding",
+     set_group("macos-arm64.yml", "${{ github.workflow }}-${{ "
+               "github.run_attempt == 1 && " + PR_NUMBER + " || github.run_id }}"),
+     check_non_pr_runs_never_cancelled),
+    ("arm64 re-run joining the push group",
+     set_group("macos-arm64.yml",
+               "macos-arm64-${{ github.event_name }}-${{ github.ref }}"),
+     check_reruns_isolated),
     ("unfiltered push next to pull_request",
      set_on("licensing-inventory.yml", "push", None), check_no_double_trigger),
     ("tags no longer inventoried",
@@ -808,6 +848,25 @@ class Mutations(unittest.TestCase):
                 mutate(broken)
                 self.assertNotEqual(broken, original)
                 self.assertNotEqual(rule(broken), [])
+
+    def test_arm64_exception_does_not_widen(self):
+        """No other workflow may supersede its pushes the way arm64 does."""
+        original = load_workflows()
+        others = [
+            name for name, document in original.items()
+            if name not in SUPERSEDING_PUSHES
+            and any(is_triggered(document, NON_PR_EVENTS[label])
+                    for label in ("push to master", "push to development"))
+        ]
+        self.assertIn("cmake.yml", others)
+        for filename in others:
+            with self.subTest(workflow=filename):
+                broken = copy.deepcopy(original)
+                copy_arm64_concurrency(filename)(broken)
+                self.assertTrue(any(
+                    problem.startswith(f"{filename}: push to ")
+                    for problem in check_non_pr_runs_never_cancelled(broken)
+                ))
 
     def test_every_rule_has_a_mutation(self):
         self.assertEqual(set(RULES), {rule for _, _, rule in MUTATIONS})
