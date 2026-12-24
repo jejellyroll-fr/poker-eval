@@ -60,6 +60,7 @@ static int is_holdem_family(enum_game_t game)
   return game == game_holdem ||
          game == game_holdem8 ||
          game == game_sdholdem ||
+         game == game_sdholdem_straight_first ||
          game == game_doubleflop_holdem;
 }
 
@@ -116,7 +117,7 @@ int enumExhaustive_dispatch(enum_game_t game,
 
   /* The generic EEDC adapters use the 52-card deck and standard rankings.
    * Short Deck must keep the classic enumerator's 36-card deck and rules. */
-  if (game == game_sdholdem)
+  if (game == game_sdholdem || game == game_sdholdem_straight_first)
   {
     g_last_backend = enum_dispatch_backend_classic;
     return enumExhaustive(game, pockets, board, dead, npockets, nboard, orderflag, result);

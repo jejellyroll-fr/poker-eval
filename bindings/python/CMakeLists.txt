@@ -83,6 +83,13 @@ if(Python3_FOUND)
             TIMEOUT 180
         )
 
+        add_test(NAME test_python_shortdeck_profiles
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_shortdeck_profiles.py)
+        set_tests_properties(test_python_shortdeck_profiles PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;WAVE2_SOURCE_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}"
+            TIMEOUT 180
+        )
+
         add_test(NAME test_python_solver_v3
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_python_solver_v3.py)
