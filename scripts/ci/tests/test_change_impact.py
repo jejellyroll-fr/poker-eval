@@ -211,7 +211,7 @@ def golden_failures(module, config, workflows) -> list:
         if not full and selected != jobs | REQUIRED | {INVENTORY} | labelled:
             failures.append(f"{path}: selection differs from impact+required+inventory")
         if full and not (NATIVE | {INVENTORY, OMAHA, SMOKE, ORACLE, SEQ, SBOM, STALL}
-                         - GONE <= selected):
+                         ) - GONE <= selected:
             failures.append(f"{path}: a full plan is missing jobs")
         if path in GOLDEN_SCHEDULE:
             weekly = {name for name in (WEEKLY_SAN, WEEKLY_BENCH)
@@ -358,7 +358,7 @@ def git_failures(module, repos) -> list:
         return (paths["src/core/a.c"]["status"] == "D"
                 and paths["src/core/a.c"]["renamed_to"] == "docs/a.md"
                 and paths["docs/a.md"]["renamed_from"] == "src/core/a.c"
-                and EX_M in impacted(result))
+                and "install-test (macos-15-intel)" in impacted(result))
 
     scenario("rename out of the library", renamed)
     scenario("submodule pointer", lambda: PORTABLE in impacted(plan(base, repos.gitlink)))
@@ -498,6 +498,8 @@ def config_mutants(config):
                              lambda c, i=i, k=key: c["rules"][i].pop(k))
     for i, job in enumerate(config["jobs"]):
         name = job["check"]
+        if job.get("optional") and not (WORKFLOWS / job["workflow"]).exists():
+            continue  # nothing to observe in a tree without the workflow
         yield mutant(f"drop job {name}", lambda c, i=i: c["jobs"].pop(i))
         for key in ("consumes", "extra_paths"):
             for item in job.get(key, []):
