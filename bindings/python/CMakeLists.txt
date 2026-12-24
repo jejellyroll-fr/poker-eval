@@ -76,6 +76,13 @@ if(Python3_FOUND)
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
+        add_test(NAME test_python_split_draw
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_split_draw.py)
+        set_tests_properties(test_python_split_draw PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;WAVE2_SOURCE_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}"
+            TIMEOUT 180
+        )
+
         add_test(NAME test_python_shortdeck_profiles
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_shortdeck_profiles.py)
         set_tests_properties(test_python_shortdeck_profiles PROPERTIES

@@ -109,7 +109,7 @@ int enumExhaustive_dispatch(enum_game_t game,
                             int orderflag,
                             enum_result_t *result)
 {
-  if (force_classic_backend())
+  if (game == game_badacey || game == game_badeucy || force_classic_backend())
   {
     g_last_backend = enum_dispatch_backend_classic;
     return enumExhaustive(game, pockets, board, dead, npockets, nboard, orderflag, result);

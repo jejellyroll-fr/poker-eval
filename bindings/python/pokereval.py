@@ -54,7 +54,13 @@ _SHORTDECK_PROFILES_V1 = {
     "short_deck_straight_first_v1": 2,
 }
 
+_SPLIT_DRAW_PROFILES_V1 = {
+    "badacey_a5_v1": 1,
+    "badeucey_27_v1": 2,
+}
+
 _RANK_RULES_V1 = {
+    **{name: ((), "composite", (5, 5), ()) for name in _SPLIT_DRAW_PROFILES_V1},
     **{name: ((), "higher", (5, 7), ()) for name in _SHORTDECK_PROFILES_V1},
     "high": (("hi", "standard_high"), "higher", (5, 7), ("holdem", "omaha", "7stud")),
     "low_8": (("eight_or_better", "a5_8"), "lower", (5, 7), ("holdem8", "omaha8", "7stud8")),
@@ -139,15 +145,19 @@ meaning that the card is unknown.
                                 if name in ("high", "low_8") else None),
                 "operations": {
                     "rank": True, "winners": bool(games),
-                    "exact_equity": bool(games) or name in _SHORTDECK_PROFILES_V1,
-                    "sampled_equity": bool(games) or name in _SHORTDECK_PROFILES_V1,
+                    "exact_equity": bool(games) or name in _SHORTDECK_PROFILES_V1 or name in _SPLIT_DRAW_PROFILES_V1,
+                    "sampled_equity": bool(games) or name in _SHORTDECK_PROFILES_V1 or name in _SPLIT_DRAW_PROFILES_V1,
                 },
                 "legacy_games": list(games),
-                "profile": {"deck": "short_36", "ace": "high_or_a6789",
+                "profile": ({"deck": "short_36", "ace": "high_or_a6789",
                     "equity_method": "shortdeck_equity", "rank_total_cards": (5, 7),
                     "rank_board_cards": (0, 5), "unknown_pockets": False,
                     "profiles": {"trips_before_straight": name == "short_deck_trips_first_v1",
-                                 "flush_before_full_house": True}} if name in _SHORTDECK_PROFILES_V1 else None,
+                                 "flush_before_full_house": True}} if name in _SHORTDECK_PROFILES_V1 else
+                    {"deck": "standard_52", "badugi_ace": "low",
+                     "low_ace": "low" if name == "badacey_a5_v1" else "high",
+                     "low_qualification": "none", "equity_method": "split_equity",
+                     "unknown_pockets": True} if name in _SPLIT_DRAW_PROFILES_V1 else None),
             }
         return {"version": 1, "rules": rules}
 
@@ -165,6 +175,22 @@ meaning that the card is unknown.
             raise ValueError("duplicate card")
         result = {"version": 1, "rule": name, "status": "insufficient_cards",
                   "value": None, "direction": direction, "cards": []}
+        if name in _SPLIT_DRAW_PROFILES_V1:
+            if board or len(hand) > 5:
+                raise ValueError("split draw requires five cards and no board")
+            if len(hand) < 5:
+                return result
+            badugi_value, badugi_cards, low_value, low_cards = (
+                _pokereval.split_rank_native(_SPLIT_DRAW_PROFILES_V1[name], hand))
+            low_rule = "a5" if name == "badacey_a5_v1" else "low_27"
+            result.update(status="evaluated", components={
+                "badugi": {"value": badugi_value, "direction": "higher",
+                           "cards": badugi_cards, "ace": "low"},
+                low_rule: {"value": low_value, "direction": "lower",
+                           "cards": low_cards, "ace": "low" if low_rule == "a5" else "high",
+                           "qualification": "none"},
+            })
+            return result
         if name in _SHORTDECK_PROFILES_V1:
             if len(board) > 5 or len(hand + board) > 7:
                 raise ValueError("invalid Short Deck card count")
@@ -223,6 +249,35 @@ meaning that the card is unknown.
         return _pokereval.shortdeck_equity_native(
             _SHORTDECK_PROFILES_V1[name], pockets,
             _ranking_cards([] if board is None else board),
+            _ranking_cards([] if dead is None else dead), samples, seed)
+
+    def split_rank(self, rule, hand, *, version=1):
+        """Rank the two components of a complete Badacey or Badeucey hand."""
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        return self.rank(name, hand, version=version)
+
+    def split_equity(self, rule, players, dead=None, *, samples=0, seed=0, version=1):
+        """Return exact share units for split draw, or seeded sampled shares.
+
+        Pockets can contain zero through five known cards. Missing cards are
+        drawn without replacement. Zero samples enumerates up to 1,000,000
+        deals. Positive samples use a local seeded generator. The denominator
+        applies to share_units, and half of it applies to each component.
+        """
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        if type(samples) is not int or not 0 <= samples <= 10000000:
+            raise ValueError("samples must be an integer from 0 to 10000000")
+        if type(seed) is not int or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        if not isinstance(players, (list, tuple)):
+            raise TypeError("players must be a list or tuple")
+        pockets = [_ranking_cards(pocket) for pocket in players]
+        return _pokereval.split_equity_native(
+            _SPLIT_DRAW_PROFILES_V1[name], pockets,
             _ranking_cards([] if dead is None else dead), samples, seed)
 
     def best(self, side, hand, board=None):
@@ -567,7 +622,7 @@ o.winners(game = 'holdem', pockets = [ [ '__', 'As' ], [ 'Ks', 'Kd'] ])
 it is strictly equivalent as calling
 o.winners(game = 'holdem', pockets = [ [ 'Ks', 'Kd'] ]).
 """
-        if isinstance(kwargs.get("game"), str) and kwargs["game"].lower() in _SHORTDECK_PROFILES_V1:
+        if isinstance(kwargs.get("game"), str) and kwargs["game"].lower() in (_SHORTDECK_PROFILES_V1.keys() | _SPLIT_DRAW_PROFILES_V1.keys()):
             raise NotImplementedError("use the explicit profile equity method")
         index2index = {}
         normalized_pockets = []
