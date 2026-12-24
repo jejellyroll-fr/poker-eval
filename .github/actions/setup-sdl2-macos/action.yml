@@ -1,0 +1,24 @@
+name: Set up SDL2 (macOS)
+description: >-
+  Install the pinned official SDL2 framework from the upstream release, checked
+  against its SHA-256. Replaces `brew install sdl2`; see install.sh.
+
+inputs:
+  version:
+    description: SDL2 release to install.
+    default: '2.32.10'
+  sha256:
+    description: >-
+      SHA-256 of SDL2-<version>.dmg. Change it together with the version; the
+      value is the `digest` GitHub publishes for the release asset.
+    default: '4a7ac31640d70214e848f994be8a12849c0f97918a7e6c2e27a40036166d1a7f'
+
+runs:
+  using: composite
+  steps:
+    - name: Install the SDL2 framework
+      shell: bash
+      env:
+        SDL2_VERSION: ${{ inputs.version }}
+        SDL2_SHA256: ${{ inputs.sha256 }}
+      run: SDL2_PREFIX="$RUNNER_TEMP/sdl2-macos" bash "$GITHUB_ACTION_PATH/install.sh"
