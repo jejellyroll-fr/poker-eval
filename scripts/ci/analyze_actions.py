@@ -352,6 +352,9 @@ GENERIC_STEPS = (
 # one command, so their time cannot be split from step timings.
 STEP_CATEGORIES = {
     "ci.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
+        "Check the workflow concurrency rules": "test",
         "Configure Release Build": "configure",
         "Configure": "configure",
         "Configure Experimental API Build": "configure",
@@ -410,6 +413,8 @@ STEP_CATEGORIES = {
         "Run source mutation campaign": "mixed",
     },
     "licensing-inventory.yml": {
+        "Test the change-impact planner (normal, -O and -OO)": "test",
+        "Change-impact plan (shadow, informational)": "report",
         "Validate manifest and report tracked-file drift": "test",
         "Validate CMake source-area coverage": "test",
         "Validate research image license-leads report": "test",
@@ -433,6 +438,9 @@ STEP_CATEGORIES = {
         "Verify notices and generate SBOMs for every package archive": "test",
     },
     "cmake.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
+        "Python tests (inventory, -O and -OO)": "test",
         "Configure CMake": "configure",
         "Configure MinGW environment": "configure",
         "Add MinGW build DLLs to PATH": "other",
@@ -441,6 +449,8 @@ STEP_CATEGORIES = {
         "Test": "test",
     },
     "infra-sanitizers.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
         "Configure (ASan + UBSan, Debug)": "configure",
         "Configure (Release)": "configure",
         "Build": "build",
@@ -469,6 +479,10 @@ STEP_CATEGORIES = {
         "Link against the CUDA libraries": "build",
     },
     "gui-build.yml": {
+        "Build GUI against sdl2-compat (macOS)": "build",
+        "Headless launch smoke": "test",
+        "Headless launch smoke (sdl2-compat)": "test",
+        "Check the selected SDL2 (macOS)": "other",
         "Configure": "configure",
         "Build GUI": "build",
         "Stage SDL2.dll (Windows)": "other",
