@@ -98,6 +98,40 @@ jobs:
     - name: Test
       run: ctest --preset macos --output-on-failure --timeout 60
 
+    # The Intel GUI leg builds against the official SDL2. What `brew install
+    # sdl2` gives users is sdl2-compat over SDL3: cover it here, outside pull
+    # requests, in a build directory of its own.
+    #
+    # Bottles only: --force-bottle applies to the formulae named on the command
+    # line, hence the dependencies listed with them. A missing bottle fails the
+    # step instead of starting a source build.
+    - name: Install SDL2 (Homebrew bottles)
+      if: github.event_name != 'pull_request'
+      env:
+        HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      run: |
+        deps="$(brew deps sdl2)"
+        # shellcheck disable=SC2086
+        brew install --force-bottle $deps sdl2
+
+    - name: Build GUI against sdl2-compat
+      if: github.event_name != 'pull_request'
+      run: |
+        sdl2="$(brew --prefix sdl2)"
+        cmake -S . -B build-gui-sdl2compat -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=ON \
+          -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF \
+          -DPE_SDL2_ROOT="$sdl2"
+        for variable in PE_SDL2_INCLUDE_DIR PE_SDL2_LIBRARY; do
+          grep -E "^${variable}:[A-Z]+=$sdl2/" build-gui-sdl2compat/CMakeCache.txt
+        done
+        cmake --build build-gui-sdl2compat --target poker-eval-trainer-gui --parallel 2
+
+    - name: Headless launch smoke (sdl2-compat)
+      if: github.event_name != 'pull_request'
+      run: |
+        bash scripts/ci/gui_launch_smoke.sh \
+          build-gui-sdl2compat/tools/poker-eval-trainer-gui
+
   native-tests:
     name: Native Tests (arm64)
     if: >-

@@ -117,3 +117,49 @@ def test_install_rejects_bad_image(tmp_path, image_options, install_options, mes
     assert message in result.stderr
     assert not env_file.exists()
     assert not (tmp_path / "prefix").exists()
+
+
+SMOKE = ROOT / "scripts" / "ci" / "gui_launch_smoke.sh"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="needs POSIX signals")
+@pytest.mark.parametrize(
+    "body, succeeds, message",
+    [
+        ("trap 'exit 0' TERM\nwhile :; do sleep 0.1; done\n", True, "quit cleanly"),
+        ("exit 0\n", False, "exited during startup"),
+        ("trap '' TERM\nwhile :; do sleep 0.1; done\n", False, "did not quit"),
+        ("trap 'exit 3' TERM\nwhile :; do sleep 0.1; done\n", False, ""),
+    ],
+)
+def test_launch_smoke(tmp_path, body, succeeds, message):
+    binary = tmp_path / "gui"
+    binary.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    binary.chmod(0o755)
+    env = dict(
+        os.environ,
+        RUNNER_TEMP=str(tmp_path),
+        PE_SMOKE_STARTUP_SECONDS="1",
+        PE_SMOKE_QUIT_SECONDS="2",
+    )
+    result = subprocess.run(
+        ["bash", str(SMOKE), str(binary)],
+        env=env, capture_output=True, text=True, check=False, timeout=30,
+    )
+    assert (result.returncode == 0) is succeeds, result.stdout + result.stderr
+    assert message in result.stdout
+
+
+def test_sdl2_compat_is_covered_outside_pull_requests():
+    text = (ROOT / ".github" / "workflows" / "macos-arm64.yml").read_text(
+        encoding="utf-8"
+    )
+    steps = re.split(r"\n    - name: ", text)
+    for name in (
+        "Install SDL2 (Homebrew bottles)",
+        "Build GUI against sdl2-compat",
+        "Headless launch smoke (sdl2-compat)",
+    ):
+        step = next(part for part in steps if part.startswith(name))
+        assert "if: github.event_name != 'pull_request'" in step
+    assert "brew install --force-bottle $deps sdl2" in text
