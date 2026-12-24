@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "ranking": [
+    {
+      "rule": "low_27",
+      "hands": [
+        "As 2d 3c 4h 5s",
+        "Kc Kd 3h 4s 6s"
+      ],
+      "rank_keys": [
+        [
+          0,
+          [
+            14,
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          1,
+          [
+            13,
+            6,
+            4,
+            3
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "low_27",
+      "hands": [
+        "As 2s 3s 4s 5s",
+        "Kc Kd 3h 4s 6s"
+      ],
+      "rank_keys": [
+        [
+          5,
+          [
+            14,
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          1,
+          [
+            13,
+            6,
+            4,
+            3
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "razz_27",
+      "hands": [
+        "As 2d 3c 4h 5s 6d 7c",
+        "Kc Kd 3h 4s 6s 8h 9d"
+      ],
+      "rank_keys": [
+        [
+          0,
+          [
+            7,
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          0,
+          [
+            9,
+            8,
+            6,
+            4,
+            3
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "low_27",
+      "hands": [
+        "2h 3d 4c 5s 7h",
+        "2d 3c 4s 5h 7d"
+      ],
+      "rank_keys": [
+        [
+          0,
+          [
+            7,
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          0,
+          [
+            7,
+            5,
+            4,
+            3,
+            2
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 2
+        },
+        {
+          "numerator": 1,
+          "denominator": 2
+        }
+      ]
+    },
+    {
+      "rule": "a5",
+      "hands": [
+        "9c 8d 6h 3s 2c",
+        "As 2d 3c 4h 5s"
+      ],
+      "rank_keys": [
+        [
+          0,
+          [
+            9,
+            8,
+            6,
+            3,
+            2
+          ]
+        ],
+        [
+          0,
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "razz",
+      "hands": [
+        "2s 3h 4d 5c 6s 8h 9d",
+        "As 2h 4c 5d 7s Kh Qc"
+      ],
+      "rank_keys": [
+        [
+          0,
+          [
+            6,
+            5,
+            4,
+            3,
+            2
+          ]
+        ],
+        [
+          0,
+          [
+            7,
+            5,
+            4,
+            2,
+            1
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "low_8",
+      "hands": [
+        "9c 8d 6h 3s 2c",
+        "8c 7d 6h 3s Ac"
+      ],
+      "rank_keys": [
+        null,
+        [
+          0,
+          [
+            8,
+            7,
+            6,
+            3,
+            1
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "badugi",
+      "hands": [
+        "6d 6s 9h 7s",
+        "Jd 3s 5h 5c"
+      ],
+      "rank_keys": [
+        [
+          -3,
+          [
+            9,
+            7,
+            6
+          ]
+        ],
+        [
+          -3,
+          [
+            11,
+            5,
+            3
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ]
+    },
+    {
+      "rule": "badugi",
+      "hands": [
+        "Ah As Ad Ac",
+        "2h 3h 4h 5h"
+      ],
+      "rank_keys": [
+        [
+          -1,
+          [
+            1
+          ]
+        ],
+        [
+          -1,
+          [
+            2
+          ]
+        ]
+      ],
+      "shares": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ]
+    }
+  ],
+  "short_deck": [
+    {
+      "hero": "As Ad",
+      "villain": "Kc Ks",
+      "flop": "6s 7d 9h",
+      "straight_first": [
+        339,
+        24,
+        43
+      ],
+      "trips_first": [
+        339,
+        16,
+        51
+      ],
+      "runouts": 406
+    },
+    {
+      "hero": "Ah Kh",
+      "villain": "Qs Qd",
+      "flop": "Jh Th 6c",
+      "straight_first": [
+        244,
+        0,
+        162
+      ],
+      "trips_first": [
+        229,
+        0,
+        177
+      ],
+      "runouts": 406
+    },
+    {
+      "hero": "9c 8c",
+      "villain": "Ah Kd",
+      "flop": "7c 6d Kh",
+      "straight_first": [
+        179,
+        0,
+        227
+      ],
+      "trips_first": [
+        172,
+        0,
+        234
+      ],
+      "runouts": 406
+    }
+  ]
+}

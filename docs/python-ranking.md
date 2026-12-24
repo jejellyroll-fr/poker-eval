@@ -77,3 +77,26 @@ game can use a different number of dealt cards than the generic rank rule.
 For example, Hold'em accepts two hole cards with a board, whereas
 `rank("high", hand, board)` uses Omaha rules. For Hold'em ranking, pass
 the combined 5–7 cards as the hand.
+
+## Consumer migration and regression vectors
+
+The versioned [Wave 1 vectors](../tests/fixtures/wave1-ranking-v1.json)
+contain rule-specific reference keys and exact seat shares. Low keys sort
+ascending. A `null` key denotes an unqualified low. Badugi keys start with
+the negative number of selected cards, followed by descending ace-low ranks.
+Short Deck counts are wins, ties and losses for the hero over 406 runouts.
+These keys are reference data, independent of the opaque API values.
+
+For HandsStove (#1581), query the installed API version and capabilities
+before ranking complete known cards. Map A-5 draw to `a5`, 2-7 draw to
+`low_27`, 2-7 Razz to `razz_27`, and ordinary Razz to `razz`. Preserve the
+distinction between insufficient evidence, unsupported rules and an
+unqualified low. Retain the room's original description and provenance.
+Verify fresh import, duplicate import and SQL reload against the same vectors
+before enabling the new display. Keep payout allocation under #1505.
+
+Short Deck profiles (#764) and simultaneous Badacey/Badeucey components
+(#765) remain unavailable in this API. Room and date selection (#1594) and
+fpdb-new profile selection (#397) require independently evidenced rules.
+Use the Short Deck vectors for #396 parity checks and keep unknown profiles
+unavailable. No consumer dependency pin is changed here.

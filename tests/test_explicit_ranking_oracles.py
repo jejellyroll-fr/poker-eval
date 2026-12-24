@@ -4,6 +4,7 @@ These keys are ordered best first and do not use native scores.  In particular,
 A-5 ignores straights and flushes and Badugi selects a distinct rank and suit.
 """
 import itertools
+import json
 from collections import Counter
 import os
 import random
@@ -202,6 +203,66 @@ class ExplicitRankingTest(unittest.TestCase):
                     self.assertEqual(sorted(winners["low"]), expected)
                     equity = self.pe.poker_eval(game=game, pockets=ordered, board=[])
                     self.assertEqual(len(equity), len(ordered))
+
+    def test_explicit_27_best_five(self):
+        from test_python_draw_oracles import best_lowball_27_key
+
+        cases = (
+            "As 2d 3c 4h 5s",
+            "As 2s 3s 4s 5s",
+            "Kc Kd 3h 4s 6s",
+            "As 2d 3c 4h 5s 6d 7c",
+            "2s 3s 4s 5s 6s Kd Qh",
+        )
+        for rule in ("low_27", "razz_27"):
+            results = []
+            for case in cases:
+                hand = case.split()
+                result = self.pe.rank(rule, hand)
+                self.assertEqual(result["status"], "evaluated", case)
+                selected = tuple(map(decode_card, result["cards"]))
+                self.assertEqual(len(selected), 5, case)
+                self.assertTrue(set(selected) <= set(hand), case)
+                key = best_lowball_27_key(hand)
+                self.assertEqual(best_lowball_27_key(selected), key, case)
+                results.append((key, result["value"]))
+            for a, b in itertools.combinations(results, 2):
+                self.assertEqual((a[0] > b[0]) - (a[0] < b[0]),
+                                 (a[1] > b[1]) - (a[1] < b[1]))
+
+    def test_versioned_consumer_vectors(self):
+        from test_python_draw_oracles import best_lowball_27_key
+
+        path = os.path.join(os.path.dirname(__file__), "fixtures", "wave1-ranking-v1.json")
+        with open(path, encoding="utf-8") as source:
+            vectors = json.load(source)
+        self.assertEqual(vectors["version"], 1)
+        for case in vectors["ranking"]:
+            keys, values = [], []
+            rule = case["rule"]
+            for hand in case["hands"]:
+                cards = hand.split()
+                if rule in ("low_27", "razz_27"):
+                    key = best_lowball_27_key(cards)
+                elif rule == "badugi":
+                    key = badugi_key(cards)
+                else:
+                    key = best_a5(cards)
+                    if rule == "low_8" and not qualifies_eight(cards):
+                        key = None
+                keys.append(key)
+                result = self.pe.rank(rule, cards)
+                self.assertEqual(result["status"], "unqualified" if key is None else "evaluated")
+                values.append(result["value"])
+            self.assertEqual(json.loads(json.dumps(keys)), case["rank_keys"])
+            best = min(key for key in keys if key is not None)
+            winners = [i for i, key in enumerate(keys) if key == best]
+            for i, share in enumerate(case["shares"]):
+                self.assertEqual(share, {"numerator": int(i in winners), "denominator": len(winners)})
+            for i, j in itertools.combinations(range(len(keys)), 2):
+                if keys[i] is not None and keys[j] is not None:
+                    self.assertEqual((keys[i] > keys[j]) - (keys[i] < keys[j]),
+                                     (values[i] > values[j]) - (values[i] < values[j]))
 
     def test_invalid_and_unsupported(self):
         hand = "As 2d 3c 4h 5s".split()
