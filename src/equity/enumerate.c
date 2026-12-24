@@ -59,6 +59,7 @@
 #include <poker_eval/games/rules_astud.h>
 #include <poker_eval/games/eval_astud.h>
 #include <poker_eval/games/eval_short.h>
+#include <poker_eval/games/shortdeck_profiles.h>
 #include <poker_eval/core/enumeration_adapters.h>
 #include <poker_eval/core/low_qualifier.h>
 #include <poker_eval/core/configurable_ranking.h>
@@ -79,6 +80,32 @@ static int mask_uses_only_ranks(StdDeck_CardMask mask, int first_rank)
     if (StdDeck_CardMask_CARD_IS_SET(mask, card) && StdDeck_RANK(card) < first_rank)
       return 0;
   return 1;
+}
+
+static int shortdeck_validate_deal(StdDeck_CardMask pockets[],
+                                   StdDeck_CardMask board,
+                                   StdDeck_CardMask dead, int npockets,
+                                   int nboard)
+{
+  StdDeck_CardMask used, overlap;
+  if (!pockets || npockets < 1 || npockets > ENUM_MAXPLAYERS ||
+      nboard < 0 || nboard > 5 || pe_shortdeck_validate_cards(board) ||
+      pe_shortdeck_validate_cards(dead) || StdDeck_numCards(board) != nboard)
+    return 1;
+  StdDeck_CardMask_AND(overlap, board, dead);
+  if (!StdDeck_CardMask_IS_EMPTY(overlap))
+    return 1;
+  StdDeck_CardMask_OR(used, board, dead);
+  for (int i = 0; i < npockets; ++i)
+  {
+    if (pe_shortdeck_validate_cards(pockets[i]) || StdDeck_numCards(pockets[i]) != 2)
+      return 1;
+    StdDeck_CardMask_AND(overlap, used, pockets[i]);
+    if (!StdDeck_CardMask_IS_EMPTY(overlap))
+      return 1;
+    StdDeck_CardMask_OR(used, used, pockets[i]);
+  }
+  return StdDeck_numCards(used) + 5 - nboard > ShortDeck_N_CARDS;
 }
 
 static enum_gameparams_t enum_gameparams[] = {
@@ -135,6 +162,7 @@ static enum_gameparams_t enum_gameparams[] = {
     {game_5draw8_std, 0, 5, 0, 1, 1, LOW_QUALIFIER_8, "5-card Draw Hi/Low 8-or-better"},
     {game_5drawnsq_std, 0, 5, 0, 1, 1, LOW_QUALIFIER_NONE, "5-card Draw Hi/Low no qualifier"},
     {game_soko, 0, 5, 0, 0, 1, LOW_QUALIFIER_NONE, "Sökö (Canadian Stud) Hi"},
+    {game_sdholdem_straight_first, 2, 2, 5, 0, 1, LOW_QUALIFIER_NONE, "Short Deck Holdem Straight First V1"},
 };
 
 /* INNER_LOOP is executed in every iteration of the combinatorial enumerator
@@ -355,7 +383,9 @@ typedef struct
     ShortDeck_CardMask _finalBoard;                         \
     ShortDeck_CardMask_OR(_finalBoard, board, sharedCards); \
     ShortDeck_CardMask_OR(_hand, pockets[i], _finalBoard);  \
-    hival[i] = ShortDeck_ShortRules_EVAL_N(_hand, 7);       \
+    hival[i] = game == game_sdholdem_straight_first         \
+        ? ShortDeck_StraightFirst_EVAL_N(_hand, 7)         \
+        : ShortDeck_ShortRules_EVAL_N(_hand, 7);           \
     loval[i] = LowHandVal_NOTHING;                          \
     err = 0;                                                \
   })
@@ -1767,6 +1797,9 @@ static int enumExhaustive_with_override(
 {
   int idx;
 
+  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
+      (!result || shortdeck_validate_deal(pockets, board, dead, npockets, nboard)))
+    return 1;
   enumResultClear(result);
   if (npockets > ENUM_MAXPLAYERS)
     return 1;
@@ -1848,6 +1881,7 @@ static int enumExhaustive_with_override(
     case game_5draw_std:
     case game_soko:
     case game_sdholdem:
+    case game_sdholdem_straight_first:
       mode = enum_ordering_mode_hi;
       break;
     case game_razz:
@@ -1928,29 +1962,17 @@ static int enumExhaustive_with_override(
       return 1;
     }
   }
-  else if (game == game_sdholdem)
+  else if (game == game_sdholdem || game == game_sdholdem_straight_first)
   {
     ShortDeck_CardMask sharedCards;
-    if (nboard == 0)
+    if (nboard < 5)
     {
-      ENUM_SHORTDECK_ENUMERATE_K_FROM_DEAD(5, effective_dead, sharedCards, INNER_LOOP_SDHOLDEM);
-    }
-    else if (nboard == 3)
-    {
-      ENUM_SHORTDECK_ENUMERATE_K_FROM_DEAD(2, effective_dead, sharedCards, INNER_LOOP_SDHOLDEM);
-    }
-    else if (nboard == 4)
-    {
-      ENUM_SHORTDECK_ENUMERATE_K_FROM_DEAD(1, effective_dead, sharedCards, INNER_LOOP_SDHOLDEM);
+      ENUM_SHORTDECK_ENUMERATE_K_FROM_DEAD(5 - nboard, effective_dead, sharedCards, INNER_LOOP_SDHOLDEM);
     }
     else if (nboard == 5)
     {
       ShortDeck_CardMask_RESET(sharedCards);
       INNER_LOOP_SDHOLDEM;
-    }
-    else
-    {
-      return 1;
     }
   }
   else if (game == game_doubleflop_holdem)
@@ -2790,6 +2812,9 @@ static int enumSample_with_override(
   int idx;
   int numCards;
 
+  if ((game == game_sdholdem || game == game_sdholdem_straight_first) &&
+      (!result || niter < 1 || shortdeck_validate_deal(pockets, board, dead, npockets, nboard)))
+    return 1;
   enumResultClear(result);
   if (npockets > ENUM_MAXPLAYERS)
     return 1;
@@ -2850,6 +2875,7 @@ static int enumSample_with_override(
     case game_5draw_std:
     case game_soko:
     case game_sdholdem:
+    case game_sdholdem_straight_first:
       mode = enum_ordering_mode_hi;
       break;
     case game_razz:
@@ -2921,7 +2947,7 @@ static int enumSample_with_override(
         INNER_LOOP_HOLDEM;
     }
   }
-  else if (game == game_sdholdem)
+  else if (game == game_sdholdem || game == game_sdholdem_straight_first)
   {
     ShortDeck_CardMask sharedCards;
     numCards = 5 - nboard;
@@ -2933,8 +2959,8 @@ static int enumSample_with_override(
     else
     {
       ShortDeck_CardMask_RESET(sharedCards);
-      INNER_LOOP_SDHOLDEM;
-      return 1;
+      for (int iter = 0; iter < niter; ++iter)
+        INNER_LOOP_SDHOLDEM;
     }
   }
   else if (game == game_holdem8)

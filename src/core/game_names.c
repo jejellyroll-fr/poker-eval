@@ -53,6 +53,8 @@ static const game_name_row_t game_name_rows[] = {
     {"shortdeck", game_sdholdem, 0},
     {"shortdeckholdem", game_sdholdem, 0},
     {"sd", game_sdholdem, 0},
+    {"sdholdem_trips_first_v1", game_sdholdem, 0},
+    {"sdholdem_straight_first_v1", game_sdholdem_straight_first, 1},
     {"doubleflop_holdem", game_doubleflop_holdem, 1},
     {"dh", game_doubleflop_holdem, 0},
     {"pineapple", game_pineapple, 1},

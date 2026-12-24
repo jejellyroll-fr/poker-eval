@@ -5,6 +5,7 @@ set(GAMES_SOURCES
     rules_std.c
     rules_joker.c
     rules_short.c
+    shortdeck_profiles.c
     rules_astud.c
     rules_manila.c
     rules_drawmaha.c

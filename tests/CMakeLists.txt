@@ -2407,6 +2407,7 @@ set_tests_properties(test_range_integration PROPERTIES LABELS "range;equity;inte
 
 # Phase 5: Code Coverage Tests
 add_unity_test(test_enumerate_multigame test_enumerate_multigame.c)
+add_unity_test(test_short_deck_profiles_oracle test_short_deck_profiles_oracle.c)
 set_tests_properties(test_enumerate_multigame PROPERTIES
     LABELS "equity;coverage;phase5" TIMEOUT 120)
 

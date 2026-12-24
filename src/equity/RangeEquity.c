@@ -116,6 +116,10 @@ static void range_equity_evaluate_matchup(
     {
         StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, current_selection[p]);
     }
+    /* Short Deck validates the original dead cards against the deal. The
+     * enumerator adds the board and pockets to its own exclusion mask. */
+    if (game == game_sdholdem || game == game_sdholdem_straight_first)
+        effective_dead_cards = dead_cards_initial;
 
     int ret_eval;
     int num_cards_on_board = StdDeck_numCards(board);
