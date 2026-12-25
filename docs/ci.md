@@ -1,12 +1,24 @@
 # Continuous integration
 
-The workflows live in `.github/workflows/`. Pull requests and pushes to
-`master`/`development` run the blocking set: Linux (GCC and Clang), Windows
-(MSVC and MinGW), the Intel macOS image `macos-15-intel`, the arm64 Linux image
-`ubuntu-24.04-arm`, the wheels and the release build check.
+The workflows live in `.github/workflows/`. Branch protection on `master`
+requires seven checks: `Linux GCC`, `Linux Clang`, `Windows MSVC`, `Windows
+MinGW`, `Native Tests (ubuntu-24.04-arm)`, `Release Build & Tests` and `ASan +
+UBSan (full suite)`. A pull request also runs jobs that are not required, among
+them the macOS Intel legs, the wheels and the release build check.
 
-A push that changes only Markdown files or `docs/` runs none of them: every
-push-triggered workflow carries `paths-ignore` for `**.md` and `docs/**`, since
+| Page | Contents |
+|---|---|
+| [ci/architecture.md](ci/architecture.md) | validation tiers, check categories, proposed frequency changes, full validation on demand |
+| [ci/validation-matrix.md](ci/validation-matrix.md) | which job holds which guarantee |
+| [ci/local-validation.md](ci/local-validation.md) | reproducing checks on macOS and Linux |
+| [ci/runner-troubleshooting.md](ci/runner-troubleshooting.md) | failures that are not code failures |
+| [ci/performance-baseline.md](ci/performance-baseline.md) | measured state before optimisation |
+| [ci/optimization-results.md](ci/optimization-results.md) | before and after, what is not reached or not certified |
+| [ci/change-impact.md](ci/change-impact.md) | which jobs a change affects (shadow mode) |
+
+A push that changes only Markdown files or `docs/` runs no build: the
+push-triggered build workflows carry `paths-ignore` for `**.md` and `docs/**`
+(the licensing inventory does not), since
 there is nothing to build and a pull request already ran the blocking set on the
 same content. The filter is on `push` only, so a pull request that touches code
 and documentation together still runs everything.
@@ -199,7 +211,124 @@ request targeting another feature branch ran none of them. A stacked pull
 request could merge a suite that had never executed — one stack merged with 14
 checks instead of 32. None of those five carries a branch filter now; their
 triggers stay narrowed by `paths`, by the changed files, or by the `macos-arm64`
-label, and `macos-arm64.yml` keeps its filter because its legs run on demand.
+label. `macos-arm64.yml` still filters on `master`/`development`, so on a stacked
+pull request its label does nothing.
+
+## Superseded runs
+
+Every workflow that runs on `pull_request`, except `macos-arm64.yml`, declares
+the same group:
+
+```yaml
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+| Run | Group | Effect |
+|---|---|---|
+| pull request, first attempt | workflow + PR number | a new push cancels the previous revision |
+| any re-run | workflow + run id | cancels nothing, is cancelled by no push |
+| push to `master`, tag, schedule, dispatch | workflow + run id | never cancelled, never left pending |
+
+A group shared by pushes would not be enough even with `cancel-in-progress:
+false`: GitHub keeps one pending run per group and drops the older one. The
+re-run case is why `github.run_attempt` is read: a re-run keeps the event of the
+original run, so a group keyed on the event or the ref would let a re-run of an
+old commit cancel a newer run. The price is that a re-run of the latest revision
+is not cancelled by the next push; cancel it by hand if it is stale.
+
+The one exception is `macos-arm64.yml`, where a push to `master` or
+`development` also supersedes the previous run of that branch, because the
+hosted arm64 pool is scarce and its legs are not required checks (see *macOS
+arm64 legs*).
+
+A pull request gets this behaviour once its merge commit contains the block, so
+a stacked pull request needs it in its head or base branch.
+
+`release.yml` declares no group. `scripts/ci/tests/test_workflow_concurrency.py`
+replays these rules on simulated events; `Release Build & Tests` runs it.
+
+The licensing inventory runs on `pull_request`, and on `push` only for `master`
+and tags: a branch without a pull request gets no inventory until one is opened.
+
+The runner-minutes saved by cancelling superseded runs have not been measured.
+
+## Tests run in parallel
+
+The full `ctest` steps of `ci.yml` and `cmake.yml` pass `--parallel 4
+--no-tests=error`; sanitizer jobs stay serial. The scheduling rules are the last
+block of `tests/CMakeLists.txt`: two suites that share a file take a
+`RESOURCE_LOCK`, wall-clock checks are `RUN_SERIAL`, OpenMP-heavy cases reserve
+cores, long cases carry `COST` so they start first, and `TIMEOUT` is a hang
+guard. Set it from parallel runs: on macOS Intel a long case can take twice as
+long as it does alone. A new test that writes a fixed path or judges
+elapsed time needs one of these.
+
+Most filtered steps also check how many tests their pattern selects, because a
+pattern that matches only some of the names still passes.
+
+## Compiler cache
+
+The Linux jobs of `ci.yml` and `cmake.yml`, and the ASan and Valgrind jobs,
+compile through ccache (`.github/actions/setup-ccache`). Only runs
+on `master` save the cache; pull requests read it. With `-march=native`,
+`cmake/CompilerCache.cmake` hashes what the compiler expands it to on that CPU
+into every entry, and disables ccache when it cannot tell. A failed or slow
+install leaves the job building without a cache.
+
+- Off for a job: set `CCACHE_DISABLE=1`.
+- Locally: configure with `-DPOKER_EVAL_CCACHE=ON`.
+- Each job prints what it restored and its hit rate (`ccache-report`).
+- `ccache-measure.yml` measures cold, warm and invalidation builds when the cache
+  code changes; it gates nothing.
+
+Windows, macOS, GPU device code, wheels and release artefacts are built without
+a cache.
+
+## Python tests
+
+`scripts/ci/python_tests.py` finds Python test files by name and fails when one
+has no way to run. `Linux GCC` runs them normally, under `-O` and under `-OO`,
+from a hash-locked environment. `.github/ci/python-tests.json` holds the
+exceptions only (run elsewhere, excluded or known broken, each with a reason).
+Some files are pytest tests: install
+`.github/ci/python-tests-requirements.txt` first.
+
+```sh
+python3 scripts/ci/python_tests.py check
+python3 scripts/ci/python_tests.py run --jobs 4   # standalone files only
+```
+
+To also replay the tests CTest registered, as `Linux GCC` does, build the
+`linux-gcc` preset first (on a Mac, build `macos` and pass `build/macos`):
+
+```sh
+python3 scripts/ci/python_tests.py run --build-dir build/linux-gcc \
+  --require-bindings --jobs 4 --exclude-label slow
+```
+
+`--exclude-label slow` matches pull requests; `push` runs leave it out.
+
+## Examples and installed packages
+
+`install-test.yml` installs the libraries, builds a `find_package` consumer
+against them, then reconfigures the same build tree with `BUILD_EXAMPLES=ON` and
+runs `pe_minimal` and `pe_round_smoke_test`, on Linux and macOS Intel. There is
+no separate examples workflow.
+
+## SDL2 on macOS
+
+The macOS Intel GUI leg installs the official SDL2 framework pinned in
+`.github/actions/setup-sdl2-macos` instead of using Homebrew, which has no Intel
+bottles and builds from source there. To upgrade, change `version` and `sha256`
+together; the digest is the one GitHub publishes for `SDL2-<version>.dmg`.
+
+`brew install sdl2` gives users sdl2-compat over SDL3. The same Intel leg
+therefore builds and launches the GUI a second time against sdl2-compat and SDL3
+from their upstream disk images, on pull requests too. The Homebrew build itself
+is covered by steps of `macos-arm64.yml` that run on every event except
+`pull_request`.
 
 ## macOS arm64 legs
 
@@ -228,8 +357,14 @@ first attempt keeps the ref in the group and still supersedes the previous
 push, while a re-run joins a group named after its own run id:
 
 ```yaml
-group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && github.ref || github.run_id }}"
+group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}"
+cancel-in-progress: true
 ```
+
+Only `push` and `pull_request` runs share a group. The nightly and a manual
+dispatch are keyed on their run id, like a re-run, so nothing cancels them. A
+push to `master` that cancels the previous one is specific to this workflow (see
+*Superseded runs*): an intermediate commit can end up without an arm64 run.
 
 ### A `failure` conclusion without a single step
 
@@ -455,46 +590,6 @@ request without the label merges on the other seven checks.
 Adding or removing the label re-runs the workflow (`labeled`/`unlabeled`), so
 neither action needs a push.
 
-## Running the sanitizer lane on macOS
-
-The ASan + UBSan lane (`infra-sanitizers.yml`, `ASan + UBSan (full suite)`)
-runs on Linux, where `detect_leaks=1` is supported. To exercise it locally on
-macOS 27, the runtime of Apple clang 17 cannot be used: it spins in
-`__asan::InitializeShadowMemory` (profiled with `sample`, the whole CPU budget
-lands in `StaticSpinMutex::LockSlow`) and never reaches `main`, so even a
-trivial `int main(void){return 0;}` compiled with `-fsanitize=address` hangs.
-
-Use Homebrew llvm 22 and the 26.5 SDK instead, and turn tests on (the lane
-builds with `BUILD_TESTS=OFF` by default, so no test target exists otherwise):
-
-```sh
-cmake -S . -B build/asan-lane \
-  -DCMAKE_BUILD_TYPE=Debug \
-  -DENABLE_SANITIZERS=ON \
-  -DBUILD_TESTS=ON \
-  -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF \
-  -DENABLE_OPENMP=OFF -DENABLE_NATIVE_ARCH=OFF \
-  -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm@22/bin/clang \
-  -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm@22/bin/clang++ \
-  -DCMAKE_OSX_SYSROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
-cmake --build build/asan-lane --target test_wide_sweep -j
-cd build/asan-lane
-ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \
-UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
-  ./tests/test_wide_sweep
-```
-
-Leak detection stays off on macOS (`detect_leaks=1` aborts the runtime); it is
-covered on Linux. A working instrumentation is worth proving before trusting a
-clean run: compile a small use-after-free with the same flags and confirm that
-`AddressSanitizer: heap-use-after-free` is reported.
-
-`test_wide_sweep` is kept in the lane deliberately: its 2,000-combo cases fill
-the subset table to half its capacity, the deepest probe any test builds under
-instrumentation, and the file stays a few seconds instrumented. Its registration
-in `tests/CMakeLists.txt` says so, so a speed pass does not quarantine it with
-the slow cases.
-
 ## The weekly release-check run
 
 `release-check.yml` runs on every pull request, on `workflow_dispatch`, and on a
@@ -504,5 +599,5 @@ Intel job the pool starves can merge without building the wheel at all. The
 weekly run builds it whether or not that happened.
 
 `Build (FreeBSD x86_64)` is skipped on the schedule (`if: github.event_name !=
-'schedule'`): it emulates a whole OS for an hour and answers a different
-question.
+'schedule'`): the weekly run exists for the Intel wheel. The job takes a few
+minutes (median 2.35 in the [baseline](ci/performance-baseline.md) window).

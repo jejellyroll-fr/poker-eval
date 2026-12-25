@@ -116,6 +116,10 @@ static void range_equity_evaluate_matchup(
     {
         StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, current_selection[p]);
     }
+    /* Short Deck validates the original dead cards against the deal. The
+     * enumerator adds the board and pockets to its own exclusion mask. */
+    if (game == game_sdholdem || game == game_sdholdem_straight_first)
+        effective_dead_cards = dead_cards_initial;
 
     int ret_eval;
     int num_cards_on_board = StdDeck_numCards(board);
@@ -316,6 +320,7 @@ int CalculateEquityForRangesStats(
     enum_result_t* aggregated_results,
     RangeEquityStats* stats
 ) {
+    if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     if (stats)
         memset(stats->ev_variance, 0, sizeof(stats->ev_variance));
     RANGE_DEBUG("RangeEquity: CalculateEquityForRanges(game=%d, players=%d, montecarlo=%d, iter=%d, board_to_deal=%d)\n",
