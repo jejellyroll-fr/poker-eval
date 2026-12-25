@@ -131,9 +131,12 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
         raise ValueError("two-model sensitivity IDs must be distinct supported models")
     two_model_prior_ids = []
     for p in points:
-        prior_name = f"solver_passive_p_{p:.12g}"
-        if prior_name in priors:
-            raise ValueError(f"opponent prior {prior_name!r} collides with a generated two-model prior")
+        base_name = f"solver_passive_p_{p:.12g}"
+        prior_name = base_name
+        suffix = 2
+        while prior_name in priors:
+            prior_name = f"{base_name}__{suffix}"
+            suffix += 1
         two_model_prior_ids.append(prior_name)
         priors[prior_name] = {model: (1 - p if model == solver_id else p if model == passive_id else 0.0)
                               for model in model_ids}
@@ -265,7 +268,8 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
         color = colors[policy_index % len(colors)]
         coords = " ".join(f"{point_x(result['opponent_model_priors'][name][passive]):.2f},{point_y(values[name][policy]):.2f}" for name in p_names)
         parts.append(f'<polyline points="{coords}" fill="none" stroke="{color}" stroke-width="2.5"/>')
-        parts.append(f'<text x="{plot_right+18}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {html.escape(policy)}</text>')
+        safe_policy = html.escape(str(policy), quote=True)
+        parts.append(f'<text x="{plot_right+18}" y="{65+policy_index*20}" font-family="sans-serif" font-size="11" fill="{color}">— {safe_policy}</text>')
     for name in p_names:
         p = result["opponent_model_priors"][name][passive]
         parts.append(f'<circle cx="{point_x(p):.2f}" cy="{point_y(values[name][policies[0]]):.2f}" r="2.5" fill="#333"/>')
