@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
+import generate_prospective_economic_v21_fixture as fixture_generator
 import materialize_prospective_economic_v21 as physical
 import native_action_preflight_v21 as native_preflight
 import prospective_economic_v21_design as design
@@ -370,3 +371,47 @@ def test_native_card_ids_follow_the_mpf_adapter_suit_order() -> None:
     for suit, name in zip("cdhs", ("CLUBS", "DIAMONDS", "HEARTS", "SPADES")):
         assert native_preflight.native_card_id("2" + suit) == 13 * suits[name]
         assert native_preflight.native_card_id("A" + suit) == 13 * suits[name] + 12
+
+
+def test_generation_history_points_at_the_generation_the_generator_writes() -> None:
+    fixtures = ROOT / "research/strategy_generalization/fixtures"
+    history_path = fixtures / (
+        "prospective-economic-factorial-v21-physical-generation-history.json"
+    )
+    history = json.loads(history_path.read_bytes())
+    generations = history["generations"]
+    assert [item["generation"] for item in generations] == list(
+        range(1, len(generations) + 1)
+    )
+    current = generations[-1]
+    output = fixture_generator.OUTPUT
+    assert history["current_generation"] == current["generation"]
+    assert history["current_artifact_id"] == current["artifact_id"] == output.name
+    assert current["artifact_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+    assert "supersession_reason" not in current
+    assert all(item.get("supersession_reason") for item in generations[:-1])
+    detached = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()
+    assert detached == [hashlib.sha256(history_path.read_bytes()).hexdigest(),
+                        history_path.name]
+
+
+def test_committed_nut_labels_hold_against_hero_compatible_opponents() -> None:
+    """Non-nut gates compare against board-wide nuts, so check the committed rows.
+
+    A hero blocking every stronger holding would be labelled non-nut although
+    no compatible opponent can beat it.
+    """
+    document = json.loads(fixture_generator.OUTPUT.read_bytes())
+    nut_strata = {"nut_flush", "nut_straight", "straight_flush"}
+    non_nut_strata = {"non_nut_flush", "non_nut_straight", "strong_non_nut"}
+    checked = 0
+    for row in document["contexts"]:
+        if row["stratum"] not in nut_strata | non_nut_strata:
+            continue
+        board = tuple(row["board"][index:index + 2] for index in range(0, 10, 2))
+        hero = tuple(row["hero_hand"][index:index + 2] for index in range(0, 8, 2))
+        unbeaten = (physical.independent_best_hand(hero, board) >=
+                    physical.independent_compatible_nuts(board, hero))
+        assert unbeaten is (row["stratum"] in nut_strata), row["context_id"]
+        checked += 1
+    assert checked == 72
