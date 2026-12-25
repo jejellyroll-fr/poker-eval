@@ -102,6 +102,9 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
         if transferred is not None and not isinstance(transferred, dict):
             raise MultiContextError(f"{experiment_id} transferred profile must be an object")
         transferred = transferred or {}
+        nodes = experiment.get("nodes", [])
+        if not isinstance(nodes, list) or not all(isinstance(node, dict) for node in nodes):
+            raise MultiContextError(f"{experiment_id} nodes must be a list of objects")
         status = experiment.get("status")
         if status not in {"supported", "unsupported"}:
             raise MultiContextError("pair status must be supported or unsupported")
@@ -149,10 +152,10 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             },
             "candidate_family": "weighted-made-category-argmax-v1",
             "mapping_ids": sorted({
-                str(node.get("mapping_id")) for node in experiment.get("nodes", [])
+                str(node.get("mapping_id")) for node in nodes
                 if node.get("mapping_id") is not None
             }),
-            "mapped_node_count": len(experiment.get("nodes", [])),
+            "mapped_node_count": len(nodes),
             "candidate_policy_hash": transferred.get("strategy_hash"),
             "candidate_nashconv_chips": None,
             "target_certificate": target_certificate,

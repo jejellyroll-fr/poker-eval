@@ -149,3 +149,13 @@ def test_any_pair_rejects_target_certificate_for_another_policy(field: str):
         certificate[field] = list(reversed(certificate[field]))
     with pytest.raises(MultiContextError, match="provenance"):
         summarize_transfer_report(report, "a" * 64)
+
+
+@pytest.mark.parametrize("nodes", [[None], ["node"], 5, {"mapping_id": "m"}])
+def test_malformed_nodes_raise_domain_errors(nodes):
+    source = ROOT / "research" / "strategy_generalization" / "results" / \
+        "solver-complete-policy-transfer-canonical-v2.json"
+    report = json.loads(source.read_text())
+    report["experiments"][0]["nodes"] = nodes
+    with pytest.raises(MultiContextError, match="nodes must be a list of objects"):
+        summarize_transfer_report(report, "a" * 64)
