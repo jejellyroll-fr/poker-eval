@@ -11,8 +11,18 @@ on:
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   BUILD_TYPE: Release
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -91,6 +101,13 @@ jobs:
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
           --no-install-recommends lcov libomp-dev
     
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: cmake-${{ matrix.preset }}
+        compiler: ${{ matrix.compiler }}
+
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
       run: |
@@ -132,6 +149,10 @@ jobs:
         cmake --build --preset ${{ matrix.preset }} --parallel
         cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
 
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
+
     - name: Add MinGW build DLLs to PATH
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
       shell: pwsh
@@ -143,11 +164,12 @@ jobs:
 
     - name: Stress Linux crash regressions
       if: runner.os == 'Linux'
-      run: >-
-        ctest --preset ${{ matrix.preset }}
-        --output-on-failure
-        --repeat until-fail:20
-        -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
+      shell: bash
+      run: |
+        # A pattern that matches only some of the names still passes.
+        ctest --preset ${{ matrix.preset }} -N -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$' | grep -qx 'Total Tests: 2'
+        ctest --preset ${{ matrix.preset }} --output-on-failure --no-tests=error \
+          --repeat until-fail:20 -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
     
     # Same rule as the other legs: the `slow` group is skipped on a pull request
     # (117 s of the 317 s this suite cost on Linux GCC) and kept everywhere else.
@@ -155,11 +177,31 @@ jobs:
     - name: Test
       shell: bash
       run: |
+        echo "CPUs: $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-unknown}")"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 -LE slow
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error -LE slow
         else
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error
         fi
+
+    # One leg, on the tree it has just built: every Python test that needs
+    # nothing built (normal, -O, -OO), then the ones CTest registered with a
+    # library or a tool, again under -O and -OO. See scripts/ci/python_tests.py.
+    - name: Python tests (inventory, -O and -OO)
+      if: matrix.preset == 'linux-gcc'
+      timeout-minutes: 10
+      shell: bash
+      run: |
+        python3 -m pip install --require-hashes \
+          -r .github/ci/python-tests-requirements.txt
+        # The same rule as the Test step: a pull request skips `slow`.
+        exclude=()
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          exclude=(--exclude-label slow)
+        fi
+        python3 scripts/ci/python_tests.py run \
+          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4 \
+          "${exclude[@]}"
     
 
 

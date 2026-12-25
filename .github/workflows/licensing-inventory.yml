@@ -2,7 +2,23 @@ name: Licensing inventory (report only)
 
 on:
   pull_request:
+  # Only master and tags on push, so that a pull request is not inventoried
+  # twice (push and pull_request), whatever its head branch is. Every other
+  # branch is covered through its pull request; every tag, hence every release,
+  # is covered here.
   push:
+    branches: [ master ]
+    tags: [ '**' ]
+
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   inventory:
@@ -43,3 +59,44 @@ jobs:
           if-no-files-found: error
       - name: Run licensing inventory regression fixtures
         run: python3 -m unittest tests.test_licensing_inventory -v
+      # Here, not in the required Python step: the planner runs in shadow mode and
+      # its tests take about half a minute per interpreter mode. Some of them
+      # read the real workflows, so a change elsewhere can fail them: while
+      # nothing reads the plan, that is reported and does not redden the job.
+      # Make this step blocking before the plan is ever acted on.
+      - name: Test the change-impact planner (normal, -O and -OO)
+        continue-on-error: true
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          for mode in '' -O -OO; do
+            python3 $mode -m unittest scripts/ci/tests/test_change_impact.py
+          done
+      # SHADOW MODE: prints which jobs a change-impact selection would keep.
+      # Nothing reads the plan, so no job is removed or conditioned by it.
+      - name: Change-impact plan (shadow, informational)
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        # Informational only: it must not turn the inventory red or hold it up.
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # checkout is shallow; if this fetch fails the plan says "validate all".
+          git fetch --quiet --no-tags --unshallow origin \
+            '+refs/heads/*:refs/remotes/origin/*' \
+            "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/head" \
+            || echo "::warning::history fetch failed; the plan will be a full one"
+          labels=()
+          IFS=',' read -r -a names <<< "$PR_LABELS"
+          for name in "${names[@]}"; do labels+=("--label=$name"); done
+          python3 scripts/ci/change_impact.py --root . \
+            --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF" \
+            --head-repo "$HEAD_REPO" --base-repo "$BASE_REPO" "${labels[@]}" \
+            --output "$RUNNER_TEMP/change-impact.json" \
+            --summary "$GITHUB_STEP_SUMMARY"

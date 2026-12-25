@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import tempfile
@@ -14,6 +15,35 @@ SPEC.loader.exec_module(runner)
 
 
 class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
+    def _write_frozen_generation(self, root, fixture, protocol, binary):
+        fixture_bytes = fixture.read_bytes()
+        protocol_bytes = protocol.read_bytes()
+        generation = {
+            "schema": "pe-555-economic-native-reference-generation/v1",
+            "generation_id": "prospective-economic-v2-development-reference-r1",
+            "status": "FROZEN_BEFORE_REFERENCE_RUN",
+            "parent_protocol_sha256": hashlib.sha256(protocol_bytes).hexdigest(),
+            "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(),
+            "native_lane_binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        }
+        document = {
+            "schema": "pe-555-prospective-economic-protocol/v2",
+            "reference_generation": generation,
+        }
+        generation_path = root / "reference-generation.json"
+        generation_path.write_text(json.dumps(document, sort_keys=True) + "\n",
+                                   encoding="utf-8")
+        return generation_path, hashlib.sha256(generation_path.read_bytes()).hexdigest(), \
+            generation["native_lane_binary_sha256"]
+
+    def test_checked_in_generation_pins_the_declared_native_lane(self):
+        generation_bytes = runner.REFERENCE_GENERATION.read_bytes()
+        generation = json.loads(generation_bytes)["reference_generation"]
+        self.assertEqual(hashlib.sha256(generation_bytes).hexdigest(),
+                         runner.FROZEN_REFERENCE_GENERATION_SHA256)
+        self.assertEqual(generation["native_lane_binary_sha256"],
+                         runner.FROZEN_NATIVE_LANE_SHA256)
+
     def test_only_development_contexts_are_run_and_reported(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -25,6 +55,9 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
             binary.write_bytes(b"mock native lane")
             fixture.write_bytes(runner.FIXTURE.read_bytes())
             protocol.write_bytes(runner.PROTOCOL.read_bytes())
+            generation_path, generation_hash, binary_hash = self._write_frozen_generation(
+                root, fixture, protocol, binary
+            )
 
             calls = []
 
@@ -48,13 +81,18 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
             with (
                 patch.object(runner, "FIXTURE", fixture),
                 patch.object(runner, "PROTOCOL", protocol),
+                patch.object(runner, "REFERENCE_GENERATION", generation_path),
                 patch.object(runner, "OUTPUT_DIR", output_dir),
                 patch.object(runner, "REPORT", report_path),
+                patch.object(runner, "FROZEN_REFERENCE_GENERATION_SHA256", generation_hash),
+                patch.object(runner, "FROZEN_NATIVE_LANE_SHA256", binary_hash),
                 patch.object(runner.subprocess, "run", side_effect=fake_run),
             ):
                 result = runner.run_development(binary)
                 self.assertEqual(len(calls), 4)
                 self.assertEqual(result["development_context_count"], 4)
+                self.assertEqual(result["native_lane_binary_sha256"], binary_hash)
+                self.assertEqual(result["reference_generation_sha256"], generation_hash)
                 self.assertFalse(result["validation_or_final_test_executed"])
                 self.assertTrue(all(row["split"] == "development"
                                     for row in result["contexts"]))
@@ -64,6 +102,26 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     runner.run_development(binary)
                 self.assertEqual(len(calls), 4)
+
+    def test_alternate_executable_path_and_content_are_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output_dir = root / "outputs"
+            report_path = root / "run.json"
+            alternate_binary = root / "alternate" / "lane-a"
+            alternate_binary.parent.mkdir()
+            alternate_binary.write_bytes(b"different executable content")
+
+            with (
+                patch.object(runner, "OUTPUT_DIR", output_dir),
+                patch.object(runner, "REPORT", report_path),
+                patch.object(runner.subprocess, "run") as native_run,
+            ):
+                with self.assertRaisesRegex(ValueError, "frozen reference-generation SHA-256"):
+                    runner.run_development(alternate_binary)
+                native_run.assert_not_called()
+                self.assertFalse(output_dir.exists())
+                self.assertFalse(report_path.exists())
 
 
 if __name__ == "__main__":
