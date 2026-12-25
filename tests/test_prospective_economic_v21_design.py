@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 import prospective_economic_v21_design as design
+import prospective_economic_v21_design_generation_2 as generation_2
 
 
 def reseal(document: dict) -> None:
@@ -276,3 +278,36 @@ def test_minimax_aggregates_matched_variants_then_weights_families_equally() -> 
         "average the matched high/low blocker variants within each board family, "
         "then weight board families equally; blocker variants are not independent units"
     )
+
+
+def test_minimax_inputs_exclude_policies_derived_from_the_matrix() -> None:
+    rows = generation_2.effective_minimax_procedure()["input_candidate_ids"]
+    index = design.candidate_identity_index()
+    derived = set(index["frozen_minimax"]) | set(index["selective"])
+    assert derived.isdisjoint(rows)
+    assert set(rows) == {candidate_id for ids in index.values()
+                         for candidate_id in ids} - derived
+    assert len(rows) == len(set(rows)) == 330
+
+
+def test_generation_2_supersedes_generation_1_without_editing_it() -> None:
+    fixtures = ROOT / "research/strategy_generalization/fixtures"
+    parent_bytes = (fixtures / "prospective-economic-factorial-v21-design.json").read_bytes()
+    assert hashlib.sha256(parent_bytes).hexdigest() == generation_2.PARENT_DESIGN_FILE_SHA256
+    assert parent_bytes.decode("utf-8") == design.serialize_design(design.build_abstract_design())
+    committed = (fixtures / "prospective-economic-factorial-v21-design-generation-2.json"
+                 ).read_text(encoding="utf-8")
+    assert committed == generation_2.serialize_generation_2(generation_2.build_generation_2())
+    document = json.loads(committed)
+    assert document["supersedes"]["design_sha256"] == json.loads(parent_bytes)["design_sha256"]
+    assert document["execution_status"].startswith("NOT EXECUTABLE")
+
+
+def test_generation_2_rejects_a_reintroduced_minimax_row() -> None:
+    document = generation_2.build_generation_2()
+    contract = document["minimax_input_contract"]
+    contract["candidate_ids"].append(design.candidate_identity_index()["frozen_minimax"][0])
+    contract["candidate_ids_sha256"] = design.canonical_sha256(contract["candidate_ids"])
+    reseal(document)
+    with pytest.raises(design.DesignError, match="supersession contract"):
+        generation_2.validate_generation_2(document)

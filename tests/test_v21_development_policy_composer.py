@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 import compose_v21_development_policies as composer
+from solver_profiles import canonical_profile_hash
 
 
 def test_manifest_is_development_only_and_binds_parent_and_source_hashes() -> None:
@@ -212,3 +213,13 @@ def test_manifest_rejects_constant_action_and_control_arm_relabeling() -> None:
     manifest["negative_control_selector_gates"][0]["arm"] = "strength_only"
     with pytest.raises(composer.ComposerError, match="negative control arm"):
         composer.validate_manifest(manifest)
+
+
+def test_cited_donor_and_fallback_profiles_are_the_policies_frozen_in_the_design() -> None:
+    lineage = json.loads(composer.DESIGN_PATH.read_bytes())["parent_lineage"]
+    for role, path in (("donor", composer.DONOR_PROFILE_PATH),
+                       ("fallback", composer.FALLBACK_PROFILE_PATH)):
+        profile = json.loads(path.read_bytes())
+        identity = canonical_profile_hash(profile)
+        assert profile["strategy_hash"] == identity
+        assert identity == f"sha256:{lineage[f'v2_{role}_policy_sha256']}"
