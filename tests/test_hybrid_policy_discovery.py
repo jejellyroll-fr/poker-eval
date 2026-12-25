@@ -65,6 +65,42 @@ def test_hybrid_cells_match_declared_order_and_reject_swapped_ranges():
         )
 
 
+@pytest.mark.parametrize("control_ids", [None, (), ("target_solver", "certified_transfer")])
+def test_hybrid_matrix_evaluates_without_the_optional_argmax_control(control_ids):
+    manifest, target, _mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    hands = parse_weighted_range(ranges[1], "range1")
+    candidates, _ = build_hybrid_candidates(
+        target, argmax, transfer, ["".join(row["cards"]) for row in hands]
+    )
+    models = {"certified_transfer_seat0": transfer}
+    controls = {"target_solver": target, "certified_transfer": transfer}
+    references = None if control_ids is None else {key: controls[key] for key in control_ids}
+
+    report = evaluate_hybrid_matrix(
+        manifest, candidates, models, ranges, reference_candidates=references
+    )
+    with_argmax = evaluate_hybrid_matrix(
+        manifest, candidates, models, ranges,
+        reference_candidates={**controls, "target_category_argmax": argmax},
+    )
+
+    matrix = report["candidate_ev_by_model_chips"]
+    assert set(matrix) == set(candidates) | set(control_ids or ())
+    for candidate_id, row in matrix.items():
+        delta = report["delta_vs_argmax_chips"][candidate_id]["certified_transfer_seat0"]
+        assert delta == row["certified_transfer_seat0"] - matrix["none"]["certified_transfer_seat0"]
+        # The no-intervention row stands in for the argmax control, so the
+        # signed deltas must match those computed with the control present.
+        assert delta == pytest.approx(
+            with_argmax["delta_vs_argmax_chips"][candidate_id]["certified_transfer_seat0"],
+            abs=1e-9,
+        )
+    assert "no-intervention" in report["delta_semantics"]
+    assert with_argmax["delta_semantics"] == (
+        "signed candidate root EV minus target_category_argmax root EV, in chips"
+    )
+
+
 def test_historical_eight_model_matrix_and_original_controls_recompute():
     report = build_report(ROOT)
     matrix = report["candidate_ev_by_model_chips"]
