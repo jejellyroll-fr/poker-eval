@@ -195,3 +195,19 @@ def test_seat_one_aggregate_policy_has_distinct_registered_identity():
     assert record["full_policy_artifact_hash"].endswith("b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652")
     assert record["behavioral_policy_hash"].endswith("0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde")
 
+
+
+@pytest.mark.parametrize("advertised", [None, ""])
+def test_registry_resolution_requires_the_record_hash(advertised):
+    registry = validate_registry([record()])
+    entry = registry["records"][0]
+    entry["parameters"]["seed"] = 8
+    if advertised is None:
+        del entry["record_hash"]
+    else:
+        entry["record_hash"] = advertised
+    reference = {"model_id": entry["model_id"], "revision": entry["revision"]}
+    with pytest.raises(ValueError, match="record hash"):
+        resolve_registry_ref(registry, reference)
+    with pytest.raises(ValueError, match="record hash"):
+        reference_for_policy_hash(registry, entry["full_policy_artifact_hash"])
