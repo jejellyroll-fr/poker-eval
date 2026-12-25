@@ -223,14 +223,9 @@ def test_published_bundles_bind_a_committed_matrix_and_v4_respects_unknown_costs
         report = json.loads(path.read_text(encoding="utf-8"))
         source = report["source_matrix"]
         matrix_path = ROOT / source["path"]
-        superseded = matrix_path.with_name(
-            f"{matrix_path.stem}-historical-{source['sha256']}.json"
-        )
-        bound = superseded if superseded.exists() else matrix_path
-        assert hashlib.sha256(bound.read_bytes()).hexdigest() == source["sha256"], path
+        assert hashlib.sha256(matrix_path.read_bytes()).hexdigest() == source["sha256"], path
         if "corrected-v4" not in path.parent.name:
             continue
-        assert bound == matrix_path
         declared = json.loads(matrix_path.read_text(encoding="utf-8"))["intervention_count"]
         assert report["unknown_complexity_candidates"]
         assert set(report["unknown_complexity_candidates"]).isdisjoint(declared)

@@ -301,7 +301,7 @@
     "max_interventions",
     "unknown_complexity_ineligible"
   ],
-  "correction_note": "Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. The source matrices were reserialized with corrected signed deltas and dominance relations and unchanged root EVs; earlier generations bind the superseded bytes, kept beside them as hybrid-policy-ev-matrix-*-historical-<sha256>.json. The v1, v2 and corrected-v3 report files are preserved unchanged.",
+  "correction_note": "Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3.",
   "coverage": null,
   "coverage_by_candidate": {
     "A": null,
@@ -461,7 +461,7 @@
     "path_scope": "repository_relative",
     "registry_revision": "v2",
     "schema": "pe-hybrid-policy-ev-matrix/v2",
-    "sha256": "bddd2b9795b02c4e969d7350673cb796cd0491e493253b48da3abc0b6c26d79c"
+    "sha256": "8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc"
   },
   "status": "FEASIBLE",
   "two_model_break_even": {

@@ -1,14 +1,14 @@
 # Safety-constrained finite-model selection
 
 Status: **FEASIBLE**.
-Source matrix SHA-256: `8d205d7776b13ceae6ec8fb109c276adbc387d6147a84cebc61179a5a5c0acb4`.
+Source matrix SHA-256: `ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b`.
 Mixture weights select a complete policy before a hand. They are not opponent-model prior weights.
 
 Coverage: **UNKNOWN**; the source matrix does not provide explicit coverage metadata, so no coverage constraint was evaluated.
 
 No declared intervention cost: certified_transfer, target_category_argmax, target_solver. They are ineligible under the declared cap.
 
-Correction: Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. The source matrices were reserialized with corrected signed deltas and dominance relations and unchanged root EVs; earlier generations bind the superseded bytes, kept beside them as hybrid-policy-ev-matrix-*-historical-<sha256>.json. The v1, v2 and corrected-v3 report files are preserved unchanged.
+Correction: Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3.
 
 Nominal expected EV: 19.694286902359 chips.
 Worst-case candidate-relative regret: 0.815634668736 chips.
