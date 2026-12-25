@@ -21,53 +21,19 @@ This is a retrospective in-sample finite-model experiment.
 
 ## Weak dominance
 
-- `A` weakly dominates `AB`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `A` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `A` weakly dominates `AC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `none` weakly dominates `B`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `none` weakly dominates `C`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `none` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
 - `A` weakly dominates `B`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `AB`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `AC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
 - `A` weakly dominates `BC`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `A` weakly dominates `certified_transfer`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `A` weakly dominates `target_solver`; strict on certified_transfer_seat0, check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_category_argmax_seat0, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AB` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AB` weakly dominates `certified_transfer`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AB` weakly dominates `target_solver`; strict on certified_transfer_seat0, check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_category_argmax_seat0, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `ABC` weakly dominates `certified_transfer`; strict on none.
-- `ABC` weakly dominates `target_solver`; strict on certified_transfer_seat0, check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_category_argmax_seat0, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AC` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AC` weakly dominates `BC`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AC` weakly dominates `certified_transfer`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `AC` weakly dominates `target_solver`; strict on certified_transfer_seat0, check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_category_argmax_seat0, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
 - `B` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
 - `C` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `certified_transfer` weakly dominates `ABC`; strict on none.
-- `certified_transfer` weakly dominates `target_solver`; strict on certified_transfer_seat0, check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_category_argmax_seat0, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `none` weakly dominates `B`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `none` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `none` weakly dominates `C`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `none` weakly dominates `target_category_argmax`; strict on none.
-- `target_category_argmax` weakly dominates `B`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `target_category_argmax` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `target_category_argmax` weakly dominates `C`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
-- `target_category_argmax` weakly dominates `none`; strict on none.
-
-## Signed EV delta vs target category argmax
-
-Delta is candidate root EV minus target category argmax root EV, in chips.
-Negative values indicate lower EV than the reference.
-
-| Candidate | certified_transfer_seat0 | check_call_passive_seat0 | overfold_stress_seat0 | same_aggregate_different_combo_seat0 | same_aggregate_different_combo_seat0@v2 | target_category_argmax_seat0 | target_mixed_fit_seat0 | target_solver_seat0 | underfold_stress_seat0 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A | 0 | 1.55223880597 | -0.815634668736 | -0.510809547206 | -0.491894750025 | 0 | 0.855806142897 | -0.433197606908 | 0.8977784717 |
-| AB | 0 | 1.55223880597 | -1.74398094607 | -1.43915582454 | -1.42024102736 | 0 | -0.0827190718006 | -1.36154388424 | -0.0305678056351 |
-| ABC | 0 | 1.55223880597 | -2.4971222485 | -2.19229712697 | -2.17338232978 | 0 | -1.16385580978 | -2.11468518667 | -0.78370910806 |
-| AC | 0 | 1.55223880597 | -1.56877597116 | -1.26395084963 | -1.24503605245 | 0 | -0.22533059508 | -1.18633890933 | 0.144637169275 |
-| B | 0 | 0 | -0.928346277335 | -0.928346277335 | -0.928346277335 | 0 | -0.938525214698 | -0.928346277335 | -0.928346277335 |
-| BC | 0 | 0 | -1.68148757976 | -1.68148757976 | -1.68148757976 | 0 | -2.01966195267 | -1.68148757976 | -1.68148757976 |
-| C | 0 | 0 | -0.753141302425 | -0.753141302425 | -0.753141302425 | 0 | -1.08113673798 | -0.753141302425 | -0.753141302425 |
-| certified_transfer | 0 | 1.55223880597 | -2.4971222485 | -2.19229712697 | -2.17338232978 | 0 | -1.16385580978 | -2.11468518667 | -0.78370910806 |
-| none | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| target_category_argmax | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| target_solver | -15.6844223935 | 0.379968622692 | -9.15497266779 | -8.74020290752 | -8.73330470203 | -15.6844223935 | -8.43729858447 | -8.71189791923 | -7.24810524979 |
+- `AB` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `AC` weakly dominates `BC`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `AC` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
 
 ## Native verification
 

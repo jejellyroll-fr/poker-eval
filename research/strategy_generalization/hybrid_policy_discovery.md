@@ -28,10 +28,15 @@ The corrected outputs compute all 88 historical and 99 registry-v2 deltas,
 including `target_solver` and `certified_transfer` controls. They record the
 semantics explicitly. The legacy JSON field
 `absolute_delta_vs_argmax_chips` remains as an alias for compatibility, but
-its values are signed differences. The earlier serialized JSON digests were
+its values are signed differences. The original serialized matrices stay frozen
+in `hybrid-policy-discovery-v1/` and `hybrid-policy-discovery-v2/`, with SHA-256
 `ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b` (v1) and
-`8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc` (v2);
-Git history retains those superseded files. The correction does not change
+`8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc` (v2).
+The corrected reports supersede them for reading signed deltas and dominance, in
+`hybrid-policy-discovery-v1-corrected/`
+(`8d205d7776b13cea...`) and `hybrid-policy-discovery-v2-corrected/`
+(`bddd2b9795b02c4e...`). Artefacts that bound a frozen digest remain valid
+against the frozen files. The correction does not change
 root EVs, policy hashes, or native certificate bytes.
 
 The correction also recomputes weak dominance across all 11 candidates (the
@@ -109,19 +114,19 @@ The runner writes into `hybrid-policy-discovery-v3` and
 and combined profiles, recomputes fixed-policy EVs with compatible-hand
 traversal, certifies each hybrid/model pair natively, and checks root EVs,
 policy hashes, tree identity, ordered ranges and source-matrix lineage. V1/v2
-remain available unchanged for historical comparison. `--generation
-refresh-v1-v2` is an explicit legacy mode for maintainers who intentionally
-need to rewrite those older generations.
+are frozen: no runner mode rewrites them.
 
-To regenerate only the derived JSON/CSV/Markdown/SVG delta reports from
-existing EV matrices and certificates, without rerunning native certificates:
+The derived delta reports of v1 and v2 are published as separate generations,
+`hybrid-policy-discovery-v1-corrected` and `hybrid-policy-discovery-v2-corrected`.
+To regenerate them from their EV matrices and certificates, without rerunning
+native certificates:
 
 ```sh
 python3 research/strategy_generalization/certify_hybrid_policy_discovery.py \
-  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v1 \
+  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v1-corrected \
   --report-only
 python3 research/strategy_generalization/certify_hybrid_policy_discovery.py \
-  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v2 \
+  --artifact-dir research/strategy_generalization/results/hybrid-policy-discovery-v2-corrected \
   --report-only
 ```
 
