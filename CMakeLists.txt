@@ -593,6 +593,10 @@ else()
     message(STATUS "zlib not found, compressed .mkr archive support disabled")
 endif()
 
+# Compiler cache: must come after the global compile options (it looks for
+# -march=native in them) and before the first target.
+include(CompilerCache)
+
 # Modular sources (core/games/equity/utils/etc.)
 add_subdirectory(src)
 add_subdirectory(tools)

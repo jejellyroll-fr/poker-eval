@@ -55,7 +55,10 @@ StdDeck_Lowball27_EVAL_N( StdDeck_CardMask cards, int n_cards )
     /* Check for straights and flushes */
     for(suit=0; suit<4; suit++) {
       if(nBitsTable[suits[suit]] >= 5) {
-        if(straightTable[suits[suit]]) {
+        /* In 2-7 aces are always high. The wheel is a flush, not a
+         * straight flush. A higher straight in the same suit still counts. */
+        if(straightTable[suits[suit]] &&
+           straightTable[suits[suit]] != StdDeck_Rank_5) {
           retval = HandVal_HANDTYPE_VALUE(StdRules_HandType_STFLUSH) + HandVal_TOP_CARD_VALUE(straightTable[suits[suit]]);
           return retval;
         } else {
