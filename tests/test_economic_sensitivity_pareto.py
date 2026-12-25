@@ -1,15 +1,18 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from economic_sensitivity_pareto import analyze_sensitivity, write_report
+from mixed_minimax_regret import solve_mixed_minimax_regret
 
 RESULTS = ROOT / "research/strategy_generalization/results"
 CURRENT_MATRIX = RESULTS / "opponent-robustness-v1.json"
@@ -110,3 +113,83 @@ def test_rejects_nonfinite_or_bad_prior_scenario(tmp_path):
     path.write_text(json.dumps(changed), encoding="utf-8")
     with pytest.raises(ValueError, match="finite"):
         analyze_sensitivity(MATRIX, MINIMAX, path)
+
+
+def _synthetic_inputs(tmp_path, matrix, *, weights=None, scenario_overrides=None):
+    """Matrix, v1-schema minimax report and scenario bound to each other."""
+    matrix_path = tmp_path / "matrix.json"
+    matrix_path.write_text(json.dumps({"schema": "pe-finite-opponent-robustness/v1",
+                                       "candidate_ev_by_model_chips": matrix}), encoding="utf-8")
+    report = solve_mixed_minimax_regret(matrix)
+    report["schema"] = "pe-mixed-minimax-regret/v1"
+    report["source_artifact"] = {"sha256": hashlib.sha256(matrix_path.read_bytes()).hexdigest()}
+    if weights is not None:
+        models = report["opponent_model_ids"]
+        best = {m: max(row[m] for row in matrix.values()) for m in models}
+        regrets = {m: best[m] - sum(weights[c] * matrix[c][m] for c in matrix) for m in models}
+        report.update(candidate_weights=weights, expected_regret_by_model_chips=regrets,
+                      worst_case_expected_regret_chips=max(regrets.values()))
+    minimax_path = tmp_path / "minimax.json"
+    minimax_path.write_text(json.dumps(report), encoding="utf-8")
+    a = matrix["certified_transfer"]
+    b = matrix["target_category_argmax"]
+    d0 = a["s"] - b["s"]
+    scenario = {"schema": "pe-economic-sensitivity-scenarios/v1",
+                "opponent_priors": {"uniform": {m: 1 / len(a) for m in a}},
+                "two_model_passive_weights": [0.0, 1.0],
+                "solver_model_id": "s", "passive_model_id": "p",
+                "break_even_reference": {"passive_weight": -d0 / ((a["p"] - b["p"]) - d0),
+                                         "report_sha256": "0" * 64}}
+    scenario.update(scenario_overrides or {})
+    scenario_path = tmp_path / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    return matrix_path, minimax_path, scenario_path
+
+
+def _two_candidates(shared=0.0, solver_gap=3.0):
+    return {"certified_transfer": {"s": 0.0, "p": 10.0, "t": shared},
+            "target_category_argmax": {"s": solver_gap, "p": 0.0, "t": shared}}
+
+
+def test_rejects_self_consistent_but_suboptimal_minimax_weights(tmp_path):
+    inputs = _synthetic_inputs(
+        tmp_path, _two_candidates(),
+        weights={"certified_transfer": 1.0, "target_category_argmax": 0.0},
+    )
+    with pytest.raises(ValueError, match="not a minimax-regret optimum"):
+        analyze_sensitivity(*inputs)
+
+
+def test_mixture_dominance_ignores_weight_rounding_noise(tmp_path):
+    # Both mixed candidates have the same value under model t; a float convex
+    # combination lands 1.2e-7 chips below it and used to hide the dominance.
+    shared = 987654321.987
+    matrix = _two_candidates(shared, solver_gap=13.0)
+    matrix["lesser"] = {"s": 0.5, "p": 1.0, "t": shared}
+    report = analyze_sensitivity(*_synthetic_inputs(tmp_path, matrix))
+    assert "lesser" not in report["pareto_frontier_mixtures"]
+    assert report["dominated_by"]["lesser"] == ["historical_mixed_minimax_regret"]
+    assert report["per_model_ev_vectors_chips"]["historical_mixed_minimax_regret"]["t"] == shared
+
+
+def test_scenario_prior_cannot_be_overwritten_by_a_generated_name(tmp_path):
+    inputs = _synthetic_inputs(tmp_path, _two_candidates(), scenario_overrides={
+        "opponent_priors": {"solver_passive_p_1": {"s": 1.0, "p": 0.0, "t": 0.0}},
+    })
+    with pytest.raises(ValueError, match="collides"):
+        analyze_sensitivity(*inputs)
+
+
+def test_report_escapes_untrusted_policy_and_prior_names(tmp_path):
+    matrix = _two_candidates()
+    matrix["<script>x|y</script>"] = {"s": -1.0, "p": -1.0, "t": -1.0}
+    inputs = _synthetic_inputs(tmp_path, matrix, scenario_overrides={
+        "opponent_priors": {"<b>|prior</b>": {"s": 1.0, "p": 0.0, "t": 0.0}},
+    })
+    write_report(analyze_sensitivity(*inputs), tmp_path / "out")
+    svg = (tmp_path / "out/economic-sensitivity-pareto-v1.svg").read_text(encoding="utf-8")
+    markdown = (tmp_path / "out/economic-sensitivity-pareto-v1.md").read_text(encoding="utf-8")
+    ElementTree.fromstring(svg)
+    assert "<script>" not in svg and "&lt;script&gt;" in svg
+    assert "<script>" not in markdown and "<b>" not in markdown
+    assert "&lt;b&gt;\\|prior&lt;/b&gt;" in markdown
