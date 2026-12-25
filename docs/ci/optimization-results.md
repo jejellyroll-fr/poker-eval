@@ -1,7 +1,7 @@
 # CI optimisation results
 
 State on 25 December 2026, after #743, #752, #753, #755, #762, #763, #766, #767,
-#777 and #780. The measured pull-request set predates #780, whose planner step
+#777, #780 and #781. The measured pull-request set predates #780, whose planner step
 adds about 2 minutes to `inventory` (21 s there, 157 s on `ef41e2d8`). The "before" figures are the
 [baseline](performance-baseline.md) (15-23 December, `master` at `95ab199a`).
 
@@ -117,8 +117,9 @@ files, of which 45 run by themselves, 33 through CTest, 5 in another workflow,
 
 Gates that could not fail were repaired: ISA flag leaks, Valgrind and release
 packaging (#752), and Python tests now also run under `-O` and `-OO` (#755). The
-Valgrind gate was exercised with a stub only (#748), the packaging check with a
-fake tree and no release run (#747), and failed copies can still pass (#754).
+Valgrind gate was proven afterwards with a deliberate invalid read on a throwaway
+branch (run 51725809222), the packaging check only with a fake tree and no
+release run (#747), and failed copies can still pass (#754).
 
 ## Projected, not measured
 
