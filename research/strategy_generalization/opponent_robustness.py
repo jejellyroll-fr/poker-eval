@@ -42,6 +42,8 @@ _MODEL_KINDS = {
     "check_call_passive_seat1": "constructed_policy",
 }
 
+_REGISTRY_ARTIFACT = "research/strategy_generalization/results/opponent-model-registry-v1.json"
+
 
 def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label: str) -> None:
     if profile.get("strategy_hash") != canonical_profile_hash(profile):
@@ -284,7 +286,7 @@ def evaluate_finite_opponent_set(
 def write_combined_profile_documents(root: Path, destination: Path) -> int:
     """Write every combined candidate/model profile for native CLI checks."""
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
-    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
+    registry = json.loads((root / _REGISTRY_ARTIFACT).read_text(encoding="utf-8"))
     models, _aggregate_check = build_finite_model_set(
         target,
         _mixed,
@@ -488,7 +490,7 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
 
 def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
-    registry = json.loads((root / "results" / "opponent-model-registry-v1.json").read_text())
+    registry = json.loads((root / _REGISTRY_ARTIFACT).read_text(encoding="utf-8"))
     models, aggregate_check = build_finite_model_set(
         target, mixed, argmax, transfer, ranges, registry
     )
@@ -505,7 +507,7 @@ def build_report(root: Any) -> dict[str, Any]:
             ) from exc
     report["opponent_model_policy_documents"] = models
     report["opponent_model_registry"] = {
-        "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+        "artifact": _REGISTRY_ARTIFACT,
         "schema": registry["schema"],
         "model_revisions": registry_refs,
     }
