@@ -3,12 +3,15 @@
 """Offline tests of scripts/ci/analyze_actions.py on a synthetic data set."""
 
 import argparse
+import contextlib
 import importlib.util
+import io
 import json
 import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures" / "analyze_actions"
@@ -65,6 +68,44 @@ class FetchSafetyTest(unittest.TestCase):
                      job(2, 0, "2026-01-01T12:00:00Z")]}])
         self.assertEqual(result["duration_s"], 7200)
         self.assertEqual(result["compute_s"], 1800)
+
+
+class WindowTest(unittest.TestCase):
+    def listing_filters(self, *extra):
+        """The filters a branch fetch sends when listing runs."""
+        seen = []
+
+        class Api:
+            calls = 0
+
+            def __init__(self, *_):
+                pass
+
+            def paged(self, path, key, **params):
+                seen.append(params)
+                return iter(())
+
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(aa, "Api", Api), \
+                contextlib.redirect_stderr(io.StringIO()):
+            aa.main(["fetch", "--repo", "o/r", "--out", out,
+                                  "--branch", "b", *extra])
+        return seen
+
+    def test_no_dates_means_no_created_filter(self):
+        self.assertEqual(self.listing_filters(), [{"branch": "b"}])
+
+    def test_dates_become_a_window(self):
+        self.assertEqual(
+            self.listing_filters("--since", "2026-01-01", "--until", "2026-01-02"),
+            [{"branch": "b", "created": "2026-01-01..2026-01-02"}])
+
+    def test_one_date_or_a_sample_without_dates_is_refused(self):
+        for extra in (["--since", "2026-01-01"], ["--schedule", "1"]):
+            with self.assertRaises(SystemExit), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                aa.main(
+                    ["fetch", "--repo", "o/r", "--out", "unused", *extra])
 
 
 class AnalyzeFixtureTest(unittest.TestCase):

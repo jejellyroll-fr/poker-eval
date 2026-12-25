@@ -163,7 +163,9 @@ def fetch(args):
     manifest_path = out / "sample.json"
     manifest = (json.loads(manifest_path.read_text())
                 if manifest_path.exists() else {})
-    window = f"{args.since}..{args.until}"
+    # Without dates, ask for no window: "None..None" matches nothing.
+    window = ({"created": f"{args.since}..{args.until}"}
+              if args.since and args.until else {})
 
     wanted = {}  # (sha, event) -> sampling stratum
 
@@ -174,32 +176,32 @@ def fetch(args):
     if args.green:
         found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
                           event="pull_request", status="success",
-                          created=window)
+                          **window)
         want(spread(distinct_shas(found), args.green), "pull_request",
              "green-candidate")
     if args.cancelled:
         found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
                           event="pull_request", status="cancelled",
-                          created=window)
+                          **window)
         want(spread(distinct_shas(found), args.cancelled), "pull_request",
              "cancelled-candidate")
     if args.failed:
         found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
                           event="pull_request", status="failure",
-                          created=window)
+                          **window)
         want(spread(distinct_shas(found), args.failed), "pull_request",
              "failed-candidate")
     if args.push:
         found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
-                          event="push", branch="master", created=window)
+                          event="push", branch="master", **window)
         want(spread(distinct_shas(found), args.push), "push", "master-push")
     if args.schedule:
         found = api.paged("actions/workflows/ci.yml/runs", "workflow_runs",
-                          event="schedule", created=window)
+                          event="schedule", **window)
         want(distinct_shas(found)[-args.schedule:], "schedule", "schedule")
     for branch in args.branch:
         found = api.paged("actions/runs", "workflow_runs", branch=branch,
-                          created=window)
+                          **window)
         for run in found:
             wanted[(run["head_sha"], run["event"])] = f"branch:{branch}"
 
@@ -350,6 +352,9 @@ GENERIC_STEPS = (
 # one command, so their time cannot be split from step timings.
 STEP_CATEGORIES = {
     "ci.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
+        "Check the workflow concurrency rules": "test",
         "Configure Release Build": "configure",
         "Configure": "configure",
         "Configure Experimental API Build": "configure",
@@ -408,6 +413,8 @@ STEP_CATEGORIES = {
         "Run source mutation campaign": "mixed",
     },
     "licensing-inventory.yml": {
+        "Test the change-impact planner (normal, -O and -OO)": "test",
+        "Change-impact plan (shadow, informational)": "report",
         "Validate manifest and report tracked-file drift": "test",
         "Validate CMake source-area coverage": "test",
         "Validate research image license-leads report": "test",
@@ -431,6 +438,9 @@ STEP_CATEGORIES = {
         "Verify notices and generate SBOMs for every package archive": "test",
     },
     "cmake.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
+        "Python tests (inventory, -O and -OO)": "test",
         "Configure CMake": "configure",
         "Configure MinGW environment": "configure",
         "Add MinGW build DLLs to PATH": "other",
@@ -439,6 +449,8 @@ STEP_CATEGORIES = {
         "Test": "test",
     },
     "infra-sanitizers.yml": {
+        "Set up ccache": "setup",
+        "ccache statistics": "report",
         "Configure (ASan + UBSan, Debug)": "configure",
         "Configure (Release)": "configure",
         "Build": "build",
@@ -467,6 +479,10 @@ STEP_CATEGORIES = {
         "Link against the CUDA libraries": "build",
     },
     "gui-build.yml": {
+        "Build GUI against sdl2-compat (macOS)": "build",
+        "Headless launch smoke": "test",
+        "Headless launch smoke (sdl2-compat)": "test",
+        "Check the selected SDL2 (macOS)": "other",
         "Configure": "configure",
         "Build GUI": "build",
         "Stage SDL2.dll (Windows)": "other",
@@ -482,6 +498,10 @@ STEP_CATEGORIES = {
         "Install": "other",
         "Check the installed artifacts are shared libraries": "test",
         "Run consumer": "test",
+        "Configure (examples)": "configure",
+        "Build examples": "build",
+        "Run pe_minimal": "test",
+        "Run pe_round_smoke_test": "test",
     },
     "install-test-static.yml": {
         "Configure (static)": "configure",
@@ -506,6 +526,12 @@ STEP_CATEGORIES = {
         "Test": "test",
         "Run native test suite": "test",
         "Build wheel via cibuildwheel": "mixed",
+        "Build GUI against sdl2-compat": "build",
+        "Headless launch smoke (sdl2-compat)": "test",
+    },
+    "ccache-measure.yml": {
+        "Test the cache module": "test",
+        "Measure": "mixed",
     },
 }
 
@@ -996,7 +1022,8 @@ def to_markdown(report):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(
+        description=(__doc__ or "").split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     f = sub.add_parser("fetch", help="download runs and jobs with gh")
     f.add_argument("--repo", required=True)
@@ -1021,9 +1048,12 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "fetch":
-        sampled = args.green or args.cancelled or args.failed or args.push
+        sampled = (args.green or args.cancelled or args.failed or args.push
+                   or args.schedule)
         if sampled and not (args.since and args.until):
             parser.error("--since and --until are required when sampling")
+        if bool(args.since) != bool(args.until):
+            parser.error("--since and --until go together")
         fetch(args)
         return 0
     report = analyze(args.data)
