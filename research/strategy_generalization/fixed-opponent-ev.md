@@ -23,9 +23,15 @@ reach to make reach changes visible.
 Tree JSON uses schema `pe-fixed-opponent-tree/v1` and contains `root` plus a
 `nodes` array. Nodes are terminals with two finite utilities, chance nodes with
 normalized outcome probabilities, or decision nodes with a seat and ordered
-action IDs. Each policy is a complete map from each decision node owned by
+action IDs. Nodes may be shared (a finite acyclic graph), but every node must be
+reachable from the root. Each policy is a complete map from each decision node owned by
 that seat to a normalized action probability vector aligned to those IDs.
-Incomplete policy maps fail closed.
+Incomplete policy maps fail closed, and so do values or losses that are not
+finite.
+
+The module has no notion of information sets: each decision node carries its own
+policy row. An adapter must give every node of one information set the same row,
+otherwise a policy can condition on cards that its player cannot see.
 
 For PLO4, the adapter must materialize the full target tree with terminal
 payoffs under the declared board, weighted ranges, pot/stack/rake rules, and
@@ -57,10 +63,12 @@ its per-seat source-node map. No paired numerical values are emitted here.
 ## Reproducibility
 
 ```sh
-rtk pytest -q tests/test_fixed_opponent_ev.py
+python3 -m pytest -q tests/test_fixed_opponent_ev.py
 ```
 
 The small exhaustive oracle independently enumerates all chance and action
-path products and checks root EV plus terminal reach against the recursive
+path products and checks root EV plus terminal reach against the bottom-up
 evaluator. It also checks that changing the target policy changes reach at a
-later opponent node, and that negative signed losses are preserved.
+later opponent node, and that negative signed losses are preserved. A second
+oracle in exact rational arithmetic covers 200 seeded random games with shared
+nodes, both seats and payoffs that are not zero-sum.

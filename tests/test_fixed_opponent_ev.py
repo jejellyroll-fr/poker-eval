@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import math
+import random
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -175,3 +177,134 @@ def test_malformed_references_cycles_and_nonfinite_utilities_raise_domain_error(
         else:
             raise AssertionError("malformed tree unexpectedly validated")
 
+
+
+def _abc_tree(utilities):
+    return {"schema": "pe-fixed-opponent-tree/v1", "root": "r", "nodes": [
+        {"id": "r", "kind": "decision", "player": 0, "actions": [
+            {"id": name, "child": name} for name in "abc"]},
+        *[{"id": name, "kind": "terminal", "utility": [value, -value]}
+          for name, value in zip("abc", utilities, strict=True)],
+    ]}
+
+
+def _rejects(call):
+    try:
+        call()
+    except ev.FixedOpponentEVError:
+        return
+    raise AssertionError("invalid input was not rejected with a domain error")
+
+
+def test_integers_too_large_for_a_float_are_domain_errors():
+    _rejects(lambda: ev.validate_tree(_abc_tree([10 ** 400, 0, 0])))
+    _rejects(lambda: ev.evaluate_complete_profile(
+        _abc_tree([1, 2, 3]), {0: {"r": [10 ** 400, 0, 0]}, 1: {}}))
+
+
+def test_seats_must_be_integers():
+    _rejects(lambda: ev.fixed_opponent_comparison(
+        _abc_tree([1, 2, 3]), 1.0, {"r": [1, 0, 0]}, {"x": {}}))
+    tree = _abc_tree([1, 2, 3])
+    tree["nodes"][0]["player"] = 1.0
+    _rejects(lambda: ev.validate_tree(tree))
+
+
+def test_overflowing_expected_values_are_domain_errors():
+    largest = sys.float_info.max
+    # The row is normalized within tolerance, yet the weighted sum overflows.
+    _rejects(lambda: ev.evaluate_complete_profile(
+        _abc_tree([largest, largest, 0]),
+        {0: {"r": [0.5, 0.5000000000004, 0]}, 1: {}}))
+    # Every root EV is finite, but their differences are not.
+    _rejects(lambda: ev.fixed_opponent_comparison(
+        _abc_tree([largest, 0, -largest]), 0, {},
+        {"reference": {"r": [1, 0, 0]}, "target_fit": {"r": [0, 1, 0]},
+         "transfer": {"r": [0, 0, 1]}}))
+
+
+def test_nodes_unreachable_from_the_root_are_rejected():
+    tree = _abc_tree([1, 2, 3])
+    tree["nodes"].append({"id": "orphan", "kind": "terminal", "utility": [9, 9]})
+    _rejects(lambda: ev.validate_tree(tree))
+
+
+def _random_row(rng, size):
+    cuts = sorted(rng.randint(0, 16) for _ in range(size - 1))
+    return [(high - low) / 16 for low, high in zip([0, *cuts], [*cuts, 16], strict=True)]
+
+
+def _random_game(rng):
+    """A random DAG with distinct children, raked payoffs and both seats."""
+    nodes = [{"id": f"t{index}", "kind": "terminal",
+              "utility": [rng.randint(-20, 20), rng.randint(-20, 20)]}
+             for index in range(4)]
+    available = [node["id"] for node in nodes]
+    orphans = list(available)
+    policies = {0: {}, 1: {}}
+    index = 0
+    while len(orphans) > 1 or index < 4:
+        size = rng.randint(2, 3)
+        children = [orphans.pop(rng.randrange(len(orphans)))
+                    for _ in range(min(size, len(orphans)))]
+        children += rng.sample([name for name in available if name not in children],
+                               size - len(children))
+        node_id = f"n{index}"
+        if rng.random() < 0.3:
+            nodes.append({"id": node_id, "kind": "chance", "outcomes": [
+                {"probability": probability, "child": child}
+                for probability, child in zip(_random_row(rng, size), children,
+                                              strict=True)]})
+        else:
+            seat = rng.randint(0, 1)
+            nodes.append({"id": node_id, "kind": "decision", "player": seat,
+                          "actions": [{"id": str(action), "child": child}
+                                      for action, child in enumerate(children)]})
+            policies[seat][node_id] = _random_row(rng, size)
+        available.append(node_id)
+        orphans.append(node_id)
+        index += 1
+    tree = {"schema": "pe-fixed-opponent-tree/v1", "root": orphans[0], "nodes": nodes}
+    return tree, policies
+
+
+def _fraction_oracle(tree, policies):
+    """Enumerate every root-to-terminal path in exact rational arithmetic."""
+    nodes = {node["id"]: node for node in tree["nodes"]}
+    reach = {node_id: Fraction(0) for node_id in nodes}
+    value = [Fraction(0), Fraction(0)]
+
+    def walk(node_id, mass):
+        node = nodes[node_id]
+        reach[node_id] += mass
+        if node["kind"] == "terminal":
+            for seat in (0, 1):
+                value[seat] += mass * node["utility"][seat]
+        elif node["kind"] == "chance":
+            for outcome in node["outcomes"]:
+                walk(outcome["child"], mass * Fraction(outcome["probability"]))
+        else:
+            row = policies[node["player"]][node_id]
+            for action, probability in zip(node["actions"], row, strict=True):
+                walk(action["child"], mass * Fraction(probability))
+
+    walk(tree["root"], Fraction(1))
+    return value, reach
+
+
+def test_random_games_match_an_exact_path_enumeration():
+    rng = random.Random(701)
+    for _ in range(200):
+        tree, policies = _random_game(rng)
+        value, reach = _fraction_oracle(tree, policies)
+        result = ev.evaluate_complete_profile(tree, policies)
+        for seat in (0, 1):
+            assert math.isclose(result.root_values[seat], float(value[seat]),
+                                rel_tol=0.0, abs_tol=1e-9)
+            report = ev.fixed_opponent_comparison(
+                tree, seat, policies[1 - seat], {"candidate": policies[seat]})
+            assert math.isclose(report["root_ev_chips"]["candidate"],
+                                float(value[seat]), rel_tol=0.0, abs_tol=1e-9)
+        for node_id, mass in reach.items():
+            assert math.isclose(result.reach_probability[node_id], float(mass),
+                                rel_tol=0.0, abs_tol=1e-12)

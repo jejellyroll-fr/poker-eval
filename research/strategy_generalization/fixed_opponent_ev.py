@@ -26,15 +26,29 @@ class Evaluation:
     terminal_probability: dict[str, float]
 
 
+def _is_seat(value: Any) -> bool:
+    return not isinstance(value, bool) and isinstance(value, int) and value in (0, 1)
+
+
+def _finite_number(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise FixedOpponentEVError(f"{label} contains a non-number")
+    try:
+        number = float(value)
+    except OverflowError:
+        raise FixedOpponentEVError(f"{label} contains a non-finite number") from None
+    if not math.isfinite(number):
+        raise FixedOpponentEVError(f"{label} contains a non-finite number")
+    return number
+
+
 def _probability_vector(values: Any, size: int, label: str) -> tuple[float, ...]:
     if not isinstance(values, (list, tuple)) or len(values) != size:
         raise FixedOpponentEVError(f"{label} must contain {size} probabilities")
     result: list[float] = []
     for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise FixedOpponentEVError(f"{label} contains a non-number")
-        probability = float(value)
-        if not math.isfinite(probability) or not 0.0 <= probability <= 1.0:
+        probability = _finite_number(value, label)
+        if not 0.0 <= probability <= 1.0:
             raise FixedOpponentEVError(f"{label} contains an invalid probability")
         result.append(probability)
     if not math.isclose(sum(result), 1.0, rel_tol=0.0, abs_tol=1e-12):
@@ -71,11 +85,10 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
             if set(node) != {"id", "kind", "utility"}:
                 raise FixedOpponentEVError(f"terminal {node_id} has extra or missing fields")
             utility = node["utility"]
-            if not isinstance(utility, list) or len(utility) != 2 or any(
-                isinstance(v, bool) or not isinstance(v, (int, float)) or
-                not math.isfinite(float(v)) for v in utility
-            ):
+            if not isinstance(utility, list) or len(utility) != 2:
                 raise FixedOpponentEVError(f"terminal {node_id} needs two finite utilities")
+            for value in utility:
+                _finite_number(value, f"terminal {node_id} utility")
         elif kind == "chance":
             if set(node) != {"id", "kind", "outcomes"}:
                 raise FixedOpponentEVError(f"chance node {node_id} has extra or missing fields")
@@ -90,7 +103,7 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
         elif kind == "decision":
             if set(node) != {"id", "kind", "player", "actions"}:
                 raise FixedOpponentEVError(f"decision {node_id} has extra or missing fields")
-            if isinstance(node["player"], bool) or node["player"] not in (0, 1):
+            if not _is_seat(node["player"]):
                 raise FixedOpponentEVError(f"decision {node_id} player must be 0 or 1")
             actions = node["actions"]
             if not isinstance(actions, list) or not actions or any(
@@ -138,6 +151,22 @@ def validate_tree(tree: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 ready.append(child)
     if visited != len(nodes):
         raise FixedOpponentEVError("tree contains a cycle")
+    # A node the root cannot reach is a broken child reference, not part of the
+    # game: reject it instead of silently evaluating the rest.
+    reachable = {tree["root"]}
+    pending = [tree["root"]]
+    while pending:
+        node = nodes[pending.pop()]
+        children = ([outcome["child"] for outcome in node["outcomes"]]
+                    if node["kind"] == "chance" else
+                    [action["child"] for action in node["actions"]]
+                    if node["kind"] == "decision" else [])
+        for child in children:
+            if child not in reachable:
+                reachable.add(child)
+                pending.append(child)
+    if len(reachable) != len(nodes):
+        raise FixedOpponentEVError("tree has nodes unreachable from the root")
     return nodes
 
 
@@ -213,6 +242,8 @@ def evaluate_complete_profile(
         for child, probability in edges:
             for seat in (0, 1):
                 total[seat] += probability * values_by_node[child][seat]
+        if not all(math.isfinite(value) for value in total):
+            raise FixedOpponentEVError(f"node {node_id} expected value is not finite")
         values_by_node[node_id] = (total[0], total[1])
 
     reach: dict[str, float] = {node_id: 0.0 for node_id in nodes}
@@ -243,7 +274,7 @@ def fixed_opponent_comparison(
     candidates: dict[str, dict[str, list[float]]],
 ) -> dict[str, Any]:
     """Score complete target candidates against one unchanged opponent policy."""
-    if (isinstance(target_seat, bool) or target_seat not in (0, 1) or
+    if (not _is_seat(target_seat) or
             not isinstance(candidates, dict) or not candidates or
             not isinstance(opponent_policy, dict)):
         raise FixedOpponentEVError("target seat and at least one candidate are required")
@@ -266,7 +297,10 @@ def fixed_opponent_comparison(
         scale = max(abs(scores["reference"]), abs(scores["target_fit"]),
                     abs(scores["transfer"]), 1.0)
         tolerance = 8.0 * math.ulp(scale)
-        if not math.isfinite(simplification + additional_transfer) or not math.isclose(
+        if not all(math.isfinite(loss) for loss in
+                   (simplification, additional_transfer, total)):
+            raise FixedOpponentEVError("signed EV decomposition is not finite")
+        if not math.isclose(
             simplification + additional_transfer, total, rel_tol=0.0, abs_tol=tolerance
         ):
             raise AssertionError("signed EV decomposition does not close")
