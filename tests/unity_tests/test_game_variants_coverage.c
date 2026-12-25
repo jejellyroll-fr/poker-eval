@@ -77,13 +77,11 @@ static void test_short_deck_evaluation(void)
     TEST_ASSERT_EQUAL_INT(0, err);
 
     /* Use Monte Carlo for short deck */
-    err = enumSample(game_sdholdem, pockets, board, dead, 2, 5, iterations, 0, &result);
-    
-    if (err == 0) {
-        /* AA should beat KK */
-        TEST_ASSERT_TRUE(result.ev[0] > result.ev[1]);
-    }
-    /* If error, short deck might not be fully implemented - test passes */
+    err = enumSample(game_sdholdem, pockets, board, dead, 2, 0, iterations, 0, &result);
+    TEST_ASSERT_EQUAL_INT(0, err);
+    TEST_ASSERT_TRUE(result.nsamples > 0);
+    /* AA should beat KK */
+    TEST_ASSERT_TRUE(result.ev[0] > result.ev[1]);
 
     enumResultFree(&result);
 }

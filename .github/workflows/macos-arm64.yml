@@ -55,7 +55,12 @@ concurrency:
   # a first attempt keeps the ref in the group and still supersedes the
   # previous push, while a re-run joins a group named after its own run id and
   # can neither cancel nor be cancelled.
-  group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && github.ref || github.run_id }}"
+  #
+  # Only `push` and `pull_request` runs supersede each other. This is the one
+  # workflow where a push to `master` may cancel the run of the previous one:
+  # the pool is scarce and these legs are not required checks. A nightly or a
+  # manual dispatch also gets a group of its own, so nothing cancels it.
+  group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}"
   cancel-in-progress: true
 
 permissions:
@@ -92,6 +97,40 @@ jobs:
 
     - name: Test
       run: ctest --preset macos --output-on-failure --timeout 60
+
+    # Pull requests check a pinned sdl2-compat in the Intel leg of
+    # gui-build.yml. This checks what `brew install sdl2` ships to users today,
+    # outside pull requests, in a build directory of its own.
+    #
+    # Bottles only: --force-bottle applies to the formulae named on the command
+    # line, hence the dependencies listed with them. A missing bottle fails the
+    # step instead of starting a source build.
+    - name: Install SDL2 (Homebrew bottles)
+      if: github.event_name != 'pull_request'
+      env:
+        HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      run: |
+        deps="$(brew deps sdl2)"
+        # shellcheck disable=SC2086
+        brew install --force-bottle $deps sdl2
+
+    - name: Build GUI against sdl2-compat
+      if: github.event_name != 'pull_request'
+      run: |
+        sdl2="$(brew --prefix sdl2)"
+        cmake -S . -B build-gui-sdl2compat -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=ON \
+          -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF \
+          -DPE_SDL2_ROOT="$sdl2"
+        for variable in PE_SDL2_INCLUDE_DIR PE_SDL2_LIBRARY; do
+          grep -E "^${variable}:[A-Z]+=$sdl2/" build-gui-sdl2compat/CMakeCache.txt
+        done
+        cmake --build build-gui-sdl2compat --target poker-eval-trainer-gui --parallel 2
+
+    - name: Headless launch smoke (sdl2-compat)
+      if: github.event_name != 'pull_request'
+      run: |
+        bash scripts/ci/gui_launch_smoke.sh \
+          build-gui-sdl2compat/tools/poker-eval-trainer-gui
 
   native-tests:
     name: Native Tests (arm64)
@@ -222,4 +261,4 @@ jobs:
         CIBW_BUILD: "cp311-*"
         CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
         # Same exercise as release-check.yml: the installed wheel, not the tree.
-        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py"
+        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py"
