@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+from collections.abc import Iterator
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 from typing import Any
@@ -162,6 +163,21 @@ def selector_coverage(board: str, range_text: str) -> int:
     return total
 
 
+def _declared_games(node: Any) -> Iterator[dict[str, Any]]:
+    """Yield every mapping of a fixture that declares a board or a range.
+
+    Historical fixtures nest these declarations at different depths.
+    """
+    if isinstance(node, dict):
+        if any(key in node for key in ("board", "range0", "range1")):
+            yield node
+        for value in node.values():
+            yield from _declared_games(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _declared_games(value)
+
+
 def _known_fixture_keys(
     exclude_path: Path = FIXTURE,
 ) -> tuple[set[str], set[tuple[tuple[str, ...], str]]]:
@@ -171,21 +187,11 @@ def _known_fixture_keys(
         if path.resolve() == exclude_path.resolve():
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
-        for profile in data.get("profiles", []):
-            board = profile.get("board")
+        for game in _declared_games(data):
+            board = game.get("board")
             if isinstance(board, str) and len(board) == 10:
                 old_boards.add(board_key(board))
-            for value in (profile.get("range0"), profile.get("range1")):
-                if isinstance(value, str):
-                    try:
-                        old_ranges.add(canonical_range_family(value))
-                    except ValueError:
-                        continue
-        for context in data.get("contexts", []):
-            board = context.get("board")
-            if isinstance(board, str) and len(board) == 10:
-                old_boards.add(board_key(board))
-            for value in (context.get("range0"), context.get("range1")):
+            for value in (game.get("range0"), game.get("range1")):
                 if isinstance(value, str):
                     try:
                         old_ranges.add(canonical_range_family(value))

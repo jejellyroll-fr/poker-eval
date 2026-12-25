@@ -150,6 +150,15 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         self.assertEqual(historical["acceptance"]["population_profitability_claim"], "unsupported")
         self.assertIn("cannot support a population", historical["acceptance"]["interpretation"])
 
+    def test_historical_overlap_reads_boards_nested_below_contexts(self):
+        fixture = ROOT / ("research/strategy_generalization/fixtures/"
+                          "river-blocker-ablation-v1.json")
+        nested = {freeze.board_key(row["source_campaign"]["board"])
+                  for row in json.loads(fixture.read_text(encoding="utf-8"))["contexts"]}
+        old_boards, _ = freeze._known_fixture_keys()
+        self.assertTrue(nested)
+        self.assertLessEqual(nested, old_boards)
+
 
 if __name__ == "__main__":
     unittest.main()
