@@ -22,3 +22,10 @@ and its `runner_source_sha256` matches the committed reference runner.
 For the four development contexts, the tree manifests and frozen profiles of both
 runs are byte-identical. The solver reports differ only in timing fields and
 `peak_rss_bytes`. No validation or final-test context was executed by either run.
+
+## Solver reference caveat
+
+The solver profiles of both development runs are bounded outputs of the native lane, not equilibria.
+Independent checks indicate that the lane mis-solves games with non-unit range weights; the cause is
+not diagnosed or fixed. The matching profiles of the two runs show the runner identity is not the
+only record of what ran; it does not make either profile a solution.
