@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import math
 from collections.abc import Mapping
@@ -19,8 +20,23 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
+from native_certificate_contract import (
+    CertificateContractError,
+    validate_native_plo4_certificate,
+)
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
+
+_MODEL_KINDS = {
+    "target_solver_seat0": "persisted_policy",
+    "target_mixed_fit_seat0": "persisted_policy",
+    "target_category_argmax_seat0": "persisted_policy",
+    "certified_transfer_seat0": "persisted_policy",
+    "overfold_stress_seat0": "constructed_stress_policy",
+    "underfold_stress_seat0": "constructed_stress_policy",
+    "same_aggregate_different_combo_seat0": "constructed_policy",
+    "check_call_passive_seat0": "constructed_policy",
+}
 
 
 def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label: str) -> None:
@@ -31,6 +47,9 @@ def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label:
             raise SolverProfileError(f"{label} policy {field} differs")
     expected = {int(row["node"]): row for row in reference["decisions"]}
     actual = {int(row["node"]): row for row in profile["decisions"]}
+    if (len(expected) != len(reference["decisions"])
+            or len(actual) != len(profile["decisions"])):
+        raise SolverProfileError(f"{label} policy repeats a decision node")
     if set(expected) != set(actual):
         raise SolverProfileError(f"{label} policy node coverage differs")
     for node, ref in expected.items():
@@ -183,6 +202,18 @@ def evaluate_finite_opponent_set(
     """Evaluate candidate hero policies against every declared finite model."""
     if hero_seat not in (0, 1) or nominal_model not in opponent_models:
         raise SolverProfileError("invalid hero seat or missing nominal model")
+    unknown_models = set(opponent_models) - set(_MODEL_KINDS)
+    if unknown_models:
+        raise SolverProfileError(
+            f"opponent model provenance is undeclared: {sorted(unknown_models)}"
+        )
+    # A model that replaces the hero's own seat would silently equal the reference.
+    hero_side = sorted(model_id for model_id in opponent_models
+                       if not model_id.endswith(f"_seat{1 - hero_seat}"))
+    if hero_side:
+        raise SolverProfileError(f"opponent models do not act for the opponent seat: {hero_side}")
+    if "target_solver" not in candidate_profiles:
+        raise SolverProfileError("candidate set lacks the target_solver baseline")
     for label, model in opponent_models.items():
         _validate_profile(model, reference, label)
     result_rows: dict[str, dict[str, float]] = {}
@@ -232,8 +263,7 @@ def evaluate_finite_opponent_set(
         "ranking_tie_transitions": _ranking_tie_transitions(result_rows),
         "model_provenance": {
             model_id: {"policy_hash": policy["strategy_hash"],
-                       "model_kind": "persisted_policy" if "stress" not in model_id and
-                       "same_aggregate" not in model_id else "constructed_stress_policy"}
+                       "model_kind": _MODEL_KINDS[model_id]}
             for model_id, policy in opponent_models.items()
         },
         "limitations": [
@@ -275,18 +305,28 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
     """Verify saved native JSON outputs against all persisted candidate/model pairs."""
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     expected = artifact["native_certification"]["profiles"]
+    if not expected:
+        raise SolverProfileError("persisted native ledger declares no certificates")
     verified = 0
     maximum_delta = 0.0
     for profile_id, record in expected.items():
         certificate_path = certificates_dir / f"{profile_id}.json"
         certificate = json.loads(certificate_path.read_text(encoding="utf-8"))
-        native_value = float(certificate["policy_value"]["chips"][1])
+        try:
+            checked = validate_native_plo4_certificate(
+                certificate,
+                expected_tree_hash=artifact["target_context"]["tree_hash"],
+                expected_strategy_hash=record["combined_policy_hash"],
+                expected_range_hashes=artifact["target_context"]["range_hashes"],
+                expected_board=artifact["target_context"]["board"],
+                expected_root_ev_chips=[None, record["python_hero_root_ev_chips"]],
+                comparison_tolerance_chips=artifact["native_certification"]["comparison_tolerance_chips"],
+            )
+        except (CertificateContractError, KeyError, TypeError) as error:
+            raise SolverProfileError(f"native certificate mismatch for {profile_id}: {error}") from error
+        native_value = checked["policy_value_chips"][1]
         delta = abs(native_value - float(record["python_hero_root_ev_chips"]))
         maximum_delta = max(maximum_delta, delta)
-        if (certificate.get("verdict") != "certified" or not certificate.get("converged")
-                or certificate.get("strategy_hash") != record["combined_policy_hash"]
-                or delta > float(artifact["native_certification"]["comparison_tolerance_chips"])):
-            raise SolverProfileError(f"native certificate mismatch for {profile_id}")
         verified += 1
     if verified != int(artifact["native_certification"]["combined_profile_count"]):
         raise SolverProfileError(
@@ -306,16 +346,21 @@ def _persisted_native_ledger(
     ledger_path = root / "research/strategy_generalization/results/opponent-robustness-v1.json"
     previous = json.loads(ledger_path.read_text(encoding="utf-8"))["native_certification"]
     ledger = copy.deepcopy(previous)
-    if ledger.get("status") != "VERIFIED":
-        raise SolverProfileError("persisted native certificate ledger is incomplete")
-    if len(ledger.get("certifier_sha256", "")) != 64:
-        raise SolverProfileError("persisted native certifier hash is malformed")
     if ledger.get("manifest_path") != (
             "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
             "plo4-solver-two-raise-1-tree-manifest.json"):
         raise SolverProfileError("persisted native ledger uses a different tree manifest")
     tolerance = float(ledger["comparison_tolerance_chips"])
+    if not math.isfinite(tolerance) or tolerance <= 0.0:
+        raise SolverProfileError("persisted native ledger has an invalid comparison tolerance")
+    certifier_path = root / "build-economic/tools/pe-plo4-certify"
+    if not certifier_path.is_file():
+        raise SolverProfileError(
+            f"native certifier binary is unavailable for provenance refresh: {certifier_path}"
+        )
+    certifier_sha256 = hashlib.sha256(certifier_path.read_bytes()).hexdigest()
     expected_ids = set()
+    maximum_delta = 0.0
     ledger["profiles"] = {}
     certificate_dir = root / "research/strategy_generalization/results/opponent-robustness-v1/native-certificates"
     for candidate_id, candidate in candidates.items():
@@ -325,16 +370,21 @@ def _persisted_native_ledger(
             hero = compose_one_seat_policy(target, candidate, 1)
             joint = compose_one_seat_policy(hero, model, 0)
             certificate = json.loads((certificate_dir / f"{combined_id}.json").read_text(encoding="utf-8"))
-            if (certificate.get("strategy_hash") != joint["strategy_hash"]
-                    or certificate.get("tree_hash") != target["tree_hash"]
-                    or certificate.get("range_hashes") != target["range_hashes"]
-                    or certificate.get("verdict") != "certified"
-                    or not certificate.get("converged")):
-                raise SolverProfileError(f"persisted certificate does not match {combined_id}")
-            native_root = certificate["policy_value"]["chips"]
+            try:
+                checked = validate_native_plo4_certificate(
+                    certificate,
+                    expected_tree_hash=target["tree_hash"],
+                    expected_strategy_hash=joint["strategy_hash"],
+                    expected_range_hashes=target["range_hashes"],
+                    expected_board=target["board"],
+                    expected_root_ev_chips=[None, python_values[candidate_id][model_id]],
+                    comparison_tolerance_chips=tolerance,
+                )
+            except CertificateContractError as error:
+                raise SolverProfileError(f"persisted certificate does not match {combined_id}: {error}") from error
+            native_root = checked["policy_value_chips"]
             delta = abs(float(native_root[1]) - float(python_values[candidate_id][model_id]))
-            if delta > tolerance:
-                raise SolverProfileError(f"persisted root EV differs for {combined_id}")
+            maximum_delta = max(maximum_delta, delta)
             ledger["profiles"][combined_id] = {
                 "candidate_policy_hash": candidate["strategy_hash"],
                 "opponent_policy_hash": model["strategy_hash"],
@@ -348,7 +398,12 @@ def _persisted_native_ledger(
     if set(ledger["profiles"]) != expected_ids:
         raise SolverProfileError("persisted native certificate IDs differ from this model set")
     ledger["combined_profile_count"] = len(expected_ids)
-    ledger["evidence_scope"] = "24 native exact certificates; certificate docs can be rerun externally"
+    ledger["max_abs_python_vs_native_root_delta_chips"] = maximum_delta
+    ledger["certifier_sha256"] = certifier_sha256
+    ledger["status"] = "VERIFIED"
+    ledger["evidence_scope"] = (
+        f"{len(expected_ids)} native exact certificates; certificate docs can be rerun externally"
+    )
     return ledger
 
 
@@ -483,7 +538,8 @@ def main(argv: list[str] | None = None) -> int:
         count = write_combined_profile_documents(root, args.write_combined_profiles)
         if count != 24:
             raise SolverProfileError(f"expected 24 combined profiles, wrote {count}")
-        return 0
+        if args.output is None:
+            return 0
     encoded = json.dumps(build_report(root), indent=2, sort_keys=True,
                          allow_nan=False) + "\n"
     if args.output is None:
