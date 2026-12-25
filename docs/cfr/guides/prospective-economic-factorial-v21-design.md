@@ -84,3 +84,17 @@ generated from development outcomes only, independently certified, and frozen
 before validation. The manifest binds the parent v2 reference-generation
 plan, r1 run manifest, runner, native lane, and donor/fallback identities; its
 own canonical self-hash and generator source hashes are also recorded.
+
+## Design generation 2
+
+The current design is generation 1 plus
+`fixtures/prospective-economic-factorial-v21-design-generation-2.json`, which
+supersedes only `minimax_procedure.matrix_rows`. Generation 1 named the whole
+candidate identity index, including the minimax mixture and the development
+ranking, both of which depend on the matrix. The minimax input rows are now the
+330 candidate IDs whose policies are fixed before the development EV matrix is
+computed. `selective` resolves afterwards to one of those rows, and
+`frozen_minimax` is the output. Contexts, seeds, grids and candidate identities
+are unchanged, so artifacts bound to the generation 1 `design_sha256` remain
+valid. Anything that solves the minimax mixture must bind the generation 2
+`design_sha256`. The design is still not executable.
