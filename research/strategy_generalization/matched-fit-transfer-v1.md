@@ -22,6 +22,15 @@ action choice with target conditional action EVs, keeping local regret (best
 target action minus chosen action) and signed EV difference from target solver
 frequencies separate.
 
+## Neither solver profile is an equilibrium
+
+Every figure below is relative to frozen production-solver profiles that have not
+converged. The native exact certificates give a NashConv of 11.978816418136029
+chips for the target profile `plo4-solver-two-raise-1` and 6.318258853713996
+chips for the source profile `plo4-solver-flush-quads-0`. The production CFR lane
+starts from unit reach and ignores the declared combo weights, so "regret" and
+"signed EV delta" here are not measured against optimal play.
+
 ## Result
 
 The 20 matched nodes have full candidate coverage under both mappings. Rule
