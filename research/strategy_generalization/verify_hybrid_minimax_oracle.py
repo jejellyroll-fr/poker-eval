@@ -93,6 +93,8 @@ def verify(
     models = sorted(next(iter(values.values())))
     _require(all(set(row) == set(models) for row in values.values()),
              "EV matrix dimensions differ")
+    _require(all(math.isfinite(float(value)) for row in values.values()
+                 for value in row.values()), "EV matrix contains nonfinite values")
     exact = {candidate: {model: _exact(values[candidate][model], f"EV {candidate}/{model}")
                          for model in models} for candidate in candidates}
     _require(set(solution.get("candidate_ids", [])) == set(candidates),
@@ -131,7 +133,9 @@ def verify(
         for model in models
     }
     primal_objective = max(primal_by_model.values())
-    _require(close(solution["worst_case_expected_regret_chips"], primal_objective,
+    objective = float(solution["worst_case_expected_regret_chips"])
+    _require(math.isfinite(objective) and objective >= 0.0, "reported objective is invalid")
+    _require(close(objective, primal_objective,
                    "reported objective"),
              "reported objective does not bound the primal mixture")
     slack = ACTIVE_ABS_CHIPS * min(Fraction(1), primal_objective) + ACTIVE_REL * primal_objective
@@ -145,7 +149,7 @@ def verify(
     dual_models = sorted(active)
     if dual_witness is not None:
         _require(set(dual_witness) == set(models), "dual witness model identity differs")
-        computed_dual = _distribution(dual_witness, "dual witness", relative)
+        computed_dual = _distribution(dual_witness, "supplied dual witness", relative)
     else:
         _require(len(positive_groups) == 2,
                  "a dual witness is required for primal support sizes other than two distinct EV rows")
