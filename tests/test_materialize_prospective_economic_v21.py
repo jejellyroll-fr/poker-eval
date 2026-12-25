@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -354,3 +355,18 @@ def test_native_action_preflight_rejects_nearest_size_substitution() -> None:
     with pytest.raises(ValueError, match="effective stack must exceed the pot"):
         native_preflight.build_native_tree(context)
 
+
+
+def test_native_card_ids_follow_the_mpf_adapter_suit_order() -> None:
+    """MPF reads snapshot boards as modern card-mask ids (c, d, h, s).
+
+    ``pe_deck_string_to_card`` orders suits h, d, c, s, so following it would
+    swap clubs and hearts in every native tree.
+    """
+    header = (ROOT / "include/poker_eval/core/modern_cardmask.h").read_text()
+    suits = {name: int(value) for name, value in re.findall(
+        r"#define MODERN_SUIT_(CLUBS|DIAMONDS|HEARTS|SPADES)\s+(\d)", header)}
+    assert len(suits) == 4
+    for suit, name in zip("cdhs", ("CLUBS", "DIAMONDS", "HEARTS", "SPADES")):
+        assert native_preflight.native_card_id("2" + suit) == 13 * suits[name]
+        assert native_preflight.native_card_id("A" + suit) == 13 * suits[name] + 12
