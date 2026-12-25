@@ -19,6 +19,8 @@ from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
 
 SCHEMA = "pe-plo4-blocker-context-reconstruction/v1"
+REACH_TOLERANCE = 1e-12
+EV_TOLERANCE_CHIPS = 1e-9
 
 
 def _weighted_range_hash(range_text: str, label: str) -> str:
@@ -183,7 +185,9 @@ def conditional_opponent_actions(
     if hero_reach <= 0.0:
         return {"status": "UNSUPPORTED_ZERO_HERO_REACH", "hero_reach": hero_reach,
                 "action_ids": node["action_ids"], "probabilities": None,
-                "compatible_opponent_combos": [], "compatible_mass": 0.0}
+                "compatible_opponent_combos": [], "compatible_mass": 0.0,
+                "action_conditioned_continuation": None,
+                "actor_combo_continuation_ev": None}
     compatible = []
     for combo_index, hand in enumerate(ranges[opponent_seat]):
         if opponent_hand["mask"] & hand["mask"]:
@@ -204,7 +208,9 @@ def conditional_opponent_actions(
     if mass <= 0.0:
         return {"status": "UNSUPPORTED_ZERO_MASS", "action_ids": node["action_ids"],
                 "probabilities": None, "compatible_opponent_combos": compatible,
-                "compatible_mass": mass}
+                "compatible_mass": mass,
+                "action_conditioned_continuation": None,
+                "actor_combo_continuation_ev": None}
     action_mass = [
         sum(item["mass"] * float(node["probabilities"][action][item["combo_index"]])
             for item in compatible) / mass
@@ -537,10 +543,17 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                                 "action_conditioned_opponent_ranges": action_conditioned_ranges})
     pairwise_audit = []
     for node in decisions:
-        result = conditional_opponent_actions(
-            bundle["manifest"], profile, bundle["weighted_ranges"],
-            1 - node["player"], node["node"], 0,
-        )
+        # Actor EVs do not depend on the hero combo, so any reachable one serves.
+        hero_count = len(rows_by_node[node["node"]]["rows"])
+        for hero_index in range(hero_count):
+            result = conditional_opponent_actions(
+                bundle["manifest"], profile, bundle["weighted_ranges"],
+                1 - node["player"], node["node"], hero_index,
+            )
+            if result["status"] == "SUPPORTED":
+                break
+        else:
+            raise ValueError(f"node {node['node']} has no reachable hero combo to audit")
         for actor_combo in result["actor_combo_continuation_ev"]:
             exported = rows_by_node[node["node"]]["rows"][actor_combo["combo_index"]]["conditional_action_ev"]
             delta = max(abs(float(a) - float(b)) for a, b in
@@ -551,6 +564,12 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                                    "absolute_delta": delta})
             combo = next(item for item in node["combos"] if item["hand"] == actor_combo["hand"])
             combo["conditional_action_ev_pairwise"] = actor_combo["conditional_action_ev"]
+    reach_delta = max(item["absolute_delta"] for item in reach_audit)
+    if not reach_delta <= REACH_TOLERANCE:
+        raise ValueError(f"reach audit disagrees with the exported rows by {reach_delta!r}")
+    ev_delta = max(item["absolute_delta"] for item in pairwise_audit)
+    if not ev_delta <= EV_TOLERANCE_CHIPS:
+        raise ValueError(f"conditional EV audit disagrees with the exported rows by {ev_delta!r}")
     hero_names = {"5c5d4h2c", "QcQdJdJh", "AcAhKcKh", "9h9d7s7h"}
     exact_contexts = []
     for node_id in (30, 45):
@@ -574,9 +593,9 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
         "exact_pairwise_node_30_45": exact_contexts,
         "joint_mass": joint_mass,
         "reach_audit": reach_audit,
-        "reach_audit_max_abs_delta": max(item["absolute_delta"] for item in reach_audit),
+        "reach_audit_max_abs_delta": reach_delta,
         "pairwise_ev_audit": pairwise_audit,
-        "pairwise_ev_audit_max_abs_delta": max(item["absolute_delta"] for item in pairwise_audit),
+        "pairwise_ev_audit_max_abs_delta": ev_delta,
         "independent_profile_root_value_chips": evaluate_profile_root(
             bundle["manifest"], profile, bundle["weighted_ranges"]
         ),

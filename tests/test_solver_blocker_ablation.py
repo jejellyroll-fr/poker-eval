@@ -138,3 +138,32 @@ def test_report_publication_is_idempotent_and_refuses_overwrite(tmp_path: Path):
     write_immutable(path, b"one\n")
     with pytest.raises(FileExistsError, match="refusing to replace"):
         write_immutable(path, b"two\n")
+
+
+def _assert_same_document(actual, expected, path="$"):
+    """Exact structure and labels; floats within rounding of one another."""
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict) and set(actual) == set(expected), path
+        for key in expected:
+            _assert_same_document(actual[key], expected[key], f"{path}.{key}")
+    elif isinstance(expected, list):
+        assert isinstance(actual, list) and len(actual) == len(expected), path
+        for index, item in enumerate(expected):
+            _assert_same_document(actual[index], item, f"{path}[{index}]")
+    elif isinstance(expected, float):
+        assert actual == pytest.approx(expected, rel=1e-12, abs=1e-12), path
+    else:
+        assert type(actual) is type(expected) and actual == expected, path
+
+
+def test_persisted_ablation_report_matches_the_generator():
+    target, rows, manifest, ranges = load_declared_fixture(ROOT)
+    registry = json.loads((ROOT / "research/strategy_generalization/results/"
+                           "opponent-model-registry-v1.json").read_text())
+    report = evaluate_four_arms(
+        target, rows, manifest, ranges,
+        profile_id="plo4-solver-two-raise-1", seat=1, registry=registry,
+    )
+    persisted = json.loads((ROOT / "research/strategy_generalization/results/"
+                            "fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json").read_text())
+    _assert_same_document(json.loads(json.dumps(report, allow_nan=False)), persisted)
