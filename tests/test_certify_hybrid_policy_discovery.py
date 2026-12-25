@@ -1,4 +1,5 @@
 import copy
+import csv
 import hashlib
 import json
 import shutil
@@ -18,6 +19,7 @@ from certify_hybrid_policy_discovery import (
     _load_profile_jobs,
     _source_matrix_digest,
     certify,
+    regenerate_delta_reports,
 )
 from solver_profiles import SolverProfileError
 
@@ -179,6 +181,10 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
                 "schema": "pe-plo4-tree-certification/v1",
                 "verdict": "certified",
                 "converged": True,
+                "mode": "exact",
+                "guarantee": "nash",
+                "exactness_scope": {"br_mode": "exact_best_response",
+                                    "all_legal_deviations": True},
                 "strategy_hash": profile["strategy_hash"],
                 "tree_hash": manifest["tree_hash"],
                 "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
@@ -199,3 +205,62 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
         ledgers.append(first)
 
     assert ledgers[0]["certificates"] == ledgers[1]["certificates"]
+
+
+@pytest.mark.parametrize("override", [
+    {"mode": "sampled"},
+    {"guarantee": "heuristic"},
+    {"exactness_scope": None},
+    {"exactness_scope": {"br_mode": "exact_best_response", "all_legal_deviations": False}},
+    {"exactness_scope": {"br_mode": "sampled", "all_legal_deviations": True}},
+])
+def test_certification_rejects_certificates_without_exact_scope(tmp_path, override):
+    artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
+    matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
+
+    def fake_run(argv, *, cwd, check, capture_output, text):
+        profile_path = tmp_path / argv[argv.index("--frozen-strategy") + 1]
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        candidate, model = profile_path.stem.removeprefix("hybrid-").split("__vs__", 1)
+        certificate = {
+            "schema": "pe-plo4-tree-certification/v1",
+            "verdict": "certified",
+            "converged": True,
+            "mode": "exact",
+            "guarantee": "nash",
+            "exactness_scope": {"br_mode": "exact_best_response",
+                                "all_legal_deviations": True},
+            "strategy_hash": profile["strategy_hash"],
+            "tree_hash": manifest["tree_hash"],
+            "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
+            "policy_value": {"chips": [0.0, matrix[
+                "candidate_ev_by_model_chips"][candidate][model]]},
+            "input": {},
+        }
+        certificate.update(override)
+        return SimpleNamespace(stdout=json.dumps(certificate))
+
+    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run), \
+            pytest.raises(SolverProfileError, match="exact best response"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+
+
+@pytest.mark.parametrize("generation,has_control_hashes", [
+    (None, True),
+    ("hybrid-policy-discovery-v5", True),
+    ("hybrid-policy-discovery-v4", False),
+])
+def test_control_rows_carry_their_policy_hash_except_in_published_generations(
+        tmp_path, generation, has_control_hashes):
+    published = ROOT / "research/strategy_generalization/results/hybrid-policy-discovery-v1"
+    matrix = json.loads((published / "hybrid-policy-ev-matrix-v1.json").read_text())
+    if generation is not None:
+        matrix["artifact_generation"] = generation
+    (tmp_path / "hybrid-policy-ev-matrix-v1.json").write_text(json.dumps(matrix))
+    regenerate_delta_reports(tmp_path)
+    with (tmp_path / "hybrid-policy-ev-matrix.csv").open(newline="") as handle:
+        hashes = {row["candidate"]: row["candidate_policy_sha256"]
+                  for row in csv.DictReader(handle)}
+    for control, source_hash in matrix["source_policy_hashes"].items():
+        assert hashes[control] == (source_hash if has_control_hashes else "")
+    assert hashes["A"] == matrix["candidate_policy_hashes"]["A"]

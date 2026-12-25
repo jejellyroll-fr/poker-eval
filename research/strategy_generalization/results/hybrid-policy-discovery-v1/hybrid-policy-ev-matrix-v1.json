@@ -70,16 +70,6 @@
       "target_solver_seat0": -0.7531413024246731,
       "underfold_stress_seat0": -0.7531413024246696
     },
-    "certified_transfer": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -2.4971222484953497,
-      "same_aggregate_different_combo_seat0": -2.1922971269658778,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -1.1638558097773988,
-      "target_solver_seat0": -2.114685186667371,
-      "underfold_stress_seat0": -0.783709108059746
-    },
     "none": {
       "certified_transfer_seat0": 0.0,
       "check_call_passive_seat0": 0.0,
@@ -89,26 +79,6 @@
       "target_mixed_fit_seat0": 0.0,
       "target_solver_seat0": 0.0,
       "underfold_stress_seat0": 0.0
-    },
-    "target_category_argmax": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 0.0,
-      "same_aggregate_different_combo_seat0": 0.0,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 0.0,
-      "target_solver_seat0": 0.0,
-      "underfold_stress_seat0": 0.0
-    },
-    "target_solver": {
-      "certified_transfer_seat0": -15.684422393508733,
-      "check_call_passive_seat0": 0.37996862269173803,
-      "overfold_stress_seat0": -9.154972667792054,
-      "same_aggregate_different_combo_seat0": -8.740202907524688,
-      "target_category_argmax_seat0": -15.684422393508733,
-      "target_mixed_fit_seat0": -8.437298584466838,
-      "target_solver_seat0": -8.711897919231683,
-      "underfold_stress_seat0": -7.248105249790939
     }
   },
   "candidate_coverage": {
@@ -355,130 +325,7 @@
       "underfold_stress_seat0": "sha256:96173abbf93061cd5ead88ad7597812d2a7cb6f8838f906c67c8098f0897131c"
     }
   },
-  "delta_semantics": "signed candidate root EV minus target_category_argmax root EV, in chips",
-  "delta_vs_argmax_chips": {
-    "A": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -0.8156346687359388,
-      "same_aggregate_different_combo_seat0": -0.5108095472064669,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 0.8558061428970163,
-      "target_solver_seat0": -0.43319760690796016,
-      "underfold_stress_seat0": 0.8977784716996631
-    },
-    "AB": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -1.7439809460706783,
-      "same_aggregate_different_combo_seat0": -1.4391558245412064,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -0.08271907180060367,
-      "target_solver_seat0": -1.3615438842426997,
-      "underfold_stress_seat0": -0.030567805635072887
-    },
-    "ABC": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -2.4971222484953497,
-      "same_aggregate_different_combo_seat0": -2.1922971269658778,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -1.1638558097773988,
-      "target_solver_seat0": -2.114685186667371,
-      "underfold_stress_seat0": -0.783709108059746
-    },
-    "AC": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -1.568775971160612,
-      "same_aggregate_different_combo_seat0": -1.26395084963114,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -0.22533059507977882,
-      "target_solver_seat0": -1.1863389093326333,
-      "underfold_stress_seat0": 0.14463716927499348
-    },
-    "B": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": -0.9283462773347395,
-      "same_aggregate_different_combo_seat0": -0.928346277334736,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -0.93852521469762,
-      "target_solver_seat0": -0.928346277334736,
-      "underfold_stress_seat0": -0.9283462773347395
-    },
-    "BC": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": -1.6814875797594109,
-      "same_aggregate_different_combo_seat0": -1.6814875797594127,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -2.0196619526744186,
-      "target_solver_seat0": -1.6814875797594127,
-      "underfold_stress_seat0": -1.681487579759409
-    },
-    "C": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": -0.7531413024246731,
-      "same_aggregate_different_combo_seat0": -0.7531413024246731,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -1.081136737976795,
-      "target_solver_seat0": -0.7531413024246731,
-      "underfold_stress_seat0": -0.7531413024246696
-    },
-    "certified_transfer": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701484,
-      "overfold_stress_seat0": -2.4971222484953497,
-      "same_aggregate_different_combo_seat0": -2.1922971269658778,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": -1.1638558097773988,
-      "target_solver_seat0": -2.114685186667371,
-      "underfold_stress_seat0": -0.783709108059746
-    },
-    "none": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 0.0,
-      "same_aggregate_different_combo_seat0": 0.0,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 0.0,
-      "target_solver_seat0": 0.0,
-      "underfold_stress_seat0": 0.0
-    },
-    "target_category_argmax": {
-      "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 0.0,
-      "same_aggregate_different_combo_seat0": 0.0,
-      "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 0.0,
-      "target_solver_seat0": 0.0,
-      "underfold_stress_seat0": 0.0
-    },
-    "target_solver": {
-      "certified_transfer_seat0": -15.684422393508733,
-      "check_call_passive_seat0": 0.37996862269173803,
-      "overfold_stress_seat0": -9.154972667792054,
-      "same_aggregate_different_combo_seat0": -8.740202907524688,
-      "target_category_argmax_seat0": -15.684422393508733,
-      "target_mixed_fit_seat0": -8.437298584466838,
-      "target_solver_seat0": -8.711897919231683,
-      "underfold_stress_seat0": -7.248105249790939
-    }
-  },
   "evaluation_kind": "retrospective_in_sample_fixed_policy_root_ev",
-  "finite_model_ev_equivalence_classes": [
-    [
-      "ABC",
-      "certified_transfer"
-    ],
-    [
-      "none",
-      "target_category_argmax"
-    ]
-  ],
   "hero_seat": 1,
   "intervention_count": {
     "A": 1,
@@ -6248,14 +6095,6 @@
     "2995114848b671157329f8e7c197b2ebfbeaf2155a26b2902fee2bf5eff96e99",
     "ac62a3f58fd160cf141dc0740bdc7a300d1df3f37e8f52790163cfa5ee470a7c"
   ],
-  "report_correction": {
-    "delta_count": 88,
-    "dominance_candidate_count": 11,
-    "legacy_artifact_history": "prior serialized report remains available in git history",
-    "native_certificate_values_changed": false,
-    "root_evs_changed": false,
-    "scope": "signed deltas and all-candidate finite-model dominance/equivalence"
-  },
   "schema": "pe-hybrid-policy-ev-matrix/v1",
   "source_file_sha256": {
     "certified_transfer": "2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54",
@@ -6271,8 +6110,8 @@
   },
   "weak_dominance": [
     {
-      "dominant": "A",
-      "dominated": "AB",
+      "dominant": "none",
+      "dominated": "B",
       "strict_models": [
         "target_solver_seat0",
         "target_mixed_fit_seat0",
@@ -6282,8 +6121,8 @@
       ]
     },
     {
-      "dominant": "A",
-      "dominated": "ABC",
+      "dominant": "none",
+      "dominated": "C",
       "strict_models": [
         "target_solver_seat0",
         "target_mixed_fit_seat0",
@@ -6293,8 +6132,8 @@
       ]
     },
     {
-      "dominant": "A",
-      "dominated": "AC",
+      "dominant": "none",
+      "dominated": "BC",
       "strict_models": [
         "target_solver_seat0",
         "target_mixed_fit_seat0",
@@ -6317,6 +6156,28 @@
     },
     {
       "dominant": "A",
+      "dominated": "AB",
+      "strict_models": [
+        "target_solver_seat0",
+        "target_mixed_fit_seat0",
+        "overfold_stress_seat0",
+        "underfold_stress_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "dominant": "A",
+      "dominated": "AC",
+      "strict_models": [
+        "target_solver_seat0",
+        "target_mixed_fit_seat0",
+        "overfold_stress_seat0",
+        "underfold_stress_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "dominant": "A",
       "dominated": "BC",
       "strict_models": [
         "target_solver_seat0",
@@ -6329,31 +6190,6 @@
     },
     {
       "dominant": "A",
-      "dominated": "certified_transfer",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "A",
-      "dominated": "target_solver",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "target_category_argmax_seat0",
-        "certified_transfer_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "dominant": "AB",
       "dominated": "ABC",
       "strict_models": [
         "target_solver_seat0",
@@ -6361,98 +6197,6 @@
         "overfold_stress_seat0",
         "underfold_stress_seat0",
         "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "AB",
-      "dominated": "certified_transfer",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "AB",
-      "dominated": "target_solver",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "target_category_argmax_seat0",
-        "certified_transfer_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "dominant": "ABC",
-      "dominated": "certified_transfer",
-      "strict_models": []
-    },
-    {
-      "dominant": "ABC",
-      "dominated": "target_solver",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "target_category_argmax_seat0",
-        "certified_transfer_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "dominant": "AC",
-      "dominated": "ABC",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "AC",
-      "dominated": "BC",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0",
-        "check_call_passive_seat0"
-      ]
-    },
-    {
-      "dominant": "AC",
-      "dominated": "certified_transfer",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "AC",
-      "dominated": "target_solver",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "target_category_argmax_seat0",
-        "certified_transfer_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0",
-        "check_call_passive_seat0"
       ]
     },
     {
@@ -6478,18 +6222,22 @@
       ]
     },
     {
-      "dominant": "certified_transfer",
+      "dominant": "AB",
       "dominated": "ABC",
-      "strict_models": []
-    },
-    {
-      "dominant": "certified_transfer",
-      "dominated": "target_solver",
       "strict_models": [
         "target_solver_seat0",
         "target_mixed_fit_seat0",
-        "target_category_argmax_seat0",
-        "certified_transfer_seat0",
+        "overfold_stress_seat0",
+        "underfold_stress_seat0",
+        "same_aggregate_different_combo_seat0"
+      ]
+    },
+    {
+      "dominant": "AC",
+      "dominated": "BC",
+      "strict_models": [
+        "target_solver_seat0",
+        "target_mixed_fit_seat0",
         "overfold_stress_seat0",
         "underfold_stress_seat0",
         "same_aggregate_different_combo_seat0",
@@ -6497,8 +6245,8 @@
       ]
     },
     {
-      "dominant": "none",
-      "dominated": "B",
+      "dominant": "AC",
+      "dominated": "ABC",
       "strict_models": [
         "target_solver_seat0",
         "target_mixed_fit_seat0",
@@ -6506,71 +6254,6 @@
         "underfold_stress_seat0",
         "same_aggregate_different_combo_seat0"
       ]
-    },
-    {
-      "dominant": "none",
-      "dominated": "BC",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "none",
-      "dominated": "C",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "none",
-      "dominated": "target_category_argmax",
-      "strict_models": []
-    },
-    {
-      "dominant": "target_category_argmax",
-      "dominated": "B",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "target_category_argmax",
-      "dominated": "BC",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "target_category_argmax",
-      "dominated": "C",
-      "strict_models": [
-        "target_solver_seat0",
-        "target_mixed_fit_seat0",
-        "overfold_stress_seat0",
-        "underfold_stress_seat0",
-        "same_aggregate_different_combo_seat0"
-      ]
-    },
-    {
-      "dominant": "target_category_argmax",
-      "dominated": "none",
-      "strict_models": []
     }
   ]
 }

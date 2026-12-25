@@ -232,6 +232,14 @@ def certify(
         native_expected_hash = expected_hash
         if not native_expected_hash.startswith("sha256:"):
             native_expected_hash = "sha256:" + native_expected_hash
+        scope = certificate.get("exactness_scope")
+        _require(certificate.get("mode") == "exact"
+                 and certificate.get("guarantee") == "nash"
+                 and isinstance(scope, dict)
+                 and scope.get("br_mode") == "exact_best_response"
+                 and scope.get("all_legal_deviations") is True,
+                 f"certificate is not an exact best response over all deviations: "
+                 f"{profile_path.name}")
         _require(certificate.get("strategy_hash") == native_expected_hash,
                  f"native policy identity differs for {profile_path.name}")
         _require(certificate.get("tree_hash") == manifest.get("tree_hash"),
@@ -348,12 +356,23 @@ def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
             "finite_model_ev_equivalence_class_count": len(equivalence)}
 
 
+# Published before control rows carried their policy hash. Their CSV bytes are
+# kept reproducible; the hashes are in each matrix's source_policy_hashes.
+_CSV_WITHOUT_CONTROL_HASHES = frozenset(
+    f"hybrid-policy-discovery-{version}{suffix}"
+    for version in ("v3", "v4") for suffix in ("", "-registry-v2")
+)
+
+
 def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
     deltas = _signed_delta_matrix(matrix)
     rows_by_pair = {
         (row["candidate"], row["model"]): row
         for row in matrix["native_certificates"]["certificates"]
     }
+    csv_policy_hashes = dict(matrix.get("candidate_policy_hashes", {}))
+    if matrix.get("artifact_generation") not in _CSV_WITHOUT_CONTROL_HASHES:
+        csv_policy_hashes = {**matrix.get("source_policy_hashes", {}), **csv_policy_hashes}
     csv_path = artifact_dir / "hybrid-policy-ev-matrix.csv"
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=[
@@ -371,7 +390,7 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
                     "root_ev_chips": format(float(ev), ".17g"),
                     "delta_vs_argmax_chips": format(deltas[candidate][model], ".17g"),
                     "intervention_count": matrix.get("intervention_count", {}).get(candidate, 0),
-                    "candidate_policy_sha256": matrix.get("candidate_policy_hashes", {}).get(candidate, ""),
+                    "candidate_policy_sha256": csv_policy_hashes.get(candidate, ""),
                     "combined_policy_sha256": matrix.get("combined_policy_hashes", {}).get(
                         candidate, {}
                     ).get(model, ""),

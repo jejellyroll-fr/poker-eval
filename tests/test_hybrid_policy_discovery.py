@@ -262,3 +262,26 @@ def test_v4_writers_bind_current_source_matrix_and_keep_versioned_names(tmp_path
             "hybrid-policy-ev-matrix-v4.json").is_file()
     assert (tmp_path / "hybrid-policy-discovery-v4-registry-v2" /
             "hybrid-policy-ev-matrix-v4.json").is_file()
+
+
+@pytest.mark.parametrize("version,frozen,corrected", [
+    (1, "ddb5a27556ab7b2e5c1493e1bd9c9cbf57c9b7df1c5910f24c171bd2eca2663b",
+     "8d205d7776b13cea"),
+    (2, "8fd9337cd72067373babdeddf9e24cd0896fbcdf661a035ef47945257653efbc",
+     "bddd2b9795b02c4e"),
+])
+def test_corrected_generation_supersedes_without_rewriting_the_frozen_one(
+        version, frozen, corrected):
+    results = ROOT / "research/strategy_generalization/results"
+    name = f"hybrid-policy-ev-matrix-v{version}.json"
+    old_dir = results / f"hybrid-policy-discovery-v{version}"
+    new_dir = results / f"hybrid-policy-discovery-v{version}-corrected"
+    old_bytes = (old_dir / name).read_bytes()
+    new_bytes = (new_dir / name).read_bytes()
+    assert hashlib.sha256(old_bytes).hexdigest() == frozen
+    assert hashlib.sha256(new_bytes).hexdigest().startswith(corrected)
+    old, new = json.loads(old_bytes), json.loads(new_bytes)
+    assert new["candidate_ev_by_model_chips"] == old["candidate_ev_by_model_chips"]
+    for row in new["native_certificates"]["certificates"]:
+        certificate = row["certificate_path"]
+        assert (new_dir / certificate).read_bytes() == (old_dir / certificate).read_bytes()
