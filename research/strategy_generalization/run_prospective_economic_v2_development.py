@@ -11,10 +11,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-heldout-v2.json"
 PROTOCOL = ROOT / "research/strategy_generalization/results/prospective-economic-protocol-v2.json"
+REFERENCE_GENERATION = ROOT / "research/strategy_generalization/results/prospective-economic-v2-reference-generation-r1.json"
 OUTPUT_DIR = ROOT / "research/strategy_generalization/results/prospective-economic-v2-development"
 REPORT = ROOT / "research/strategy_generalization/results/prospective-economic-development-run-v2.json"
 FROZEN_FIXTURE_SHA256 = "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f"
 FROZEN_PROTOCOL_SHA256 = "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5"
+FROZEN_REFERENCE_GENERATION_SHA256 = "8f856ac7cb9650c0be8c0a7d212cb6bac856db74fb48d681f3ca9ea63f849db7"
+FROZEN_NATIVE_LANE_SHA256 = "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8"
 
 
 def sha256(path: Path) -> str:
@@ -41,8 +44,31 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         raise ValueError("protocol bytes differ from the frozen v2 preregistration")
     if protocol.get("execution_status") != "NOT EXECUTED":
         raise ValueError("protocol must be unexecuted before development run")
+    reference_generation_bytes = REFERENCE_GENERATION.read_bytes()
+    reference_generation_hash = hashlib.sha256(reference_generation_bytes).hexdigest()
+    if reference_generation_hash != FROZEN_REFERENCE_GENERATION_SHA256:
+        raise ValueError("reference-generation bytes differ from the frozen v2 generation")
+    reference_generation_document = json.loads(reference_generation_bytes)
+    generation = reference_generation_document.get("reference_generation")
+    if (reference_generation_document.get("schema") !=
+            "pe-555-prospective-economic-protocol/v2" or not isinstance(generation, dict)):
+        raise ValueError("unsupported v2 native reference-generation document")
+    if generation.get("schema") != "pe-555-economic-native-reference-generation/v1":
+        raise ValueError("unsupported native reference-generation schema")
+    if generation.get("status") != "FROZEN_BEFORE_REFERENCE_RUN":
+        raise ValueError("native reference generation was not frozen before execution")
+    if generation.get("parent_protocol_sha256") != protocol_hash:
+        raise ValueError("reference generation is not bound to the frozen v2 protocol")
+    if generation.get("fixture_sha256") != fixture_hash:
+        raise ValueError("reference generation is not bound to the frozen v2 fixture")
+    expected_lane_hash = generation.get("native_lane_binary_sha256")
+    if expected_lane_hash != FROZEN_NATIVE_LANE_SHA256:
+        raise ValueError("reference generation does not declare the frozen native lane identity")
     if not lane.is_file():
         raise FileNotFoundError(f"native solver binary not found: {lane}")
+    binary_hash = sha256(lane)
+    if binary_hash != expected_lane_hash:
+        raise ValueError("native solver binary differs from the frozen reference-generation SHA-256")
     development = [context for context in fixture["contexts"]
                    if context["split"] == "development"]
     if len(development) != 4:
@@ -55,7 +81,6 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
     if REPORT.exists():
         raise FileExistsError(f"development report already exists: {REPORT}")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    binary_hash = sha256(lane)
     records: list[dict[str, Any]] = []
     for context in development:
         prefix = OUTPUT_DIR / context["context_id"]
@@ -139,6 +164,7 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         "runner_source_sha256": sha256(Path(__file__).resolve()),
         "protocol_sha256": sha256(PROTOCOL),
         "fixture_sha256": sha256(FIXTURE),
+        "reference_generation_sha256": reference_generation_hash,
         "native_lane_binary_sha256": binary_hash,
         "development_context_count": len(records),
         "validation_or_final_test_executed": False,

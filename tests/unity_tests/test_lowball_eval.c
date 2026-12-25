@@ -6,7 +6,10 @@
  */
 
 #include "unity.h"
+#include <stdio.h>
 #include <poker_eval/core/poker_defs.h>
+#include <poker_eval/core/eval.h>
+#include <poker_eval/core/low_eval.h>
 #include <poker_eval/deck/deck_std.h>
 #include <poker_eval/games/eval_low.h>
 #include <poker_eval/games/eval_low27.h>
@@ -245,6 +248,145 @@ static void test_lowball27_comparison(void) {
   TEST_ASSERT_TRUE(val1 < val2);
 }
 
+/* Aces are high in 2-7, including when all five ranks share a suit. */
+static void test_lowball27_ace_wheel(void) {
+  for (int suit = 0; suit < StdDeck_Suit_COUNT; ++suit) {
+    StdDeck_CardMask suited;
+    StdDeck_CardMask_RESET(suited);
+    add_card(&suited, StdDeck_Rank_ACE, suit);
+    for (int rank = StdDeck_Rank_2; rank <= StdDeck_Rank_5; ++rank)
+      add_card(&suited, rank, suit);
+    TEST_ASSERT_EQUAL_INT(StdRules_HandType_FLUSH,
+        HandVal_HANDTYPE(StdDeck_Lowball27_EVAL_N(suited, 5)));
+    TEST_ASSERT_EQUAL_INT(StdRules_HandType_STFLUSH,
+        HandVal_HANDTYPE(StdDeck_StdRules_EVAL_N(suited, 5)));
+  }
+
+  StdDeck_CardMask wheel, pair, straight;
+  StdDeck_CardMask_RESET(wheel);
+  add_card(&wheel, StdDeck_Rank_ACE, StdDeck_Suit_SPADES);
+  add_card(&wheel, StdDeck_Rank_2, StdDeck_Suit_DIAMONDS);
+  add_card(&wheel, StdDeck_Rank_3, StdDeck_Suit_CLUBS);
+  add_card(&wheel, StdDeck_Rank_4, StdDeck_Suit_HEARTS);
+  add_card(&wheel, StdDeck_Rank_5, StdDeck_Suit_SPADES);
+  StdDeck_CardMask_RESET(pair);
+  add_card(&pair, StdDeck_Rank_KING, StdDeck_Suit_CLUBS);
+  add_card(&pair, StdDeck_Rank_KING, StdDeck_Suit_DIAMONDS);
+  add_card(&pair, StdDeck_Rank_3, StdDeck_Suit_HEARTS);
+  add_card(&pair, StdDeck_Rank_4, StdDeck_Suit_SPADES);
+  add_card(&pair, StdDeck_Rank_6, StdDeck_Suit_SPADES);
+  StdDeck_CardMask_RESET(straight);
+  for (int rank = StdDeck_Rank_2; rank <= StdDeck_Rank_6; ++rank)
+    add_card(&straight, rank, StdDeck_Suit_HEARTS);
+  TEST_ASSERT_EQUAL_INT(StdRules_HandType_NOPAIR,
+      HandVal_HANDTYPE(StdDeck_Lowball27_EVAL_N(wheel, 5)));
+  TEST_ASSERT_EQUAL_INT(StdRules_HandType_STRAIGHT,
+      HandVal_HANDTYPE(StdDeck_StdRules_EVAL_N(wheel, 5)));
+  TEST_ASSERT_EQUAL_INT(StdRules_HandType_STFLUSH,
+      HandVal_HANDTYPE(StdDeck_Lowball27_EVAL_N(straight, 5)));
+  TEST_ASSERT_TRUE(pe_eval_low_27(wheel) < pe_eval_low_27(pair));
+}
+
+/* Independent classifier using rank frequencies and ordinary adjacency.
+ * Rank indices run from deuce through ace, so the wheel is not consecutive. */
+static int low27_reference_category(const int cards[5]) {
+  int ranks[StdDeck_Rank_COUNT] = {0};
+  int flush = 1, distinct = 0, pairs = 0, trips = 0, quads = 0;
+  int first = StdDeck_Rank_COUNT, last = -1;
+  for (int i = 0; i < 5; ++i) {
+    int rank = StdDeck_RANK(cards[i]);
+    ++ranks[rank];
+    if (StdDeck_SUIT(cards[i]) != StdDeck_SUIT(cards[0])) flush = 0;
+    if (rank < first) first = rank;
+    if (rank > last) last = rank;
+  }
+  for (int rank = 0; rank < StdDeck_Rank_COUNT; ++rank) {
+    distinct += ranks[rank] != 0;
+    pairs += ranks[rank] == 2;
+    trips += ranks[rank] == 3;
+    quads += ranks[rank] == 4;
+  }
+  int straight = distinct == 5 && last - first == 4;
+  if (straight && flush) return StdRules_HandType_STFLUSH;
+  if (quads) return StdRules_HandType_QUADS;
+  if (trips && pairs) return StdRules_HandType_FULLHOUSE;
+  if (flush) return StdRules_HandType_FLUSH;
+  if (straight) return StdRules_HandType_STRAIGHT;
+  if (trips) return StdRules_HandType_TRIPS;
+  if (pairs == 2) return StdRules_HandType_TWOPAIR;
+  if (pairs == 1) return StdRules_HandType_ONEPAIR;
+  return StdRules_HandType_NOPAIR;
+}
+
+static void test_lowball27_exhaustive_categories(void) {
+  unsigned counts[9] = {0};
+  const unsigned expected[9] = {
+      1303560, 1098240, 123552, 54912, 9180, 5112, 3744, 624, 36
+  };
+  for (int a = 0; a < 48; ++a)
+    for (int b = a + 1; b < 49; ++b)
+      for (int c = b + 1; c < 50; ++c)
+        for (int d = c + 1; d < 51; ++d)
+          for (int e = d + 1; e < 52; ++e) {
+            int cards[5] = {a, b, c, d, e};
+            StdDeck_CardMask hand;
+            StdDeck_CardMask_RESET(hand);
+            for (int i = 0; i < 5; ++i) StdDeck_CardMask_SET(hand, cards[i]);
+            int category = low27_reference_category(cards);
+            int native = HandVal_HANDTYPE(StdDeck_Lowball27_EVAL_N(hand, 5));
+            int public_category = HandVal_HANDTYPE(pe_eval_low_27(hand));
+            if (category != native || category != public_category) {
+              char message[128];
+              snprintf(message, sizeof(message),
+                  "cards %d,%d,%d,%d,%d: expected %d, native %d, public %d",
+                  a, b, c, d, e, category, native, public_category);
+              TEST_FAIL_MESSAGE(message);
+            }
+            ++counts[category];
+          }
+  for (int category = 0; category < 9; ++category)
+    TEST_ASSERT_EQUAL_UINT(expected[category], counts[category]);
+}
+
+/* Check the public best-of path against explicit five-card subsets. */
+static void test_lowball27_best_of_six_and_seven(void) {
+  unsigned state = 756;
+  for (int n = 6; n <= 7; ++n) {
+    for (int trial = 0; trial < 2000; ++trial) {
+      int cards[7], used[52] = {0};
+      StdDeck_CardMask hand;
+      StdDeck_CardMask_RESET(hand);
+      for (int i = 0; i < n; ++i) {
+        int card;
+        do {
+          state = 1664525u * state + 1013904223u;
+          card = (int)((state >> 8) % 52);
+        } while (used[card]);
+        used[card] = 1;
+        cards[i] = card;
+        StdDeck_CardMask_SET(hand, card);
+      }
+      HandVal best = (HandVal)~0u;
+      for (int a = 0; a < n - 4; ++a)
+        for (int b = a + 1; b < n - 3; ++b)
+          for (int c = b + 1; c < n - 2; ++c)
+            for (int d = c + 1; d < n - 1; ++d)
+              for (int e = d + 1; e < n; ++e) {
+                StdDeck_CardMask five;
+                StdDeck_CardMask_RESET(five);
+                StdDeck_CardMask_SET(five, cards[a]);
+                StdDeck_CardMask_SET(five, cards[b]);
+                StdDeck_CardMask_SET(five, cards[c]);
+                StdDeck_CardMask_SET(five, cards[d]);
+                StdDeck_CardMask_SET(five, cards[e]);
+                HandVal value = StdDeck_Lowball27_EVAL_N(five, 5);
+                if (value < best) best = value;
+              }
+      TEST_ASSERT_EQUAL_UINT32(best, pe_eval_low_27(hand));
+    }
+  }
+}
+
 int main(void) {
   UNITY_BEGIN();
 
@@ -266,6 +408,9 @@ int main(void) {
 
   /* Comparisons */
   RUN_TEST(test_lowball27_comparison);
+  RUN_TEST(test_lowball27_ace_wheel);
+  RUN_TEST(test_lowball27_exhaustive_categories);
+  RUN_TEST(test_lowball27_best_of_six_and_seven);
 
   return UNITY_END();
 }
