@@ -27,6 +27,11 @@ shares for blocker removal, showdown strength or opponent reaction. The bundle
 also records unsupported population-level and causal claims without attaching
 numeric values to them.
 
+The "target solver" policy is a frozen profile, not an equilibrium: its
+certified NashConv is 11.98 chips on a 52-chip pot. The certificates measure
+exact best responses against it; comparisons with it hold for this particular
+strategy only.
+
 The schema is offline and has no provider or LLM dependency. A future consumer
 such as fpdb-3, PreflopAdvisor or poker-claims-lab can read the stable evidence
 IDs and structured claims, but this change does not modify those repositories

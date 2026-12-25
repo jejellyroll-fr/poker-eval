@@ -178,3 +178,55 @@ def test_a_claimed_action_that_the_policies_do_not_play_is_rejected():
     with pytest.raises(ValueError, match="pattern is not supported"):
         strategy_explanations.require_claimed_actions(
             examples, 0, "AcAhKcKh", "check", "bet:0.5")
+
+
+def _forge(tmp_path: Path, key: str, mutate) -> Path:
+    bundle = _checked_in_bundle()
+    staged, destination = _stage_evidence(tmp_path, bundle)
+    path = (destination / bundle["evidence"][key]["path"]).resolve()
+    document = json.loads(path.read_text(encoding="utf-8"))
+    mutate(document)
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return staged
+
+
+def _foreign_root_reference(document):
+    row = next(item for item in document["results"] if item["label"] == "target_solver-seat1")
+    row["candidate_policy_hash"] = "sha256:" + "0" * 64
+
+
+def _foreign_complete_reference(document):
+    document["results"]["target_solver"]["policy_hash"] = "sha256:" + "0" * 64
+
+
+def _foreign_blocker_row(seat, arm):
+    def mutate(document):
+        row = next(item for item in document["rows"]
+                   if item["hero_seat"] == seat and item["arm"] == arm)
+        row["strategy_hash"] = "sha256:" + "0" * 64
+    return mutate
+
+
+def _foreign_row_ranges(document):
+    profile = next(item for item in document["profiles"]
+                   if item["profile_id"] == "plo4-solver-two-raise-1")
+    profile["ranges"].reverse()
+
+
+@pytest.mark.parametrize("key, mutate, message", [
+    ("root_certificates", _foreign_root_reference, "root certificate policy provenance"),
+    ("complete_profile_certificates", _foreign_complete_reference, "complete profile certificate"),
+    ("blocker_certificates", _foreign_blocker_row(1, "A"), "blocker certificate policy"),
+    ("blocker_certificates", _foreign_blocker_row(0, "D"), "blocker certificate policy"),
+    ("rows", _foreign_row_ranges, "range hashes"),
+])
+def test_bundle_rejects_evidence_about_another_policy(tmp_path: Path, key, mutate, message):
+    with pytest.raises(ValueError, match=message):
+        build_bundle(_forge(tmp_path, key, mutate))
+
+
+def test_bundle_states_that_the_reference_is_not_an_equilibrium():
+    bundle = _checked_in_bundle()
+    tradeoff = bundle["verified_patterns"]["nominal_ev_and_exploitability_tradeoff"]
+    assert tradeoff["target_solver_nashconv_chips"] > 1.0
+    assert any("not an equilibrium" in line for line in bundle["validity_boundaries"])
