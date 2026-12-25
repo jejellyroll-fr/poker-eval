@@ -341,7 +341,12 @@ def evaluate_four_arms(
     if (adapter_report.get("tree_hash") != manifest.get("tree_hash") or
             adapter_report.get("strategy_hash") != target.get("strategy_hash")):
         raise SolverProfileError("blocker adapter artifact provenance differs from target")
+    reference_gap = results["frozen_solver_reference"]["nashconv_chips"]
     return {"schema": "pe-plo4-solver-blocker-ablation/v1",
+            "reference_policy_status": (
+                f"frozen_solver_reference has NashConv {reference_gap:.4f} chips: it is not "
+                "an equilibrium, and a certificate's guarantee=nash field describes the "
+                "best-response measurement, not this profile"),
             "metadata": metadata, "arms": results,
             "hero_conditioned_blocker_contexts": conditioned_contexts,
             "independent_blocker_adapter_audit": {

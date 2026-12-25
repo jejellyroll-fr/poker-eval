@@ -8518,6 +8518,7 @@
       "nuts_blocker_only_heuristic"
     ]
   ],
+  "reference_policy_status": "frozen_solver_reference has NashConv 11.9788 chips: it is not an equilibrium, and a certificate's guarantee=nash field describes the best-response measurement, not this profile",
   "schema": "pe-plo4-solver-blocker-ablation/v1",
   "scope": {
     "actual_population_models": false,

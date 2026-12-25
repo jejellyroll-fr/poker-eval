@@ -14544,6 +14544,7 @@
   ],
   "reach_audit_max_abs_delta": 1.3877787807814457e-17,
   "reach_values_status": "SUPPORTED: all 80 combo-node reach values reconstructed from explicit ranges and policy paths; maximum absolute delta versus export is reported in reach_audit_max_abs_delta",
+  "reference_policy_status": "the frozen solver profile has certified NashConv 11.9788 chips: it is not an equilibrium",
   "schema": "pe-plo4-blocker-context-reconstruction/v1",
   "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
   "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",

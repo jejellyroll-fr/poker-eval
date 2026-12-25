@@ -132,6 +132,8 @@ def test_seat_zero_uses_seat_one_opponent_nodes_and_stress_models():
     assert all(model_id.endswith("seat1") for model_id in finite["model_weights"])
     assert len(finite["model_weights"]) == 7
     assert finite["prior"].startswith("uniform over the seven ")
+    assert report["reference_policy_status"].startswith(
+        "frozen_solver_reference has NashConv 11.9788 chips: it is not an equilibrium")
 
 
 def test_report_publication_is_idempotent_and_refuses_overwrite(tmp_path: Path):
