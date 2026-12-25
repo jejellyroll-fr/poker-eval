@@ -1,7 +1,10 @@
 """Independently verify expanded hybrid minimax primal and dual witnesses.
 
 This module uses only persisted numeric matrices and solution documents. It
-does not call the production minimax solver or any policy EV traversal.
+does not call the production minimax solver or any policy EV traversal. The
+declared binary64 values are recombined in exact rational arithmetic and every
+chip comparison is relative to the quantity compared, so a solution is judged
+the same way at any chip scale and whatever unrelated payoffs the matrix holds.
 """
 
 from __future__ import annotations
@@ -10,8 +13,14 @@ import argparse
 import hashlib
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
+
+# Declared criterion for listing a model as binding: its slack is within
+# ACTIVE_ABS_CHIPS * min(1, objective) + ACTIVE_REL * objective.
+ACTIVE_ABS_CHIPS = Fraction(1, 10**10)
+ACTIVE_REL = Fraction(1, 10**12)
 
 
 class OracleError(ValueError):
@@ -37,12 +46,31 @@ def require_matrix_binding(solution: dict[str, Any], matrix_sha: str) -> None:
              "solution is bound to a different full matrix generation")
 
 
-def _distribution(values: dict[str, float], label: str, tolerance: float) -> None:
+def _exact(value: Any, label: str) -> Fraction:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise OracleError(f"{label} is not a finite number") from error
+    _require(math.isfinite(number), f"{label} is not a finite number")
+    return Fraction(number)
+
+
+def _chips(value: Fraction) -> float:
+    try:
+        return float(value)
+    except OverflowError as error:
+        raise OracleError("a value is outside the finite chip range") from error
+
+
+def _distribution(values: dict[str, Any], label: str, tolerance: Fraction) -> dict[str, Fraction]:
+    """Return the exactly normalized distribution behind rounded probabilities."""
     _require(bool(values), f"{label} is empty")
-    _require(all(math.isfinite(value) and value >= -tolerance
-                 for value in values.values()), f"{label} is infeasible")
-    _require(abs(sum(values.values()) - 1.0) <= tolerance,
-             f"{label} does not sum to one")
+    exact = {key: _exact(value, label) for key, value in values.items()}
+    _require(all(value >= -tolerance for value in exact.values()), f"{label} is infeasible")
+    _require(abs(sum(exact.values()) - 1) <= tolerance, f"{label} does not sum to one")
+    clipped = {key: max(value, Fraction(0)) for key, value in exact.items()}
+    total = sum(clipped.values())
+    return {key: value / total for key, value in clipped.items()}
 
 
 def verify(
@@ -52,14 +80,21 @@ def verify(
     tolerance: float = 1e-9,
     dual_witness: dict[str, float] | None = None,
 ) -> dict[str, Any]:
+    """Certify a mixture by weak duality; `tolerance` is relative."""
+    relative = _exact(tolerance, "tolerance")
+    _require(relative >= 0, "tolerance must be nonnegative")
+
+    def close(reported: Any, expected: Fraction, label: str) -> bool:
+        return abs(_exact(reported, label) - expected) <= relative * abs(expected)
+
     values = matrix_report.get("candidate_ev_by_model_chips")
     _require(isinstance(values, dict) and bool(values), "EV matrix is missing")
     candidates = sorted(values)
     models = sorted(next(iter(values.values())))
     _require(all(set(row) == set(models) for row in values.values()),
              "EV matrix dimensions differ")
-    _require(all(math.isfinite(float(value)) for row in values.values()
-                 for value in row.values()), "EV matrix contains nonfinite values")
+    exact = {candidate: {model: _exact(values[candidate][model], f"EV {candidate}/{model}")
+                         for model in models} for candidate in candidates}
     _require(set(solution.get("candidate_ids", [])) == set(candidates),
              "candidate identity set differs")
     _require(set(solution.get("opponent_model_ids", [])) == set(models),
@@ -68,17 +103,15 @@ def verify(
         _require(set(solution["candidate_ev_by_model_chips"][candidate]) == set(models),
                  "solution matrix dimensions differ")
         for model in models:
-            _require(math.isclose(float(solution["candidate_ev_by_model_chips"][candidate][model]),
-                                  float(values[candidate][model]), rel_tol=0.0,
-                                  abs_tol=tolerance),
+            _require(_exact(solution["candidate_ev_by_model_chips"][candidate][model],
+                            f"solution EV {candidate}/{model}") == exact[candidate][model],
                      f"solution EV changed for {candidate}/{model}")
-    best = {model: max(float(values[candidate][model]) for candidate in candidates)
-            for model in models}
-    regret = {candidate: {model: best[model] - float(values[candidate][model])
-                          for model in models} for candidate in candidates}
+    best = {model: max(exact[candidate][model] for candidate in candidates) for model in models}
+    regret = {candidate: {model: best[model] - exact[candidate][model] for model in models}
+              for candidate in candidates}
     groups_by_row: dict[tuple[float, ...], list[str]] = {}
     for candidate in candidates:
-        signature = tuple(float(values[candidate][model]) for model in models)
+        signature = tuple(exact[candidate][model] for model in models)
         groups_by_row.setdefault(signature, []).append(candidate)
     equivalent_candidate_groups = [group for group in groups_by_row.values() if len(group) > 1]
     if solution.get("schema") == "pe-mixed-minimax-regret/v2":
@@ -86,40 +119,33 @@ def verify(
                  "equivalent candidate groups differ")
     for candidate in candidates:
         for model in models:
-            _require(math.isclose(regret[candidate][model],
-                                  float(solution["regret_by_pure_candidate_and_model_chips"][candidate][model]),
-                                  rel_tol=0.0, abs_tol=tolerance),
+            _require(close(solution["regret_by_pure_candidate_and_model_chips"][candidate][model],
+                           regret[candidate][model], f"regret {candidate}/{model}"),
                      f"regret differs for {candidate}/{model}")
 
-    weights = {key: float(value) for key, value in solution["candidate_weights"].items()}
-    _require(set(weights) == set(candidates), "primal candidate support identity differs")
-    _distribution(weights, "primal mixture", tolerance)
+    _require(set(solution["candidate_weights"]) == set(candidates),
+             "primal candidate support identity differs")
+    weights = _distribution(solution["candidate_weights"], "primal mixture", relative)
     primal_by_model = {
-        model: sum(weights[candidate] * regret[candidate][model]
-                   for candidate in candidates)
+        model: sum(weights[candidate] * regret[candidate][model] for candidate in candidates)
         for model in models
     }
-    objective = float(solution["worst_case_expected_regret_chips"])
     primal_objective = max(primal_by_model.values())
-    _require(math.isfinite(objective) and objective >= -tolerance,
-             "reported objective is invalid")
-    _require(abs(primal_objective - objective) <= tolerance,
+    _require(close(solution["worst_case_expected_regret_chips"], primal_objective,
+                   "reported objective"),
              "reported objective does not bound the primal mixture")
-    active = [model for model, value in primal_by_model.items()
-              if abs(value - primal_objective) <= tolerance]
-    reported_active = set(solution.get("active_worst_case_models", []))
-    _require(set(active) == reported_active, "active constraint set differs")
+    slack = ACTIVE_ABS_CHIPS * min(Fraction(1), primal_objective) + ACTIVE_REL * primal_objective
+    active = [model for model, value in primal_by_model.items() if primal_objective - value <= slack]
+    _require(set(active) == set(solution.get("active_worst_case_models", [])),
+             "active constraint set differs")
 
-    positive = [candidate for candidate, value in weights.items() if value > tolerance]
+    positive = [candidate for candidate, value in weights.items() if value > 0]
     positive_groups = [group for group in groups_by_row.values()
-                       if any(weights[candidate] > tolerance for candidate in group)]
+                       if any(weights[candidate] > 0 for candidate in group)]
     dual_models = sorted(active)
-    computed_dual = {model: 0.0 for model in models}
     if dual_witness is not None:
         _require(set(dual_witness) == set(models), "dual witness model identity differs")
-        supplied = {key: float(value) for key, value in dual_witness.items()}
-        _distribution(supplied, "supplied dual witness", tolerance)
-        computed_dual = supplied
+        computed_dual = _distribution(dual_witness, "dual witness", relative)
     else:
         _require(len(positive_groups) == 2,
                  "a dual witness is required for primal support sizes other than two distinct EV rows")
@@ -129,23 +155,25 @@ def verify(
         model_a, model_b = dual_models
         slope = ((regret[first][model_a] - regret[second][model_a]) -
                  (regret[first][model_b] - regret[second][model_b]))
-        _require(abs(slope) > 1e-14, "dual support equations are degenerate")
+        _require(slope != 0, "dual support equations are degenerate")
         y_a = (regret[second][model_b] - regret[first][model_b]) / slope
-        y_b = 1.0 - y_a
-        computed_dual[model_a], computed_dual[model_b] = y_a, y_b
-    _distribution(computed_dual, "dual witness", tolerance)
+        _require(0 <= y_a <= 1, "dual witness is infeasible")
+        computed_dual = dict.fromkeys(models, Fraction(0))
+        computed_dual[model_a], computed_dual[model_b] = y_a, 1 - y_a
     dual_by_candidate = {
-        candidate: sum(computed_dual[model] * regret[candidate][model]
-                       for model in models)
+        candidate: sum(computed_dual[model] * regret[candidate][model] for model in models)
         for candidate in candidates
     }
     # This minimum is the dual objective by definition. The gap and
     # complementary-slackness checks below are the substantive certificates.
     dual_lower_bound = min(dual_by_candidate.values())
-    _require(abs(primal_objective - dual_lower_bound) <= tolerance,
-             "primal-dual objective gap exceeds tolerance")
+    gap = primal_objective - dual_lower_bound
+    _require(gap <= relative * primal_objective, "primal-dual objective gap exceeds tolerance")
     for candidate in positive:
-        _require(abs(dual_by_candidate[candidate] - dual_lower_bound) <= tolerance,
+        # Weighted by the primal mass, so a negligible weight on a distant row
+        # cannot turn its rounding into a failure.
+        _require(weights[candidate] * (dual_by_candidate[candidate] - dual_lower_bound)
+                 <= relative * primal_objective,
                  "complementary slackness fails on positive primal support")
     return {
         "schema": "pe-independent-hybrid-minimax-oracle/v1",
@@ -153,15 +181,18 @@ def verify(
         "candidate_count": len(candidates),
         "opponent_count": len(models),
         "candidate_relative_regret": True,
-        "primal_weights": weights,
-        "primal_expected_regret_by_model_chips": primal_by_model,
+        "primal_weights": {key: float(value) for key, value in weights.items()},
+        "primal_expected_regret_by_model_chips": {
+            key: _chips(value) for key, value in primal_by_model.items()},
         "active_opponent_models": dual_models,
-        "dual_model_weights": computed_dual,
-        "dual_expected_regret_by_candidate_chips": dual_by_candidate,
-        "primal_objective_chips": primal_objective,
-        "dual_lower_bound_chips": dual_lower_bound,
-        "primal_dual_gap_chips": primal_objective - dual_lower_bound,
-        "tolerance_chips": tolerance,
+        "dual_model_weights": {key: float(value) for key, value in computed_dual.items()},
+        "dual_expected_regret_by_candidate_chips": {
+            key: _chips(value) for key, value in dual_by_candidate.items()},
+        "primal_objective_chips": _chips(primal_objective),
+        "dual_lower_bound_chips": _chips(dual_lower_bound),
+        "primal_dual_gap_chips": _chips(gap),
+        "relative_tolerance": tolerance,
+        "arithmetic": "exact_rational_over_declared_binary64_evs",
         "limitations": [
             "The oracle verifies the supplied matrix and solution; it does not independently reconstruct native EVs.",
             "It shares the persisted numeric input artifacts but no optimizer or traversal code.",
@@ -174,12 +205,17 @@ def main() -> int:
     parser.add_argument("--matrix", type=Path, required=True)
     parser.add_argument("--solution", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dual-witness", type=Path,
+                        help="JSON {model: weight}, required for supports other than two")
     args = parser.parse_args()
     matrix = json.loads(args.matrix.read_text(encoding="utf-8"))
     solution = json.loads(args.solution.read_text(encoding="utf-8"))
     matrix_sha = _sha(args.matrix)
     require_matrix_binding(solution, matrix_sha)
-    result = verify(matrix, solution)
+    witness = None
+    if args.dual_witness is not None:
+        witness = json.loads(args.dual_witness.read_text(encoding="utf-8"))
+    result = verify(matrix, solution, dual_witness=witness)
     result["matrix_sha256"] = matrix_sha
     result["solution_sha256"] = _sha(args.solution)
     result["matrix_revision"] = solution["matrix_revision"]

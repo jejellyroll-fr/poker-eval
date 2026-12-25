@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 from copy import deepcopy
@@ -9,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 from expanded_minimax_analysis import load_matrix
+from mixed_minimax_regret import solve_mixed_minimax_regret
 from verify_hybrid_minimax_oracle import OracleError, require_matrix_binding, verify
+from verify_hybrid_minimax_oracle import main as oracle_main
 
 
 def fixture():
@@ -119,8 +122,6 @@ def test_oracle_verifies_three_candidate_three_model_optimum_with_dual_witness()
 
 
 def test_oracle_accepts_primal_support_spanning_equivalent_candidates():
-    from mixed_minimax_regret import solve_mixed_minimax_regret
-
     matrix = {
         "A": {"m0": 10.0, "m1": 0.0},
         "A-copy": {"m0": 10.0, "m1": 0.0},
@@ -182,3 +183,63 @@ def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(t
     artifact.write_text(json.dumps(report), encoding="utf-8")
     with pytest.raises(ValueError, match="native certification incomplete"):
         load_matrix(artifact)
+
+
+@pytest.mark.parametrize("scale", [1e-12, 1.0, 1e12])
+def test_oracle_rejects_a_suboptimal_mixture_at_every_chip_scale(scale):
+    matrix = {"A": {"m0": scale, "m1": 0.0}, "B": {"m0": 0.0, "m1": scale}}
+    solution = solve_mixed_minimax_regret(matrix)
+    assert verify({"candidate_ev_by_model_chips": matrix}, solution)["verdict"] == "VERIFIED"
+    solution["candidate_weights"] = {"A": 0.8, "B": 0.2}
+    solution["worst_case_expected_regret_chips"] = 0.8 * scale
+    solution["active_worst_case_models"] = ["m0", "m1"]
+    with pytest.raises(OracleError):
+        verify({"candidate_ev_by_model_chips": matrix}, solution,
+               dual_witness={"m0": 0.5, "m1": 0.5})
+
+
+def test_oracle_does_not_report_a_near_tie_as_binding_at_large_payoffs():
+    matrix = {"a": {"x": 0.0, "y": 1e7, "z": 9999999.9998},
+              "b": {"x": 1e7, "y": 0.0, "z": 0.0}}
+    solution = solve_mixed_minimax_regret(matrix)
+    result = verify({"candidate_ev_by_model_chips": matrix}, solution)
+    assert result["active_opponent_models"] == ["x", "y"]
+    assert result["dual_model_weights"]["z"] == 0.0
+
+
+def test_oracle_command_accepts_a_dual_witness_file(tmp_path, monkeypatch):
+    models = ("m0", "m1", "m2")
+    matrix = {f"c{i}": {m: (0.0 if m == f"m{i}" else -1.0) for m in models} for i in range(3)}
+    solution = solve_mixed_minimax_regret(matrix)
+    matrix_path, solution_path, witness_path, output = (
+        tmp_path / name for name in ("matrix.json", "solution.json", "dual.json", "out.json"))
+    matrix_path.write_text(json.dumps({"candidate_ev_by_model_chips": matrix}), encoding="utf-8")
+    solution["matrix_artifact"] = {"sha256": hashlib.sha256(matrix_path.read_bytes()).hexdigest()}
+    solution["matrix_revision"] = "test"
+    solution_path.write_text(json.dumps(solution), encoding="utf-8")
+    witness_path.write_text(json.dumps(dict.fromkeys(models, 1.0 / 3.0)), encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "verify", "--matrix", str(matrix_path), "--solution", str(solution_path),
+        "--dual-witness", str(witness_path), "--output", str(output)])
+    assert oracle_main() == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["verdict"] == "VERIFIED"
+
+
+RESULTS = ROOT / "research/strategy_generalization/results"
+COMMITTED_SOLUTIONS = sorted(RESULTS.glob("expanded-minimax-v*/**/mixed-minimax-v*.json"))
+
+
+@pytest.mark.parametrize("solution_path", COMMITTED_SOLUTIONS, ids=lambda path: path.stem)
+def test_every_committed_solution_verifies_against_the_matrix_it_binds(solution_path):
+    solution = json.loads(solution_path.read_text(encoding="utf-8"))
+    bound = solution["matrix_artifact"]["sha256"]
+    matrices = [path for path in RESULTS.glob("hybrid-policy-discovery-*/*matrix*.json")
+                if hashlib.sha256(path.read_bytes()).hexdigest() == bound]
+    assert matrices, f"no committed matrix has SHA-256 {bound}"
+    require_matrix_binding(solution, bound)
+    matrix = json.loads(matrices[0].read_text(encoding="utf-8"))
+    assert verify(matrix, solution)["verdict"] == "VERIFIED"
+
+
+def test_all_expanded_generations_are_covered():
+    assert len(COMMITTED_SOLUTIONS) == 4
