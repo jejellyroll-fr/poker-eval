@@ -5,7 +5,8 @@
 `target_solver` is the frozen production-solver profile
 `plo4-solver-two-raise-1-source-profile.json`. Its native exact certificate
 reports a NashConv of 11.978816418136029 chips against a 52-chip initial pot, so
-it has not converged. `delta_vs_target_solver_*` and
+it has not converged: the production CFR lane starts from unit reach and ignores
+the declared combo weights. `delta_vs_target_solver_*` and
 `maximum_downside_vs_target_solver_chips` compare candidates with that frozen
 profile. They are not regret against optimal play.
 
