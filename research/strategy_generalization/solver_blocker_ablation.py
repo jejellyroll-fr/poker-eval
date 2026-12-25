@@ -30,6 +30,8 @@ from fixed_opponent_profile_eval import (
 from opponent_robustness import build_finite_model_set, evaluate_finite_opponent_set
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
+_MODEL_COUNT_WORDS = {7: "seven", 8: "eight"}
+
 
 _MODEL_COUNT_WORDS = {7: "seven", 8: "eight"}
 
