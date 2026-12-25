@@ -15,7 +15,10 @@ For a materialized context, positive coverage is determined separately for
 each arm: the arm's named stratum selector must select a hero holding with
 positive weight, and that holding must have at least one legal, positive-weight
 compatible opponent holding. The A-only arm remains limited to the two quads
-strata and abstains on every lower stratum. Negative controls require zero
+strata and abstains on every other stratum. This includes `straight_flush`,
+although the arm is described as "v2 quads-or-better" and the v2 selector also
+accepts straight flushes. Whether to rename the restricted arm or supersede the
+design to include that stratum is an open protocol decision. Negative controls require zero
 eligible mass and no policy change for A-only, strength-only, blocker-blind,
 blocker-aware, scorecard, and selective arms. Constant-action and full-transfer
 arms are reported on controls but are not required to abstain.
