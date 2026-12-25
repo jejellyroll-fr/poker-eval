@@ -13,6 +13,7 @@
       "board_key": "2h4c9dKsTs",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:bb095cb2a9563e7683314c5f75613bbee7bf1c2170bcf12bb4168d63178df936",
       "profile_id": "plo4-solver-multi-size-0",
       "range_hashes": [
         "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
@@ -29,6 +30,7 @@
       "board_key": "4h6c8sAhQd",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:c96e457f4dc35af3f9b2ff8dd520f6d4d4f9f720d6dc8e31d3498eecc52d6934",
       "profile_id": "plo4-solver-multi-size-1",
       "range_hashes": [
         "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
@@ -45,6 +47,7 @@
       "board_key": "3s5c7hJdQd",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:acc1ba90e81ae9c4e753954c000aa32e25ef346f6971b0e4cf05cda729c31b4d",
       "profile_id": "plo4-solver-mixed-sizes-0",
       "range_hashes": [
         "sha256:622972ab65a6cb878f793fb20be58fd8b861641e2df009670d620511a8a9eae3",
@@ -61,6 +64,7 @@
       "board_key": "2c4d6h6sTc",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:aec543094f97ce7f715ecf4fe2472e04f258c368bc3af876fc9f8627708a377d",
       "profile_id": "plo4-solver-mixed-sizes-1",
       "range_hashes": [
         "sha256:0a8e4c7bf214d59731a18350baf33fd9ce2a7828fe5ab2e7ea5df1fd74d7fe2b",
@@ -77,6 +81,7 @@
       "board_key": "3c4s8dJhKd",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:33f278a0df0d1602ea34d2b19bccee8478d49deabf122bbbd5955c7ea37cf2c0",
       "profile_id": "plo4-solver-mixed-sizes-2",
       "range_hashes": [
         "sha256:2a0a4c480ac49729fa231dbb9250f88a5a4de594ab66f7c615346d79e79eef9f",
@@ -93,6 +98,7 @@
       "board_key": "2h5c7s9dAh",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:8ba19f626327ea5fcf119afe6657b36b9ef009a80773a4a6fccf10596ac367fe",
       "profile_id": "plo4-solver-two-raise-0",
       "range_hashes": [
         "sha256:8ec4ee6e5a669e87ab747f6181454fc644237c0127a32d92918f39a7194db4d3",
@@ -109,6 +115,7 @@
       "board_key": "3d8hKdKsTd",
       "checkpoint_identity": null,
       "checkpoint_identity_status": "not_persisted",
+      "fitted_strategy_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
       "profile_id": "plo4-solver-two-raise-1",
       "range_hashes": [
         "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
@@ -183,7 +190,7 @@
       "canonical board",
       "exact tree hash",
       "ordered range hashes",
-      "strategy hash"
+      "source and fitted strategy hashes"
     ],
     "out_of_distribution": "stress only; never pooled into held-out average",
     "validation": "select hyperparameters once; no final claims"

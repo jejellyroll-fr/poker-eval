@@ -50,6 +50,7 @@ def _contexts() -> list[dict[str, Any]]:
                 "range_hashes": [r.get("hash") for r in item.get("ranges", [])],
                 "tree_family": item.get("tree_family"),
                 "strategy_hash": (item.get("source_profile") or {}).get("strategy_hash"),
+                "fitted_strategy_hash": (item.get("fitted_profile") or {}).get("strategy_hash"),
                 "split": SPLIT[item["profile_id"]],
                 "checkpoint_identity": None,
                 "checkpoint_identity_status": "not_persisted",
@@ -60,14 +61,16 @@ def _contexts() -> list[dict[str, Any]]:
 
 def validate_no_leakage(contexts: list[dict[str, Any]]) -> None:
     """Reject exact board/tree/range/strategy reuse across split partitions."""
-    keys = ("board_key", "tree_hash", "strategy_hash")
+    # Source and fitted policies share one identity namespace.
+    keys = {"board_key": "board_key", "tree_hash": "tree_hash",
+            "strategy_hash": "strategy_hash", "fitted_strategy_hash": "strategy_hash"}
     seen: dict[tuple[str, str], str] = {}
     for row in contexts:
-        for key in keys:
+        for key, namespace in keys.items():
             value = row.get(key)
             if not value:
                 continue
-            compound = (key, value)
+            compound = (namespace, value)
             prior = seen.get(compound)
             if prior is not None and prior != row["split"]:
                 raise ValueError(f"leakage: {key} {value} crosses {prior}/{row['split']}")
@@ -279,7 +282,7 @@ def build_manifest() -> dict[str, Any]:
             "validation": "select hyperparameters once; no final claims",
             "held_out": "one final evaluation after candidate and rules are frozen",
             "out_of_distribution": "stress only; never pooled into held-out average",
-            "leakage_keys": ["canonical board", "exact tree hash", "ordered range hashes", "strategy hash"],
+            "leakage_keys": ["canonical board", "exact tree hash", "ordered range hashes", "source and fitted strategy hashes"],
             "checkpoint_hashes": "not persisted in source artifacts; checkpoint leakage cannot be ruled out",
         },
         "contexts": contexts,

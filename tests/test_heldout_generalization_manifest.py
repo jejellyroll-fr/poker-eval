@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -196,3 +197,27 @@ def test_historical_manifest_is_not_relabelled_as_prospective():
     manifest = build_manifest()
     assert manifest["split_frozen_before_candidate_fit"] is False
     assert manifest["summary"]["verified_held_out_scores"] == 0
+
+
+@pytest.mark.parametrize("held_out_field", ["fitted_strategy_hash", "strategy_hash"])
+def test_split_validator_rejects_a_reused_fitted_policy(held_out_field):
+    base = {
+        "profile_id": "a", "split": "development", "board_key": "board-a",
+        "tree_hash": "tree-a", "range_hashes": ["range-a"],
+        "strategy_hash": "policy-a", "fitted_strategy_hash": "fitted-a",
+    }
+    other = {
+        "profile_id": "b", "split": "held_out", "board_key": "board-b",
+        "tree_hash": "tree-b", "range_hashes": ["range-b"],
+        "strategy_hash": "policy-b", "fitted_strategy_hash": "fitted-b",
+        held_out_field: "fitted-a",
+    }
+    with pytest.raises(ValueError, match="leakage"):
+        validate_no_leakage([base, other])
+
+
+def test_historical_manifest_records_fitted_policy_identity():
+    path = ROOT / "research/strategy_generalization/results/heldout-generalization-manifest-v1.json"
+    manifest = build_manifest()
+    assert all(row["fitted_strategy_hash"] for row in manifest["contexts"])
+    assert json.loads(path.read_text(encoding="utf-8")) == manifest
