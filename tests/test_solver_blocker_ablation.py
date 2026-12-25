@@ -130,6 +130,8 @@ def test_seat_zero_uses_seat_one_opponent_nodes_and_stress_models():
     finite = report["scope"]["constructed_finite_model_set_proxy"]
     assert finite["opponent_seat"] == 1
     assert all(model_id.endswith("seat1") for model_id in finite["model_weights"])
+    assert len(finite["model_weights"]) == 7
+    assert finite["prior"].startswith("uniform over the seven ")
 
 
 def test_report_publication_is_idempotent_and_refuses_overwrite(tmp_path: Path):

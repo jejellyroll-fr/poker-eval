@@ -30,6 +30,8 @@ from fixed_opponent_profile_eval import (
 from opponent_robustness import build_finite_model_set, evaluate_finite_opponent_set
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
+_MODEL_COUNT_WORDS = {7: "seven", 8: "eight"}
+
 
 def _one_hot_candidate(
     target: dict[str, Any],
@@ -273,7 +275,8 @@ def evaluate_four_arms(
     finite_set_summary = {
         "status": "CONSTRUCTED_FINITE_MODEL_SET_PROXY",
         "population_inference": False,
-        "prior": "uniform over the eight explicitly declared persisted/stress policies",
+        "prior": (f"uniform over the {_MODEL_COUNT_WORDS.get(len(finite_models), len(finite_models))} "
+                  "explicitly declared persisted/stress policies"),
         "model_weights": model_weights,
         "model_policy_hashes": {
             model_id: profile["strategy_hash"] for model_id, profile in finite_models.items()
