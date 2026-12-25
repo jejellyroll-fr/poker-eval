@@ -1,0 +1,29 @@
+name: Report ccache statistics
+description: >-
+  Print hit rate and size of the cache set up by setup-ccache. Run it after the
+  last build step; it never fails the job.
+
+runs:
+  using: composite
+  steps:
+    - name: ccache statistics
+      shell: bash
+      run: |
+        if [ -z "${CCACHE_DIR:-}" ] || ! command -v ccache >/dev/null 2>&1; then
+          echo "no compiler cache in this job"
+          exit 0
+        fi
+        ccache --show-stats --verbose || true
+        stats=$(ccache --print-stats 2>/dev/null || true)
+        counter() { printf '%s\n' "$stats" | awk -v name="$1" '$1 == name { print $2 }'; }
+        direct=$(counter direct_cache_hit)
+        preprocessed=$(counter preprocessed_cache_hit)
+        miss=$(counter cache_miss)
+        hits=$((${direct:-0} + ${preprocessed:-0}))
+        total=$((hits + ${miss:-0}))
+        rate=n/a
+        if [ "$total" -gt 0 ]; then
+          rate="$((100 * hits / total))%"
+        fi
+        echo "ccache: $hits hits / $total cacheable compilations ($rate), $(du -sk "$CCACHE_DIR" 2>/dev/null | cut -f1) KiB" |
+          tee -a "$GITHUB_STEP_SUMMARY"

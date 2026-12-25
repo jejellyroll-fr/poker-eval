@@ -22,9 +22,15 @@ class MultiContextError(ValueError):
 
 
 def _finite(value: Any, label: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise MultiContextError(f"{label} must be finite numeric")
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        raise MultiContextError(f"{label} must be finite numeric") from None
+    if not math.isfinite(number):
+        raise MultiContextError(f"{label} must be finite numeric")
+    return number
 
 
 def _nonnegative_int(value: Any, label: str) -> int:
@@ -64,12 +70,24 @@ def _validate_certificate(
         raise MultiContextError(f"{label} lacks exact all-legal-deviation scope")
     if certificate.get("mode") != "exact":
         raise MultiContextError(f"{label} is not an exact certificate")
-    _finite(certificate.get("nashconv_chips"), f"{label} NashConv")
-    _finite(certificate.get("exploitability_chips"), f"{label} exploitability")
+    nashconv = _finite(certificate.get("nashconv_chips"), f"{label} NashConv")
+    exploitability = _finite(certificate.get("exploitability_chips"), f"{label} exploitability")
+    gaps = certificate.get("br_gap_chips")
+    if not isinstance(gaps, list) or len(gaps) != 2:
+        raise MultiContextError(f"{label} must contain two BR gaps")
+    br_gaps = [_finite(value, f"{label} BR gap") for value in gaps]
+    if nashconv < 0.0 or exploitability < 0.0 or any(value < 0.0 for value in br_gaps):
+        raise MultiContextError(f"{label} has negative BR/NashConv/exploitability values")
+    if not math.isclose(sum(br_gaps), nashconv, rel_tol=1e-9, abs_tol=1e-8):
+        raise MultiContextError(f"{label} NashConv disagrees with BR gaps")
+    if not math.isclose(exploitability, nashconv / 2.0, rel_tol=1e-9, abs_tol=1e-8):
+        raise MultiContextError(f"{label} exploitability disagrees with NashConv")
     return certificate
 
 
 def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dict[str, Any]:
+    if not isinstance(report, dict):
+        raise MultiContextError("transfer report must be an object")
     if report.get("schema") != "pe-strategy-generalization-complete-policy-transfer/v1":
         raise MultiContextError("unsupported complete-transfer report schema")
     experiments = report.get("experiments")
@@ -77,9 +95,22 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
         raise MultiContextError("transfer report has no experiments")
     pairs: list[dict[str, Any]] = []
     for experiment in experiments:
-        source = experiment.get("source_profile", {})
-        target = experiment.get("target_profile", {})
-        transferred = experiment.get("transferred_profile") or {}
+        if not isinstance(experiment, dict):
+            raise MultiContextError("experiment entries must be objects")
+        experiment_id = experiment.get("experiment_id")
+        if not isinstance(experiment_id, str) or not experiment_id.strip():
+            raise MultiContextError("experiment_id must be a non-empty string")
+        source = experiment.get("source_profile")
+        target = experiment.get("target_profile")
+        transferred = experiment.get("transferred_profile")
+        if not isinstance(source, dict) or not isinstance(target, dict):
+            raise MultiContextError(f"{experiment_id} source and target profiles must be objects")
+        if transferred is not None and not isinstance(transferred, dict):
+            raise MultiContextError(f"{experiment_id} transferred profile must be an object")
+        transferred = transferred or {}
+        nodes = experiment.get("nodes", [])
+        if not isinstance(nodes, list) or not all(isinstance(node, dict) for node in nodes):
+            raise MultiContextError(f"{experiment_id} nodes must be a list of objects")
         status = experiment.get("status")
         if status not in {"supported", "unsupported"}:
             raise MultiContextError("pair status must be supported or unsupported")
@@ -102,7 +133,7 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             target_certificate.get("nashconv_chips"), "target NashConv"
         )
         pair = {
-            "experiment_id": experiment["experiment_id"],
+            "experiment_id": experiment_id,
             "status": status,
             "unsupported_reason": experiment.get("unsupported_reason"),
             "source": {
@@ -127,10 +158,10 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             },
             "candidate_family": "weighted-made-category-argmax-v1",
             "mapping_ids": sorted({
-                str(node.get("mapping_id")) for node in experiment.get("nodes", [])
+                str(node.get("mapping_id")) for node in nodes
                 if node.get("mapping_id") is not None
             }),
-            "mapped_node_count": len(experiment.get("nodes", [])),
+            "mapped_node_count": len(nodes),
             "candidate_policy_hash": transferred.get("strategy_hash"),
             "candidate_nashconv_chips": None,
             "target_certificate": target_certificate,
@@ -176,6 +207,9 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             },
         }
         if status == "supported":
+            # A complete policy covers every target combo, so it cannot report gaps.
+            if total == 0 or uncovered_rows or uncovered_categories:
+                raise MultiContextError("supported pair must cover every target combo")
             certificate = transferred.get("certificate")
             if transferred.get("strategy_hash") is None:
                 raise MultiContextError("supported pair lacks a candidate policy hash")
@@ -216,6 +250,10 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
                 expected_delta, "transferred minus target NashConv"
             )
         pairs.append(pair)
+    if len({pair["experiment_id"] for pair in pairs}) != len(pairs):
+        raise MultiContextError("transfer report repeats an experiment_id")
+    if any(pair["source"]["nashconv_chips"] < 0.0 for pair in pairs):
+        raise MultiContextError("source NashConv must be nonnegative")
     supported = [pair for pair in pairs if pair["status"] == "supported"]
     return {
         "schema": SCHEMA,
