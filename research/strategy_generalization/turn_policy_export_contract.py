@@ -24,6 +24,20 @@ class TurnPolicyExportError(ValueError):
     """The proposed turn-policy export is invalid or incomplete."""
 
 
+def _is_seat(value: Any) -> bool:
+    """Seats index the ranges: ``0.0`` and ``False`` compare equal but are not seats."""
+    return type(value) is int and value in (0, 1)
+
+
+def _is_finite_number(value: Any) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _card_tuple(value: Any, label: str, expected: int) -> tuple[str, ...]:
     if not isinstance(value, str) or len(value) != expected * 2:
         raise TurnPolicyExportError(f"{label} must encode exactly {expected} cards")
@@ -150,7 +164,7 @@ def validate_turn_policy_export(document: Any) -> dict[str, Any]:
     for declaration in tree_declarations:
         if (not isinstance(declaration, dict) or not isinstance(declaration.get("node_id"), str)
                 or not declaration["node_id"] or declaration["node_id"] in declared_nodes
-                or declaration.get("actor") not in (0, 1)
+                or not _is_seat(declaration.get("actor"))
                 or not isinstance(declaration.get("ordered_actions"), list)
                 or len(declaration["ordered_actions"]) < 2
                 or not all(isinstance(action, str) and action
@@ -160,15 +174,14 @@ def validate_turn_policy_export(document: Any) -> dict[str, Any]:
         declared_nodes[declaration["node_id"]] = declaration
     for key in ("pot", "big_blind"):
         value = context.get(key)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        if not _is_finite_number(value) or value <= 0:
             raise TurnPolicyExportError(f"{key} must be finite and positive")
     for key in ("invested", "stacks"):
         values = context.get(key)
         if (not isinstance(values, list) or len(values) != 2 or
-                any(isinstance(v, bool) or not isinstance(v, (int, float)) or
-                    not math.isfinite(v) or v < 0 for v in values)):
+                any(not _is_finite_number(v) or v < 0 for v in values)):
             raise TurnPolicyExportError(f"{key} must have two finite nonnegative values")
-    if context.get("first_to_act") not in (0, 1):
+    if not _is_seat(context.get("first_to_act")):
         raise TurnPolicyExportError("invalid first_to_act")
     if document.get("chance_semantics") != "conditional_uniform_legal_river_per_private_hand_pair":
         raise TurnPolicyExportError("unsupported turn-to-river chance semantics")
@@ -240,7 +253,7 @@ def validate_turn_policy_export(document: Any) -> dict[str, Any]:
         if len(set(actions)) != len(actions):
             raise TurnPolicyExportError(f"{node_id} has duplicate ordered actions")
         actor = node.get("actor")
-        if actor not in (0, 1):
+        if not _is_seat(actor):
             raise TurnPolicyExportError(f"{node_id} has invalid actor")
         declaration = declared_nodes.get(node_id)
         if declaration is None or declaration["actor"] != actor or declaration["ordered_actions"] != actions:
@@ -264,8 +277,7 @@ def validate_turn_policy_export(document: Any) -> dict[str, Any]:
             probabilities = row.get("action_probabilities")
             if not isinstance(probabilities, list) or len(probabilities) != len(actions):
                 raise TurnPolicyExportError(f"{node_id}/{cards} action width differs")
-            if any(isinstance(p, bool) or not isinstance(p, (int, float)) or
-                   not math.isfinite(p) or p < 0 for p in probabilities):
+            if any(not _is_finite_number(p) or p < 0 for p in probabilities):
                 raise TurnPolicyExportError(f"{node_id}/{cards} has invalid probabilities")
             if not math.isclose(sum(probabilities), 1.0, rel_tol=0.0, abs_tol=1e-10):
                 raise TurnPolicyExportError(f"{node_id}/{cards} probabilities do not sum to one")
