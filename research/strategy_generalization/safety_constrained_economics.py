@@ -304,16 +304,25 @@ def optimize(
     values = {candidate: {model: _finite(matrix[candidate][model], f"{candidate}/{model}")
                           for model in models} for candidate in candidates}
     prior = _distribution(nominal_prior, models, "nominal opponent prior")
-    complexity = complexities or {
-        candidate: float(matrix_report.get("intervention_count", {}).get(candidate, 0))
-        for candidate in candidates
-    }
-    if set(complexity) != set(candidates):
-        raise ValueError("complexity must specify every candidate")
-    complexity = {candidate: _finite(complexity[candidate], f"complexity/{candidate}")
-                  for candidate in candidates}
+    if complexities:
+        if set(complexities) != set(candidates):
+            raise ValueError("complexity must specify every candidate")
+        declared = complexities
+    else:
+        declared = matrix_report.get("intervention_count", {})
+        if not isinstance(declared, dict):
+            raise TypeError("intervention_count complexity metadata must be an object")
+    # A candidate without a declared cost is unknown, never zero.
+    complexity = {candidate: _finite(declared[candidate], f"complexity/{candidate}")
+                  for candidate in candidates if candidate in declared}
     if any(value < 0 for value in complexity.values()):
         raise ValueError("complexity must be nonnegative")
+    unknown_complexity = [candidate for candidate in candidates if candidate not in complexity]
+
+    def mixture_complexity(weights: dict[str, float]) -> float | None:
+        if any(weights[c] > 1e-9 for c in unknown_complexity):
+            return None
+        return sum(weights[c] * cost for c, cost in complexity.items())
 
     best_by_model = {model: max(values[candidate][model] for candidate in candidates)
                      for model in models}
@@ -361,7 +370,12 @@ def optimize(
             cap = _finite(safety[cap_key], cap_key)
             if cap < 0:
                 raise ValueError(f"{cap_key} must be nonnegative")
-            constraints.append((cap_key, complexity, cap))
+            # Unknown costs contribute nothing here because the constraint
+            # below already forces their weight to zero.
+            constraints.append((cap_key, {c: complexity.get(c, 0.0) for c in candidates}, cap))
+    if unknown_complexity and any(key in safety for key in ("max_complexity", "max_interventions")):
+        constraints.append(("unknown_complexity_ineligible",
+                            {c: float(c in unknown_complexity) for c in candidates}, 0.0))
 
     def nominal(candidate: str) -> float:
         return sum(prior[model] * values[candidate][model] for model in models)
@@ -409,6 +423,7 @@ def optimize(
             "candidate_ids": candidates,
             "opponent_model_ids": models,
             "constraints": [name for name, _, _ in constraints],
+            "unknown_complexity_candidates": unknown_complexity,
             "global_solver_iterations": simplex_iterations,
             "rejected_support_pairs": rejected,
             "limitations": ["The full simplex intersection is empty under the declared constraints."],
@@ -426,6 +441,12 @@ def optimize(
         if independently_observed > limit + 1e-8:
             raise RuntimeError(f"global LP vertex failed independent feasibility check: {name}")
     restricted_weights = best[1] if best is not None else None
+    # Remove rounding residue so an ineligible candidate has exactly zero weight.
+    if any(name == "unknown_complexity_ineligible" for name, _, _ in constraints):
+        for point in (global_weights, restricted_weights or {}):
+            for c in unknown_complexity:
+                if c in point:
+                    point[c] = 0.0
     restricted_objective = best[0] if best is not None else None
     support_pair = best[3] if best is not None else None
     weights = global_weights
@@ -438,11 +459,11 @@ def optimize(
         candidate_regret = max(regret[candidate].values())
         frontier_points.append({"id": candidate, "expected_ev_chips": candidate_ev,
                                 "worst_case_regret_chips": candidate_regret,
-                                "complexity": complexity[candidate]})
+                                "complexity": complexity.get(candidate)})
     frontier_points.extend([
         {"id": "global_safety_optimum", "expected_ev_chips": expected,
          "worst_case_regret_chips": worst_regret,
-         "complexity": sum(weights[c] * complexity[c] for c in candidates)},
+         "complexity": mixture_complexity(weights)},
     ])
     if best is not None:
         restricted_weights = best[1]
@@ -453,12 +474,15 @@ def optimize(
                 sum(restricted_weights[c] * regret[c][model] for c in candidates)
                 for model in models
             ),
-            "complexity": sum(restricted_weights[c] * complexity[c] for c in candidates),
+            "complexity": mixture_complexity(restricted_weights),
         })
     pareto_frontier = []
     for point in frontier_points:
+        # Dominance on the complexity axis is only demonstrable between two
+        # points whose costs are both known.
         dominated = any(
             other["id"] != point["id"] and
+            other["complexity"] is not None and point["complexity"] is not None and
             other["expected_ev_chips"] >= point["expected_ev_chips"] - 1e-10 and
             other["worst_case_regret_chips"] <= point["worst_case_regret_chips"] + 1e-10 and
             other["complexity"] <= point["complexity"] + 1e-10 and
@@ -505,7 +529,11 @@ def optimize(
             model: values[reference_candidate][model] - per_model[model] for model in models
         },
         "reference_candidate": reference_candidate,
-        "complexity": sum(weights[c] * complexity[c] for c in candidates),
+        "complexity": mixture_complexity(weights),
+        "complexity_status": "KNOWN" if mixture_complexity(weights) is not None else "UNKNOWN",
+        "complexity_by_candidate": {c: complexity.get(c) for c in candidates},
+        "unknown_complexity_candidates": unknown_complexity,
+        "constraints_applied": [name for name, _, _ in constraints],
         "coverage": observed_coverage,
         "coverage_by_candidate": coverage_by_candidate,
         "coverage_status": "KNOWN" if observed_coverage is not None else "UNKNOWN",
@@ -515,7 +543,9 @@ def optimize(
         "pure_policy_nominal_ev_chips": {candidate: nominal(candidate) for candidate in candidates},
         "limitations": ["Vertex enumeration uses floating-point tolerances; all selected constraints are independently recomputed.",
                         "Opponent models are constructed finite scenarios, not real-world frequencies.",
-                        "Nominal EV is conditional on the supplied prior and matrix revision."],
+                        "Nominal EV is conditional on the supplied prior and matrix revision."]
+                        + (["Policies with unknown complexity stay on the frontier: dominance on that axis cannot be established."]
+                           if unknown_complexity else []),
     }
 
 
@@ -580,16 +610,24 @@ def write_report(result: dict[str, Any], output_dir: Path) -> None:
     if result.get("coverage_status") == "UNKNOWN":
         lines.append("Coverage: **UNKNOWN**; the source matrix does not provide explicit coverage metadata, so no coverage constraint was evaluated.")
         lines.append("")
+    if result.get("unknown_complexity_candidates"):
+        ineligible = "unknown_complexity_ineligible" in result.get(
+            "constraints_applied", result.get("constraints", []))
+        names = ", ".join(_markdown_label(c) for c in result["unknown_complexity_candidates"])
+        consequence = (" They are ineligible under the declared cap." if ineligible
+                       else " No intervention cap was applied.")
+        lines += [f"No declared intervention cost: {names}.{consequence}", ""]
     if result.get("correction_note"):
         lines += [f"Correction: {result['correction_note']}", ""]
     if result["status"] == "FEASIBLE":
         lines += [f"Nominal expected EV: {result['expected_ev_chips']:.12f} chips.",
                   f"Worst-case candidate-relative regret: {result['worst_case_regret_chips_against_full_candidate_envelope']:.12f} chips.",
-                  f"Expected changed-decision count: {result['complexity']:.12f}.", "",
+                  ("Expected changed-decision count: **UNKNOWN**." if result["complexity"] is None
+                   else f"Expected changed-decision count: {result['complexity']:.12f}."), "",
                   "| Complete policy | Mixture weight |", "|---|---:|"]
         lines.extend(
             f"| {_markdown_label(candidate)} | {weight:.12f} |"
-            for candidate, weight in result["candidate_weights"].items() if weight > 0
+            for candidate, weight in result["candidate_weights"].items() if weight > 1e-12
         )
         lines += ["", "## Constraint slack", "", "| Constraint | Observed | Limit | Slack |", "|---|---:|---:|---:|"]
         lines.extend(f"| {row['constraint']} | {row['observed_lhs']:.12g} | {row['limit']:.12g} | {row['slack']:.12g} |"
@@ -634,7 +672,8 @@ def _write_frontier_svg(result: dict[str, Any], path: Path) -> None:
              '<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="12">Worst-case regret (chips)</text>']
     for point in points:
         x, y = px(point["expected_ev_chips"]), py(point["worst_case_regret_chips"])
-        label = html.escape(f"{point['id']} c={point['complexity']:.3g}", quote=True)
+        cost = "unknown" if point["complexity"] is None else f"{point['complexity']:.3g}"
+        label = html.escape(f"{point['id']} c={cost}", quote=True)
         parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#1769aa"/>')
         parts.append(f'<text x="{x+7:.2f}" y="{y-6:.2f}" font-family="sans-serif" font-size="9">{label}</text>')
     parts.append('</svg>')

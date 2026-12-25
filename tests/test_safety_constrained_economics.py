@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -144,3 +146,93 @@ def test_analyze_records_repo_relative_source_path():
     report = analyze(matrix_path, {model: 1.0 / len(models) for model in models}, "target_solver", {})
     assert report["source_matrix"]["path"] == "research/strategy_generalization/results/hybrid-policy-discovery-v1/hybrid-policy-ev-matrix-v1.json"
     assert report["source_matrix"]["path_scope"] == "repository_relative"
+
+
+def matrix_with_uncosted_control():
+    report = matrix()
+    report["candidate_ev_by_model_chips"]["uncosted"] = {"solver": 30.0, "passive": 30.0}
+    return report
+
+
+@pytest.mark.parametrize("cap_key", ["max_interventions", "max_complexity"])
+@pytest.mark.parametrize("cap", [0.0, 1.0, 100.0])
+def test_safety_cap_never_admits_a_candidate_with_unknown_cost(cap_key, cap):
+    report = optimize(matrix_with_uncosted_control(),
+                      nominal_prior={"solver": 0.5, "passive": 0.5},
+                      reference_candidate="reference", safety={cap_key: cap})
+    assert report["status"] == "FEASIBLE"
+    assert report["candidate_weights"]["uncosted"] == 0.0
+    restricted = report["restricted_two_policy_comparison"]["candidate_weights"]
+    assert restricted["uncosted"] == 0.0
+    assert report["unknown_complexity_candidates"] == ["uncosted"]
+    assert report["complexity"] <= cap + 1e-9
+    assert "unknown_complexity_ineligible" in report["constraints_applied"]
+
+
+def test_safety_cap_is_infeasible_when_no_candidate_has_a_known_cost():
+    report_input = matrix()
+    del report_input["intervention_count"]
+    report = optimize(report_input, nominal_prior={"solver": 0.5, "passive": 0.5},
+                      reference_candidate="reference", safety={"max_interventions": 0.0})
+    assert report["status"] == "INFEASIBLE"
+    assert report["unknown_complexity_candidates"] == ["reference", "risky", "safe"]
+    assert "candidate_weights" not in report
+
+
+def test_uncapped_selection_reports_unknown_cost_instead_of_zero(tmp_path):
+    report = optimize(matrix_with_uncosted_control(),
+                      nominal_prior={"solver": 0.5, "passive": 0.5},
+                      reference_candidate="reference", safety={})
+    assert report["candidate_weights"]["uncosted"] == 1.0
+    assert report["complexity"] is None
+    assert report["complexity_status"] == "UNKNOWN"
+    assert report["complexity_by_candidate"]["uncosted"] is None
+    frontier = {point["id"]: point for point in
+                report["pareto_frontier_expected_ev_regret_complexity"]}
+    assert frontier["uncosted"]["complexity"] is None
+    write_report(report, tmp_path)
+    markdown = (tmp_path / "safety-constrained-economics-v1.md").read_text()
+    assert "Expected changed-decision count: **UNKNOWN**" in markdown
+    assert "c=unknown" in (tmp_path / "safety-constrained-economics-v1.svg").read_text()
+
+
+def test_explicit_complexities_cost_every_candidate():
+    report = optimize(matrix_with_uncosted_control(),
+                      nominal_prior={"solver": 0.5, "passive": 0.5},
+                      reference_candidate="reference", safety={"max_complexity": 0.0},
+                      complexities={"reference": 0, "safe": 1, "risky": 2, "uncosted": 0})
+    assert report["candidate_weights"]["uncosted"] == 1.0
+    assert report["unknown_complexity_candidates"] == []
+    assert report["complexity"] == 0.0
+
+
+@pytest.mark.parametrize("value", [True, "1", None, float("nan"), -1.0])
+def test_declared_intervention_cost_must_be_a_finite_nonnegative_number(value):
+    report_input = matrix()
+    report_input["intervention_count"]["safe"] = value
+    with pytest.raises((TypeError, ValueError), match="complexity"):
+        optimize(report_input, nominal_prior={"solver": 0.5, "passive": 0.5},
+                 reference_candidate="reference", safety={})
+
+
+def test_published_bundles_bind_a_committed_matrix_and_v4_respects_unknown_costs():
+    results = ROOT / "research/strategy_generalization/results"
+    bundles = sorted(results.glob("safety-constrained-economics*/safety-constrained-economics-v1.json"))
+    assert len(bundles) == 6
+    for path in bundles:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        source = report["source_matrix"]
+        matrix_path = ROOT / source["path"]
+        superseded = matrix_path.with_name(
+            f"{matrix_path.stem}-historical-{source['sha256']}.json"
+        )
+        bound = superseded if superseded.exists() else matrix_path
+        assert hashlib.sha256(bound.read_bytes()).hexdigest() == source["sha256"], path
+        if "corrected-v4" not in path.parent.name:
+            continue
+        assert bound == matrix_path
+        declared = json.loads(matrix_path.read_text(encoding="utf-8"))["intervention_count"]
+        assert report["unknown_complexity_candidates"]
+        assert set(report["unknown_complexity_candidates"]).isdisjoint(declared)
+        assert all(report["candidate_weights"][name] == 0.0
+                   for name in report["unknown_complexity_candidates"])
