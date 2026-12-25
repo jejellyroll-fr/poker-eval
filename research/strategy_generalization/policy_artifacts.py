@@ -56,7 +56,8 @@ def persist_policy_artifacts(
         logical_names[label] = filename
     entries = []
     for name, document in sorted(documents.items()):
-        encoded = (json.dumps(document, indent=2, sort_keys=True) + "\n").encode()
+        encoded = (json.dumps(document, indent=2, sort_keys=True,
+                              allow_nan=False) + "\n").encode()
         digest = hashlib.sha256(encoded).hexdigest()
         entries.append({"path": name, "sha256": digest, "bytes": len(encoded)})
     index = {

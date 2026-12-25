@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import opponent_robustness as robustness
 from opponent_robustness import (
     _compare_evs,
     _ranking_reversals,
@@ -16,7 +18,9 @@ from opponent_robustness import (
     build_finite_model_set,
     evaluate_finite_opponent_set,
     load_fixture,
+    verify_native_certificate_documents,
 )
+from solver_profiles import SolverProfileError, canonical_profile_hash
 
 
 def test_finite_model_set_preserves_context_and_builds_stress_policies():
@@ -33,6 +37,33 @@ def test_finite_model_set_preserves_context_and_builds_stress_policies():
     assert any(baseline["probabilities"][action] != shifted["probabilities"][action]
                for action in range(len(baseline["action_ids"])))
     assert manifest["tree_hash"] == target["tree_hash"]
+
+
+def test_model_provenance_marks_constructed_passive_and_aggregate_models():
+    manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    report = evaluate_finite_opponent_set(
+        manifest, target, {"target_solver": target}, models, ranges
+    )
+    provenance = report["model_provenance"]
+    assert provenance["target_solver_seat0"]["model_kind"] == "persisted_policy"
+    assert provenance["overfold_stress_seat0"]["model_kind"] == "constructed_stress_policy"
+    assert provenance["same_aggregate_different_combo_seat0"]["model_kind"] == "constructed_policy"
+    assert provenance["check_call_passive_seat0"]["model_kind"] == "constructed_policy"
+
+
+def test_main_writes_report_when_profile_generation_and_output_are_requested(
+        monkeypatch, tmp_path):
+    report_path = tmp_path / "refreshed.json"
+    profiles_path = tmp_path / "profiles"
+    monkeypatch.setattr(robustness, "write_combined_profile_documents",
+                        lambda _root, _destination: 24)
+    monkeypatch.setattr(robustness, "build_report", lambda _root: {"refreshed": True})
+    assert robustness.main([
+        "--write-combined-profiles", str(profiles_path),
+        "--output", str(report_path),
+    ]) == 0
+    assert json.loads(report_path.read_text()) == {"refreshed": True}
 
 
 def test_check_call_passive_is_deterministic_for_opponent_seat_only():
@@ -149,3 +180,65 @@ def test_persisted_native_cross_check_covers_all_candidate_model_pairs():
     assert len(native["profiles"]) == 24
     assert len(report["opponent_model_policy_documents"]) == 8
     assert native["reproduction"]["range0"] == report["reproduction_ranges"]["range0"]
+    actual_max_delta = max(
+        abs(row["native_root_ev_chips"][1] - row["python_hero_root_ev_chips"])
+        for row in native["profiles"].values()
+    )
+    assert native["max_abs_python_vs_native_root_delta_chips"] == pytest.approx(
+        actual_max_delta, abs=1e-18
+    )
+    assert report["model_provenance"]["check_call_passive_seat0"]["model_kind"] == (
+        "constructed_policy"
+    )
+
+
+def _verify_mutated_certificates(tmp_path, mutate):
+    results = ROOT / "research/strategy_generalization/results"
+    for path in (results / "opponent-robustness-v1/native-certificates").glob("*.json"):
+        certificate = json.loads(path.read_text())
+        mutate(certificate)
+        (tmp_path / path.name).write_text(json.dumps(certificate))
+    return verify_native_certificate_documents(results / "opponent-robustness-v1.json", tmp_path)
+
+
+def test_committed_certificates_satisfy_the_full_contract(tmp_path):
+    result = _verify_mutated_certificates(tmp_path, lambda certificate: None)
+    assert (result["status"], result["profile_count"]) == ("VERIFIED", 24)
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda c: c.update(tree_hash="sha256:" + "0" * 64),
+    lambda c: c.update(range_hashes=["x", "y"]),
+    lambda c: c.update(board="2c3c4c5c6c"),
+    lambda c: c.update(mode="sampled"),
+    lambda c: c.pop("exactness_scope"),
+    lambda c: c["policy_value"]["chips"].__setitem__(1, float("nan")),
+    lambda c: c["nashconv"].update(chips=float("inf")),
+])
+def test_saved_certificates_from_another_context_or_non_finite_are_rejected(tmp_path, mutate):
+    with pytest.raises(SolverProfileError, match="native certificate mismatch"):
+        _verify_mutated_certificates(tmp_path, mutate)
+
+
+def test_a_ledger_without_certificates_is_not_verified(tmp_path):
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text(json.dumps({"native_certification": {
+        "profiles": {}, "combined_profile_count": 0, "comparison_tolerance_chips": 1e-10}}))
+    with pytest.raises(SolverProfileError, match="declares no certificates"):
+        verify_native_certificate_documents(ledger, tmp_path)
+
+
+def test_evaluation_rejects_duplicate_rows_missing_baseline_and_hero_side_models():
+    manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    repeated = copy.deepcopy(argmax)
+    repeated["decisions"].append(copy.deepcopy(repeated["decisions"][0]))
+    repeated["strategy_hash"] = canonical_profile_hash(repeated)
+    with pytest.raises(SolverProfileError, match="repeats a decision node"):
+        evaluate_finite_opponent_set(
+            manifest, target, {"target_solver": target, "other": repeated}, models, ranges)
+    with pytest.raises(SolverProfileError, match="lacks the target_solver baseline"):
+        evaluate_finite_opponent_set(manifest, target, {"other": argmax}, models, ranges)
+    with pytest.raises(SolverProfileError, match="do not act for the opponent seat"):
+        evaluate_finite_opponent_set(
+            manifest, target, {"target_solver": target}, models, ranges, hero_seat=0)
