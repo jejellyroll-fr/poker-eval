@@ -526,6 +526,12 @@ STEP_CATEGORIES = {
         "Test": "test",
         "Run native test suite": "test",
         "Build wheel via cibuildwheel": "mixed",
+        "Build GUI against sdl2-compat": "build",
+        "Headless launch smoke (sdl2-compat)": "test",
+    },
+    "ccache-measure.yml": {
+        "Test the cache module": "test",
+        "Measure": "mixed",
     },
 }
 

@@ -260,16 +260,18 @@ The full `ctest` steps of `ci.yml` and `cmake.yml` pass `--parallel 4
 --no-tests=error`; sanitizer jobs stay serial. The scheduling rules are the last
 block of `tests/CMakeLists.txt`: two suites that share a file take a
 `RESOURCE_LOCK`, wall-clock checks are `RUN_SERIAL`, OpenMP-heavy cases reserve
-cores, long cases carry `COST` so they start first, and `TIMEOUT` is a hang guard
-kept well above the slowest run. A new test that writes a fixed path or judges
+cores, long cases carry `COST` so they start first, and `TIMEOUT` is a hang
+guard. Set it from parallel runs: on macOS Intel a long case can take twice as
+long as it does alone. A new test that writes a fixed path or judges
 elapsed time needs one of these.
 
-A filtered step also checks how many tests its pattern selects: a pattern that
-matches only some of the names still passes.
+Most filtered steps also check how many tests their pattern selects, because a
+pattern that matches only some of the names still passes.
 
 ## Compiler cache
 
-The Linux jobs compile through ccache (`.github/actions/setup-ccache`). Only runs
+The Linux jobs of `ci.yml` and `cmake.yml`, and the ASan and Valgrind jobs,
+compile through ccache (`.github/actions/setup-ccache`). Only runs
 on `master` save the cache; pull requests read it. With `-march=native`,
 `cmake/CompilerCache.cmake` hashes what the compiler expands it to on that CPU
 into every entry, and disables ccache when it cannot tell. A failed or slow
@@ -310,9 +312,11 @@ The macOS Intel GUI leg installs the official SDL2 framework pinned in
 bottles and builds from source there. To upgrade, change `version` and `sha256`
 together; the digest is the one GitHub publishes for `SDL2-<version>.dmg`.
 
-`brew install sdl2` gives users sdl2-compat over SDL3. That build is covered by
-steps of `macos-arm64.yml` that run on every event except `pull_request`: push,
-nightly and manual dispatch, with Homebrew bottles only.
+`brew install sdl2` gives users sdl2-compat over SDL3. The same Intel leg
+therefore builds and launches the GUI a second time against sdl2-compat and SDL3
+from their upstream disk images, on pull requests too. The Homebrew build itself
+is covered by steps of `macos-arm64.yml` that run on every event except
+`pull_request`.
 
 ## macOS arm64 legs
 

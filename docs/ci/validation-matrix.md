@@ -73,7 +73,7 @@ means `push` to `master`.
 | OpenCL sources compile | `gpu-build` (Linux, macOS Intel) | compile only |
 | CUDA sources compile and link | `cuda-build` | compile and link only |
 | GUI builds with SDL2 | `gui-build` (three platforms) | launch smoke on Linux and macOS, `--help` on Windows |
-| GUI builds against sdl2-compat | `macos-arm64.yml` | every event except `pull_request` |
+| GUI builds against sdl2-compat | `gui-build` (macOS Intel, upstream disk images); `macos-arm64.yml` (Homebrew) | pull request and push; the Homebrew build on every event except `pull_request` |
 | Examples run | `install-test` (`pe_minimal`, `pe_round_smoke_test`), Linux and macOS Intel | the only jobs that run them |
 
 ## Python
@@ -83,7 +83,7 @@ means `push` to `master`.
 | Binding tests in the source tree | presets except MinGW (bindings off) | |
 | Every other Python test file, normal, `-O` and `-OO` | `Linux GCC` (`scripts/ci/python_tests.py`) | a new file runs or fails the check; exceptions in `.github/ci/python-tests.json` |
 | Tests that need built artefacts | `ctest` registrations in the full suites | replayed under `-O` and `-OO` by the `Linux GCC` step |
-| Change-impact planner | `licensing-inventory.yml` | not required (shadow mode) |
+| Change-impact planner | `licensing-inventory.yml` | not required and its tests do not block (shadow mode) |
 | Known broken, not run | none | `tests/test_multiway_equity.py`, `tests/test_range_equity.py` are listed with a reason and named by every run (#751) |
 | Installed wheel, Linux and macOS Intel | `release-check.yml` | pull requests and weekly |
 | Installed wheel, macOS arm64 | `macos-arm64.yml` | label, push, nightly |

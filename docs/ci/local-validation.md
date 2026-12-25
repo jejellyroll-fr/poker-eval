@@ -190,7 +190,7 @@ Use a preset for the `Linux GCC` or `Linux Clang` job (`linux-clang` likewise):
 ```sh
 cmake --preset linux-gcc
 cmake --build --preset linux-gcc --parallel 4
-ctest --preset linux-gcc --output-on-failure --timeout 60 -LE slow
+ctest --preset linux-gcc --output-on-failure --timeout 60 --parallel 4 --no-tests=error -LE slow
 ```
 
 `Release Build & Tests`:
@@ -199,7 +199,7 @@ ctest --preset linux-gcc --output-on-failure --timeout 60 -LE slow
 cmake -S . -B build/release-check -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON \
   -DBUILD_EXAMPLES=ON -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF
 cmake --build build/release-check --parallel "$(nproc)"
-ctest --test-dir build/release-check --output-on-failure -LE slow
+ctest --test-dir build/release-check --output-on-failure --parallel 4 --no-tests=error -LE slow
 ```
 
 `ASan + UBSan (full suite)`, with leak detection:

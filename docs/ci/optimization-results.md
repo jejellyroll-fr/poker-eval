@@ -1,7 +1,8 @@
 # CI optimisation results
 
 State on 25 December 2026, after #743, #752, #753, #755, #762, #763, #766, #767,
-#777 and #780. The "before" figures are the
+#777 and #780. The measured pull-request set predates #780, whose planner step
+adds about 2 minutes to `inventory` (21 s there, 157 s on `ef41e2d8`). The "before" figures are the
 [baseline](performance-baseline.md) (15-23 December, `master` at `95ab199a`).
 
 **The targets set for this work were 60-75 % less runner time per pull request
@@ -14,8 +15,13 @@ requests by decision, and job selection by change runs in shadow mode only.
 
 "After" runner figures come from **one** set (every pull-request run of head
 `edfe344c`, all jobs executed). That set also triggered two path-filtered
-workflows, and the test suites have grown since the baseline. Read them as one
-measurement, not as a median.
+workflows, and the test suites have grown since the baseline. It changed no C
+source, which favours the compiler cache. Read the figures as one measurement,
+not as a median.
+
+**The gain is in install and test time.** Compile steps fell, but setup and
+"mixed" steps rose (4.3 to 6.6 and 8.6 to 10.9 minutes): build, setup and mixed
+together went from 50.7 to 50.8 minutes.
 
 | Indicator | Before | After | Change | Proof |
 |---|---|---|---|---|
@@ -59,12 +65,14 @@ On `push`, Native Tests (ubuntu-24.04-arm) cannot go much under 10 minutes: the
 ### macOS Intel GUI job
 
 `brew install sdl2` took a median 27.5 minutes (p95 39.8). The pinned framework
-install of #753 gives a whole `gui-build` job under 4 minutes (two runs: 167 s and 226 s).
+install of #753 takes seconds. The whole `gui-build` job took 167, 183, 190, 226
+and 324 s in five successful runs; the slowest spent its time compiling, so one
+run in five missed the target of under 5 minutes set in #744.
 
 ## Coverage
 
-No job, test or assertion was removed from pull requests. The examples are now
-built and run inside the install tests.
+No test or program was removed from pull requests. The two `examples-build` jobs
+are gone: the examples are now built and run inside the install tests.
 
 Tests executed by the `push` runs on `master`, per job:
 
@@ -88,16 +96,21 @@ Python tests: at the start, five test files and twelve legacy Cython files on
 runs or is listed with a reason in `.github/ci/python-tests.json` (#755): 98
 files, of which 45 run by themselves, 33 through CTest, 5 in another workflow,
 13 are excluded with a reason and 2 are quarantined as broken
-(`test_multiway_equity.py`, `test_range_equity.py`).
+(`test_multiway_equity.py`, `test_range_equity.py`). Ten of the 18 cases of
+`test_setup_sdl2_macos.py` need macOS tools and run in no job yet.
 
-Checks that could not fail now can: ISA flag leaks, Valgrind, release packaging
-(#752) and Python tests under `-O` and `-OO` (#755).
+Gates that could not fail were repaired: ISA flag leaks, Valgrind and release
+packaging (#752), and Python tests now also run under `-O` and `-OO` (#755). The
+Valgrind gate was exercised with a stub only (#748), the packaging check with a
+fake tree and no release run (#747), and failed copies can still pass (#754).
 
 ## Projected, not measured
 
-The change-impact planner (#780) only reports. A replay of past pull requests
-puts 10 % of all pull-request runner-minutes outside its plan, once the SDL2 and
-examples savings above are taken out. The conditions for activating it are in
+The change-impact planner (#780) only reports. A replay of 69 complete
+pull-request sets from the baseline window puts 10 % of their runner-minutes
+outside its plan, once the SDL2 and examples savings above are taken out. That
+sample is not random, its data is not committed, and it was replayed before the
+planner's later fixes. The conditions for activating it are in
 #761.
 
 ## Still to certify
@@ -107,6 +120,6 @@ examples savings above are taken out. The conditions for activating it are in
 | SDL2 steps of the macOS arm64 release job (#753) | never run: the hosted arm64 pool has not served a `master` run since the merge |
 | Runner-minutes of a `push` to `master` (215.8 before) | no complete set measured since |
 | "No new timeout or flake over 3 parallel runs per job" (#759) | fewer than three runs read per job |
-| Compiler cache under normal use (#758) | hit rates from a few runs; repository cache usage was 10.2 GB, mostly entries saved by pull requests before #767 |
+| Compiler cache under normal use (#758) | hit rates from a few runs; repository cache usage was 10.2-10.4 GB on 25 December, mostly entries saved by pull requests before #767 |
 | Windows, macOS and FreeBSD compile time | no compiler cache there |
 | Median runner-minutes after | needs a sample comparable to the baseline, from a period with normal load |

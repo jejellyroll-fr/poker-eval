@@ -40,11 +40,11 @@ A required check with no result is not a success. Do not merge past it.
 | Adding any label restarts the arm64 legs | the workflow listens to `labeled` and `unlabeled` | expected |
 | macOS Intel jobs cancelled with no step | Intel pool starved; not required checks | re-run the job when the result is wanted |
 | `Native Tests (arm64)` times out on several unrelated cases at once | the runner stalled | see `macos-arm64-stall-check.yml` and the sampler lines in the step log |
-| A test times out only on macOS Intel (seen in December 2026: `test_wop_vad_heldout_games`, `test_wop_vad_exhaustive_games`, `test_mpf_hilo8`) | the image is slow and the test is close to its own `TIMEOUT` | compare its duration on the other legs before raising the budget |
+| A test times out only on macOS Intel (seen in December 2026: `test_wop_vad_heldout_games`, `test_wop_vad_exhaustive_games`, `test_mpf_hilo8`) | the image is slow, `ctest --parallel` makes a long case share its CPU, and the test is close to its own `TIMEOUT` | compare its duration on the other legs before raising the budget |
 | `Temporary failure resolving 'azure.archive.ubuntu.com'` | apt mirror | the sanitizer and GPU jobs retry and switch resolver; re-run if all attempts failed |
 | `403` from an unrelated apt feed during `apt-get update` | a preinstalled third-party source | restrict the update to the Ubuntu source, as `cmake.yml` does |
 | `Failed to download Unity framework` at configure | network; checkouts do not fetch submodules | re-run |
-| macOS Intel GUI job spends over 20 minutes installing SDL2 | Homebrew builds from source on Intel | wait; this is the install step, not the build |
+| macOS Intel GUI job fails while installing SDL2 | download failure or SHA-256 mismatch of the pinned disk image | re-run; to upgrade, change `version` and `sha256` together |
 | `test_deterministic_benchmarks` fails with `Expected … to be less than 2.5` | timing variance on a shared runner | re-run; if it recurs on the same change, treat it as a real failure |
 | `ci.yml` performance warning against the baseline | hosted hardware differs from the baseline host | informative |
 | Omaha gate fails on time only, fingerprint and counters green | runner family changed or host noise | follow the recalibration steps in docs/ci.md |
