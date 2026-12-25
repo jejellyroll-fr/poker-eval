@@ -67,6 +67,14 @@ ShortDeck_ShortRules_EVAL_N(ShortDeck_CardMask cards, int n_cards)
 
   case StdRules_HandType_STRAIGHT:
   {
+    /* A standard straight can hide a suited A-6-7-8-9. A standard
+     * straight flush, handled above, always outranks this short-deck wheel. */
+    if ((SC & ShortRules_9_STRAIGHT) == ShortRules_9_STRAIGHT ||
+        (SD & ShortRules_9_STRAIGHT) == ShortRules_9_STRAIGHT ||
+        (SH & ShortRules_9_STRAIGHT) == ShortRules_9_STRAIGHT ||
+        (SS & ShortRules_9_STRAIGHT) == ShortRules_9_STRAIGHT)
+      return HandVal_HANDTYPE_VALUE(ShortRules_HandType_STFLUSH) +
+             HandVal_TOP_CARD_VALUE(ShortDeck_Rank_9);
     /* Hold'em ranks a straight above trips, but Short Deck does the reverse.
      * The standard evaluator therefore hides a made trips hand whenever the
      * seven cards also contain a straight. Rebuild the trips value directly
@@ -152,6 +160,32 @@ ShortDeck_ShortRules_EVAL_N(ShortDeck_CardMask cards, int n_cards)
   };
 
   return 0;
+}
+
+/* Straight-first uses the same HandVal layout, with category values 3
+ * (trips) and 4 (straight). Values may only be compared within a profile. */
+static inline HandVal
+ShortDeck_StraightFirst_EVAL_N(ShortDeck_CardMask cards, int n_cards)
+{
+  HandVal value = ShortDeck_ShortRules_EVAL_N(cards, n_cards);
+  uint32 type = HandVal_HANDTYPE(value);
+  if (type == ShortRules_HandType_TRIPS)
+  {
+    uint32 ranks = ShortDeck_CardMask_CLUBS(cards) |
+                   ShortDeck_CardMask_DIAMONDS(cards) |
+                   ShortDeck_CardMask_HEARTS(cards) |
+                   ShortDeck_CardMask_SPADES(cards);
+    uint32 straight = straightTable[ranks];
+    if (!straight && (ranks & ShortRules_9_STRAIGHT) == ShortRules_9_STRAIGHT)
+      straight = ShortDeck_Rank_9;
+    if (straight)
+      return HandVal_HANDTYPE_VALUE(ShortRules_HandType_TRIPS) +
+             HandVal_TOP_CARD_VALUE(straight);
+    return HandVal_HANDTYPE_VALUE(ShortRules_HandType_STRAIGHT) + HandVal_CARDS(value);
+  }
+  if (type == ShortRules_HandType_STRAIGHT)
+    return HandVal_HANDTYPE_VALUE(ShortRules_HandType_TRIPS) + HandVal_CARDS(value);
+  return value;
 }
 
 #undef SC

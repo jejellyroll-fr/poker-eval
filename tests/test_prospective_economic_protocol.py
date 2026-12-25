@@ -1,8 +1,10 @@
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "research/strategy_generalization/freeze_prospective_economic.py"
@@ -149,6 +151,25 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         historical = freeze.json.loads(freeze.OUTPUT.read_text(encoding="utf-8"))
         self.assertEqual(historical["acceptance"]["population_profitability_claim"], "unsupported")
         self.assertIn("cannot support a population", historical["acceptance"]["interpretation"])
+
+    def test_historical_overlap_reads_boards_nested_below_contexts(self):
+        fixture = ROOT / ("research/strategy_generalization/fixtures/"
+                          "river-blocker-ablation-v1.json")
+        nested = {freeze.board_key(row["source_campaign"]["board"])
+                  for row in json.loads(fixture.read_text(encoding="utf-8"))["contexts"]}
+        old_boards, _ = freeze._known_fixture_keys()
+        self.assertTrue(nested)
+        self.assertLessEqual(nested, old_boards)
+
+    def test_historical_overlap_reads_boards_written_with_separators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixtures = Path(directory) / "research/strategy_generalization/fixtures"
+            fixtures.mkdir(parents=True)
+            (fixtures / "separated.json").write_text(
+                json.dumps({"profiles": [{"board": "3d,Td,Kd,8h,Ks"}]}), encoding="utf-8")
+            with mock.patch.object(freeze, "ROOT", Path(directory)):
+                old_boards, _ = freeze._known_fixture_keys()
+        self.assertEqual(old_boards, {freeze.board_key("3dTdKd8hKs")})
 
 
 if __name__ == "__main__":

@@ -287,8 +287,8 @@ becomes `165.3090909090909` (delta `+163.51871346622553`), exploitability
 combo columns change across 20 nodes. The v2 profile-1 to v3 profile-1
 experiment remains unsupported: target made categories `5` and `7` have no
 source rule, leaving `30/80` rows uncovered, with no hidden fallback and no
-transferred certificate. The target solver profile itself is still certified
-(`11.978816418136029` NashConv chips).
+transferred certificate. The target solver profile has an exact certificate, but
+it is not an equilibrium: its NashConv is `11.978816418136029` chips.
 
 The bounded v4 source fixture
 [`fixtures/solver-plo4-profile-rows-v4.json`](fixtures/solver-plo4-profile-rows-v4.json)
@@ -630,7 +630,10 @@ root/best-response reconstruction are indexed by
 Full-profile NashConv is `11.9788164181` chips for the target solver,
 `14.2201171780` for target mixed fit, `25.6119402985` for target category
 argmax, and `33.3731343284` for both transferred mappings. This is distinct
-from the one-seat fixed-opponent EV results. All values are bounded to the
+from the one-seat fixed-opponent EV results. Neither "solver" profile has
+converged (target NashConv `11.9788164181`, v4 source `6.3182588537` chips): the
+production CFR lane ignores the declared combo weights, so no solver profile
+here is an equilibrium or an optimal reference. All values are bounded to the
 specified tree, weighted ranges and policy family; no population claim
 follows.
 # Exact v2.1 combo profile binding
