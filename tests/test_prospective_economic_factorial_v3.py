@@ -156,3 +156,35 @@ def test_frozen_v3_development_games_satisfy_the_hardened_context_check():
         evaluator._validate_context_game(
             contexts[context_id], manifest, record["ranges"], protocol["action_mapping"]
         )
+
+
+def test_positive_contexts_cannot_reveal_a_blocker_effect():
+    positives = [context for context in build_fixture()["contexts"]
+                 if not context["context_id"].endswith("-negative")]
+    assert len(positives) == 12
+    for context in positives:
+        board = [context["board"][index:index + 2] for index in range(0, 10, 2)]
+        hero_range = _hands(context[f"range{context['hero_seat']}"])
+        assert len(hero_range) == 1
+        compatible = [hand for hand in _hands(context[f"range{context['opponent_seat']}"])
+                      if not set(hand) & set(hero_range[0])]
+        assert compatible
+        hero_category = independent_omaha_category(hero_range[0], board)
+        # Every compatible opponent hand loses, so card removal cannot move showdown value.
+        assert all(independent_omaha_category(hand, board) < hero_category
+                   for hand in compatible)
+
+
+def test_development_summary_reports_the_blocker_contrast_as_uninformative():
+    results = ROOT / "research/strategy_generalization/results"
+    directory = results / "prospective-economic-factorial-v3-development-summary-v1"
+    summary = (directory / "development-summary.md").read_bytes()
+    manifest = json.loads((directory / "summary-manifest.json").read_bytes())
+
+    assert b"do not support an economic blocker effect" not in summary
+    assert b"two independent development board families" not in summary
+    assert b"cannot detect a blocker effect" in summary
+    assert hashlib.sha256(summary).hexdigest() == manifest["outputs"]["development-summary.md"]
+    generator = (ROOT / "research/strategy_generalization/"
+                 "summarize_prospective_economic_v3_development.py")
+    assert hashlib.sha256(generator.read_bytes()).hexdigest() == manifest["summary_source_sha256"]

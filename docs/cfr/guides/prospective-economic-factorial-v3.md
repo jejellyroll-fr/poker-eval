@@ -25,6 +25,20 @@ cards vary. All range entries have unit weight. The independent sampling unit
 is the board family; correlated private-hand combinations are not counted as
 independent observations.
 
+## Limitation: this design cannot detect a blocker effect
+
+All 12 positive contexts (development, validation and final test) give the hero
+a single-combo range that wins the showdown against every compatible opponent
+combo (quads), and the native opponent solve knows that combo. Removing opponent
+combos cannot change the showdown value, so a zero high-minus-low contrast is
+expected by construction. It is evidence neither for nor against a blocker
+effect. This is a structural property of the frozen fixture; no validation or
+final-test outcome was evaluated, and running those splits could not answer the
+question. The frozen fixture and protocol are left unchanged. Confirmatory
+execution stays NOT EXECUTABLE. A blocker test needs a new protocol generation
+with multi-combo hero ranges, opponent holdings that beat some of them, and
+fresh test contexts.
+
 ## Frozen preflight
 
 The generator is
@@ -108,18 +122,19 @@ evaluated, and no policy mixture or winner was selected.
 
 The paired EV differences are at floating-point roundoff (under
 `3e-14` chips) for each action. Compatible opponent call probability is about
-`0.001355` in both arms. Thus the blocker cards reduce compatible eligible
-joint mass, but the frozen opponent response profile does not turn that into a
-measurable economic difference in these two development families. Check has
-the highest EV for both arms.
+`0.001355` in both arms. Every compatible opponent combo plays the same strategy
+in the committed native profiles, so the lower compatible eligible joint mass in
+the high-removal arm cannot change the result (see the limitation above). The
+two board families give the same EVs and are not independent evidence. Check has
+the highest EV for both arms, by less than the profiles' NashConv.
 
 Applying the frozen policy rules to the four positive development contexts
 gives equal-context-weighted mean EVs of `100.067758` chips for strength-only
 and blocker-blind 50% betting, `100.392145` chips for the blocker-aware rule,
 and `100.716533` chips for an all-check reference. The blocker-aware rule is
 `0.324388` chips above strength-only here because it checks the low-removal
-arm, but remains `0.324388` below all-check. This small, synthetic result does
-not isolate a positive blocker effect or support a population claim.
+arm, but remains `0.324388` below all-check. That delta is the check-versus-bet
+difference on the contexts where the rule checks, not a measure of blocker value.
 
 Every fixed-opponent certificate matched the exhaustive pair traversal within
 `1e-10` chips; the observed maximum delta is at floating-point roundoff. Native
@@ -130,7 +145,7 @@ and is only a specificity check.
 Deterministic CSV, Markdown, and SVG outputs are under
 `research/strategy_generalization/results/prospective-economic-factorial-v3-development-summary-v1/`.
 Their manifest SHA-256 is
-`7d8059486a1d9cafad748ac43aa4ddb34a0769247a787d40cbae49191b62b3d5`.
+`26c4bdaf737a03cd4a752ba11c4562a56c4314ea712f9937bc71b2a54f9baba6`.
 
 The files were originally produced with the commands below. Only the first one
 is safe to run again: the two `freeze_prospective_economic_v3_references.py`

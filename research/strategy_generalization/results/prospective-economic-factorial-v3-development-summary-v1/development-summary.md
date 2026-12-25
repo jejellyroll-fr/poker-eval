@@ -8,7 +8,7 @@ Five development contexts and fifteen pure root-action evaluations were executed
 
 ## Matched development contrasts
 
-All contrasts are descriptive. There are two independent development board families; no population inference is supported.
+All contrasts are descriptive and uninformative about blocker effects (see Interpretation). The two development board families share the same degenerate structure and give the same EVs, so they are not independent evidence. No inference is supported.
 
 | Board family | Action | High-removal EV | Low-removal EV | High − low | Eligible mass high | Eligible mass low |
 |---|---|---:|---:|---:|---:|---:|
@@ -32,7 +32,11 @@ These equal-context-weighted descriptive means apply the protocol's frozen actio
 
 ## Interpretation
 
-The blocker intervention reduces compatible eligible joint mass in both development pairs. At the frozen native opponent profiles, response probabilities and root-action EVs are effectively identical between high- and low-removal arms (differences are at floating-point roundoff). Check has higher hero EV than either bet size on both positive pairs. The data therefore do not support an economic blocker effect in these two synthetic development families. The negative control is reported as a selector check, not as a blocker-positive case.
+**This design cannot detect a blocker effect, so these contrasts are evidence neither for nor against one.** In all four positive development contexts the hero range is a single combo, which the native opponent solve knows, and it wins the showdown against every compatible opponent combo (quads). In the committed native profiles every compatible opponent combo plays the same strategy. Averaging over fewer or more of them therefore gives the same response and the same showdown value: the high- and low-removal EVs agree by construction (differences are at floating-point roundoff), although compatible eligible joint mass differs.
+
+All 12 positive fixture contexts, including validation and final test, have this single-combo, always-winning structure. That is a property of the frozen fixture; no validation or final-test outcome was evaluated, and running those splits could not answer the question. A blocker test needs a new protocol generation with multi-combo hero ranges, opponent holdings that beat some of them, and fresh test contexts.
+
+Check has higher hero EV than either bet size on both positive pairs, by less than the profiles' NashConv (about 0.72 chips). The blocker-aware delta above is only that check-versus-bet difference on the contexts where the rule checks, not a blocker value. The negative control is reported as a selector check, not as a blocker-positive case.
 
 All certification results are bounded by 100-iteration native profiles and a 64-iteration candidate certificate budget. This is not a profitability or population-generalization result.
 

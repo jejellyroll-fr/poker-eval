@@ -9,10 +9,10 @@
     "candidate-policy-summary.csv": "e7af2e8180e4bc25010a42a51ed9b957322ed2fbca0e8c6e06deb05f0a473e41",
     "context-action-ev.csv": "fa1c64474d6fb75c5f690dda0815a787a0db84051654b5b9610734417df0fe2d",
     "development-action-ev.svg": "6a2d89f4fd21b436a3d5b37998b3c3535e1a08baf0aa91a94bf8ba0242482635",
-    "development-summary.md": "a06055ac9e7e45bceaaf3dbcfd0084a7128d6a84ee1aedcf959f619fb87660ea",
+    "development-summary.md": "f73dd4cddccf692d11c5208b17c2cbe3233fe953038bb2754a75cbff5c95452c",
     "matched-blocker-contrasts.csv": "3ded90f9c78671b91a611afede02f90ae59ec3c7675883dfe400ce50e5d0b820"
   },
   "protocol_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
   "schema": "pe-555-prospective-economic-factorial-v3-development-summary/v1",
-  "summary_source_sha256": "2a61cb85bf5a92e2528f6da4088224de39f402f53e220ae3d7a132d9cd97b864"
+  "summary_source_sha256": "089157df0428605be64b1eb17df13df4297ec15bec7e0c6cc1df723640790152"
 }
