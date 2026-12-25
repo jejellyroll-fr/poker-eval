@@ -4,14 +4,13 @@
     "per-combo source policy probabilities"
   ],
   "blockers": [
-    "no complete persisted transferred policy is available",
     "no held-out nominal/worst-case opponent response-model family beyond the frozen solver policy",
     "no paired complete blocker-blind, nuts-only, and full blocker candidate policies",
     "no matched solver-derived blocker campaign with shared feature, tuning, and coverage budgets"
   ],
   "claim": "No solver-derived blocker-ablation result is available.",
   "complete_transfer_experiments_present": true,
-  "complete_transferred_policy_persisted": false,
+  "complete_transferred_policy_persisted": true,
   "emitted_numerical_evidence": false,
   "invalid_evidence": [],
   "required_unblockers": [
