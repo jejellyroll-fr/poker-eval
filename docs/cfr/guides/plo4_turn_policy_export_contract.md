@@ -31,7 +31,7 @@ Reproduce the checked-in sample with:
 ```sh
 cmake --preset release -B build-native-turn
 cmake --build build-native-turn --target pe-plo4-lane-a -j 8
-./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export research/strategy_generalization/results/native-turn-average-policy-demo-v2.json --output /tmp/turn-report.json
+./build-native-turn/tools/pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export /tmp/turn-policy.json --output /tmp/turn-report.json
 ```
 
 The export is written to a same-directory temporary file and atomically
@@ -55,6 +55,13 @@ order. The adjacent v2 manifest records the native binary and export hashes,
 the exact command, and the seed-9201 index regression. The five-iteration
 sample is still explicitly nonconverged; this ordering correction does not
 claim turn-to-river composition or convergence.
+
+The exported solver profile is not an equilibrium. The sample command reports a
+NashConv of 6.90 chips (exploitability 3.45 chips) and `target_reached: false`,
+and the export itself records no NashConv. The report's `guarantee: nash` field
+names the kind of certificate, not the quality of the profile. The PLO4 river
+lane is also known not to converge to equilibrium with non-unit range weights;
+whether the turn game is affected has not been assessed.
 
 ## Independently testable chance foundation
 
