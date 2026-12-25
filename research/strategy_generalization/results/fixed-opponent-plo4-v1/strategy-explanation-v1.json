@@ -30,7 +30,7 @@
   "evidence": {
     "blocker_ablation": {
       "path": "solver-blocker-ablation-v4.json",
-      "sha256": "sha256:a6f095483066f7448abc3fdcf590ac0c0008140a3b4ee0095fe45da8ad863143"
+      "sha256": "sha256:e2b9393b1334ecbac2d01d27fd2352bc6bea7ef64b33406cd710a9559a182b85"
     },
     "blocker_certificates": {
       "path": "native-blocker-ablation-certification-v1.json",
@@ -38,7 +38,7 @@
     },
     "blocker_context": {
       "path": "../blocker-context-reconstruction-plo4-v1.json",
-      "sha256": "sha256:1502915e06af2a95313cf6596115b488fd8db317c138b566c83fe5042658f404"
+      "sha256": "sha256:7f283992dcf39fc82de78cd1777f36fc5e92550cf4ae0383b65e1467891e4d83"
     },
     "combo_attribution": {
       "path": "combo-attribution-v1.json",
