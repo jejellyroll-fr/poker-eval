@@ -1,0 +1,357 @@
+# Rules of scripts/ci/change_impact.py. SHADOW MODE: no workflow reads the plan
+# to skip or condition a job.
+#
+# rules: a changed path takes the union of every rule it matches. A path is
+#   covered only if a matching rule has `inputs`, `references`, `full` or
+#   `covers`; a rule with `domains` alone is a label. An uncovered path selects
+#   full validation, so narrowing anything takes an explicit rule, justified by
+#   what the build or the tests read.
+#     inputs      what kind of job input the path is (see `consumes` below)
+#     domains     informational labels of the plan
+#     references  also search the tree for files that read this path
+#     covers      the path is known although no job input is listed
+#     full        reason why this path always selects everything
+# jobs: what each job of a pull_request workflow actually consumes, taken from
+#   its configure line. Path filters are NOT restated here: they are read from
+#   the workflow files, and a filtered workflow is selected whenever its own
+#   filter matches.
+#
+# The required checks, the CI-infrastructure rule and every fail-safe are
+# hard-coded in the script and cannot be weakened from this file.
+version: 1
+
+rules:
+  # --- Native library ------------------------------------------------------
+  - name: shared-headers
+    match: ["include/**"]
+    inputs: [native-library]
+    domains: [shared-headers]
+  - name: library-sources
+    match: ["src/**"]
+    exclude: ["src/gpu/**", "src/examples/**", "src/benchmarks/**"]
+    inputs: [native-library]
+    domains: [shared-components]
+  - name: evaluator-equity
+    match:
+      - "src/core/**"
+      - "src/games/**"
+      - "src/equity/**"
+      - "src/range/**"
+      - "src/distributions/**"
+      - "src/ofc/**"
+      - "include/poker_eval/core/**"
+      - "include/poker_eval/deck/**"
+      - "include/poker_eval/games/**"
+      - "include/poker_eval/equity/**"
+      - "include/poker_eval/range/**"
+    domains: [evaluator-equity]
+  - name: solvers
+    match:
+      - "src/solver/**"
+      - "src/engine/**"
+      - "include/poker_eval/solver/**"
+      - "include/poker_eval/engine/**"
+    domains: [cfr-solvers]
+  - name: plo-family
+    match:
+      - "src/**/*plo*"
+      - "src/**/*omaha*"
+      - "include/**/*plo*"
+      - "include/**/*omaha*"
+      - "tools/*plo4*"
+      - "tools/*omaha*"
+      - "research/plo4*/**"
+    domains: [plo4-5-6]
+  - name: build-system
+    # Every job that builds anything consumes native-library.
+    match: ["CMakeLists.txt", "CMakePresets.json", "cmake/**", "src/**/CMakeLists.txt"]
+    inputs: [native-library]
+    domains: [shared-components]
+  - name: gpu
+    match: ["src/gpu/**"]
+    inputs: [gpu]
+    domains: [gpu-backend]
+  - name: gpu-opencl-kernels
+    # Compiled as host C and listed by tests that run even with BUILD_GPU=OFF.
+    match: ["src/gpu/opencl/**"]
+    inputs: [ctest-data, test-source]
+  - name: gpu-public-headers
+    match: ["include/poker_eval/gpu/**"]
+    domains: [gpu-backend]
+  - name: examples-and-native-benchmarks
+    match: ["src/examples/**", "src/benchmarks/**"]
+    inputs: [examples]
+    domains: [shared-components]
+
+  # --- Tools and GUI -------------------------------------------------------
+  - name: tools
+    match: ["tools/**"]
+    exclude: ["tools/poker_eval_trainer_gui.c", "tools/poker_eval_studio.c"]
+    inputs: [native-library]
+    domains: [shared-components]
+  - name: gui-sdl2
+    # Compiled only where SDL2 is found, which only the GUI jobs install.
+    match: ["tools/poker_eval_trainer_gui.c"]
+    inputs: [gui]
+    domains: [gui]
+  - name: gui-nappgui
+    match: ["tools/poker_eval_studio.c"]
+    domains: [gui]
+    full: "no CI job builds the NAppGUI Studio, so no subset can validate it"
+
+  # --- Tests ---------------------------------------------------------------
+  - name: tests
+    match: ["tests/**", "tests/unity", ".gitmodules"]
+    exclude: ["tests/**/*.md"]
+    inputs: [ctest-data]
+    domains: [tests]
+  - name: compiled-test-inputs
+    # Anything but Python can change what a test build compiles or configures.
+    match: ["tests/**", "tests/unity", ".gitmodules"]
+    exclude: ["tests/**/*.md", "tests/**/*.py"]
+    inputs: [test-source]
+  - name: wheel-tests
+    # The CIBW_TEST_COMMAND of release-check.yml, release.yml and
+    # macos-arm64.yml runs some of these against the built wheel. A pattern
+    # rather than a list: a new wheel test does not need a rule change.
+    match:
+      - "tests/test_python_*.py"
+      - "tests/test_explicit_ranking_oracles.py"
+      - "tests/fixtures/**"  # read by the wheel tests
+    inputs: [wheel-tests]
+    domains: [python-bindings, packaging]
+
+  # --- Bindings and packaging ----------------------------------------------
+  - name: python-binding
+    match: ["bindings/python/**"]
+    exclude: ["bindings/python/**/*.md"]
+    inputs: [python-binding]
+    domains: [python-bindings]
+  - name: c-api
+    match: ["bindings/c/**"]
+    inputs: [c-api]
+    domains: [c-api]
+  - name: bindings-options
+    match: ["bindings/CMakeLists.txt"]
+    inputs: [native-library]
+    domains: [shared-components]
+  - name: uncovered-bindings
+    match: ["bindings/java/**", "bindings/csharp/**", "bindings/cython/**", "bindings/c++/**"]
+    domains: [packaging]
+    full: "no CI job builds this binding, so no subset can validate it"
+  - name: wheel-configuration
+    match: ["pyproject.toml"]
+    inputs: [wheel-config]
+    domains: [packaging, python-bindings]
+  - name: package-managers
+    match: ["conanfile.py", "vcpkg.json"]
+    domains: [packaging]
+    full: "only the manual CMake Extended workflow exercises package managers"
+  - name: installed-notices
+    # install(FILES ...), CPack, the wheel metadata and the FreeBSD archive.
+    match:
+      - "LICENSE"
+      - "LICENCE"
+      - "THIRD_PARTY_NOTICES.md"
+      - "README.md"
+      - "docs/governance/licensing.md"
+      - "docs/governance/license-matrix.md"
+      - "docs/governance/downstream-guide.md"
+    inputs: [installed-notices]
+    domains: [licences, packaging]
+  - name: licensing-records
+    # Read by the inventory job only, which always runs.
+    match: ["docs/governance/**"]
+    covers: true
+    domains: [licences]
+
+  # --- Benchmarks ----------------------------------------------------------
+  - name: solver-benchmarks
+    match: ["benchmarks/solver/**", "benchmarks/protocol/**"]
+    inputs: [ctest-data]
+    domains: [benchmarks]
+  - name: compiled-benchmarks
+    # tests/CMakeLists.txt compiles C sources kept under benchmarks/.
+    match: ["benchmarks/**/*.c", "benchmarks/**/*.h"]
+    inputs: [test-source]
+  - name: benchmark-baselines
+    match: ["benchmarks/baseline/**"]
+    inputs: [bench-baseline]
+    domains: [benchmarks]
+    references: true
+  - name: benchmark-scripts
+    match: ["scripts/benchmarks/**"]
+    domains: [benchmarks]
+    references: true
+
+  # --- Scripts with a known consumer ----------------------------------------
+  - name: ctest-generators
+    match: ["scripts/research/generate_stud_draw_*.py"]
+    inputs: [ctest-data]
+    domains: [tests]
+  - name: gpu-validation-scripts
+    match: ["scripts/run_gpu_multigame_validation.sh", "scripts/capture_gpu_simd_baseline.sh"]
+    inputs: [ctest-data, gpu]
+    domains: [gpu-backend]
+  - name: oracle-mutation-campaign
+    # Run only by its own path-filtered workflow.
+    match: ["scripts/research/test_solver_oracle_mutations.py"]
+    covers: true
+    domains: [cfr-solvers, tests]
+  - name: arm64-stall-checker
+    match:
+      - "scripts/check_arm64_vm_stalls.py"
+      - "scripts/tests/test_check_arm64_vm_stalls.py"
+      - "scripts/tests/fixtures/arm64-stall-check/**"
+    domains: [ci-infrastructure]
+    references: true
+
+  # --- Documentation, research and example data -----------------------------
+  # None of these is excluded by nature: `references` searches the build, the
+  # tests, the scripts and the workflows for a reader of each changed file.
+  - name: documentation
+    match: ["docs/**", "**/*.md", "notebooks/**"]
+    exclude:
+      - "docs/governance/**"
+      - "docs/**/*.py"
+      - "docs/**/*.c"
+      - "docs/**/*.sh"
+      - "README.md"
+      - "THIRD_PARTY_NOTICES.md"
+    domains: [documentation]
+    references: true
+  - name: research
+    match: ["research/**"]
+    references: true
+  - name: research-images
+    match: ["research/**/Dockerfile", "research/**/requirements.lock"]
+    domains: [licences]
+  - name: example-data
+    match: ["examples/**"]
+    inputs: [ctest-data]
+    domains: [shared-components]
+    references: true
+
+# Inputs. test-source: compiled or configured by a test build. ctest-data:
+# anything that can change the outcome of a full ctest run (jobs running the whole
+# suite list it, jobs that build tests but run a few cases list test-source).
+# Others: native-library gpu examples gui python-binding c-api wheel-tests
+# wheel-config installed-notices bench-baseline
+jobs:
+  # CI Pipeline
+  - {workflow: ci.yml, job: test-release, check: "Release Build & Tests",
+     consumes: [native-library, examples, ctest-data, bench-baseline]}
+  - {workflow: ci.yml, job: test-cross-module, check: "Cross-Module Test Targets",
+     consumes: [native-library, test-source, c-api]}
+  - {workflow: ci.yml, job: test-experimental, check: "Experimental API Build & Tests",
+     consumes: [native-library, ctest-data]}
+  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (ubuntu-24.04-arm)",
+     consumes: [native-library, ctest-data]}
+  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (macos-15-intel)",
+     consumes: [native-library, ctest-data]}
+  - {workflow: ci.yml, job: test-portable-dispatch, check: "Portable Build & SIMD Dispatch",
+     consumes: [native-library, test-source]}
+  - {workflow: ci.yml, job: backend-parity-matrix, check: "Backend Parity Matrix",
+     consumes: [native-library, gpu, test-source]}
+  - {workflow: ci.yml, job: test-debug-sanitizers, check: "Debug + Sanitizers (Weekly)",
+     when: schedule, consumes: [native-library, examples, ctest-data]}
+  - {workflow: ci.yml, job: benchmark-performance, check: "Performance Benchmarks",
+     when: schedule, consumes: [native-library, examples]}
+
+  # CMake Build. The presets leave BUILD_GPU, BUILD_TESTS, BUILD_EXAMPLES ON;
+  # only MinGW turns the bindings off.
+  - {workflow: cmake.yml, job: build, check: "Linux GCC",
+     consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: cmake.yml, job: build, check: "Linux Clang",
+     consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: cmake.yml, job: build, check: "macOS Clang (Intel)",
+     consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: cmake.yml, job: build, check: "Windows MSVC",
+     consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: cmake.yml, job: build, check: "Windows MinGW",
+     consumes: [native-library, gpu, examples, ctest-data]}
+
+  # Sanitizers, Valgrind & Static Analysis
+  - {workflow: infra-sanitizers.yml, job: asan-ubsan, check: "ASan + UBSan (full suite)",
+     consumes: [native-library, ctest-data]}
+  - {workflow: infra-sanitizers.yml, job: valgrind, check: "Valgrind (CFR solve, leak threshold)",
+     consumes: [native-library, examples, test-source]}
+  - {workflow: infra-sanitizers.yml, job: cppcheck, check: "cppcheck (non-blocking)",
+     consumes: [native-library, gpu, examples]}
+
+  - {workflow: ccache-measure.yml, job: measure, check: "ccache gcc", optional: true}
+  - {workflow: ccache-measure.yml, job: measure, check: "ccache clang", optional: true}
+  # `optional`: the workflow is being removed or added by a sibling change; the
+  # entry is ignored in a tree that does not have it.
+  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (ubuntu-latest)",
+     consumes: [native-library, examples], optional: true}
+  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-15-intel)",
+     consumes: [native-library, examples], optional: true}
+
+  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (ubuntu-latest)",
+     consumes: [native-library, gpu]}
+  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (macos-15-intel)",
+     consumes: [native-library, gpu]}
+  - {workflow: gpu-cuda-build.yml, job: cuda-build, check: "cuda-build",
+     consumes: [native-library, gpu]}
+
+  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (ubuntu-latest)",
+     consumes: [native-library, gui]}
+  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (macos-15-intel)",
+     consumes: [native-library, gui]}
+  # The Windows preset configures tests/ too (BUILD_TESTS stays ON).
+  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (windows-2022)",
+     consumes: [native-library, gui, gpu, test-source]}
+
+  # These two also take over the examples build when examples-build is removed.
+  - {workflow: install-test.yml, job: install-test, check: "install-test (ubuntu-latest)",
+     consumes: [native-library, installed-notices, examples]}
+  - {workflow: install-test.yml, job: install-test, check: "install-test (macos-15-intel)",
+     consumes: [native-library, installed-notices, examples]}
+  - {workflow: install-test.yml, job: install-test-openmp, check: "install-test-openmp",
+     consumes: [native-library, installed-notices]}
+  - {workflow: install-test-static.yml, job: install-test-static,
+     check: "install-test-static (ubuntu-latest)", consumes: [native-library, installed-notices]}
+  - {workflow: install-test-static.yml, job: install-test-static,
+     check: "install-test-static (macos-15-intel)", consumes: [native-library, installed-notices]}
+
+  # Release Build Check
+  - {workflow: release-check.yml, job: wheels, check: "Wheel (ubuntu-latest)",
+     consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
+  - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-15-intel)",
+     consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
+  - {workflow: release-check.yml, job: freebsd, check: "Build (FreeBSD x86_64)",
+     consumes: [native-library, gpu, python-binding, c-api, installed-notices]}
+
+  - {workflow: licensing-inventory.yml, job: inventory, check: "inventory", always: true}
+
+  # Path-filtered workflows: selected by their own filter.
+  - {workflow: arm64-stall-check-tests.yml, job: fixtures, check: "Script verdicts"}
+  - {workflow: omaha-turn-regression.yml, job: reference-turn,
+     check: "PLO6 n=2000 fingerprint and time envelope"}
+  - {workflow: research-image-sbom.yml, job: build-and-sbom, check: "research image SBOM"}
+  - {workflow: sequence-form.yml, job: bounded-reference,
+     check: "Kuhn mutations and AKQ exact value"}
+  # Its probes read checked-in baselines that the workflow filter omits.
+  - {workflow: solver-benchmark-smoke.yml, job: benchmark-smoke,
+     check: "Cross-variant deterministic smoke", extra_paths: ["benchmarks/baseline/**"]}
+  # The workflow filter omits the public solver headers; the plan adds them.
+  - {workflow: solver-oracle-mutations.yml, job: mutation-campaign,
+     check: "Detect solver oracle mutations", extra_paths: ["include/poker_eval/solver/**"]}
+
+  # Opt-in on pull requests.
+  - {workflow: macos-arm64.yml, job: build, check: "CMake Release (arm64)", when: label,
+     label: macos-arm64, consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: macos-arm64.yml, job: native-tests, check: "Native Tests (arm64)", when: label,
+     label: macos-arm64, consumes: [native-library, ctest-data]}
+  - {workflow: macos-arm64.yml, job: wheels, check: "Wheel (arm64)", when: label,
+     label: macos-arm64, consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
+
+# Validations outside the pull_request run that stay necessary.
+complementary:
+  - when: [native-library, test-source, ctest-data]
+    validation: "push to master runs the tests labelled 'slow', which pull requests skip"
+  - when: [native-library, test-source]
+    validation: "weekly Debug + Sanitizers and Performance Benchmarks (ci.yml schedule)"
+  - when: [installed-notices, wheel-config, python-binding]
+    validation: "release.yml builds and audits the published artefacts on a tag"

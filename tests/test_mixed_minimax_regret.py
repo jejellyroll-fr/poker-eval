@@ -37,7 +37,8 @@ def test_historical_eight_model_mixture_matches_independent_targets():
     assert max(result["expected_regret_by_model_chips"].values()) == pytest.approx(result["worst_case_expected_regret_chips"])
     assert result["historical_ranking_diagnostics"]["strict_reversals_across_declared_model_ids"] == 12
     assert result["historical_ranking_diagnostics"]["strict_reversals_after_excluding_duplicate_model_id"] == 11
-    assert result["source_artifact"]["path"] == str(artifact)
+    assert result["source_artifact"]["path"] == artifact.relative_to(ROOT).as_posix()
+    assert result["source_artifact"]["path_scope"] == "repository"
 
 
 def test_historical_loader_rejects_changed_artifact_bytes(tmp_path):
@@ -100,6 +101,7 @@ def test_degenerate_equivalent_candidates_have_deterministic_solution():
     assert result["worst_case_expected_regret_chips"] == 0.0
     assert result["candidate_weights"] == {"a": 0.0, "z": 1.0}
     assert result["finite_ev_equivalence_classes"] == [["a", "z"]]
+    assert result["equivalent_candidate_groups"] == [["a", "z"]]
     assert result["support"] == ["z"]
 
 
