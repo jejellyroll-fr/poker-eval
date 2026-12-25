@@ -44,16 +44,24 @@ together went from 50.7 to 50.8 minutes.
 
 ### CTest steps
 
-Parallel CTest (#766) has one to three runs per job; the tables are in that pull
-request.
+`ctest` step duration on `pull_request` runs, median and range. "One at a time"
+is before #766; "parallel" is `--parallel 4` on the three heads of #766.
 
-- Faster: Linux GCC and Clang, Windows MinGW, Linux arm64, Release Build & Tests,
-  Native Tests (macos-15-intel).
-- No gain established: Windows MSVC, Experimental API, macOS Clang (Intel).
+| Job | one at a time | parallel (3 runs unless said) | Gain claimed |
+|---|---|---|---|
+| Linux GCC | 170 s (130-216), 3 runs | 97 s (80-123) | yes |
+| Linux Clang | 172 s (172-177), 3 runs | 97 s (75-163) | yes |
+| Windows MinGW | 270 s (214-275), 3 runs | 140 s (118-158) | yes |
+| Native Tests (ubuntu-24.04-arm) | 595 s (465-597), 3 runs | 170 s (128-178) | yes |
+| Release Build & Tests | 132 s (127-164), 3 runs | 73 s (73-102) | yes |
+| Native Tests (macos-15-intel) | 956 s (800-1392), 6 runs | 552 s (410-671) | yes |
+| Windows MSVC | 281 s (251-300), 3 runs | 146 s (136-187) | no |
+| Experimental API Build & Tests | 392 s (392-425), 3 runs | 224 s (167-254) | no |
+| macOS Clang (Intel) | 560 s (434-707), 6 runs | 425 and 464 s, 2 runs | no |
 
-Native Tests (macos-15-intel) took 800-1392 s one test at a time (six
-pull-request runs, median 956 s) and 410-671 s in parallel (three runs, median
-552 s).
+MSVC and Experimental are not claimed although the ranges do not overlap: between
+two trees with the same tests (#753 and a head of #766) they gained 13 % and 19 %,
+while the ASan job, which did not change, moved by 17 %.
 
 Single runs are noisy: between two consecutive `master` pushes (`ce68fbc0`,
 `88cfd3be`) the ASan suite, which still runs one test at a time, went from 856 s
@@ -89,7 +97,14 @@ Tests executed by the `push` runs on `master`, per job:
 
 Main suite of each job; the small filtered steps are the same on both sides. The
 increase includes tests added by other work in the same period. Do not add the
-rows: the suites overlap. The macOS Intel jobs had no completed run to compare.
+rows: the suites overlap.
+
+The macOS Intel jobs had no completed `push` run at `95ab199a`. On `pull_request`
+runs, which leave `slow` out, Native Tests (macos-15-intel) ran 499 tests on 22
+December and 502 at `edfe344c`, and macOS Clang (Intel) 521 and 530.
+
+The wheel checks now run nine test files instead of five; the FreeBSD job builds
+with the same commands.
 
 Python tests: at the start, five test files and twelve legacy Cython files on
 `master` were run by no job. Every Python test file now either
@@ -123,3 +138,4 @@ planner's later fixes. The conditions for activating it are in
 | Compiler cache under normal use (#758) | hit rates from a few runs; repository cache usage was 10.2-10.4 GB on 25 December, mostly entries saved by pull requests before #767 |
 | Windows, macOS and FreeBSD compile time | no compiler cache there |
 | Median runner-minutes after | needs a sample comparable to the baseline, from a period with normal load |
+| Queue time and time to the seven required checks | not compared: needs the same sample |

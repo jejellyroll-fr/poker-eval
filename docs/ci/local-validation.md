@@ -111,7 +111,7 @@ table probe any test builds under instrumentation.
 
 ### Installed packages
 
-Shared, then static with `-DBUILD_SHARED_LIBS=OFF` and another directory:
+Shared:
 
 ```sh
 P="$PWD/build/install/prefix"
@@ -122,6 +122,19 @@ cmake --install build/install/lib --prefix "$P"
 cmake -S ci/install_check -B build/install/consumer -G Ninja -DCMAKE_PREFIX_PATH="$P"
 cmake --build build/install/consumer
 DYLD_LIBRARY_PATH="$P/lib" build/install/consumer/install_check
+```
+
+Static, in its own directories:
+
+```sh
+S="$PWD/build/install-static/prefix"
+cmake -S . -B build/install-static/lib -G Ninja -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF \
+  -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF
+cmake --build build/install-static/lib --parallel 4
+cmake --install build/install-static/lib --prefix "$S"
+cmake -S ci/install_check -B build/install-static/consumer -G Ninja -DCMAKE_PREFIX_PATH="$S"
+cmake --build build/install-static/consumer
+build/install-static/consumer/install_check
 ```
 
 ### Cross-module test targets

@@ -295,8 +295,19 @@ exceptions only (run elsewhere, excluded or known broken, each with a reason).
 
 ```sh
 python3 scripts/ci/python_tests.py check
-python3 scripts/ci/python_tests.py run --jobs 4
+python3 scripts/ci/python_tests.py run --jobs 4   # standalone files only
 ```
+
+To also replay the tests CTest registered, as `Linux GCC` does, build the
+`linux-gcc` preset first (`macos` on a Mac) and install
+`.github/ci/python-tests-requirements.txt`:
+
+```sh
+python3 scripts/ci/python_tests.py run --build-dir build/linux-gcc \
+  --require-bindings --jobs 4 --exclude-label slow
+```
+
+`--exclude-label slow` matches pull requests; `push` runs leave it out.
 
 ## Examples and installed packages
 
