@@ -23,10 +23,12 @@ The focused test module copies a real certificate set and mutates one document w
 - Incorrect BR vectors and BR/root/gap inconsistencies are rejected.
 - Wrong tree, policy, ordered-range identities and non-exact guarantees are rejected.
 - Expected root and range vectors must contain exactly two seat values.
+- A comparison tolerance above 1e-6 chips is rejected, so an artifact cannot loosen its own checks.
+- An empty or truncated ledger, and a published EV matrix that differs from the ledger, are rejected.
 - The unmodified 24-certificate set remains accepted.
 
 Commands: `rtk pytest -q tests/test_native_certificate_contract_audit.py`, `rtk env PYTHONOPTIMIZE=1 pytest -q tests/test_native_certificate_contract_audit.py`, and `rtk env PYTHONOPTIMIZE=2 pytest -q tests/test_native_certificate_contract_audit.py`.
 
-All three runs pass 27 tests. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
+All three runs pass 31 tests. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
 
 Scope remains bounded to the declared certificate schema and current research consumers. It does not validate an external signature or authenticate artifact origin.

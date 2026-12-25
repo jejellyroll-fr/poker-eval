@@ -179,3 +179,50 @@ def test_changed_board_identity_is_rejected():
 
     with pytest.raises(CertificateContractError, match="board differs"):
         validate_native_plo4_certificate(certificate, **expected)
+
+
+def _mutated_artifact(tmp_path: Path, mutate) -> Path:
+    artifact = json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    mutate(artifact)
+    path = tmp_path / "artifact.json"
+    path.write_text(json.dumps(artifact), encoding="utf-8")
+    return path
+
+
+def test_empty_ledger_is_not_reported_as_verified(tmp_path):
+    def mutate(artifact):
+        artifact["native_certification"]["profiles"] = {}
+        artifact["native_certification"]["combined_profile_count"] = 0
+
+    with pytest.raises(SolverProfileError, match="every candidate and model"):
+        verify_native_certificate_documents(_mutated_artifact(tmp_path, mutate), CERT_DIR)
+
+
+def test_truncated_ledger_with_matching_count_is_rejected(tmp_path):
+    def mutate(artifact):
+        ledger = artifact["native_certification"]
+        ledger["profiles"].pop(next(iter(ledger["profiles"])))
+        ledger["combined_profile_count"] = len(ledger["profiles"])
+
+    with pytest.raises(SolverProfileError, match="every candidate and model"):
+        verify_native_certificate_documents(_mutated_artifact(tmp_path, mutate), CERT_DIR)
+
+
+def test_published_ev_matrix_must_match_the_certified_ledger(tmp_path):
+    def mutate(artifact):
+        artifact["candidate_ev_by_model_chips"]["certified_transfer"]["target_solver_seat0"] += 1000.0
+
+    with pytest.raises(SolverProfileError, match="published EV matrix"):
+        verify_native_certificate_documents(_mutated_artifact(tmp_path, mutate), CERT_DIR)
+
+
+def test_artifact_cannot_loosen_its_own_comparison_tolerance(tmp_path):
+    def mutate(artifact):
+        ledger = artifact["native_certification"]
+        ledger["comparison_tolerance_chips"] = 1e9
+        profile = "certified_transfer__vs__target_solver_seat0"
+        ledger["profiles"][profile]["python_hero_root_ev_chips"] += 1000.0
+        artifact["candidate_ev_by_model_chips"]["certified_transfer"]["target_solver_seat0"] += 1000.0
+
+    with pytest.raises(SolverProfileError, match="comparison tolerance"):
+        verify_native_certificate_documents(_mutated_artifact(tmp_path, mutate), CERT_DIR)

@@ -6,6 +6,10 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+# Callers usually read the comparison tolerance from the artifact under test, so
+# the contract caps it: the committed ledgers declare 1e-10 chips.
+MAX_COMPARISON_TOLERANCE_CHIPS = 1e-6
+
 
 class CertificateContractError(ValueError):
     """Native certificate is malformed, stale, or internally inconsistent."""
@@ -62,6 +66,10 @@ def validate_native_plo4_certificate(
         raise CertificateContractError("native certificate board differs")
 
     tolerance = _finite(comparison_tolerance_chips, "comparison tolerance", nonnegative=True)
+    if tolerance > MAX_COMPARISON_TOLERANCE_CHIPS:
+        raise CertificateContractError(
+            f"comparison tolerance exceeds {MAX_COMPARISON_TOLERANCE_CHIPS:g} chips"
+        )
     policy_value = certificate.get("policy_value")
     actual = policy_value.get("chips") if isinstance(policy_value, Mapping) else None
     if (not isinstance(actual, list) or len(actual) != 2
