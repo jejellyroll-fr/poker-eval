@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -203,3 +204,49 @@ def test_mismatched_columns_and_invalid_model_order_are_rejected():
     with pytest.raises(ValueError, match="unique"):
         independent_minimax_regret(matrix, models + [models[0]])
 
+
+
+@pytest.mark.parametrize("third", [
+    # Dominated outlier: irrelevant to the optimum.
+    {"m0": -1e10, "m1": -1e10},
+    {"m0": -1e15, "m1": -1e15},
+])
+def test_dominated_outlier_does_not_mask_the_competitive_constraints(third):
+    result = independent_minimax_regret(
+        {"A": {"m0": 0.0, "m1": -1.0}, "B": {"m0": -1.0, "m1": 0.0}, "C": third}
+    )
+    assert result["candidate_weights"] == {"A": 0.5, "B": 0.5, "C": 0.0}
+    assert result["worst_case_expected_regret"] == 0.5
+    assert result["dual_upper_bound"] == 0.5
+    assert result["strong_duality_gap"] == 0.0
+
+
+@pytest.mark.parametrize("sink", [-1e15, -1e300])
+def test_non_dominated_outlier_keeps_the_exact_optimum_and_duality(sink):
+    # C is the best candidate in m0, so no dominance rule can remove it.
+    result = independent_minimax_regret(
+        {"A": {"m0": 0.0, "m1": 1.0}, "B": {"m0": 1.0, "m1": 0.0},
+         "C": {"m0": 1.5, "m1": sink}}
+    )
+    assert result["candidate_weights"] == {"A": 0.25, "B": 0.75, "C": 0.0}
+    assert result["worst_case_expected_regret"] == 0.75
+    assert result["dual_upper_bound"] == 0.75
+    assert result["strong_duality_gap"] == 0.0
+
+
+def test_oracle_agrees_with_the_solver_on_seeded_outlier_matrices():
+    from mixed_minimax_regret import solve_mixed_minimax_regret
+
+    rng = random.Random(718)
+    for _ in range(150):
+        models = [f"m{i}" for i in range(rng.randint(1, 3))]
+        matrix = {f"c{i}": {m: float(rng.randint(-4, 4)) for m in models}
+                  for i in range(rng.randint(1, 4))}
+        for row in matrix.values():
+            for model in models:
+                if rng.random() < 0.1:
+                    row[model] = rng.choice((-1e15, 1e15, -1e300))
+        oracle = independent_minimax_regret(matrix)
+        solver = solve_mixed_minimax_regret(matrix)
+        assert oracle["strong_duality_gap"] == 0.0
+        assert oracle["worst_case_expected_regret"] == solver["worst_case_expected_regret_chips"]

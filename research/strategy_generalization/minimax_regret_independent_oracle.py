@@ -7,45 +7,37 @@ is practical for the small finite-model matrices in this research campaign.
 
 from __future__ import annotations
 
-import decimal
 import itertools
 import math
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from typing import Any
 
-MAX_ACTIVE_SETS_PER_SIDE = 250_000
+# Exact enumeration costs about a millisecond per active set: 9x9 (48,620 sets)
+# takes under a minute.
+MAX_ACTIVE_SETS_PER_SIDE = 50_000
 
 
-def _solve_square(matrix: Sequence[Sequence[float]], vector: Sequence[float],
-                  tol: float | None = None) -> list[float] | None:
+def _solve_square(matrix: Sequence[Sequence[Fraction]],
+                  vector: Sequence[Fraction]) -> list[Fraction] | None:
+    """Exact Gauss-Jordan elimination; ``None`` only for a singular system."""
     n = len(vector)
     if len(matrix) != n or any(len(row) != n for row in matrix):
         return None
-    augmented = [[float(value) for value in row] + [float(vector[index])]
-                 for index, row in enumerate(matrix)]
-    for row in augmented:
-        row_scale = max((abs(value) for value in row[:-1]), default=0.0)
-        if row_scale == 0.0 or not math.isfinite(row_scale):
-            return None
-        for index in range(n + 1):
-            row[index] /= row_scale
-    threshold = tol if tol is not None else math.ulp(1.0) * max(1, n) * 32
+    augmented = [list(row) + [vector[index]] for index, row in enumerate(matrix)]
     for column in range(n):
-        pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
-        if abs(augmented[pivot][column]) <= threshold:
+        pivot = next((row for row in range(column, n) if augmented[row][column]), None)
+        if pivot is None:
             return None
         augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
-        scale = augmented[column][column]
-        for item in range(column, n + 1):
-            augmented[column][item] /= scale
+        inverse = 1 / augmented[column][column]
+        augmented[column] = [value * inverse if value else value for value in augmented[column]]
         for row in range(n):
-            if row == column:
-                continue
             factor = augmented[row][column]
-            if factor == 0:
+            if row == column or not factor:
                 continue
-            for item in range(column, n + 1):
-                augmented[row][item] -= factor * augmented[column][item]
+            augmented[row] = [value - factor * other if other else value
+                              for value, other in zip(augmented[row], augmented[column])]
     return [augmented[row][n] for row in range(n)]
 
 
@@ -90,24 +82,50 @@ def _validate_matrix(candidate_evs: Mapping[str, Mapping[str, float]],
     return candidates, model_ids, rows
 
 
-def _satisfies(a_ub: Sequence[Sequence[float]], b_ub: Sequence[float],
-               point: Sequence[float], tol: float) -> bool:
-    return all(math.fsum(coefficient * value for coefficient, value in zip(row, point))
-               <= rhs + tol for row, rhs in zip(a_ub, b_ub))
+def _satisfies(a_ub: Sequence[Sequence[Fraction]], b_ub: Sequence[Fraction],
+               point: Sequence[Fraction]) -> bool:
+    return all(sum(coefficient * value for coefficient, value in zip(row, point) if coefficient)
+               <= rhs for row, rhs in zip(a_ub, b_ub))
+
+
+def _active_set_vertex(constraints: Sequence[Sequence[int]], size: int,
+                       active: Sequence[int]) -> list[Fraction] | None:
+    """Solve the vertex of one active set of ``{x >= 0, sum(x) = 1, rows(x, t) <= 0}``.
+
+    ``constraints`` holds the rows over ``(x, t)``; indices past them in
+    ``active`` are the bounds ``x[i] = 0``. Those variables are substituted out,
+    which only shrinks the system, and the point is returned over all of ``x``.
+    """
+    pinned = {index - len(constraints) for index in active if index >= len(constraints)}
+    free = [index for index in range(size) if index not in pinned]
+    equations = [[Fraction(1)] * len(free) + [Fraction(0)]]
+    for index in active:
+        if index < len(constraints):
+            row = constraints[index]
+            equations.append([Fraction(row[item]) for item in free] + [Fraction(row[size])])
+    solution = _solve_square(equations, [Fraction(1)] + [Fraction(0)] * (len(equations) - 1))
+    if solution is None:
+        return None
+    point = [Fraction(0)] * size + [solution[-1]]
+    for position, item in enumerate(free):
+        point[item] = solution[position]
+    return point
 
 
 def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
-                               models: Sequence[str] | None = None,
-                               feasibility_tol: float = 1e-9) -> dict[str, Any]:
+                               models: Sequence[str] | None = None) -> dict[str, Any]:
     """Solve finite pure-candidate minimax regret and its distribution dual.
 
     Primal: minimize R over candidate mixture q, with
       best_m - sum_s q_s EV[s,m] <= R for every model m.
     Dual: maximize sum_m w_m best_m - t over model mixture w, with
       sum_m w_m EV[s,m] <= t for every candidate s.
+
+    Both sides use exact rational arithmetic over the declared binary64 EVs, so
+    there is no feasibility tolerance that an outlier payoff could distort, no
+    candidate is pruned, and the duality gap must be exactly zero.
     """
     candidates, model_ids, ev = _validate_matrix(candidate_evs, models)
-    raw_ev = [row[:] for row in ev]
     n, k = len(candidates), len(model_ids)
     active_set_count = math.comb(n + k, n)
     if active_set_count > MAX_ACTIVE_SETS_PER_SIDE:
@@ -117,140 +135,74 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
             f"per side (limit {MAX_ACTIVE_SETS_PER_SIDE})"
         )
 
-    # Subtract each model's best candidate and normalize the remaining regret
-    # scale. Column shifts cancel from regret, while normalization makes
-    # feasibility residuals independent of the units used by callers.
-    best_decimal = [max(decimal.Decimal.from_float(ev[candidate][model])
-                        for candidate in range(n)) for model in range(k)]
-    regret_decimal = [[best_decimal[model] - decimal.Decimal.from_float(ev[candidate][model])
-                       for model in range(k)] for candidate in range(n)]
-    objective_scale = max((value for row in regret_decimal for value in row),
-                          default=decimal.Decimal(0))
-    if objective_scale > 0:
-        regret = [[float(value / objective_scale) for value in row]
-                  for row in regret_decimal]
-    else:
-        regret = [[0.0] * k for _ in range(n)]
-    # Work in normalized regret units. The primal and dual enumerations below
-    # remain independent of the production optimizer.
-    ev = [[-value for value in row] for row in regret]
-    best = [0.0] * k
+    raw_ev = [[Fraction(value) for value in row] for row in ev]
+    best_raw = [max(raw_ev[candidate][model] for candidate in range(n)) for model in range(k)]
+    regret = [[best_raw[model] - raw_ev[candidate][model] for model in range(k)]
+              for candidate in range(n)]
 
-    def chips(value: float, label: str) -> float:
+    def chips(value: Fraction, label: str) -> float:
         try:
-            result = float(decimal.Decimal.from_float(value) * objective_scale)
-        except (OverflowError, decimal.InvalidOperation) as error:
-            raise ValueError(f"{label} is outside the finite chip range") from error
-        if not math.isfinite(result):
-            raise ValueError(f"{label} is outside the finite chip range")
-        return result
-
-    def finite_decimal(value: decimal.Decimal, label: str) -> float:
-        try:
-            result = float(value)
+            return float(value)
         except OverflowError as error:
             raise ValueError(f"{label} is outside the finite chip range") from error
-        if not math.isfinite(result):
-            raise ValueError(f"{label} is outside the finite chip range")
-        return result
 
-    # Primal vertices: equality sum(q)=1, and choose n active constraints from
-    # the k regret bounds plus n nonnegativity bounds.
-    primal_constraints: list[tuple[list[float], float]] = []
-    for model in range(k):
-        primal_constraints.append(([-ev[candidate][model] for candidate in range(n)] + [-1.0],
-                                   -best[model]))
-    for candidate in range(n):
-        row = [0.0] * (n + 1)
-        row[candidate] = -1.0
-        primal_constraints.append((row, 0.0))
-    primal_best: tuple[float, list[float]] | None = None
-    equality = [1.0] * n + [0.0]
-    for active in itertools.combinations(range(k + n), n):
-        equations = [equality] + [primal_constraints[index][0] for index in active]
-        rhs = [1.0] + [primal_constraints[index][1] for index in active]
-        point = _solve_square(equations, rhs)
-        if point is None or not _satisfies([row for row, _ in primal_constraints],
-                                           [rhs for _, rhs in primal_constraints], point,
-                                           feasibility_tol):
-            continue
-        q = point[:n]
-        if min(q) < -feasibility_tol:
-            continue
-        if primal_best is None or point[-1] < primal_best[0]:
-            primal_best = (point[-1], point)
+    pure_regret = [chips(max(row), "pure-candidate regret") for row in regret]
+    # One common denominator makes every constraint integral; t scales with it.
+    unit = math.lcm(*(value.denominator for row in regret for value in row))
+    scaled = [[value.numerator * (unit // value.denominator) for value in row] for row in regret]
+
+    def best_vertex(constraints: list[list[int]], size: int) -> list[Fraction] | None:
+        """Feasible vertex with minimal t over every active set of this side."""
+        best: list[Fraction] | None = None
+        for active in itertools.combinations(range(len(constraints) + size), size):
+            point = _active_set_vertex(constraints, size, active)
+            if point is None or (best is not None and point[size] >= best[size]):
+                continue
+            if (all(value >= 0 for value in point[:size])
+                    and all(sum(coefficient * value for coefficient, value in zip(row, point)) <= 0
+                            for row in constraints)):
+                best = point
+        return best
+
+    # Primal: regret of the candidate mixture in every model is at most t.
+    primal_best = best_vertex(
+        [[scaled[candidate][model] for candidate in range(n)] + [-1] for model in range(k)], n)
     if primal_best is None:
         raise ValueError("primal active-set enumeration found no feasible vertex")
 
-    # Dual vertices: equality sum(w)=1, and choose k active constraints from
-    # n candidate payoff bounds plus k nonnegative bounds.
-    dual_constraints: list[tuple[list[float], float]] = []
-    for candidate in range(n):
-        dual_constraints.append((ev[candidate] + [-1.0], 0.0))
-    for model in range(k):
-        row = [0.0] * (k + 1)
-        row[model] = -1.0
-        dual_constraints.append((row, 0.0))
-    dual_best: tuple[float, list[float]] | None = None
-    dual_equality = [1.0] * k + [0.0]
-    for active in itertools.combinations(range(n + k), k):
-        equations = [dual_equality] + [dual_constraints[index][0] for index in active]
-        rhs = [1.0] + [dual_constraints[index][1] for index in active]
-        point = _solve_square(equations, rhs)
-        if point is None or not _satisfies([row for row, _ in dual_constraints],
-                                           [rhs for _, rhs in dual_constraints], point,
-                                           feasibility_tol):
-            continue
-        w = point[:k]
-        if min(w) < -feasibility_tol:
-            continue
-        value = math.fsum(w[model] * best[model] for model in range(k)) - point[-1]
-        if dual_best is None or value > dual_best[0]:
-            dual_best = (value, point)
+    # Dual: against the model mixture every candidate has regret at least -t.
+    dual_best = best_vertex(
+        [[-value for value in scaled[candidate]] + [-1] for candidate in range(n)], k)
     if dual_best is None:
         raise ValueError("dual active-set enumeration found no feasible vertex")
 
-    primal_value, primal_point = primal_best
-    _, dual_point = dual_best
-    weights = [max(0.0, value) for value in primal_point[:n]]
-    model_weights = [max(0.0, value) for value in dual_point[:k]]
-    p_sum = math.fsum(weights)
-    d_sum = math.fsum(model_weights)
-    if p_sum <= 0 or d_sum <= 0:
-        raise ValueError("active-set solution has invalid simplex mass")
-    weights = [value / p_sum for value in weights]
-    model_weights = [value / d_sum for value in model_weights]
-    expected_regret_normalized = [math.fsum(
-        weights[c] * regret[c][model] for c in range(n)
-    ) for model in range(k)]
-    pure_regret_normalized = [max(regret[candidate]) for candidate in range(n)]
-    dual_candidate_payoffs_decimal = [sum(
-        (decimal.Decimal.from_float(model_weights[model])
-         * decimal.Decimal.from_float(raw_ev[candidate][model]) for model in range(k)),
-        decimal.Decimal(0),
-    ) for candidate in range(n)]
-    dual_candidate_payoffs = [finite_decimal(value, "dual candidate payoff")
-                              for value in dual_candidate_payoffs_decimal]
-    dual_t = max(dual_candidate_payoffs_decimal)
-    dual_reference = sum((decimal.Decimal.from_float(model_weights[model])
-                          * best_decimal[model] for model in range(k)),
-                         decimal.Decimal(0))
-    dual_value_check = finite_decimal(dual_reference - dual_t, "dual bound")
-    primal_value_chips = chips(primal_value, "primal objective")
+    weights = primal_best[:n]
+    model_weights = dual_best[:k]
+    expected_regret = [sum(weights[c] * regret[c][model] for c in range(n)) for model in range(k)]
+    dual_candidate_payoffs = [sum(model_weights[model] * raw_ev[candidate][model]
+                                  for model in range(k)) for candidate in range(n)]
+    dual_value = (sum(model_weights[model] * best_raw[model] for model in range(k))
+                  - max(dual_candidate_payoffs))
+    primal_value = max(expected_regret)
+    if primal_value != dual_value:
+        raise ValueError("strong duality failed: primal and dual optima differ")
     return {
         "candidates": candidates,
         "models": model_ids,
-        "candidate_weights": dict(zip(candidates, weights)),
-        "worst_case_expected_regret": chips(max(expected_regret_normalized), "worst-case regret"),
-        "per_model_expected_regret": dict(zip(
-            model_ids, (chips(value, "per-model regret") for value in expected_regret_normalized)
-        )),
-        "pure_candidate_worst_case_regret": dict(zip(
-            candidates, (chips(value, "pure-candidate regret") for value in pure_regret_normalized)
-        )),
-        "dual_model_weights": dict(zip(model_ids, model_weights)),
-        "dual_candidate_payoffs": dict(zip(candidates, dual_candidate_payoffs)),
-        "dual_upper_bound": dual_value_check,
-        "strong_duality_gap": primal_value_chips - dual_value_check,
-        "simplex_residual": {"candidate": p_sum - 1.0, "model": d_sum - 1.0},
+        "candidate_weights": {name: float(value) for name, value in zip(candidates, weights)},
+        "worst_case_expected_regret": chips(primal_value, "worst-case regret"),
+        "per_model_expected_regret": {
+            name: chips(value, "per-model regret")
+            for name, value in zip(model_ids, expected_regret)
+        },
+        "pure_candidate_worst_case_regret": dict(zip(candidates, pure_regret)),
+        "dual_model_weights": {name: float(value) for name, value in zip(model_ids, model_weights)},
+        "dual_candidate_payoffs": {
+            name: chips(value, "dual candidate payoff")
+            for name, value in zip(candidates, dual_candidate_payoffs)
+        },
+        "dual_upper_bound": chips(dual_value, "dual bound"),
+        "strong_duality_gap": chips(primal_value - dual_value, "duality gap"),
+        "simplex_residual": {"candidate": float(sum(weights) - 1),
+                             "model": float(sum(model_weights) - 1)},
     }
