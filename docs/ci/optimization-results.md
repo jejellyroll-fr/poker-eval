@@ -49,6 +49,13 @@ Native Tests (macos-15-intel) took 800-1392 s one test at a time (six
 pull-request runs, median 956 s) and 410-671 s in parallel (three runs, median
 552 s).
 
+Single runs are noisy: between two consecutive `master` pushes (`ce68fbc0`,
+`88cfd3be`) the ASan suite, which still runs one test at a time, went from 856 s
+to 513 s. Do not read a gain from one pair of runs.
+
+On `push`, Native Tests (ubuntu-24.04-arm) cannot go much under 10 minutes: the
+`slow` test `pe_preflop_tree_flop_resolves_with_mpf` alone takes 611 s.
+
 ### macOS Intel GUI job
 
 `brew install sdl2` took a median 27.5 minutes (p95 39.8). The pinned framework
@@ -63,10 +70,18 @@ Tests executed by the `push` runs on `master`, per job:
 
 | Job | `95ab199a` (before) | `88cfd3be` (after) |
 |---|---|---|
-TABLE_COUNTS
+| Linux GCC | 532 | 541 |
+| Linux Clang | 532 | 541 |
+| Windows MSVC | 529 | 538 |
+| Windows MinGW | 518 | 521 |
+| Native Tests (ubuntu-24.04-arm) | 503 | 506 |
+| Release Build & Tests | 512 | 515 |
+| ASan + UBSan (full suite) | 484 | 487 |
+| Experimental API Build & Tests | 504 | 507 |
 
-The counts also include tests added by other work in the same period. Sum the
-columns only per job: the suites overlap.
+Main suite of each job; the small filtered steps are the same on both sides. The
+increase includes tests added by other work in the same period. Do not add the
+rows: the suites overlap. The macOS Intel jobs had no completed run to compare.
 
 Python tests: at the start, five test files and twelve legacy Cython files on
 `master` were run by no job. Every Python test file now either
