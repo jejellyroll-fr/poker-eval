@@ -439,6 +439,12 @@ endif()
 if(NOT APPLE)
     target_link_libraries(validate_v21_native_action_preflight PRIVATE m)
 endif()
+# The harness compares the exact zero the parser stores in snapshot.to_call. Its
+# source is pinned by SHA-256 in the v2.1 parser attestation, so relax the
+# warning here instead of editing the file.
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(validate_v21_native_action_preflight PRIVATE -Wno-float-equal)
+endif()
 
 
 # Five sources of this directory are compiled by another module's
