@@ -14,8 +14,13 @@ from solver_profiles import canonical_profile_hash
 SCHEMA = "pe-strategy-explanation/v1"
 
 
+def _canonical_bytes(path: Path) -> bytes:
+    """Evidence digests cover LF bytes; a Windows checkout may hold CRLF."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
 def _read(path: Path) -> tuple[dict[str, Any], str]:
-    payload = path.read_bytes()
+    payload = _canonical_bytes(path)
     return json.loads(payload), "sha256:" + hashlib.sha256(payload).hexdigest()
 
 
@@ -26,6 +31,20 @@ def _decision(profile: dict[str, Any], node_id: int) -> dict[str, Any]:
 def _row(profile: dict[str, Any], node_id: int, hand: str) -> dict[str, Any]:
     node = next(row for row in profile["nodes"] if int(row["node"]) == node_id)
     return next(row for row in node["rows"] if row["hand"] == hand)
+
+
+def require_claimed_actions(
+    examples: list[dict[str, Any]], node: int, combo: str, target: str, transferred: str
+) -> dict[str, Any]:
+    """Return the example only if both policies mostly play the claimed actions."""
+    example = next(row for row in examples if row["node"] == node and row["combo"] == combo)
+    actions = example["legal_actions"]
+    for key, claimed in (("target_argmax_probabilities", target),
+                         ("transferred_probabilities", transferred)):
+        probabilities = example[key]
+        if actions[probabilities.index(max(probabilities))] != claimed:
+            raise ValueError(f"claimed pattern is not supported for {combo} at node {node}")
+    return example
 
 
 def build_bundle(root: Path) -> dict[str, Any]:
@@ -102,6 +121,12 @@ def build_bundle(root: Path) -> dict[str, Any]:
     combo_names = [str(item) for item in attribution["combo_order_seat1"]]
     if len(combo_names) != int(argmax["combo_width"]):
         raise ValueError("verified combo order does not match policy width")
+    if any([row["hand"] for row in node["rows"]] != combo_names
+           for node in rows["nodes"] if int(node["player"]) == 1):
+        raise ValueError("combo order differs from the exported row order")
+    target_context = opponent_robustness["target_context"]
+    if target_context["range_hashes"] != manifest_range_hashes:
+        raise ValueError("opponent robustness evidence has different range hashes")
     certificate_rows = root_certificates["results"]
 
     def root_result(label: str) -> dict[str, Any]:
@@ -197,6 +222,14 @@ def build_bundle(root: Path) -> dict[str, Any]:
     )
     if not passive_reversal or abs(passive_delta - 1.552238805970148) > 1e-10:
         raise ValueError("passive-model full-root reversal is not supported by source evidence")
+    require_claimed_actions(examples, 0, "AcAhKcKh", "check", "bet:0.5")
+    call_evs = {}
+    for hand in ("5c5d4h2c", "9h9d7s7h"):
+        example = require_claimed_actions(examples, 3, hand, "fold", "call")
+        call_evs[hand] = example["conditional_action_ev_chips"][
+            example["legal_actions"].index("call")]
+        if not call_evs[hand] < 0.0:
+            raise ValueError(f"claimed counterexample needs a negative call EV for {hand}")
     bundle = {
         "schema": SCHEMA,
         "bundle_id": "plo4-river-target1-intervention-explanation-v1",
@@ -207,8 +240,8 @@ def build_bundle(root: Path) -> dict[str, Any]:
             "target_profile_id": "plo4-solver-two-raise-1",
             "target_seat": target_seat,
             "frozen_opponent": "target solver policy, seat 0",
-            "joint_weighted_mass": attribution["joint_weighted_mass"],
-            "compatible_private_hand_pairs": attribution["compatible_private_hand_pairs"],
+            "joint_weighted_mass": target_context["joint_weighted_mass"],
+            "compatible_private_hand_pairs": target_context["compatible_private_hand_pairs"],
         },
         "policies": {
             "reference_hash": reference["strategy_hash"],
@@ -226,7 +259,7 @@ def build_bundle(root: Path) -> dict[str, Any]:
             "shapley_economic_loss_chips": attribution["shapley_economic_loss_chips"],
             "reach_audit_max_abs_delta": blockers["reach_audit_max_abs_delta"],
             "pairwise_ev_audit_max_abs_delta": blockers["pairwise_ev_audit_max_abs_delta"],
-            "joint_weighted_mass": attribution["joint_weighted_mass"],
+            "joint_weighted_mass": target_context["joint_weighted_mass"],
         },
         "examples": examples,
         "verified_patterns": {
@@ -241,12 +274,7 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 "combos": ["5c5d4h2c", "9h9d7s7h"],
                 "target_argmax_action": "fold",
                 "transferred_action": "call",
-                "conditional_call_ev_chips": {
-                    hand: next(example["conditional_action_ev_chips"][1]
-                               for example in examples
-                               if example["node"] == 3 and example["combo"] == hand)
-                    for hand in ("5c5d4h2c", "9h9d7s7h")
-                },
+                "conditional_call_ev_chips": call_evs,
                 "controlled_root_ev_loss_chips": {
                     hand: combo_losses[hand] for hand in ("5c5d4h2c", "9h9d7s7h")
                 },
@@ -365,7 +393,7 @@ def verify_evidence(root: Path, bundle: dict[str, Any]) -> None:
     result_dir = root / "results" / "fixed-opponent-plo4-v1"
     for item in bundle["evidence"].values():
         path = (result_dir / item["path"]).resolve()
-        actual = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        actual = "sha256:" + hashlib.sha256(_canonical_bytes(path)).hexdigest()
         if actual != item["sha256"]:
             raise ValueError(f"evidence digest mismatch: {path.name}")
     expected = build_bundle(root)

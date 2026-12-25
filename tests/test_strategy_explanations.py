@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import strategy_explanations
 from strategy_explanations import (
     build_bundle,
     render_detail,
@@ -117,3 +119,62 @@ def test_explanation_does_not_label_baseline_action_evs_as_candidate_values():
     assert all(row["candidate_conditional_action_ev_chips"] == {
         "target_argmax": None, "transferred": None,
     } for row in bundle["examples"])
+
+
+RESEARCH = ROOT / "research" / "strategy_generalization"
+RESULT_DIR = RESEARCH / "results" / "fixed-opponent-plo4-v1"
+
+
+def _checked_in_bundle() -> dict:
+    return json.loads((RESULT_DIR / "strategy-explanation-v1.json").read_text(encoding="utf-8"))
+
+
+def _stage_evidence(tmp_path: Path, bundle: dict) -> tuple[Path, Path]:
+    """Copy every referenced input, keeping its path relative to the results."""
+    staged = tmp_path / "research" / "strategy_generalization"
+    destination = staged / "results" / "fixed-opponent-plo4-v1"
+    destination.mkdir(parents=True)
+    for evidence in bundle["evidence"].values():
+        target = (destination / evidence["path"]).resolve()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((RESULT_DIR / evidence["path"]).resolve().read_bytes())
+    return staged, destination
+
+
+def test_checked_in_bundle_verifies_against_the_committed_evidence():
+    bundle = _checked_in_bundle()
+    verify_evidence(RESEARCH, bundle)
+    assert render_summary(RESEARCH, bundle).startswith(bundle["bundle_id"])
+    committed = (RESULT_DIR / "strategy-explanation-v1.json").read_text(encoding="utf-8")
+    assert render_detail(RESEARCH, bundle) == committed
+
+
+def test_evidence_digests_accept_a_crlf_checkout(tmp_path: Path):
+    bundle = _checked_in_bundle()
+    staged, destination = _stage_evidence(tmp_path, bundle)
+    for evidence in bundle["evidence"].values():
+        path = (destination / evidence["path"]).resolve()
+        path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    verify_evidence(staged, bundle)
+
+
+def test_combo_order_must_match_the_exported_rows(tmp_path: Path):
+    bundle = _checked_in_bundle()
+    staged, destination = _stage_evidence(tmp_path, bundle)
+    path = destination / bundle["evidence"]["combo_attribution"]["path"]
+    attribution = json.loads(path.read_text(encoding="utf-8"))
+    attribution["combo_order_seat1"].reverse()
+    path.write_text(json.dumps(attribution), encoding="utf-8")
+    with pytest.raises(ValueError, match="combo order"):
+        build_bundle(staged)
+
+
+def test_a_claimed_action_that_the_policies_do_not_play_is_rejected():
+    bundle = _checked_in_bundle()
+    examples = copy.deepcopy(bundle["examples"])
+    quads = next(row for row in examples
+                 if row["node"] == 0 and row["combo"] == "AcAhKcKh")
+    quads["transferred_probabilities"] = quads["target_argmax_probabilities"]
+    with pytest.raises(ValueError, match="pattern is not supported"):
+        strategy_explanations.require_claimed_actions(
+            examples, 0, "AcAhKcKh", "check", "bet:0.5")

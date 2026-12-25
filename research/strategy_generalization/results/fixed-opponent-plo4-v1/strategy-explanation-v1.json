@@ -30,7 +30,7 @@
   "evidence": {
     "blocker_ablation": {
       "path": "solver-blocker-ablation-v4.json",
-      "sha256": "sha256:2f98221951ed329e0c8ffb059190c814816cd235d7e6e48dcdb6fa3773f322d0"
+      "sha256": "sha256:a6f095483066f7448abc3fdcf590ac0c0008140a3b4ee0095fe45da8ad863143"
     },
     "blocker_certificates": {
       "path": "native-blocker-ablation-certification-v1.json",
@@ -42,7 +42,7 @@
     },
     "combo_attribution": {
       "path": "combo-attribution-v1.json",
-      "sha256": "sha256:88823d7404420e21e0aea40a5e8681d2bbb73b5d1481d35d70daddc94fbf0126"
+      "sha256": "sha256:4c49d4a9dc83e9aa1cd72635beac6193be7cf88546e53f67343dc54771e93be0"
     },
     "complete_profile_certificates": {
       "path": "five-complete-profile-certificates-v1.json",
@@ -54,7 +54,7 @@
     },
     "opponent_robustness": {
       "path": "../opponent-robustness-v1.json",
-      "sha256": "sha256:91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db"
+      "sha256": "sha256:062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8"
     },
     "reference": {
       "path": "plo4-solver-two-raise-1-source-profile.json",

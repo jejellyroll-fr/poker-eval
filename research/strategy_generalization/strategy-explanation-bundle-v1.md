@@ -17,7 +17,7 @@ fold-to-call counterexamples with negative conditional call EV, blocker
 conditioned opponent action masses, a profitable fixed-opponent deviation,
 and the complete-profile NashConv tradeoff. It also shows opponent histories
 whose conditional action masses are available but whose policy-dependent root
-reach is zero. A uniform seven-model constructed stress set is labeled as a
+reach is zero. A uniform eight-model constructed stress set is labeled as a
 finite proxy with population inference disabled.
 
 Quantitative statements are scoped to one declared range/tree/policy set and a
@@ -36,7 +36,7 @@ reviewed; the deterministic renderer is the authoritative fallback.
 Regenerate and test:
 
 ```sh
-rtk python3 research/strategy_generalization/strategy_explanations.py
-rtk pytest -q tests/test_strategy_explanations.py
-rtk ruff check research/strategy_generalization/strategy_explanations.py tests/test_strategy_explanations.py
+python3 research/strategy_generalization/strategy_explanations.py
+python3 -m pytest -q tests/test_strategy_explanations.py
+ruff check research/strategy_generalization/strategy_explanations.py tests/test_strategy_explanations.py
 ```
