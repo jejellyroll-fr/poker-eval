@@ -39,11 +39,11 @@ the 36 role-compatible registered combinations described above.
 ## Reproduction
 
 ```sh
-rtk cmake --preset release -B build-economic
-rtk cmake --build build-economic --target pe-plo4-certify -j 8
-rtk python3 research/strategy_generalization/run_registry_ev_matrix.py \
+cmake --preset release -B build-economic
+cmake --build build-economic --target pe-plo4-certify -j 8
+python3 research/strategy_generalization/run_registry_ev_matrix.py \
   --certifier build-economic/tools/pe-plo4-certify
-rtk pytest -q tests/test_registry_ev_matrix.py  # 7 passed
+pytest -q tests/test_registry_ev_matrix.py  # 7 passed
 ```
 
 Machine-readable reports and dependency manifests are in
