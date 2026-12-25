@@ -16,9 +16,8 @@ on:
     paths:
       - 'docs/cfr/guides/plo4_river_certification.md'
 
-concurrency:
-  group: plo4-certification-docs-${{ github.ref }}
-  cancel-in-progress: true
+# No concurrency group: this workflow runs on pushes only, and every push to
+# these branches keeps its own validation.
 
 permissions:
   contents: read

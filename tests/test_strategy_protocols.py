@@ -212,14 +212,48 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(reach["source_positive_candidate_zero_nodes"], 0)
         ablations = {item["name"]: item for item in report["ablations"]}
         self.assertEqual(set(ablations), {
-            "reference", "first_street_only", "all_supported_streets"})
+            "reference", "first_street_only", "second_street_only",
+            "all_supported_streets"})
         self.assertAlmostEqual(ablations["reference"]["root_ev"],
                                report["source_root_ev"], places=12)
         self.assertEqual(ablations["reference"]["root_loss_vs_source"], 0.0)
         self.assertEqual(ablations["reference"]["decision_counts"]["rule"], 0)
+        expected = {
+            "reference": (0.3017529166666666, 0.0, 0, 48, 48, 0.0, 0),
+            "first_street_only": (0.3555479166666666, -0.05379499999999998,
+                                  3, 45, 43, 0.5387205387205387, 4),
+            "second_street_only": (0.3594416666666665, -0.0576887499999999,
+                                   9, 39, 45, 0.31291691934505755, 12),
+            "all_supported_streets": (0.43110833333333326, -0.12935541666666667,
+                                      12, 36, 42, 0.5387205387205387, 16),
+        }
+        for name, (root_ev, loss, rules, fallback, positive_infosets,
+                   max_range_drift, complexity) in expected.items():
+            arm = ablations[name]
+            self.assertAlmostEqual(arm["root_ev"], root_ev, places=12)
+            self.assertAlmostEqual(arm["root_loss_vs_source"], loss, places=12)
+            self.assertEqual(arm["decision_counts"]["rule"], rules)
+            self.assertEqual(arm["decision_counts"]["fallback_source"], fallback)
+            self.assertEqual(arm["reach"]["positive_infosets"], positive_infosets)
+            self.assertAlmostEqual(arm["reach"]["max_range_total_variation"],
+                                   max_range_drift, places=12)
+            self.assertEqual(arm["complexity"]["total_rule_units"], complexity)
         self.assertNotAlmostEqual(
-            ablations["first_street_only"]["root_loss_vs_source"],
-            ablations["all_supported_streets"]["root_loss_vs_source"])
+            ablations["second_street_only"]["root_loss_vs_source"], 0.0)
+        self.assertNotAlmostEqual(
+            ablations["second_street_only"]["root_loss_vs_source"],
+            ablations["first_street_only"]["root_loss_vs_source"])
+        self.assertEqual(ablations["second_street_only"]["complexity"]["stages"], 16)
+        self.assertEqual(ablations["second_street_only"]["complexity"]["fallback_source_stages"], 16)
+
+        # Pin the original ablation digest schema: min_street is omitted when
+        # it is not active, so existing first/all-street digests stay stable.
+        legacy_digests = {
+            "first_street_only": "sha256:5d71ee23c83eebb8df8ce9aa166d128b4ceee035b1f1b41c3f083f33f2b3d983",
+            "all_supported_streets": "sha256:f72a00d3c58925e6549135e3c2a9ce653e58acacac59d7f19e33deb6e1c196a5",
+        }
+        for name, digest in legacy_digests.items():
+            self.assertEqual(ablations[name]["variant_sha256"], digest)
 
     def test_partial_abstention_and_fallback_policies(self) -> None:
         source = default_oracle_policy()
@@ -265,6 +299,9 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(status["context"]["variant_id"], 4)
         self.assertEqual(status["context"]["board_card_count"], 4)
         self.assertEqual(status["numeric_claims"], [])
+        self.assertEqual(len(status["missing_inputs"]), 5)
+        self.assertIn("legal river-card chance manifest conditioned on board and both private hands",
+                      status["missing_inputs"])
         self.assertNotIn("root_ev", status)
         self.assertEqual(status["independent_evaluation"]["status"], "unsupported")
         self.assertEqual(status["reach_diagnostics"]["status"], "unsupported")

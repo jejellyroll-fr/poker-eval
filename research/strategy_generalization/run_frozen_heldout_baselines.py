@@ -12,7 +12,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from freeze_prospective_heldout import _board_key, build_plan
+from freeze_prospective_heldout import _board_key, build_plan, validate_frozen_protocol
 from solver_profiles import (
     _certify_command,
     _lane_command,
@@ -60,14 +60,14 @@ def validate_frozen_plan(protocol: dict[str, Any], fixture_path: Path) -> dict[s
 
 def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
         output_path: Path, protocol_path: Path) -> dict[str, Any]:
-    protocol = json.loads(protocol_path.read_text())
     fixture_bytes = fixture_path.read_bytes()
-    if hashlib.sha256(fixture_bytes).hexdigest() != protocol["fixture_sha256"]:
-        raise ValueError("frozen fixture hash mismatch")
+    fixture_sha256 = hashlib.sha256(fixture_bytes).hexdigest()
+    protocol = validate_frozen_protocol(
+        json.loads(protocol_path.read_text()), json.loads(fixture_bytes), fixture_sha256,
+        fixture_path.relative_to(ROOT).as_posix(),
+    )
     protocol = validate_frozen_plan(protocol, fixture_path)
     fixture = validate_fixture(json.loads(fixture_bytes))
-    if protocol.get("candidate_generation", {}).get("tuning_budget") != 0:
-        raise ValueError("frozen held-out protocol must prohibit tuning")
     output_path.mkdir(parents=True, exist_ok=True)
     profiles = []
     for spec in fixture["profiles"]:
@@ -141,6 +141,9 @@ def run(fixture_path: Path, lane_path: Path, certifier_path: Path,
                 "lineage_status": "fresh frozen-fixture solve; no prior checkpoint parent",
             },
             "target_reached": lane["progress"]["target_reached"],
+            "stopping_target_configured": False,
+            "iteration_budget": spec["iterations"],
+            "iterations_completed": lane["progress"]["iteration"],
             "solver_convergence_status": (
                 "CONVERGED" if lane["progress"]["target_reached"] else "INCONCLUSIVE"
             ),

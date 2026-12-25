@@ -408,9 +408,9 @@ HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
         return badugi_to_handval(badugi_val, badugi_type);
     }
 
-    /* No Badugi possible, evaluate as 2-7 lowball */
-    /* For now, use regular lowball - 2-7 lowball would need separate implementation */
-    LowHandVal low_val = pe_eval_low_a5(cards);
+    /* Preserve the scalar fallback for an absent Badugi. The low half
+     * follows 2-7 rules with aces high. */
+    LowHandVal low_val = pe_eval_low_27(cards);
     if (low_val != LowHandVal_NOTHING)
     {
         return HandVal_HANDTYPE_VALUE(BadeucyRules_HandType_27_LOW) | LowHandVal_CARDS(low_val);
