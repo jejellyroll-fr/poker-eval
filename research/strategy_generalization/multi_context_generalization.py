@@ -22,9 +22,15 @@ class MultiContextError(ValueError):
 
 
 def _finite(value: Any, label: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise MultiContextError(f"{label} must be finite numeric")
-    return float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        raise MultiContextError(f"{label} must be finite numeric") from None
+    if not math.isfinite(number):
+        raise MultiContextError(f"{label} must be finite numeric")
+    return number
 
 
 def _nonnegative_int(value: Any, label: str) -> int:
@@ -201,6 +207,9 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             },
         }
         if status == "supported":
+            # A complete policy covers every target combo, so it cannot report gaps.
+            if total == 0 or uncovered_rows or uncovered_categories:
+                raise MultiContextError("supported pair must cover every target combo")
             certificate = transferred.get("certificate")
             if transferred.get("strategy_hash") is None:
                 raise MultiContextError("supported pair lacks a candidate policy hash")
@@ -241,6 +250,10 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
                 expected_delta, "transferred minus target NashConv"
             )
         pairs.append(pair)
+    if len({pair["experiment_id"] for pair in pairs}) != len(pairs):
+        raise MultiContextError("transfer report repeats an experiment_id")
+    if any(pair["source"]["nashconv_chips"] < 0.0 for pair in pairs):
+        raise MultiContextError("source NashConv must be nonnegative")
     supported = [pair for pair in pairs if pair["status"] == "supported"]
     return {
         "schema": SCHEMA,
