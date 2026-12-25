@@ -13,6 +13,7 @@ them the macOS Intel legs, the wheels and the release build check.
 | [ci/local-validation.md](ci/local-validation.md) | reproducing checks on macOS and Linux |
 | [ci/runner-troubleshooting.md](ci/runner-troubleshooting.md) | failures that are not code failures |
 | [ci/performance-baseline.md](ci/performance-baseline.md) | measured state before optimisation |
+| [ci/optimization-results.md](ci/optimization-results.md) | before and after, what is not reached or not certified |
 | [ci/change-impact.md](ci/change-impact.md) | which jobs a change affects (shadow mode) |
 
 A push that changes only Markdown files or `docs/` runs no build: the
