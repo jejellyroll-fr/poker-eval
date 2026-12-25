@@ -8,7 +8,7 @@ Coverage: **UNKNOWN**; the source matrix does not provide explicit coverage meta
 
 No declared intervention cost: certified_transfer, target_category_argmax, target_solver. They are ineligible under the declared cap.
 
-Correction: Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3.
+Correction: Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3. The target_solver reference is a frozen solver output that is not an equilibrium (certified NashConv 11.98 chips on its context; the lane mis-solves non-unit range weights), so these are fixed-policy values only.
 
 Nominal expected EV: 19.454237530783 chips.
 Worst-case candidate-relative regret: 0.815634668736 chips.

@@ -301,7 +301,7 @@
     "max_interventions",
     "unknown_complexity_ineligible"
   ],
-  "correction_note": "Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3.",
+  "correction_note": "Supersedes corrected-v3. Candidates without a declared intervention cost are no longer assumed to cost zero: they are ineligible under max_interventions and their complexity is UNKNOWN. Source matrices, priors and limits are those of corrected-v3. The target_solver reference is a frozen solver output that is not an equilibrium (certified NashConv 11.98 chips on its context; the lane mis-solves non-unit range weights), so these are fixed-policy values only.",
   "coverage": null,
   "coverage_by_candidate": {
     "A": null,
