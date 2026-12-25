@@ -8,51 +8,63 @@ for each declared opponent model.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import csv
 import hashlib
+import html
 import itertools
 import json
 import math
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-mixed-minimax-regret/v1"
+SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
+MAX_VERTEX_SYSTEMS = 200_000
+HISTORICAL_MATRIX_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
 def _finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be a numeric value")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} is outside the finite float range") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
     return result
 
 
-def _solve_square(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
+def _solve_square(matrix: list[list[int]], rhs: list[int]) -> tuple[list[int], int] | None:
+    """Solve an integer system exactly as ``numerators / determinant``.
+
+    Fraction-free Gauss-Jordan elimination: every division below is exact, so no
+    pivot threshold exists and a singular system is exactly singular. The
+    returned determinant is positive.
+    """
     n = len(rhs)
     augmented = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    scale = max((abs(value) for row in matrix for value in row), default=1.0)
-    threshold = max(scale, 1.0) * 1e-12
+    previous = 1
     for column in range(n):
-        pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
-        if abs(augmented[pivot][column]) <= threshold:
+        pivot = next((row for row in range(column, n) if augmented[row][column]), None)
+        if pivot is None:
             return None
         augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
-        divisor = augmented[column][column]
-        for index in range(column, n + 1):
-            augmented[column][index] /= divisor
+        pivot_row = augmented[column]
+        diagonal = pivot_row[column]
         for row in range(n):
             if row == column:
                 continue
             factor = augmented[row][column]
-            if factor == 0:
-                continue
-            for index in range(column, n + 1):
-                augmented[row][index] -= factor * augmented[column][index]
-    return [augmented[row][n] for row in range(n)]
+            augmented[row] = [(diagonal * value - factor * pivot_value) // previous
+                              for value, pivot_value in zip(augmented[row], pivot_row)]
+        previous = diagonal
+    sign = -1 if previous < 0 else 1
+    return [sign * augmented[row][n] for row in range(n)], sign * previous
 
 
 def solve_mixed_minimax_regret(
@@ -65,8 +77,12 @@ def solve_mixed_minimax_regret(
     """Solve min_w max_m regret(w,m) by enumerating bounded LP vertices.
 
     `candidate_evs[candidate][model]` is a certified or otherwise declared
-    fixed-policy EV. This exact enumerator intentionally limits matrices to
-    eight candidates and eight models; larger problems need a separate LP API.
+    fixed-policy EV. The declared binary64 values are solved in exact rational
+    arithmetic, so no payoff, however large, can change the numerical treatment
+    of the others; values are rounded to floats only in the report. `abs_tol`
+    (chips) and `rel_tol` only decide which models are listed as binding.
+    Enumeration is bounded by the number of vertex systems, not by a fixed
+    matrix shape.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -74,8 +90,6 @@ def solve_mixed_minimax_regret(
     model_ids = sorted(models if models is not None else next(iter(candidate_evs.values())))
     if not model_ids or len(set(model_ids)) != len(model_ids):
         raise ValueError("model IDs must be nonempty and unique")
-    if len(candidates) > 8 or len(model_ids) > 8:
-        raise ValueError("exact vertex enumeration is bounded to at most eight candidates and models")
     if abs_tol < 0 or rel_tol < 0 or not math.isfinite(abs_tol + rel_tol):
         raise ValueError("tolerances must be finite and nonnegative")
 
@@ -85,67 +99,114 @@ def solve_mixed_minimax_regret(
         if not isinstance(row, Mapping) or set(row) != set(model_ids):
             raise ValueError(f"candidate {candidate!r} must have exactly the declared model values")
         values[candidate] = {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
+    oracle = {model: max(values[candidate][model] for candidate in candidates)
+              for model in model_ids}
+    regrets = {
+        candidate: {model: Fraction(oracle[model]) - Fraction(values[candidate][model])
+                    for model in model_ids}
+        for candidate in candidates
+    }
 
-    oracle = {model: max(values[candidate][model] for candidate in candidates) for model in model_ids}
-    regrets = {candidate: {model: oracle[model] - values[candidate][model] for model in model_ids}
-               for candidate in candidates}
+    def chips(value: Fraction, label: str) -> float:
+        try:
+            return float(value)
+        except OverflowError as error:
+            raise ValueError(f"{label} is outside the finite chip range") from error
+
+    # Fail on unreportable regrets before doing any enumeration.
+    regret_chips = {
+        candidate: {model: chips(value, "pure-policy regret") for model, value in row.items()}
+        for candidate, row in regrets.items()
+    }
+
+    # A strictly dominated policy cannot improve any component of the
+    # minimax objective. Removing only such policies prevents tolerance-based
+    # ties from selecting a worse representative while preserving EV-equivalent
+    # candidates for explicit equivalence reporting.
+    active_candidates = [candidate for candidate in candidates if not any(
+        other != candidate
+        and all(values[other][model] >= values[candidate][model] for model in model_ids)
+        and any(values[other][model] > values[candidate][model] for model in model_ids)
+        for other in candidates
+    )]
+    max_support = min(len(active_candidates), len(model_ids))
+    vertex_systems = len(active_candidates) + sum(
+        math.comb(len(active_candidates), support_size)
+        * math.comb(len(model_ids), support_size)
+        for support_size in range(2, max_support + 1)
+    )
+    if vertex_systems > MAX_VERTEX_SYSTEMS:
+        raise ValueError(
+            f"exact vertex enumeration requires {vertex_systems} systems; "
+            f"limit is {MAX_VERTEX_SYSTEMS}"
+        )
     candidates_list = list(candidates)
     models_list = list(model_ids)
 
-    # Pure policies are vertices with singleton support. For support size k>1,
-    # an LP optimum has an equivalent vertex with k active model constraints.
-    best: tuple[float, tuple[float, ...], tuple[str, ...], tuple[str, ...]] | None = None
-    for support_size in range(1, min(len(candidates_list), len(models_list)) + 1):
-        for support in itertools.combinations(candidates_list, support_size):
-            if support_size == 1:
-                weights = (1.0,)
-                mix_regret = max(regrets[support[0]].values())
-                active = tuple(model for model in models_list
-                               if abs(regrets[support[0]][model] - mix_regret) <= abs_tol + rel_tol * max(1.0, mix_regret))
-                key = (mix_regret, tuple(1.0 if name == support[0] else 0.0 for name in candidates_list), support, active)
-                if best is None or key[0] < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(key[0], best[0], rel_tol=rel_tol, abs_tol=abs_tol) and key[1] < best[1]):
-                    best = key
-                continue
+    # One common denominator turns every system into integers.
+    unit = math.lcm(*(value.denominator for row in regrets.values() for value in row.values()))
+    scaled = {candidate: {model: value.numerator * (unit // value.denominator)
+                          for model, value in row.items()}
+              for candidate, row in regrets.items()}
+
+    # For support size k, an LP optimum has a vertex with k active model
+    # constraints (size one is a pure policy). Objectives compare exactly;
+    # exact ties take the lexicographically smallest weight vector.
+    best: tuple[Fraction, tuple[Fraction, ...]] | None = None
+
+    def consider(support: tuple[str, ...], numerators: list[int], determinant: int) -> None:
+        nonlocal best
+        total = max(sum(weight * scaled[candidate][model]
+                        for weight, candidate in zip(numerators, support))
+                    for model in models_list)
+        objective = Fraction(total, determinant * unit)
+        if best is not None and objective > best[0]:
+            return
+        share = {candidate: Fraction(weight, determinant)
+                 for weight, candidate in zip(numerators, support)}
+        full_weights = tuple(share.get(candidate, Fraction(0)) for candidate in candidates_list)
+        if best is None or (objective, full_weights) < best:
+            best = (objective, full_weights)
+
+    for candidate in active_candidates:
+        consider((candidate,), [1], 1)
+    for support_size in range(2, max_support + 1):
+        for support in itertools.combinations(active_candidates, support_size):
             for active_models in itertools.combinations(models_list, support_size):
-                # Unknowns are the support weights followed by worst-case t.
-                equations = [[regrets[candidate][model] for candidate in support] + [-1.0]
-                             for model in active_models]
-                equations.append([1.0] * support_size + [0.0])
-                solution = _solve_square(equations, [0.0] * support_size + [1.0])
+                # The active models share the worst-case regret, so their
+                # differences vanish; with sum(w) = 1 this fixes the weights.
+                first = active_models[0]
+                equations = [[scaled[candidate][model] - scaled[candidate][first] for candidate in support]
+                             for model in active_models[1:]]
+                equations.append([1] * support_size)
+                solution = _solve_square(equations, [0] * (support_size - 1) + [1])
                 if solution is None:
                     continue
-                raw_weights, t = solution[:-1], solution[-1]
-                feasibility_tol = abs_tol + rel_tol * max(1.0, abs(t), *(abs(x) for x in raw_weights))
-                if t < -feasibility_tol or any(weight < -feasibility_tol for weight in raw_weights):
+                numerators, determinant = solution
+                if any(weight < 0 for weight in numerators):
                     continue
-                clipped = [max(0.0, weight) for weight in raw_weights]
-                total = sum(clipped)
-                if total <= 0:
-                    continue
-                normalized = [weight / total for weight in clipped]
-                actual_regrets = {model: sum(normalized[index] * regrets[candidate][model]
-                                             for index, candidate in enumerate(support))
-                                  for model in models_list}
-                objective = max(actual_regrets.values())
-                if any(value > objective + feasibility_tol for value in actual_regrets.values()):
-                    continue
-                full_weights = tuple(normalized[support.index(candidate)] if candidate in support else 0.0
-                                     for candidate in candidates_list)
-                active = tuple(model for model, value in actual_regrets.items()
-                               if abs(value - objective) <= abs_tol + rel_tol * max(1.0, objective))
-                key = (objective, full_weights, support, active)
-                if best is None or objective < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(objective, best[0], rel_tol=rel_tol, abs_tol=abs_tol) and full_weights < best[1]):
-                    best = key
+                consider(support, numerators, determinant)
 
     if best is None:
         raise ValueError("no feasible minimax-regret vertex found")
-    objective, full_weights, support, active_models = best
-    weights = {candidate: full_weights[index] for index, candidate in enumerate(candidates_list)}
-    per_model = {model: sum(weights[candidate] * regrets[candidate][model] for candidate in candidates_list)
+    objective, exact_weights = best
+    mixture = dict(zip(candidates_list, exact_weights))
+    weights = {candidate: float(value) for candidate, value in mixture.items()}
+    per_model = {model: sum(mixture[candidate] * regrets[candidate][model] for candidate in candidates_list)
                  for model in models_list}
+    # A model is listed as binding when its slack is within the tolerance. Both
+    # terms shrink with the objective, so the list does not depend on the chip unit
+    # for small games, and no unrelated payoff can widen it.
+    active_gap = Fraction(abs_tol) * min(Fraction(1), objective) + Fraction(rel_tol) * objective
+    active_models = [model for model in models_list if objective - per_model[model] <= active_gap]
     pure_regret = {candidate: max(regrets[candidate].values()) for candidate in candidates_list}
     best_pure = min(pure_regret.values())
-    improvement = (best_pure - objective) / best_pure if best_pure > 0 else 0.0
+    improvement = float((best_pure - objective) / best_pure) if best_pure > 0 else 0.0
+    equivalence: dict[tuple[float, ...], list[str]] = {}
+    for candidate in candidates_list:
+        key = tuple(values[candidate][model] for model in models_list)
+        equivalence.setdefault(key, []).append(candidate)
+    equivalence_classes = [members for members in equivalence.values() if len(members) > 1]
     return {
         "schema": SCHEMA,
         "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -153,16 +214,28 @@ def solve_mixed_minimax_regret(
         "opponent_model_ids": models_list,
         "candidate_ev_by_model_chips": values,
         "per_model_best_candidate_ev_chips": oracle,
-        "regret_by_pure_candidate_and_model_chips": regrets,
+        "regret_by_pure_candidate_and_model_chips": regret_chips,
         "candidate_weights": weights,
-        "support": list(support),
-        "active_worst_case_models": list(active_models),
-        "expected_regret_by_model_chips": per_model,
-        "worst_case_expected_regret_chips": objective,
-        "best_pure_candidate_regret_chips": best_pure,
+        "support": [candidate for candidate in candidates_list if weights[candidate] > 0.0],
+        "active_worst_case_models": active_models,
+        "expected_regret_by_model_chips": {
+            model: chips(value, "mixture regret") for model, value in per_model.items()
+        },
+        "worst_case_expected_regret_chips": chips(objective, "worst-case regret"),
+        "best_pure_candidate_regret_chips": chips(best_pure, "best pure-candidate regret"),
         "regret_improvement_vs_best_pure_fraction": improvement,
         "exact_vertex_enumeration": True,
-        "tolerances": {"absolute": abs_tol, "relative": rel_tol},
+        "arithmetic": "exact_rational_over_declared_binary64_evs",
+        "tolerances": {
+            "absolute_chips": abs_tol,
+            "relative": rel_tol,
+            "active_model_gap_chips": chips(active_gap, "active-model tolerance"),
+        },
+        "enumerated_vertex_systems": vertex_systems,
+        "strictly_dominated_candidates_excluded": sorted(
+            set(candidates_list) - set(active_candidates)
+        ),
+        "finite_ev_equivalence_classes": equivalence_classes,
         "limitations": ["Finite candidate and declared opponent-model family only.",
                         "Randomization selects a complete fixed policy before each hand.",
                         "No population or adaptive-opponent guarantee."],
@@ -171,6 +244,9 @@ def solve_mixed_minimax_regret(
 
 def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str]:
     payload = path.read_bytes()
+    source_sha = hashlib.sha256(payload).hexdigest()
+    if source_sha != HISTORICAL_MATRIX_SHA256:
+        raise ValueError("historical opponent-robustness artifact SHA-256 mismatch")
     report = json.loads(payload)
     if report.get("schema") != "pe-finite-opponent-robustness/v1":
         raise ValueError("unsupported historical opponent-robustness schema")
@@ -188,13 +264,17 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
         "duplicate_group": ["certified_transfer_seat0", duplicated_model_id],
         "provenance": "ranking_reversals from the same historical artifact",
     }
-    result["source_artifact"] = {"path": str(path), "sha256": hashlib.sha256(payload).hexdigest()}
-    return result, hashlib.sha256(payload).hexdigest()
+    result["source_artifact"] = {"path": str(path), "sha256": source_sha}
+    return result, source_sha
+
+
+def _markdown_cell(value: str) -> str:
+    return html.escape(value, quote=False).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
 def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = "mixed-minimax-regret-v1"
+    stem = "mixed-minimax-regret-v2"
     (out_dir / f"{stem}.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     with (out_dir / f"{stem}.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -212,10 +292,10 @@ def write_outputs(result: dict[str, Any], out_dir: Path) -> None:
              "| Candidate | Mixture weight | Pure worst-case regret (chips) |", "|---|---:|---:|"]
     for candidate, weight in result["candidate_weights"].items():
         pure = result["regret_by_pure_candidate_and_model_chips"][candidate]
-        lines.append(f"| {candidate} | {weight:.12f} | {max(pure.values()):.12f} |")
+        lines.append(f"| {_markdown_cell(candidate)} | {weight:.12f} | {max(pure.values()):.12f} |")
     lines.extend(["", "## Expected regret by opponent model", "", "| Model | Regret (chips) |", "|---|---:|"])
     for model, regret in result["expected_regret_by_model_chips"].items():
-        lines.append(f"| {model} | {regret:.12f} |")
+        lines.append(f"| {_markdown_cell(model)} | {regret:.12f} |")
     lines += ["", "See the SVG for per-model regret. All conclusions apply only to this finite declared model set.", ""]
     (out_dir / f"{stem}.md").write_text("\n".join(lines), encoding="utf-8")
     _write_svg(result, out_dir / f"{stem}.svg")
@@ -228,26 +308,40 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
     mixed = result["expected_regret_by_model_chips"]
     values = [mixed[m] for m in models] + [regret[c][m] for c in candidates for m in models]
     maximum = max(values, default=1.0) or 1.0
-    width, height, margin = 1050, 620, 80
+    legend_rows = math.ceil((len(candidates) + 1) / 2)
+    width, height, margin = 1050, 620 + 18 * legend_rows, 80
+    chart_bottom = height - 80 - 18 * legend_rows
+    chart_height = chart_bottom - 100
     group_width = (width - 2 * margin) / max(1, len(models))
     bar_width = min(22.0, group_width / (len(candidates) + 2))
-    palette = ["#1769aa", "#e17c05", "#2d8a57", "#8e5bb7"]
+    palette = []
+    for index in range(len(candidates)):
+        red, green, blue = colorsys.hsv_to_rgb(index / max(1, len(candidates)), 0.72, 0.72)
+        palette.append(f"#{round(red * 255):02x}{round(green * 255):02x}{round(blue * 255):02x}")
     elements = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
                 '<rect width="100%" height="100%" fill="white"/>',
                 '<text x="525" y="32" text-anchor="middle" font-family="sans-serif" font-size="18">Per-model regret: pure candidates and mixed policy</text>',
-                f'<path d="M {margin} 60 V {height-margin} H {width-margin}" fill="none" stroke="#333"/>']
+                f'<path d="M {margin} 60 V {chart_bottom} H {width-margin}" fill="none" stroke="#333"/>']
     for model_index, model in enumerate(models):
         center = margin + group_width * (model_index + 0.5)
         entries = [(candidate, regret[candidate][model]) for candidate in candidates] + [("mixed", mixed[model])]
         start = center - len(entries) * bar_width / 2
         for item_index, (name, value) in enumerate(entries):
-            bar_height = (height - margin - 100) * value / maximum
-            color = "#222222" if name == "mixed" else palette[item_index % len(palette)]
+            bar_height = chart_height * value / maximum
+            color = "#222222" if name == "mixed" else palette[candidates.index(name)]
             x = start + item_index * bar_width
-            y = height - margin - bar_height
+            y = chart_bottom - bar_height
             elements.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{bar_width-2:.2f}" height="{bar_height:.2f}" fill="{color}"/>')
-        label = model.replace("_seat0", "")
-        elements.append(f'<text x="{center:.2f}" y="{height-margin+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+        label = html.escape(model.replace("_seat0", ""), quote=True)
+        elements.append(f'<text x="{center:.2f}" y="{chart_bottom+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
+    legend_items = [(candidate, palette[index]) for index, candidate in enumerate(candidates)] + [("mixed", "#222222")]
+    legend_y = chart_bottom + 48
+    for index, (label, color) in enumerate(legend_items):
+        column, row = divmod(index, legend_rows)
+        x = margin + column * ((width - 2 * margin) / 2)
+        y = legend_y + row * 18
+        elements.append(f'<rect x="{x:.2f}" y="{y-10:.2f}" width="10" height="10" fill="{color}"/>')
+        elements.append(f'<text x="{x+15:.2f}" y="{y:.2f}" font-family="sans-serif" font-size="11">{html.escape(label, quote=True)}</text>')
     elements.append('</svg>')
     path.write_text("\n".join(elements) + "\n", encoding="utf-8")
 
