@@ -175,6 +175,7 @@ int CalculateEquityForRanges_MT_v2(
     enum_result_t* aggregated_results,
     int num_threads
 ) {
+    if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
         if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
@@ -271,6 +272,8 @@ int CalculateEquityForRanges_MT_v2(
                 StdDeck_CardMask_OR(effective_dead_cards_mt, effective_dead_cards_mt, item->hands[p_idx]);
             }
             StdDeck_CardMask_OR(effective_dead_cards_mt, effective_dead_cards_mt, board);
+            if (game == game_sdholdem || game == game_sdholdem_straight_first)
+                effective_dead_cards_mt = dead_cards_initial;
             int num_cards_on_board_mt = StdDeck_numCards(board);
             if (use_montecarlo) {
                 ret_eval = enumSample(game, item->hands, board, effective_dead_cards_mt,
