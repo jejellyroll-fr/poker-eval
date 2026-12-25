@@ -225,3 +225,21 @@ def test_historical_overlap_check_reads_nested_fixture_layouts(tmp_path, monkeyp
     monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
     with pytest.raises(ValueError, match=message):
         build_plan(fixture_path)
+
+
+@pytest.mark.parametrize("separator", [",", " ", ", "])
+def test_board_identity_ignores_card_separators(separator):
+    board = "3dTdKd8hKs"
+    separated = separator.join(board[index:index + 2] for index in range(0, len(board), 2))
+    assert freeze_protocol._board_key(separated) == freeze_protocol._board_key(board)
+
+
+def test_historical_overlap_check_reads_separated_boards(tmp_path, monkeypatch):
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    board = json.loads(fixture_path.read_text())["profiles"][0]["board"]
+    (tmp_path / "fixtures").mkdir()
+    (tmp_path / "fixtures" / "separated.json").write_text(json.dumps(
+        {"profiles": [{"board": ",".join(board[i:i + 2] for i in range(0, len(board), 2))}]}))
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
+    with pytest.raises(ValueError, match="board already appears in a historical fixture"):
+        build_plan(fixture_path)

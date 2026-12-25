@@ -32,6 +32,7 @@ def _canonical(value: Any) -> bytes:
 
 def _board_key(board: str) -> str:
     suits = "cdhs"
+    board = "".join(board.replace(",", " ").split())
     cards = [board[index:index + 2] for index in range(0, len(board), 2)]
     return min("".join(sorted(card[0] + suit_map[card[1]] for card in cards))
                for permutation in itertools.permutations(suits)
