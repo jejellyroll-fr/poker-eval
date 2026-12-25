@@ -189,8 +189,10 @@ def _known_fixture_keys(
         data = json.loads(path.read_text(encoding="utf-8"))
         for game in _declared_games(data):
             board = game.get("board")
-            if isinstance(board, str) and len(board) == 10:
-                old_boards.add(board_key(board))
+            if isinstance(board, str):
+                board = "".join(board.replace(",", " ").split())
+                if len(board) == 10:
+                    old_boards.add(board_key(board))
             for value in (game.get("range0"), game.get("range1")):
                 if isinstance(value, str):
                     try:
