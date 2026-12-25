@@ -362,7 +362,7 @@ static inline LowHandVal py_eval_low8_joker_qualified(JokerDeck_CardMask cards)
     StdDeck_CardMask _hand;                                    \
     StdDeck_CardMask_OR(_hand, pockets[i], cardsDealt[i + 1]); \
     hival[i] = HandVal_NOTHING;                                \
-    loval[i] = StdDeck_StdRules_EVAL_N(_hand, 5);              \
+    loval[i] = pe_eval_low_27(_hand);                         \
     err = 0;                                                   \
   })
 
@@ -782,12 +782,15 @@ static int PyList2CardMask(PyObject *object, CardMask *cardsp)
     }
     else if (PyLong_Check(pycard))
     {
-      card = (int)PyLong_AsLong(pycard);
-      if (card != NOCARD && (card < 0 || card > StdDeck_N_CARDS))
+      long value = PyLong_AsLong(pycard);
+      if (PyErr_Occurred())
+        return -1;
+      if (value != NOCARD && (value < 0 || value >= StdDeck_N_CARDS))
       {
-        PyErr_Format(PyExc_TypeError, "card value (%d) must be in the range [0-%d]", card, StdDeck_N_CARDS);
+        PyErr_Format(PyExc_TypeError, "card value (%ld) must be in the standard deck", value);
         return -1;
       }
+      card = (int)value;
     }
     else
     {
@@ -1367,6 +1370,43 @@ eval_hand(PyObject *self, PyObject *args)
 static char doc_poker_eval[] =
     "eval a poker game state";
 
+/* A draw hand may be partially specified, but each known card must occur
+   exactly once across all pockets and dead cards. */
+static int
+py_low27_add_cards(PyObject *list, StdDeck_CardMask cards, int count,
+                   StdDeck_CardMask *used, int allow_unknown)
+{
+  Py_ssize_t i;
+  if ((!allow_unknown && count != PyList_Size(list)) ||
+      count != StdDeck_numCards(cards))
+  {
+    PyErr_SetString(PyExc_ValueError, "duplicate or unknown cards in 2-7 draw");
+    return -1;
+  }
+  for (i = 0; i < PyList_Size(list); ++i)
+  {
+    PyObject *item = PyList_GetItem(list, i);
+    if (PyLong_Check(item))
+    {
+      long value = PyLong_AsLong(item);
+      if (PyErr_Occurred())
+        return -1;
+      if (value != NOCARD && (value < 0 || value >= StdDeck_N_CARDS))
+      {
+        PyErr_SetString(PyExc_ValueError, "card index outside standard deck");
+        return -1;
+      }
+    }
+  }
+  if (StdDeck_CardMask_ANY_SET(*used, cards))
+  {
+    PyErr_SetString(PyExc_ValueError, "duplicate card across 2-7 draw inputs");
+    return -1;
+  }
+  StdDeck_CardMask_OR(*used, *used, cards);
+  return 0;
+}
+
 static PyObject *
 poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
 {
@@ -1381,7 +1421,7 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
   enum_gameparams_t *params = 0;
 
   StdDeck_CardMask pockets[ENUM_MAXPLAYERS];
-  int numToDeal[ENUM_MAXPLAYERS];
+  int numToDeal[ENUM_MAXPLAYERS + 1];
   CardMask dead_cards;
   CardMask board_cards;
 
@@ -1412,8 +1452,16 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
   }
 
   pockets_size = (int)PyList_Size(pypockets);
+  if (pockets_size < 1 || pockets_size > ENUM_MAXPLAYERS)
+  {
+    PyErr_SetString(PyExc_ValueError, "invalid number of pockets");
+    goto err;
+  }
 
   {
+    int low27 = params->game == game_lowball27 || params->game == game_27_triple_draw;
+    StdDeck_CardMask used;
+    StdDeck_CardMask_RESET(used);
     for (i = 0; i < pockets_size; i++)
     {
       int count;
@@ -1422,13 +1470,46 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
       if (PyErr_Occurred())
         goto err;
 
+      if (low27 && (!PyList_Check(pypocket) || PyList_Size(pypocket) > 5))
+      {
+        PyErr_SetString(PyExc_ValueError, "2-7 draw pockets must contain at most five cards");
+        goto err;
+      }
+
       count = PyList2CardMask(pypocket, &pockets[i]);
       if (count < 0)
         goto err;
-      if (count < (int)PyList_Size(pypocket))
+      if (low27 && py_low27_add_cards(pypocket, pockets[i], count, &used, 1) < 0)
+        goto err;
+      if (low27)
+        numToDeal[i + 1] = 5 - count;
+      else if (count < (int)PyList_Size(pypocket))
         numToDeal[i + 1] = (int)PyList_Size(pypocket) - count;
       else
         numToDeal[i + 1] = 0;
+    }
+    if (low27 && (!PyList_Check(pyboard) || PyList_Size(pyboard) != 0))
+    {
+      PyErr_SetString(PyExc_ValueError, "2-7 draw does not use a board");
+      goto err;
+    }
+    if (low27 && pydead && pydead != Py_None)
+    {
+      StdDeck_CardMask dead_check;
+      int count = PyList2CardMask(pydead, &dead_check);
+      if (count < 0 || py_low27_add_cards(pydead, dead_check, count, &used, 0) < 0)
+        goto err;
+      if (52 - StdDeck_numCards(used) < 5 * pockets_size -
+          (StdDeck_numCards(used) - count))
+      {
+        PyErr_SetString(PyExc_ValueError, "not enough cards to complete 2-7 draw");
+        goto err;
+      }
+    }
+    else if (low27 && 52 - StdDeck_numCards(used) < 5 * pockets_size - StdDeck_numCards(used))
+    {
+      PyErr_SetString(PyExc_ValueError, "not enough cards to complete 2-7 draw");
+      goto err;
     }
   }
 
@@ -1443,7 +1524,7 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
       numToDeal[0] = 0;
   }
 
-  if (pydead)
+  if (pydead && pydead != Py_None)
   {
     if (PyList2CardMask(pydead, &dead_cards) < 0)
       goto err;
@@ -3837,7 +3918,17 @@ done:
   return result;
 }
 
+#include "ranking_api.h"
+#include "shortdeck_python_api.h"
+#include "split_python_api.h"
+
 static PyMethodDef base_methods[] = {
+    {"split_rank_native", py_split_rank, METH_VARARGS, "Rank both split draw components."},
+    {"split_equity_native", py_split_equity, METH_VARARGS, "Evaluate split draw equity."},
+
+    {"shortdeck_rank_native", py_shortdeck_rank, METH_VARARGS, "Rank an explicit Short Deck profile."},
+    {"shortdeck_equity_native", py_shortdeck_equity, METH_VARARGS, "Evaluate explicit Short Deck equity."},
+    {"rank_low_native", (PyCFunction)py_rank_low_native, METH_VARARGS, "Evaluate an explicit low rule."},
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
     {"get_base_seed", (PyCFunction)py_get_base_seed, METH_NOARGS,
