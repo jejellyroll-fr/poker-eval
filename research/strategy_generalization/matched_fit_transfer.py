@@ -57,17 +57,27 @@ def _mapping_for_target() -> list[dict[str, Any]]:
 
 
 def _map_candidate_actions(candidate: dict[str, Any],
-                           action_map: dict[int, int]) -> dict[str, Any]:
-    """Return a candidate whose rule actions are in target action space."""
+                           action_map: dict[int, int],
+                           target_actions: set[int] | None = None,
+                           ) -> dict[str, Any]:
+    """Return a candidate whose rule actions are in target action space.
+
+    A certified map need not be one-to-one or cover every target action: source
+    actions sharing a target keep the highest score, and unreached target
+    actions score zero.
+    """
     mapped = json.loads(json.dumps(candidate))
+    legal = set(action_map.values()) | (target_actions or set())
     for rule in mapped["rules"]:
         scores = rule["action_scores"]
         if set(map(int, scores)) != set(action_map):
             raise ValueError("candidate action scores do not match mapping domain")
-        target_scores = {str(action_map[int(source_action)]): score
-                         for source_action, score in scores.items()}
+        target_scores = {str(action): 0 for action in sorted(legal)}
+        for source_action, score in scores.items():
+            key = str(action_map[int(source_action)])
+            target_scores[key] = max(target_scores[key], score)
         rule["action_scores"] = target_scores
-    mapped["legal_actions"] = sorted(set(action_map.values()))
+    mapped["legal_actions"] = sorted(legal)
     return mapped
 
 
@@ -112,7 +122,9 @@ def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
         else:
             action_map = {action: action for action in
                           range(int(source_node["action_count"]))}
-        source_candidate = _map_candidate_actions(source_candidate, action_map)
+        source_candidate = _map_candidate_actions(
+            source_candidate, action_map, actions
+        )
         rows = build_transfer_rows(target_node, target_digest)
         target_fit = evaluate_candidate(
             target_candidate, rows, expected_context_sha256=target_digest,
@@ -161,6 +173,103 @@ def _evaluate_pairs(source: dict[str, Any], target: dict[str, Any],
     return nodes
 
 
+def _check_artifact_provenance(source: dict[str, Any], target: dict[str, Any],
+                               experiment: dict[str, Any]) -> None:
+    """Bind a complete-policy experiment to the two exported row profiles."""
+    for role, profile in (("source", source), ("target", target)):
+        reference = experiment[f"{role}_profile"]
+        expected = {
+            "profile_id": profile["profile_id"],
+            "board": profile["board"],
+            "tree_family": profile["tree_family"],
+            "tree_hash": profile["tree"]["hash"],
+            "strategy_hash": profile["source_profile"]["strategy_hash"],
+            "ranges": profile["ranges"],
+        }
+        if any(reference.get(key) != value for key, value in expected.items()):
+            raise ValueError(
+                f"complete-policy artifact provenance does not match {role} row fixtures"
+            )
+    transferred = experiment.get("transferred_profile")
+    if experiment.get("status") != "supported" or not transferred:
+        raise ValueError("complete-policy experiment has no certified transferred policy")
+    certificate = transferred["certificate"]
+    if (certificate["strategy_hash"] != transferred["strategy_hash"] or
+            certificate["tree_hash"] != target["tree"]["hash"] or
+            certificate["range_hashes"] != [r["hash"] for r in target["ranges"]]):
+        raise ValueError("transferred policy certificate does not match the target")
+
+
+def _compare_certified_policy(source: dict[str, Any], target: dict[str, Any],
+                              resolved: dict[int, dict[str, Any]],
+                              experiment: dict[str, Any]) -> list[dict[str, Any]]:
+    """Compare the certified complete policy with the resolver, node by node.
+
+    Every target node gets an entry, so an unresolved or uncertified node is
+    counted instead of being left out of the comparison.
+    """
+    _check_artifact_provenance(source, target, experiment)
+    target_nodes = {int(n["node"]): n for n in target["nodes"]}
+    source_nodes = {int(n["node"]): n for n in source["nodes"]}
+    node_ids = [int(n["node"]) for n in experiment["nodes"]]
+    if len(node_ids) != len(set(node_ids)) or set(node_ids) - set(target_nodes):
+        raise ValueError("complete-policy artifact has duplicate or unknown nodes")
+    complete_nodes = {int(n["node"]): n for n in experiment["nodes"]}
+    comparison: list[dict[str, Any]] = []
+    for node_id, target_node in sorted(target_nodes.items()):
+        diagnostic_node = resolved.get(node_id)
+        complete_node = complete_nodes.get(node_id)
+        if diagnostic_node is None:
+            comparison.append({"target_node": node_id,
+                               "status": "rejected_unresolved_target_node"})
+            continue
+        if complete_node is None:
+            comparison.append({"target_node": node_id,
+                               "status": "rejected_missing_certified_node"})
+            continue
+        rules = {int(rule["made_category"]): int(rule["target_action"])
+                 for rule in complete_node["category_rules"]}
+        if len(rules) != len(complete_node["category_rules"]):
+            raise ValueError(f"certified node {node_id} repeats a category rule")
+        source_node = source_nodes[diagnostic_node["source_node"]]
+        expected = {}
+        for row in target_node["rows"]:
+            vector = [0.0] * int(target_node["action_count"])
+            action = rules.get(int(row["made_category"]))
+            if action is not None:
+                vector[action] = 1.0
+            expected[row["hand"]] = vector
+        actual = {row["hand"]: row["action_probabilities"]
+                  for row in diagnostic_node["source_transfer_per_combo"]}
+        # A combo that neither side gives an action is not a match.
+        matching = sum(actual[hand] == expected[hand] and any(expected[hand])
+                       for hand in set(actual) & set(expected))
+        equal = (actual == expected and matching == len(expected) and
+                 complete_node["source_node"] == diagnostic_node["source_node"])
+        comparison.append({
+            "target_node": node_id,
+            "status": "exact_match" if equal else "mismatch",
+            "certified_source_node": complete_node["source_node"],
+            "resolver_source_node": diagnostic_node["source_node"],
+            "complete_policy_hash": experiment["transferred_profile"]["strategy_hash"],
+            "compared_combo_count": len(set(actual) & set(expected)),
+            "matching_combo_count": matching,
+            "complete_policy_rules": complete_node["category_rules"],
+            "source_context_hash": source_node["decision_context_hash"],
+            "target_context_hash": target_node["decision_context_hash"],
+        })
+    return comparison
+
+
+def _certification_status(comparison: list[dict[str, Any]]) -> str:
+    statuses = [entry["status"] for entry in comparison]
+    if "mismatch" in statuses:
+        return "mismatch"
+    if not statuses or any(status != "exact_match" for status in statuses):
+        return "incomplete"
+    return "verified_exact_match"
+
+
 def evaluate() -> dict[str, Any]:
     source = _profile(SOURCE_REPORT, SOURCE_PROFILE_ID)
     target = _profile(TARGET_REPORT, TARGET_PROFILE_ID)
@@ -182,48 +291,10 @@ def evaluate() -> dict[str, Any]:
         item for item in complete["experiments"]
         if item["experiment_id"] == "v4-profile0-to-v3-profile1"
     )
-    if (complete_experiment["source_profile"]["tree_hash"] != source["tree"]["hash"] or
-            complete_experiment["target_profile"]["tree_hash"] != target["tree"]["hash"] or
-            complete_experiment["target_profile"]["ranges"] != target["ranges"]):
-        raise ValueError("complete-policy artifact provenance does not match row fixtures")
-    complete_nodes = {int(n["node"]): n for n in complete_experiment["nodes"]}
     certified_lookup = {int(n["target_node"]): n for n in certified_nodes}
-    certification_comparison = []
-    for node_id, diagnostic_node in sorted(certified_lookup.items()):
-        complete_node = complete_nodes.get(node_id)
-        if complete_node is None:
-            certification_comparison.append({"target_node": node_id,
-                                             "status": "rejected_missing_certified_node"})
-            continue
-        rules = {int(rule["made_category"]): int(rule["target_action"])
-                 for rule in complete_node["category_rules"]}
-        expected = {}
-        source_node = next(n for n in source["nodes"]
-                           if int(n["node"]) == diagnostic_node["source_node"])
-        target_node = next(n for n in target["nodes"]
-                           if int(n["node"]) == node_id)
-        for row in target_node["rows"]:
-            vector = [0.0] * int(target_node["action_count"])
-            action = rules.get(int(row["made_category"]))
-            if action is not None:
-                vector[action] = 1.0
-            expected[row["hand"]] = vector
-        actual = {row["hand"]: row["action_probabilities"]
-                  for row in diagnostic_node["source_transfer_per_combo"]}
-        equal = actual == expected
-        certification_comparison.append({
-            "target_node": node_id,
-            "status": "exact_match" if equal else "mismatch",
-            "certified_source_node": complete_node["source_node"],
-            "resolver_source_node": diagnostic_node["source_node"],
-            "complete_policy_hash": complete_experiment["transferred_profile"]["strategy_hash"],
-            "compared_combo_count": len(set(actual) & set(expected)),
-            "matching_combo_count": sum(actual.get(hand) == expected.get(hand)
-                                         for hand in set(actual) & set(expected)),
-            "complete_policy_rules": complete_node["category_rules"],
-            "source_context_hash": source_node["decision_context_hash"],
-            "target_context_hash": target_node["decision_context_hash"],
-        })
+    certification_comparison = _compare_certified_policy(
+        source, target, certified_lookup, complete_experiment
+    )
     identity_by_target = {n["target_node"]: n for n in identity_nodes}
     certified_by_target = {n["target_node"]: n for n in certified_nodes}
     comparisons: list[dict[str, Any]] = []
@@ -272,7 +343,7 @@ def evaluate() -> dict[str, Any]:
             "path": COMPLETE_TRANSFER_REPORT.name,
             "schema": complete["schema"],
             "experiment_id": complete_experiment["experiment_id"],
-            "status": "verified_exact_match",
+            "status": _certification_status(certification_comparison),
             "target_strategy_hash": complete_experiment["transferred_profile"]["strategy_hash"],
             "node_count": len(certification_comparison),
             "exact_match_count": sum(n["status"] == "exact_match"
@@ -296,7 +367,8 @@ def evaluate() -> dict[str, Any]:
 
 def main() -> None:
     result = evaluate()
-    REPORT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
+    REPORT_PATH.write_text(json.dumps(result, indent=2, sort_keys=True,
+                                      allow_nan=False) + "\n",
                            encoding="utf-8")
     print(json.dumps({"report": REPORT_PATH.name, "node_count": result["node_count"]}))
 
