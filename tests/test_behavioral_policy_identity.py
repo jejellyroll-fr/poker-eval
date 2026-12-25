@@ -80,3 +80,32 @@ def test_rejects_nonfinite_values_and_bad_reach():
         weighting_summary({"a": float("nan")}, ids)
     with pytest.raises(ValueError):
         supported_behavior_identity(profile(), 0, {0: [1.0]})
+
+
+def test_zero_prior_behavior_group_is_excluded_from_the_weighted_behavior_mean():
+    result = weighting_summary(
+        {"a": 1.0, "b": 2.0}, {"a": "x", "b": "y"}, {"a": 1.0, "b": 0.0},
+    )
+    assert result["declared_weighted_mean"] == pytest.approx(1.0)
+    assert result["distinct_behavior_mean"] == pytest.approx(1.0)
+    assert result["distinct_behavior_count"] == 2
+    assert result["behavior_weights"] == {"x": 1.0, "y": 0.0}
+    # worst_case ranges over every declared model, including zero-prior ones.
+    assert result["worst_case"] == 1.0
+
+
+def test_zero_prior_duplicate_group_keeps_other_groups_weighted():
+    result = weighting_summary(
+        {"a": 100.0, "b": 200.0, "c": 3.0, "d": 7.0},
+        {"a": "x", "b": "x", "c": "y", "d": "z"},
+        {"a": 0.0, "b": 0.0, "c": 1.0, "d": 3.0},
+    )
+    assert result["distinct_behavior_mean"] == pytest.approx(6.0)
+    assert result["declared_weighted_mean"] == pytest.approx(6.0)
+
+
+def test_prior_whose_total_overflows_is_rejected_instead_of_zeroing_weights():
+    with pytest.raises(ValueError, match="finite total"):
+        weighting_summary(
+            {"a": 5.0, "b": 7.0}, {"a": "x", "b": "y"}, {"a": 1e308, "b": 1e308},
+        )
