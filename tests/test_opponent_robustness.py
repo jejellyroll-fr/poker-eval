@@ -9,6 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import opponent_robustness as robustness
 from opponent_robustness import (
     _compare_evs,
     _ranking_reversals,
@@ -33,6 +34,33 @@ def test_finite_model_set_preserves_context_and_builds_stress_policies():
     assert any(baseline["probabilities"][action] != shifted["probabilities"][action]
                for action in range(len(baseline["action_ids"])))
     assert manifest["tree_hash"] == target["tree_hash"]
+
+
+def test_model_provenance_marks_constructed_passive_and_aggregate_models():
+    manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    report = evaluate_finite_opponent_set(
+        manifest, target, {"target_solver": target}, models, ranges
+    )
+    provenance = report["model_provenance"]
+    assert provenance["target_solver_seat0"]["model_kind"] == "persisted_policy"
+    assert provenance["overfold_stress_seat0"]["model_kind"] == "constructed_stress_policy"
+    assert provenance["same_aggregate_different_combo_seat0"]["model_kind"] == "constructed_policy"
+    assert provenance["check_call_passive_seat0"]["model_kind"] == "constructed_policy"
+
+
+def test_main_writes_report_when_profile_generation_and_output_are_requested(
+        monkeypatch, tmp_path):
+    report_path = tmp_path / "refreshed.json"
+    profiles_path = tmp_path / "profiles"
+    monkeypatch.setattr(robustness, "write_combined_profile_documents",
+                        lambda _root, _destination: 24)
+    monkeypatch.setattr(robustness, "build_report", lambda _root: {"refreshed": True})
+    assert robustness.main([
+        "--write-combined-profiles", str(profiles_path),
+        "--output", str(report_path),
+    ]) == 0
+    assert json.loads(report_path.read_text()) == {"refreshed": True}
 
 
 def test_check_call_passive_is_deterministic_for_opponent_seat_only():
@@ -149,3 +177,13 @@ def test_persisted_native_cross_check_covers_all_candidate_model_pairs():
     assert len(native["profiles"]) == 24
     assert len(report["opponent_model_policy_documents"]) == 8
     assert native["reproduction"]["range0"] == report["reproduction_ranges"]["range0"]
+    actual_max_delta = max(
+        abs(row["native_root_ev_chips"][1] - row["python_hero_root_ev_chips"])
+        for row in native["profiles"].values()
+    )
+    assert native["max_abs_python_vs_native_root_delta_chips"] == pytest.approx(
+        actual_max_delta, abs=1e-18
+    )
+    assert report["model_provenance"]["check_call_passive_seat0"]["model_kind"] == (
+        "constructed_policy"
+    )
