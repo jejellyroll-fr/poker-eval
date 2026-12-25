@@ -36,8 +36,8 @@ this way.
 ## Reproduction
 
 ```sh
-rtk pytest -q tests/test_strategy_river_blocker_ablation.py
-rtk python3 research/strategy_generalization/river_blocker_ablation.py \
+python3 tests/test_strategy_river_blocker_ablation.py
+python3 research/strategy_generalization/river_blocker_ablation.py \
   research/strategy_generalization/fixtures/river-blocker-ablation-v1.json \
   --output /tmp/river-blocker-ablation-v1.json
 ```

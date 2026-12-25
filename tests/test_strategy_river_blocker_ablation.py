@@ -1345,6 +1345,7 @@ def main():
     verify_report(report, raw)
     test_zero_compatible_mass_abstains()
     test_rejections()
+    test_synthetic_development_fixture_demonstrates_conditional_blocker_effect()
     print("PLO4 river blocker-ablation oracle tests passed")
 
 
