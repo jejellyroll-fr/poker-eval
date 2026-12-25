@@ -28,6 +28,31 @@ def test_independent_oracle_uses_exact_plo4_selection_and_matches_ranker() -> No
         physical.independent_best_hand(hole[:3], board)
 
 
+def test_generation_6_degeneracy_recorded_in_the_design_guide() -> None:
+    """One hero combo per context; most positive contexts cannot lose."""
+    contexts = json.loads(fixture_generator.OUTPUT.read_bytes())["contexts"]
+    assert len(contexts) == 150
+    wins = unbeaten = quads_wins = 0
+    for row in contexts:
+        seat = row["hero_seat"]
+        assert [item["hand"] for item in row[f"range{seat}_rows"]] == [row["hero_hand"]]
+        if row["stratum"] == "negative_abstention_control":
+            continue
+        board = tuple(row["board"][index:index + 2] for index in range(0, 10, 2))
+        hero = tuple(row["hero_hand"][index:index + 2] for index in range(0, 8, 2))
+        mine = physical.independent_best_hand(hero, board)
+        theirs = []
+        for item in row[f"range{1 - seat}_rows"]:
+            hand = tuple(item["hand"][index:index + 2] for index in range(0, 8, 2))
+            if float(item["weight"]) > 0 and not set(hand) & set(hero):
+                theirs.append(physical.independent_best_hand(hand, board))
+        assert theirs, row["context_id"]
+        wins += max(theirs) < mine
+        unbeaten += max(theirs) <= mine
+        quads_wins += row["stratum"].startswith("quads_") and max(theirs) < mine
+    assert (wins, unbeaten, quads_wins) == (78, 84, 24)
+
+
 def test_standalone_five_card_evaluator_categories_and_tiebreaks(monkeypatch) -> None:
     hands = {
         0: ("2c", "5d", "8h", "Ts", "Kc"),
