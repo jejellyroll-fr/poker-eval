@@ -127,6 +127,9 @@ def weighting_summary(
         total = sum(float(w) for w in prior.values())
         if total <= 0.0:
             raise ValueError("prior must have positive total weight")
+        if not math.isfinite(total):
+            # Dividing by an overflowed total would silently zero every weight.
+            raise ValueError("prior must have a finite total weight")
         weights = {model: float(prior[model]) / total for model in values}
         prior_kind = "declared_model_prior"
     behavior_weights: dict[str, float] = defaultdict(float)
@@ -143,14 +146,17 @@ def weighting_summary(
         }
     else:
         distinct_weights = dict(behavior_weights)
+        # A behavior group the prior excludes has no conditional value; its
+        # distinct weight is zero, so it does not enter the mean.
         behavior_value = {
             key: sum(weight * value for weight, value in items) / behavior_weights[key]
             for key, items in behavior_values.items()
+            if behavior_weights[key] > 0.0
         }
     return {"declared_model_count": len(values), "distinct_behavior_count": len(behavior_weights),
             "duplicate_groups": duplicate_groups(identities), "prior_kind": prior_kind,
             "declared_weights": weights,
             "behavior_weights": {key: behavior_weights[key] for key in sorted(behavior_weights)},
             "declared_weighted_mean": sum(weights[k] * float(values[k]) for k in values),
-            "distinct_behavior_mean": sum(distinct_weights[k] * behavior_value[k] for k in distinct_weights),
+            "distinct_behavior_mean": sum(distinct_weights[k] * behavior_value[k] for k in behavior_value),
             "worst_case": min(float(value) for value in values.values())}
