@@ -12,12 +12,14 @@ when legal, with zero tuning. No candidate or prior was selected from held-out
 outcomes.
 
 The bounded `pe-plo4-lane-a` DCFR runs used seeds 3201 and 3202 at 100
-iterations. Each solver-average policy and each fixed baseline was evaluated
-with `pe-plo4-certify` against its exact declared tree and ordered ranges.
-All six exact certificates measure best response and NashConv for fixed
-policies on those finite contexts. They do not certify solver convergence or
-an equilibrium. The DCFR target was not reached in either context, so solver
-convergence is **INCONCLUSIVE**. The native certificate field `verdict:
+iterations. No solver stopping target was configured; each run used its full
+100-iteration budget. Each solver-average policy and each fixed baseline was
+evaluated with `pe-plo4-certify` against its exact declared tree and ordered
+ranges. All six exact certificates measure best response and NashConv for
+fixed policies on those finite contexts. They do not certify solver convergence
+or an equilibrium. The raw `target_reached: false` flag records that no target
+event was reported; it does not mean a configured target was attempted and
+missed. Solver convergence is **INCONCLUSIVE**. The native certificate field `verdict:
 certified` means the fixed-policy certificate passed its exactness checks; it
 does not mean the DCFR run converged.
 
@@ -36,7 +38,7 @@ certificate. The verifier output does not include per-seat policy root EV, so
 this report makes no root-EV claim. Larger NashConv means greater exploitability
 for that fixed policy on its declared context; it is not a comparison of
 equilibrium quality between converged solvers. Both source solver runs used
-their 100-iteration budget without reaching the internal target, so their
+their full 100-iteration budget with no stopping target configured, so their
 convergence status is INCONCLUSIVE. The per-profile tree hashes, ordered range
 hashes, strategy hashes, exact certificates, policy files and SHA-256 values are in
 `heldout-baseline-report-v1.json`.

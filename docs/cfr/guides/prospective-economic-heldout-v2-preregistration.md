@@ -114,3 +114,11 @@ policies, independent EV results, blocker-conditioned responses, and realized
 intervention coverage are still absent. The native reference pilot does not
 validate the factorial design. The final split remains unopened until all
 candidate generation and mixture-selection parameters are frozen.
+
+## Note added after preregistration (2026-12-25)
+
+This note changes no registered choice. The "solver" profiles named above are frozen outputs of the
+native PLO4 river lane, not equilibria. Independent checks indicate that the lane mis-solves games
+with non-unit range weights, and the donor contexts use such weights: certified NashConv on the
+#555 campaign contexts ranges from 1.79 to 11.98 chips. Read "solver reference" and the "solver"
+opponent family as those particular strategies. No equilibrium, GTO or solver-quality claim follows.

@@ -1,5 +1,16 @@
 # Fixed-opponent PLO4 root EV (#555)
 
+## The solver profiles are not equilibria
+
+"Target solver" and "source solver" below name frozen outputs of the production
+PLO4 river solver. Neither has converged: NashConv is 11.978816418136029 chips for
+the target profile (52-chip initial pot) and 6.318258853713996 chips for the
+source profile. The production CFR lane starts from unit reach and ignores the
+declared combo weights, while the certificates measure the weighted game. A
+native `certified` verdict means the best responses were computed exactly, not
+that the profile is close to equilibrium. Deltas against these profiles are not
+regret against optimal play.
+
 ## Experiment
 
 This bounded river experiment uses source profile `plo4-solver-flush-quads-0`
@@ -64,7 +75,7 @@ compositions. PR #700's diagnostic has full coverage (20/20 nodes, 80/80
 combos) under both mappings; action-vector comparisons are exact. This
 zero-reach finding is specific to the tested policy and ranges.
 
-## Complete-profile equilibrium quality
+## Complete-profile best-response quality
 
 These full-profile certificates use both seats' candidate policies. They are
 separate from the one-seat fixed-opponent values above.
@@ -118,20 +129,58 @@ The five-profile tree/policy bundle has an immutable content-hash index in
 Rebuild the research tools on a clean worktree:
 
 ```sh
-rtk cmake --preset release -B build-economic
-rtk cmake --build build-economic --target pe-plo4-lane-a pe-plo4-certify pe-strategy-rules -j 8
+cmake --preset release -B build-economic
+cmake --build build-economic --target pe-plo4-lane-a pe-plo4-certify pe-strategy-rules -j 8
 ```
 
 Generate one target-fit category-argmax seat composition (repeat with
 `--target-seat 1` for the other seat):
 
 ```sh
-rtk python3 research/strategy_generalization/fixed_opponent_profile_eval.py   --certify build-economic/tools/pe-plo4-certify   --manifest research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json   --target-profile research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json   --target-fit-argmax-rows research/strategy_generalization/results/solver-profile-rows-plo4-v3.json   --target-fit-argmax-profile-id plo4-solver-two-raise-1   --target-seat 0   --range0 'AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1'   --range1 'AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5'   --max-iterations 64   --output-dir research/strategy_generalization/results/fixed-opponent-plo4-v1   --label target_fit_made_category_argmax-seat0
+python3 research/strategy_generalization/fixed_opponent_profile_eval.py   --certify build-economic/tools/pe-plo4-certify   --manifest research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json   --target-profile research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json   --target-fit-argmax-rows research/strategy_generalization/results/solver-profile-rows-plo4-v3.json   --target-fit-argmax-profile-id plo4-solver-two-raise-1   --target-seat 0   --range0 'AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1'   --range1 'AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5'   --max-iterations 64   --output-dir research/strategy_generalization/results/fixed-opponent-plo4-v1   --label target_fit_made_category_argmax-seat0
+```
+
+To regenerate the identity or certified transfer candidate from the exported
+row reports, use `fixed_opponent_transfer_cli.py`. The reports carry no game
+context, so `fixed_opponent_profile_eval.py` rejects them on its own
+(`source_game_context_missing`). The wrapper takes the same arguments, reads the
+context from the declaring fixture, checks it and calls the evaluator. Board,
+range combos, row order and row hashes are checked for both profiles; pot,
+stack, invested and big blind are checked for the target against its tree
+manifest and are only declared by the fixture for the source.
+
+```sh
+python3 research/strategy_generalization/fixed_opponent_transfer_cli.py \
+  --certify build-economic/tools/pe-plo4-certify \
+  --manifest research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json \
+  --target-profile research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json \
+  --transfer-source-rows research/strategy_generalization/results/solver-profile-rows-plo4-v4.json \
+  --transfer-source-profile-id plo4-solver-flush-quads-0 \
+  --transfer-target-rows research/strategy_generalization/results/solver-profile-rows-plo4-v3.json \
+  --transfer-target-profile-id plo4-solver-two-raise-1 \
+  --mapping-strategy certified-decision-signature \
+  --mapping-plan research/strategy_generalization/fixtures/solver-complete-policy-transfer-v1.json \
+  --target-seat 0 \
+  --range0 'AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1' \
+  --range1 'AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5' \
+  --output-dir build-economic/fixed-opponent-transfer \
+  --label certified_source_row_argmax-seat0
 ```
 
 The checked-in Python tests recompute all ten one-seat values and all five
 complete-profile BR/NashConv values from persisted policies and tree/ranges
 without a native binary.
+
+## Erratum
+
+`policy_distribution_match_to_pr700` in the v1 and v2 root reports is wrong. Its
+`complete_transfer_hash_note` quotes a `sha256:c91600ea1ed4...` value that no
+artifact has, and `complete_transfer_strategy_hash_matches` is `false`. The
+matched-fit report from PR #700 records the same strategy hash as the certified
+transfer here,
+`sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec`.
+Policy, EV and NashConv values are not affected. The report files are left
+byte-identical because later frozen protocols pin them.
 
 ## Limits
 
