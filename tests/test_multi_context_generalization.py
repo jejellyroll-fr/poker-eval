@@ -159,3 +159,25 @@ def test_malformed_nodes_raise_domain_errors(nodes):
     report["experiments"][0]["nodes"] = nodes
     with pytest.raises(MultiContextError, match="nodes must be a list of objects"):
         summarize_transfer_report(report, "a" * 64)
+
+
+def test_rejects_reports_that_would_distort_the_summary() -> None:
+    base = json.loads((ROOT / "research" / "strategy_generalization" / "results" /
+                       "solver-complete-policy-transfer-canonical-v2.json").read_text())
+    cases = (
+        (lambda e: e.append(copy.deepcopy(e[0])), "repeats an experiment_id"),
+        (lambda e: e[0].update(uncovered_rows=1), "cover every target combo"),
+        (lambda e: e[0].update(uncovered_categories=[3]), "cover every target combo"),
+        (lambda e: [e[0].pop(key) for key in (
+            "total_combo_columns", "changed_combo_columns", "uncovered_rows")],
+         "cover every target combo"),
+        (lambda e: e[0]["source_profile"].update(certificate_nashconv_chips=-5),
+         "nonnegative"),
+        (lambda e: e[0]["source_profile"].update(certificate_nashconv_chips=10 ** 400),
+         "finite numeric"),
+    )
+    for mutate, message in cases:
+        report = copy.deepcopy(base)
+        mutate(report["experiments"])
+        with pytest.raises(MultiContextError, match=message):
+            summarize_transfer_report(report, "0" * 64)
