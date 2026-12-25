@@ -210,3 +210,18 @@ def test_checked_in_protocol_matches_its_fixture_context_declarations():
         fixture_path.relative_to(ROOT).as_posix(),
     )
     assert validated is protocol
+
+
+@pytest.mark.parametrize("key,message", [
+    ("board", "board already appears in a historical fixture"),
+    ("range0", "range text already appears in a historical fixture"),
+])
+def test_historical_overlap_check_reads_nested_fixture_layouts(tmp_path, monkeypatch, key, message):
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    reused = json.loads(fixture_path.read_text())["profiles"][0][key]
+    (tmp_path / "fixtures").mkdir()
+    (tmp_path / "fixtures" / "nested.json").write_text(
+        json.dumps({"contexts": [{"source_campaign": {key: reused}}]}))
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
+    with pytest.raises(ValueError, match=message):
+        build_plan(fixture_path)

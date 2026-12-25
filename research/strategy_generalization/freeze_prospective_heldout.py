@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +47,21 @@ def _range_key(range_text: str) -> tuple[tuple[int, float], ...]:
     """
     entries = parse_weighted_range(range_text, "prospective held-out range")
     return tuple(sorted((entry["mask"], entry["weight"]) for entry in entries))
+
+
+def _declared_games(node: Any) -> Iterator[dict[str, Any]]:
+    """Yield every mapping of a fixture that declares a board or a range.
+
+    Historical fixtures nest these declarations at different depths.
+    """
+    if isinstance(node, dict):
+        if any(key in node for key in ("board", "range0", "range1")):
+            yield node
+        for value in node.values():
+            yield from _declared_games(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _declared_games(value)
 
 
 def _context_record(profile: dict[str, Any], family: str) -> dict[str, Any]:
@@ -123,12 +139,12 @@ def build_plan(fixture_path: Path | None = None) -> dict[str, Any]:
         if path.resolve() == fixture_path:
             continue
         prior = json.loads(path.read_text())
-        for profile in prior.get("profiles", []):
-            board = profile.get("board")
+        for game in _declared_games(prior):
+            board = game.get("board")
             if isinstance(board, str):
                 old_boards.add(_board_key(board))
             old_ranges.update(_range_key(value)
-                              for value in (profile.get("range0"), profile.get("range1"))
+                              for value in (game.get("range0"), game.get("range1"))
                               if isinstance(value, str))
     contexts = []
     prospective_boards: set[str] = set()
