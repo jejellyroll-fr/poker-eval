@@ -12,7 +12,8 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 import freeze_prospective_heldout as freeze_protocol
 import run_frozen_heldout_baselines as frozen_runner
 from freeze_prospective_heldout import build_plan, validate_frozen_protocol
-from run_frozen_heldout_baselines import _baseline
+from run_frozen_heldout_baselines import _baseline, validate_frozen_plan
+from solver_profiles import validate_certificate
 
 
 def test_frozen_plan_uses_new_suit_distinct_boards_and_zero_tuning():
@@ -105,6 +106,71 @@ def test_baseline_policies_do_not_depend_on_action_ev_or_solver_frequencies():
     bet_half = _baseline(profile, "bet_half_when_legal")
     assert always_check["decisions"][0]["probabilities"] == [[1.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
     assert bet_half["decisions"][0]["probabilities"] == [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0], [0.0, 0.0]]
+
+
+def test_changed_frozen_plan_is_rejected_even_when_fixture_hash_is_unchanged():
+    plan = build_plan()
+    changed = json.loads(json.dumps(plan))
+    changed["acceptance"]["require_exact_best_response_certificate"] = False
+    assert changed["fixture_sha256"] == plan["fixture_sha256"]
+    with pytest.raises(ValueError, match="differs from the plan rebuilt"):
+        validate_frozen_plan(changed, ROOT / plan["fixture_path"])
+
+
+@pytest.mark.parametrize("field", ["population_claim", "checkpoint_lineage_status", "unexpected_field"])
+def test_runner_rejects_drift_in_fields_outside_the_explicit_checks(tmp_path, monkeypatch, field):
+    protocol = copy.deepcopy(build_plan())
+    protocol[field] = "changed after the freeze"
+    protocol_path = tmp_path / "drifted.json"
+    protocol_path.write_text(json.dumps(protocol))
+    output_path = tmp_path / "must-not-be-created"
+
+    def forbidden_tool_call(*args, **kwargs):
+        raise AssertionError("runner invoked a native tool before rejecting the protocol")
+
+    monkeypatch.setattr(frozen_runner, "_run_json", forbidden_tool_call)
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    with pytest.raises(ValueError, match="differs from the plan rebuilt"):
+        frozen_runner.run(fixture_path, tmp_path / "lane", tmp_path / "certifier",
+                          output_path, protocol_path)
+    assert not output_path.exists()
+
+
+def test_checked_in_protocol_is_reproduced_by_the_generator():
+    protocol_path = ROOT / "research/strategy_generalization/results/heldout-prospective-protocol-v1.json"
+    assert json.loads(protocol_path.read_text()) == build_plan()
+
+
+@pytest.mark.parametrize("field,value", [("mode", "approximate"), ("guarantee", "heuristic")])
+def test_certificate_validator_rejects_non_exact_mode_or_guarantee(field, value):
+    certificate = {
+        "schema": "pe-plo4-tree-certification/v1",
+        "verdict": "certified",
+        "converged": True,
+        "mode": "exact",
+        "guarantee": "nash",
+        "tree_hash": "tree",
+        "strategy_hash": "strategy",
+        "range_hashes": ["range0", "range1"],
+        "board": "AsKdQcJh2s",
+        "exactness_scope": {
+            "br_mode": "exact_best_response",
+            "all_legal_deviations": True,
+        },
+        "nashconv": {"chips": 2.0},
+        "exploitability": {"chips": 1.0},
+        "br_gap": {"chips": [1.0, 1.0]},
+    }
+    certificate[field] = value
+    with pytest.raises(ValueError, match="exact mode with Nash guarantee"):
+        validate_certificate(
+            certificate,
+            expected_tree_hash="tree",
+            expected_strategy_hash="strategy",
+            expected_range_hashes=["range0", "range1"],
+            board="AsKdQcJh2s",
+            label="test certificate",
+        )
 
 
 def test_checked_in_report_has_fresh_certified_outputs_and_no_generalization_claim():

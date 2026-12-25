@@ -114,12 +114,13 @@ def validate_frozen_protocol(protocol: Any, fixture: dict[str, Any],
     return protocol
 
 
-def build_plan() -> dict[str, Any]:
-    fixture = json.loads(FIXTURE_PATH.read_text())
+def build_plan(fixture_path: Path | None = None) -> dict[str, Any]:
+    fixture_path = (fixture_path or FIXTURE_PATH).resolve()
+    fixture = json.loads(fixture_path.read_text())
     old_boards: set[str] = set()
     old_ranges: set[tuple[tuple[int, float], ...]] = set()
     for path in RESEARCH.glob("fixtures/*.json"):
-        if path == FIXTURE_PATH:
+        if path.resolve() == fixture_path:
             continue
         prior = json.loads(path.read_text())
         for profile in prior.get("profiles", []):
@@ -148,8 +149,8 @@ def build_plan() -> dict[str, Any]:
         "protocol_id": "plo4-fresh-river-heldout-2026-01",
         "freeze_commit": FREEZE_COMMIT,
         "freeze_before_solver_run_and_candidate_selection": True,
-        "fixture_path": str(FIXTURE_PATH.relative_to(ROOT)),
-        "fixture_sha256": _digest(FIXTURE_PATH.read_bytes()),
+        "fixture_path": fixture_path.relative_to(ROOT).as_posix(),
+        "fixture_sha256": _digest(fixture_path.read_bytes()),
         "candidate_generation": {
             "status": "NOT RUN",
             "scope": "solver-only fresh context generation and exact profile certification; no transfer candidate selection or tuning on held-out contexts",
