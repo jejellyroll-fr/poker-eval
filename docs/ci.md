@@ -292,6 +292,8 @@ a cache.
 has no way to run. `Linux GCC` runs them normally, under `-O` and under `-OO`,
 from a hash-locked environment. `.github/ci/python-tests.json` holds the
 exceptions only (run elsewhere, excluded or known broken, each with a reason).
+Some files are pytest tests: install
+`.github/ci/python-tests-requirements.txt` first.
 
 ```sh
 python3 scripts/ci/python_tests.py check
@@ -299,8 +301,7 @@ python3 scripts/ci/python_tests.py run --jobs 4   # standalone files only
 ```
 
 To also replay the tests CTest registered, as `Linux GCC` does, build the
-`linux-gcc` preset first (`macos` on a Mac) and install
-`.github/ci/python-tests-requirements.txt`:
+`linux-gcc` preset first (on a Mac, build `macos` and pass `build/macos`):
 
 ```sh
 python3 scripts/ci/python_tests.py run --build-dir build/linux-gcc \

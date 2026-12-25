@@ -44,7 +44,8 @@ together went from 50.7 to 50.8 minutes.
 
 ### CTest steps
 
-`ctest` step duration on `pull_request` runs, median and range. "One at a time"
+`ctest` time on `pull_request` runs (step duration, or the total CTest prints,
+which is within 2 s of it), median and range. "One at a time"
 is before #766; "parallel" is `--parallel 4` on the three heads of #766.
 
 | Job | one at a time | parallel (3 runs unless said) | Gain claimed |
@@ -100,7 +101,7 @@ increase includes tests added by other work in the same period. Do not add the
 rows: the suites overlap.
 
 The macOS Intel jobs had no completed `push` run at `95ab199a`. On `pull_request`
-runs, which leave `slow` out, Native Tests (macos-15-intel) ran 499 tests on 22
+runs, which leave `slow` out, Native Tests (macos-15-intel) ran 499 tests on runs of 22
 December and 502 at `edfe344c`, and macOS Clang (Intel) 521 and 530.
 
 The wheel checks now run nine test files instead of five; the FreeBSD job builds
