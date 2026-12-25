@@ -9,6 +9,15 @@ interaction terms, weak dominance, and native certificate digests. CSV and
 Markdown files expose the matrices for review; a signed-delta SVG heatmap is
 also generated.
 
+## Solver reference caveat
+
+`target_solver` and the other profiles called "solver" here are frozen outputs of the native PLO4
+river lane, not equilibria: the certified NashConv of the `two-raise-1` source profile used by this
+family is 11.98 chips. Independent checks indicate that the lane mis-solves games with non-unit range
+weights, which this context uses; the cause is not diagnosed or fixed. Every value against these
+profiles is a fixed-policy value against that particular strategy. None supports an equilibrium, GTO
+or solver-quality claim. The best-response and NashConv measurements themselves are unaffected.
+
 ## Signed delta correction
 
 The first serialized reports defaulted control-candidate deltas to zero when
