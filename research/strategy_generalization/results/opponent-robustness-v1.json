@@ -124,7 +124,7 @@
       "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
     },
     "check_call_passive_seat0": {
-      "model_kind": "persisted_policy",
+      "model_kind": "constructed_policy",
       "policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11"
     },
     "overfold_stress_seat0": {
@@ -132,7 +132,7 @@
       "policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b"
     },
     "same_aggregate_different_combo_seat0": {
-      "model_kind": "constructed_stress_policy",
+      "model_kind": "constructed_policy",
       "policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549"
     },
     "target_category_argmax_seat0": {
@@ -478,7 +478,7 @@
     },
     "reproduction": {
       "build_command": "cmake --preset release -B build-economic && cmake --build build-economic --target pe-plo4-certify -j 8",
-      "command": "python3 research/strategy_generalization/opponent_robustness.py --write-combined-profiles research/strategy_generalization/results/opponent-robustness-v1/combined-profiles --output research/strategy_generalization/results/opponent-robustness-v1.json && bash research/strategy_generalization/run_opponent_robustness_certification.sh",
+      "command": "python3 research/strategy_generalization/opponent_robustness.py --write-combined-profiles research/strategy_generalization/results/opponent-robustness-v1/combined-profiles && bash research/strategy_generalization/run_opponent_robustness_certification.sh",
       "manifest_relative_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
       "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
       "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
