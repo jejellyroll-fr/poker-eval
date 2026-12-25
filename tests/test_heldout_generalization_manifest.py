@@ -154,6 +154,37 @@ def test_freeze_time_is_derived_from_timestamps_not_a_claimed_boolean():
         validate_prospective_protocol(protocol)
 
 
+@pytest.mark.parametrize("fit_started_at", [
+    "2026-02-28T00:00:00Z",
+    "2026-03-01T00:00:00Z",
+    "2026-03-01T01:00:00+01:00",
+])
+@pytest.mark.parametrize("claim", ["omitted", False, True])
+def test_freeze_after_fit_start_is_rejected_whatever_the_claim_says(fit_started_at, claim):
+    protocol = _prospective_protocol()
+    protocol["candidate_fit_started_at_utc"] = fit_started_at
+    if claim == "omitted":
+        del protocol["split_frozen_before_candidate_fit"]
+    else:
+        protocol["split_frozen_before_candidate_fit"] = claim
+    with pytest.raises(ValueError, match="frozen before"):
+        validate_prospective_protocol(protocol)
+
+
+def test_freeze_claim_is_optional_for_a_prospective_timeline():
+    protocol = _prospective_protocol()
+    del protocol["split_frozen_before_candidate_fit"]
+    validate_prospective_protocol(protocol)
+
+
+@pytest.mark.parametrize("claim", [False, None, 1, "true"])
+def test_present_freeze_claim_must_be_literally_true(claim):
+    protocol = _prospective_protocol()
+    protocol["split_frozen_before_candidate_fit"] = claim
+    with pytest.raises(ValueError, match="frozen before"):
+        validate_prospective_protocol(protocol)
+
+
 def test_checkpoint_parent_and_hash_types_are_strict():
     protocol = _prospective_protocol()
     protocol["checkpoint_lineage"][0]["parent_checkpoint_ids"] = "held-cp"

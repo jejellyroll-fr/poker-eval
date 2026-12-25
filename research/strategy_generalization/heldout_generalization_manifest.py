@@ -129,8 +129,10 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
         return parsed
     frozen_at = timestamp("frozen_at_utc")
     fit_started_at = timestamp("candidate_fit_started_at_utc")
-    frozen_before_fit = frozen_at < fit_started_at
-    if protocol.get("split_frozen_before_candidate_fit", frozen_before_fit) is not frozen_before_fit:
+    # The timestamps decide; the optional claim can only agree with them.
+    if not frozen_at < fit_started_at:
+        raise ValueError("split must be frozen before candidate fitting")
+    if protocol.get("split_frozen_before_candidate_fit", True) is not True:
         raise ValueError("split must be frozen before candidate fitting")
     if not isinstance(protocol["contexts"], list) or not protocol["contexts"]:
         raise ValueError("at least one prospectively assigned context is required")
