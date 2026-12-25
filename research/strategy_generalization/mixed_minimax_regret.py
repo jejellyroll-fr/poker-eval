@@ -10,13 +10,13 @@ from __future__ import annotations
 import argparse
 import colorsys
 import csv
-import decimal
 import hashlib
 import html
 import itertools
 import json
 import math
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -39,35 +39,32 @@ def _finite(value: Any, label: str) -> float:
     return result
 
 
-def _solve_square(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
+def _solve_square(matrix: list[list[int]], rhs: list[int]) -> tuple[list[int], int] | None:
+    """Solve an integer system exactly as ``numerators / determinant``.
+
+    Fraction-free Gauss-Jordan elimination: every division below is exact, so no
+    pivot threshold exists and a singular system is exactly singular. The
+    returned determinant is positive.
+    """
     n = len(rhs)
     augmented = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    # Normalize each equation before pivoting. The singularity threshold then
-    # follows machine precision rather than a fixed payoff-sized cutoff.
-    for row in augmented:
-        row_scale = max((abs(value) for value in row[:-1]), default=0.0)
-        if row_scale == 0.0 or not math.isfinite(row_scale):
-            return None
-        for index in range(n + 1):
-            row[index] /= row_scale
-    threshold = math.ulp(1.0) * max(1, n) * 32
+    previous = 1
     for column in range(n):
-        pivot = max(range(column, n), key=lambda row: abs(augmented[row][column]))
-        if abs(augmented[pivot][column]) <= threshold:
+        pivot = next((row for row in range(column, n) if augmented[row][column]), None)
+        if pivot is None:
             return None
         augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
-        divisor = augmented[column][column]
-        for index in range(column, n + 1):
-            augmented[column][index] /= divisor
+        pivot_row = augmented[column]
+        diagonal = pivot_row[column]
         for row in range(n):
             if row == column:
                 continue
             factor = augmented[row][column]
-            if factor == 0:
-                continue
-            for index in range(column, n + 1):
-                augmented[row][index] -= factor * augmented[column][index]
-    return [augmented[row][n] for row in range(n)]
+            augmented[row] = [(diagonal * value - factor * pivot_value) // previous
+                              for value, pivot_value in zip(augmented[row], pivot_row)]
+        previous = diagonal
+    sign = -1 if previous < 0 else 1
+    return [sign * augmented[row][n] for row in range(n)], sign * previous
 
 
 def solve_mixed_minimax_regret(
@@ -80,9 +77,12 @@ def solve_mixed_minimax_regret(
     """Solve min_w max_m regret(w,m) by enumerating bounded LP vertices.
 
     `candidate_evs[candidate][model]` is a certified or otherwise declared
-    fixed-policy EV. Regrets are normalized before solving, so a positive
-    rescaling of chip values cannot change the selected mixture. Enumeration
-    is bounded by the number of vertex systems, not by a fixed matrix shape.
+    fixed-policy EV. The declared binary64 values are solved in exact rational
+    arithmetic, so no payoff, however large, can change the numerical treatment
+    of the others; values are rounded to floats only in the report. `abs_tol`
+    (chips) and `rel_tol` only decide which models are listed as binding.
+    Enumeration is bounded by the number of vertex systems, not by a fixed
+    matrix shape.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -101,43 +101,23 @@ def solve_mixed_minimax_regret(
         values[candidate] = {model: _finite(row[model], f"{candidate}/{model}") for model in model_ids}
     oracle = {model: max(values[candidate][model] for candidate in candidates)
               for model in model_ids}
-
-    # Decimal subtraction prevents two finite opposite-sign floats from
-    # silently producing infinite regrets. The LP itself uses normalized
-    # regret units; reported outputs are converted back to chips below.
-    decimal_values = {
-        candidate: {model: decimal.Decimal.from_float(values[candidate][model])
-                    for model in model_ids}
-        for candidate in candidates
-    }
-    oracle_decimal = {
-        model: max(decimal_values[candidate][model] for candidate in candidates)
-        for model in model_ids
-    }
-    regret_decimal = {
-        candidate: {model: oracle_decimal[model] - decimal_values[candidate][model]
-                    for model in model_ids}
-        for candidate in candidates
-    }
-    regret_scale = max((value for row in regret_decimal.values() for value in row.values()),
-                       default=decimal.Decimal(0))
     regrets = {
-        candidate: {
-            model: (float(regret_decimal[candidate][model] / regret_scale)
-                    if regret_scale else 0.0)
-            for model in model_ids
-        }
+        candidate: {model: Fraction(oracle[model]) - Fraction(values[candidate][model])
+                    for model in model_ids}
         for candidate in candidates
     }
 
-    def chips(value: float, label: str) -> float:
+    def chips(value: Fraction, label: str) -> float:
         try:
-            result = float(decimal.Decimal.from_float(value) * regret_scale)
-        except (OverflowError, decimal.InvalidOperation) as error:
+            return float(value)
+        except OverflowError as error:
             raise ValueError(f"{label} is outside the finite chip range") from error
-        if not math.isfinite(result):
-            raise ValueError(f"{label} is outside the finite chip range")
-        return result
+
+    # Fail on unreportable regrets before doing any enumeration.
+    regret_chips = {
+        candidate: {model: chips(value, "pure-policy regret") for model, value in row.items()}
+        for candidate, row in regrets.items()
+    }
 
     # A strictly dominated policy cannot improve any component of the
     # minimax objective. Removing only such policies prevents tolerance-based
@@ -163,60 +143,65 @@ def solve_mixed_minimax_regret(
     candidates_list = list(candidates)
     models_list = list(model_ids)
 
-    # Pure policies are vertices with singleton support. For support size k>1,
-    # an LP optimum has an equivalent vertex with k active model constraints.
-    best: tuple[float, tuple[float, ...], tuple[str, ...], tuple[str, ...]] | None = None
-    for support_size in range(1, min(len(active_candidates), len(models_list)) + 1):
+    # One common denominator turns every system into integers.
+    unit = math.lcm(*(value.denominator for row in regrets.values() for value in row.values()))
+    scaled = {candidate: {model: value.numerator * (unit // value.denominator)
+                          for model, value in row.items()}
+              for candidate, row in regrets.items()}
+
+    # For support size k, an LP optimum has a vertex with k active model
+    # constraints (size one is a pure policy). Objectives compare exactly;
+    # exact ties take the lexicographically smallest weight vector.
+    best: tuple[Fraction, tuple[Fraction, ...]] | None = None
+
+    def consider(support: tuple[str, ...], numerators: list[int], determinant: int) -> None:
+        nonlocal best
+        total = max(sum(weight * scaled[candidate][model]
+                        for weight, candidate in zip(numerators, support))
+                    for model in models_list)
+        objective = Fraction(total, determinant * unit)
+        if best is not None and objective > best[0]:
+            return
+        share = {candidate: Fraction(weight, determinant)
+                 for weight, candidate in zip(numerators, support)}
+        full_weights = tuple(share.get(candidate, Fraction(0)) for candidate in candidates_list)
+        if best is None or (objective, full_weights) < best:
+            best = (objective, full_weights)
+
+    for candidate in active_candidates:
+        consider((candidate,), [1], 1)
+    for support_size in range(2, max_support + 1):
         for support in itertools.combinations(active_candidates, support_size):
-            if support_size == 1:
-                weights = (1.0,)
-                mix_regret = max(regrets[support[0]].values())
-                active = tuple(model for model in models_list
-                               if abs(regrets[support[0]][model] - mix_regret) <= abs_tol + rel_tol * abs(mix_regret))
-                key = (mix_regret, tuple(1.0 if name == support[0] else 0.0 for name in candidates_list), support, active)
-                if best is None or key[0] < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(key[0], best[0], rel_tol=rel_tol, abs_tol=abs_tol) and key[1] < best[1]):
-                    best = key
-                continue
             for active_models in itertools.combinations(models_list, support_size):
-                # Unknowns are the support weights followed by worst-case t.
-                equations = [[regrets[candidate][model] for candidate in support] + [-1.0]
-                             for model in active_models]
-                equations.append([1.0] * support_size + [0.0])
-                solution = _solve_square(equations, [0.0] * support_size + [1.0])
+                # The active models share the worst-case regret, so their
+                # differences vanish; with sum(w) = 1 this fixes the weights.
+                first = active_models[0]
+                equations = [[scaled[candidate][model] - scaled[candidate][first] for candidate in support]
+                             for model in active_models[1:]]
+                equations.append([1] * support_size)
+                solution = _solve_square(equations, [0] * (support_size - 1) + [1])
                 if solution is None:
                     continue
-                raw_weights, t = solution[:-1], solution[-1]
-                feasibility_tol = abs_tol + rel_tol * max(abs(t), *(abs(x) for x in raw_weights))
-                if t < -feasibility_tol or any(weight < -feasibility_tol for weight in raw_weights):
+                numerators, determinant = solution
+                if any(weight < 0 for weight in numerators):
                     continue
-                clipped = [max(0.0, weight) for weight in raw_weights]
-                total = sum(clipped)
-                if total <= 0:
-                    continue
-                normalized = [weight / total for weight in clipped]
-                actual_regrets = {model: sum(normalized[index] * regrets[candidate][model]
-                                             for index, candidate in enumerate(support))
-                                  for model in models_list}
-                objective = max(actual_regrets.values())
-                if any(value > objective + feasibility_tol for value in actual_regrets.values()):
-                    continue
-                full_weights = tuple(normalized[support.index(candidate)] if candidate in support else 0.0
-                                     for candidate in candidates_list)
-                active = tuple(model for model, value in actual_regrets.items()
-                               if abs(value - objective) <= abs_tol + rel_tol * abs(objective))
-                key = (objective, full_weights, support, active)
-                if best is None or objective < best[0] - (abs_tol + rel_tol * max(1.0, best[0])) or (math.isclose(objective, best[0], rel_tol=rel_tol, abs_tol=abs_tol) and full_weights < best[1]):
-                    best = key
+                consider(support, numerators, determinant)
 
     if best is None:
         raise ValueError("no feasible minimax-regret vertex found")
-    objective, full_weights, support, active_models = best
-    weights = {candidate: full_weights[index] for index, candidate in enumerate(candidates_list)}
-    per_model = {model: sum(weights[candidate] * regrets[candidate][model] for candidate in candidates_list)
+    objective, exact_weights = best
+    mixture = dict(zip(candidates_list, exact_weights))
+    weights = {candidate: float(value) for candidate, value in mixture.items()}
+    per_model = {model: sum(mixture[candidate] * regrets[candidate][model] for candidate in candidates_list)
                  for model in models_list}
+    # A model is listed as binding when its slack is within the tolerance. Both
+    # terms shrink with the objective, so the list does not depend on the chip unit
+    # for small games, and no unrelated payoff can widen it.
+    active_gap = Fraction(abs_tol) * min(Fraction(1), objective) + Fraction(rel_tol) * objective
+    active_models = [model for model in models_list if objective - per_model[model] <= active_gap]
     pure_regret = {candidate: max(regrets[candidate].values()) for candidate in candidates_list}
     best_pure = min(pure_regret.values())
-    improvement = (best_pure - objective) / best_pure if best_pure > 0 else 0.0
+    improvement = float((best_pure - objective) / best_pure) if best_pure > 0 else 0.0
     equivalence: dict[tuple[float, ...], list[str]] = {}
     for candidate in candidates_list:
         key = tuple(values[candidate][model] for model in models_list)
@@ -229,14 +214,10 @@ def solve_mixed_minimax_regret(
         "opponent_model_ids": models_list,
         "candidate_ev_by_model_chips": values,
         "per_model_best_candidate_ev_chips": oracle,
-        "regret_by_pure_candidate_and_model_chips": {
-            candidate: {model: chips(value, "pure-policy regret")
-                        for model, value in row.items()}
-            for candidate, row in regrets.items()
-        },
+        "regret_by_pure_candidate_and_model_chips": regret_chips,
         "candidate_weights": weights,
         "support": [candidate for candidate in candidates_list if weights[candidate] > 0.0],
-        "active_worst_case_models": list(active_models),
+        "active_worst_case_models": active_models,
         "expected_regret_by_model_chips": {
             model: chips(value, "mixture regret") for model, value in per_model.items()
         },
@@ -244,11 +225,11 @@ def solve_mixed_minimax_regret(
         "best_pure_candidate_regret_chips": chips(best_pure, "best pure-candidate regret"),
         "regret_improvement_vs_best_pure_fraction": improvement,
         "exact_vertex_enumeration": True,
+        "arithmetic": "exact_rational_over_declared_binary64_evs",
         "tolerances": {
-            "absolute_normalized_regret": abs_tol,
+            "absolute_chips": abs_tol,
             "relative": rel_tol,
-            "effective_absolute_chips": chips(abs_tol, "effective absolute tolerance"),
-            "regret_scale_chips": chips(1.0, "regret scale"),
+            "active_model_gap_chips": chips(active_gap, "active-model tolerance"),
         },
         "enumerated_vertex_systems": vertex_systems,
         "strictly_dominated_candidates_excluded": sorted(

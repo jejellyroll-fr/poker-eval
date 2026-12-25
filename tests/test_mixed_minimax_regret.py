@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import itertools
+import random
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -210,3 +213,138 @@ def test_rejects_missing_models_nonfinite_and_enumeration_over_budget():
         solve_mixed_minimax_regret(too_many)
     with pytest.raises(ValueError, match="finite float range"):
         solve_mixed_minimax_regret({"a": {"m0": 10**400}})
+
+
+def _exact_solve(rows, rhs):
+    n = len(rhs)
+    table = [[Fraction(v) for v in row] + [Fraction(rhs[i])] for i, row in enumerate(rows)]
+    for column in range(n):
+        pivot = next((r for r in range(column, n) if table[r][column]), None)
+        if pivot is None:
+            return None
+        table[column], table[pivot] = table[pivot], table[column]
+        table[column] = [v / table[column][column] for v in table[column]]
+        for r in range(n):
+            if r != column and table[r][column]:
+                table[r] = [a - table[r][column] * b for a, b in zip(table[r], table[column])]
+    return [table[r][n] for r in range(n)]
+
+
+def _exact_regrets(matrix):
+    models = sorted(next(iter(matrix.values())))
+    best = {m: max(Fraction(row[m]) for row in matrix.values()) for m in models}
+    return models, {c: {m: best[m] - Fraction(row[m]) for m in models} for c, row in matrix.items()}
+
+
+def _exact_dual_optimum(matrix):
+    """max over model mixtures of the best response regret, by exact enumeration.
+
+    Independent of the solver: any feasible model mixture bounds the minimax
+    value from below, and the best vertex attains it.
+    """
+    models, regret = _exact_regrets(matrix)
+    candidates = sorted(matrix)
+    best = None
+    for k in range(1, min(len(models), len(candidates)) + 1):
+        for support in itertools.combinations(models, k):
+            for tight in itertools.combinations(candidates, k):
+                rows = [[regret[c][m] for m in support] + [-1] for c in tight]
+                rows.append([1] * k + [0])
+                solution = _exact_solve(rows, [0] * k + [1])
+                if solution is None or any(w < 0 for w in solution[:-1]):
+                    continue
+                value = min(sum(w * regret[c][m] for w, m in zip(solution, support))
+                            for c in candidates)
+                best = value if best is None else max(best, value)
+    return best
+
+
+def _assert_exactly_optimal(matrix, result):
+    optimum = _exact_dual_optimum(matrix)
+    assert result["worst_case_expected_regret_chips"] == float(optimum)
+    weights = {c: Fraction(w) for c, w in result["candidate_weights"].items()}
+    assert all(w >= 0 for w in weights.values())
+    total = sum(weights.values())
+    assert float(total) == pytest.approx(1.0, abs=1e-12)
+    models, regret = _exact_regrets(matrix)
+    achieved = max(sum(weights[c] * regret[c][m] for c in matrix) for m in models) / total
+    assert float(achieved) == pytest.approx(float(optimum), rel=1e-12, abs=1e-12)
+
+
+@pytest.mark.parametrize("tolerances", [{}, {"abs_tol": 0.0, "rel_tol": 0.0}])
+def test_dominated_outlier_does_not_change_the_optimal_mixture(tolerances):
+    result = solve_mixed_minimax_regret({
+        "a": {"x": 0.0, "y": 1.0},
+        "b": {"x": 1.0, "y": 0.0},
+        "c": {"x": -1e15, "y": -1e15},
+    }, **tolerances)
+    assert result["candidate_weights"] == {"a": 0.5, "b": 0.5, "c": 0.0}
+    assert result["worst_case_expected_regret_chips"] == 0.5
+
+
+@pytest.mark.parametrize("outlier", [
+    {"x": 1.5, "y": -1e15},
+    {"x": 10.0, "y": -1e15},
+    {"x": 1.0000000000000002, "y": -1e300},
+])
+def test_non_dominated_outlier_does_not_change_the_optimal_mixture(outlier):
+    matrix = {"a": {"x": 0.0, "y": 1.0}, "b": {"x": 1.0, "y": 0.0}, "c": outlier}
+    _assert_exactly_optimal(matrix, solve_mixed_minimax_regret(matrix))
+
+
+def test_non_dominated_outlier_keeps_the_competitive_crossing():
+    result = solve_mixed_minimax_regret({
+        "a": {"x": 0.0, "y": 1.0}, "b": {"x": 1.0, "y": 0.0}, "c": {"x": 1.5, "y": -1e15},
+    })
+    assert result["candidate_weights"] == {"a": 0.25, "b": 0.75, "c": 0.0}
+    assert result["worst_case_expected_regret_chips"] == 0.75
+    assert result["active_worst_case_models"] == ["x", "y"]
+
+
+@pytest.mark.parametrize("matrix", [
+    # A large payoff scale must not turn a clearly slack model into a binding one.
+    {"a": {"x": 0.0, "y": 1e7, "z": 9999999.9998}, "b": {"x": 1e7, "y": 0.0, "z": 0.0}},
+    # Nor may a dominated outlier.
+    {"a": {"x": 0.0, "y": 1.0, "z": 0.0}, "b": {"x": 1.0, "y": 0.0, "z": 0.0},
+     "c": {"x": -1e15, "y": -1e15, "z": -1e15}},
+])
+def test_only_binding_models_are_reported_active(matrix):
+    result = solve_mixed_minimax_regret(matrix)
+    assert result["candidate_weights"]["a"] == pytest.approx(0.5)
+    assert result["active_worst_case_models"] == ["x", "y"]
+
+
+def _random_matrix(rng):
+    models = [f"m{i}" for i in range(rng.randint(1, 4))]
+    scale = rng.choice((1.0, 1.0, 0.5, 2.0 ** -40, 2.0 ** 40, 1e-3, 1e7))
+    rows = {}
+    for index in range(rng.randint(1, 5)):
+        rows[f"c{index}"] = {m: rng.randint(-5, 5) * scale for m in models}
+    for row in list(rows.values()):
+        for m in models:
+            if rng.random() < 0.05:
+                row[m] = rng.choice((-1e15, -1e300, 1e15))
+            elif rng.random() < 0.05:
+                row[m] += 2.0 ** -52
+    if rng.random() < 0.2:
+        rows["copy"] = dict(rows["c0"])
+    if rng.random() < 0.2:
+        for row in rows.values():
+            row["dup"] = row["m0"]
+    if rng.random() < 0.3:
+        shift = float(rng.randint(-1000, 1000))
+        for row in rows.values():
+            row["m0"] += shift
+            if "dup" in row:
+                row["dup"] += shift
+    return rows
+
+
+def test_seeded_matrices_match_an_independent_exact_dual_bound():
+    rng = random.Random(555)
+    for _ in range(400):
+        matrix = _random_matrix(rng)
+        result = solve_mixed_minimax_regret(matrix)
+        _assert_exactly_optimal(matrix, result)
+        for dominated in result["strictly_dominated_candidates_excluded"]:
+            assert result["candidate_weights"][dominated] == 0.0
