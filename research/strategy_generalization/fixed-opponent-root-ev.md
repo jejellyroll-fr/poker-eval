@@ -1,5 +1,16 @@
 # Fixed-opponent PLO4 root EV (#555)
 
+## The solver profiles are not equilibria
+
+"Target solver" and "source solver" below name frozen outputs of the production
+PLO4 river solver. Neither has converged: NashConv is 11.978816418136029 chips for
+the target profile (52-chip initial pot) and 6.318258853713996 chips for the
+source profile. The production CFR lane starts from unit reach and ignores the
+declared combo weights, while the certificates measure the weighted game. A
+native `certified` verdict means the best responses were computed exactly, not
+that the profile is close to equilibrium. Deltas against these profiles are not
+regret against optimal play.
+
 ## Experiment
 
 This bounded river experiment uses source profile `plo4-solver-flush-quads-0`
@@ -64,7 +75,7 @@ compositions. PR #700's diagnostic has full coverage (20/20 nodes, 80/80
 combos) under both mappings; action-vector comparisons are exact. This
 zero-reach finding is specific to the tested policy and ranges.
 
-## Complete-profile equilibrium quality
+## Complete-profile best-response quality
 
 These full-profile certificates use both seats' candidate policies. They are
 separate from the one-seat fixed-opponent values above.
