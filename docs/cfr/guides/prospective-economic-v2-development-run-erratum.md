@@ -27,5 +27,5 @@ runs are byte-identical. The solver reports differ only in timing fields and
 
 The solver profiles of both development runs are bounded outputs of the native lane, not equilibria.
 Independent checks indicate that the lane mis-solves games with non-unit range weights; the cause is
-not diagnosed or fixed. The matching profiles of the two runs show the runner identity is not the
-only record of what ran; it does not make either profile a solution.
+not diagnosed or fixed. That the two runs produced identical profiles corroborates what ran; it does
+not make any of those profiles a solution.
