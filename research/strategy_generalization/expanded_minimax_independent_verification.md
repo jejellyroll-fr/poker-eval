@@ -54,10 +54,10 @@ The semantic digest is over sorted model IDs, candidate IDs, and exact parsed
 EV values; the byte digest binds the complete source artifact. The existing
 `expanded-minimax-v1` and `expanded-minimax-v2` directories remain
 byte-for-byte unchanged and are labeled historical because their recorded
-source byte digests came from earlier artifact generations. Those source
-matrices are retained as
-`hybrid-policy-discovery-v{1,2}/hybrid-policy-ev-matrix-v{1,2}-historical-<sha256>.json`;
-verify a historical solution against that copy, not against the current matrix. Matrix paths
+source byte digests came from earlier artifact generations. The matrices they
+bind are the frozen `hybrid-policy-ev-matrix-v{1,2}.json` files; identical
+digest-named copies (`*-historical-<sha256>.json`) are kept beside them, so a
+historical solution stays verifiable whichever parent revision is checked out. Matrix paths
 inside the repository are stored relative to the repository root. External
 inputs are labeled `path_scope: external` and do not record a checkout-specific
 absolute path.
