@@ -599,7 +599,8 @@
   "validity_boundaries": [
     "one board, tree, weighted range and source-target pair",
     "target-fit is in-sample",
-    "showdown uses repository Omaha evaluator"
+    "showdown uses repository Omaha evaluator",
+    "the target solver reference is a frozen profile with NashConv 11.9788 chips on a 52-chip pot: it is not an equilibrium"
   ],
   "verified_patterns": {
     "blocker_conditioned_action_mass": {

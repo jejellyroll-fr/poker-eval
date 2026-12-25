@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fixed_opponent_profile_eval import compose_one_seat_policy
+from solver_blocker_ablation import build_four_arms
 from solver_profiles import canonical_profile_hash
 
 SCHEMA = "pe-strategy-explanation/v1"
@@ -86,6 +87,9 @@ def build_bundle(root: Path) -> dict[str, Any]:
     opponent_robustness = inputs["opponent_robustness"]
     root_certificates = inputs["root_certificates"]
     complete_certificates = inputs["complete_profile_certificates"]["results"]
+    if [item["hash"] for item in rows["ranges"]] != manifest_range_hashes:
+        raise ValueError("row profile range hashes differ from the manifest")
+    composed_reference = compose_one_seat_policy(reference, reference, 1)
     composed_argmax = compose_one_seat_policy(reference, argmax, 1)
     composed_transfer = compose_one_seat_policy(reference, transfer, 1)
     if opponent_robustness["target_context"]["tree_hash"] != manifest["tree_hash"]:
@@ -101,6 +105,7 @@ def build_bundle(root: Path) -> dict[str, Any]:
         raise ValueError("combo attribution target hash differs from target argmax")
     expected_ranges = manifest_range_hashes
     for label, candidate, composed in (
+            ("target_solver-seat1", reference, composed_reference),
             ("target_fit_made_category_argmax-seat1", argmax, composed_argmax),
             ("certified_source_row_argmax-seat1", transfer, composed_transfer)):
         certificate = next(item for item in root_certificates["results"]
@@ -110,12 +115,30 @@ def build_bundle(root: Path) -> dict[str, Any]:
                 or certificate.get("tree_hash") != manifest["tree_hash"]
                 or certificate.get("range_hashes") != expected_ranges):
             raise ValueError(f"root certificate policy provenance mismatch: {label}")
-    for label, candidate in (("target_fit_category_argmax", argmax),
+    for label, candidate in (("target_solver", reference),
+                             ("target_fit_category_argmax", argmax),
                              ("certified_transfer", transfer)):
         complete = complete_certificates[label]
         if (complete.get("policy_hash") != candidate["strategy_hash"]
                 or complete.get("tree_hash", manifest["tree_hash"]) != manifest["tree_hash"]):
             raise ValueError(f"complete profile certificate policy mismatch: {label}")
+    reproduction = opponent_robustness["reproduction_ranges"]
+    arm_hashes: dict[tuple[int, str], str] = {}
+    for seat in (0, 1):
+        arms, _ = build_four_arms(
+            reference, rows, manifest, (reproduction["range0"], reproduction["range1"]),
+            profile_id="plo4-solver-two-raise-1", seat=seat)
+        for arm, arm_id in zip("ABCD", (
+                "frozen_solver_reference", "blocker_blind_category_heuristic",
+                "nuts_blocker_only_heuristic", "full_conditional_combo_heuristic"),
+                strict=True):
+            composed = reference if arm == "A" else compose_one_seat_policy(
+                reference, arms[arm_id], seat)
+            arm_hashes[(seat, arm)] = composed["strategy_hash"]
+    certified_arms = {(item["hero_seat"], item["arm"]): item["strategy_hash"]
+                      for item in blocker_certificates}
+    if len(blocker_certificates) != len(arm_hashes) or certified_arms != arm_hashes:
+        raise ValueError("blocker certificate policy provenance mismatch")
     blocker_rows = {(item["node"], item["hero_hand"]): item
                     for item in blockers["hero_conditioned_opponent_actions"]}
     combo_names = [str(item) for item in attribution["combo_order_seat1"]]
@@ -353,8 +376,13 @@ def build_bundle(root: Path) -> dict[str, Any]:
              "status": "UNSUPPORTED", "reason": "only controlled policy interventions are identified"},
         ],
         "uncertainty": "exact over the declared finite tree/ranges/policies; no sampling interval or population inference",
-        "validity_boundaries": ["one board, tree, weighted range and source-target pair",
-                                "target-fit is in-sample", "showdown uses repository Omaha evaluator"],
+        "validity_boundaries": [
+            "one board, tree, weighted range and source-target pair",
+            "target-fit is in-sample", "showdown uses repository Omaha evaluator",
+            ("the target solver reference is a frozen profile with NashConv "
+             f"{complete_certificates['target_solver']['nashconv_chips']:.4f} chips "
+             f"on a {manifest['pot']}-chip pot: it is not an equilibrium"),
+        ],
     }
     validate_bundle(bundle)
     return bundle
