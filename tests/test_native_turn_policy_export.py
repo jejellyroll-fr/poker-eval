@@ -221,6 +221,25 @@ class NativeTurnLaneTests(unittest.TestCase):
                                                  canonical_combo["action_probabilities"])
 
 
+    def test_turn_policy_export_is_json_for_a_separated_board(self):
+        output = self.tmp_path / "turn-policy.json"
+        completed = subprocess.run(
+            [
+                LANE,
+                "--board", "Ac 8s\t6d,4h",
+                "--combos", "8",
+                "--iterations", "2",
+                "--exploitability-interval", "2",
+                "--turn-policy-export", str(output),
+                "--output", str(self.tmp_path / "lane-report.json"),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(json.loads(output.read_text())["board"], "Ac8s6d4h")
+
     def test_turn_policy_export_rejects_river_board(self):
         tmp_path = self.tmp_path
         completed = subprocess.run(

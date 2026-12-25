@@ -1416,17 +1416,6 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: --turn-policy-export requires a four-card turn board\n");
         return 2;
     }
-    if (options.turn_policy_export)
-    {
-        turn_policy_temp_path = lane_turn_policy_temp_path(
-            options.turn_policy_export);
-        if (!turn_policy_temp_path)
-        {
-            fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
-            return 1;
-        }
-        (void)remove(turn_policy_temp_path);
-    }
     if (options.turn_policy_export && options.tree_mode)
     {
         fprintf(stderr,
@@ -1438,6 +1427,18 @@ int main(int argc, char **argv)
         fprintf(stderr,
                 "pe-plo4-lane-a: --reach-trace requires a five-card river board\n");
         return 2;
+    }
+    /* Allocated after the argument checks that return directly. */
+    if (options.turn_policy_export)
+    {
+        turn_policy_temp_path = lane_turn_policy_temp_path(
+            options.turn_policy_export);
+        if (!turn_policy_temp_path)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
+            return 1;
+        }
+        (void)remove(turn_policy_temp_path);
     }
 
     if (options.range_text[0])
@@ -1481,7 +1482,8 @@ int main(int argc, char **argv)
         if (options.combos > pe_omaha_combo_count(board, 4u))
         {
             fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
-            return 2;
+            exit_code = 2;
+            goto cleanup;
         }
         options.range_enumerated =
             options.combos == pe_omaha_combo_count(board, 4u);
@@ -1528,14 +1530,21 @@ int main(int argc, char **argv)
                 "{\"schema\":\"pe-plo4-turn-average-policy-rows/v1\","
                 "\"producer_status\":\"native_solver_export\","
                 "\"scope\":\"fixed_bet_turn_state_check_bet_fold_call\","
-                "\"board\":\"%s\",\"pot\":%.17g,\"bet_size\":%.17g,"
+                "\"board\":\"");
+        /* parse_cards() accepts separators, including a tab that a JSON
+           string cannot hold: emit the card characters only. */
+        for (const char *c = options.board_text; *c != '\0'; ++c)
+            if (*c != ' ' && *c != ',' && *c != '\t')
+                fputc(*c, turn_policy_file);
+        fprintf(turn_policy_file,
+                "\",\"pot\":%.17g,\"bet_size\":%.17g,"
                 "\"invested\":[%.17g,%.17g],\"stacks\":[%.17g,%.17g],"
                 "\"big_blind\":%.17g,\"first_to_act\":%d,"
                 "\"chance_semantics\":\"uniform_legal_river_per_compatible_hand_pair\","
                 "\"algorithm\":\"%s\","
                 "\"solver_seed\":%llu,\"iteration_budget\":%llu,"
                 "\"ranges\":[",
-                options.board_text, options.pot, options.bet_size,
+                options.pot, options.bet_size,
                 options.invested[0], options.invested[1], options.stacks[0],
                 options.stacks[1], options.big_blind, options.first_to_act,
                 pe_preset_name(options.algorithm),
@@ -1714,7 +1723,11 @@ int main(int argc, char **argv)
                 (unsigned long long)result.iterations,
                 result.complete ? "true" : "false",
                 result.target_reached ? "true" : "false");
-        if (fclose(turn_policy_file) != 0 || turn_policy_writer.failed)
+        /* fclose() can succeed after an earlier write failed. */
+        int stream_failed = ferror(turn_policy_file);
+
+        if (fclose(turn_policy_file) != 0 || stream_failed ||
+            turn_policy_writer.failed)
         {
             turn_policy_file = NULL;
             fprintf(stderr, "pe-plo4-lane-a: turn policy export failed\n");
