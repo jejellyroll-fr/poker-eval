@@ -41,6 +41,13 @@ fresh test contexts.
 
 ## Frozen preflight
 
+The v3 files were preregistered in `913413cf` and then changed in place in
+`47e1064b`, which corrected the fixture, added the `decision_rules` and
+committed the native reference solves in a single commit. Git history therefore
+cannot show that the decision rules were fixed before the reference solves were
+seen. No economic outcome precedes that commit, but the v3 design must not be
+cited as preregistered ahead of its reference solves.
+
 The generator is
 `research/strategy_generalization/generate_prospective_economic_v3_factorial.py`.
 It enumerates the exact Omaha constraint of two hole cards and three board
