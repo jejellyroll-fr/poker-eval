@@ -196,3 +196,47 @@ def test_contract_does_not_claim_unverified_native_provenance():
     })
     validated = validate_turn_policy_export(document)
     assert validated["provenance_status"] == "UNVERIFIED"
+
+
+def _rebound(document):
+    """Recompute every hash so that only the mutated value can be rejected."""
+    document["context"]["tree_hash"] = canonical_tree_declaration_sha256(
+        document["context"]["tree_node_declarations"]
+    )
+    document["policy_hash"] = canonical_policy_sha256(document["nodes"])
+    document["export_hash"] = canonical_sha256({
+        key: value for key, value in document.items() if key != "export_hash"
+    })
+    return document
+
+
+@pytest.mark.parametrize("actor", [0.0, False, "0"])
+@pytest.mark.parametrize("location", ["node", "declaration", "both"])
+def test_contract_requires_an_integer_actor(actor, location):
+    document = fixture()
+    if location in ("node", "both"):
+        document["nodes"][0]["actor"] = actor
+    if location in ("declaration", "both"):
+        document["context"]["tree_node_declarations"][0]["actor"] = actor
+    with pytest.raises(TurnPolicyExportError):
+        validate_turn_policy_export(_rebound(document))
+
+
+@pytest.mark.parametrize("seat", [0.0, True])
+def test_contract_requires_an_integer_first_to_act(seat):
+    document = fixture()
+    document["context"]["first_to_act"] = seat
+    with pytest.raises(TurnPolicyExportError, match="first_to_act"):
+        validate_turn_policy_export(_rebound(document))
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda d: d["context"].update(pot=10 ** 400),
+    lambda d: d["context"].update(stacks=[10 ** 400, 100.0]),
+    lambda d: d["nodes"][0]["combo_policy_rows"][0].update(action_probabilities=[10 ** 400, 0]),
+])
+def test_contract_rejects_integers_beyond_float_range(mutation):
+    document = fixture()
+    mutation(document)
+    with pytest.raises(TurnPolicyExportError):
+        validate_turn_policy_export(_rebound(document))
