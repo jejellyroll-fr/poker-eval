@@ -158,3 +158,22 @@ def test_reverse_direction_labels_actual_reference_and_baseline_values():
     assert record["baseline_root_ev_chips"] == pytest.approx(expected_baseline[1], abs=1e-12)
     assert record["reference_root_ev_chips"] == pytest.approx(expected_reference[1], abs=1e-12)
     assert record["intervention_root_ev_chips"] == pytest.approx(expected_reference[1], abs=1e-12)
+
+
+def test_string_node_keys_keep_the_combo_and_category_selection():
+    _, target, transfer, _ = load_fixture()
+    _, record = intervene_policy(target, transfer, seat=1, combos_by_node={"0": [0]})
+    assert record["selected_nodes"] == [{"node": 0, "combos": [0]}]
+    categories = {"0": [2, 5, 6, 7]}
+    _, record = intervene_policy(
+        target, transfer, seat=1, categories_by_node=categories,
+        made_categories_by_node={"0": {7}},
+    )
+    assert record["selected_nodes"] == [{"node": 0, "combos": [3]}]
+
+
+def test_explicit_selection_of_an_opponent_node_is_rejected():
+    _, target, transfer, _ = load_fixture()
+    for selection in ({"nodes": [0, 1]}, {"combos_by_node": {0: [0], 1: [0]}}):
+        with pytest.raises(SolverProfileError, match="not controlled by the selected seat"):
+            intervene_policy(target, transfer, seat=1, **selection)

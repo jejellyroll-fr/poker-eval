@@ -138,3 +138,27 @@ def test_intervention_rejects_stale_hash_and_nonfinite_probability():
     invalid["decisions"][0]["probabilities"][0][0] = math.nan
     with pytest.raises(SolverProfileError, match="non-finite"):
         intervene_combos(baseline, invalid, 1, {0: [0]})
+
+
+def test_subset_values_require_the_policy_context():
+    manifest, target, argmax, _, ranges = fixture_inputs()
+    baseline = compose_one_seat_policy(target, argmax, 1)
+    groups = {"node0": [0]}
+    heavier = (ranges[0], ranges[1].replace("AcAhKcKh:1", "AcAhKcKh:100"))
+    with pytest.raises(SolverProfileError, match="weighted ranges differ"):
+        exact_subset_values(manifest, baseline, baseline, 1, groups, heavier)
+    foreign = {**manifest, "tree_hash": "sha256:" + "0" * 64}
+    with pytest.raises(SolverProfileError, match="manifest tree differs"):
+        exact_subset_values(foreign, baseline, baseline, 1, groups, ranges)
+
+
+def test_duplicate_decision_rows_and_non_finite_subsets_are_rejected():
+    _, target, argmax, _, _ = fixture_inputs()
+    baseline = compose_one_seat_policy(target, argmax, 1)
+    repeated = copy.deepcopy(baseline)
+    repeated["decisions"].append(copy.deepcopy(repeated["decisions"][0]))
+    repeated["strategy_hash"] = canonical_profile_hash(repeated)
+    with pytest.raises(SolverProfileError, match="repeats a decision node"):
+        intervene_combos(baseline, repeated, 1, {0: [0]})
+    with pytest.raises(SolverProfileError, match="non-finite"):
+        shapley_values({frozenset(): (0.0, 0.0), frozenset({"a"}): (0.0, math.nan)}, seat=1)

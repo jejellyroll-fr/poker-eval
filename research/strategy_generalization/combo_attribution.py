@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from fixed_opponent_profile_eval import exhaustive_pair_policy_values
+from policy_interventions import validate_evaluation_context
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
 
@@ -35,6 +36,10 @@ def intervene_combos(
     """Replace only selected combo columns at selected decisions."""
     if target_seat not in (0, 1):
         raise SolverProfileError("target seat must be 0 or 1")
+    for label, profile in (("reference", reference), ("candidate", candidate)):
+        rows = profile.get("decisions", [])
+        if len({int(row["node"]) for row in rows}) != len(rows):
+            raise SolverProfileError(f"{label} repeats a decision node")
     ref = {int(row["node"]): row for row in reference.get("decisions", [])}
     cand = {int(row["node"]): row for row in candidate.get("decisions", [])}
     if set(ref) != set(cand):
@@ -95,6 +100,8 @@ def exact_subset_values(
     ranges_text: tuple[str, str],
 ) -> dict[frozenset[str], tuple[float, float]]:
     """Enumerate all subsets of named intervention groups exactly."""
+    # The candidate is bound to the reference by intervene_combos.
+    validate_evaluation_context(manifest, reference, ranges_text)
     names = tuple(groups)
     if len(names) > 16:
         raise SolverProfileError("exact subset attribution is limited to 16 groups")
@@ -124,6 +131,8 @@ def shapley_values(
     players = tuple(sorted(set().union(*subset_values.keys())))
     if len(subset_values) != 2 ** len(players):
         raise SolverProfileError("subset value table is incomplete")
+    if not all(math.isfinite(value[seat]) for value in subset_values.values()):
+        raise SolverProfileError("subset value table has a non-finite value")
     n = len(players)
     output: dict[str, float] = {}
     for player in players:

@@ -63,6 +63,37 @@ def _validate_policy_probabilities(profile: Mapping[str, Any], label: str) -> No
                      f"{label} policy decision {row_index} combo {combo} is not normalized")
 
 
+def _by_node(mapping: Mapping[Any, Any] | None) -> dict[int, Any] | None:
+    """Key a per-node selector by integer node ID, including JSON string keys."""
+    if mapping is None:
+        return None
+    result = {int(node): value for node, value in mapping.items()}
+    _require(len(result) == len(mapping), "per-node selector repeats a node")
+    return result
+
+
+def validate_evaluation_context(manifest: Mapping[str, Any],
+                                baseline: Mapping[str, Any],
+                                ranges: tuple[str, str]) -> None:
+    """Require the tree, board and ordered ranges the policy was built for."""
+    _require(manifest.get("tree_hash") == baseline.get("tree_hash"),
+             "evaluation manifest tree differs from policy context")
+    board = manifest.get("board")
+    _require(isinstance(board, str) and
+             sorted(board.split(",")) == sorted(baseline.get("board", [])),
+             "evaluation manifest board differs from policy context")
+    _require(manifest.get("ranges") is not None and
+             [entry.get("hash") for entry in manifest["ranges"]] == baseline.get("range_hashes"),
+             "evaluation manifest ordered ranges differ from policy context")
+    _require(isinstance(ranges, tuple) and len(ranges) == 2 and
+             all(isinstance(value, str) and value.strip() for value in ranges),
+             "evaluation weighted ranges are invalid")
+    supplied_range_hashes = [_weighted_range_hash(value, f"range{seat}")
+                             for seat, value in enumerate(ranges)]
+    _require(supplied_range_hashes == baseline.get("range_hashes"),
+             "supplied ordered weighted ranges differ from policy context")
+
+
 def _weighted_range_hash(range_text: str, label: str) -> str:
     """Mirror the native PLO4 canonical weighted-range identity."""
     combos = rows_export.parse_weighted_range(range_text, label)
@@ -113,9 +144,12 @@ def intervene_policy(
     base, source = (reference, donor) if direction == "reference_to_donor" else (donor, reference)
     base_nodes, source_nodes = _decision_map(base), _decision_map(source)
     _require(set(base_nodes) == set(source_nodes), "intervention node coverage differs")
+    combos_by_node = _by_node(combos_by_node)
+    categories_by_node = _by_node(categories_by_node)
+    made_categories_by_node = _by_node(made_categories_by_node)
     selector_maps = [mapping for mapping in (combos_by_node, made_categories_by_node)
                      if mapping is not None]
-    selector_nodes = set().union(*(set(map(int, mapping)) for mapping in selector_maps))
+    selector_nodes = set().union(*(set(mapping) for mapping in selector_maps))
     selected_nodes = (selector_nodes if nodes is None and selector_maps else
                       set(base_nodes) if nodes is None else {int(node) for node in nodes})
     if nodes is not None and selector_maps:
@@ -158,6 +192,9 @@ def intervene_policy(
                     float(src["probabilities"][action_index][combo])
         applied.append({"node": node_id, "combos": sorted(combo_set)})
     _require(bool(applied), "intervention does not target the selected seat")
+    if nodes is not None or selector_maps:
+        _require(len(applied) == len(selected_nodes),
+                 "explicitly selected node is not controlled by the selected seat")
     # Any edited strategy is an explicit declared policy, not the solver's
     # original average. Set provenance before hashing the resulting profile.
     result["averaging"] = "declared"
@@ -190,22 +227,7 @@ def evaluate_intervention(
     modified, record = intervene_policy(reference, donor, **selection)
     baseline = reference if selection.get("direction", "reference_to_donor") == \
         "reference_to_donor" else donor
-    _require(manifest.get("tree_hash") == baseline.get("tree_hash"),
-             "evaluation manifest tree differs from policy context")
-    board = manifest.get("board")
-    _require(isinstance(board, str) and
-             sorted(board.split(",")) == sorted(baseline.get("board", [])),
-             "evaluation manifest board differs from policy context")
-    _require(manifest.get("ranges") is not None and
-             [entry.get("hash") for entry in manifest["ranges"]] == baseline.get("range_hashes"),
-             "evaluation manifest ordered ranges differ from policy context")
-    _require(isinstance(ranges, tuple) and len(ranges) == 2 and
-             all(isinstance(value, str) and value.strip() for value in ranges),
-             "evaluation weighted ranges are invalid")
-    supplied_range_hashes = [_weighted_range_hash(value, f"range{seat}")
-                             for seat, value in enumerate(ranges)]
-    _require(supplied_range_hashes == baseline.get("range_hashes"),
-             "supplied ordered weighted ranges differ from policy context")
+    validate_evaluation_context(manifest, baseline, ranges)
     baseline_values = exhaustive_pair_policy_values(manifest, baseline, ranges)
     reference_values = (baseline_values if baseline is reference else
                         exhaustive_pair_policy_values(manifest, reference, ranges))
