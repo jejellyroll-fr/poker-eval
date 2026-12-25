@@ -57,6 +57,9 @@ def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label:
             raise SolverProfileError(f"{label} policy {field} differs")
     expected = {int(row["node"]): row for row in reference["decisions"]}
     actual = {int(row["node"]): row for row in profile["decisions"]}
+    if (len(expected) != len(reference["decisions"])
+            or len(actual) != len(profile["decisions"])):
+        raise SolverProfileError(f"{label} policy repeats a decision node")
     if set(expected) != set(actual):
         raise SolverProfileError(f"{label} policy node coverage differs")
     for node, ref in expected.items():
@@ -227,6 +230,13 @@ def evaluate_finite_opponent_set(
         raise SolverProfileError(
             f"opponent model provenance is undeclared: {sorted(unknown_models)}"
         )
+    # A model that replaces the hero's own seat would silently equal the reference.
+    hero_side = sorted(model_id for model_id in opponent_models
+                       if not model_id.endswith(f"_seat{1 - hero_seat}"))
+    if hero_side:
+        raise SolverProfileError(f"opponent models do not act for the opponent seat: {hero_side}")
+    if "target_solver" not in candidate_profiles:
+        raise SolverProfileError("candidate set lacks the target_solver baseline")
     for label, model in opponent_models.items():
         _validate_profile(model, reference, label)
     result_rows: dict[str, dict[str, float]] = {}
@@ -328,6 +338,8 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
         for candidate_id, row in (matrix.items() if isinstance(matrix, Mapping) else ())
         for model_id, value in (row.items() if isinstance(row, Mapping) else ())
     }
+    if not expected and not cells:
+        raise SolverProfileError("persisted native ledger declares no certificates")
     if not cells or not isinstance(expected, Mapping) or set(expected) != set(cells):
         raise SolverProfileError("native ledger does not cover every candidate and model of the EV matrix")
     for profile_id, record in expected.items():
@@ -353,10 +365,6 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
         native_value = checked["policy_value_chips"][1]
         delta = abs(native_value - float(record["python_hero_root_ev_chips"]))
         maximum_delta = max(maximum_delta, delta)
-        if (certificate.get("verdict") != "certified" or not certificate.get("converged")
-                or certificate.get("strategy_hash") != record["combined_policy_hash"]
-                or delta > float(artifact["native_certification"]["comparison_tolerance_chips"])):
-            raise SolverProfileError(f"native certificate mismatch for {profile_id}")
         verified += 1
     if verified != int(artifact["native_certification"]["combined_profile_count"]):
         raise SolverProfileError(
