@@ -228,3 +228,25 @@ def test_generation_history_points_at_the_generation_the_generator_writes() -> N
     detached = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()
     assert detached == [hashlib.sha256(history_path.read_bytes()).hexdigest(),
                         history_path.name]
+
+
+def test_committed_nut_labels_hold_against_hero_compatible_opponents() -> None:
+    """Non-nut gates compare against board-wide nuts, so check the committed rows.
+
+    A hero blocking every stronger holding would be labelled non-nut although
+    no compatible opponent can beat it.
+    """
+    document = json.loads(fixture_generator.OUTPUT.read_bytes())
+    nut_strata = {"nut_flush", "nut_straight", "straight_flush"}
+    non_nut_strata = {"non_nut_flush", "non_nut_straight", "strong_non_nut"}
+    checked = 0
+    for row in document["contexts"]:
+        if row["stratum"] not in nut_strata | non_nut_strata:
+            continue
+        board = tuple(row["board"][index:index + 2] for index in range(0, 10, 2))
+        hero = tuple(row["hero_hand"][index:index + 2] for index in range(0, 8, 2))
+        unbeaten = (physical.independent_best_hand(hero, board) >=
+                    physical.independent_compatible_nuts(board, hero))
+        assert unbeaten is (row["stratum"] in nut_strata), row["context_id"]
+        checked += 1
+    assert checked == 72
