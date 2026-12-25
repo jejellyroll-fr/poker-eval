@@ -1,6 +1,6 @@
 # Two-model fixed-policy break-even analysis
 
-Source: `research/strategy_generalization/results/opponent-robustness-v1.json` (SHA-256 `c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8`).
+Source: `research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json` (SHA-256 `c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8`).
 
 Fixture: `plo4-solver-two-raise-1`, board `3dTdKd8hKs`, hero seat `1`.
 Tree: `sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79`; compatible private-hand pairs: `13`; joint weighted mass: `16.75`.
@@ -82,12 +82,13 @@ Model type is sampled once before the hand and remains fixed. This is not a popu
 
 See `economic-break-even-v1.svg` for the EV plot.
 
-Reproduce the checked-in fixture from the repository root:
+Reproduce this report from the repository root:
 
 ```sh
-rtk python3 research/strategy_generalization/economic_break_even.py \
-  --input-json research/strategy_generalization/results/opponent-robustness-v1.json \
+python3 research/strategy_generalization/economic_break_even.py \
+  --input-json research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json \
   --model-a target_solver_seat0 \
   --model-b check_call_passive_seat0 \
-  --output-dir research/strategy_generalization/results/economic-break-even-v1
+  --p-min 0.0 --p-max 1.0 \
+  --output-dir research/strategy_generalization/results/economic-break-even-v1-corrected
 ```

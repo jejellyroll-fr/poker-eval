@@ -320,7 +320,7 @@
   ],
   "schema": "pe-economic-break-even/v1",
   "source_artifact": {
-    "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "path": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
     "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
   },
   "source_context": {

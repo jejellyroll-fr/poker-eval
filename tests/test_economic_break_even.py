@@ -210,3 +210,30 @@ def test_report_writer_emits_json_csv_markdown_and_plot(tmp_path):
     assert document["source_artifact"]["sha256"] == digest
     assert document["boundary_best_candidates"]
     assert (tmp_path / "economic-break-even-pairwise-v1.csv").exists()
+
+
+def test_magnitude_at_one_endpoint_does_not_absorb_a_difference_at_the_other():
+    # a is strictly better by one chip at p=0 and far worse at p=1.
+    pair = pairwise_threshold(1.0, -1e15, 0.0, 0.0)
+    assert pair["status"] == "UNIQUE_CROSSING"
+    assert pair["crossing_probability_model_b"] == pytest.approx(1e-15, rel=1e-9)
+    mirrored = pairwise_threshold(-1e15, 1.0, 0.0, 0.0)
+    assert mirrored["status"] == "UNIQUE_CROSSING"
+    report = analyze_two_model_envelope(
+        {"a": {"x": 1.0, "y": -1e15}, "b": {"x": 0.0, "y": 0.0}}, "x", "y",
+    )
+    assert report["boundary_best_candidates"][0]["best_candidates"] == ["a"]
+    assert report["optimal_candidate_envelope"][0]["best_candidates"] == ["a"]
+    assert report["optimal_candidate_envelope"][-1]["best_candidates"] == ["b"]
+
+
+def test_differences_outside_the_float_range_are_rejected_not_misclassified():
+    # The exact crossing is p=0.5; float subtraction overflows to infinity.
+    with pytest.raises(ValueError, match="finite chip range"):
+        pairwise_threshold(1e308, -1e308, -1e308, 1e308)
+    with pytest.raises(ValueError, match="finite chip range"):
+        analyze_two_model_envelope(
+            {"a": {"x": 1e308, "y": -1e308}, "b": {"x": -1e308, "y": 1e308}}, "x", "y",
+        )
+    with pytest.raises(ValueError, match="finite number"):
+        pairwise_threshold(10**400, 0.0, 0.0, 0.0)

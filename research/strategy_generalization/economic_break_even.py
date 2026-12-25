@@ -14,6 +14,7 @@ import html
 import itertools
 import json
 import math
+import shlex
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,10 @@ REL_TOL = 1e-12
 def _finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be a finite number")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} must be a finite number") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be a finite number")
     return result
@@ -39,6 +43,15 @@ def _tol(*values: float, abs_tol: float, rel_tol: float) -> float:
 def _sign(value: float, scale: tuple[float, ...], abs_tol: float, rel_tol: float) -> int:
     tolerance = _tol(*scale, abs_tol=abs_tol, rel_tol=rel_tol)
     return 0 if abs(value) <= tolerance else (1 if value > 0 else -1)
+
+
+def _scale_at(p: float, a0: float, a1: float, b0: float, b1: float) -> float:
+    """Magnitude of the terms that enter the EV difference at probability p.
+
+    Weighting each endpoint by its share of the mixture keeps a large EV at one
+    endpoint from widening the tie tolerance at the other one.
+    """
+    return max((1.0 - p) * max(abs(a0), abs(b0)), p * max(abs(a1), abs(b1)))
 
 
 def _validated_domain_and_tolerances(
@@ -83,8 +96,11 @@ def pairwise_threshold(
     d0 = a0 - b0
     d1 = a1 - b1
     slope = d1 - d0
-    sign_lo = _sign(d0 + lo * slope, (a0, b0, a1, b1), abs_tol, rel_tol)
-    sign_hi = _sign(d0 + hi * slope, (a0, b0, a1, b1), abs_tol, rel_tol)
+    if not all(math.isfinite(value) for value in (d0, d1, slope)):
+        raise ValueError("EV differences are outside the finite chip range")
+    # Interpolate as (1-p)*d0 + p*d1: d0 + p*slope loses d1 next to a large d0.
+    sign_lo = _sign((1.0 - lo) * d0 + lo * d1, (_scale_at(lo, *values),), abs_tol, rel_tol)
+    sign_hi = _sign((1.0 - hi) * d0 + hi * d1, (_scale_at(hi, *values),), abs_tol, rel_tol)
     same = all(abs(x - y) <= _tol(x, y, abs_tol=abs_tol, rel_tol=rel_tol)
                for x, y in ((a0, b0), (a1, b1)))
     if same:
@@ -356,14 +372,15 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
         "",
         "See `economic-break-even-v1.svg` for the EV plot.",
         "",
-        "Reproduce the checked-in fixture from the repository root:",
+        "Reproduce this report from the repository root:",
         "",
         "```sh",
-        "rtk python3 research/strategy_generalization/economic_break_even.py \\",
-        "  --input-json research/strategy_generalization/results/opponent-robustness-v1.json \\",
-        "  --model-a target_solver_seat0 \\",
-        "  --model-b check_call_passive_seat0 \\",
-        "  --output-dir research/strategy_generalization/results/economic-break-even-v1",
+        "python3 research/strategy_generalization/economic_break_even.py \\",
+        f"  --input-json {shlex.quote(source_path.as_posix())} \\",
+        f"  --model-a {shlex.quote(result['model_a'])} \\",
+        f"  --model-b {shlex.quote(result['model_b'])} \\",
+        f"  --p-min {result['domain'][0]!r} --p-max {result['domain'][1]!r} \\",
+        f"  --output-dir {shlex.quote(output_dir.as_posix())}",
         "```",
         "",
     ]
