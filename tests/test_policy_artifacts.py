@@ -55,4 +55,3 @@ def test_invalid_generation_publishes_no_files(tmp_path: Path):
         persist_policy_artifacts(tmp_path, "bad", manifest=manifest,
                                  profiles={"source": invalid})
     assert list(tmp_path.iterdir()) == []
-
