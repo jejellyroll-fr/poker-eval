@@ -8,7 +8,11 @@ primal mixture constraints, a dual witness, complementary slackness, and the
 primal-dual gap. Two distinct EV row groups and two binding models can
 construct their dual witness automatically, even when the primal mixture
 spreads weight across duplicate candidate IDs. Other support sizes require a
-supplied dual witness.
+supplied dual witness (`--dual-witness file.json`, a `{model: weight}` object).
+The values are recombined in exact rational arithmetic and chip comparisons are
+relative to the quantity compared, so the verdict does not depend on the chip
+unit. A model is binding when its slack is at most
+`1e-10 * min(1, objective) + 1e-12 * objective` chips.
 The source matrix's full byte digest is required and must match the matrix
 digest recorded by the minimax report.
 
@@ -24,14 +28,15 @@ reconstruction and decision reach.
 
 ## Current solver generation
 
-`pe-mixed-minimax-regret/v2` groups candidates with identical EV rows and
+`pe-mixed-minimax-regret/v2` solves the declared binary64 values in exact
+rational arithmetic. It groups candidates with identical EV rows and
 records each `equivalent_candidate_groups` set. The optimizer enumerates one
 stable representative per equal row, while the independent oracle aggregates
 primal weight across an equivalent row group before deriving a two-row dual
 witness. Historical solver outputs remain unchanged.
 
-Enumeration is bounded by the combined number of candidate-support and active
-model systems, not by each dimension alone. The maximum is 250,000 systems;
+A matrix is limited to 12 candidates and 12 models, and enumeration to a
+combined number of candidate-support and active model systems of 250,000;
 the 12-by-12 worst case exceeds that budget and is rejected before vertex
 solves begin. The historical 11-by-9 campaign fits under the budget. A larger
 family requires a separate LP backend rather than a longer unchecked search.
@@ -49,7 +54,10 @@ The semantic digest is over sorted model IDs, candidate IDs, and exact parsed
 EV values; the byte digest binds the complete source artifact. The existing
 `expanded-minimax-v1` and `expanded-minimax-v2` directories remain
 byte-for-byte unchanged and are labeled historical because their recorded
-source byte digests came from earlier artifact generations. Matrix paths
+source byte digests came from earlier artifact generations. Those source
+matrices are retained as
+`hybrid-policy-discovery-v{1,2}/hybrid-policy-ev-matrix-v{1,2}-historical-<sha256>.json`;
+verify a historical solution against that copy, not against the current matrix. Matrix paths
 inside the repository are stored relative to the repository root. External
 inputs are labeled `path_scope: external` and do not record a checkout-specific
 absolute path.
@@ -75,8 +83,8 @@ python3 research/strategy_generalization/verify_hybrid_minimax_oracle.py \
 python3 -m pytest -q tests/test_mixed_minimax_regret.py tests/test_verify_hybrid_minimax_oracle.py
 ```
 
-Both v4 reports have worst-case regret `0.5346821938886247` chips. The binding
+Both v4 reports have worst-case regret `0.5346821938886245` chips. The binding
 opponent constraints are `check_call_passive_seat0` and
 `overfold_stress_seat0`. The independent lower bound matches the primal
-objective with a gap of `1.11e-16` chips. The weights are 0.6555412789 on
+objective with a gap of `1.43e-17` chips. The weights are 0.6555412789 on
 hybrid A and 0.3444587211 on target category argmax.

@@ -3,7 +3,8 @@
     "check_call_passive_seat0",
     "overfold_stress_seat0"
   ],
-  "best_pure_candidate_regret_chips": 0.8156346687359389,
+  "arithmetic": "exact_rational_over_declared_binary64_evs",
+  "best_pure_candidate_regret_chips": 0.8156346687359388,
   "candidate_ev_by_model_chips": {
     "A": {
       "certified_transfer_seat0": 21.731343283582092,
@@ -141,7 +142,7 @@
     "target_solver"
   ],
   "candidate_weights": {
-    "A": 0.6555412789371359,
+    "A": 0.655541278937136,
     "AB": 0.0,
     "ABC": 0.0,
     "AC": 0.0,
@@ -150,9 +151,10 @@
     "C": 0.0,
     "certified_transfer": 0.0,
     "none": 0.0,
-    "target_category_argmax": 0.3444587210628641,
+    "target_category_argmax": 0.34445872106286407,
     "target_solver": 0.0
   },
+  "enumerated_vertex_systems": 38,
   "enumeration_system_limit": 250000,
   "enumeration_systems": 38,
   "equivalent_candidate_groups": [
@@ -169,15 +171,25 @@
   "expanded_candidate_relative_regret": true,
   "expected_regret_by_model_chips": {
     "certified_transfer_seat0": 0.0,
-    "check_call_passive_seat0": 0.5346821938886247,
+    "check_call_passive_seat0": 0.5346821938886245,
     "overfold_stress_seat0": 0.5346821938886245,
     "same_aggregate_different_combo_seat0": 0.3348567438690266,
     "same_aggregate_different_combo_seat0@v2": 0.3224573135340147,
     "target_category_argmax_seat0": 0.0,
-    "target_mixed_fit_seat0": 0.29478988946004897,
+    "target_mixed_fit_seat0": 0.2947898894600489,
     "target_solver_seat0": 0.2839789132649509,
-    "underfold_stress_seat0": 0.30924762415943874
+    "underfold_stress_seat0": 0.3092476241594386
   },
+  "finite_ev_equivalence_classes": [
+    [
+      "ABC",
+      "certified_transfer"
+    ],
+    [
+      "none",
+      "target_category_argmax"
+    ]
+  ],
   "historical_mixture_under_expanded_reference": {
     "expected_regret_by_model_chips": {
       "certified_transfer_seat0": 0.0,
@@ -203,7 +215,8 @@
       "check_call_passive_seat0",
       "overfold_stress_seat0"
     ],
-    "best_pure_candidate_regret_chips": 1.5522388059701486,
+    "arithmetic": "exact_rational_over_declared_binary64_evs",
+    "best_pure_candidate_regret_chips": 1.5522388059701484,
     "candidate_ev_by_model_chips": {
       "certified_transfer": {
         "certified_transfer_seat0": 21.731343283582092,
@@ -249,6 +262,7 @@
       "target_category_argmax": 0.6166706833270913,
       "target_solver": 0.0
     },
+    "enumerated_vertex_systems": 38,
     "enumeration_system_limit": 250000,
     "enumeration_systems": 38,
     "equivalent_candidate_groups": [],
@@ -257,13 +271,14 @@
       "certified_transfer_seat0": 0.0,
       "check_call_passive_seat0": 0.9572201651644398,
       "overfold_stress_seat0": 0.9572201651644398,
-      "same_aggregate_different_combo_seat0": 0.8403717596238109,
+      "same_aggregate_different_combo_seat0": 0.8403717596238108,
       "same_aggregate_different_combo_seat0@v2": 0.833121163345328,
       "target_category_argmax_seat0": 0.0,
       "target_mixed_fit_seat0": 0.4461400522677651,
-      "target_solver_seat0": 0.8106208275835258,
+      "target_solver_seat0": 0.8106208275835257,
       "underfold_stress_seat0": 0.3004186768628772
     },
+    "finite_ev_equivalence_classes": [],
     "limitations": [
       "Finite candidate and declared opponent-model family only.",
       "Randomization selects a complete fixed policy before each hand.",
@@ -296,7 +311,7 @@
       "certified_transfer": {
         "certified_transfer_seat0": 0.0,
         "check_call_passive_seat0": 0.0,
-        "overfold_stress_seat0": 2.49712224849535,
+        "overfold_stress_seat0": 2.4971222484953497,
         "same_aggregate_different_combo_seat0": 2.1922971269658778,
         "same_aggregate_different_combo_seat0@v2": 2.17338232978466,
         "target_category_argmax_seat0": 0.0,
@@ -306,7 +321,7 @@
       },
       "target_category_argmax": {
         "certified_transfer_seat0": 0.0,
-        "check_call_passive_seat0": 1.5522388059701486,
+        "check_call_passive_seat0": 1.5522388059701484,
         "overfold_stress_seat0": 0.0,
         "same_aggregate_different_combo_seat0": 0.0,
         "same_aggregate_different_combo_seat0@v2": 0.0,
@@ -316,25 +331,29 @@
         "underfold_stress_seat0": 0.0
       },
       "target_solver": {
-        "certified_transfer_seat0": 15.684422393508735,
+        "certified_transfer_seat0": 15.684422393508733,
         "check_call_passive_seat0": 1.1722701832784104,
-        "overfold_stress_seat0": 9.154972667792055,
-        "same_aggregate_different_combo_seat0": 8.74020290752469,
-        "same_aggregate_different_combo_seat0@v2": 8.733304702033113,
-        "target_category_argmax_seat0": 15.684422393508735,
-        "target_mixed_fit_seat0": 8.43729858446684,
-        "target_solver_seat0": 8.711897919231685,
+        "overfold_stress_seat0": 9.154972667792054,
+        "same_aggregate_different_combo_seat0": 8.740202907524688,
+        "same_aggregate_different_combo_seat0@v2": 8.733304702033111,
+        "target_category_argmax_seat0": 15.684422393508733,
+        "target_mixed_fit_seat0": 8.437298584466838,
+        "target_solver_seat0": 8.711897919231683,
         "underfold_stress_seat0": 7.248105249790939
       }
     },
     "regret_improvement_vs_best_pure_fraction": 0.3833293166729087,
     "schema": "pe-mixed-minimax-regret/v2",
+    "strictly_dominated_candidates_excluded": [
+      "target_solver"
+    ],
     "support": [
       "certified_transfer",
       "target_category_argmax"
     ],
     "tolerances": {
-      "absolute": 1e-10,
+      "absolute_chips": 1e-10,
+      "active_model_gap_chips": 9.667923668160841e-11,
       "relative": 1e-12
     },
     "worst_case_expected_regret_chips": 0.9572201651644398
@@ -434,12 +453,12 @@
     "A": {
       "certified_transfer_seat0": 0.0,
       "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 0.8156346687359389,
+      "overfold_stress_seat0": 0.8156346687359388,
       "same_aggregate_different_combo_seat0": 0.5108095472064669,
-      "same_aggregate_different_combo_seat0@v2": 0.49189475002524935,
+      "same_aggregate_different_combo_seat0@v2": 0.4918947500252493,
       "target_category_argmax_seat0": 0.0,
       "target_mixed_fit_seat0": 0.0,
-      "target_solver_seat0": 0.4331976069079602,
+      "target_solver_seat0": 0.43319760690796016,
       "underfold_stress_seat0": 0.0
     },
     "AB": {
@@ -456,13 +475,13 @@
     "ABC": {
       "certified_transfer_seat0": 0.0,
       "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 2.49712224849535,
+      "overfold_stress_seat0": 2.4971222484953497,
       "same_aggregate_different_combo_seat0": 2.1922971269658778,
       "same_aggregate_different_combo_seat0@v2": 2.17338232978466,
       "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 2.0196619526744155,
+      "target_mixed_fit_seat0": 2.019661952674415,
       "target_solver_seat0": 2.114685186667371,
-      "underfold_stress_seat0": 1.6814875797594093
+      "underfold_stress_seat0": 1.681487579759409
     },
     "AC": {
       "certified_transfer_seat0": 0.0,
@@ -477,8 +496,8 @@
     },
     "B": {
       "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701486,
-      "overfold_stress_seat0": 0.9283462773347396,
+      "check_call_passive_seat0": 1.5522388059701484,
+      "overfold_stress_seat0": 0.9283462773347395,
       "same_aggregate_different_combo_seat0": 0.928346277334736,
       "same_aggregate_different_combo_seat0@v2": 0.928346277334736,
       "target_category_argmax_seat0": 0.0,
@@ -488,18 +507,18 @@
     },
     "BC": {
       "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701486,
-      "overfold_stress_seat0": 1.681487579759411,
-      "same_aggregate_different_combo_seat0": 1.6814875797594129,
-      "same_aggregate_different_combo_seat0@v2": 1.6814875797594129,
+      "check_call_passive_seat0": 1.5522388059701484,
+      "overfold_stress_seat0": 1.6814875797594109,
+      "same_aggregate_different_combo_seat0": 1.6814875797594127,
+      "same_aggregate_different_combo_seat0@v2": 1.6814875797594127,
       "target_category_argmax_seat0": 0.0,
       "target_mixed_fit_seat0": 2.875468095571435,
-      "target_solver_seat0": 1.6814875797594129,
-      "underfold_stress_seat0": 2.5792660514590726
+      "target_solver_seat0": 1.6814875797594127,
+      "underfold_stress_seat0": 2.579266051459072
     },
     "C": {
       "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701486,
+      "check_call_passive_seat0": 1.5522388059701484,
       "overfold_stress_seat0": 0.7531413024246731,
       "same_aggregate_different_combo_seat0": 0.7531413024246731,
       "same_aggregate_different_combo_seat0@v2": 0.7531413024246731,
@@ -511,61 +530,72 @@
     "certified_transfer": {
       "certified_transfer_seat0": 0.0,
       "check_call_passive_seat0": 0.0,
-      "overfold_stress_seat0": 2.49712224849535,
+      "overfold_stress_seat0": 2.4971222484953497,
       "same_aggregate_different_combo_seat0": 2.1922971269658778,
       "same_aggregate_different_combo_seat0@v2": 2.17338232978466,
       "target_category_argmax_seat0": 0.0,
-      "target_mixed_fit_seat0": 2.0196619526744155,
+      "target_mixed_fit_seat0": 2.019661952674415,
       "target_solver_seat0": 2.114685186667371,
-      "underfold_stress_seat0": 1.6814875797594093
+      "underfold_stress_seat0": 1.681487579759409
     },
     "none": {
       "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701486,
+      "check_call_passive_seat0": 1.5522388059701484,
       "overfold_stress_seat0": 0.0,
       "same_aggregate_different_combo_seat0": 0.0,
       "same_aggregate_different_combo_seat0@v2": 0.0,
       "target_category_argmax_seat0": 0.0,
       "target_mixed_fit_seat0": 0.8558061428970163,
       "target_solver_seat0": 0.0,
-      "underfold_stress_seat0": 0.8977784716996632
+      "underfold_stress_seat0": 0.8977784716996631
     },
     "target_category_argmax": {
       "certified_transfer_seat0": 0.0,
-      "check_call_passive_seat0": 1.5522388059701486,
+      "check_call_passive_seat0": 1.5522388059701484,
       "overfold_stress_seat0": 0.0,
       "same_aggregate_different_combo_seat0": 0.0,
       "same_aggregate_different_combo_seat0@v2": 0.0,
       "target_category_argmax_seat0": 0.0,
       "target_mixed_fit_seat0": 0.8558061428970163,
       "target_solver_seat0": 0.0,
-      "underfold_stress_seat0": 0.8977784716996632
+      "underfold_stress_seat0": 0.8977784716996631
     },
     "target_solver": {
-      "certified_transfer_seat0": 15.684422393508735,
+      "certified_transfer_seat0": 15.684422393508733,
       "check_call_passive_seat0": 1.1722701832784104,
-      "overfold_stress_seat0": 9.154972667792055,
-      "same_aggregate_different_combo_seat0": 8.74020290752469,
-      "same_aggregate_different_combo_seat0@v2": 8.733304702033113,
-      "target_category_argmax_seat0": 15.684422393508735,
+      "overfold_stress_seat0": 9.154972667792054,
+      "same_aggregate_different_combo_seat0": 8.740202907524688,
+      "same_aggregate_different_combo_seat0@v2": 8.733304702033111,
+      "target_category_argmax_seat0": 15.684422393508733,
       "target_mixed_fit_seat0": 9.293104727363854,
-      "target_solver_seat0": 8.711897919231685,
-      "underfold_stress_seat0": 8.145883721490604
+      "target_solver_seat0": 8.711897919231683,
+      "underfold_stress_seat0": 8.145883721490602
     }
   },
-  "regret_improvement_vs_best_pure_fraction": 0.3444587210628639,
+  "regret_improvement_vs_best_pure_fraction": 0.34445872106286407,
   "schema": "pe-mixed-minimax-regret/v2",
+  "strictly_dominated_candidates_excluded": [
+    "AB",
+    "ABC",
+    "AC",
+    "B",
+    "BC",
+    "C",
+    "certified_transfer",
+    "target_solver"
+  ],
   "support": [
     "A",
     "target_category_argmax"
   ],
   "tolerances": {
-    "absolute": 1e-10,
+    "absolute_chips": 1e-10,
+    "active_model_gap_chips": 5.400290158275108e-11,
     "relative": 1e-12
   },
   "uniform_declared_id_expected_ev_chips": 19.413886608651442,
   "uniform_declared_id_expected_ev_of_mix_chips": {
-    "A": 12.753055751676687,
+    "A": 12.753055751676689,
     "AB": 0.0,
     "ABC": 0.0,
     "AC": 0.0,
@@ -574,8 +604,8 @@
     "C": 0.0,
     "certified_transfer": 0.0,
     "none": 0.0,
-    "target_category_argmax": 6.660830856974756,
+    "target_category_argmax": 6.660830856974754,
     "target_solver": 0.0
   },
-  "worst_case_expected_regret_chips": 0.5346821938886247
+  "worst_case_expected_regret_chips": 0.5346821938886245
 }

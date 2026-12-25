@@ -48,6 +48,9 @@
     "target_solver": 0.0
   },
   "enumerated_vertex_systems": 30,
+  "enumeration_system_limit": 250000,
+  "enumeration_systems": 30,
+  "equivalent_candidate_groups": [],
   "exact_vertex_enumeration": true,
   "expected_regret_by_model_chips": {
     "certified_transfer_seat0": 0.0,
@@ -132,6 +135,7 @@
   "schema": "pe-mixed-minimax-regret/v2",
   "source_artifact": {
     "path": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
+    "path_scope": "repository",
     "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
   },
   "strictly_dominated_candidates_excluded": [
