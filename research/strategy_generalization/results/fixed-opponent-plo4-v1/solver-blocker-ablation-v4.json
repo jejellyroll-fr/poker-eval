@@ -8650,7 +8650,7 @@
           "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec"
         },
         "check_call_passive_seat0": {
-          "model_kind": "persisted_policy",
+          "model_kind": "constructed_policy",
           "policy_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11"
         },
         "overfold_stress_seat0": {
@@ -8658,7 +8658,7 @@
           "policy_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b"
         },
         "same_aggregate_different_combo_seat0": {
-          "model_kind": "constructed_stress_policy",
+          "model_kind": "constructed_policy",
           "policy_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
           "registry_ref": {
             "model_id": "same_aggregate_different_combo_seat0",

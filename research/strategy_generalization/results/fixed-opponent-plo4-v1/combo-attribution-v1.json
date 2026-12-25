@@ -35,8 +35,6 @@
     }
   ],
   "frozen_opponent": "target_solver_seat0",
-  "joint_weighted_mass": 16.75,
-  "compatible_private_hand_pairs": 13,
   "interaction_chips": 0.0,
   "interventions": {
     "node0": [

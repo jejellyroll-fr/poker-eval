@@ -275,3 +275,44 @@ def test_seat_one_opponent_showdown_win_probability_is_not_seat_zero_win():
             assert pair["win_probability"] == pytest.approx(expected)
             if expected:
                 assert pair["tie_probability"] == 0.0
+
+
+def _fixture():
+    return json.loads((ROOT / "research/strategy_generalization/fixtures/"
+                       "plo4-target-v3-blocker-dependency-v1.json").read_text())
+
+
+@pytest.mark.parametrize("field, label", [
+    ("reach_weight", "reach"),
+    ("conditional_action_ev", "conditional EV"),
+])
+def test_reconstruction_fails_closed_when_an_exported_value_disagrees(field, label):
+    bundle = _fixture()
+    row = bundle["rows"]["nodes"][1]["rows"][0]
+    if field == "reach_weight":
+        row[field] += 1e-6
+    else:
+        row[field] = [value + 1e-6 for value in row[field]]
+    with pytest.raises(ValueError, match=f"{label} audit"):
+        reconstruct(bundle)
+
+
+def test_zero_reach_hero_context_keeps_the_supported_result_keys():
+    bundle = _fixture()
+    profile = bundle["profile"]
+    root = next(item for item in profile["decisions"] if item["path"] == "r")
+    hero_seat = root["player"]
+    first_bet = next(index for index, action in enumerate(root["action_ids"])
+                     if action != "check")
+    for index, row in enumerate(root["probabilities"]):
+        row[0] = 1.0 if index == 0 else 0.0
+    assert first_bet != 0
+    profile["strategy_hash"] = canonical_profile_hash(profile)
+    child = next(item for item in profile["decisions"]
+                 if item["path"] == f"r/{root['action_ids'][first_bet]}")
+    context = conditional_opponent_actions(
+        bundle["manifest"], profile, bundle["weighted_ranges"], hero_seat, child["node"], 0)
+    assert context["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+    assert context["probabilities"] is None
+    assert context["action_conditioned_continuation"] is None
+    assert context["actor_combo_continuation_ev"] is None
