@@ -194,3 +194,15 @@ def test_persisted_native_cross_check_covers_all_candidate_model_pairs():
     assert report["model_provenance"]["check_call_passive_seat0"]["model_kind"] == (
         "constructed_policy"
     )
+
+
+def test_report_and_combined_profiles_load_the_registry_from_the_repository(tmp_path, monkeypatch):
+    """Both generator entry points must work when given the repository root."""
+    monkeypatch.setattr(robustness, "_persisted_native_ledger",
+                        lambda *_args: {"status": "not exercised"})
+
+    assert robustness.write_combined_profile_documents(ROOT, tmp_path) == 24
+    report = robustness.build_report(ROOT)
+
+    assert set(report["opponent_model_registry"]["model_revisions"]) == set(
+        report["opponent_model_policy_documents"])
