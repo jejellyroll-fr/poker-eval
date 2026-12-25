@@ -10,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import fixed_opponent_profile_eval
 from development_action_profile_eval import (
     _canonical_json_sha256,
     _legal_action_mapping,
@@ -288,3 +289,116 @@ def test_context_output_directories_allow_idempotent_retries(tmp_path: Path):
     assert retry_destinations["development-b"] == stale
     with pytest.raises(ValueError, match="safe filename component"):
         _preflight_context_output_dirs(output, ["../escape"])
+
+
+def frozen_single_context_call(tmp_path: Path, *, manifest_update=None, context_update=None,
+                               ranges=None) -> dict:
+    """Build a fully frozen, self-consistent single-context call on tiny artifacts."""
+    manifest, profile = tiny_context()
+    manifest.update({"stacks": [150, 150], "pot": 100, "invested": [0, 0],
+                     "first_to_act": 1, "big_blind": 2})
+    manifest.update(manifest_update or {})
+    frozen_ranges = ("6c7c8cTc:1", "6d7d8dTd:1")
+    context = {"context_id": "development-1", "split": "development",
+               "hero_seat": 1, "opponent_seat": 0, "family_id": "development-board",
+               "coverage_expectation": "positive", "board": "2c3d4h5s9c",
+               "stack": 150, "pot": 100, "invested": [0, 0], "first_to_act": 1,
+               "big_blind": 2, "range0": frozen_ranges[0], "range1": frozen_ranges[1]}
+    context.update(context_update or {})
+
+    def write(name: str, value: dict) -> tuple[Path, str]:
+        path = tmp_path / name
+        path.write_text(json.dumps(value, sort_keys=True) + "\n")
+        return path, hashlib.sha256(path.read_bytes()).hexdigest()
+
+    manifest_path, manifest_sha = write("tree.json", manifest)
+    profile_path, profile_sha = write("profile.json", profile)
+    certify = tmp_path / "certify"
+    certify.write_bytes(b"certifier")
+    lane = tmp_path / "lane"
+    lane.write_bytes(b"lane")
+    lane_sha = hashlib.sha256(lane.read_bytes()).hexdigest()
+    source_dir = ROOT / "research" / "strategy_generalization"
+    source_sha = {
+        key: hashlib.sha256(path.read_bytes()).hexdigest()
+        for key, path in (
+            ("certifier_binary", certify),
+            ("evaluator_source", source_dir / "development_action_profile_eval.py"),
+            ("fixed_opponent_oracle_source", source_dir / "fixed_opponent_profile_eval.py"),
+            ("solver_profile_rows_source", source_dir / "solver_profile_rows.py"),
+            ("solver_profile_contract_source", source_dir / "solver_profiles.py"),
+        )
+    }
+    fixture_path, fixture_sha = write("fixture.json", {"contexts": [context]})
+    action_mapping = {"check": "check", "bet_50": "bet:0.5"}
+    split_design = {}
+    for split, rows in (("development", [context]), ("validation", []), ("final_test", [])):
+        split_design[split] = {
+            "context_count": len(rows), "positive_context_count": len(rows),
+            "negative_control_count": 0, "independent_board_family_count": len(rows),
+            "context_manifest_sha256": _canonical_json_sha256(rows),
+        }
+    protocol_path, protocol_sha = write("protocol.json", {
+        "schema": "pe-555-prospective-economic-factorial-protocol/v3",
+        "execution_status": "NOT EXECUTED", "fixture_sha256": fixture_sha,
+        "native_lane_binary_sha256": lane_sha, "evaluation_source_sha256": source_sha,
+        "native_artifacts": {"development-1": {
+            "manifest_sha256": manifest_sha, "target_profile_sha256": profile_sha,
+        }},
+        "action_mapping": action_mapping, "split_design": split_design,
+    })
+    return {
+        "context": context, "manifest_path": manifest_path,
+        "target_profile_path": profile_path, "certify": certify,
+        "ranges": ranges or frozen_ranges, "action_mapping": action_mapping,
+        "output_dir": tmp_path / "out", "preregistration_frozen": True,
+        "preregistration_sha256": protocol_sha, "fixture_sha256": fixture_sha,
+        "native_lane_binary_sha256": lane_sha, "expected_source_sha256": source_sha,
+        "expected_manifest_sha256": manifest_sha,
+        "expected_target_profile_sha256": profile_sha,
+        "frozen_protocol_path": protocol_path, "frozen_fixture_path": fixture_path,
+        "native_lane_binary_path": lane,
+    }
+
+
+def record_certifier_calls(monkeypatch) -> list[str]:
+    calls: list[str] = []
+
+    def certificate(**kwargs):
+        calls.append(kwargs["label"])
+        return {"policy_value_chips": [0.0, 1.0],
+                "exhaustive_oracle_max_abs_delta_chips": 0.0,
+                "br_gap_chips": [0.0, 0.0], "nashconv_chips": 0.0}
+
+    monkeypatch.setattr(fixed_opponent_profile_eval, "evaluate_candidate", certificate)
+    return calls
+
+
+def test_single_context_entry_point_accepts_a_matching_frozen_game(tmp_path: Path, monkeypatch):
+    calls = record_certifier_calls(monkeypatch)
+    result = evaluate_development_context(**frozen_single_context_call(tmp_path))
+    assert calls == ["development-1-check", "development-1-bet_50"]
+    assert set(result["actions"]) == {"check", "bet_50"}
+
+
+@pytest.mark.parametrize("overrides, message", [
+    ({"manifest_update": {"board": ["2c", "3d", "4h", "5s", "Kc"]}}, "manifest board differs"),
+    ({"manifest_update": {"stacks": [150, 149]}}, "tree stacks differ"),
+    ({"manifest_update": {"pot": 101}}, "tree settings differ"),
+    ({"manifest_update": {"invested": [1, 0]}}, "tree settings differ"),
+    ({"manifest_update": {"first_to_act": 0}}, "tree settings differ"),
+    ({"manifest_update": {"big_blind": 4}}, "tree settings differ"),
+    ({"ranges": ("6d7d8dTd:1", "6c7c8cTc:1")}, "seat-ordered ranges differ"),
+    ({"ranges": ("6c7c8cTc:0.5", "6d7d8dTd:1")}, "seat-ordered ranges differ"),
+    ({"context_update": {"action_mapping": {"check": "check", "bet_50": "bet:0.5",
+                                            "bet_100": "bet:1"}}},
+     "context action mapping differs"),
+])
+def test_single_context_entry_point_rejects_a_game_differing_from_the_fixture(
+        tmp_path: Path, monkeypatch, overrides: dict, message: str):
+    calls = record_certifier_calls(monkeypatch)
+    arguments = frozen_single_context_call(tmp_path, **overrides)
+    with pytest.raises(ValueError, match=message):
+        evaluate_development_context(**arguments)
+    assert calls == []
+    assert not arguments["output_dir"].exists()
