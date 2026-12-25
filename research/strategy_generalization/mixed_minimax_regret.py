@@ -39,6 +39,17 @@ def _finite(value: Any, label: str) -> float:
     return result
 
 
+def _artifact_reference(path: Path) -> dict[str, str]:
+    """Return checkout-independent path provenance for a matrix input."""
+    resolved = path.resolve()
+    repository_root = Path(__file__).resolve().parents[2]
+    try:
+        relative = resolved.relative_to(repository_root)
+    except ValueError:
+        return {"path": path.name, "path_scope": "external"}
+    return {"path": relative.as_posix(), "path_scope": "repository"}
+
+
 def _solve_square(matrix: list[list[int]], rhs: list[int]) -> tuple[list[int], int] | None:
     """Solve an integer system exactly as ``numerators / determinant``.
 
@@ -232,10 +243,13 @@ def solve_mixed_minimax_regret(
             "active_model_gap_chips": chips(active_gap, "active-model tolerance"),
         },
         "enumerated_vertex_systems": vertex_systems,
+        "enumeration_systems": vertex_systems,
+        "enumeration_system_limit": MAX_VERTEX_SYSTEMS,
         "strictly_dominated_candidates_excluded": sorted(
             set(candidates_list) - set(active_candidates)
         ),
         "finite_ev_equivalence_classes": equivalence_classes,
+        "equivalent_candidate_groups": equivalence_classes,
         "limitations": ["Finite candidate and declared opponent-model family only.",
                         "Randomization selects a complete fixed policy before each hand.",
                         "No population or adaptive-opponent guarantee."],
@@ -264,7 +278,7 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
         "duplicate_group": ["certified_transfer_seat0", duplicated_model_id],
         "provenance": "ranking_reversals from the same historical artifact",
     }
-    result["source_artifact"] = {"path": str(path), "sha256": source_sha}
+    result["source_artifact"] = {**_artifact_reference(path), "sha256": source_sha}
     return result, source_sha
 
 
