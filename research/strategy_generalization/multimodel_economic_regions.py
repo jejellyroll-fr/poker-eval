@@ -20,9 +20,14 @@ def _validate_matrix(matrix: Mapping[str, Mapping[str, float]], models: list[str
             if model not in row:
                 raise ValueError(f"candidate {candidate} lacks supported model {model}")
             value = row[model]
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
+            try:
+                converted = float(value) if numeric else math.nan
+            except OverflowError as error:
+                raise ValueError(f"EV for {candidate}/{model} must be finite") from error
+            if not math.isfinite(converted):
                 raise ValueError(f"EV for {candidate}/{model} must be finite")
-            result[candidate][model] = float(value)
+            result[candidate][model] = converted
     return result
 
 
@@ -77,18 +82,31 @@ def analyze(matrix: Mapping[str, Mapping[str, float]], models: list[str], priors
     robust = {}
     for candidate in data:
         regrets = {model: max(data[other][model] for other in data) - data[candidate][model] for model in models}
+        if not all(math.isfinite(value) for value in regrets.values()):
+            raise ValueError(f"regret for {candidate!r} is outside the finite chip range")
         robust[candidate] = {"worst_case_ev_chips": min(data[candidate].values()),
                              "maximum_regret_chips": max(regrets.values()), "regret_by_model": regrets}
     min_regret = min(row["maximum_regret_chips"] for row in robust.values())
     minimax = sorted(c for c, row in robust.items() if math.isclose(row["maximum_regret_chips"], min_regret, rel_tol=1e-12, abs_tol=1e-10))
 
-    duplicate_sensitivity = {}
-    for group, ids in (duplicate_groups or {}).items():
+    groups = duplicate_groups or {}
+    grouped_ids: set[str] = set()
+    for group, ids in groups.items():
         if not ids or any(item not in models for item in ids):
             raise ValueError(f"duplicate group {group!r} contains unsupported model IDs")
+        if len(set(ids)) != len(ids):
+            raise ValueError(f"duplicate group {group!r} repeats model IDs")
+        overlap = grouped_ids.intersection(ids)
+        if overlap:
+            raise ValueError(f"duplicate groups overlap on model IDs: {sorted(overlap)}")
+        grouped_ids.update(ids)
+
+    distinct_behavior_count = len(models) - len(grouped_ids) + len(groups)
+    duplicate_sensitivity = {}
+    for group, ids in groups.items():
         duplicate_sensitivity[group] = {"model_ids": sorted(ids),
                                         "declared_uniform_weight": len(ids) / len(models),
-                                        "distinct_behavior_uniform_weight": 1.0 / (len(models) - len(ids) + 1)}
+                                        "distinct_behavior_uniform_weight": 1.0 / distinct_behavior_count}
     return {"schema": "pe-multimodel-economic-regions/v1", "models": models,
             "candidate_ev_by_model_chips": data, "priors": normalized_priors,
             "prior_weighted_ev_chips": declared, "simplex_grid_bins": bins if grid else None,
