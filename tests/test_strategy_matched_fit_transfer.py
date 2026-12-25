@@ -30,6 +30,23 @@ from matched_fit_transfer import (
 from solver_profile_transfer import build_source_candidate, build_transfer_rows
 
 
+def assert_same_report(case: unittest.TestCase, actual, expected, path="report") -> None:
+    """Exact structure and text; floats within rounding of the summation used."""
+    if isinstance(expected, float) and not isinstance(actual, bool):
+        case.assertTrue(math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12),
+                        f"{path}: {actual!r} != {expected!r}")
+    elif isinstance(expected, dict):
+        case.assertEqual(sorted(actual), sorted(expected), path)
+        for key in expected:
+            assert_same_report(case, actual[key], expected[key], f"{path}.{key}")
+    elif isinstance(expected, list):
+        case.assertEqual(len(actual), len(expected), path)
+        for index, (left, right) in enumerate(zip(actual, expected)):
+            assert_same_report(case, left, right, f"{path}[{index}]")
+    else:
+        case.assertEqual(actual, expected, path)
+
+
 def certification_with(mutate) -> dict:
     """Run the report against a modified copy of the complete-policy artifact."""
     artifact = json.loads(
@@ -302,7 +319,7 @@ class DecisionSignatureMappingTests(unittest.TestCase):
         committed = json.loads(
             matched_fit_transfer.REPORT_PATH.read_text(encoding="utf-8")
         )
-        self.assertEqual(evaluate(), committed)
+        assert_same_report(self, json.loads(json.dumps(evaluate())), committed)
 
     def test_incompatible_tree_sizing_is_rejected(self) -> None:
         source, target, _ = profiles()
