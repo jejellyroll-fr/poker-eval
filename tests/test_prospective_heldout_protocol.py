@@ -1,11 +1,17 @@
+import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
-from freeze_prospective_heldout import build_plan
+import freeze_prospective_heldout as freeze_protocol
+import run_frozen_heldout_baselines as frozen_runner
+from freeze_prospective_heldout import build_plan, validate_frozen_protocol
 from run_frozen_heldout_baselines import _baseline, validate_frozen_plan
 from solver_profiles import validate_certificate
 
@@ -17,6 +23,66 @@ def test_frozen_plan_uses_new_suit_distinct_boards_and_zero_tuning():
     assert [context["split"] for context in plan["contexts"]] == ["held_out", "held_out"]
     assert len({context["board_key"] for context in plan["contexts"]}) == 2
     assert len({context["tree_spec_sha256"] for context in plan["contexts"]}) == 2
+
+
+def test_frozen_plan_rejects_reordered_equivalent_historical_ranges(tmp_path, monkeypatch):
+    fixture_path = tmp_path / "fixtures" / "prospective.json"
+    fixture_path.parent.mkdir()
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json").read_text())
+    fixture_path.write_text(json.dumps(fixture))
+    first_range = fixture["profiles"][0]["range0"]
+    historical_range = []
+    for entry in first_range.split(","):
+        hand, weight = entry.split(":")
+        historical_hand = "".join(hand[index:index + 2] for index in (6, 4, 2, 0))
+        historical_range.append(f"{historical_hand}:{float(weight):.1f}")
+    old_fixture = {
+        "profiles": [{"board": "AcKdQhJs2c", "range0": ",".join(reversed(historical_range)),
+                      "range1": "AsAhKsKh:1"}]
+    }
+    (fixture_path.parent / "historical.json").write_text(json.dumps(old_fixture))
+    monkeypatch.setattr(freeze_protocol, "FIXTURE_PATH", fixture_path)
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", fixture_path.parent.parent)
+    with pytest.raises(ValueError, match="prospective range"):
+        build_plan()
+
+
+def test_frozen_plan_rejects_suit_isomorphic_boards_within_fixture(tmp_path, monkeypatch):
+    fixture_path = tmp_path / "fixtures" / "prospective.json"
+    fixture_path.parent.mkdir()
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json").read_text())
+    fixture["profiles"][1]["board"] = "Ad8c6h4s2d"
+    fixture_path.write_text(json.dumps(fixture))
+    monkeypatch.setattr(freeze_protocol, "FIXTURE_PATH", fixture_path)
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", fixture_path.parent.parent)
+    with pytest.raises(ValueError, match="suit-isomorphic"):
+        build_plan()
+
+
+@pytest.mark.parametrize("mutation", ["unfrozen", "candidate_status", "candidate_family", "context_spec"])
+def test_runner_rejects_protocol_changes_before_tools_or_output(tmp_path, monkeypatch, mutation):
+    protocol = copy.deepcopy(build_plan())
+    if mutation == "unfrozen":
+        protocol["freeze_before_solver_run_and_candidate_selection"] = False
+    elif mutation == "candidate_status":
+        protocol["candidate_generation"]["status"] = "RUN"
+    elif mutation == "candidate_family":
+        protocol["candidate_generation"]["candidate_families_frozen_before_run"] = ["argmax"]
+    else:
+        protocol["contexts"][0]["tree_spec_sha256"] = "0" * 64
+    protocol_path = tmp_path / f"{mutation}.json"
+    protocol_path.write_text(json.dumps(protocol))
+    output_path = tmp_path / "must-not-be-created"
+
+    def forbidden_tool_call(*args, **kwargs):
+        raise AssertionError("runner invoked a native tool before rejecting the protocol")
+
+    monkeypatch.setattr(frozen_runner, "_run_json", forbidden_tool_call)
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    with pytest.raises(ValueError, match="protocol|candidate|freeze"):
+        frozen_runner.run(fixture_path, tmp_path / "lane", tmp_path / "certifier",
+                          output_path, protocol_path)
+    assert not output_path.exists()
 
 
 def test_baseline_policies_do_not_depend_on_action_ev_or_solver_frequencies():
@@ -47,15 +113,36 @@ def test_changed_frozen_plan_is_rejected_even_when_fixture_hash_is_unchanged():
     changed = json.loads(json.dumps(plan))
     changed["acceptance"]["require_exact_best_response_certificate"] = False
     assert changed["fixture_sha256"] == plan["fixture_sha256"]
-    try:
+    with pytest.raises(ValueError, match="differs from the plan rebuilt"):
         validate_frozen_plan(changed, ROOT / plan["fixture_path"])
-    except ValueError as error:
-        assert "differs from the plan rebuilt" in str(error)
-    else:
-        raise AssertionError("changed plan with unchanged fixture hash was accepted")
 
 
-def test_certificate_validator_rejects_non_exact_mode_or_guarantee():
+@pytest.mark.parametrize("field", ["population_claim", "checkpoint_lineage_status", "unexpected_field"])
+def test_runner_rejects_drift_in_fields_outside_the_explicit_checks(tmp_path, monkeypatch, field):
+    protocol = copy.deepcopy(build_plan())
+    protocol[field] = "changed after the freeze"
+    protocol_path = tmp_path / "drifted.json"
+    protocol_path.write_text(json.dumps(protocol))
+    output_path = tmp_path / "must-not-be-created"
+
+    def forbidden_tool_call(*args, **kwargs):
+        raise AssertionError("runner invoked a native tool before rejecting the protocol")
+
+    monkeypatch.setattr(frozen_runner, "_run_json", forbidden_tool_call)
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    with pytest.raises(ValueError, match="differs from the plan rebuilt"):
+        frozen_runner.run(fixture_path, tmp_path / "lane", tmp_path / "certifier",
+                          output_path, protocol_path)
+    assert not output_path.exists()
+
+
+def test_checked_in_protocol_is_reproduced_by_the_generator():
+    protocol_path = ROOT / "research/strategy_generalization/results/heldout-prospective-protocol-v1.json"
+    assert json.loads(protocol_path.read_text()) == build_plan()
+
+
+@pytest.mark.parametrize("field,value", [("mode", "approximate"), ("guarantee", "heuristic")])
+def test_certificate_validator_rejects_non_exact_mode_or_guarantee(field, value):
     certificate = {
         "schema": "pe-plo4-tree-certification/v1",
         "verdict": "certified",
@@ -74,22 +161,16 @@ def test_certificate_validator_rejects_non_exact_mode_or_guarantee():
         "exploitability": {"chips": 1.0},
         "br_gap": {"chips": [1.0, 1.0]},
     }
-    for field, value in (("mode", "approximate"), ("guarantee", "heuristic")):
-        changed = dict(certificate)
-        changed[field] = value
-        try:
-            validate_certificate(
-                changed,
-                expected_tree_hash="tree",
-                expected_strategy_hash="strategy",
-                expected_range_hashes=["range0", "range1"],
-                board="AsKdQcJh2s",
-                label="test certificate",
-            )
-        except ValueError as error:
-            assert "exact mode with Nash guarantee" in str(error)
-        else:
-            raise AssertionError(f"certificate with {field}={value!r} was accepted")
+    certificate[field] = value
+    with pytest.raises(ValueError, match="exact mode with Nash guarantee"):
+        validate_certificate(
+            certificate,
+            expected_tree_hash="tree",
+            expected_strategy_hash="strategy",
+            expected_range_hashes=["range0", "range1"],
+            board="AsKdQcJh2s",
+            label="test certificate",
+        )
 
 
 def test_checked_in_report_has_fresh_certified_outputs_and_no_generalization_claim():
@@ -114,3 +195,18 @@ def test_checked_in_report_has_fresh_certified_outputs_and_no_generalization_cla
             assert result["assessment_scope"] == "exact_fixed_policy_best_response_and_nashconv"
             assert result["artifact_sha256"]
             assert len(result["certificate_sha256"]) == 64
+    markdown = " ".join(report_path.with_suffix(".md").read_text().split())
+    assert "No solver stopping target was configured" in markdown
+    assert "it does not mean a configured target was attempted and missed" in markdown
+
+
+def test_checked_in_protocol_matches_its_fixture_context_declarations():
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    protocol_path = ROOT / "research/strategy_generalization/results/heldout-prospective-protocol-v1.json"
+    fixture_bytes = fixture_path.read_bytes()
+    protocol = json.loads(protocol_path.read_text())
+    validated = validate_frozen_protocol(
+        protocol, json.loads(fixture_bytes), hashlib.sha256(fixture_bytes).hexdigest(),
+        fixture_path.relative_to(ROOT).as_posix(),
+    )
+    assert validated is protocol
