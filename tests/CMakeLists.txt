@@ -2415,6 +2415,11 @@ set_tests_properties(test_range_integration PROPERTIES LABELS "range;equity;inte
 
 # Phase 5: Code Coverage Tests
 add_unity_test(test_enumerate_multigame test_enumerate_multigame.c)
+add_unity_test(test_short_deck_profiles_oracle test_short_deck_profiles_oracle.c)
+add_test(NAME test_short_deck_exhaustive_seven COMMAND test_short_deck_profiles_oracle)
+set_tests_properties(test_short_deck_exhaustive_seven PROPERTIES
+    ENVIRONMENT "PE_SHORTDECK_EXHAUSTIVE_SEVEN=1"
+    LABELS "equity;oracle;short-deck" TIMEOUT 900)
 set_tests_properties(test_enumerate_multigame PROPERTIES
     LABELS "equity;coverage;phase5" TIMEOUT 120)
 
@@ -3199,3 +3204,99 @@ if(TARGET pe-preflop-solve)
         PASS_REGULAR_EXPRESSION "need --sampling-policy adaptive-variance"
         TIMEOUT 60)
 endif()
+
+# Independent Badacey/Badeucey subset and lowball oracle (#765).
+add_unity_test(test_split_draw_oracle test_split_draw_oracle.c)
+set_tests_properties(test_split_draw_oracle PROPERTIES LABELS "core;equity;split" TIMEOUT 600)
+
+# ---------------------------------------------------------------------------
+# Scheduling under `ctest --parallel` (see docs/ci.md). Nothing below adds,
+# removes or relabels a test; a sequential run is unaffected apart from order.
+# Keep this block last: it refers to tests registered above.
+# ---------------------------------------------------------------------------
+
+# Both suites write and remove poker_eval_checkpoint_v2_test.bin in the same
+# working directory.
+set_tests_properties(test_pe_checkpoint_v2 test_pe_checkpoint_legacy_v2
+    PROPERTIES RESOURCE_LOCK checkpoint_v2_file)
+
+# Wall-clock ratios and throughput floors: measure them on an otherwise idle
+# runner.
+foreach(_pe_timed_test
+        test_deterministic_benchmarks
+        test_performance_regression
+        test_benchmark_example)
+    if(TEST ${_pe_timed_test})
+        set_tests_properties(${_pe_timed_test} PROPERTIES RUN_SERIAL TRUE)
+    endif()
+endforeach()
+
+# Cases that keep several cores busy through OpenMP reserve them, so ctest
+# does not stack other cases on top. ctest caps the value at the --parallel
+# level, and the thread count the test itself uses is unchanged.
+if(OpenMP_FOUND)
+    foreach(_pe_processors
+            test_video_poker_derivation:4
+            test_enumerate_dispatch:4)
+        string(REPLACE ":" ";" _pe_processors "${_pe_processors}")
+        list(GET _pe_processors 0 _pe_name)
+        list(GET _pe_processors 1 _pe_count)
+        if(TEST ${_pe_name})
+            set_tests_properties(${_pe_name} PROPERTIES PROCESSORS ${_pe_count})
+        endif()
+    endforeach()
+endif()
+
+# Hang guards for cases that reach a third or more of their limit on the slower
+# hosted runners when run alone, so neighbours on the same CPUs cannot turn
+# them into timeouts. The two WOP matrices take about twice as long under
+# --parallel on macOS Intel (held-out: 534 s measured), hence 900.
+foreach(_pe_budget
+        pe_preflop_tree_flop_resolves_with_mpf:1800
+        plo4_certify_full_range:900
+        test_akq_game:600
+        test_cfr_chance_nodes:600
+        test_wop_vad_heldout_games:900
+        test_wop_vad_exhaustive_games:900
+        test_extended_analytical_games:600
+        test_draw_exact_hu_oracle:600
+        test_joker_macro:90
+        test_draw_optimizer:90
+        test_pe_hand_features:90
+        test_pineapple_variants_unity:90)
+    string(REPLACE ":" ";" _pe_budget "${_pe_budget}")
+    list(GET _pe_budget 0 _pe_name)
+    list(GET _pe_budget 1 _pe_seconds)
+    if(TEST ${_pe_name})
+        set_tests_properties(${_pe_name} PROPERTIES TIMEOUT ${_pe_seconds})
+    endif()
+endforeach()
+
+# Start the long cases first. A fresh CI runner has no CTestCostData.txt, so
+# without COST a test lasting minutes can start last and run alone. Values are
+# approximate seconds on ubuntu-24.04-arm (Debug); only their order matters.
+foreach(_pe_cost
+        pe_preflop_tree_flop_resolves_with_mpf:610
+        test_wop_vad_heldout_games:150
+        test_wop_vad_exhaustive_games:93
+        plo4_certify_full_range:62
+        test_cfr_chance_nodes:55
+        test_draw_exact_hu_oracle:48
+        test_omaha_range_parser:40
+        test_extended_analytical_games:40
+        test_akq_game:36
+        test_video_poker_derivation:36
+        test_montecarlo_convergence_unity:13
+        test_stud_exact_hu_oracle:12
+        test_leduc_openspiel:11
+        test_mpf_hilo8:11
+        test_gambit_exact_lp:10
+        test_hand_clustering:8
+        test_kuhn_multiway_openspiel:8)
+    string(REPLACE ":" ";" _pe_cost "${_pe_cost}")
+    list(GET _pe_cost 0 _pe_name)
+    list(GET _pe_cost 1 _pe_seconds)
+    if(TEST ${_pe_name})
+        set_tests_properties(${_pe_name} PROPERTIES COST ${_pe_seconds})
+    endif()
+endforeach()

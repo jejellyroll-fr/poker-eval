@@ -109,4 +109,3 @@ def test_oversized_cartesian_pair_output_is_rejected_before_materialization():
             [{"cards": cards, "weight": 1.0} for cards in hands],
             [{"cards": cards, "weight": 1.0} for cards in hands],
         ])
-
