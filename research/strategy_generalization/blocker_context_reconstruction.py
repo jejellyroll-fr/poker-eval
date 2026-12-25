@@ -579,8 +579,12 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
             exact_contexts.append(conditional_opponent_actions(
                 bundle["manifest"], profile, bundle["weighted_ranges"], 1, node_id, hero_index
             ))
+    gap = row_profile["source_profile"]["certificate"]["nashconv_chips"]
     return {
         "schema": SCHEMA,
+        "reference_policy_status": (
+            f"the frozen solver profile has certified NashConv {gap:.4f} chips: "
+            "it is not an equilibrium"),
         "profile_id": row_profile["profile_id"],
         "tree_hash": profile["tree_hash"],
         "strategy_hash": profile["strategy_hash"],
