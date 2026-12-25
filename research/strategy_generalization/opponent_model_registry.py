@@ -224,4 +224,3 @@ def build_registry_from_robustness_report(report: dict[str, Any]) -> dict[str, A
             provenance=f"opponent-robustness-v1.json/opponent_model_policy_documents.{model_id}",
         ))
     return validate_registry(records)
-

@@ -1,4 +1,5 @@
 #include <poker_eval/equity/range_combo_buffers.h>
+#include <poker_eval/games/shortdeck_profiles.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -121,6 +122,24 @@ int range_combo_build_buffers(range_combo_buffer_t buffers[],
         {
             range_combo_free_buffers(buffers, i + 1);
             return -1;
+        }
+    }
+    return 0;
+}
+
+int range_combo_validate_shortdeck(enum_game_t game, const PlayerRange ranges[], int count)
+{
+    if (game != game_sdholdem && game != game_sdholdem_straight_first)
+        return 0;
+    if (!ranges || count < 1 || count > ENUM_MAXPLAYERS)
+        return -1;
+    for (int p = 0; p < count; ++p) {
+        if (ranges[p].count < 0 || (ranges[p].count && !ranges[p].hand_masks))
+            return -1;
+        for (int i = 0; i < ranges[p].count; ++i) {
+            StdDeck_CardMask hand = ranges[p].hand_masks[i];
+            if (StdDeck_numCards(hand) != 2 || pe_shortdeck_validate_cards(hand))
+                return -1;
         }
     }
     return 0;
