@@ -66,3 +66,10 @@ def test_rejects_bad_priors_unsupported_models_and_nonfinite_evs():
         analyze({"a": {"x": float("nan")}}, ["x"], {"p": {"x": 1}})
     with pytest.raises(ValueError):
         analyze({"a": {"x": 1}}, ["x"], {"p": {"x": 1}}, duplicate_groups={"bad": ["ghost"]})
+
+
+def test_overflowing_regret_and_unrepresentable_evs_are_rejected():
+    with pytest.raises(ValueError, match="finite chip range"):
+        analyze({"a": {"x": 1e308}, "b": {"x": -1e308}}, ["x"], {"p": {"x": 1}})
+    with pytest.raises(ValueError, match="must be finite"):
+        analyze({"a": {"x": 10**400}}, ["x"], {"p": {"x": 1}})

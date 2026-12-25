@@ -3,6 +3,7 @@
     "check_call_passive_seat0",
     "overfold_stress_seat0"
   ],
+  "arithmetic": "exact_rational_over_declared_binary64_evs",
   "best_pure_candidate_regret_chips": 1.5522388059701484,
   "candidate_ev_by_model_chips": {
     "certified_transfer": {
@@ -52,11 +53,11 @@
     "certified_transfer_seat0": 0.0,
     "check_call_passive_seat0": 0.9572201651644398,
     "overfold_stress_seat0": 0.9572201651644398,
-    "same_aggregate_different_combo_seat0": 0.8403717596238109,
+    "same_aggregate_different_combo_seat0": 0.8403717596238108,
     "target_category_argmax_seat0": 0.0,
-    "target_mixed_fit_seat0": 0.44614005226776504,
+    "target_mixed_fit_seat0": 0.4461400522677651,
     "target_solver_seat0": 0.8106208275835257,
-    "underfold_stress_seat0": 0.30041867686287715
+    "underfold_stress_seat0": 0.3004186768628772
   },
   "finite_ev_equivalence_classes": [],
   "historical_ranking_diagnostics": {
@@ -117,11 +118,11 @@
       "underfold_stress_seat0": 0.0
     },
     "target_solver": {
-      "certified_transfer_seat0": 15.684422393508735,
+      "certified_transfer_seat0": 15.684422393508733,
       "check_call_passive_seat0": 1.1722701832784104,
       "overfold_stress_seat0": 9.154972667792054,
       "same_aggregate_different_combo_seat0": 8.740202907524688,
-      "target_category_argmax_seat0": 15.684422393508735,
+      "target_category_argmax_seat0": 15.684422393508733,
       "target_mixed_fit_seat0": 8.437298584466838,
       "target_solver_seat0": 8.711897919231683,
       "underfold_stress_seat0": 7.248105249790939
@@ -130,7 +131,7 @@
   "regret_improvement_vs_best_pure_fraction": 0.3833293166729087,
   "schema": "pe-mixed-minimax-regret/v2",
   "source_artifact": {
-    "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "path": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
     "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
   },
   "strictly_dominated_candidates_excluded": [
@@ -141,9 +142,8 @@
     "target_category_argmax"
   ],
   "tolerances": {
-    "absolute_normalized_regret": 1e-10,
-    "effective_absolute_chips": 1.5684422393508734e-09,
-    "regret_scale_chips": 15.684422393508735,
+    "absolute_chips": 1e-10,
+    "active_model_gap_chips": 9.667923668160841e-11,
     "relative": 1e-12
   },
   "worst_case_expected_regret_chips": 0.9572201651644398
