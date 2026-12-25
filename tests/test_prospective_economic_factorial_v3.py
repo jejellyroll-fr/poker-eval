@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import development_action_profile_eval as evaluator
 from generate_prospective_economic_v3_factorial import (
     build_fixture,
     independent_omaha_category,
@@ -110,3 +111,48 @@ def test_development_summary_reproduces_frozen_policy_and_matched_contrasts():
     assert policies["strength_only"] == policies["blocker_blind"]
     assert policies["blocker_aware"] > policies["strength_only"]
     assert policies["all_check_reference"] > policies["blocker_aware"]
+
+
+def test_evaluator_hardening_supersedes_v3_without_editing_frozen_artifacts():
+    result_dir = ROOT / "research" / "strategy_generalization" / "results"
+    record = json.loads((result_dir /
+                         "prospective-economic-factorial-protocol-v3-supersession-1.json")
+                        .read_text(encoding="utf-8"))
+    protocol_path = ROOT / record["protocol_path"]
+    result_path = ROOT / record["development_evaluation_path"]
+    assert hashlib.sha256(protocol_path.read_bytes()).hexdigest() == record["protocol_sha256"]
+    assert hashlib.sha256(result_path.read_bytes()).hexdigest() == \
+        record["development_evaluation_sha256"]
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    superseded = record["superseded_evaluator_source_sha256"]
+    assert protocol["evaluation_source_sha256"]["evaluator_source"] == superseded
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    assert {row["identities"]["source_sha256"]["evaluator_source"]
+            for row in result["results"]} == {superseded}
+    current = hashlib.sha256(Path(evaluator.__file__).read_bytes()).hexdigest()
+    assert record["replacement_evaluator_source_sha256"] == current != superseded
+    assert record["executed_with_replacement_evaluator"] is False
+    assert record["status"].startswith("NOT EXECUTABLE")
+
+
+def test_frozen_v3_development_games_satisfy_the_hardened_context_check():
+    strategy_dir = ROOT / "research" / "strategy_generalization"
+    protocol = json.loads((strategy_dir / "results" /
+                           "prospective-economic-factorial-protocol-v3.json")
+                          .read_text(encoding="utf-8"))
+    native_run = json.loads((strategy_dir / "results" /
+                             "prospective-economic-factorial-v3-native-manifest-v4.json")
+                            .read_text(encoding="utf-8"))
+    fixture = json.loads((strategy_dir / "fixtures" /
+                          "prospective-economic-factorial-v3.json")
+                         .read_text(encoding="utf-8"))
+    contexts = {row["context_id"]: row for row in fixture["contexts"]}
+    assert len(native_run["contexts"]) == 5
+    for context_id, record in native_run["contexts"].items():
+        manifest_path = ROOT / record["manifest_path"]
+        assert hashlib.sha256(manifest_path.read_bytes()).hexdigest() == \
+            record["manifest_sha256"]
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        evaluator._validate_context_game(
+            contexts[context_id], manifest, record["ranges"], protocol["action_mapping"]
+        )

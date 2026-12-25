@@ -41,9 +41,10 @@ joint-mass, and normalized-mass fields separately. Realized intervention
 coverage remains `NOT EXECUTED`.
 
 The frozen fixture SHA-256 is
-`1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44` and the
-protocol SHA-256 is
-`e4a007872e0fc0951f25dada129cc5eeb76358720c017b9ab76bc29f19fd1aee`. The
+`1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44`. The
+protocol SHA-256 before the native references were bound is
+`9d3fe6b417f23e7f69a97d650669ee1247cd097db21da8723dbaa606533addc5`; the current
+frozen SHA-256 is given below. The
 protocol declares all root-action metrics and matched contrasts, prohibits
 mixture fitting and winner selection, defines the minimum eligible mass, and
 records the small synthetic sample rationale and inference limits. It binds
@@ -131,7 +132,10 @@ Deterministic CSV, Markdown, and SVG outputs are under
 Their manifest SHA-256 is
 `7d8059486a1d9cafad748ac43aa4ddb34a0769247a787d40cbae49191b62b3d5`.
 
-Regenerate both files with:
+The files were originally produced with the commands below. Only the first one
+is safe to run again: the two `freeze_prospective_economic_v3_references.py`
+calls rewrite the frozen protocol in place, and the solver and evaluation steps
+need native binaries whose exact bytes are not retained in the repository.
 
 ```sh
 python3 research/strategy_generalization/generate_prospective_economic_v3_factorial.py
@@ -140,6 +144,17 @@ python3 research/strategy_generalization/run_prospective_economic_v3_references.
 python3 research/strategy_generalization/freeze_prospective_economic_v3_references.py
 python3 research/strategy_generalization/run_prospective_economic_v3_development_evaluation.py
 ```
+
+## Evaluator supersession
+
+The protocol binds the evaluator source that produced the development results.
+The evaluator was later hardened so that its single-context entry point also
+compares the native tree and ranges with the fixture. The protocol and results
+are unchanged; the record
+`research/strategy_generalization/results/prospective-economic-factorial-protocol-v3-supersession-1.json`
+names both source hashes. Protocol v3 is therefore NOT EXECUTABLE with the
+current evaluator, and any validation or final-test run needs a new protocol
+generation frozen beforehand.
 
 ## Execution gate and limitations
 
