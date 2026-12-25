@@ -139,6 +139,27 @@ def _validate_native_tree_settings(manifest: dict[str, Any], context: dict[str, 
              f"tree settings differ from frozen fixture for {context_id}")
 
 
+def _validate_context_game(
+    context: dict[str, Any],
+    manifest: dict[str, Any],
+    ranges: Any,
+    action_mapping: dict[str, str],
+) -> None:
+    """Require the native tree and seat-ordered ranges to describe the fixture game."""
+    context_id = context["context_id"]
+    _require(sorted(_board_cards(manifest.get("board"))) ==
+             sorted(_board_cards(context.get("board"))),
+             f"manifest board differs from frozen fixture for {context_id}")
+    _validate_native_tree_settings(manifest, context)
+    _require(isinstance(ranges, (list, tuple)) and len(ranges) == 2,
+             f"seat-ordered weighted ranges are missing for {context_id}")
+    _require(list(ranges) == [context.get("range0"), context.get("range1")],
+             f"seat-ordered ranges differ from frozen fixture for {context_id}")
+    if "action_mapping" in context:
+        _require(_validate_action_mapping(context["action_mapping"]) == action_mapping,
+                 "context action mapping differs from the frozen protocol mapping")
+
+
 def _canonical_json_sha256(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
                          allow_nan=False).encode("utf-8")
@@ -430,6 +451,7 @@ def evaluate_development_context(
         action_mapping=action_mapping,
         require_complete_development_split=False,
     )
+    _validate_context_game(context, manifest, ranges, action_mapping)
     _require(native_lane_binary_path is not None and native_lane_binary_path.is_file(),
              "native lane binary path is required for provenance verification")
     _require(sha256_file(native_lane_binary_path) == native_lane_binary_sha256,
@@ -576,9 +598,6 @@ def evaluate_development_contexts(
              "native lane binary differs from the frozen identity")
     output_dirs = _preflight_context_output_dirs(output_dir, context_ids)
     for context in contexts:
-        if "action_mapping" in context:
-            _require(_validate_action_mapping(context["action_mapping"]) == action_mapping,
-                     "context action mapping differs from the frozen protocol mapping")
         _require(context.get("hero_seat") in (0, 1) and
                  context.get("opponent_seat") == 1 - context["hero_seat"],
                  "development context has inconsistent hero/opponent seats")
@@ -601,20 +620,12 @@ def evaluate_development_contexts(
                  f"profile hash differs for {context['context_id']}")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
-        _require(sorted(_board_cards(manifest.get("board"))) ==
-                 sorted(_board_cards(context.get("board"))),
-                 f"manifest board differs from frozen fixture for {context['context_id']}")
-        _validate_native_tree_settings(manifest, context)
+        _validate_context_game(context, manifest, artifact.get("ranges"), action_mapping)
         _require(manifest.get("tree_hash") == profile.get("tree_hash") and
                  profile.get("strategy_hash") == canonical_profile_hash(profile),
                  f"tree/profile identity differs for {context['context_id']}")
         root = _action_row(profile, int(context["hero_seat"]))
         _legal_action_mapping(action_mapping, root["action_ids"])
-        ranges = artifact.get("ranges")
-        _require(isinstance(ranges, (list, tuple)) and len(ranges) == 2,
-                 f"seat-ordered weighted ranges are missing for {context['context_id']}")
-        _require(list(ranges) == [context.get("range0"), context.get("range1")],
-                 f"seat-ordered ranges differ from frozen fixture for {context['context_id']}")
 
     results: list[dict[str, Any]] = []
     for context in contexts:
