@@ -319,11 +319,18 @@ def evaluate_hybrid_matrix(
     dominance, equivalence = summarize_candidate_economics(matrix, tuple(opponent_models))
     # Compute report deltas only after all reference controls have been added.
     # The target category argmax is the declared reference for every candidate,
-    # including the target solver and transferred-policy controls.
+    # including the target solver and transferred-policy controls. The controls
+    # are optional: the no-intervention row is the same argmax policy at the
+    # hero seat, so it is the reference when the argmax control is absent.
+    reference_id, reference_label = (
+        ("target_category_argmax", "target_category_argmax")
+        if "target_category_argmax" in matrix
+        else ("none", "no-intervention (none)")
+    )
     deltas = {
         candidate_id: {
             model_id: matrix[candidate_id][model_id]
-            - matrix["target_category_argmax"][model_id]
+            - matrix[reference_id][model_id]
             for model_id in opponent_models
         }
         for candidate_id in matrix
@@ -370,7 +377,7 @@ def evaluate_hybrid_matrix(
         # despite the legacy field name.
         "absolute_delta_vs_argmax_chips": deltas,
         "delta_semantics": (
-            "signed candidate root EV minus target_category_argmax root EV, in chips"
+            f"signed candidate root EV minus {reference_label} root EV, in chips"
         ),
         "report_correction": {
             "scope": "signed deltas and all-candidate finite-model dominance/equivalence",
