@@ -3241,14 +3241,15 @@ endif()
 
 # Hang guards for cases that reach a third or more of their limit on the slower
 # hosted runners when run alone, so neighbours on the same CPUs cannot turn
-# them into timeouts.
+# them into timeouts. The two WOP matrices take about twice as long under
+# --parallel on macOS Intel (held-out: 534 s measured), hence 900.
 foreach(_pe_budget
         pe_preflop_tree_flop_resolves_with_mpf:1800
         plo4_certify_full_range:900
         test_akq_game:600
         test_cfr_chance_nodes:600
-        test_wop_vad_heldout_games:600
-        test_wop_vad_exhaustive_games:600
+        test_wop_vad_heldout_games:900
+        test_wop_vad_exhaustive_games:900
         test_extended_analytical_games:600
         test_draw_exact_hu_oracle:600
         test_joker_macro:90
