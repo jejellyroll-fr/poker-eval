@@ -33,9 +33,6 @@ from solver_profiles import SolverProfileError, canonical_profile_hash
 _MODEL_COUNT_WORDS = {7: "seven", 8: "eight"}
 
 
-_MODEL_COUNT_WORDS = {7: "seven", 8: "eight"}
-
-
 def _one_hot_candidate(
     target: dict[str, Any],
     rows_profile: dict[str, Any],
