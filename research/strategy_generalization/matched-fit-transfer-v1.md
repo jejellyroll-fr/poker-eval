@@ -24,15 +24,20 @@ frequencies separate.
 
 ## Result
 
-The 20 matched nodes have full candidate coverage. Rule budgets range from two
-to three predicates, matched within each node. Target-fit local regret ranges
-from `0` to `1.629939993` chips. Source-transfer local regret ranges from `0`
-to `11.857092640` chips; the node-wise additional transfer regret ranges from
-`0` to `11.857092640` chips. Source transfer has greater local regret than
-target fit in 3 nodes and equal regret in 17; none is lower under this
-particular argmax generator and selected profile pair. These are bounded
-per-node findings, not an estimate over boards, trees, positions or opponent
-populations.
+The 20 matched nodes have full candidate coverage under both mappings. Rule
+budgets range from two to three predicates, matched within each node.
+Target-fit local regret ranges from `0` to `1.629939993` chips. Source transfer
+depends on the mapping arm:
+
+| Mapping arm | Source-transfer and additional regret (chips) | Nodes above target fit | Equal | Below |
+| --- | --- | --- | --- | --- |
+| Certified decision signature (used by the certified policy) | `0` to `7.442930812` | 2 | 18 | 0 |
+| Identity node ID (former numeric join) | `0` to `11.857092640` | 3 | 17 | 0 |
+
+The larger identity-arm figure comes from joining target node 15 to source node
+15, a pairing the certified mapping does not use. These are bounded per-node
+findings for this argmax generator and profile pair, not an estimate over
+boards, trees, positions or opponent populations.
 
 Target-fit signed EV deltas from target solver frequencies range from
 `+0.880443447` to `+41.209243639` chips across nodes. Under both node mappings,
@@ -41,7 +46,10 @@ Signed EV deltas are not inferred from NashConv, and no root-level economic
 loss is claimed. These are conditional action EVs on target rows, not
 out-of-sample generalization estimates.
 
-The certified decision-signature resolver's per-combo action distributions
+The report derives its certification status from the node comparisons: it is
+`verified_exact_match` only when every target node resolves, uses the certified
+source node and gives every combo the certified action. The certified
+decision-signature resolver's per-combo action distributions
 match all 20 regenerated policy nodes exactly in canonical-v2 evidence
 (`solver-complete-policy-transfer-canonical-v2.json`): 20 exact matches, zero
 mismatches, zero rejected nodes. The evidence records transferred strategy

@@ -4,11 +4,14 @@ import copy
 import json
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+import matched_fit_transfer
 from candidate_replay import evaluate_candidate
 from decision_signature_mapping import (
     MappingResolutionError,
@@ -25,6 +28,24 @@ from matched_fit_transfer import (
     evaluate,
 )
 from solver_profile_transfer import build_source_candidate, build_transfer_rows
+
+
+def certification_with(mutate) -> dict:
+    """Run the report against a modified copy of the complete-policy artifact."""
+    artifact = json.loads(
+        matched_fit_transfer.COMPLETE_TRANSFER_REPORT.read_text(encoding="utf-8")
+    )
+    mutate(next(e for e in artifact["experiments"]
+                if e["experiment_id"] == "v4-profile0-to-v3-profile1"))
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "artifact.json"
+        path.write_text(json.dumps(artifact), encoding="utf-8")
+        with mock.patch.object(matched_fit_transfer, "COMPLETE_TRANSFER_REPORT", path):
+            return evaluate()["certification_artifact"]
+
+
+def node15(experiment: dict) -> dict:
+    return next(n for n in experiment["nodes"] if n["node"] == 15)
 
 
 def profiles() -> tuple[dict, dict, list[dict]]:
@@ -215,6 +236,73 @@ class DecisionSignatureMappingTests(unittest.TestCase):
                          "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec")
         self.assertTrue(any("baselines are absent" in item
                             for item in report["limitations"]))
+
+    def test_certification_status_follows_the_node_comparisons(self) -> None:
+        def flip_rules(experiment: dict) -> None:
+            for rule in node15(experiment)["category_rules"]:
+                rule["target_action"] = 1 - rule["target_action"]
+
+        cases = (
+            ("missing node", lambda e: e["nodes"].remove(node15(e)),
+             "incomplete", "rejected_count"),
+            ("other source node", lambda e: node15(e).update(source_node=0),
+             "mismatch", "mismatch_count"),
+            ("other actions", flip_rules, "mismatch", "mismatch_count"),
+        )
+        for label, mutate, status, counter in cases:
+            with self.subTest(label):
+                report = certification_with(mutate)
+                self.assertEqual(report["status"], status)
+                self.assertEqual(report["node_count"], 20)
+                self.assertEqual(report["exact_match_count"], 19)
+                self.assertEqual(report[counter], 1)
+
+    def test_certification_counts_unresolved_target_nodes(self) -> None:
+        mappings = [m for m in matched_fit_transfer._mapping_for_target()
+                    if m["target_action_ids"] != ["fold", "call-all-in"]]
+        with mock.patch.object(matched_fit_transfer, "_mapping_for_target",
+                               return_value=mappings):
+            report = evaluate()["certification_artifact"]
+        self.assertEqual(report["status"], "incomplete")
+        self.assertEqual(report["node_count"], 20)
+        self.assertGreater(report["rejected_count"], 0)
+        self.assertEqual(report["exact_match_count"] + report["rejected_count"], 20)
+
+    def test_certification_rejects_foreign_or_malformed_artifacts(self) -> None:
+        cases = (
+            ("source ranges", lambda e: e["source_profile"].update(
+                ranges=e["target_profile"]["ranges"]), "source row fixtures"),
+            ("target strategy", lambda e: e["target_profile"].update(
+                strategy_hash="sha256:" + "0" * 64), "target row fixtures"),
+            ("unsupported", lambda e: e.update(status="unsupported"),
+             "no certified transferred policy"),
+            ("foreign certificate", lambda e: e["transferred_profile"][
+                "certificate"].update(strategy_hash="sha256:" + "0" * 64),
+             "certificate does not match"),
+            ("duplicate node", lambda e: e["nodes"].append(node15(e)),
+             "duplicate or unknown"),
+            ("unknown node", lambda e: e["nodes"].append(
+                {**node15(e), "node": 999}), "duplicate or unknown"),
+            ("repeated rule", lambda e: node15(e)["category_rules"].append(
+                node15(e)["category_rules"][0]), "repeats a category rule"),
+        )
+        for label, mutate, message in cases:
+            with self.subTest(label), self.assertRaisesRegex(ValueError, message):
+                certification_with(mutate)
+
+    def test_action_map_may_merge_or_skip_target_actions(self) -> None:
+        candidate = {"rules": [{"action_scores": {"0": 1, "1": 0, "2": 0}}],
+                     "legal_actions": [0, 1, 2]}
+        mapped = _map_candidate_actions(candidate, {0: 2, 1: 2, 2: 0}, {0, 1, 2})
+        self.assertEqual(mapped["legal_actions"], [0, 1, 2])
+        self.assertEqual(mapped["rules"][0]["action_scores"],
+                         {"0": 0, "1": 0, "2": 1})
+
+    def test_committed_report_matches_the_generator(self) -> None:
+        committed = json.loads(
+            matched_fit_transfer.REPORT_PATH.read_text(encoding="utf-8")
+        )
+        self.assertEqual(evaluate(), committed)
 
     def test_incompatible_tree_sizing_is_rejected(self) -> None:
         source, target, _ = profiles()
