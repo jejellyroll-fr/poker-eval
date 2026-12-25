@@ -88,6 +88,18 @@ before validation. The manifest binds the parent v2 reference-generation
 plan, r1 run manifest, runner, native lane, and donor/fallback identities; its
 own canonical self-hash and generator source hashes are also recorded.
 
+## Limitation of physical generation 6: one-combo hero ranges
+
+All 150 contexts give the hero a single-combo range, so any native opponent
+solve plays against a publicly known hand. In 78 of the 144 positive contexts
+the hero wins every compatible showdown, and in 84 it is never beaten (wins or
+ties). The 24 matched quads call-removal contexts all belong to the first group:
+card removal cannot change their showdown value, so their high-minus-low
+contrast is expected to be zero by construction and is evidence neither for nor
+against a blocker effect. Generation 6 and its descendants therefore stay NOT
+EXECUTABLE. A blocker test needs a new protocol generation with multi-combo
+hero ranges, opponent holdings that beat some of them, and fresh test contexts.
+
 ## Design generation 2
 
 The current design is generation 1 plus
