@@ -100,6 +100,42 @@ def test_supported_pair_rejects_candidate_certificate_for_another_policy(field: 
         summarize_transfer_report(report, "a" * 64)
 
 
+@pytest.mark.parametrize("mutation,pattern", [
+    ("negative_br", "negative BR"),
+    ("nashconv_mismatch", "NashConv disagrees"),
+    ("exploitability_mismatch", "exploitability disagrees"),
+])
+def test_certificate_rejects_negative_or_inconsistent_br_metrics(mutation, pattern):
+    source = ROOT / "research" / "strategy_generalization" / "results" / \
+        "solver-complete-policy-transfer-canonical-v2.json"
+    report = json.loads(source.read_text())
+    pair = next(item for item in report["experiments"] if item["status"] == "supported")
+    certificate = pair["target_profile"]["certificate"]
+    if mutation == "negative_br":
+        certificate["br_gap_chips"][0] = -1.0
+    elif mutation == "nashconv_mismatch":
+        certificate["nashconv_chips"] += 1.0
+    else:
+        certificate["exploitability_chips"] += 1.0
+    with pytest.raises(MultiContextError, match=pattern):
+        summarize_transfer_report(report, "a" * 64)
+
+
+@pytest.mark.parametrize("bad_report", [None, {"schema": "pe-strategy-generalization-complete-policy-transfer/v1", "experiments": [None]}])
+def test_malformed_report_entries_raise_domain_errors(bad_report):
+    with pytest.raises(MultiContextError):
+        summarize_transfer_report(bad_report, "a" * 64)
+
+
+def test_missing_experiment_id_raises_domain_error():
+    source = ROOT / "research" / "strategy_generalization" / "results" / \
+        "solver-complete-policy-transfer-canonical-v2.json"
+    report = json.loads(source.read_text())
+    del report["experiments"][0]["experiment_id"]
+    with pytest.raises(MultiContextError, match="experiment_id"):
+        summarize_transfer_report(report, "a" * 64)
+
+
 @pytest.mark.parametrize("field", ["strategy_hash", "range_hashes"])
 def test_any_pair_rejects_target_certificate_for_another_policy(field: str):
     source = ROOT / "research" / "strategy_generalization" / "results" / \
@@ -113,3 +149,35 @@ def test_any_pair_rejects_target_certificate_for_another_policy(field: str):
         certificate[field] = list(reversed(certificate[field]))
     with pytest.raises(MultiContextError, match="provenance"):
         summarize_transfer_report(report, "a" * 64)
+
+
+@pytest.mark.parametrize("nodes", [[None], ["node"], 5, {"mapping_id": "m"}])
+def test_malformed_nodes_raise_domain_errors(nodes):
+    source = ROOT / "research" / "strategy_generalization" / "results" / \
+        "solver-complete-policy-transfer-canonical-v2.json"
+    report = json.loads(source.read_text())
+    report["experiments"][0]["nodes"] = nodes
+    with pytest.raises(MultiContextError, match="nodes must be a list of objects"):
+        summarize_transfer_report(report, "a" * 64)
+
+
+def test_rejects_reports_that_would_distort_the_summary() -> None:
+    base = json.loads((ROOT / "research" / "strategy_generalization" / "results" /
+                       "solver-complete-policy-transfer-canonical-v2.json").read_text())
+    cases = (
+        (lambda e: e.append(copy.deepcopy(e[0])), "repeats an experiment_id"),
+        (lambda e: e[0].update(uncovered_rows=1), "cover every target combo"),
+        (lambda e: e[0].update(uncovered_categories=[3]), "cover every target combo"),
+        (lambda e: [e[0].pop(key) for key in (
+            "total_combo_columns", "changed_combo_columns", "uncovered_rows")],
+         "cover every target combo"),
+        (lambda e: e[0]["source_profile"].update(certificate_nashconv_chips=-5),
+         "nonnegative"),
+        (lambda e: e[0]["source_profile"].update(certificate_nashconv_chips=10 ** 400),
+         "finite numeric"),
+    )
+    for mutate, message in cases:
+        report = copy.deepcopy(base)
+        mutate(report["experiments"])
+        with pytest.raises(MultiContextError, match=message):
+            summarize_transfer_report(report, "0" * 64)

@@ -28,9 +28,12 @@ on:
     - cron: '0 3 * * 1'
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
 concurrency:
-  group: release-check-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -60,7 +63,7 @@ jobs:
           CIBW_BUILD: "cp311-*"
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
           # Exercise the installed wheel, not the source tree (#301).
-          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py"
+          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py"
 
       - name: Verify built wheel license and notice files
         run: python3 ci/verify_release_asset_notices.py wheelhouse
@@ -80,6 +83,10 @@ jobs:
         with:
           release: "15.2"
           usesh: true
+          # Each VM image cache is about 1 GB and one written by a pull request
+          # serves that pull request only: they filled the 10 GB repository
+          # quota and would evict every other cache, the compiler cache first.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
           prepare: pkg install -y cmake gmake
           run: |
             cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
