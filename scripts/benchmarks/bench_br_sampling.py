@@ -79,7 +79,7 @@ def measure(binary, spot, args, seed, br_flags, out_json):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--build", required=True, help="CMake build directory")
     ap.add_argument("--iterations", type=int, default=500)
     ap.add_argument("--samples", type=int, default=4,
