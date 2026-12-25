@@ -5,7 +5,8 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 
 profile_dir="${1:-research/strategy_generalization/results/opponent-robustness-v1/combined-profiles}"
-certificate_dir="${2:-research/strategy_generalization/results/opponent-robustness-v1/native-certificates}"
+default_certificate_dir="research/strategy_generalization/results/opponent-robustness-v1/native-certificates"
+certificate_dir="${2:-$default_certificate_dir}"
 manifest="research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json"
 mkdir -p "$certificate_dir"
 
@@ -25,6 +26,10 @@ done
 [[ "$count" -eq 24 ]] || { echo "Expected 24 profiles, certified $count" >&2; exit 1; }
 echo "Wrote $count native certificates to $certificate_dir"
 
-python3 research/strategy_generalization/opponent_robustness.py \
-    --output research/strategy_generalization/results/opponent-robustness-v1.json
-python3 research/strategy_generalization/verify_opponent_robustness_certificates.py
+# The report embeds the certificates of the default directory only, so a run
+# into another directory verifies its own output and leaves the report alone.
+if [[ "$certificate_dir" -ef "$default_certificate_dir" ]]; then
+    python3 research/strategy_generalization/opponent_robustness.py \
+        --output research/strategy_generalization/results/opponent-robustness-v1.json
+fi
+python3 research/strategy_generalization/verify_opponent_robustness_certificates.py "$certificate_dir"
