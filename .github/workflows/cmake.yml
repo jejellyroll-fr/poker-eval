@@ -164,11 +164,12 @@ jobs:
 
     - name: Stress Linux crash regressions
       if: runner.os == 'Linux'
-      run: >-
-        ctest --preset ${{ matrix.preset }}
-        --output-on-failure
-        --repeat until-fail:20
-        -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
+      shell: bash
+      run: |
+        # A pattern that matches only some of the names still passes.
+        ctest --preset ${{ matrix.preset }} -N -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$' | grep -qx 'Total Tests: 2'
+        ctest --preset ${{ matrix.preset }} --output-on-failure --no-tests=error \
+          --repeat until-fail:20 -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
     
     # Same rule as the other legs: the `slow` group is skipped on a pull request
     # (117 s of the 317 s this suite cost on Linux GCC) and kept everywhere else.
@@ -176,10 +177,11 @@ jobs:
     - name: Test
       shell: bash
       run: |
+        echo "CPUs: $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-unknown}")"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 -LE slow
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error -LE slow
         else
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error
         fi
 
     # One leg, on the tree it has just built: every Python test that needs
