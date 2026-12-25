@@ -22,6 +22,8 @@ import os
 import random
 import sys
 import unittest
+from collections import Counter
+from functools import lru_cache
 
 try:
     # An installed wheel ships pokereval.py next to the extension.
@@ -112,8 +114,138 @@ def poker_rank_key(cards):
 
 
 def lowball_27_key(cards):
-    """2-7 lowball: the worst poker hand wins, so the key to minimise is the poker rank itself."""
-    return poker_rank_key(cards)
+    """Five-card 2-7 key, smallest first. An ace is always fourteen.
+
+    Classify multiplicities and suits directly. In particular A2345 is
+    never a straight, even when suited. Within each category the tuple
+    lists the ranks that decide ties, in decreasing significance.
+    """
+    ranks = tuple(sorted((ace_high(card) for card in cards), reverse=True))
+    return _low27_rank_key(ranks, len({card[1] for card in cards}) == 1)
+
+
+@lru_cache(maxsize=None)
+def _low27_rank_key(ranks, flush):
+    counts = Counter(ranks)
+    shape = sorted(counts.values(), reverse=True)
+    straight = len(counts) == 5 and ranks[0] - ranks[-1] == 4
+    ordered = tuple(sorted(counts, key=lambda rank: (counts[rank], rank), reverse=True))
+    if straight and flush:
+        return 8, (ranks[0],)
+    if shape == [4, 1]:
+        return 7, ordered
+    if shape == [3, 2]:
+        return 6, ordered
+    if flush:
+        return 5, ordered
+    if straight:
+        return 4, (ranks[0],)
+    if shape == [3, 1, 1]:
+        return 3, ordered
+    if shape == [2, 2, 1]:
+        return 2, ordered
+    if shape == [2, 1, 1, 1]:
+        return 1, ordered
+    return 0, ordered
+
+
+def best_lowball_27_key(cards):
+    """Best five of a five-, six-, or seven-card holding."""
+    return min(lowball_27_key(five) for five in itertools.combinations(cards, 5))
+
+
+class Low27ReferenceTest(unittest.TestCase):
+    def test_category_distribution(self):
+        # Nine consecutive rank sequences, 23456 through TJQKA. A2345
+        # is deliberately absent. Count suit assignments independently.
+        from math import comb
+        sequences = 13 - 4
+        distinct = comb(13, 5) - sequences
+        expected = (
+            distinct * (4**5 - 4),
+            13 * comb(4, 2) * comb(12, 3) * 4**3,
+            comb(13, 2) * comb(4, 2)**2 * 11 * 4,
+            13 * comb(4, 3) * comb(12, 2) * 4**2,
+            sequences * (4**5 - 4),
+            distinct * 4,
+            13 * comb(4, 3) * 12 * comb(4, 2),
+            13 * 12 * 4,
+            sequences * 4,
+        )
+        self.assertEqual(expected, (1303560, 1098240, 123552, 54912, 9180, 5112, 3744, 624, 36))
+        counts = [0] * 9
+        for five in itertools.combinations(deck(), 5):
+            counts[lowball_27_key(five)[0]] += 1
+        self.assertEqual(tuple(counts), expected)
+        self.assertEqual(sum(counts), 2598960)
+
+    def test_wheel_and_kickers(self):
+        wheel = 'As 2d 3c 4h 5s'.split()
+        pair = 'Kc Kd 3h 4s 6s'.split()
+        suited = 'As 2s 3s 4s 5s'.split()
+        self.assertEqual(lowball_27_key(wheel), (0, (14, 5, 4, 3, 2)))
+        self.assertEqual(lowball_27_key(suited), (5, (14, 5, 4, 3, 2)))
+        self.assertEqual(poker_rank_key(wheel), (4, (5,)))
+        self.assertLess(lowball_27_key(wheel), lowball_27_key(pair))
+        self.assertGreater(lowball_27_key(suited), lowball_27_key(pair))
+        self.assertEqual(lowball_27_key('2c 3d 4h 5s 6c'.split()), (4, (6,)))
+        self.assertEqual(lowball_27_key('2s 3s 4s 5s 6s'.split()), (8, (6,)))
+        self.assertLess(lowball_27_key('7c 5d 4h 3s 2c'.split()),
+                        lowball_27_key('7d 6h 4s 3c 2d'.split()))
+        self.assertLess(lowball_27_key('2c 2d 5h 7s 9c'.split()),
+                        lowball_27_key('3c 3d 4h 6s 8c'.split()))
+
+    def test_real_binding_against_reference(self):
+        pe = PokerEval()
+        wheel = 'As 2d 3c 4h 5s'.split()
+        pair = 'Kc Kd 3h 4s 6s'.split()
+        suited = 'As 2s 3s 4s 5s'.split()
+        for game in ('lowball27', 'l27', '27_triple_draw', '27td'):
+            for first, other, winner in ((wheel, pair, 0),
+                                         (suited, 'Kc Kd 3h 4d 6c'.split(), 1)):
+                for hands, seat in (([first, other], winner), ([other, first], 1 - winner)):
+                    with self.subTest(game=game, hands=hands):
+                        self.assertEqual(pe.winners(game=game, pockets=hands, board=[]), {'low': [seat]})
+                        result = pe.poker_eval(game=game, pockets=hands, board=[])
+                        self.assertEqual(result['info'][0], 1)
+                        self.assertEqual(result['eval'][seat]['winlo'], 1)
+        high = pe.winners(game='5draw_std', pockets=[wheel, pair], board=[])
+        self.assertEqual(high, {'hi': [0]})
+
+    def test_seeded_rank_comparisons(self):
+        # Compare actual winners and equity counters for both routes. A fixed
+        # seed makes any failure reproducible. Equal ranks must split.
+        pe = PokerEval()
+        rng = random.Random(756)
+        for _ in range(500):
+            hands = deal(rng, 2, 5)
+            expected = best_indices([lowball_27_key(hand) for hand in hands])
+            for game in ('lowball27', '27_triple_draw'):
+                with self.subTest(game=game, hands=hands):
+                    self.assertEqual(pe.winners(game=game, pockets=hands, board=[]), {'low': expected})
+                    result = pe.poker_eval(game=game, pockets=hands, board=[])
+                    self.assertEqual(result['info'][0], 1)
+                    for seat in range(2):
+                        field = ('tie' if len(expected) == 2 else 'win') if seat in expected else 'lose'
+                        self.assertEqual(result['eval'][seat][field + 'lo'], 1)
+        tied = ['2h 3d 4c 5s 7h'.split(), '2d 3c 4s 5h 7d'.split()]
+        self.assertEqual(lowball_27_key(tied[0]), lowball_27_key(tied[1]))
+        for game in ('lowball27', '27_triple_draw'):
+            self.assertEqual(pe.winners(game=game, pockets=tied, board=[]), {'low': [0, 1]})
+
+    def test_best_five_reference_and_permutations(self):
+        cases = (
+            ('As 2d 3c 4h 5s 6d 7c', (0, (7, 5, 4, 3, 2))),
+            ('2s 3s 4s 5s 6s Kd Qh', (0, (12, 5, 4, 3, 2))),
+            ('2c 2d 2h 3s 3c 3d 4h', (2, (3, 2, 4))),
+        )
+        for text, expected in cases:
+            cards = text.split()
+            with self.subTest(cards=cards):
+                self.assertEqual(best_lowball_27_key(cards), expected)
+                self.assertEqual(best_lowball_27_key(list(reversed(cards))), expected)
+                rotated = [card[0] + 'hdcs'[('hdcs'.index(card[1]) + 1) % 4] for card in cards]
+                self.assertEqual(best_lowball_27_key(rotated), expected)
 
 
 def badugi_key(cards):
