@@ -1,6 +1,6 @@
 {
-  "current_artifact_id": "prospective-economic-factorial-v21-physical-generation-4.json",
-  "current_generation": 4,
+  "current_artifact_id": "prospective-economic-factorial-v21-physical-generation-6.json",
+  "current_generation": 6,
   "generations": [
     {
       "artifact_id": "prospective-economic-factorial-v21-physical-generation-1-superseded.json",
@@ -1120,6 +1120,7 @@
         "strong_non_nut": "MATERIALIZED_RAW_BLOCKER_PAIR; CALL_CLASS_PENDING_NATIVE_POLICY"
       },
       "supersedes_generation_4_sha256": "8d6d44a9a1f96987e645d70caf3b859235343645c9bac25526d7a2586c6a6467",
+      "supersession_reason": "Superseded by generation 6: PRNG fixture sampling is replaced with SHA-256 domain-separated keyed card ordering.",
       "total_board_proposals": 101,
       "unresolved_board_family_units": 0
     },

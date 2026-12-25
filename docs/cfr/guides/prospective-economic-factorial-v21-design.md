@@ -53,26 +53,27 @@ unsupported unless a separately identified tree is generated.
 The `generate_prospective_economic_v21_design.py` command deterministically
 writes the abstract design manifest. The separate
 `generate_prospective_economic_v21_fixture.py` command writes physical
-outcome-blind contexts. Generation 4 proposes boards from declared
-stratum-specific shapes, uses the abstract family seed with one deterministic
-RNG stream, rejects duplicate boards, and stops after 10,000 board proposals
-per family. It then verifies exact PLO4 ranks and matched same-core blocker
-pairs. The compact generation-history manifest preserves prior generation IDs,
-SHA-256 values, per-family attempt records, caps, and supersession reasons;
-the superseded raw JSON exports are not included. Generations 2 and 3 were
-superseded: generation 2 used an incorrect
-board-only nuts test, and generation 3's repeated rank templates caused
-canonical-board duplicates. Generation 4
-corrects nuts to exclude all four hero cards when enumerating compatible
-opponent holdings. The constructive `nut_full_house` witness has board
-`Ah As Kd 7c 2h`, hero `Kc Ks Ac Qc`, and rank A-full-of-K `(6, 12, 11)`.
-Exhaustive compatible two-private-pair enumeration gives the same maximum;
-the independent audit also found 820 tied four-card holdings among 123,410
-legal opponent holdings. Generation 4 materialized all 72 board families,
-144 positive contexts, and six controls. The materialized artifact is
-`research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-4.json`;
-its detached SHA-256, family search log, and progress checkpoint sit beside it.
-Each artifact records parent lineage and search records.
+outcome-blind contexts. The materializer proposes boards from declared
+stratum-specific shapes, orders cards with SHA-256 domain-separated keys derived
+from the abstract family seed, rejects duplicate boards, and stops after 10,000
+board proposals per family. It then verifies exact PLO4 ranks and matched
+same-core blocker pairs. Full-house strata are classified against the frozen
+positive-weight opponent range after excluding the board and all four hero
+cards. The constructive `nut_full_house` witness has board `Ah As Kd 7c 2h`,
+hero `Kc Ks Ac Qc`, and rank A-full-of-K `(6, 12, 11)`. Exhaustive compatible
+two-private-pair enumeration gives the same maximum; the independent audit also
+found 820 tied four-card holdings among 123,410 legal opponent holdings.
+
+The current artifact is generation 6,
+`research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6.json`,
+with 72 board families, 144 positive contexts, and six controls. Its detached
+SHA-256 and progress checkpoint sit beside it. Generations 1 to 5 are
+superseded and must not be executed. Generation 2 used an incorrect board-only
+nuts test, generation 3's repeated rank templates caused canonical-board
+duplicates, generation 4 misclassified full-house strata, and generation 5 used
+PRNG sampling. The compact generation-history manifest records every
+generation's ID, SHA-256, and supersession reason; the raw exports of
+generations 1 to 3 are not included.
 
 No native trees, policy profiles, candidate outcomes, or validation/final
 results were generated. Raw blocker mass in these fixtures measures card

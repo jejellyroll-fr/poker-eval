@@ -10,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
+import generate_prospective_economic_v21_fixture as fixture_generator
 import materialize_prospective_economic_v21 as physical
 import prospective_economic_v21_design as design
 
@@ -205,3 +206,25 @@ def test_generation_six_artifacts_bind_hashes_and_report_scope() -> None:
             assert row["hero_compatible_best_opponent_rank"]
             assert row["weighted_range_effective_nuts_rank"]
 
+
+
+def test_generation_history_points_at_the_generation_the_generator_writes() -> None:
+    fixtures = ROOT / "research/strategy_generalization/fixtures"
+    history_path = fixtures / (
+        "prospective-economic-factorial-v21-physical-generation-history.json"
+    )
+    history = json.loads(history_path.read_bytes())
+    generations = history["generations"]
+    assert [item["generation"] for item in generations] == list(
+        range(1, len(generations) + 1)
+    )
+    current = generations[-1]
+    output = fixture_generator.OUTPUT
+    assert history["current_generation"] == current["generation"]
+    assert history["current_artifact_id"] == current["artifact_id"] == output.name
+    assert current["artifact_sha256"] == hashlib.sha256(output.read_bytes()).hexdigest()
+    assert "supersession_reason" not in current
+    assert all(item.get("supersession_reason") for item in generations[:-1])
+    detached = history_path.with_suffix(history_path.suffix + ".sha256").read_text().split()
+    assert detached == [hashlib.sha256(history_path.read_bytes()).hexdigest(),
+                        history_path.name]
