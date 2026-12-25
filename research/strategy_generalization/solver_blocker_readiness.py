@@ -163,6 +163,24 @@ def _check_campaign_policies(
     return not invalid, invalid
 
 
+def _reference_policy_status(documents: tuple[Any, ...]) -> str:
+    """Say how far from equilibrium the audited solver profiles are."""
+    gaps: list[float] = []
+    for document in documents:
+        profiles = document.get("profiles") if isinstance(document, dict) else None
+        for profile in profiles if isinstance(profiles, list) else ():
+            try:
+                gap = profile["source_profile"]["certificate"]["nashconv_chips"]
+            except (KeyError, TypeError):
+                continue
+            if type(gap) in (int, float) and math.isfinite(gap):
+                gaps.append(gap)
+    measured = (f"certified NashConv {min(gaps):.2f} to {max(gaps):.2f} chips"
+                if gaps else "no NashConv certificate recorded")
+    return ("the solver profiles are frozen bounded-iteration references "
+            f"({measured}), not equilibria")
+
+
 def assess(
     profile_rows: dict[str, Any],
     complete_transfer: dict[str, Any],
@@ -306,7 +324,7 @@ def assess(
     has_opponent_models = (model_artifacts and set(REQUIRED_MODELS).issubset(models)
                            and campaign.get("models_held_out") is True)
     if not has_opponent_models:
-        blockers.append("no held-out nominal/worst-case opponent response-model family beyond the frozen solver policy")
+        blockers.append("no held-out nominal/worst-case opponent response-model family beyond the frozen solver profile, which is not an equilibrium")
     if not has_complete_arms:
         blockers.append("no paired complete blocker-blind, nuts-only, and full blocker candidate policies")
     # There is no validator for blocker-conditioned ranges, continuation values
@@ -321,6 +339,8 @@ def assess(
         "status": status,
         "claim": "No solver-derived blocker-ablation result is available.",
         "emitted_numerical_evidence": False,
+        "reference_policy_status": _reference_policy_status(
+            (profile_rows, *target_profile_rows)),
         "available_artifact_capabilities": supported_inputs,
         "source_profile_row_coverage": {
             "profile_count": len(profiles) if isinstance(profiles, list) else 0,

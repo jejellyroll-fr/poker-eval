@@ -46,6 +46,8 @@ def test_checked_in_solver_rows_are_not_mislabeled_as_blocker_ablation():
     assert report == checked_in
     assert report["status"] == "PARTIAL"
     assert report["emitted_numerical_evidence"] is False
+    assert report["reference_policy_status"].endswith(
+        "(certified NashConv 1.79 to 11.98 chips), not equilibria")
     assert "per-combo conditional action EV rows for source profiles" in report["available_artifact_capabilities"]
     assert "per-combo source policy probabilities" in report["available_artifact_capabilities"]
     assert report["complete_transferred_policy_persisted"] is True
