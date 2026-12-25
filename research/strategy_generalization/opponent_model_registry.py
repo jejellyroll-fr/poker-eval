@@ -149,6 +149,11 @@ def _verified_records(registry: dict[str, Any]) -> list[tuple[OpponentModelRecor
     records = registry.get("records")
     if not isinstance(records, list):
         raise TypeError("opponent model registry records must be a list")
+    # ``from_payload`` also accepts unsealed payloads (round-trips of
+    # ``payload()``); a registry entry must carry its seal, or dropping the
+    # field would let an edited record resolve.
+    if any(not isinstance(raw, Mapping) or not raw.get("record_hash") for raw in records):
+        raise ValueError("opponent model registry record hash is missing")
     return [(from_payload(raw), raw) for raw in records]
 
 
