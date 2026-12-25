@@ -7,6 +7,7 @@ parser, hand evaluator, and canonical JSON policy hash utilities.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 from pathlib import Path
@@ -151,3 +152,20 @@ def build_report(root: Path) -> dict[str, Any]:
             "Historical bounded PLO4 river fixture only; no prospective generalization claim.",
             "The intervention cells are literal fixture identities, not portable semantic rules."],
     }
+
+
+def serialize(report: dict[str, Any]) -> str:
+    return json.dumps(report, indent=2, sort_keys=True) + "\n"
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=root /
+                        "research/strategy_generalization/results/hybrid-policy-oracle-v1.json")
+    args = parser.parse_args()
+    args.output.write_text(serialize(build_report(root)), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

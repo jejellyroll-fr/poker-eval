@@ -14,6 +14,7 @@ from hybrid_oracle_independent import (
     candidate,
     load_inputs,
     matrix,
+    serialize,
 )
 
 
@@ -80,3 +81,8 @@ def test_independent_reach_interaction_and_dominance_report():
     }
     assert len(report["reach_by_subset_and_model"]) == 8
 
+
+def test_persisted_oracle_report_is_reproduced_by_the_generator():
+    path = ROOT / "research/strategy_generalization/results/hybrid-policy-oracle-v1.json"
+    rebuilt = serialize(build_report(ROOT))
+    assert json.loads(path.read_text(encoding="utf-8")) == json.loads(rebuilt)
