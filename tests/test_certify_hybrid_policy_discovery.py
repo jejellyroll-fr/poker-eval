@@ -547,10 +547,12 @@ def test_before_binary_identity(tmp_path):
                 return "0" * 64
         return value
 
-    with patch.object(cert_module, "_digest", side_effect=changed), \
-            patch.object(cert_module, "_run_json") as runner:
-        with pytest.raises(cert_module.SolverProfileError, match="changed before"):
-            cert_module.certify(tmp_path, artifact, executable, workers=1)
+    with (
+        patch.object(cert_module, "_digest", side_effect=changed),
+        patch.object(cert_module, "_run_json") as runner,
+        pytest.raises(cert_module.SolverProfileError, match="changed before"),
+    ):
+        cert_module.certify(tmp_path, artifact, executable, workers=1)
     runner.assert_not_called()
 
 
@@ -603,6 +605,8 @@ def test_native_ev_tolerance(tmp_path):
                 "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
                 "policy_value": {"chips": [manifest["pot"] - value, value]}}
 
-    with patch.object(cert_module, "_run_json", side_effect=fake):
-        with pytest.raises(cert_module.SolverProfileError, match="EV mismatch"):
-            cert_module.certify(tmp_path, artifact, executable, workers=1)
+    with (
+        patch.object(cert_module, "_run_json", side_effect=fake),
+        pytest.raises(cert_module.SolverProfileError, match="EV mismatch"),
+    ):
+        cert_module.certify(tmp_path, artifact, executable, workers=1)
