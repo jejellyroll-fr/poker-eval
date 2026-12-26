@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-# The native executable is copied to a private directory and hash-verified.
 import subprocess  # nosec B404
 import tempfile
 from pathlib import Path
 from typing import Any
 
+# The native executable is copied to a private directory and hash-verified.
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-heldout-v2.json"
 PROTOCOL = ROOT / "research/strategy_generalization/results/prospective-economic-protocol-v2.json"
