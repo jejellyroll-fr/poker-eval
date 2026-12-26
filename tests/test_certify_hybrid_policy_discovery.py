@@ -120,8 +120,8 @@ def _scratch_certification_root(root: Path, output_name="hybrids"):
                      "plo4-solver-two-raise-1-tree-manifest.json")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    build_dir = root / "build"
-    build_dir.mkdir()
+    build_dir = root / "build/release/tools"
+    build_dir.mkdir(parents=True)
     executable = build_dir / "pe-plo4-certify"
     executable.write_bytes(b"mock executable")
     executable.chmod(0o755)
@@ -205,6 +205,16 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
         ledgers.append(first)
 
     assert ledgers[0]["certificates"] == ledgers[1]["certificates"]
+
+
+def test_certification_rejects_noncanonical_executable_before_writing(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+    alternate = tmp_path / "build/other/pe-plo4-certify"
+    alternate.parent.mkdir()
+    shutil.copy2(executable, alternate)
+    with pytest.raises(SolverProfileError, match="release build"):
+        certify(tmp_path, artifact_dir, alternate, workers=1)
+    assert not (artifact_dir / "native-certificates").exists()
 
 
 @pytest.mark.parametrize("override", [

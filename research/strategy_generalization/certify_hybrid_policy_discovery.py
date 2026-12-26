@@ -178,13 +178,12 @@ def certify(
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
     }
     executable = native_executable.resolve(strict=True)
-    allowed_roots = ((root / "build").resolve(), (root / "build-economic").resolve())
+    expected_executable = root / "build/release/tools/pe-plo4-certify"
     _require(
-        executable.name == "pe-plo4-certify"
-        and any(executable.is_relative_to(path) for path in allowed_roots)
+        executable == expected_executable
         and executable.is_file()
         and os.access(executable, os.X_OK),
-        "native certifier must be the built pe-plo4-certify under the repository build directory",
+        "native certifier must be the release build at build/release/tools/pe-plo4-certify",
     )
     manifest_path = (root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                      "plo4-solver-two-raise-1-tree-manifest.json")
@@ -218,8 +217,9 @@ def certify(
     def run(job: tuple[Path, str, str, float, str]) -> dict[str, Any]:
         profile_path, candidate_id, model_id, expected, expected_hash = job
         certificate_path = cert_dir / f"hybrid-{candidate_id}__vs__{model_id}.json"
-        completed = subprocess.run(  # nosec B603: static argv; executable is validated under the build root.
-            _certifier_argv(root, executable, manifest_path, profile_path, range0, range1),
+        completed = subprocess.run(
+            ["./build/release/tools/pe-plo4-certify",
+             *_certifier_argv(root, executable, manifest_path, profile_path, range0, range1)[1:]],
             cwd=root, check=True, capture_output=True, text=True,
         )
         certificate = json.loads(completed.stdout)
