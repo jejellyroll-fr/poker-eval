@@ -30,6 +30,10 @@ reconstruction and decision reach.
 
 `pe-mixed-minimax-regret/v2` solves the declared binary64 values in exact
 rational arithmetic. It groups candidates with identical EV rows and
+rejects integer inputs that cannot be represented exactly as binary64 rather
+than silently rounding distinct EVs to the same value. The independent
+verifier applies the same input requirement and checks the full candidate and
+model identities of both reported EV and regret tables. It
 records each `equivalent_candidate_groups` set. The optimizer enumerates one
 stable representative per equal row, while the independent oracle aggregates
 primal weight across an equivalent row group before deriving a two-row dual

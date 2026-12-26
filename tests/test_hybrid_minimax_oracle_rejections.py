@@ -48,6 +48,24 @@ def test_altered_input_is_rejected_for_its_own_reason(message, mutate):
         verify(matrix, solution)
 
 
+def test_unrepresentable_integer_ev_is_not_silently_rounded():
+    matrix, solution = fixture()
+    matrix["candidate_ev_by_model_chips"]["A"]["passive"] = 2 ** 53 + 1
+    with pytest.raises(OracleError, match="not exactly representable as binary64"):
+        verify(matrix, solution)
+
+
+@pytest.mark.parametrize("field", [
+    "candidate_ev_by_model_chips",
+    "regret_by_pure_candidate_and_model_chips",
+])
+def test_extra_solution_candidate_is_rejected(field):
+    matrix, solution = fixture()
+    solution[field]["extra"] = dict(solution[field]["A"])
+    with pytest.raises(OracleError, match="candidate identity differs"):
+        verify(matrix, solution)
+
+
 @pytest.mark.parametrize("witness,message", [
     ({"passive": 1.0}, "dual witness model identity differs"),
     ({"passive": 1.5, "overfold": -0.5}, "supplied dual witness is infeasible"),

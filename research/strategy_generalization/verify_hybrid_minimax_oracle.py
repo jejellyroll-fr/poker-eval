@@ -54,6 +54,8 @@ def _exact(value: Any, label: str) -> Fraction:
     except (TypeError, ValueError, OverflowError) as error:
         raise OracleError(f"{label} is not a finite number") from error
     _require(math.isfinite(number), f"{label} is not a finite number")
+    _require(not isinstance(value, int) or int(number) == value,
+             f"{label} is not exactly representable as binary64")
     return Fraction(number)
 
 
@@ -92,18 +94,27 @@ def verify(
 
     values = matrix_report.get("candidate_ev_by_model_chips")
     _require(isinstance(values, dict) and bool(values), "EV matrix is missing")
+    _require(all(isinstance(row, dict) and bool(row) for row in values.values()),
+             "EV matrix rows must be nonempty mappings")
     candidates = sorted(values)
     models = sorted(next(iter(values.values())))
     _require(all(set(row) == set(models) for row in values.values()),
              "EV matrix dimensions differ")
-    _require(all(math.isfinite(float(value)) for row in values.values()
-                 for value in row.values()), "EV matrix contains nonfinite values")
+    _require(all(not isinstance(value, float) or math.isfinite(value)
+                 for row in values.values() for value in row.values()),
+             "EV matrix contains nonfinite values")
     exact = {candidate: {model: _exact(values[candidate][model], f"EV {candidate}/{model}")
                          for model in models} for candidate in candidates}
     _require(sorted(solution.get("candidate_ids", [])) == candidates,
              "candidate identity set differs")
     _require(sorted(solution.get("opponent_model_ids", [])) == models,
              "opponent identity set differs")
+    for field in ("candidate_ev_by_model_chips", "regret_by_pure_candidate_and_model_chips"):
+        table = solution.get(field)
+        _require(isinstance(table, dict) and set(table) == set(candidates),
+                 f"{field} candidate identity differs")
+        _require(all(isinstance(row, dict) and set(row) == set(models) for row in table.values()),
+                 f"solution matrix dimensions differ in {field}")
     for candidate in candidates:
         _require(set(solution["candidate_ev_by_model_chips"][candidate]) == set(models),
                  "solution matrix dimensions differ")

@@ -13,6 +13,7 @@ from typing import Any
 
 from mixed_minimax_regret import (
     _artifact_reference,
+    _finite,
     _write_svg,
     solve_mixed_minimax_regret,
 )
@@ -100,7 +101,8 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
         raise ValueError(f"hybrid matrix dimensions differ from its declared models: {path}")
     semantic_payload = {
         "candidate_ev_by_model_chips": {
-            candidate: {model: float(matrix[candidate][model]) for model in sorted(models)}
+            candidate: {model: _finite(matrix[candidate][model], f"{candidate}/{model}")
+                        for model in sorted(models)}
             for candidate in sorted(matrix)
         },
         "model_set": sorted(models),

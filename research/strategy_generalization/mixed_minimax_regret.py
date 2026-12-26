@@ -37,6 +37,8 @@ def _finite(value: Any, label: str) -> float:
         raise ValueError(f"{label} is outside the finite float range") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
+    if isinstance(value, int) and int(result) != value:
+        raise ValueError(f"{label} is not exactly representable as binary64")
     return result
 
 
