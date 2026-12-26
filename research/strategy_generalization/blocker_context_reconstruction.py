@@ -218,7 +218,7 @@ def conditional_opponent_actions(
         compatible.append({"combo_index": combo_index, "hand": list(hand["cards"]),
                            "range_weight": float(hand["weight"]), "reach": reach,
                            "mass": float(hand["weight"]) * reach})
-    mass = sum(item["mass"] for item in compatible)
+    mass = math.fsum(item["mass"] for item in compatible)
     if mass <= 0.0:
         return {"status": "UNSUPPORTED_ZERO_MASS", "action_ids": node["action_ids"],
                 "probabilities": None, "compatible_opponent_combos": compatible,
@@ -226,7 +226,7 @@ def conditional_opponent_actions(
                 "action_conditioned_continuation": None,
                 "actor_combo_continuation_ev": None}
     action_mass = [
-        sum(item["mass"] * float(node["probabilities"][action][item["combo_index"]])
+        math.fsum(item["mass"] * float(node["probabilities"][action][item["combo_index"]])
             for item in compatible) / mass
         for action in range(len(node["action_ids"]))
     ]
@@ -324,7 +324,7 @@ def conditional_opponent_actions(
                     reach *= float(parent["probabilities"][parent_action][hero_index])
                 parent_path += "/" + path_action
             compatible_hero.append((hero_index, float(hero_hand["weight"]) * reach))
-        combo_mass = sum(weight for _, weight in compatible_hero)
+        combo_mass = math.fsum(weight for _, weight in compatible_hero)
         values = []
         for action_index in range(len(node["action_ids"])):
             total = 0.0
@@ -492,9 +492,9 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                 _opponent_path_reach(by_path, node["path"], hero_seat, actor["hand"])
                 for actor in compatible
             }
-            mass = sum(mass_by_hand.values())
+            mass = math.fsum(mass_by_hand.values())
             action_mass = {
-                action: sum(mass_by_hand[actor["hand"]] *
+                action: math.fsum(mass_by_hand[actor["hand"]] *
                             float(actor["action_probabilities"][action]) for actor in compatible) / mass
                 for index, action in enumerate(node["action_ids"])
             } if mass > 0 else None
@@ -518,7 +518,7 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                             for row in rows_by_node[next(n["node"] for n in decisions
                                                          if n["player"] == seat)]["rows"]}
                       for seat in (0, 1)}
-    joint_mass = sum(
+    joint_mass = math.fsum(
         weight0 * weight1
         for hand0, weight0 in range_rows[0].items()
         for hand1, weight1 in range_rows[1].items()
@@ -575,7 +575,7 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
             }
             mass_by_hand = {row["hand"]: weights[row["hand"]] * reach_by_hand[row["hand"]]
                             for row in compatible}
-            mass = sum(mass_by_hand.values())
+            mass = math.fsum(mass_by_hand.values())
             hero_reach = _opponent_path_reach(by_path, node["path"], hero_seat, hero["hand"])
             if hero_reach <= 0.0:
                 conditioned.append({"node": node["node"], "hero_hand": hero["hand"],
@@ -588,7 +588,7 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
                                     "action_mass": None})
                 continue
             action_mass = {
-                action: sum(mass_by_hand[row["hand"]] * float(row["action_probabilities"][i])
+                action: math.fsum(mass_by_hand[row["hand"]] * float(row["action_probabilities"][i])
                             for row in compatible) / mass
                 for i, action in enumerate(node["action_ids"])
             }

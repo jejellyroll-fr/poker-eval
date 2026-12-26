@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -528,3 +529,21 @@ def test_plo4_duplicate_cards_and_exactly_two_hole_cards():
         parse_weighted_range("AcAcKdKh:1", "range")
     rank = omaha_best_value(("Ac", "Ad", "Ah", "As"), ["Kc", "Kd", "Kh", "2s", "3s"])
     assert rank[0] == 6
+
+
+def test_conditional_mass_uses_stable_weighted_sum():
+    bundle = _fixture()
+    node = next(row for row in bundle["profile"]["decisions"] if row["node"] == 3)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"],
+        1 - node["player"], 3, 0,
+    )
+    assert result["status"] == "SUPPORTED"
+    compatible = result["compatible_opponent_combos"]
+    mass = math.fsum(row["mass"] for row in compatible)
+    assert result["compatible_mass"] == mass
+    assert result["probabilities"] == [
+        math.fsum(row["mass"] * node["probabilities"][action][row["combo_index"]]
+                  for row in compatible) / mass
+        for action in range(len(node["action_ids"]))
+    ]
