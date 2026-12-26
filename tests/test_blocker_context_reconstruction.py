@@ -387,3 +387,84 @@ def test_resealed_rows_cannot_permute_physical_combo_order():
     rows[0], rows[1] = rows[1], rows[0]
     with pytest.raises(ValueError, match="combo ordering differs"):
         reconstruct(fixture)
+
+
+# Independently enumerated legal hands, public reaches and forced-action EVs.
+_CONDITIONAL_ORACLE_CASES = [[3,
+  0,
+  3.501501396079361,
+  [0.36099881234679054, 0.3920712088783521, 0.1471687464562494, 0.09976123231860794],
+  [0, 64.86382142386059, 83.3737284573899, 82.94410750184947]],
+ [6,
+  0,
+  1.196138472719761,
+  [0.15360449813990554, 0.06536065019018351, 0.7810348516699109],
+  [-26, 130, 130.5821235779956]],
+ [24,
+  1,
+  0.04147226358447138,
+  [0.44230402858545764, 0.5576959714145423],
+  [-130, 62.55716788223845]],
+ [30,
+  2,
+  1,
+  [0.8400803718330884, 0.07562901132419783, 0.020189794950911565, 0.06410082189180233],
+  [0, -26, -90.64418296396406, -130.61209486273574]],
+ [42,
+  1,
+  1.8665657771768869,
+  [0.13808526269418853, 0.8619147373058116],
+  [-130, 149.52213491965736]],
+ [45,
+  2,
+  1,
+  [0.937088666504232, 0.01875757812092882, 0.021058151119831434, 0.023095604255007854],
+  [0, -52, -139.36861482541764, -168.7053701175967]]]
+
+@pytest.mark.parametrize("node,combo,mass,probabilities,evs", _CONDITIONAL_ORACLE_CASES)
+def test_conditional_mass_and_forced_action_values_against_oracle(
+    node, combo, mass, probabilities, evs
+):
+    bundle = json.loads(
+        (ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text()
+    )
+    actor = next(row["player"] for row in bundle["profile"]["decisions"] if row["node"] == node)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], 1 - actor, node, combo
+    )
+    assert result["status"] == "SUPPORTED"
+    assert result["compatible_mass"] == pytest.approx(mass, rel=1e-12, abs=1e-12)
+    assert result["probabilities"] == pytest.approx(probabilities, rel=1e-12, abs=1e-12)
+    assert [
+        row["continuation_ev_chips"] for row in result["action_conditioned_continuation"]
+    ] == pytest.approx(evs, rel=1e-12, abs=1e-12)
+
+
+def test_conditional_actions_reject_actor_and_zero_compatible_mass(monkeypatch):
+    import blocker_context_reconstruction as reconstruction
+
+    bundle = _fixture()
+    root = next(row for row in bundle["profile"]["decisions"] if row["node"] == 0)
+    with pytest.raises(ValueError, match="opponent decision"):
+        conditional_opponent_actions(
+            bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], root["player"], 0, 0
+        )
+    ranges = [
+        parse_weighted_range(spec, str(seat))
+        for seat, spec in enumerate(bundle["weighted_ranges"])
+    ]
+    for seat in ranges:
+        for hand in seat:
+            hand["mask"] = 1
+    monkeypatch.setattr(reconstruction, "_validate_supplied_ranges", lambda *_: ranges)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], 1 - root["player"], 0, 0
+    )
+    assert result["status"] == "UNSUPPORTED_ZERO_MASS"
+
+
+def test_plo4_duplicate_cards_and_exactly_two_hole_cards():
+    with pytest.raises(ValueError, match="repeats a card"):
+        parse_weighted_range("AcAcKdKh:1", "range")
+    rank = omaha_best_value(("Ac", "Ad", "Ah", "As"), ["Kc", "Kd", "Kh", "2s", "3s"])
+    assert rank[0] == 6
