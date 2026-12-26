@@ -75,6 +75,22 @@ class ReachTests(unittest.TestCase):
         self.assertEqual(result["infosets"]["child"]["counterfactual_actions"], (1, 7))
         self.assertEqual(result["terminal_mass"], 1)
 
+    def test_shared_information_set_nonunit_counterfactual_mass(self):
+        # Chance selects classes with weights 1:4. An opponent independently
+        # continues with probability 1/2 in either class. Both histories
+        # share the same Hero information set and require one common policy.
+        shared_a = decision(0, "shared", ("a", "b"), leaf(10), leaf(0))
+        shared_b = decision(0, "shared", ("a", "b"), leaf(0), leaf(10))
+        root = chance((F(1, 5), F(4, 5)),
+                      decision(1, "gate-a", ("exit", "go"), leaf(0), shared_a),
+                      decision(1, "gate-b", ("exit", "go"), leaf(0), shared_b))
+        policy = {"gate-a": (F(1, 2), F(1, 2)),
+                  "gate-b": (F(1, 2), F(1, 2)), "shared": (F(1, 2), F(1, 2))}
+        row = measure(root, policy)["infosets"]["shared"]
+        self.assertEqual(row["cf_reach"], F(1, 2))
+        self.assertEqual(row["counterfactual_actions"], (F(1), F(4)))
+        self.assertEqual(row["conditional_actions"], (F(2), F(8)))
+
     def test_zero_counterfactual_reach_is_undefined(self):
         root = decision(1, "gate", ("exit", "go"), leaf(0),
                         decision(0, "child", ("a", "b"), leaf(1), leaf(7)))
