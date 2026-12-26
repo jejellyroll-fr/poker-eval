@@ -371,6 +371,18 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             with self.subTest(dependency=dependency), self.assertRaises(ArtifactContractError):
                 _contract("consumer", "consumer/v1", b"consumer", {}, [dependency])
 
+    def test_semantic_projection_schema_cannot_change_with_same_digest(self):
+        source = _contract("source", "source/v1", b"source", {"ev": ("ev/v1", MATRIX)})
+        reference = dependency_reference(source, role="source", projection="ev")
+        current = {
+            **source,
+            "semantic_projections": {
+                "ev": {**source["semantic_projections"]["ev"], "schema": "ev/v2"}
+            },
+        }
+        with self.assertRaisesRegex(ArtifactContractError, "semantic projection differs"):
+            validate_dependency(reference, current)
+
     def test_dependency_cycle_is_rejected(self):
         first = _contract("first", "source/v1", b"first", {})
         second = _contract("second", "source/v1", b"second", {})
