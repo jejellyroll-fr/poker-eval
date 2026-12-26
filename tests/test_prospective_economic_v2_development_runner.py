@@ -21,11 +21,11 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
         staged = []
 
         def fake_run(argv, **kwargs):
-            executable = Path(kwargs["executable"])
+            executable = Path(argv[0])
             staged.append(executable)
             self.assertEqual(executable.read_bytes(), native_bytes)
             self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
-            self.assertEqual(argv[0], "pe-plo4-lane-a")
+            self.assertEqual(executable.name, "pe-plo4-lane-a")
             self.assertEqual(argv[1:], arguments)
             self.assertIs(kwargs["shell"], False)
             return object()
