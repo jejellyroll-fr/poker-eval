@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024
+MAX_JSON_DEPTH = 64
 
 
 class NativeProcessError(ValueError):
@@ -44,10 +45,34 @@ def native_certifier_paths(root: Path, *, platform: str | None = None) -> tuple[
     return (root / "build/release/tools" / name, root / "build-economic/tools" / name)
 
 
+def _validate_json_depth(data: str) -> None:
+    """Bound container nesting before the JSON decoder allocates nested objects."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for character in data:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+        elif character == '"':
+            in_string = True
+        elif character in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise NativeProcessError("native JSON nesting limit exceeded")
+        elif character in "]}":
+            depth -= 1
+
+
 def strict_json(
     data: str, *, object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
 ) -> dict[str, Any]:
     """Decode an object strictly before applying an optional object hook."""
+    _validate_json_depth(data)
     def unique(pairs):
         result = {}
         for key, value in pairs:

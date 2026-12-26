@@ -8,9 +8,8 @@ from unittest.mock import patch
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/strategy_generalization"))
-from native_process import NativeProcessError, strict_json
+from native_process import MAX_JSON_DEPTH, NativeProcessError, strict_json
 from solver_profiles import SolverProfileError, _run_json
-
 
 DUPLICATES = [
     pytest.param('{"a":1,"a":2}', id="root"),
@@ -57,9 +56,11 @@ def test_duplicate_keys_are_always_rejected(output, hook_mode):
 ])
 def test_invalid_native_json_is_a_business_error_without_payload(output):
     completed = SimpleNamespace(returncode=0, stdout=output)
-    with patch("solver_profiles.run_native_process", return_value=completed):
-        with pytest.raises(SolverProfileError) as error:
-            _run_json(["synthetic-tool"], 1, "test", object_pairs_hook=dict)
+    with (
+        patch("solver_profiles.run_native_process", return_value=completed),
+        pytest.raises(SolverProfileError) as error,
+    ):
+        _run_json(["synthetic-tool"], 1, "test", object_pairs_hook=dict)
     if output:
         assert output not in str(error.value)
 
@@ -78,3 +79,16 @@ def test_valid_unicode_and_custom_hook_are_preserved():
     assert result == json.loads(output)
     assert seen == [("日本",), ("x",), ("é", "list")]
     run.assert_called_once()
+
+
+def test_native_json_nesting_is_bounded_before_decoding():
+    at_limit = '{"a":' * MAX_JSON_DEPTH + '0' + '}' * MAX_JSON_DEPTH
+    too_deep = '{"a":' + at_limit + '}'
+    assert isinstance(strict_json(at_limit), dict)
+    with pytest.raises(NativeProcessError, match="nesting limit"):
+        strict_json(too_deep)
+
+
+def test_nesting_characters_in_strings_do_not_count():
+    value = 'quoted " and backslash \\ ' + '[{' * MAX_JSON_DEPTH
+    assert strict_json(json.dumps({"value": value})) == {"value": value}
