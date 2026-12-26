@@ -4,3 +4,7 @@ benchmarks/protocol/v1/examples/** text eol=lf
 research/fixtures/** text eol=lf
 tests/fixtures/plo4_flop_call_ev_v1.json text eol=lf
 tests/fixtures/plo4_flop_call_ev_v1.sha256 text eol=lf
+
+# These historical documents are bound by their exact SHA-256 bytes.
+research/strategy_generalization/results/opponent-robustness-v1*.json text eol=lf
+research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json text eol=lf
