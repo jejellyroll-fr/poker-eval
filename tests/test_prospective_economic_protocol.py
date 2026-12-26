@@ -165,6 +165,19 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "two positive contexts"):
             freeze.build_protocol(fixture)
 
+    def test_v2_rejects_board_and_range_leakage_across_partitions(self):
+        fixture = v2_generator.build_fixture()
+        source = next(row for row in fixture["contexts"]
+                      if row["split"] == "development"
+                      and row["coverage_expectation"] == "positive")
+        target = next(row for row in fixture["contexts"]
+                      if row["split"] == "validation"
+                      and row["coverage_expectation"] == "positive")
+        for field in ("board", "range0", "range1"):
+            target[field] = source[field]
+        with self.assertRaisesRegex(ValueError, "board suit-isomorphism overlap"):
+            freeze.build_protocol(fixture)
+
     def test_v2_rejects_incompatible_history_scope_seats_and_actions(self):
         for field, value, message in (
             ("action_history_identity", "facing_bet", "action history identity"),

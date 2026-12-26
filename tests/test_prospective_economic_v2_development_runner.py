@@ -133,6 +133,13 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
                 self.assertFalse(result["validation_or_final_test_executed"])
                 self.assertTrue(all(row["split"] == "development"
                                     for row in result["contexts"]))
+                for row in result["contexts"]:
+                    self.assertEqual(row["command"][0], "<native-lane-a>")
+                    self.assertTrue(all(
+                        value.startswith("<output>/")
+                        for flag, value in zip(row["command"][1::2], row["command"][2::2])
+                        if flag in ("--tree-manifest", "--frozen-strategy", "--output")
+                    ))
                 self.assertFalse(any("validation" in row["context_id"]
                                      or "final_test" in row["context_id"]
                                      for row in result["contexts"]))
