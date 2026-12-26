@@ -7,7 +7,7 @@ import json
 import math
 import os
 import signal
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,15 +30,31 @@ class NativeResult:
     returncode: int
 
 
-def strict_json(data: str) -> dict[str, Any]:
-    """Decode a JSON object without duplicate keys or nonfinite numbers."""
+def native_certifier_name(*, platform: str | None = None) -> str:
+    """Return the certifier filename for the target operating system."""
+    platform = os.name if platform is None else platform
+    if platform not in {"nt", "posix"}:
+        raise ValueError("unsupported native platform")
+    return "pe-plo4-certify.exe" if platform == "nt" else "pe-plo4-certify"
+
+
+def native_certifier_paths(root: Path, *, platform: str | None = None) -> tuple[Path, Path]:
+    """Return the two supported certifier locations, without resolving them."""
+    name = native_certifier_name(platform=platform)
+    return (root / "build/release/tools" / name, root / "build-economic/tools" / name)
+
+
+def strict_json(
+    data: str, *, object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
+) -> dict[str, Any]:
+    """Decode an object strictly before applying an optional object hook."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
                 raise NativeProcessError("duplicate JSON key")
             result[key] = value
-        return result
+        return result if object_pairs_hook is None else object_pairs_hook(pairs)
 
     def finite(value):
         raise NativeProcessError("nonfinite JSON value")
@@ -52,6 +68,8 @@ def strict_json(data: str) -> dict[str, Any]:
 
         result = json.loads(data, object_pairs_hook=unique, parse_constant=finite,
                             parse_float=finite_float)
+    except NativeProcessError:
+        raise
     except (ValueError, RecursionError) as error:
         raise NativeProcessError("invalid native JSON") from error
     if not isinstance(result, dict):
@@ -82,12 +100,7 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
         async with asyncio.timeout(timeout):
             if not arguments or arguments[0] not in {"--board", "--tree-manifest"}:
                 raise NativeProcessError("unsupported native invocation")
-            stable_build = executable in {
-                directory / "build/release/tools/pe-plo4-certify",
-                directory / "build-economic/tools/pe-plo4-certify",
-                directory / "build/release/tools/pe-plo4-certify.exe",
-                directory / "build-economic/tools/pe-plo4-certify.exe",
-            }
+            stable_build = executable in native_certifier_paths(directory)
             working_directory = directory if stable_build else executable.parent
             # Pass the validated native option explicitly and launch the resolved
             # executable directly, with no shell or path search.
@@ -155,19 +168,14 @@ def run_native_process(command: Sequence[str], *, timeout: float,
         if not executable.is_absolute():
             executable = directory / executable
         executable = executable.resolve(strict=True)
-        allowed_names = ({"pe-plo4-lane-a.exe", "pe-plo4-certify.exe"} if os.name == "nt"
-                         else {"pe-plo4-lane-a", "pe-plo4-certify"})
+        allowed_names = {"pe-plo4-lane-a.exe" if os.name == "nt" else "pe-plo4-lane-a",
+                         native_certifier_name()}
         if not directory.is_dir() or not executable.is_file() or executable.name not in allowed_names:
             raise NativeProcessError("invalid native executable or directory")
 
         arguments = list(command[1:])
         # Resolve only native file options against the caller's working directory.
-        stable_build = executable in {
-            directory / "build/release/tools/pe-plo4-certify",
-            directory / "build-economic/tools/pe-plo4-certify",
-            directory / "build/release/tools/pe-plo4-certify.exe",
-            directory / "build-economic/tools/pe-plo4-certify.exe",
-        }
+        stable_build = executable in native_certifier_paths(directory)
         for index in range(len(arguments) - 1):
             if not stable_build and arguments[index] in {"--tree-manifest", "--frozen-strategy", "--output"}:
                 path = Path(arguments[index + 1])

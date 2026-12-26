@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from hybrid_policy_discovery import summarize_candidate_economics
+from native_process import NativeProcessError, native_certifier_paths, strict_json
 from solver_profiles import (
     SolverProfileError,
     _require,
@@ -76,18 +77,13 @@ def _certification_lock(root: Path):
         lock.rmdir()
 
 
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        _require(key not in result, f"duplicate JSON key: {key}")
-        result[key] = value
-    return result
-
-
 def _read(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    _require(isinstance(value, dict), f"expected JSON object in {path}")
-    return value
+    try:
+        return strict_json(path.read_text(encoding="utf-8"))
+    except NativeProcessError as error:
+        raise SolverProfileError(f"invalid artifact JSON: {error}") from error
+    except UnicodeError as error:
+        raise SolverProfileError("artifact JSON is not UTF-8") from error
 
 
 def _digest(path: Path) -> str:
@@ -100,6 +96,22 @@ def _verify_executable(path: Path, expected: str, phase: str) -> None:
     except OSError as error:
         raise SolverProfileError(f"native certifier changed {phase} execution") from error
     _require(actual == expected, f"native certifier changed {phase} execution")
+
+
+def _validated_certifier(root: Path, path: Path) -> Path:
+    """Accept only the platform's regular, executable file at an approved build path."""
+    allowed = native_certifier_paths(root)
+    try:
+        # Check the supplied path as well as its target to reject aliases and
+        # redirected build directories, including junctions resolved by pathlib.
+        supplied = path.absolute()
+        resolved = path.resolve(strict=True)
+        valid = (supplied in allowed and resolved == supplied and resolved.is_file()
+                 and os.access(resolved, os.X_OK))
+    except (OSError, RuntimeError) as error:
+        raise SolverProfileError("native certifier path is invalid") from error
+    _require(valid, "native certifier must be the release or economic build under the repository root")
+    return resolved
 
 
 def _canonical_digest(value: Any) -> str:
@@ -163,6 +175,8 @@ def _load_profile_jobs(
     """Require the precise candidate-by-model profile set and identities."""
     expected = _expected_certificate_pairs(matrix)
     profile_dir = artifact_dir / "combined-profiles"
+    _require(profile_dir.is_dir() and profile_dir.resolve() == profile_dir.absolute(),
+             "combined profile directory must not be redirected")
     expected_names = {
         f"hybrid-{candidate_id}__vs__{model_id}.json"
         for candidate_id, model_id in expected
@@ -173,6 +187,8 @@ def _load_profile_jobs(
     jobs = []
     for candidate_id, model_id in sorted(expected):
         profile_path = profile_dir / f"hybrid-{candidate_id}__vs__{model_id}.json"
+        _require(profile_path.is_file() and profile_path.resolve() == profile_path.absolute(),
+                 "combined profile file must not be redirected")
         profile = _read(profile_path)
         expected_hash = matrix["combined_policy_hashes"][candidate_id][model_id]
         _require(profile.get("strategy_hash") == expected_hash,
@@ -222,14 +238,9 @@ def certify(
     """Certify under an exclusive lock for the stable native staging path."""
     root = root.resolve(strict=True)
     artifact_dir = artifact_dir.resolve(strict=True)
-    executable = native_executable.resolve(strict=True)
+    executable = _validated_certifier(root, native_executable)
     _require(artifact_dir.is_relative_to(root),
              "certified artifact files must be under the repository root")
-    _require(executable in (
-        root / "build/release/tools/pe-plo4-certify",
-        root / "build-economic/tools/pe-plo4-certify",
-    ) and executable.is_file() and os.access(executable, os.X_OK),
-        "native certifier must be the release or economic build under the repository root")
     with _certification_lock(root):
         return _certify(root, artifact_dir, executable, workers=workers, tolerance=tolerance)
 
@@ -244,6 +255,7 @@ def _certify(
 ) -> dict[str, Any]:
     root = root.resolve(strict=True)
     artifact_dir = artifact_dir.resolve(strict=True)
+    executable = _validated_certifier(root, native_executable)
     _require(artifact_dir.is_relative_to(root),
              "certified artifact files must be under the repository root")
     matrix_path = next((path for path in (
@@ -273,16 +285,6 @@ def _certify(
         "delta_count": sum(map(len, deltas.values())),
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
     }
-    executable = native_executable.resolve(strict=True)
-    native_name = "pe-plo4-certify.exe" if os.name == "nt" else "pe-plo4-certify"
-    release_executable = root / "build/release/tools" / native_name
-    economic_executable = root / "build-economic/tools" / native_name
-    _require(
-        executable in (release_executable, economic_executable)
-        and executable.is_file()
-        and os.access(executable, os.X_OK),
-        "native certifier must be the release or economic build under the repository root",
-    )
     executable_sha256 = _digest(executable)
     manifest_path = (root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                      "plo4-solver-two-raise-1-tree-manifest.json")
@@ -331,7 +333,7 @@ def _certify(
         try:
             certificate = _run_json(
                 command, timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS, label="hybrid certifier",
-                cwd=root, object_pairs_hook=_unique_object,
+                cwd=root,
             )
         except SolverProfileError as error:
             raise SolverProfileError(

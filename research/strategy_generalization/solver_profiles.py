@@ -38,7 +38,12 @@ from native_certificate_contract import (
     CertificateContractError,
     validate_native_plo4_certificate,
 )
-from native_process import NativeProcessError, NativeTimeoutError, run_native_process
+from native_process import (
+    NativeProcessError,
+    NativeTimeoutError,
+    run_native_process,
+    strict_json,
+)
 
 FIXTURE_SCHEMA = "pe-strategy-generalization-solver-profile-fixture/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-solver-profiles/v1"
@@ -618,23 +623,15 @@ def _run_json(
     if not completed.stdout.strip():
         raise SolverProfileError(f"{label} emitted empty JSON")
     try:
-        def reject_nonfinite(value):
-            raise ValueError("nonfinite JSON value")
-
-        def finite_float(value):
-            number = float(value)
-            if not math.isfinite(number):
-                reject_nonfinite(value)
-            return number
-
-        report = json.loads(completed.stdout, object_pairs_hook=object_pairs_hook,
-                            parse_constant=reject_nonfinite, parse_float=finite_float)
-    except SolverProfileError:
-        raise
-    except (ValueError, RecursionError) as error:
+        return strict_json(completed.stdout, object_pairs_hook=object_pairs_hook)
+    except NativeProcessError as error:
+        if isinstance(error.__cause__, SolverProfileError):
+            raise error.__cause__
+        if str(error) == "duplicate JSON key":
+            raise SolverProfileError(f"{label} emitted duplicate JSON key") from error
+        if str(error) == "native JSON must be an object":
+            raise SolverProfileError(f"{label} result must be a JSON object") from error
         raise SolverProfileError(f"{label} emitted invalid JSON") from error
-    _require(isinstance(report, dict), f"{label} result must be a JSON object")
-    return report
 
 
 def _lane_command(lane_a: Path, spec: dict[str, Any],
@@ -817,11 +814,11 @@ def evaluate_solver_profiles(fixture: Any, lane_a: Path, certify: Path, *,
                 spec,
             )
             try:
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-                profile_document = json.loads(profile_path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                manifest = strict_json(manifest_path.read_text(encoding="utf-8"))
+                profile_document = strict_json(profile_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, NativeProcessError) as error:
                 raise SolverProfileError(
-                    f"cannot read solver artifacts for {profile_id}: {error}"
+                    f"cannot read solver artifacts for {profile_id}"
                 ) from error
             manifest_summary = validate_manifest(manifest, lane, spec)
             profile_summary = validate_profile_payload(
