@@ -1071,8 +1071,7 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_population_plo4_blocker_sensitivity PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
     add_test(NAME pe_ordered_river_manifest
-        COMMAND Python3::Interpreter -m unittest discover
-            -s tests -p test_wave2_runout_manifest.py)
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_manifest.py)
     set_tests_properties(pe_ordered_river_manifest PROPERTIES
         LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
@@ -1083,8 +1082,7 @@ if(Python3_Interpreter_FOUND)
                 COMMAND ${CMAKE_COMMAND} -E env
                     "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
                     "POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>"
-                    $<TARGET_FILE:Python3::Interpreter> -m unittest discover
-                    -s tests -p test_wave2_runout_native.py)
+                    $<TARGET_FILE:Python3::Interpreter> ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
             set_tests_properties(pe_ordered_river_native PROPERTIES
                 LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
