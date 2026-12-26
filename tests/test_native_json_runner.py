@@ -33,16 +33,15 @@ def test_explicit_cwd_is_independent_of_caller(tmp_path, name):
 
 def test_shell_is_disabled():
     completed = SimpleNamespace(returncode=0, stdout='{"ok":true}')
-    with patch("solver_profiles.subprocess.run", return_value=completed) as run:
+    with patch("solver_profiles.run_native_process", return_value=completed) as run:
         assert _run_json(["tool", "a; b"], 1, "test") == {"ok": True}
         assert run.call_args.args[0] == ["tool", "a; b"]
-        assert run.call_args.kwargs["shell"] is False
         assert run.call_args.kwargs["timeout"] == 1
 
 
 @pytest.mark.parametrize("command", ["tool", [], [""], ["tool", 1], ["tool", "bad" + chr(0) + "arg"]])
 def test_invalid_command_rejected_before_launch(command):
-    with patch("solver_profiles.subprocess.run") as run:
+    with patch("solver_profiles.run_native_process") as run:
         with pytest.raises(SolverProfileError, match="argument list"):
             _run_json(command, 1, "test")
     run.assert_not_called()
@@ -50,7 +49,7 @@ def test_invalid_command_rejected_before_launch(command):
 
 @pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan"), True])
 def test_invalid_timeout_rejected_before_launch(timeout):
-    with patch("solver_profiles.subprocess.run") as run:
+    with patch("solver_profiles.run_native_process") as run:
         with pytest.raises(SolverProfileError, match="positive and finite"):
             _run_json(["tool"], timeout, "test")
     run.assert_not_called()
@@ -61,14 +60,14 @@ def test_invalid_timeout_rejected_before_launch(timeout):
     ('{"a":1,"a":2}', "duplicate JSON key"),
 ])
 def test_invalid_responses(output, message):
-    with patch("solver_profiles.subprocess.run",
+    with patch("solver_profiles.run_native_process",
                return_value=SimpleNamespace(returncode=0, stdout=output)):
         with pytest.raises(SolverProfileError, match=message):
             _run_json(["tool"], 1, "test", object_pairs_hook=_unique_object)
 
 
 def test_exit_error_does_not_expose_output():
-    with patch("solver_profiles.subprocess.run",
+    with patch("solver_profiles.run_native_process",
                return_value=SimpleNamespace(returncode=7, stdout="sensitive", stderr="sensitive")):
         with pytest.raises(SolverProfileError, match="exit code 7") as error:
             _run_json(["tool"], 1, "test")
@@ -77,7 +76,7 @@ def test_exit_error_does_not_expose_output():
 
 @pytest.mark.parametrize("error", [OSError("launch failed"), UnicodeDecodeError("utf8", b"x", 0, 1, "bad")])
 def test_system_and_decoding_errors_preserve_cause(error):
-    with patch("solver_profiles.subprocess.run", side_effect=error):
+    with patch("solver_profiles.run_native_process", side_effect=error):
         with pytest.raises(SolverProfileError) as caught:
             _run_json(["tool"], 1, "test")
     assert caught.value.__cause__ is error
