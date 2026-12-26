@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from minimax_json import read_json_snapshot
+from minimax_provenance_contract import validate_provenance
 
 # Declared criterion for listing a model as binding: its slack is within
 # ACTIVE_ABS_CHIPS * min(1, objective) + ACTIVE_REL * objective.
@@ -183,6 +184,10 @@ def _solution_contract(matrix: dict[str, Any], solution: dict[str, Any]) -> str 
     expected_schema = ("pe-mixed-minimax-regret/v1" if revision in {"v1", "v2"}
                        else "pe-mixed-minimax-regret/v2")
     _require(solution.get("schema") == expected_schema, "solution schema incompatible with source")
+    try:
+        validate_provenance(matrix, solution)
+    except ValueError as error:
+        raise OracleError(str(error)) from error
     return expected_schema
 
 
