@@ -72,6 +72,10 @@ def normalize_ev_matrix(matrix: Mapping[str, Mapping[str, int | float]]) -> dict
                 raise ArtifactContractError(f"EV for {candidate}/{model} must be finite") from error
             if not math.isfinite(value):
                 raise ArtifactContractError(f"EV for {candidate}/{model} must be finite")
+            if isinstance(raw, int) and value != raw:
+                raise ArtifactContractError(
+                    f"EV for {candidate}/{model} cannot be represented exactly as a float"
+                )
             values[model] = 0.0 if value == 0 else value
         normalized[candidate] = values
     return normalized
@@ -113,11 +117,17 @@ def build_contract(
             raise ArtifactContractError(f"{label} is required")
     if not isinstance(payload, bytes):
         raise ArtifactContractError("artifact payload must be exact bytes")
-    projections: dict[str, dict[str, str]] = {}
-    for name in sorted(semantic_projections):
+    if not isinstance(semantic_projections, Mapping):
+        raise ArtifactContractError("semantic projections must be an object")
+    for name in semantic_projections:
         if not isinstance(name, str) or not name.strip():
             raise ArtifactContractError("semantic projection names must be nonempty strings")
-        projection_schema, value = semantic_projections[name]
+    projections: dict[str, dict[str, str]] = {}
+    for name in sorted(semantic_projections):
+        entry = semantic_projections[name]
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            raise ArtifactContractError("semantic projection must contain a schema and value")
+        projection_schema, value = entry
         if not isinstance(projection_schema, str) or not projection_schema.strip():
             raise ArtifactContractError("semantic projection schema is required")
         if projection_schema == MATRIX_SCHEMA:
@@ -131,6 +141,12 @@ def build_contract(
             "schema": projection_schema,
             "sha256": projection_sha256,
         }
+    references = []
+    for dependency in dependencies:
+        if not isinstance(dependency, Mapping):
+            raise ArtifactContractError("dependency reference must be an object")
+        _validate_reference_shape(dependency)
+        references.append(dict(dependency))
     return {
         "schema": CONTRACT_SCHEMA,
         "artifact": {
@@ -141,7 +157,7 @@ def build_contract(
         },
         "producer": {"name": producer, "revision": producer_revision},
         "semantic_projections": projections,
-        "dependencies": [dict(dependency) for dependency in dependencies],
+        "dependencies": references,
     }
 
 

@@ -197,8 +197,9 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             validate_dependency(bad_semantic, source)
 
         consumer = _contract(
-            "consumer", "consumer/v1", b"consumer", {}, dependencies=[bad_semantic]
+            "consumer", "consumer/v1", b"consumer", {}, dependencies=[semantic_ref]
         )
+        consumer["dependencies"] = [bad_semantic]
         with self.assertRaisesRegex(ArtifactContractError, "projection SHA-256"):
             validate_dependency_closure(consumer, {"source": source})
 
@@ -356,6 +357,19 @@ class ArtifactGenerationContractTests(unittest.TestCase):
                        {"a": {"m": 1}, "b": {"n": 2}}):
             with self.assertRaises(ArtifactContractError):
                 ev_matrix_sha256(matrix)
+        self.assertEqual(ev_matrix_sha256({"a": {"m": 2**53}}),
+                         ev_matrix_sha256({"a": {"m": float(2**53)}}))
+        with self.assertRaisesRegex(ArtifactContractError, "represented exactly"):
+            ev_matrix_sha256({"a": {"m": 2**53 + 1}})
+
+    def test_builder_rejects_malformed_projections_and_dependencies(self):
+        for projections in ({"good": ("ev/v1", {}), 1: ("ev/v1", {})},
+                            {" ": ("ev/v1", {})}, {"bad": None}, {"bad": ("ev/v1",)}):
+            with self.subTest(projections=projections), self.assertRaises(ArtifactContractError):
+                _contract("consumer", "consumer/v1", b"consumer", projections)
+        for dependency in (None, {}, {"producer_revision": ""}):
+            with self.subTest(dependency=dependency), self.assertRaises(ArtifactContractError):
+                _contract("consumer", "consumer/v1", b"consumer", {}, [dependency])
 
     def test_dependency_cycle_is_rejected(self):
         first = _contract("first", "source/v1", b"first", {})

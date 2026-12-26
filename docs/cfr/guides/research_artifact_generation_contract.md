@@ -28,7 +28,15 @@ generation uses the same canonical matrix normalization and digest as
 `ev_matrix_sha256`, including numeric normalization and stable map ordering. Integer and floating
 representations of the same EV share an identity, as do positive and negative
 zero. Nonfinite values and values outside the finite float range are rejected.
+Integers that cannot be represented exactly as a float are also rejected so
+that distinct EVs cannot silently acquire the same fingerprint.
 Identity strings and producer revisions must contain a non-whitespace character.
+The contract hashes persisted bytes, including line endings. The JSON files
+used by the historical lineage regression have explicit LF checkout attributes
+so Git's Windows newline conversion does not change their document identities.
+This does not canonicalize arbitrary documents or alter their semantic policy.
+The schema parity test uses the hash-pinned `jsonschema` test dependency in
+`.github/ci/python-tests-requirements.txt`.
 
 Every generated artifact has its own sidecar contract and lists direct inputs.
 Consumers validate those records recursively, so a final report detects stale
