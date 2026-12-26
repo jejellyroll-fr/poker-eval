@@ -13,7 +13,7 @@ import freeze_prospective_heldout as freeze_protocol
 import run_frozen_heldout_baselines as frozen_runner
 from freeze_prospective_heldout import build_plan, validate_frozen_protocol
 from run_frozen_heldout_baselines import _baseline, validate_frozen_plan
-from solver_profiles import validate_certificate
+from solver_profiles import validate_certificate, validate_fixture
 
 
 def test_frozen_plan_uses_new_suit_distinct_boards_and_zero_tuning():
@@ -242,4 +242,41 @@ def test_historical_overlap_check_reads_separated_boards(tmp_path, monkeypatch):
         {"profiles": [{"board": ",".join(board[i:i + 2] for i in range(0, len(board), 2))}]}))
     monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
     with pytest.raises(ValueError, match="board already appears in a historical fixture"):
+        build_plan(fixture_path)
+
+
+@pytest.mark.parametrize("profile_id", ["../outside", "/absolute", "a/b", r"a\b", ".."])
+def test_fixture_rejects_profile_ids_that_escape_output_directory(profile_id):
+    fixture_path = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    fixture = json.loads(fixture_path.read_text())
+    fixture["profiles"][0]["profile_id"] = profile_id
+    with pytest.raises(ValueError, match="profile_id"):
+        validate_fixture(fixture)
+
+
+def test_freeze_rejects_private_cards_on_board(tmp_path, monkeypatch):
+    original = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    fixture = json.loads(original.read_text())
+    fixture["profiles"][0]["range0"] = "AcAsKsQs:1"
+    fixture_path = tmp_path / "fixtures" / "prospective.json"
+    fixture_path.parent.mkdir()
+    fixture_path.write_text(json.dumps(fixture))
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
+    with pytest.raises(ValueError, match="board"):
+        build_plan(fixture_path)
+
+
+@pytest.mark.parametrize("range0,range1", [
+    ("AsKsQsJs:0", "AdKdQdJd:1"),
+    ("AsKsQsJs:1", "AsKdQdJd:1"),
+])
+def test_freeze_rejects_zero_compatible_joint_mass(tmp_path, monkeypatch, range0, range1):
+    original = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    fixture = json.loads(original.read_text())
+    fixture["profiles"][0].update(range0=range0, range1=range1)
+    fixture_path = tmp_path / "fixtures" / "prospective.json"
+    fixture_path.parent.mkdir()
+    fixture_path.write_text(json.dumps(fixture))
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
+    with pytest.raises(ValueError, match="positive joint mass"):
         build_plan(fixture_path)

@@ -26,6 +26,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 import struct
 import subprocess
 import sys
@@ -158,6 +159,8 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
         profile_id = profile.get("profile_id")
         _require(isinstance(profile_id, str) and profile_id.strip(),
                  f"{label}.profile_id must be a non-empty string")
+        _require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", profile_id) is not None,
+                 f"{label}.profile_id must be a safe filename component")
         _require(profile_id not in profile_ids, "profile_id values must be unique")
         profile_ids.add(profile_id)
         board = profile.get("board")
