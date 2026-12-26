@@ -8,15 +8,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/strategy_generalization"))
 from certify_hybrid_policy_discovery import _unique_object
+from native_test_tools import native_script
 from solver_profiles import SolverProfileError, _run_json
 
 
-def test_legacy_signature_and_structured_arguments():
+def test_legacy_signature_and_structured_arguments(tmp_path):
     value = "literal ; $HOME *"
-    result = _run_json(
-        [sys.executable, "-c", "import json,sys; print(json.dumps({'arg':sys.argv[1]}))", value],
-        10, "test",
-    )
+    tool = native_script(tmp_path, "import json,sys; print(json.dumps({'arg':sys.argv[1]}))")
+    result = _run_json([str(tool), value], 10, "test")
     assert result == {"arg": value}
 
 
@@ -24,11 +23,9 @@ def test_legacy_signature_and_structured_arguments():
 def test_explicit_cwd_is_independent_of_caller(tmp_path, name):
     directory = tmp_path / name
     directory.mkdir()
-    result = _run_json(
-        [sys.executable, "-c", "import os,json; print(json.dumps({'cwd':os.getcwd()}))"],
-        10, "test", cwd=directory,
-    )
-    assert Path(result["cwd"]).resolve() == directory.resolve()
+    tool = native_script(tmp_path / "tools", "import os,json; print(json.dumps({'cwd':os.getcwd()}))")
+    result = _run_json([str(tool)], 10, "test", cwd=directory)
+    assert Path(result["cwd"]).resolve() == tool.parent.resolve()
 
 
 def test_shell_is_disabled():
@@ -82,7 +79,8 @@ def test_system_and_decoding_errors_preserve_cause(error):
     assert caught.value.__cause__ is error
 
 
-def test_real_process_timeout():
+def test_real_process_timeout(tmp_path):
+    tool = native_script(tmp_path, "import time; time.sleep(10)")
     with pytest.raises(SolverProfileError, match="timed out") as caught:
-        _run_json([sys.executable, "-c", "import time; time.sleep(10)"], 0.1, "test")
+        _run_json([str(tool)], 0.1, "test")
     assert caught.value.__cause__ is not None

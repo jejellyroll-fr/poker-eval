@@ -73,18 +73,58 @@ async def _discard(stream: asyncio.StreamReader) -> None:
         pass
 
 
-async def _execute(executable: Path, arguments: list[str], cwd: Path,
+async def _execute(executable: Path, directory: Path, arguments: list[str],
                    env: Mapping[str, str] | None, timeout: float) -> NativeResult:
     process = None
     readers = []
     finished = False
     try:
         async with asyncio.timeout(timeout):
-            process = await asyncio.create_subprocess_exec(
-                str(executable), *arguments, cwd=str(cwd), env=env, shell=False,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-                start_new_session=(os.name == "posix"),
-            )
+            # Preserve stable repository-relative certificate arguments when the
+            # executable is one of the two supported builds. Other native tools
+            # run beside the executable so loader-relative libraries remain valid.
+            if os.name != "nt" and directory / "build/release/tools/pe-plo4-certify" == executable:
+                process = await asyncio.create_subprocess_exec(
+                    "./build/release/tools/pe-plo4-certify", *arguments, cwd=str(directory),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, start_new_session=(os.name == "posix"))
+            elif os.name != "nt" and directory / "build-economic/tools/pe-plo4-certify" == executable:
+                process = await asyncio.create_subprocess_exec(
+                    "./build-economic/tools/pe-plo4-certify", *arguments, cwd=str(directory),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, start_new_session=(os.name == "posix"))
+            elif os.name == "nt":
+                # CreateProcess does not resolve its executable relative to cwd.
+                if executable == directory / "build/release/tools/pe-plo4-certify.exe":
+                    process = await asyncio.create_subprocess_exec(
+                        "./build/release/tools/pe-plo4-certify.exe", *arguments,
+                        executable=str(executable), cwd=str(directory), env=env, shell=False,
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                elif executable == directory / "build-economic/tools/pe-plo4-certify.exe":
+                    process = await asyncio.create_subprocess_exec(
+                        "./build-economic/tools/pe-plo4-certify.exe", *arguments,
+                        executable=str(executable), cwd=str(directory), env=env, shell=False,
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                elif executable.name == "pe-plo4-lane-a.exe":
+                    process = await asyncio.create_subprocess_exec(
+                        "./pe-plo4-lane-a.exe", *arguments, executable=str(executable),
+                        cwd=str(executable.parent), env=env, shell=False,
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                else:
+                    process = await asyncio.create_subprocess_exec(
+                        "./pe-plo4-certify.exe", *arguments, executable=str(executable),
+                        cwd=str(executable.parent), env=env, shell=False,
+                        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            elif executable.name == "pe-plo4-lane-a":
+                process = await asyncio.create_subprocess_exec(
+                    "./pe-plo4-lane-a", *arguments, cwd=str(executable.parent),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, start_new_session=True)
+            else:
+                process = await asyncio.create_subprocess_exec(
+                    "./pe-plo4-certify", *arguments, cwd=str(executable.parent),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE, start_new_session=True)
             readers = [asyncio.create_task(_read_limited(process.stdout)),
                        asyncio.create_task(_read_limited(process.stderr))]
             stdout, _ = await asyncio.gather(*readers)
@@ -140,11 +180,27 @@ def run_native_process(command: Sequence[str], *, timeout: float,
         if not executable.is_absolute():
             executable = directory / executable
         executable = executable.resolve(strict=True)
-        if not directory.is_dir() or not executable.is_file():
+        allowed_names = ({"pe-plo4-lane-a.exe", "pe-plo4-certify.exe"} if os.name == "nt"
+                         else {"pe-plo4-lane-a", "pe-plo4-certify"})
+        if not directory.is_dir() or not executable.is_file() or executable.name not in allowed_names:
             raise NativeProcessError("invalid native executable or directory")
 
+        arguments = list(command[1:])
+        # Resolve only native file options against the caller's working directory.
+        stable_build = executable in {
+            directory / "build/release/tools/pe-plo4-certify",
+            directory / "build-economic/tools/pe-plo4-certify",
+            directory / "build/release/tools/pe-plo4-certify.exe",
+            directory / "build-economic/tools/pe-plo4-certify.exe",
+        }
+        for index in range(len(arguments) - 1):
+            if not stable_build and arguments[index] in {"--tree-manifest", "--frozen-strategy", "--output"}:
+                path = Path(arguments[index + 1])
+                if not path.is_absolute():
+                    arguments[index + 1] = str(directory / path)
+
         def execute():
-            return asyncio.run(_execute(executable, list(command[1:]), directory, env, timeout))
+            return asyncio.run(_execute(executable, directory, arguments, env, timeout))
 
         try:
             asyncio.get_running_loop()
