@@ -162,7 +162,7 @@ def test_certificate_validator_rejects_non_exact_mode_or_guarantee(field, value)
         "br_gap": {"chips": [1.0, 1.0]},
     }
     certificate[field] = value
-    with pytest.raises(ValueError, match="exact mode with Nash guarantee"):
+    with pytest.raises(ValueError, match="exact Nash guarantee"):
         validate_certificate(
             certificate,
             expected_tree_hash="tree",
