@@ -193,3 +193,28 @@ def test_report_escapes_untrusted_policy_and_prior_names(tmp_path):
     assert "<script>" not in svg and "&lt;script&gt;" in svg
     assert "<script>" not in markdown and "<b>" not in markdown
     assert "&lt;b&gt;\\|prior&lt;/b&gt;" in markdown
+
+
+def test_distinct_sensitivity_points_get_collision_free_ids(tmp_path):
+    changed = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    changed["two_model_passive_weights"] = [0.1, 0.10000000000001]
+    path = tmp_path / "colliding-scenario-names.json"
+    path.write_text(json.dumps(changed), encoding="utf-8")
+
+    report = analyze_sensitivity(MATRIX, MINIMAX, path)
+    generated = report["two_model_sensitivity_prior_ids"]
+    assert len(generated) == 2
+    assert generated[0] != generated[1]
+    assert all(name in report["opponent_model_priors"] for name in generated)
+
+
+def test_svg_escapes_untrusted_policy_ids(tmp_path):
+    report = analyze_sensitivity(MATRIX, MINIMAX, SCENARIOS)
+    policy_id = "</text><script>alert(1)</script><text>"
+    report["candidate_policy_mixtures"][policy_id] = next(iter(report["candidate_policy_mixtures"].values()))
+    for values in report["expected_ev_chips_by_prior_and_policy_mixture"].values():
+        values[policy_id] = 0.0
+    write_report(report, tmp_path)
+    svg = (tmp_path / "economic-sensitivity-pareto-v1.svg").read_text(encoding="utf-8")
+    assert "<script>" not in svg
+    assert "&lt;/text&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;text&gt;" in svg

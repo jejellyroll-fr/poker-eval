@@ -130,10 +130,16 @@ def analyze_sensitivity(matrix_artifact: Path, minimax_report: Path, scenario_pa
     if solver_id not in model_ids or passive_id not in model_ids or solver_id == passive_id:
         raise ValueError("two-model sensitivity IDs must be distinct supported models")
     two_model_prior_ids = []
+    declared_priors = frozenset(priors)
     for p in points:
-        prior_name = f"solver_passive_p_{p:.12g}"
-        if prior_name in priors:
-            raise ValueError(f"opponent prior {prior_name!r} collides with a generated two-model prior")
+        base_name = f"solver_passive_p_{p:.12g}"
+        prior_name = base_name
+        suffix = 2
+        while prior_name in priors:
+            if prior_name in declared_priors:
+                raise ValueError(f"opponent prior {prior_name!r} collides with a generated two-model prior")
+            prior_name = f"{base_name}__{suffix}"
+            suffix += 1
         two_model_prior_ids.append(prior_name)
         priors[prior_name] = {model: (1 - p if model == solver_id else p if model == passive_id else 0.0)
                               for model in model_ids}
