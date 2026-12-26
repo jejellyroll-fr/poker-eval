@@ -38,8 +38,19 @@ def test_unsupported_invocation_never_launches(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("defect", ["incomplete", "extra", "duplicate", "board", "path", "missing"])
-def test_native_argument_structure_is_checked_before_launch(tmp_path, defect):
-    tool = native_script(tmp_path, "raise RuntimeError('must not launch')")
+def test_native_argument_structure_is_checked_before_launch(tmp_path, monkeypatch, defect):
+    import os
+
+    import native_process
+
+    tool = tmp_path / ("pe-plo4-lane-a.exe" if os.name == "nt" else "pe-plo4-lane-a")
+    tool.write_bytes(b"synthetic executable")
+    tool.chmod(0o755)
+
+    async def unexpected_launch(*args, **kwargs):
+        pytest.fail("invalid arguments launched a process")
+
+    monkeypatch.setattr(native_process, "_execute", unexpected_launch)
     arguments = native_lane_arguments(tmp_path)
     if defect == "incomplete":
         arguments.pop()
