@@ -175,40 +175,54 @@ def build_finite_model_set(
     category_argmax: dict[str, Any],
     transfer: dict[str, Any],
     ranges_text: tuple[str, str],
-    registry: Mapping[str, Any] | None = None,
+    *, seat: int = 0, registry: Mapping[str, Any] | None = None,
+    aggregate_revision: str = "v1",
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build target-solver, fitted, transfer and explicit stress policies."""
     for label, profile in (("target_solver", reference), ("target_mixed", mixed),
                            ("target_category_argmax", category_argmax),
                            ("certified_transfer", transfer)):
         _validate_profile(profile, reference, label)
-    overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
-    underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
+    if seat not in (0, 1):
+        raise ValueError("seat must be 0 or 1")
+    overfold = _fold_scaled_policy(reference, seat, multiplier=1.5, model_id="overfold_stress")
+    underfold = _fold_scaled_policy(reference, seat, multiplier=0.5, model_id="underfold_stress")
     if registry is None:
         registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
         registry = json.loads(registry_path.read_text())
-    ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
-    entry = resolve_registry_ref(registry, ref)
-    parameters = entry["parameters"]
-    same_aggregate, metadata = _aggregate_preserving_policy(
-        reference, 0, ranges_text, node_id=int(parameters["node_id"]),
-        first_combo=int(parameters["combo_indices"][0]),
-        second_combo=int(parameters["combo_indices"][1]),
-        delta=float(entry["effective_perturbation"]),
-    )
-    if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
-        raise SolverProfileError("registry v1 policy does not match regenerated aggregate model")
-    passive = _check_call_passive_policy(reference, 0)
+    registry_ref = None
+    same_aggregate = None
+    metadata = {"registry_status": "UNSUPPORTED_PENDING_REGISTRY_REVISION"}
+    if seat == 0:
+        registry_ref = {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": aggregate_revision,
+        }
+        entry = resolve_registry_ref(registry, registry_ref)
+        parameters = entry["parameters"]
+        same_aggregate, metadata = _aggregate_preserving_policy(
+            reference, seat, ranges_text, node_id=int(parameters["node_id"]),
+            first_combo=int(parameters["combo_indices"][0]),
+            second_combo=int(parameters["combo_indices"][1]),
+            delta=float(entry["effective_perturbation"] if entry["effective_perturbation"] is not None
+                        else entry["requested_perturbation"]),
+        )
+        if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
+            raise SolverProfileError("registry policy does not match regenerated aggregate model")
+    passive = _check_call_passive_policy(reference, seat)
+    suffix = f"seat{seat}"
     models = {
-        "target_solver_seat0": reference,
-        "target_mixed_fit_seat0": mixed,
-        "target_category_argmax_seat0": category_argmax,
-        "certified_transfer_seat0": transfer,
-        "overfold_stress_seat0": overfold,
-        "underfold_stress_seat0": underfold,
-        "same_aggregate_different_combo_seat0": same_aggregate,
-        "check_call_passive_seat0": passive,
+        f"target_solver_{suffix}": reference,
+        f"target_mixed_fit_{suffix}": mixed,
+        f"target_category_argmax_{suffix}": category_argmax,
+        f"certified_transfer_{suffix}": transfer,
+        f"overfold_stress_{suffix}": overfold,
+        f"underfold_stress_{suffix}": underfold,
+        f"check_call_passive_{suffix}": passive,
     }
+    if same_aggregate is not None:
+        models[f"same_aggregate_different_combo_{suffix}"] = same_aggregate
+        metadata["registry_ref"] = registry_ref
     return models, metadata
 
 
@@ -307,7 +321,7 @@ def write_combined_profile_documents(root: Path, destination: Path) -> int:
         argmax,
         transfer,
         ranges,
-        registry,
+        registry=registry,
     )
     candidates = {
         "target_solver": target,
@@ -533,7 +547,7 @@ def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     registry = json.loads((root / _REGISTRY_ARTIFACT).read_text(encoding="utf-8"))
     models, aggregate_check = build_finite_model_set(
-        target, mixed, argmax, transfer, ranges, registry
+        target, mixed, argmax, transfer, ranges, registry=registry
     )
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
