@@ -1,0 +1,137 @@
+{
+  "candidate_or_mixture_selection_performed": false,
+  "contexts": {
+    "development-board-a-high-removal": {
+      "exploitability_chips": 0.35873645625777667,
+      "manifest_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-high-removal.tree.json",
+      "manifest_sha256": "d66439875ec36799ec601509dceecf26ce9f3fac6ecefc1a21a5676c88d9755f",
+      "nashconv_chips": 0.7174729125155533,
+      "progress": {
+        "complete": true,
+        "iteration": 100,
+        "target_reached": false
+      },
+      "ranges": [
+        "KcKhTcTh:1",
+        "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1"
+      ],
+      "root_action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "solver_report_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-high-removal.solver.json",
+      "solver_report_sha256": "c48b4da907d7e4233db9955701b46fbc92d5e9d6bd9b05d15ea1d5cc488d6cd7",
+      "split": "development",
+      "target_profile_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-high-removal.profile.json",
+      "target_profile_sha256": "6ba8c03814d725d505cfbcdf31a50b321c2d8d2854f7edea490a927a02a08847"
+    },
+    "development-board-a-low-removal": {
+      "exploitability_chips": 0.35873645625777667,
+      "manifest_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-low-removal.tree.json",
+      "manifest_sha256": "0385d5057ce74bf97b47b37201f35ddf885986165d2fd098304c03cb11bcd921",
+      "nashconv_chips": 0.7174729125155533,
+      "progress": {
+        "complete": true,
+        "iteration": 100,
+        "target_reached": false
+      },
+      "ranges": [
+        "KcKh4c5c:1",
+        "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1"
+      ],
+      "root_action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "solver_report_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-low-removal.solver.json",
+      "solver_report_sha256": "13af9e708e2f850c5a88222d70850209d8c64cad92436183d00a59695eca6d71",
+      "split": "development",
+      "target_profile_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-a-low-removal.profile.json",
+      "target_profile_sha256": "277f95b0801e019690f48af1fad269eca7ec680c6111cfa176f7f612ac5fbfdc"
+    },
+    "development-board-b-high-removal": {
+      "exploitability_chips": 0.3587364562577794,
+      "manifest_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-high-removal.tree.json",
+      "manifest_sha256": "3d59ce42878ceee78d1f350843a3a1560f9fa9fae5e0ed8cf47a8c0e7ffff926",
+      "nashconv_chips": 0.7174729125155588,
+      "progress": {
+        "complete": true,
+        "iteration": 100,
+        "target_reached": false
+      },
+      "ranges": [
+        "QhQsTcTd:1",
+        "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1"
+      ],
+      "root_action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "solver_report_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-high-removal.solver.json",
+      "solver_report_sha256": "eab18814500ef91cc97760ac32d194f5e6476fbb1c1c140d33de6758fa464844",
+      "split": "development",
+      "target_profile_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-high-removal.profile.json",
+      "target_profile_sha256": "93c8af248f7322da6a4cd1a0dcb2af36a1608f74aa3f7787cc9177e9eb524f70"
+    },
+    "development-board-b-low-removal": {
+      "exploitability_chips": 0.3587364562577838,
+      "manifest_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-low-removal.tree.json",
+      "manifest_sha256": "bcba203e8149958358268418356f285958ee34a24cc5cadfd8d768e690127d2e",
+      "nashconv_chips": 0.7174729125155676,
+      "progress": {
+        "complete": true,
+        "iteration": 100,
+        "target_reached": false
+      },
+      "ranges": [
+        "QhQs4c5c:1",
+        "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1"
+      ],
+      "root_action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "solver_report_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-low-removal.solver.json",
+      "solver_report_sha256": "94efed0397337719058f47f6b36710513a1876d375547f1b4ba128c9d2770b3f",
+      "split": "development",
+      "target_profile_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-board-b-low-removal.profile.json",
+      "target_profile_sha256": "2823e46743f0fed02db59ef9ee3f4f739331199b598181a56ce045200f60b5a9"
+    },
+    "development-negative": {
+      "exploitability_chips": 1.315399530581768,
+      "manifest_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-negative.tree.json",
+      "manifest_sha256": "2b849493a36f5867e77f1747f2a07382af4b1918cd89985a75aeace0f41da6ba",
+      "nashconv_chips": 2.630799061163536,
+      "progress": {
+        "complete": true,
+        "iteration": 100,
+        "target_reached": false
+      },
+      "ranges": [
+        "AhAsJcJd:1",
+        "TcTd2c2d:1,TcTh2c2d:1,TcTs2c2d:1,TdTh2c2d:1,TdTs2c2d:1,ThTs2c2d:1,AcAd2c3d:1,KcKh2c3d:1,QcQd2c3d:1"
+      ],
+      "root_action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "solver_report_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-negative.solver.json",
+      "solver_report_sha256": "d18cd5f084c11075a3fe026f513ff4485ad187f1a2ab6405f72fd81edf20b722",
+      "split": "development",
+      "target_profile_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-v4/development-negative.profile.json",
+      "target_profile_sha256": "f33656b605aa07d52e58e360cbb3e4f6c1dc61d1694c586ab1c51a070828c224"
+    }
+  },
+  "development_context_count": 5,
+  "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+  "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+  "protocol_before_native_references_sha256": "9d3fe6b417f23e7f69a97d650669ee1247cd097db21da8723dbaa606533addc5",
+  "runner_source_sha256": "30dd5a7585aabb855afc5ceff7cf8a9398302d80403349fd9fb08304682b4f46",
+  "schema": "pe-555-prospective-economic-factorial-v3-native-manifest/v1",
+  "validation_or_final_test_executed": false
+}

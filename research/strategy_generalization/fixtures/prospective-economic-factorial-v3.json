@@ -1,0 +1,1046 @@
+{
+  "contexts": [
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "KdKsTd8h3d",
+      "context_id": "development-board-a-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 3,
+        "eligible_joint_mass": "3",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "3"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "development-board-a",
+      "first_to_act": 0,
+      "hero_hand": "KcKhTcTh",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "KcKhTcTh:1",
+      "range1": "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1",
+      "seed": 7060,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "development",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "KdKsTd8h3d",
+      "context_id": "development-board-a-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 6,
+        "eligible_joint_mass": "6",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "6"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "development-board-a",
+      "first_to_act": 0,
+      "hero_hand": "KcKh4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "KcKh4c5c:1",
+      "range1": "TcTh2c2d:1,TcTs2c2d:1,ThTs2c2d:1,AcAd2c3c:1,QcQd2c3c:1,JcJd2c3c:1",
+      "seed": 7060,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "development",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "QcQd7s4h2c",
+      "context_id": "development-board-b-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 4,
+        "eligible_joint_mass": "4",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "4"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "development-board-b",
+      "first_to_act": 0,
+      "hero_hand": "QhQsTcTd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "QhQsTcTd:1",
+      "range1": "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1",
+      "seed": 7036,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "development",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "QcQd7s4h2c",
+      "context_id": "development-board-b-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 9,
+        "eligible_joint_mass": "9",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "9"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "development-board-b",
+      "first_to_act": 0,
+      "hero_hand": "QhQs4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "QhQs4c5c:1",
+      "range1": "TcTd2d2h:1,TcTh2d2h:1,TcTs2d2h:1,TdTh2d2h:1,TdTs2d2h:1,ThTs2d2h:1,AcAd2d3c:1,KcKd2d3c:1,JcJd2d3c:1",
+      "seed": 7036,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "development",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "3c7d9hQsKd",
+      "context_id": "development-negative",
+      "coverage_expectation": "negative_control",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 0,
+        "eligible_joint_mass": "0",
+        "normalized_eligible_joint_mass": "0.0",
+        "positive_weight_eligible_hero_hands": 0,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 0,
+        "total_compatible_joint_mass": "9"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 1,
+      "family_id": "development-negative",
+      "first_to_act": 0,
+      "hero_hand": "AhAsJcJd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "opponent_range": "TcTd2c2d:1,TcTh2c2d:1,TcTs2c2d:1,TdTh2c2d:1,TdTs2c2d:1,ThTs2c2d:1,AcAd2c3d:1,KcKh2c3d:1,QcQd2c3d:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "AhAsJcJd:1",
+      "range1": "TcTd2c2d:1,TcTh2c2d:1,TcTs2c2d:1,TdTh2c2d:1,TdTs2c2d:1,ThTs2c2d:1,AcAd2c3d:1,KcKh2c3d:1,QcQd2c3d:1",
+      "seed": 7037,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "development",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "JhJdTh9c5s",
+      "context_id": "validation-board-a-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 3,
+        "eligible_joint_mass": "3",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "3"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "validation-board-a",
+      "first_to_act": 0,
+      "hero_hand": "JcJsTcTd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        6,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd3c3d:1,TcTs3c3d:1,TdTs3c3d:1,9d9h2c3c:1,8c8d2c3c:1,7c7d2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "JcJsTcTd:1",
+      "range1": "TcTd3c3d:1,TcTs3c3d:1,TdTs3c3d:1,9d9h2c3c:1,8c8d2c3c:1,7c7d2c3c:1",
+      "seed": 7064,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "validation",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "JhJdTh9c5s",
+      "context_id": "validation-board-a-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 6,
+        "eligible_joint_mass": "6",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "6"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "validation-board-a",
+      "first_to_act": 0,
+      "hero_hand": "JcJs4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        6,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd3c3d:1,TcTs3c3d:1,TdTs3c3d:1,9d9h2c3c:1,8c8d2c3c:1,7c7d2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "JcJs4c5c:1",
+      "range1": "TcTd3c3d:1,TcTs3c3d:1,TdTs3c3d:1,9d9h2c3c:1,8c8d2c3c:1,7c7d2c3c:1",
+      "seed": 7064,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "validation",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "AsAhTd8c2h",
+      "context_id": "validation-board-b-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 3,
+        "eligible_joint_mass": "3",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "3"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "validation-board-b",
+      "first_to_act": 0,
+      "hero_hand": "AcAdTcTh",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        2
+      ],
+      "opponent_range": "TcTh3c3d:1,TcTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8d8h2c3c:1,7c7d2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "AcAdTcTh:1",
+      "range1": "TcTh3c3d:1,TcTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8d8h2c3c:1,7c7d2c3c:1",
+      "seed": 7042,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "validation",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "AsAhTd8c2h",
+      "context_id": "validation-board-b-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 6,
+        "eligible_joint_mass": "6",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "6"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "validation-board-b",
+      "first_to_act": 0,
+      "hero_hand": "AcAd4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        2
+      ],
+      "opponent_range": "TcTh3c3d:1,TcTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8d8h2c3c:1,7c7d2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "AcAd4c5c:1",
+      "range1": "TcTh3c3d:1,TcTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8d8h2c3c:1,7c7d2c3c:1",
+      "seed": 7042,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "validation",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "4c8dJcQhAs",
+      "context_id": "validation-negative",
+      "coverage_expectation": "negative_control",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 0,
+        "eligible_joint_mass": "0",
+        "normalized_eligible_joint_mass": "0.0",
+        "positive_weight_eligible_hero_hands": 0,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 0,
+        "total_compatible_joint_mass": "9"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 3,
+      "family_id": "validation-negative",
+      "first_to_act": 0,
+      "hero_hand": "AcAdKcKd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "opponent_range": "TcTd3c3d:1,TcTh3c3d:1,TcTs3c3d:1,TdTh3c3d:1,TdTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8c8h2c3c:1,7c7d2c3c:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "AcAdKcKd:1",
+      "range1": "TcTd3c3d:1,TcTh3c3d:1,TcTs3c3d:1,TdTh3c3d:1,TdTs3c3d:1,ThTs3c3d:1,9c9d2c3c:1,8c8h2c3c:1,7c7d2c3c:1",
+      "seed": 7045,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "validation",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "9c9hTs6d2s",
+      "context_id": "final-board-a-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 3,
+        "eligible_joint_mass": "3",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "3"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "final-board-a",
+      "first_to_act": 0,
+      "hero_hand": "9d9sTcTd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd6c6h:1,TcTh6c6h:1,TdTh6c6h:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "9d9sTcTd:1",
+      "range1": "TcTd6c6h:1,TcTh6c6h:1,TdTh6c6h:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "seed": 7035,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "final_test",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "9c9hTs6d2s",
+      "context_id": "final-board-a-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 6,
+        "eligible_joint_mass": "6",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "6"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "final-board-a",
+      "first_to_act": 0,
+      "hero_hand": "9d9s4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        2,
+        2
+      ],
+      "opponent_range": "TcTd6c6h:1,TcTh6c6h:1,TdTh6c6h:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "9d9s4c5c:1",
+      "range1": "TcTd6c6h:1,TcTh6c6h:1,TdTh6c6h:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "seed": 7035,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "final_test",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "KcKhTd7h4s",
+      "context_id": "final-board-b-high-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 3,
+        "eligible_joint_mass": "3",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "3"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "final-board-b",
+      "first_to_act": 0,
+      "hero_hand": "KdKsTcTh",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        2
+      ],
+      "opponent_range": "TcTh6c6d:1,TcTs6c6d:1,ThTs6c6d:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "KdKsTcTh:1",
+      "range1": "TcTh6c6d:1,TcTs6c6d:1,ThTs6c6d:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "seed": 7063,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "final_test",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "KcKhTd7h4s",
+      "context_id": "final-board-b-low-removal",
+      "coverage_expectation": "positive",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 6,
+        "eligible_joint_mass": "6",
+        "normalized_eligible_joint_mass": "1.0",
+        "positive_weight_eligible_hero_hands": 1,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 1,
+        "total_compatible_joint_mass": "6"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 7,
+      "family_id": "final-board-b",
+      "first_to_act": 0,
+      "hero_hand": "KdKs4c5c",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        6,
+        6,
+        6,
+        2,
+        6,
+        2
+      ],
+      "opponent_range": "TcTh6c6d:1,TcTs6c6d:1,ThTs6c6d:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "KdKs4c5c:1",
+      "range1": "TcTh6c6d:1,TcTs6c6d:1,ThTs6c6d:1,5d5h2c3c:1,4d4h2c3c:1,3c3d2c3h:1",
+      "seed": 7063,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "final_test",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    },
+    {
+      "action_history_identity": "river_root_unopened_hero_to_act",
+      "action_mapping": {
+        "bet_100": "bet:1",
+        "bet_50": "bet:0.5",
+        "check": "check"
+      },
+      "bet_fractions": [
+        0.5,
+        1.0
+      ],
+      "big_blind": 2,
+      "board": "2c5d8sJhQd",
+      "context_id": "final-negative",
+      "coverage_expectation": "negative_control",
+      "coverage_preflight": {
+        "compatible_positive_weight_eligible_pairs": 0,
+        "eligible_joint_mass": "0",
+        "normalized_eligible_joint_mass": "0.0",
+        "positive_weight_eligible_hero_hands": 0,
+        "realized_intervention_coverage": "NOT EXECUTED",
+        "structural_eligible_hero_hands": 0,
+        "total_compatible_joint_mass": "9"
+      },
+      "eligible_action_mapping": {
+        "bet_100_percent": "bet:1",
+        "bet_50_percent": "bet:0.5",
+        "check": "check"
+      },
+      "exact_omaha_category": 1,
+      "family_id": "final-negative",
+      "first_to_act": 0,
+      "hero_hand": "AcAdKcKd",
+      "hero_seat": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "opponent_omaha_categories": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "opponent_range": "TcTd6c6d:1,TcTh6c6d:1,TcTs6c6d:1,TdTh6c6d:1,TdTs6c6d:1,ThTs6c6d:1,5h5s2d3c:1,4d4h2d3c:1,3c3d2d3h:1",
+      "opponent_seat": 1,
+      "pot": 100,
+      "raise_fractions": [],
+      "range0": "AcAdKcKd:1",
+      "range1": "TcTd6c6d:1,TcTh6c6d:1,TcTs6c6d:1,TdTh6c6d:1,TdTs6c6d:1,ThTs6c6d:1,5h5s2d3c:1,4d4h2d3c:1,3c3d2d3h:1",
+      "seed": 7032,
+      "selector": "exact Omaha made-hand category quads or better",
+      "semantic_decision_scope": "river_root_check_or_legal_bet_size",
+      "split": "final_test",
+      "stack": 150,
+      "target_blocker_rank": "T"
+    }
+  ],
+  "execution_status": "NOT EXECUTED",
+  "fixture_id": "plo4-matched-quads-sidecard-blocker-v3",
+  "matched_pairs": [
+    {
+      "board": "KdKsTd8h3d",
+      "eligible_joint_mass_high_removal": 3,
+      "eligible_joint_mass_low_removal": 6,
+      "family_id": "development-board-a",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "development-board-a-high-removal",
+      "low_removal_context_id": "development-board-a-low-removal",
+      "split": "development",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    },
+    {
+      "board": "QcQd7s4h2c",
+      "eligible_joint_mass_high_removal": 4,
+      "eligible_joint_mass_low_removal": 9,
+      "family_id": "development-board-b",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "development-board-b-high-removal",
+      "low_removal_context_id": "development-board-b-low-removal",
+      "split": "development",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    },
+    {
+      "board": "JhJdTh9c5s",
+      "eligible_joint_mass_high_removal": 3,
+      "eligible_joint_mass_low_removal": 6,
+      "family_id": "validation-board-a",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "validation-board-a-high-removal",
+      "low_removal_context_id": "validation-board-a-low-removal",
+      "split": "validation",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    },
+    {
+      "board": "AsAhTd8c2h",
+      "eligible_joint_mass_high_removal": 3,
+      "eligible_joint_mass_low_removal": 6,
+      "family_id": "validation-board-b",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "validation-board-b-high-removal",
+      "low_removal_context_id": "validation-board-b-low-removal",
+      "split": "validation",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    },
+    {
+      "board": "9c9hTs6d2s",
+      "eligible_joint_mass_high_removal": 3,
+      "eligible_joint_mass_low_removal": 6,
+      "family_id": "final-board-a",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "final-board-a-high-removal",
+      "low_removal_context_id": "final-board-a-low-removal",
+      "split": "final_test",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    },
+    {
+      "board": "KcKhTd7h4s",
+      "eligible_joint_mass_high_removal": 3,
+      "eligible_joint_mass_low_removal": 6,
+      "family_id": "final-board-b",
+      "held_constant": [
+        "board",
+        "opponent weighted range",
+        "pot",
+        "stack",
+        "position",
+        "action history",
+        "action sizes",
+        "solver settings"
+      ],
+      "high_removal_context_id": "final-board-b-high-removal",
+      "low_removal_context_id": "final-board-b-low-removal",
+      "split": "final_test",
+      "varied": "two non-made-hand hero side cards; T-pair removal from the opponent range"
+    }
+  ],
+  "outcomes_inspected_before_freeze": false,
+  "schema": "pe-555-prospective-economic-factorial-fixture/v3",
+  "selector": "exact Omaha made-hand category quads or better"
+}

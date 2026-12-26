@@ -1,0 +1,185 @@
+{
+  "action_mapping": {
+    "bet_100": "bet:1",
+    "bet_50": "bet:0.5",
+    "check": "check"
+  },
+  "candidate_policy_procedure": {
+    "blocker_aware_policy": "bet 0.5 pot for eligible combos holding at least one target-rank T side card; check otherwise",
+    "blocker_blind_policy": "bet 0.5 pot for every eligible combo; check otherwise",
+    "blocker_feature": "count of target-rank T cards in the two hero side-card slots",
+    "selector": "exact Omaha quads-or-better made-hand category",
+    "size_sensitivity": "evaluate check, 0.5-pot bet, and 1.0-pot bet as separate frozen pure actions",
+    "strength_only_baseline": "bet 0.5 pot for every eligible combo; check otherwise",
+    "tuning_budget": 0
+  },
+  "decision_rules": {
+    "minimum_eligible_joint_mass": 1,
+    "minimum_positive_contexts_per_split": 4,
+    "mixture_policy": "no mixtures are fit; each root action is evaluated as a separate pure policy",
+    "mixture_weights": {
+      "bet:0.5": 0.0,
+      "bet:1": 0.0,
+      "check": 1.0
+    },
+    "multiple_testing": "no confirmatory significance testing; all contrasts are descriptive",
+    "opponent_response_metric": "compatible-mass-weighted call/fold probabilities per hero combo",
+    "paired_contrast": "high-removal EV minus low-removal EV within each board family and action",
+    "primary_metric": "exact fixed-opponent hero policy_value.chips",
+    "report_all_preregistered_root_actions": [
+      "check",
+      "bet:0.5",
+      "bet:1"
+    ],
+    "winner_selection_threshold": "none; report estimates without selecting a winner"
+  },
+  "economic_execution_plan": {
+    "candidate_selection": "none",
+    "certification_max_iterations": 64,
+    "development_context_count": 5,
+    "mixture_fitting": "none",
+    "output_artifact": "research/strategy_generalization/results/prospective-economic-factorial-v3-development-evaluation-v1.json",
+    "protocol_before_native_references_sha256": "9d3fe6b417f23e7f69a97d650669ee1247cd097db21da8723dbaa606533addc5",
+    "root_action_ids": [
+      "check",
+      "bet:0.5",
+      "bet:1"
+    ],
+    "runner_source_sha256": "6af6979548d8e43a9bf61056a4722509cd177de369625a25b208e36d4338e630",
+    "scope": "development contexts only; no validation or final-test outcome artifacts"
+  },
+  "estimands": [
+    "exact compatible opponent joint mass by matched hero holding",
+    "per-combo opponent call/fold distribution under each frozen response model",
+    "fixed-opponent root EV by policy and legal bet size",
+    "within-board high-removal minus low-removal EV contrast"
+  ],
+  "evaluation_source_sha256": {
+    "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+    "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+    "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+    "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+    "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+  },
+  "execution_status": "NOT EXECUTED",
+  "final_test_gate": "do not execute final_test until candidate profiles, opponent response profiles, EV oracle, and policy hashes are frozen and independently reviewed",
+  "fixture_path": "research/strategy_generalization/fixtures/prospective-economic-factorial-v3.json",
+  "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+  "hypotheses": {
+    "H2": "Removing opponent two-T call-combinations reduces their compatible joint mass.",
+    "H3": "Within these matched quads pairs, unblocking two-T opponent calls changes conditional call mass and may change betting EV.",
+    "H6_bounded": "At fixed quads strength, a side-card blocker-aware selector can be compared with a strength-only selector on independent board families."
+  },
+  "native_artifacts": {
+    "development-board-a-high-removal": {
+      "manifest_sha256": "d66439875ec36799ec601509dceecf26ce9f3fac6ecefc1a21a5676c88d9755f",
+      "target_profile_sha256": "6ba8c03814d725d505cfbcdf31a50b321c2d8d2854f7edea490a927a02a08847"
+    },
+    "development-board-a-low-removal": {
+      "manifest_sha256": "0385d5057ce74bf97b47b37201f35ddf885986165d2fd098304c03cb11bcd921",
+      "target_profile_sha256": "277f95b0801e019690f48af1fad269eca7ec680c6111cfa176f7f612ac5fbfdc"
+    },
+    "development-board-b-high-removal": {
+      "manifest_sha256": "3d59ce42878ceee78d1f350843a3a1560f9fa9fae5e0ed8cf47a8c0e7ffff926",
+      "target_profile_sha256": "93c8af248f7322da6a4cd1a0dcb2af36a1608f74aa3f7787cc9177e9eb524f70"
+    },
+    "development-board-b-low-removal": {
+      "manifest_sha256": "bcba203e8149958358268418356f285958ee34a24cc5cadfd8d768e690127d2e",
+      "target_profile_sha256": "2823e46743f0fed02db59ef9ee3f4f739331199b598181a56ce045200f60b5a9"
+    },
+    "development-negative": {
+      "manifest_sha256": "2b849493a36f5867e77f1747f2a07382af4b1918cd89985a75aeace0f41da6ba",
+      "target_profile_sha256": "f33656b605aa07d52e58e360cbb3e4f6c1dc61d1694c586ab1c51a070828c224"
+    }
+  },
+  "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+  "native_profile_revision_hashes": {
+    "development-board-a-high-removal": "6ba8c03814d725d505cfbcdf31a50b321c2d8d2854f7edea490a927a02a08847",
+    "development-board-a-low-removal": "277f95b0801e019690f48af1fad269eca7ec680c6111cfa176f7f612ac5fbfdc",
+    "development-board-b-high-removal": "93c8af248f7322da6a4cd1a0dcb2af36a1608f74aa3f7787cc9177e9eb524f70",
+    "development-board-b-low-removal": "2823e46743f0fed02db59ef9ee3f4f739331199b598181a56ce045200f60b5a9",
+    "development-negative": "f33656b605aa07d52e58e360cbb3e4f6c1dc61d1694c586ab1c51a070828c224"
+  },
+  "native_reference_run_manifest": {
+    "path": "research/strategy_generalization/results/prospective-economic-factorial-v3-native-manifest-v4.json",
+    "sha256": "ea0fae82c29ca9db623df2872aee26d140149590b5df7a8ec25fb7f7e7798bea"
+  },
+  "native_solver_reference": {
+    "algorithm": "dcfr",
+    "development_context_count": 5,
+    "exploitability_interval": 100,
+    "iterations": 100,
+    "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+    "runner_source_sha256": "30dd5a7585aabb855afc5ceff7cf8a9398302d80403349fd9fb08304682b4f46",
+    "scope": "native solver reference generation on development contexts only; no candidate EV or held-out evaluation"
+  },
+  "opponent_model_status": "development native response profiles are generated and byte-hash bound; no candidate EV outcome has been executed",
+  "opponent_policy_identity": {
+    "donor_policy": "not applicable; no donor policy is used",
+    "fallback_policy": "not applicable; no hybrid candidate is selected in this bounded action comparison",
+    "policy_revisions_after_freeze": 0,
+    "response_policy": "native target profile frozen per context before candidate execution",
+    "revision_hashes": "native target profile byte hashes in native_artifacts; no later revisions accepted"
+  },
+  "protocol_id": "plo4-matched-quads-sidecard-blocker-v3",
+  "sample_design": {
+    "independent_positive_board_families_total": 6,
+    "independent_unit": "board family",
+    "inference_limit": "small descriptive synthetic finite set; no population inference or profitability claim",
+    "matched_positive_pairs_per_split": 2,
+    "negative_control_board_families_total": 3,
+    "negative_controls_per_split": 1,
+    "rationale": "two matched positive board families per split permit within-board blocker contrasts; one negative board per split checks selector specificity; this is a bounded deterministic synthetic design, not population sampling"
+  },
+  "schema": "pe-555-prospective-economic-factorial-protocol/v3",
+  "solver_lineage": {
+    "checkpoint": "not applicable; native profiles are generated from source, seed and frozen game inputs",
+    "context_seeds": {
+      "development-board-a-high-removal": 7060,
+      "development-board-a-low-removal": 7060,
+      "development-board-b-high-removal": 7036,
+      "development-board-b-low-removal": 7036,
+      "development-negative": 7037,
+      "final-board-a-high-removal": 7035,
+      "final-board-a-low-removal": 7035,
+      "final-board-b-high-removal": 7063,
+      "final-board-b-low-removal": 7063,
+      "final-negative": 7032,
+      "validation-board-a-high-removal": 7064,
+      "validation-board-a-low-removal": 7064,
+      "validation-board-b-high-removal": 7042,
+      "validation-board-b-low-removal": 7042,
+      "validation-negative": 7045
+    },
+    "identity_rule": "runner source hash, lane binary hash, context seed and native profile byte hash"
+  },
+  "source_hashes": {
+    "exact_omaha_evaluator_sha256": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd",
+    "generator_sha256": "ddf485e49c4c3d07692146ce6611f6600285cd7b2a5af04f9d3d85cb14341257",
+    "independent_omaha_evaluator_sha256": "a361f0d45ebeed59afb5ce7787c125b4334f2e3e83ab8cc96adf8c6b71d0d9da",
+    "native_reference_finalizer_sha256": "b9768ae14de991316caafdd4f4f232006b202af3d87b5b7995f41b03fb5566c0"
+  },
+  "split_design": {
+    "development": {
+      "context_count": 5,
+      "context_manifest_sha256": "783d4cd661af9f8060f8f00396b404c5f46b4887eeb5b7b782aff869bf860d7a",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    },
+    "final_test": {
+      "context_count": 5,
+      "context_manifest_sha256": "f6cb71bcc4d97d5f3d64a30e113ade647433bde4b4db4ecf1e9a9971c30d18f0",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    },
+    "validation": {
+      "context_count": 5,
+      "context_manifest_sha256": "f9d7d87c7129db77ad53f3d76d902f36a0ce832e97c6de2828d9ff94387a4f49",
+      "independent_board_family_count": 3,
+      "negative_control_count": 1,
+      "positive_context_count": 4
+    }
+  }
+}
