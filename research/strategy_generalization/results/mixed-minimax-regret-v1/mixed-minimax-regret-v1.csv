@@ -1,0 +1,4 @@
+candidate,mixture_weight,pure_worst_case_regret_chips
+certified_transfer,0.3833293166729087,2.4971222484953497
+target_category_argmax,0.6166706833270914,1.5522388059701484
+target_solver,0.0,15.684422393508733
