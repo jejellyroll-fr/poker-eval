@@ -246,10 +246,10 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
                 raise ValueError(f"invalid first_to_act in {context_id}")
             if context["first_to_act"] != hero_seat:
                 raise ValueError(f"hero must be first to act in frozen scope: {context_id}")
-            if not context.get("action_history_identity"):
-                raise ValueError(f"action history identity is required in {context_id}")
-            if not context.get("semantic_decision_scope"):
-                raise ValueError(f"semantic decision scope is required in {context_id}")
+            if context.get("action_history_identity") != "river_root_unopened_hero_to_act":
+                raise ValueError(f"unsupported action history identity in {context_id}")
+            if context.get("semantic_decision_scope") != "river_root_check_or_50_percent_pot_bet":
+                raise ValueError(f"unsupported semantic decision scope in {context_id}")
             action_mapping = context.get("eligible_action_mapping", {})
             if action_mapping != {"check": "check", "bet": "bet:0.5"}:
                 raise ValueError(f"unsupported or incomplete action mapping in {context_id}")
@@ -348,8 +348,8 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
                 f"required positive {split_name} partition lacks compatible eligible mass"
             )
     if is_v2:
-        if len(coverages) < 12 or any(count < 4 for count in splits.values()):
-            raise ValueError("v2 requires at least four independent contexts per split")
+        if len(coverages) != 12 or any(count != 4 for count in splits.values()):
+            raise ValueError("v2 requires exactly four independent contexts per split")
         generation = fixture.get("candidate_generation", {})
         for field in ("donor_policy_id", "fallback_policy_id", "procedure_id"):
             if not generation.get(field):
@@ -361,6 +361,12 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
             if len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
                 raise ValueError(f"invalid v2 SHA-256 binding: {field}")
         for split_name in ("development", "validation", "final_test"):
+            for expectation in ("positive", "negative_control"):
+                count = sum(row["split"] == split_name
+                            and row["coverage_expectation"] == expectation
+                            for row, _ in coverages)
+                if count != 2:
+                    raise ValueError(f"v2 requires two {expectation} contexts in {split_name}")
             if not any(row["split"] == split_name
                        and row.get("coverage_expectation") == "positive"
                        and int(coverage["compatible_positive_weight_eligible_hands"]) > 0
