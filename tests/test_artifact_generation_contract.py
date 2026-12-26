@@ -146,9 +146,10 @@ class ArtifactGenerationContractTests(unittest.TestCase):
                 "profile", "profile/v1", b"changed",
                 {"profile": ("profile-projection/v1", changed)},
             )
-            with self.subTest(field=field, value=value):
-                with self.assertRaisesRegex(ArtifactContractError, "semantic projection differs"):
-                    validate_dependency(reference, current)
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(
+                ArtifactContractError, "semantic projection differs"
+            ):
+                validate_dependency(reference, current)
 
     def test_closure_recomputes_custom_projection_from_document_bytes(self):
         source = _contract(
