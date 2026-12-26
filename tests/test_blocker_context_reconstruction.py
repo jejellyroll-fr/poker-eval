@@ -176,6 +176,24 @@ def test_public_conditional_opponent_actions_api_reproduces_blocker_mass():
                for action in result["action_conditioned_continuation"])
 
 
+def test_conditional_opponent_combos_exclude_hero_cards():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    hero_range = parse_weighted_range(fixture["weighted_ranges"][1], "1")
+    checked = 0
+    for node in fixture["profile"]["decisions"]:
+        if node["player"] == 1 or node["node"] not in (30, 45):
+            continue
+        for index, hero in enumerate(hero_range):
+            result = conditional_opponent_actions(
+                fixture["manifest"], fixture["profile"], fixture["weighted_ranges"],
+                1, node["node"], index,
+            )
+            for opponent in result["compatible_opponent_combos"]:
+                checked += 1
+                assert not set(hero["cards"]) & set(opponent["hand"])
+    assert checked > 0
+
+
 def test_zero_hero_history_reach_is_explicitly_unsupported():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     profile = json.loads(json.dumps(fixture["profile"]))
