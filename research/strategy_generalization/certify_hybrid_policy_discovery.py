@@ -10,9 +10,6 @@ import io
 import json
 import math
 import os
-
-# Native certification requires executing the allowlisted local binary.
-import subprocess  # nosec B404
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -21,10 +18,15 @@ from pathlib import Path
 from typing import Any
 
 from hybrid_policy_discovery import summarize_candidate_economics
-from solver_profiles import SolverProfileError, _require, canonical_profile_hash
+from solver_profiles import (
+    SolverProfileError,
+    _require,
+    _run_json,
+    canonical_profile_hash,
+)
 
 _CERTIFICATION_LOCK_TIMEOUT = 300.0
-# Bound each native invocation independently while allowing long exact searches.
+# Bound native exact searches independently of the staging lock.
 _NATIVE_CERTIFIER_TIMEOUT_SECONDS = 3600
 
 
@@ -90,6 +92,14 @@ def _read(path: Path) -> dict[str, Any]:
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _verify_executable(path: Path, expected: str, phase: str) -> None:
+    try:
+        actual = _digest(path)
+    except OSError as error:
+        raise SolverProfileError(f"native certifier changed {phase} execution") from error
+    _require(actual == expected, f"native certifier changed {phase} execution")
 
 
 def _canonical_digest(value: Any) -> str:
@@ -312,37 +322,22 @@ def _certify(
                  f"staged native profile differs from source matrix for {profile_path.name}")
         native_jobs.append((native_profile, candidate_id, model_id, expected, expected_hash))
 
-    def run(job: tuple[Path, str, str, float, str]) -> dict[str, Any]:
+    def run(job: tuple[Path, str, str, float, str]) -> tuple[dict[str, Any], bytes]:
         profile_path, candidate_id, model_id, expected, expected_hash = job
         certificate_path = cert_dir / f"hybrid-{candidate_id}__vs__{model_id}.json"
-        arguments = _certifier_argv(
-            root, executable, manifest_path, profile_path, range0, range1
-        )[1:]
-        _require(_digest(executable) == executable_sha256,
-                 "native certifier changed before execution")
+        command = _certifier_argv(root, executable, manifest_path, profile_path, range0, range1)
+        _verify_executable(executable, executable_sha256, "before")
         try:
-            # Both executable names are literal allowlisted paths. Arguments
-            # are separate and the executable identity is checked around the call.
-            # Shell interpretation is disabled for both validated invocations.
-            if executable == release_executable:
-                completed = subprocess.run(  # nosec B603
-                    ["./build/release/tools/pe-plo4-certify", *arguments],
-                    cwd=root, check=True, capture_output=True, text=True, shell=False,
-                    timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS,
-                )
-            else:
-                completed = subprocess.run(  # nosec B603
-                    ["./build-economic/tools/pe-plo4-certify", *arguments],
-                    cwd=root, check=True, capture_output=True, text=True, shell=False,
-                    timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS,
-                )
-        except subprocess.TimeoutExpired as error:
-            raise SolverProfileError(f"native certifier timed out for {profile_path.name}") from error
-        except (OSError, subprocess.CalledProcessError) as error:
-            raise SolverProfileError(f"native certifier execution failed for {profile_path.name}") from error
-        _require(_digest(executable) == executable_sha256,
-                 "native certifier changed during execution")
-        certificate = json.loads(completed.stdout, object_pairs_hook=_unique_object)
+            certificate = _run_json(
+                command, timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS, label="hybrid certifier",
+                cwd=root, object_pairs_hook=_unique_object,
+            )
+        except SolverProfileError as error:
+            raise SolverProfileError(
+                f"native certifier execution failed for {profile_path.name}: {error}"
+            ) from error
+        finally:
+            _verify_executable(executable, executable_sha256, "during")
         _require(certificate.get("schema") == "pe-plo4-tree-certification/v1",
                  f"unsupported native certificate schema for {profile_path.name}")
         _require(certificate.get("verdict") == "certified" and
@@ -380,26 +375,34 @@ def _certify(
         _require(math.isfinite(native_ev) and
                  math.isclose(native_ev, expected, rel_tol=0.0, abs_tol=tolerance),
                  f"native/Python EV mismatch for {profile_path.name}")
-        _atomic_write(certificate_path, (
-            json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False) + "\n"
-        ).encode("utf-8"))
+        contents = (json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False)
+                    + "\n").encode("utf-8")
         return {"candidate": candidate_id, "model": model_id,
                 "policy_sha256": profile["strategy_hash"],
                 "certificate_path": str(certificate_path.relative_to(artifact_dir)),
-                "certificate_sha256": _digest(certificate_path),
+                "certificate_sha256": hashlib.sha256(contents).hexdigest(),
                 "python_ev_chips": expected, "native_ev_chips": native_ev,
                 "abs_delta_chips": abs(native_ev - expected),
-                "verdict": certificate["verdict"]}
+                "verdict": certificate["verdict"]}, contents
 
-    rows = []
+    results = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(run, job) for job in native_jobs]
-        for future in as_completed(futures):
-            rows.append(future.result())
+        try:
+            for future in as_completed(futures):
+                results.append(future.result())
+        except BaseException:
+            for future in futures:
+                future.cancel()
+            raise
+    rows = [row for row, _ in results]
     rows.sort(key=lambda row: (row["candidate"], row["model"]))
     expected_count = len(matrix["model_set"]) * 8
     _require(len(rows) == expected_count,
              f"expected {expected_count} native certificates, got {len(rows)}")
+    # Publish only after every native invocation and scientific check succeeds.
+    for row, contents in results:
+        _atomic_write(artifact_dir / row["certificate_path"], contents)
     ledger = {
         "schema": "pe-hybrid-native-certificate-ledger/v1",
         "native_certificate_count": len(rows),
