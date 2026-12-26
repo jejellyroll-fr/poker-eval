@@ -15,6 +15,42 @@ SPEC.loader.exec_module(runner)
 
 
 class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
+    def test_verified_launcher_stages_only_pinned_bytes_without_shell(self):
+        native_bytes = b"verified native executable"
+        digest = hashlib.sha256(native_bytes).hexdigest()
+        staged = []
+
+        def fake_run(argv, **kwargs):
+            executable = Path(kwargs["executable"])
+            staged.append(executable)
+            self.assertEqual(executable.read_bytes(), native_bytes)
+            self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(argv[0], "pe-plo4-lane-a")
+            self.assertEqual(argv[1:], arguments)
+            self.assertIs(kwargs["shell"], False)
+            return object()
+
+        arguments = []
+        for option in runner.NATIVE_OPTIONS:
+            value = (str(runner.OUTPUT_DIR / "context.json")
+                     if option in ("--tree-manifest", "--frozen-strategy", "--output")
+                     else "AsKhQdJcTs")
+            arguments.extend((option, value))
+        command = ["untrusted-original-path", *arguments]
+        with (
+            patch.object(runner, "FROZEN_NATIVE_LANE_SHA256", digest),
+            patch.object(runner.subprocess, "run", side_effect=fake_run) as native_run,
+        ):
+            runner._run_verified(command, native_bytes)
+            self.assertFalse(staged[0].exists())
+            with self.assertRaisesRegex(ValueError, "frozen reference-generation SHA-256"):
+                runner._run_verified(command, b"modified executable")
+            with self.assertRaisesRegex(ValueError, "fixed development invocation"):
+                runner._run_verified(command[:-2], native_bytes)
+            with self.assertRaisesRegex(ValueError, "inside the development output directory"):
+                runner._run_verified([*command[:-1], "/tmp/outside.json"], native_bytes)
+            self.assertEqual(native_run.call_count, 1)
+
     def _write_frozen_generation(self, root, fixture, protocol, binary):
         fixture_bytes = fixture.read_bytes()
         protocol_bytes = protocol.read_bytes()
