@@ -1,0 +1,34 @@
+# Ordered river selection
+
+The offline selector resolves ordered turn/river pairs against explicit #455
+port identities. It never mutates the solver. A request names the actor,
+ordered action history, tree and baseline digests, strategy generation and
+one selection mode. Cards in a runout retain their order.
+
+The port adapter requires an explicit `ordered_river_rules` declaration on
+the game and a bound projection digest on each target node. Target nodes must
+declare their street and ordered board. The adapter follows actual port edges
+from the root to check the action history, and checks actor, infoset and action
+order. The producer remains responsible for complete combo and bucket
+membership, correct card/suit projections and reach weights. A projection does
+not certify the completeness of a production tree.
+
+The native store writes to independently owned v3 storage using the existing
+locked-value and infoset-flag contracts. It validates complete infosets and
+publishes a staged copy atomically. A fixed per-combo policy or an explicit
+node policy with uniform residual can be compiled. Aggregate constraints and
+observations cannot be compiled into a policy. Unbound snapshots require the
+explicit `allow_synthetic=True` testing option. Detached storage is not
+attached to a running CFR solver. Live propagation and integration with #789
+require separate validation.
+
+The audit manifest records separate request, resolution, tree, strategy and
+baseline identities. Reach is reported only for supplied weights, and
+unrepresented runouts retain unknown reach. A whole-bucket opt-in reports
+additional legal coverage and refuses buckets containing blocked members.
+
+Run the CTest targets `pe_ordered_river_manifest` and
+`pe_ordered_river_native` after building the shared solver library. The native
+target is registered for shared-library builds. The extended synthetic pytest
+suite accepts `POKER_EVAL_SOLVER_LIBRARY` and `PE_WAVE2_LIBRARY` pointing to
+that library.

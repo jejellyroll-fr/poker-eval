@@ -1070,6 +1070,40 @@ if(Python3_Interpreter_FOUND)
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_plo4_blocker_sensitivity.py)
     set_tests_properties(pe_population_plo4_blocker_sensitivity PROPERTIES
         LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_ordered_river_manifest
+        COMMAND Python3::Interpreter -m unittest discover
+            -s tests -p test_wave2_runout_manifest.py)
+    set_tests_properties(pe_ordered_river_manifest PROPERTIES
+        LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    if(TARGET poker_solver)
+        get_target_property(wave2_solver_type poker_solver TYPE)
+        if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            add_test(NAME pe_ordered_river_native
+                COMMAND ${CMAKE_COMMAND} -E env
+                    "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
+                    $<TARGET_FILE:Python3::Interpreter> -m unittest discover
+                    -s tests -p test_wave2_runout_native.py)
+            set_tests_properties(pe_ordered_river_native PROPERTIES
+                LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+            execute_process(
+                COMMAND ${Python3_EXECUTABLE} -c "import pytest"
+                RESULT_VARIABLE wave2_has_pytest OUTPUT_QUIET ERROR_QUIET)
+            if(wave2_has_pytest EQUAL 0)
+                add_test(NAME pe_ordered_river_pytest
+                    COMMAND ${CMAKE_COMMAND} -E env
+                        "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
+                        "PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>"
+                        $<TARGET_FILE:Python3::Interpreter> -m pytest -q -p no:cacheprovider
+                        tests/test_wave2_runout_selector.py tests/test_wave2_runout_blockers.py
+                        tests/test_wave2_runout_locks.py)
+                set_tests_properties(pe_ordered_river_pytest PROPERTIES
+                    LABELS "research;solver;ordered-river;issue790" TIMEOUT 120
+                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+            endif()
+        endif()
+    endif()
     add_test(NAME pe_strategic_constraints_contract
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints.py)

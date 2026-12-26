@@ -1,0 +1,443 @@
+"""Offline selection over an explicitly supplied solver identity snapshot.
+
+The adapter supplies existing infoset, combo, action and bucket identities. It
+must enumerate *all* members of each abstract bucket, including non-target
+decisions, before asserting complete_buckets. No solver state is written here.
+"""
+from __future__ import annotations
+
+import ctypes
+import math
+import re
+from dataclasses import asdict, dataclass
+from fractions import Fraction
+from itertools import permutations
+from typing import Callable
+
+from research.strategic_constraints.analysis_contract import (
+    CARD_RANKS, CARD_SUITS, canonical_digest, canonicalize_action_descriptor,
+    stable_infoset_key,
+)
+
+SCHEMA = "pe-ordered-river-selection/v1"
+VERSION = "1"
+GAME = "plo4-high-cash-hu"
+DECK = tuple(rank + suit for suit in CARD_SUITS for rank in CARD_RANKS)
+_CARD_SET = frozenset(DECK)
+_DIGEST = re.compile(r"sha256:[0-9a-f]{64}\Z")
+
+
+@dataclass(frozen=True)
+class Action:
+    seat: str
+    street: str
+    id: str
+    kind: str
+    amount: int | None = None
+    pot_before: int | None = None
+    to_call: int = 0
+    committed: int = 0
+
+
+@dataclass(frozen=True)
+class Combo:
+    id: str
+    cards: tuple[str, ...]
+    # Joint reach contribution in the snapshot's declared weight convention.
+    weight: float | None = None
+
+
+@dataclass(frozen=True)
+class Decision:
+    turn: str
+    river: str
+    history: tuple[Action, ...]
+    actor: str
+    infoset: str
+    actions: tuple[Action, ...]
+    combos: tuple[Combo, ...]
+    bucket: str | None = None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    flop: tuple[str, ...]
+    decisions: tuple[Decision, ...]
+    tree_digest: str
+    strategy_digest: str
+    generation: int
+    baseline_digest: str
+    game: str = GAME
+    complete_buckets: bool = False
+    weight_definition: str | None = None
+    projection_bound: bool = False
+
+
+@dataclass(frozen=True)
+class Selection:
+    actor: str
+    history: tuple[Action, ...]
+    tree_digest: str
+    strategy_digest: str
+    generation: int
+    baseline_digest: str
+    mode: str = "all"
+    runouts: tuple[tuple[str, str], ...] = ()
+    textures: tuple[int, ...] = ()
+    combo_ids: tuple[str, ...] = ()
+    dead: tuple[str, ...] = ()
+    known_hands: tuple[tuple[str, ...], ...] = ()
+    whole_buckets: bool = False
+
+
+class NativeTextures:
+    """Call the existing #149 board texture ID at LARGE granularity.
+
+    The caller supplies the path to its own built poker-eval shared library.
+    IDs are opaque and only comparable under this same filter and version.
+    """
+
+    identity = "pe_board_texture_id/large/v1"
+
+    def __init__(self, library: str):
+        self.library = ctypes.CDLL(library)
+        self.function = self.library.pe_board_texture_id
+        self.function.argtypes = (ctypes.c_uint64, ctypes.c_int)
+        self.function.restype = ctypes.c_uint64
+
+    def __call__(self, cards: tuple[str, ...]) -> int:
+        _cards(cards, 5)
+        mask = sum(1 << (CARD_RANKS.index(c[0]) + 13 * CARD_SUITS.index(c[1])) for c in cards)
+        # PE_TEXTURE_FILTER_LARGE in board_texture.h
+        return int(self.function(mask, 3))
+
+
+def projection_digest(flop: tuple[str, ...], decision: Decision) -> str:
+    """Bind the producer's concrete projection to its existing tree node."""
+    return canonical_digest({"schema": "pe-ordered-river-projection/v1",
+                             "flop": flop, "decision": asdict(decision)})
+
+
+def _port_action(action: Action) -> None:
+    descriptor = canonicalize_action_descriptor(action.id)
+    kind = descriptor.split(":", 1)[0]
+    expected = ("raise" if kind in ("raise_to", "raise_by") else
+                "all_in" if kind.startswith("all_in") else kind)
+    if expected != action.kind:
+        raise ValueError("projection action kind differs from port descriptor")
+    if kind.startswith("all_in"):
+        raise ValueError("all-in port sizing requires an explicit stack contract")
+    if kind == "bet":
+        size = descriptor.split(":", 1)[1]
+        if size.endswith("pot"):
+            expected_amount = Fraction(size[:-3]) * (action.pot_before or 0)
+        elif size.endswith("chips"):
+            expected_amount = Fraction(size[:-5])
+        else:
+            raise ValueError("unsupported bet unit in port projection")
+        if expected_amount != action.amount or action.to_call != 0:
+            raise ValueError("projection bet amount differs from port descriptor")
+    if kind in ("raise_to", "raise_by"):
+        size = descriptor.split(":", 1)[1]
+        if not size.endswith("chips") or action.amount is None:
+            raise ValueError("raise projection requires an exact chip descriptor")
+        if action.to_call <= 0 or action.committed < 0 or action.amount <= action.to_call:
+            raise ValueError("invalid raise projection amounts")
+        actual = action.amount + action.committed if kind == "raise_to" else action.amount - action.to_call
+        if Fraction(size[:-5]) != actual:
+            raise ValueError("projection raise amount differs from port descriptor")
+
+
+def _matches_port_history(port, target: str, history: tuple[Action, ...]) -> bool:
+    """Follow actual port edges, consuming every public decision in order."""
+    pending = [(port.root, 0)]
+    seen = set()
+    while pending:
+        state, index = pending.pop()
+        if (state, index) in seen:
+            continue
+        seen.add((state, index))
+        if state == target and index == len(history):
+            return True
+        node = port.nodes[state]
+        if node["kind"] in ("chance", "forced"):
+            pending.extend((port.apply_chance(state, i), index) for i in range(port.chance_outcome_count(state)))
+        elif node["kind"] == "decision" and index < len(history):
+            action = history[index]
+            if port.players[port.acting_player(state)] != action.seat or node.get("street") != action.street:
+                continue
+            for i, edge in enumerate(node["actions"]):
+                if edge["id"] == action.id:
+                    _port_action(action)
+                    pending.append((port.apply_action(state, i), index + 1))
+    return False
+
+
+def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decision],
+                       baseline, strategy, generation: int, *,
+                       complete_buckets: bool = False,
+                       weight_definition: str | None = None) -> Snapshot:
+    """Bind explicit card projections to existing #455 solver-v3 port nodes.
+
+    The adapter verifies actor, infoset key and ordered action IDs against the
+    actual port. Card, history, size and bucket projections must be supplied by
+    the tree producer. This does not infer concrete cards from abstract keys.
+    """
+    rules = {"schema": "pe-ordered-river-rules/v1", "game": GAME, "root_street": "flop",
+             "flop": list(flop), "units": "integer_chips_added"}
+    if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
+        raise ValueError("port lacks matching explicit PLO4 cash HU rules")
+    decisions = []
+    for state, decision in sorted(projections.items()):
+        node = port.nodes.get(state)
+        if not node or node["kind"] != "decision":
+            raise ValueError("projection does not identify a decision node")
+        if node.get("street") != "river" or node.get("ordered_board") != list(flop + (decision.turn, decision.river)):
+            raise ValueError("projection board or street differs from port node")
+        if not _matches_port_history(port, state, decision.history):
+            raise ValueError("projection history differs from reachable port path")
+        if node.get("ordered_river_projection_digest") != projection_digest(flop, decision):
+            raise ValueError("projection is not bound to the port node")
+        if port.players[port.acting_player(state)] != decision.actor:
+            raise ValueError("projection actor differs from port")
+        if node["infoset"] != decision.infoset or port.infoset_key(state) != stable_infoset_key(decision.infoset):
+            raise ValueError("projection infoset differs from port")
+        ids = tuple(a["id"] for a in node["actions"])
+        if ids != tuple(a.id for a in decision.actions):
+            raise ValueError("projection action order differs from port")
+        for action in decision.actions:
+            _port_action(action)
+        decisions.append(decision)
+    return Snapshot(flop, tuple(decisions), canonical_digest(port.game), canonical_digest(strategy),
+                    generation, canonical_digest(baseline), complete_buckets=complete_buckets,
+                    weight_definition=weight_definition, projection_bound=True)
+
+
+def _cards(cards: tuple[str, ...], count: int | None = None) -> set[str]:
+    if count is not None and len(cards) != count:
+        raise ValueError(f"expected {count} cards")
+    if any(c not in _CARD_SET for c in cards) or len(set(cards)) != len(cards):
+        raise ValueError("invalid or duplicate cards")
+    return set(cards)
+
+
+def _action(action: Action) -> None:
+    if action.seat not in ("BB", "BTN") or action.street not in ("flop", "turn", "river"):
+        raise ValueError("invalid action seat or street")
+    if not action.id or action.kind not in ("check", "fold", "call", "bet", "raise", "all_in"):
+        raise ValueError("invalid action identity or kind")
+    if any(type(n) is not int or n < 0 for n in (action.to_call, action.committed)):
+        raise ValueError("invalid action commitment")
+    if action.kind in ("bet", "raise", "all_in"):
+        if type(action.amount) is not int or action.amount <= 0:
+            raise ValueError("sized action needs positive integer amount")
+        if type(action.pot_before) is not int or action.pot_before <= 0:
+            raise ValueError("sized action needs positive pre-action pot")
+        if action.kind == "bet" and action.amount > action.pot_before:
+            raise ValueError("bet exceeds pot")
+        if action.kind == "raise" and not (
+            0 < action.to_call < action.amount <= action.pot_before + 2 * action.to_call
+        ):
+            raise ValueError("raise exceeds legal pot-limit size or lacks a call")
+    elif action.amount is not None:
+        raise ValueError("unsized action cannot carry a bet amount")
+
+
+def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
+    if snapshot.game != GAME or selection.actor not in ("BB", "BTN"):
+        raise ValueError("unsupported game or actor")
+    for key in ("tree_digest", "strategy_digest", "baseline_digest"):
+        value = getattr(snapshot, key)
+        if not isinstance(value, str) or not _DIGEST.fullmatch(value) or value != getattr(selection, key):
+            raise ValueError(f"stale or invalid {key}")
+    if (type(snapshot.generation) is not int or type(selection.generation) is not int
+            or snapshot.generation < 0 or snapshot.generation != selection.generation):
+        raise ValueError("stale or invalid strategy generation")
+    flop = _cards(snapshot.flop, 3)
+    dead = _cards(selection.dead)
+    if flop & dead:
+        raise ValueError("dead card on flop")
+    if len(selection.known_hands) > 2:
+        raise ValueError("at most two known PLO4 hands")
+    for hand in selection.known_hands:
+        cards = _cards(hand, 4)
+        if cards & (flop | dead):
+            raise ValueError("known hand overlaps board or dead cards")
+        dead |= cards
+    if selection.mode not in ("single", "list", "all", "texture"):
+        raise ValueError("unsupported selection mode")
+    if selection.mode == "single" and len(selection.runouts) != 1:
+        raise ValueError("single mode requires one ordered runout")
+    if selection.mode == "list" and not selection.runouts:
+        raise ValueError("list mode requires ordered runouts")
+    if selection.mode not in ("single", "list") and selection.runouts:
+        raise ValueError("runouts are only valid for single or list mode")
+    if (selection.mode == "texture") != bool(selection.textures):
+        raise ValueError("texture mode requires texture IDs and only texture mode accepts them")
+    if any(type(t) is not int or t < 0 for t in selection.textures):
+        raise ValueError("invalid texture ID")
+    if len(set(selection.runouts)) != len(selection.runouts) or len(set(selection.combo_ids)) != len(selection.combo_ids):
+        raise ValueError("duplicate runout or combo ID")
+    for pair in selection.runouts:
+        _cards(pair, 2)
+    for action in selection.history:
+        _action(action)
+    return flop | dead
+
+
+def _row(decision: Decision, combo: Combo) -> dict:
+    return {
+        "turn": decision.turn, "river": decision.river, "actor": decision.actor,
+        "history": [asdict(a) for a in decision.history],
+        "infoset": decision.infoset, "infoset_key": stable_infoset_key(decision.infoset),
+        "combo": combo.id, "cards": list(combo.cards), "bucket": decision.bucket,
+        "actions": [asdict(a) for a in decision.actions],
+    }
+
+
+def resolve(snapshot: Snapshot, selection: Selection,
+            texture_id: Callable[[tuple[str, ...]], int] | None = None) -> dict:
+    """Resolve without modifying the snapshot. Unknown reach is represented by null."""
+    blocked = _validate(snapshot, selection)
+    if selection.mode == "texture" and (texture_id is None or not getattr(texture_id, "identity", None)):
+        raise ValueError("texture selection requires an identified existing texture provider")
+    public = set(snapshot.flop)
+    candidates = set(permutations((c for c in DECK if c not in public), 2))
+    legal = {p for p in candidates if not (set(p) & blocked)}
+    requested = set(selection.runouts)
+    if requested - candidates:
+        raise ValueError("requested runout overlaps flop")
+    if requested - legal:
+        raise ValueError("requested runout contains a blocked card")
+    if selection.mode == "texture":
+        wanted = {p for p in legal if texture_id(snapshot.flop + p) in selection.textures}
+    elif selection.mode in ("single", "list"):
+        wanted = requested
+    else:
+        wanted = legal
+
+    all_rows = []
+    seen = set()
+    infoset_actions = {}
+    combo_cards = {}
+    bucket_actions = {}
+    for d in snapshot.decisions:
+        if (d.turn, d.river) not in candidates:
+            raise ValueError("snapshot has invalid ordered board")
+        if d.actor not in ("BB", "BTN") or not d.infoset or not d.actions or not d.combos:
+            raise ValueError("incomplete decision identity")
+        if len({a.id for a in d.actions}) != len(d.actions):
+            raise ValueError("duplicate legal action ID")
+        for a in d.history + d.actions:
+            _action(a)
+        if any(a.seat != d.actor or a.street != "river" for a in d.actions):
+            raise ValueError("target legal action has wrong actor or street")
+        if d.infoset in infoset_actions and infoset_actions[d.infoset] != d.actions:
+            raise ValueError("inconsistent action order for infoset")
+        infoset_actions[d.infoset] = d.actions
+        if d.bucket:
+            if not snapshot.complete_buckets:
+                raise ValueError("abstract bucket membership is not complete")
+            if d.bucket in bucket_actions and bucket_actions[d.bucket] != d.actions:
+                raise ValueError("inconsistent action order for bucket")
+            bucket_actions[d.bucket] = d.actions
+        for c in d.combos:
+            cards = _cards(c.cards, 4)
+            if not c.id or cards & (public | {d.turn, d.river}):
+                raise ValueError("snapshot combo overlaps board or has no identity")
+            if c.weight is not None and (type(c.weight) not in (int, float)
+                                         or not math.isfinite(c.weight) or c.weight < 0):
+                raise ValueError("invalid reach weight")
+            identity = (d.infoset, c.id)
+            if identity in combo_cards and combo_cards[identity] != cards:
+                raise ValueError("combo identity maps to inconsistent cards")
+            combo_cards[identity] = cards
+            key = (d.turn, d.river, d.history, d.actor, d.infoset, c.id)
+            if key in seen:
+                raise ValueError("duplicate decision combo")
+            seen.add(key)
+            all_rows.append((d, c))
+
+    selected = set()
+    structural = set()
+    reasons = {"runout": 0, "history": 0, "actor": 0, "combo": 0, "blocker": 0}
+    for i, (d, c) in enumerate(all_rows):
+        if (d.turn, d.river) not in wanted:
+            reasons["runout"] += 1
+        elif set(c.cards) & blocked:
+            reasons["blocker"] += 1
+        elif d.history != selection.history:
+            reasons["history"] += 1
+        elif d.actor != selection.actor:
+            reasons["actor"] += 1
+        else:
+            structural.add((d.turn, d.river, d.history, d.actor, d.infoset))
+            if selection.combo_ids and c.id not in selection.combo_ids:
+                reasons["combo"] += 1
+            else:
+                selected.add(i)
+    structural_count = len(structural)
+    buckets = {all_rows[i][0].bucket for i in selected} - {None}
+    extra = {i for i, (d, _) in enumerate(all_rows) if d.bucket in buckets} - selected
+    collisions = sorted({all_rows[i][0].bucket for i in extra})
+    # A whole-bucket opt-in may include additional legal decisions, but cannot
+    # make a blocked board or private combination compatible with the request.
+    # Refuse the bucket when the backend cannot isolate those members.
+    blocked_bucket_rows = {
+        i for i in extra
+        if (all_rows[i][0].turn, all_rows[i][0].river) not in legal
+        or bool(set(all_rows[i][1].cards) & blocked)
+    }
+    refused = bool(extra and (not selection.whole_buckets or blocked_bucket_rows))
+    if refused:
+        selected = set()
+    elif extra:
+        selected |= extra
+
+    def row_key(row: dict) -> tuple:
+        return (row["turn"], row["river"], row["infoset"], row["combo"],
+                canonical_digest(row["history"]))
+
+    rows = sorted((_row(*all_rows[i]) for i in selected), key=row_key)
+    weight_known = bool(snapshot.weight_definition) and all(c.weight is not None for _, c in all_rows)
+    projected = {(d.turn, d.river) for d in snapshot.decisions
+                 if d.actor == selection.actor and d.history == selection.history} & wanted
+    unrepresented = wanted - projected
+    selected_mass = math.fsum(all_rows[i][1].weight for i in selected) if weight_known else None
+    excluded_mass = math.fsum(c.weight for i, (_, c) in enumerate(all_rows) if i not in selected) if weight_known else None
+    request = asdict(selection)
+    for field in ("runouts", "textures", "combo_ids", "dead"):
+        request[field] = sorted(request[field])
+    request["known_hands"] = sorted(sorted(hand) for hand in request["known_hands"])
+    request_hash = canonical_digest({"schema": SCHEMA, "game": snapshot.game,
+                                     "flop": snapshot.flop, "selection": request,
+                                     "texture_provider": getattr(texture_id, "identity", None)
+                                     if selection.mode == "texture" else None})
+    resolution_hash = canonical_digest(rows)
+    return {
+        "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
+        "request_digest": request_hash, "resolved_digest": resolution_hash,
+        "tree_digest": snapshot.tree_digest, "strategy_digest": snapshot.strategy_digest,
+        "baseline_digest": snapshot.baseline_digest, "generation": snapshot.generation,
+        "texture_provider": getattr(texture_id, "identity", None) if selection.mode == "texture" else None,
+        "size_convention": "integer units added; pot_before immediately before action; exact equality",
+        "weight_definition": snapshot.weight_definition,
+        "capabilities": {"selection": True, "application": False},
+        "counts": {"candidates": len(candidates), "legal": len(legal), "requested": len(wanted),
+                   "structural": structural_count, "infosets": len({r["infoset"] for r in rows}),
+                   "combos": len({(r["infoset"], r["combo"]) for r in rows}),
+                   "proposed_locks": len({(r["infoset"], r["combo"]) for r in rows}),
+                   "applied_locks": 0, "extra_bucket_rows": len(extra)},
+        "mass": {"selected": selected_mass, "excluded": excluded_mass,
+                 "inaccessible": None, "unknown": None if not weight_known or unrepresented else 0},
+        "mass_scope": "supplied projection weights only; unrepresented reach is unknown",
+        "coverage": {"requested_runouts": len(wanted), "projected_runouts": len(projected),
+                     "unrepresented_runouts": len(unrepresented),
+                     "unrepresented_digest": canonical_digest(sorted(unrepresented)),
+                     "tree_completeness": "unverified"},
+        "excluded_reasons": reasons, "bucket_collisions": collisions,
+        "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
+                               ["partial_abstract_bucket"] if refused else
+                               ["no_matching_decisions"] if not selected else []),
+        "rows": rows,
+    }
