@@ -1466,6 +1466,7 @@ def main():
     test_synthetic_development_fixture_demonstrates_conditional_blocker_effect()
     test_physical_blockers_and_conditional_masses()
     test_plo4_cards_and_ties()
+    test_conditional_check_ev_uses_only_compatible_mass()
     print("PLO4 river blocker-ablation oracle tests passed")
 
 
