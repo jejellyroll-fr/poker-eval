@@ -74,6 +74,29 @@ def _identities(value: Any, label: str) -> set[str]:
     return set(value)
 
 
+def _registry_reference(record: Any, digest: Any) -> tuple[str, str]:
+    """Check the producer's v1 unversioned and v2 suffixed key convention."""
+    _require(isinstance(record, dict), "matrix registry model identity differs")
+    identity, revision = record.get("model_id"), record.get("revision")
+    _require(isinstance(identity, str) and re.fullmatch(r"[A-Za-z0-9_-]+", identity) is not None
+             and isinstance(revision, str) and revision in {"v1", "v2"},
+             "matrix registry model identity differs")
+    ref = record.get("registry_ref")
+    _require(isinstance(ref, dict) and ref == {"model_id": identity, "revision": revision},
+             "matrix registry record revision differs")
+    _require(isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
+             and record.get("full_policy_artifact_hash") == digest,
+             "matrix registry policy binding differs")
+    for field in ("behavioral_policy_hash", "record_hash"):
+        value = record.get(field)
+        _require(isinstance(value, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None,
+                 f"invalid matrix registry {field}")
+    seat = record.get("seat")
+    _require(type(seat) is int and seat in (0, 1), "invalid matrix registry seat")
+    # The summary omits fields in the producer's full record-hash payload.
+    return identity, revision
+
+
 def _source_revision(matrix: dict[str, Any]) -> str:
     """Resolve the revision from source metadata, without paths or solution claims."""
     schema = matrix.get("schema")
@@ -115,22 +138,15 @@ def _source_revision(matrix: dict[str, Any]) -> str:
     records = matrix.get("opponent_registry_records")
     _require(isinstance(records, dict) and isinstance(hashes, dict)
              and set(records) == models == set(hashes), "matrix registry identities differ")
+    references = set()
     for model, record in records.items():
-        _require(isinstance(record, dict), "matrix registry model identity differs")
-        identity = record.get("model_id")
-        record_revision = record.get("revision")
-        _require(isinstance(identity, str) and isinstance(record_revision, str)
-                 and record_revision in {"v1", "v2"}
-                 and (model == identity or model == f"{identity}@{record_revision}"),
-                 "matrix registry model identity differs")
-        ref = record.get("registry_ref")
-        _require(isinstance(ref, dict) and ref.get("model_id") == identity
-                 and ref.get("revision") == record_revision,
-                 "matrix registry record revision differs")
-        digest = hashes[model]
-        _require(isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
-                 and record.get("full_policy_artifact_hash") == digest,
-                 "matrix registry policy binding differs")
+        reference = _registry_reference(record, hashes[model])
+        _require(reference not in references, "duplicate matrix registry reference")
+        references.add(reference)
+    for model, record in records.items():
+        identity, record_revision = record["model_id"], record["revision"]
+        expected_key = identity if record_revision == "v1" else f"{identity}@{record_revision}"
+        _require(model == expected_key, "matrix registry model key differs")
     return revision if revision == "v2" else revision + "-registry-v2"
 
 

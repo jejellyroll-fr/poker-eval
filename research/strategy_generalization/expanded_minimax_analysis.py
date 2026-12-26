@@ -22,6 +22,61 @@ from mixed_minimax_regret import (
 HISTORICAL = ("target_solver", "target_category_argmax", "certified_transfer")
 
 
+def _validate_registry_models(report: dict, models: list[str]) -> None:
+    """Validate the versioned identities emitted by the registry producer."""
+    fields = {"registry_revision", "registry_source_matrix_sha256", "opponent_registry_records"}
+    schema = report["schema"]
+    generations = {"pe-hybrid-policy-ev-matrix/v3": "hybrid-policy-discovery-v3",
+                   "pe-hybrid-policy-ev-matrix/v4": "hybrid-policy-discovery-v4"}
+    if schema in generations:
+        canonical = generations[schema]
+        generation = report.get("artifact_generation")
+        if generation not in (canonical, canonical + "-registry-v2"):
+            raise ValueError("matrix generation conflicts with schema")
+        registry = generation == canonical + "-registry-v2"
+    else:
+        if "artifact_generation" in report:
+            raise ValueError("unexpected matrix generation")
+        registry = schema == "pe-hybrid-policy-ev-matrix/v2"
+    if not registry:
+        if fields & report.keys() or any("@" in model for model in models):
+            raise ValueError("unexpected matrix registry metadata or versioned identity")
+        return
+    records, hashes = report.get("opponent_registry_records"), report.get("model_policy_hashes")
+    if (report.get("registry_revision") != "v2" or not isinstance(records, dict)
+            or not isinstance(hashes, dict) or set(records) != set(models) or set(hashes) != set(models)):
+        raise ValueError("matrix registry identities differ")
+    source_digest = report.get("registry_source_matrix_sha256")
+    if not isinstance(source_digest, str) or re.fullmatch(r"[0-9a-f]{64}", source_digest) is None:
+        raise ValueError("invalid matrix registry source digest")
+    references = set()
+    for model, record in records.items():
+        if not isinstance(record, dict) or not record:
+            raise ValueError("matrix registry model identity differs")
+        identity, revision = record.get("model_id"), record.get("revision")
+        if (not isinstance(identity, str) or re.fullmatch(r"[A-Za-z0-9_-]+", identity) is None
+                or not isinstance(revision, str) or revision not in {"v1", "v2"}
+                or record.get("registry_ref") != {"model_id": identity, "revision": revision}):
+            raise ValueError("matrix registry record revision differs")
+        reference = (identity, revision)
+        if reference in references:
+            raise ValueError("duplicate matrix registry reference")
+        references.add(reference)
+        digest = hashes[model]
+        if record.get("full_policy_artifact_hash") != digest:
+            raise ValueError("matrix registry policy binding differs")
+        for value in (digest, record.get("behavioral_policy_hash"), record.get("record_hash")):
+            if not isinstance(value, str) or re.fullmatch(r"sha256:[0-9a-f]{64}", value) is None:
+                raise ValueError("invalid matrix registry policy or record hash")
+        if type(record.get("seat")) is not int or record["seat"] not in (0, 1):
+            raise ValueError("invalid matrix registry seat")
+    for model, record in records.items():
+        identity, revision = record["model_id"], record["revision"]
+        expected_key = identity if revision == "v1" else f"{identity}@{revision}"
+        if model != expected_key:
+            raise ValueError("matrix registry model key differs")
+
+
 def _validate_native_bindings(path: Path, report: dict, matrix: dict, ledger: dict) -> None:
     """Check the v3/v4 source identity and each published native certificate.
 
@@ -100,6 +155,7 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
         raise ValueError(f"hybrid matrix candidates or models are missing: {path}")
     if len(set(models)) != len(models) or any(set(row) != set(models) for row in matrix.values()):
         raise ValueError(f"hybrid matrix dimensions differ from its declared models: {path}")
+    _validate_registry_models(report, models)
     semantic_payload = {
         "candidate_ev_by_model_chips": {
             candidate: {model: _finite(matrix[candidate][model], f"{candidate}/{model}")
