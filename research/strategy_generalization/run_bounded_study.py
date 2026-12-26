@@ -11,12 +11,11 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
 
 from compare_scorecard_fixture import ComparisonError, compare
-
 
 REPORT_SCHEMA = "pe-strategy-generalization-bounded-study/v2"
 
@@ -66,7 +65,7 @@ def _read_br_report(report_path: Path) -> dict[str, Any]:
     except (TypeError, ValueError) as error:
         raise StudyError("bounded PLO4 BR board and combo masks must be hexadecimal") from error
     if len(set(combo_masks)) != 4 or any(
-        mask <= 0 or bin(mask).count("1") != 4 for mask in combo_masks
+        mask <= 0 or mask.bit_count() != 4 for mask in combo_masks
     ):
         raise StudyError("bounded PLO4 BR combo masks must be four distinct four-card hands")
     if any(mask & board_bits for mask in combo_masks):

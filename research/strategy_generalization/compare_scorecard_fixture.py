@@ -13,11 +13,10 @@ import csv
 import hashlib
 import json
 import math
-from pathlib import Path
 import subprocess  # nosec B404: a fixed repository CLI is invoked without a shell
 import sys
+from pathlib import Path
 from typing import Any
-
 
 REPORT_SCHEMA = "pe-strategy-scorecard-comparison/v1"
 EV_PROVENANCE = "sha256:0000000000000000000000000000000000000000000000000000000000000014"

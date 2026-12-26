@@ -26,12 +26,18 @@ import copy
 import hashlib
 import json
 import math
+import re
 import struct
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+from native_certificate_contract import (
+    CertificateContractError,
+    validate_native_plo4_certificate,
+)
 
 FIXTURE_SCHEMA = "pe-strategy-generalization-solver-profile-fixture/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-solver-profiles/v1"
@@ -153,6 +159,8 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
         profile_id = profile.get("profile_id")
         _require(isinstance(profile_id, str) and profile_id.strip(),
                  f"{label}.profile_id must be a non-empty string")
+        _require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", profile_id) is not None,
+                 f"{label}.profile_id must be a safe filename component")
         _require(profile_id not in profile_ids, "profile_id values must be unique")
         profile_ids.add(profile_id)
         board = profile.get("board")
@@ -653,53 +661,35 @@ def validate_certificate(certificate: Any, *, expected_tree_hash: str,
                          expected_range_hashes: list[str],
                          board: str, label: str) -> dict[str, Any]:
     """Validate a `pe-plo4-tree-certification/v1` exact result."""
-    _require(isinstance(certificate, dict), f"{label} must be an object")
-    _require(certificate.get("schema") == "pe-plo4-tree-certification/v1",
-             f"{label} has an unsupported schema")
-    _require(certificate.get("verdict") == "certified" and
-             certificate.get("converged") is True,
-             f"{label} is not certified and converged")
-    _require(certificate.get("tree_hash") == expected_tree_hash,
-             f"{label} tree hash differs")
-    _require(certificate.get("strategy_hash") == expected_strategy_hash,
-             f"{label} strategy hash differs")
-    _require(certificate.get("range_hashes") == expected_range_hashes,
-             f"{label} range hashes differ")
-    _require_matching_board_cards(
-        [certificate.get("board", "")[index:index + 2]
-         for index in range(0, len(certificate.get("board", "")), 2)]
-        if isinstance(certificate.get("board", ""), str) and
-        len(certificate.get("board", "")) == 10
-        else None,
-        board,
-        f"{label} board",
-    )
-    scope = certificate.get("exactness_scope")
-    _require(isinstance(scope, dict) and
-             scope.get("br_mode") == "exact_best_response" and
-             scope.get("all_legal_deviations") is True,
-             f"{label} exactness_scope is invalid")
-    nashconv = certificate.get("nashconv")
-    exploitability = certificate.get("exploitability")
-    br_gap = certificate.get("br_gap")
-    _require(isinstance(nashconv, dict) and
-             isinstance(exploitability, dict) and
-             isinstance(br_gap, dict),
-             f"{label} is missing NashConv, exploitability or BR gaps")
-    nash = _require_finite(nashconv.get("chips"), f"{label} nashconv.chips",
-                           nonnegative=True)
-    exp = _require_finite(exploitability.get("chips"), f"{label} exploitability.chips",
-                          nonnegative=True)
-    gaps = br_gap.get("chips")
-    _require(isinstance(gaps, list) and len(gaps) == 2 and
-             all(_is_finite_number(value) and float(value) >= 0.0
-                 for value in gaps),
-             f"{label} br_gap.chips must contain two finite nonnegative values")
-    _require(abs(exp - nash * 0.5) <= 1e-7 * (1.0 + nash),
-             f"{label} exploitability does not equal half NashConv")
-    _require(abs(sum(float(value) for value in gaps) - nash) <=
-             1e-7 * (1.0 + nash),
-             f"{label} NashConv does not equal the sum of BR gaps")
+    cards = _board_cards(board, f"{label} board")
+    try:
+        checked = validate_native_plo4_certificate(
+            certificate,
+            expected_tree_hash=expected_tree_hash,
+            expected_strategy_hash=expected_strategy_hash,
+            expected_range_hashes=expected_range_hashes,
+            expected_board=cards,
+            expected_root_ev_chips=[None, None],
+            comparison_tolerance_chips=1e-10,
+        )
+    except CertificateContractError as error:
+        raise SolverProfileError(f"{label}: {error}") from error
+    nashconv = certificate["nashconv"]
+    exploitability = certificate["exploitability"]
+    br_gap = certificate["br_gap"]
+    scope = certificate["exactness_scope"]
+    nash = checked["nashconv_chips"]
+    exp = checked["exploitability_chips"]
+    gaps = checked["br_gap_chips"]
+    nash_mbb = _require_finite(nashconv.get("mbb_per_game", 0.0),
+                               f"{label} nashconv.mbb_per_game", nonnegative=True)
+    exp_pct = _require_finite(exploitability.get("percent_of_reference_pot", 0.0),
+                              f"{label} exploitability.percent_of_reference_pot", nonnegative=True)
+    gap_mbb = br_gap.get("mbb_per_game", [])
+    _require(isinstance(gap_mbb, list) and len(gap_mbb) in (0, 2),
+             f"{label} br_gap.mbb_per_game must contain two seat values")
+    gap_mbb = [_require_finite(value, f"{label} br_gap.mbb_per_game[]", nonnegative=True)
+               for value in gap_mbb]
     return {
         "verdict": certificate["verdict"],
         "converged": certificate["converged"],
@@ -710,11 +700,10 @@ def validate_certificate(certificate: Any, *, expected_tree_hash: str,
         "range_hashes": expected_range_hashes,
         "nashconv_chips": nash,
         "exploitability_chips": exp,
-        "nashconv_mbb_per_game": float(nashconv.get("mbb_per_game", 0.0)),
-        "exploitability_pct_of_reference_pot": float(
-            exploitability.get("percent_of_reference_pot", 0.0)),
+        "nashconv_mbb_per_game": nash_mbb,
+        "exploitability_pct_of_reference_pot": exp_pct,
         "br_gap_chips": [float(value) for value in gaps],
-        "br_gap_mbb_per_game": [float(value) for value in br_gap.get("mbb_per_game", [])],
+        "br_gap_mbb_per_game": gap_mbb,
         "br_iterations": certificate.get("br_iterations"),
         "combo_width": certificate.get("combo_width"),
         "combos": certificate.get("combos"),

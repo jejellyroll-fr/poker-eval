@@ -1,0 +1,97 @@
+{
+  "schema": "pe-555-opponent-model-consumer-manifest/v1",
+  "registry": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+  "historical_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+  "consumers": [
+    {
+      "pull_request": 707,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v1",
+      "status": "MIGRATED"
+    },
+    {
+      "pull_request": 708,
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v2",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "additional_model_revisions": [
+        {
+          "model_id": "same_aggregate_different_combo_seat1",
+          "revision": "v2",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "status": "IDENTITY_VERIFIED_NATIVE_LEDGER_PENDING"
+        }
+      ],
+      "status": "PENDING_BRANCH_SYNC"
+    },
+    {
+      "pull_request": 709,
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/strategy-explanation-v1.json",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "revision": "v2",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "status": "PENDING_BRANCH_SYNC"
+    },
+    {
+      "pull_request": 705,
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/combo-attribution-v1.json",
+      "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    },
+    {
+      "pull_request": 706,
+      "artifact": "research/strategy_generalization/results/multi-context-transfer-plo4-v1.json",
+      "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    },
+    {
+      "pull_request": 712,
+      "artifact": "research/strategy_generalization/results/multimodel-economic-regions-v1.json",
+      "model_revisions": [
+        {"model_id": "certified_transfer_seat0", "revision": "v1"},
+        {"model_id": "check_call_passive_seat0", "revision": "v1"},
+        {"model_id": "overfold_stress_seat0", "revision": "v1"},
+        {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"},
+        {"model_id": "target_category_argmax_seat0", "revision": "v1"},
+        {"model_id": "target_mixed_fit_seat0", "revision": "v1"},
+        {"model_id": "target_solver_seat0", "revision": "v1"},
+        {"model_id": "underfold_stress_seat0", "revision": "v1"}
+      ],
+      "supplemental_binding": "research/strategy_generalization/results/model-registry-v2/multimodel-regions-registry-v2.json",
+      "status": "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+    },
+    {
+      "pull_request": 713,
+      "artifact": "research/strategy_generalization/results/economic-break-even-v1/economic-break-even-v1.json",
+      "model_revisions": [
+        {"model_id": "check_call_passive_seat0", "revision": "v1"},
+        {"model_id": "target_solver_seat0", "revision": "v1"}
+      ],
+      "supplemental_binding": "research/strategy_generalization/results/model-registry-v2/economic-break-even-registry-v2.json",
+      "status": "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+    },
+    {
+      "pull_request": 717,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "source_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+      "model_revision_family": "#707 seat-zero v1 registry entries",
+      "registry_v2_experiment": "PENDING_NEW_VERIFIED_EV_MATRIX",
+      "status": "HISTORICAL_INPUT_ONLY"
+    },
+    {
+      "pull_request": 719,
+      "artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "source_matrix_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+      "model_revision_family": "#707 seat-zero v1 registry entries",
+      "registry_v2_experiment": "PENDING_NEW_VERIFIED_EV_MATRIX",
+      "status": "HISTORICAL_INPUT_ONLY"
+    }
+  ]
+}
