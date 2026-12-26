@@ -35,6 +35,17 @@ def test_historical_model_order_matches_published_v4_matrix():
     assert build_report(ROOT)["model_set"] == json.loads(published.read_text())["model_set"]
 
 
+def test_zero_reach_flags_match_every_intervention():
+    report = build_report(ROOT)
+    flags = []
+    for candidate in report["intervention_provenance"].values():
+        for model in candidate["attribution_by_model"].values():
+            for intervention in model.get("interventions", {}).values():
+                flags.append(intervention["zero_reach"])
+                assert intervention["zero_reach"] is (intervention["reach_probability"] == 0.0)
+    assert any(flags) and not all(flags)
+
+
 def test_registry_v2_rejects_mismatched_full_policy_identity(monkeypatch):
     import hybrid_policy_discovery as discovery
 
