@@ -1,0 +1,205 @@
+/* AI-assisted synthetic restricted PLO4 control for #789. Uniform 2x2
+ * disjoint ranges, restricted ordered public cards, no rake or raises.
+ * Reference: research/node_lock_wave1/plo4_vector_control.py.
+ */
+#include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/games/eval_omaha.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int failures;
+#define CHECK(c, msg) do { if (!(c)) { fprintf(stderr,"FAIL %s:%d %s\n",__FILE__,__LINE__,msg); ++failures; } } while (0)
+static const char *hands[2][2][4] = {
+    {{"Kc","Kh","9c","9h"},{"Kd","Ad","Qd","Jc"}},
+    {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}}
+};
+static const char *board[7] = {"Ks","9d","6d","2d","2s","3d","3s"};
+static int card(const char *s)
+{
+    const char *ranks = "23456789TJQKA";
+    const char *r = strchr(ranks,s[0]);
+    const char *suits = "hdcs";
+    const char *u = strchr(suits,s[1]);
+    return r && u ? StdDeck_MAKE_CARD((int)(r-ranks), (int)(u-suits)) : -1;
+}
+static StdDeck_CardMask mask(const char **cards, int n)
+{
+    StdDeck_CardMask m;
+    StdDeck_CardMask_RESET(m);
+    for (int i=0;i<n;++i) StdDeck_CardMask_SET(m,card(cards[i]));
+    return m;
+}
+typedef struct node {
+    int kind, street, actor, t, r, winner, target;
+    double pot, spent[2];
+    struct node *child[2];
+} node;
+static node nodes[50000];
+static int used;
+static double shares[2][2][2][2], lock_fold;
+static node *alloc_node(void)
+{
+    if (used >= (int)(sizeof(nodes)/sizeof(nodes[0]))) { fprintf(stderr,"node overflow\n"); exit(2); }
+    return &nodes[used++];
+}
+static node *build(int,int,int,double,double,double,double,int,int,const char *);
+static node *close_street(int street,double pot,double a,double b,int t,int r,const char *hist)
+{
+    node *n;
+    if (street == 2) {
+        n=alloc_node(); n->kind=2; n->winner=-1; n->t=t; n->r=r;
+        n->pot=pot; n->spent[0]=a; n->spent[1]=b; return n;
+    }
+    n=alloc_node(); n->kind=1; n->street=street;
+    for (int k=0;k<2;++k)
+        n->child[k]=build(street+1,0,0,0,pot,a,b,
+                            street==0?k:t,street==1?k:r,hist);
+    return n;
+}
+static node *build(int street,int actor,int checks,double owed,double pot,
+                   double a,double b,int t,int r,const char *hist)
+{
+    node *n=alloc_node();
+    char h[32];
+    n->street=street; n->actor=actor; n->kind=0; n->t=t; n->r=r; n->winner=owed>0;
+    n->target=street==2 && t==0 && actor==0 && strcmp(hist,"CCCCCB")==0;
+    snprintf(h,sizeof(h),"%s%c",hist,owed>0?'F':'C');
+    if (owed>0) {
+        node *fold=alloc_node(); fold->kind=2; fold->winner=1-actor;
+        fold->pot=pot; fold->spent[0]=a; fold->spent[1]=b;
+        n->child[0]=fold;
+        snprintf(h,sizeof(h),"%sK",hist);
+        n->child[1]=close_street(street,pot+owed,a+(actor==0?owed:0),
+                                 b+(actor==1?owed:0),t,r,h);
+    } else {
+        n->child[0]=checks ? close_street(street,pot,a,b,t,r,h)
+                           : build(street,1-actor,1,0,pot,a,b,t,r,h);
+        snprintf(h,sizeof(h),"%sB",hist);
+        n->child[1]=build(street,1-actor,0,pot,2*pot,
+                          a+(actor==0?pot:0),b+(actor==1?pot:0),t,r,h);
+    }
+    return n;
+}
+static int isterm(const void *s,void *u) { (void)u; return ((const node*)s)->kind==2; }
+static int ischance(const void *s,void *u) { (void)u; return ((const node*)s)->kind==1; }
+static uint16_t count(const void *s,void *u) { (void)s;(void)u;return 2; }
+static double weight(const void *s,uint16_t a,void *u) { (void)s;(void)a;(void)u;return 1; }
+static const void *step(const void *s,uint16_t a,void *u)
+{ (void)u;return a<2?((const node*)s)->child[a]:NULL; }
+static const void *chance_step(const void *s,int a,void *u) { return a>=0 && a<2 ? step(s,(uint16_t)a,u) : NULL; }
+static int actor(const void *s,void *u) { (void)u;return ((const node*)s)->actor; }
+static uint64_t key(const void *s,void *u) { (void)u;return (uint64_t)(((const node*)s)-nodes)+1; }
+static int policy(const void *s,uint64_t k,uint16_t a,pe_value_vec_t *v,void *u)
+{
+    const node *n=s; (void)k;(void)u;
+    for (int i=0;i<2;++i) {
+        double p=n->target?lock_fold:(n->actor==0||n->actor==1 ?
+          /* Facing a bet is identifiable by unequal contributions within
+             this street, so store its indicator in winner at decisions. */
+          (n->winner ? (i==0?.4:.6) : (i==0?.25:.75)) : 0);
+        v->v[i]=a==0?p:1-p;
+    }
+    return 0;
+}
+static int compatible(const void *s,uint8_t p,pe_combo_id_t i,uint8_t q,pe_combo_id_t j,void *u)
+{ (void)s;(void)p;(void)i;(void)q;(void)j;(void)u;return 1; }
+/* Evaluation seeds both independent ranges; the evaluator divides by
+ * combo_count once, so scale each prior by 1/sqrt(combo_count). */
+static int prior(uint8_t p,pe_combo_id_t i,double *w,void *u)
+{ (void)p;(void)i;(void)u;*w=sqrt(.5);return 0; }
+static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
+                    uint8_t players,void *u)
+{
+    const node *n=s; (void)u;
+    if (players!=2) return -1;
+    for (int p=0;p<2;++p) for (int i=0;i<2;++i) {
+        double mass=0,val=0;
+        for (int j=0;j<2;++j) {
+            double w=reach[1-p].v[j];
+            double share=n->winner>=0 ? (n->winner==0?1:0)
+                : shares[n->t][n->r][p==0?i:j][p==0?j:i];
+            double x=share*n->pot-n->spent[0]-5;
+            mass+=w; val+=w*(p==0?x:-x);
+        }
+        v[p].v[i]=mass>0?val/mass:0;
+    }
+    return 0;
+}
+int main(void)
+{
+    pe_vector_game_t game={0};
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    const pe_storage_ops_t *store=pe_storage_ram_ops();
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_best_response_vector_config_t cfg=pe_best_response_vector_config_default();
+    void *storage=NULL;
+    for (int t=0;t<2;++t) for (int r=0;r<2;++r) {
+        const char *b[]={board[0],board[1],board[2],board[3+t],board[5+r]};
+        StdDeck_CardMask bm=mask(b,5);
+        for (int i=0;i<2;++i) for (int j=0;j<2;++j) {
+            HandVal x,y;
+            CHECK(StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x)==0 &&
+                  StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y)==0,"Omaha evaluation");
+            shares[t][r][i][j]=x>y?1:x<y?0:.5;
+        }
+    }
+    /* Build public tree. Each history has its own node and infoset key. */
+    node *root=build(0,0,0,0,10,0,0,0,0,"");
+    game.root=root; game.player_count=2; game.combo_count=2;
+    game.is_chance=ischance; game.chance_outcome_count=count;
+    game.chance_outcome_weight=weight; game.apply_chance=chance_step;
+    game.is_terminal=isterm; game.acting_player=actor; game.action_count=count;
+    game.infoset_key=key; game.apply_action=step; game.strategy=policy;
+    game.terminal_values=terminal; game.combo_compatible=compatible; game.combo_prior=prior;
+    CHECK(store->create(&storage,128)==0,"storage create");
+    if (!storage) return 1;
+    for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)i+1,2,2,PE_STREET_UNKNOWN);
+        double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        CHECK(v!=NULL,"lock allocation");
+        if (v) CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0,"lock flag");
+    }
+    CHECK(pe_traversal_ctx_init(&ctx,&game)==0,"context init");
+    CHECK(pe_traversal_ctx_set_storage(&ctx,store,storage)==0,"storage attach");
+    const double folds[]={.5,.8};
+    const double expected[]={15.83603515625,15.77451171875};
+    const double qdiff[2][2]={{26.190625-20.844140625,11.56328125-5.236328125},
+                             {26.190625-20.8265625,11.56328125-5.078125}};
+    for (int run=0;run<2;++run) {
+        lock_fold=folds[run];
+        for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+            pe_infoset_id_t id=store->find(storage,(uint64_t)i+1);
+            double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+            if (v) {v[0]=v[1]=lock_fold;v[2]=v[3]=1-lock_fold;}
+        }
+        pe_update_batch_clear(&batch);
+        CHECK(ops->begin_iteration(&ctx,run+1)==0 && ops->run_iteration(&ctx,&batch)==0,"traversal");
+        pe_infoset_id_t rid=store->find(storage,key(root,NULL));
+        int found=0, locked=0;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g]; uint64_t k=0;
+            store->key_at(storage,group.infoset,&k);
+            const double *d=batch.soa.deltas+group.offset;
+            if (group.infoset==rid) {
+                found=1;
+                for (int i=0;i<2;++i)
+                    CHECK(fabs((d[2+i]-d[i])-2*qdiff[run][i])<1e-8,"root action gap");
+            }
+            if (k && k<=(uint64_t)used && nodes[k-1].target) {
+                ++locked;
+                for (int i=0;i<4;++i) CHECK(fabs(d[i])<1e-12,"locked regret");
+            }
+        }
+        CHECK(found && locked==2,"root and targeted infosets");
+        CHECK(ops->end_iteration(&ctx,run+1)==0,"end");
+        pe_exploitability_vector_result_t ev={0};
+        CHECK(pe_exploitability_vector(&game,&cfg,&ev)==PE_SOLVER_OK,"evaluate policy");
+        CHECK(fabs(ev.policy_value[0]-expected[run])<1e-8,"independent root EV");
+        printf("lock %.1f root %.12f\n",lock_fold,ev.policy_value[0]);
+    }
+    pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
+    return failures?1:0;
+}
