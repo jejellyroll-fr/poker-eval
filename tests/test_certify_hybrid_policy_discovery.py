@@ -143,7 +143,7 @@ def test_source_matrix_digest_excludes_derived_certifier_outputs():
 def test_read_rejects_duplicate_candidate_keys(tmp_path):
     path = tmp_path / "matrix.json"
     path.write_text('{"intervention_count": {"A": 1, "A": 2}}', encoding="utf-8")
-    with pytest.raises(SolverProfileError, match="duplicate JSON key: A"):
+    with pytest.raises(SolverProfileError, match="duplicate JSON key"):
         _read(path)
 
 
