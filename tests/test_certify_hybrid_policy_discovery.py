@@ -342,3 +342,19 @@ def test_control_rows_carry_their_policy_hash_except_in_published_generations(
     for control, source_hash in matrix["source_policy_hashes"].items():
         assert hashes[control] == (source_hash if has_control_hashes else "")
     assert hashes["A"] == matrix["candidate_policy_hashes"]["A"]
+
+
+def test_subset_enumeration_is_unique_and_complete():
+    from hybrid_policy_discovery import SUBSETS
+
+    assert len(SUBSETS) == len(set(SUBSETS)) == 8
+
+
+def test_duplicate_model_id_is_rejected():
+    with pytest.raises(SolverProfileError, match="unique model"):
+        _expected_certificate_pairs({
+            "intervention_count": dict.fromkeys(("none", "A", "B", "C", "AB", "AC", "BC", "ABC"), 1),
+            "model_set": ["m", "m"],
+            "candidate_ev_by_model_chips": {},
+            "combined_policy_hashes": {},
+        })
