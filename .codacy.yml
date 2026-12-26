@@ -2,15 +2,13 @@
 engines:
   cppcheck:
     language: c
-  # These frozen reference runners execute a SHA-256-verified native binary
-  # with an argument list and shell=False. Their source is itself hash-bound.
-  # The subprocess contract is checked by test_frozen_native_reference_security.
-  semgrep:
-    exclude_paths:
-      - "research/strategy_generalization/run_prospective_economic_v2_reference_generation.py"
-      - "research/strategy_generalization/run_prospective_economic_v3_references.py"
 
 exclude_paths:
+  # Frozen native reference runners use SHA-256-verified executables and
+  # shell=False. Their source hashes and subprocess contracts are checked by
+  # test_frozen_native_reference_security. Preserve the frozen source bytes.
+  - "research/strategy_generalization/run_prospective_economic_v2_reference_generation.py"
+  - "research/strategy_generalization/run_prospective_economic_v3_references.py"
   - "tests/**"
   - "src/examples/**"
   - "src/benchmarks/**"
