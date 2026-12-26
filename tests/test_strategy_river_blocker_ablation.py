@@ -1402,6 +1402,21 @@ def test_plo4_cards_and_ties():
     ) == ("check", True)
 
 
+def test_reference_matrices_match_independent_physical_range_oracle():
+    raw = json.loads(FIXTURE.read_text())
+    raw_context = next(c for c in raw["contexts"] if c["context_split"] == "development")
+    oracle = parse_context(raw_context, raw)
+    campaign = ablation.parse_campaign(raw, FIXTURE.read_bytes())
+    context = next(c for c in campaign["contexts"] if c["context_id"] == raw_context["context_id"])
+    actual = ablation.compute_context_reference(context)["hero_references"]
+    checked = 0
+    for hero_id, expected in oracle["hero_data"].items():
+        if expected["compatible_weight"] > 0:
+            assert actual[hero_id]["matrix"] == expected["matrix"]
+            checked += 1
+    assert checked > 0
+
+
 def test_conditional_check_ev_uses_only_compatible_mass():
     raw = json.loads(FIXTURE.read_text())
     source = next(c["source_campaign"] for c in raw["contexts"]
