@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from solver_profile_rows import parse_weighted_range
+from solver_profiles import _board_cards
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / "research/strategy_generalization"
@@ -48,6 +49,18 @@ def _range_key(range_text: str) -> tuple[tuple[int, float], ...]:
     """
     entries = parse_weighted_range(range_text, "prospective held-out range")
     return tuple(sorted((entry["mask"], entry["weight"]) for entry in entries))
+
+
+def _validate_profile_cards(profile: dict[str, Any]) -> None:
+    """Reject impossible frozen ranges before any solver can be invoked."""
+    board = set(_board_cards(profile["board"]))
+    ranges = [parse_weighted_range(profile[key], key) for key in ("range0", "range1")]
+    for entries in ranges:
+        if any(board.intersection(entry["cards"]) for entry in entries):
+            raise ValueError("prospective range shares a card with the board")
+    if not any(a["weight"] > 0 and b["weight"] > 0 and not (a["mask"] & b["mask"])
+               for a in ranges[0] for b in ranges[1]):
+        raise ValueError("prospective ranges have no compatible positive joint mass")
 
 
 def _declared_games(node: Any) -> Iterator[dict[str, Any]]:
@@ -156,6 +169,7 @@ def build_plan(fixture_path: Path | None = None) -> dict[str, Any]:
         if board in prospective_boards:
             raise ValueError(f"prospective contexts share a suit-isomorphic board: {board}")
         prospective_boards.add(board)
+        _validate_profile_cards(profile)
         if _range_key(profile["range0"]) in old_ranges or _range_key(profile["range1"]) in old_ranges:
             raise ValueError("prospective range text already appears in a historical fixture")
         contexts.append(_context_record(profile, fixture["tree_family"]))

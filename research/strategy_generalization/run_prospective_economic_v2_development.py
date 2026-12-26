@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
+import re
+import subprocess  # nosec B404
+import tempfile
 from pathlib import Path
 from typing import Any
 
+# The native executable is copied to a private directory and hash-verified.
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "research/strategy_generalization/fixtures/prospective-economic-heldout-v2.json"
 PROTOCOL = ROOT / "research/strategy_generalization/results/prospective-economic-protocol-v2.json"
@@ -18,6 +21,12 @@ FROZEN_FIXTURE_SHA256 = "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d
 FROZEN_PROTOCOL_SHA256 = "ccfb7f392ed533233a932cceacd266c08999a61ffce2ef280300889ee704dce5"
 FROZEN_REFERENCE_GENERATION_SHA256 = "8f856ac7cb9650c0be8c0a7d212cb6bac856db74fb48d681f3ca9ea63f849db7"
 FROZEN_NATIVE_LANE_SHA256 = "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8"
+NATIVE_OPTIONS = (
+    "--board", "--range0", "--range1", "--pot", "--stack", "--invested",
+    "--big-blind", "--min-raise", "--first-to-act", "--bet-fractions",
+    "--raise-fractions", "--iterations", "--exploitability-interval", "--seed",
+    "--algorithm", "--tree-manifest", "--frozen-strategy", "--output",
+)
 
 
 def sha256(path: Path) -> str:
@@ -26,6 +35,38 @@ def sha256(path: Path) -> str:
 
 def _board_text(value: str) -> str:
     return value
+
+
+def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.CompletedProcess[str]:
+    """Launch only the pinned executable bytes from a private temporary directory."""
+    if (len(command) != 1 + 2 * len(NATIVE_OPTIONS)
+            or tuple(command[1::2]) != NATIVE_OPTIONS
+            or any(not isinstance(value, str) or "\0" in value for value in command)):
+        raise ValueError("native arguments do not match the fixed development invocation")
+    if any(not value or value.startswith("-") for value in command[2::2]):
+        raise ValueError("native argument values must be nonempty and cannot be options")
+    for path in command[-5::2]:
+        if not Path(path).is_absolute() or Path(path).resolve().parent != OUTPUT_DIR.resolve():
+            raise ValueError("native output path must be inside the development output directory")
+    if hashlib.sha256(executable_bytes).hexdigest() != FROZEN_NATIVE_LANE_SHA256:
+        raise ValueError("native solver binary differs from the frozen reference-generation SHA-256")
+    with tempfile.TemporaryDirectory(prefix="pe-v2-development-lane-") as temporary:
+        executable = Path(temporary) / "pe-plo4-lane-a"
+        executable.write_bytes(executable_bytes)
+        executable.chmod(0o700)
+        if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:
+            raise ValueError("verified native executable copy changed before launch")
+        # Both the executable and argv[0] identify the verified private copy.
+        # The caller-provided path is never passed to the process launcher.
+        # The private executable is hash-verified before and after launch.
+        completed = subprocess.run(  # nosec B603
+            ["./pe-plo4-lane-a", *command[1:]],
+            cwd=temporary, env={"LANG": "C", "LC_ALL": "C"}, timeout=86400,
+            capture_output=True, text=True, check=False, shell=False,
+        )
+        if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:
+            raise ValueError("verified native executable copy changed during launch")
+        return completed
 
 
 def run_development(binary: Path | None = None) -> dict[str, Any]:
@@ -66,13 +107,27 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         raise ValueError("reference generation does not declare the frozen native lane identity")
     if not lane.is_file():
         raise FileNotFoundError(f"native solver binary not found: {lane}")
-    binary_hash = sha256(lane)
+    lane_bytes = lane.read_bytes()
+    binary_hash = hashlib.sha256(lane_bytes).hexdigest()
     if binary_hash != expected_lane_hash:
         raise ValueError("native solver binary differs from the frozen reference-generation SHA-256")
     development = [context for context in fixture["contexts"]
                    if context["split"] == "development"]
     if len(development) != 4:
         raise ValueError("v2 protocol requires exactly four development contexts")
+    context_ids = [context.get("context_id") for context in development]
+    if (any(not isinstance(value, str) or not re.fullmatch(r"development-(positive|negative)-[12]", value)
+            for value in context_ids) or len(set(context_ids)) != len(context_ids)):
+        raise ValueError("development context identifiers must be unique and safe relative names")
+    manifest_ids = [row["context_id"] for row in protocol["context_manifest"]]
+    if any(manifest_ids.count(value) != 1 for value in context_ids):
+        raise ValueError("development contexts must each occur exactly once in the frozen protocol")
+    for context in development:
+        invested = context["invested"]
+        if not isinstance(invested, list) or len(invested) != 2 or invested[0] != invested[1]:
+            raise ValueError(
+                f"native CLI requires equal investments for both seats in {context['context_id']}"
+            )
     if OUTPUT_DIR.exists() and any(OUTPUT_DIR.iterdir()):
         raise FileExistsError(
             f"development output directory is not empty: {OUTPUT_DIR}; "
@@ -88,11 +143,6 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         profile_path = prefix.with_suffix(".profile.json")
         report_path = prefix.with_suffix(".solver.json")
         invested = context["invested"]
-        if len(invested) != 2 or invested[0] != invested[1]:
-            raise ValueError(
-                f"native CLI accepts one invested amount; context {context['context_id']} "
-                "must have equal investments for both seats"
-            )
         command = [
             str(lane),
             "--board", _board_text(context["board"]),
@@ -114,11 +164,9 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
             "--frozen-strategy", str(profile_path),
             "--output", str(report_path),
         ]
-        # The argv list is built only from the hash-pinned preregistered fixture;
-        # shell expansion is disabled explicitly.
-        completed = subprocess.run(
-            command, capture_output=True, text=True, check=False, shell=False
-        )
+        # The arguments come from the pinned fixture and the executable is copied
+        # from verified bytes, preventing replacement of the caller's path.
+        completed = _run_verified(command, lane_bytes)
         if completed.returncode != 0:
             raise RuntimeError(
                 f"native development solve failed for {context['context_id']}: "
