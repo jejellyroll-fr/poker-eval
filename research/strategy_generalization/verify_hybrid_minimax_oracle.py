@@ -13,6 +13,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 from fractions import Fraction
@@ -73,6 +74,102 @@ def _identities(value: Any, label: str) -> set[str]:
     return set(value)
 
 
+def _source_revision(matrix: dict[str, Any]) -> str:
+    """Resolve the revision from source metadata, without paths or solution claims."""
+    schema = matrix.get("schema")
+    versions = {
+        "pe-hybrid-policy-ev-matrix/v1": ("v1", None, False),
+        "pe-hybrid-policy-ev-matrix/v2": ("v2", None, True),
+        "pe-hybrid-policy-ev-matrix/v3": ("v3", "hybrid-policy-discovery-v3", None),
+        "pe-hybrid-policy-ev-matrix/v4": ("v4", "hybrid-policy-discovery-v4", None),
+    }
+    _require(isinstance(schema, str) and schema in versions, "unsupported matrix schema")
+    revision, generation, registry = versions[schema]
+    registry_fields = {"registry_revision", "registry_source_matrix_sha256", "opponent_registry_records"}
+    if generation is not None:
+        declared_generation = matrix.get("artifact_generation")
+        if declared_generation == generation:
+            registry = False
+        elif declared_generation == generation + "-registry-v2":
+            registry = True
+        else:
+            raise OracleError("matrix generation conflicts with schema")
+    else:
+        _require("artifact_generation" not in matrix, "unexpected matrix generation")
+    models = _identities(matrix.get("model_set"), "source models")
+    hashes = matrix.get("model_policy_hashes")
+    values = matrix.get("candidate_ev_by_model_chips")
+    _require(bool(models) and isinstance(hashes, dict) and set(hashes) == models
+             and isinstance(values, dict) and bool(values)
+             and all(isinstance(row, dict) and set(row) == models for row in values.values()),
+             "source model identities differ")
+    if not registry:
+        _require(not (registry_fields & matrix.keys()), "unexpected matrix registry metadata")
+        _require(not any("@" in model for model in models), "unexpected versioned model identity")
+        return revision
+    _require(registry_fields <= matrix.keys(), "incomplete matrix registry metadata")
+    _require(matrix.get("registry_revision") == "v2", "unsupported matrix registry revision")
+    source_digest = matrix.get("registry_source_matrix_sha256")
+    _require(isinstance(source_digest, str) and re.fullmatch(r"[0-9a-f]{64}", source_digest) is not None,
+             "invalid registry source digest")
+    records = matrix.get("opponent_registry_records")
+    _require(isinstance(records, dict) and isinstance(hashes, dict)
+             and set(records) == models == set(hashes), "matrix registry identities differ")
+    for model, record in records.items():
+        _require(isinstance(record, dict), "matrix registry model identity differs")
+        identity = record.get("model_id")
+        record_revision = record.get("revision")
+        _require(isinstance(identity, str) and isinstance(record_revision, str)
+                 and record_revision in {"v1", "v2"}
+                 and (model == identity or model == f"{identity}@{record_revision}"),
+                 "matrix registry model identity differs")
+        ref = record.get("registry_ref")
+        _require(isinstance(ref, dict) and ref.get("model_id") == identity
+                 and ref.get("revision") == record_revision,
+                 "matrix registry record revision differs")
+        digest = hashes[model]
+        _require(isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
+                 and record.get("full_policy_artifact_hash") == digest,
+                 "matrix registry policy binding differs")
+    return revision if revision == "v2" else revision + "-registry-v2"
+
+
+def _solution_contract(matrix: dict[str, Any], solution: dict[str, Any]) -> str | None:
+    """Validate versioned artifacts before checking any schema-specific fields.
+
+    Bare mathematical games and bare solver results remain supported by verify().
+    An artifact binding or revision makes a versioned solution mandatory.
+    """
+    matrix_markers = {"schema", "artifact_generation", "registry_revision",
+                      "registry_source_matrix_sha256", "opponent_registry_records",
+                      "candidate_policy_hashes", "source_policy_hashes",
+                      "model_policy_hashes", "native_certificates"}
+    artifact = solution.get("matrix_artifact")
+    has_artifact_schema = isinstance(artifact, dict) and "schema" in artifact
+    revision = solution.get("matrix_revision")
+    known_revision = isinstance(revision, str) and revision in {
+        "v1", "v2", "v3", "v3-registry-v2", "v4", "v4-registry-v2"
+    }
+    if not (matrix_markers & matrix.keys()) and not has_artifact_schema and not known_revision:
+        if "schema" not in solution:
+            return None
+        schema = solution["schema"]
+        _require(isinstance(schema, str) and schema in {
+            "pe-mixed-minimax-regret/v1", "pe-mixed-minimax-regret/v2"
+        }, "unsupported solution schema")
+        return schema
+    revision = _source_revision(matrix)
+    declared_revision = solution.get("matrix_revision")
+    _require(isinstance(declared_revision, str) and declared_revision == revision,
+             "solution matrix revision differs from source")
+    _require(isinstance(artifact, dict) and artifact.get("schema") == matrix["schema"],
+             "solution matrix schema differs from source")
+    expected_schema = ("pe-mixed-minimax-regret/v1" if revision in {"v1", "v2"}
+                       else "pe-mixed-minimax-regret/v2")
+    _require(solution.get("schema") == expected_schema, "solution schema incompatible with source")
+    return expected_schema
+
+
 def _distribution(values: dict[str, Any], label: str, tolerance: Fraction) -> dict[str, Fraction]:
     """Return the exactly normalized distribution behind rounded probabilities."""
     _require(bool(values), f"{label} is empty")
@@ -93,6 +190,7 @@ def verify(
     dual_witness: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Certify a mixture by weak duality; `tolerance` is relative."""
+    contract = _solution_contract(matrix_report, solution)
     relative = _exact(tolerance, "tolerance")
     _require(0 <= relative < 1, "tolerance must be in [0, 1)")
 
@@ -130,7 +228,7 @@ def verify(
                             f"solution EV {candidate}/{model}") == exact[candidate][model],
                      f"solution EV changed for {candidate}/{model}")
     best = {model: max(exact[candidate][model] for candidate in candidates) for model in models}
-    if "per_model_best_candidate_ev_chips" in solution or solution.get("schema") == "pe-mixed-minimax-regret/v2":
+    if "per_model_best_candidate_ev_chips" in solution or contract is not None:
         reported_best = solution.get("per_model_best_candidate_ev_chips")
         _require(isinstance(reported_best, dict) and set(reported_best) == set(models),
                  "reported reference envelope identity differs")
@@ -139,12 +237,12 @@ def verify(
                      f"reported reference envelope differs for {model}")
     regret = {candidate: {model: best[model] - exact[candidate][model] for model in models}
               for candidate in candidates}
-    groups_by_row: dict[tuple[float, ...], list[str]] = {}
+    groups_by_row: dict[tuple[Fraction, ...], list[str]] = {}
     for candidate in candidates:
         signature = tuple(exact[candidate][model] for model in models)
         groups_by_row.setdefault(signature, []).append(candidate)
     equivalent_candidate_groups = [group for group in groups_by_row.values() if len(group) > 1]
-    if solution.get("schema") == "pe-mixed-minimax-regret/v2":
+    if "equivalent_candidate_groups" in solution or contract == "pe-mixed-minimax-regret/v2":
         _require(solution.get("equivalent_candidate_groups") == equivalent_candidate_groups,
                  "equivalent candidate groups differ")
     for candidate in candidates:
@@ -162,14 +260,20 @@ def verify(
         for model in models
     }
     primal_objective = max(primal_by_model.values())
-    if solution.get("schema") == "pe-mixed-minimax-regret/v2":
+    if "support" in solution or contract is not None:
         _require(_identities(solution.get("support"), "primal support") == {c for c, w in weights.items() if w > 0},
                  "reported primal support differs")
-        reported_by_model = solution.get("expected_regret_by_model_chips", {})
-        _require(set(reported_by_model) == set(models), "reported regret model identity differs")
+    if "expected_regret_by_model_chips" in solution or contract is not None:
+        reported_by_model = solution.get("expected_regret_by_model_chips")
+        _require(isinstance(reported_by_model, dict) and set(reported_by_model) == set(models),
+                 "reported regret model identity differs")
         for model in models:
             _require(close(reported_by_model[model], primal_by_model[model], f"mixture regret {model}"),
                      f"reported mixture regret differs for {model}")
+    if "best_pure_candidate_regret_chips" in solution or contract is not None:
+        best_pure = min(max(regret[candidate].values()) for candidate in candidates)
+        _require(close(solution.get("best_pure_candidate_regret_chips"), best_pure, "best pure regret"),
+                 "reported best pure regret differs")
     try:
         objective = _exact(solution["worst_case_expected_regret_chips"], "reported objective")
     except OracleError as error:
@@ -218,7 +322,7 @@ def verify(
         _require(weights[candidate] * (dual_by_candidate[candidate] - dual_lower_bound)
                  <= relative * primal_objective,
                  "complementary slackness fails on positive primal support")
-    return {
+    result = {
         "schema": "pe-independent-hybrid-minimax-oracle/v1",
         "verdict": "VERIFIED",
         "candidate_count": len(candidates),
@@ -241,6 +345,9 @@ def verify(
             "It shares the persisted numeric input artifacts but no optimizer or traversal code.",
         ],
     }
+    if "schema" in matrix_report:
+        result["matrix_revision"] = _source_revision(matrix_report)
+    return result
 
 
 def _publish_report(path: Path, content: str) -> None:
@@ -282,7 +389,6 @@ def main() -> int:
     result["solution_sha256"] = solution_sha
     if witness_sha is not None:
         result["dual_witness_sha256"] = witness_sha
-    result["matrix_revision"] = solution["matrix_revision"]
     report = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
     _publish_report(args.output, report + "\n")
     print(report)
