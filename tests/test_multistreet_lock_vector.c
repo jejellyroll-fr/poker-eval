@@ -10,6 +10,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum { FLOP, TURN, RIVER, RESPONSE, TAKE3, TAKE2, CHECK0, FOLD10, CALL10 };
@@ -174,6 +175,20 @@ static void check_reference(double fold)
     CHECK(pe_exploitability_vector(&game, &brcfg, &ev) == PE_SOLVER_OK, "evaluate");
     CHECK(NEAR(ev.policy_value[0], root) && NEAR(ev.policy_value[1], -root),
           "F=%.3f root %.9g expected %.9g", fold, ev.policy_value[0], root);
+    /* Optional machine-readable measurements for cross-repository checks.
+       Each subtree is evaluated even when it has zero root-policy reach. */
+    if (getenv("PE_WAVE1_EMIT")) {
+        double measured[3] = {0};
+        for (int street = FLOP; street <= RIVER; ++street) {
+            pe_exploitability_vector_result_t sub = {0};
+            game.root = &states[street];
+            CHECK(pe_exploitability_vector(&game, &brcfg, &sub) == PE_SOLVER_OK,
+                  "subtree evaluation failed");
+            measured[street] = sub.policy_value[0];
+        }
+        printf("{\"fold\":%.17g,\"flop\":%.17g,\"turn\":%.17g,\"river\":%.17g}\n",
+               fold, measured[FLOP], measured[TURN], measured[RIVER]);
+    }
 done:
     pe_update_batch_destroy(&batch);
     pe_traversal_ctx_destroy(&ctx);
