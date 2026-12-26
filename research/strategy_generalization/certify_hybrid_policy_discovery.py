@@ -10,7 +10,6 @@ import io
 import json
 import math
 import os
-
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -20,7 +19,10 @@ from typing import Any
 
 from hybrid_policy_discovery import summarize_candidate_economics
 from solver_profiles import (
-    SolverProfileError, _require, _run_json, canonical_profile_hash,
+    SolverProfileError,
+    _require,
+    _run_json,
+    canonical_profile_hash,
 )
 
 _CERTIFICATION_LOCK_TIMEOUT = 300.0
