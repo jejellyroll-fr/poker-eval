@@ -25,7 +25,10 @@ omit `semantic_projection` when the compatibility rule is `document_exact`.
 Semantic dependencies must provide a nonempty projection name and schema plus
 a valid projection digest. For `pe-candidate-opponent-ev-matrix/v1`, sidecar
 generation uses the same canonical matrix normalization and digest as
-`ev_matrix_sha256`, including numeric normalization and stable map ordering.
+`ev_matrix_sha256`, including numeric normalization and stable map ordering. Integer and floating
+representations of the same EV share an identity, as do positive and negative
+zero. Nonfinite values and values outside the finite float range are rejected.
+Identity strings and producer revisions must contain a non-whitespace character.
 
 Every generated artifact has its own sidecar contract and lists direct inputs.
 Consumers validate those records recursively, so a final report detects stale

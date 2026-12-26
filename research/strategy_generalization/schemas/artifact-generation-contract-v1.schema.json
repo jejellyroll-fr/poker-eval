@@ -12,9 +12,9 @@
       "additionalProperties": false,
       "required": ["id", "schema", "path", "document_sha256"],
       "properties": {
-        "id": {"type": "string", "minLength": 1},
-        "schema": {"type": "string", "minLength": 1},
-        "path": {"type": "string", "minLength": 1},
+        "id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "schema": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "path": {"type": "string", "minLength": 1, "pattern": "\\S"},
         "document_sha256": {"$ref": "#/$defs/sha256"}
       }
     },
@@ -23,18 +23,19 @@
       "additionalProperties": false,
       "required": ["name", "revision"],
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "revision": {"type": "string", "minLength": 1}
+        "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "revision": {"type": "string", "minLength": 1, "pattern": "\\S"}
       }
     },
     "semantic_projections": {
       "type": "object",
+      "propertyNames": {"type": "string", "minLength": 1, "pattern": "\\S"},
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": ["schema", "sha256"],
         "properties": {
-          "schema": {"type": "string", "minLength": 1},
+          "schema": {"type": "string", "minLength": 1, "pattern": "\\S"},
           "sha256": {"$ref": "#/$defs/sha256"}
         }
       }
@@ -46,19 +47,19 @@
         "additionalProperties": false,
         "required": ["artifact_id", "artifact_schema", "role", "compatibility", "document_sha256", "producer_revision"],
         "properties": {
-          "artifact_id": {"type": "string", "minLength": 1},
-          "artifact_schema": {"type": "string", "minLength": 1},
-          "role": {"type": "string", "minLength": 1},
+          "artifact_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "artifact_schema": {"type": "string", "minLength": 1, "pattern": "\\S"},
+          "role": {"type": "string", "minLength": 1, "pattern": "\\S"},
           "compatibility": {"enum": ["document_exact", "semantic_projection"]},
           "document_sha256": {"$ref": "#/$defs/sha256"},
-          "producer_revision": {"type": ["string", "null"]},
+          "producer_revision": {"type": "string", "minLength": 1, "pattern": "\\S"},
           "semantic_projection": {
             "type": "object",
             "additionalProperties": false,
             "required": ["name", "schema", "sha256"],
             "properties": {
-              "name": {"type": "string", "minLength": 1},
-              "schema": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+              "schema": {"type": "string", "minLength": 1, "pattern": "\\S"},
               "sha256": {"$ref": "#/$defs/sha256"}
             }
           }
@@ -73,6 +74,6 @@
     }
   },
   "$defs": {
-    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+    "sha256": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$"}
   }
 }

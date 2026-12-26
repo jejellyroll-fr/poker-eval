@@ -46,7 +46,7 @@ def normalize_ev_matrix(matrix: Mapping[str, Mapping[str, int | float]]) -> dict
     if not isinstance(matrix, Mapping) or not matrix:
         raise ArtifactContractError("EV matrix must contain candidate rows")
     candidate_ids = list(matrix)
-    if any(not isinstance(candidate, str) or not candidate for candidate in candidate_ids):
+    if any(not isinstance(candidate, str) or not candidate.strip() for candidate in candidate_ids):
         raise ArtifactContractError("candidate IDs must be nonempty strings")
     model_ids: set[str] | None = None
     normalized: dict[str, dict[str, float]] = {}
@@ -55,7 +55,7 @@ def normalize_ev_matrix(matrix: Mapping[str, Mapping[str, int | float]]) -> dict
         if not isinstance(row, Mapping) or not row:
             raise ArtifactContractError(f"candidate {candidate!r} has no opponent-model EVs")
         keys = set(row)
-        if any(not isinstance(model, str) or not model for model in keys):
+        if any(not isinstance(model, str) or not model.strip() for model in keys):
             raise ArtifactContractError("opponent model IDs must be nonempty strings")
         if model_ids is None:
             model_ids = keys
@@ -66,10 +66,13 @@ def normalize_ev_matrix(matrix: Mapping[str, Mapping[str, int | float]]) -> dict
             raw = row[model]
             if isinstance(raw, bool) or not isinstance(raw, (int, float)):
                 raise ArtifactContractError(f"EV for {candidate}/{model} must be numeric")
-            value = float(raw)
+            try:
+                value = float(raw)
+            except OverflowError as error:
+                raise ArtifactContractError(f"EV for {candidate}/{model} must be finite") from error
             if not math.isfinite(value):
                 raise ArtifactContractError(f"EV for {candidate}/{model} must be finite")
-            values[model] = value
+            values[model] = 0.0 if value == 0 else value
         normalized[candidate] = values
     return normalized
 
@@ -82,7 +85,7 @@ def ev_matrix_sha256(matrix: Mapping[str, Mapping[str, int | float]]) -> str:
 
 def semantic_sha256(schema: str, projection: Any) -> str:
     """Fingerprint a named, versioned semantic projection."""
-    if not isinstance(schema, str) or not schema:
+    if not isinstance(schema, str) or not schema.strip():
         raise ArtifactContractError("semantic projection schema is required")
     return _canonical_json_sha256({"schema": schema, "value": projection})
 
@@ -106,16 +109,16 @@ def build_contract(
         ("producer", producer),
         ("producer revision", producer_revision),
     ):
-        if not isinstance(value, str) or not value:
+        if not isinstance(value, str) or not value.strip():
             raise ArtifactContractError(f"{label} is required")
     if not isinstance(payload, bytes):
         raise ArtifactContractError("artifact payload must be exact bytes")
     projections: dict[str, dict[str, str]] = {}
     for name in sorted(semantic_projections):
-        if not isinstance(name, str) or not name:
+        if not isinstance(name, str) or not name.strip():
             raise ArtifactContractError("semantic projection names must be nonempty strings")
         projection_schema, value = semantic_projections[name]
-        if not isinstance(projection_schema, str) or not projection_schema:
+        if not isinstance(projection_schema, str) or not projection_schema.strip():
             raise ArtifactContractError("semantic projection schema is required")
         if projection_schema == MATRIX_SCHEMA:
             try:
@@ -157,7 +160,7 @@ def dependency_reference(
     producer = contract.get("producer")
     if not isinstance(artifact, Mapping) or not isinstance(projections, Mapping):
         raise ArtifactContractError("malformed upstream artifact contract")
-    if not isinstance(role, str) or not role:
+    if not isinstance(role, str) or not role.strip():
         raise ArtifactContractError("dependency role is required")
     reference = {
         "artifact_id": artifact.get("id"),
@@ -181,6 +184,7 @@ def dependency_reference(
                 "schema": semantic.get("schema"),
                 "sha256": semantic.get("sha256"),
             }
+        _validate_reference_shape(reference)
         return reference
     _require_nonempty_string(projection, "semantic projection name")
     semantic = projections.get(projection)
@@ -191,11 +195,12 @@ def dependency_reference(
         "schema": semantic.get("schema"),
         "sha256": semantic.get("sha256"),
     }
+    _validate_reference_shape(reference)
     return reference
 
 
 def _require_nonempty_string(value: Any, label: str) -> str:
-    if not isinstance(value, str) or not value:
+    if not isinstance(value, str) or not value.strip():
         raise ArtifactContractError(f"{label} is required")
     return value
 
@@ -208,10 +213,35 @@ def _require_sha256(value: Any, label: str) -> str:
     return value
 
 
+def _validate_reference_shape(reference: Mapping[str, Any]) -> None:
+    required = {
+        "artifact_id", "artifact_schema", "role", "compatibility",
+        "document_sha256", "producer_revision",
+    }
+    if not required <= reference.keys() or reference.keys() - required - {"semantic_projection"}:
+        raise ArtifactContractError("dependency fields are malformed")
+    _require_nonempty_string(reference["artifact_id"], "dependency artifact ID")
+    _require_nonempty_string(reference["artifact_schema"], "dependency artifact schema")
+    _require_nonempty_string(reference["role"], "dependency role")
+    _require_sha256(reference["document_sha256"], "dependency document SHA-256")
+    _require_nonempty_string(reference["producer_revision"], "dependency producer revision")
+    policy = reference["compatibility"]
+    if policy not in ("document_exact", "semantic_projection"):
+        raise ArtifactContractError("unsupported dependency compatibility policy")
+    if "semantic_projection" in reference or policy == "semantic_projection":
+        projection = reference.get("semantic_projection")
+        if not isinstance(projection, Mapping) or set(projection) != {"name", "schema", "sha256"}:
+            raise ArtifactContractError("dependency semantic projection is malformed")
+        _require_nonempty_string(projection["name"], "dependency projection name")
+        _require_nonempty_string(projection["schema"], "dependency projection schema")
+        _require_sha256(projection["sha256"], "dependency projection SHA-256")
+
+
 def validate_dependency(reference: Mapping[str, Any], current: Mapping[str, Any]) -> None:
     """Validate a recorded dependency against the current artifact contract."""
     if not isinstance(reference, Mapping) or not isinstance(current, Mapping):
         raise ArtifactContractError("dependency and current contract must be objects")
+    _validate_reference_shape(reference)
     artifact = current.get("artifact")
     projections = current.get("semantic_projections")
     if current.get("schema") != CONTRACT_SCHEMA or not isinstance(artifact, Mapping):

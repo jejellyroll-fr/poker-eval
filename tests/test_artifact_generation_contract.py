@@ -299,6 +299,54 @@ class ArtifactGenerationContractTests(unittest.TestCase):
                 "mixed-minimax": mixed,
             })
 
+    def test_schema_and_python_dependency_identity_parity(self):
+        try:
+            from jsonschema import Draft202012Validator
+        except ImportError:
+            self.skipTest("jsonschema is required for JSON Schema parity validation")
+
+        schema_path = ROOT / (
+            "research/strategy_generalization/schemas/"
+            "artifact-generation-contract-v1.schema.json"
+        )
+        schema = json.loads(schema_path.read_bytes())
+        Draft202012Validator.check_schema(schema)
+        validator = Draft202012Validator(schema)
+        source = _contract("source", "source/v1", b"source", {"ev": ("ev/v1", MATRIX)})
+        for policy in ("document_exact", "semantic_projection"):
+            ref = dependency_reference(source, role="source", projection="ev", compatibility=policy)
+            valid = _contract("consumer", "consumer/v1", b"consumer", {}, [ref])
+            self.assertTrue(validator.is_valid(valid))
+            validate_dependency(ref, source)
+            for value in (None, "", "  \t", 12, [], {}):
+                bad = {**ref, "producer_revision": value}
+                with self.subTest(policy=policy, revision=value):
+                    document = {**valid, "dependencies": [bad]}
+                    self.assertFalse(validator.is_valid(document))
+                    with self.assertRaises(ArtifactContractError):
+                        validate_dependency(bad, source)
+            missing = dict(ref)
+            del missing["producer_revision"]
+            self.assertFalse(validator.is_valid({**valid, "dependencies": [missing]}))
+            with self.assertRaises(ArtifactContractError):
+                validate_dependency(missing, source)
+            for field, value in (("name", ""), ("schema", " "), ("sha256", None)):
+                bad = {**ref, "semantic_projection": {**ref["semantic_projection"], field: value}}
+                self.assertFalse(validator.is_valid({**valid, "dependencies": [bad]}))
+                with self.assertRaises(ArtifactContractError):
+                    validate_dependency(bad, source)
+
+    def test_matrix_numeric_edges_and_identity(self):
+        self.assertEqual(ev_matrix_sha256({"a": {"m": -0.0}}), ev_matrix_sha256({"a": {"m": 0}}))
+        self.assertNotEqual(ev_matrix_sha256({"a": {"m": -2}}), ev_matrix_sha256({"a": {"m": 2}}))
+        for value in (float("nan"), float("inf"), float("-inf"), True, None, 10**1000):
+            with self.subTest(value_type=type(value).__name__), self.assertRaises(ArtifactContractError):
+                ev_matrix_sha256({"a": {"m": value}})
+        for matrix in ({}, {"a": {}}, {" ": {"m": 1}}, {"a": {" ": 1}},
+                       {"a": {"m": 1}, "b": {"n": 2}}):
+            with self.assertRaises(ArtifactContractError):
+                ev_matrix_sha256(matrix)
+
     def test_contract_rejects_missing_dependencies_nonfinite_ev_and_incomplete_matrix(self):
         source = _contract("matrix", "matrix/v1", b"matrix", {"ev": ("matrix-data/v1", MATRIX)})
         ref = dependency_reference(source, role="numeric input", projection="ev")
