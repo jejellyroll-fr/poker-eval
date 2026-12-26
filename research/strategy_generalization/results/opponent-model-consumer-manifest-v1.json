@@ -32,7 +32,7 @@
     },
     {
       "pull_request": 709,
-      "artifact": "research/strategy_generalization/results/strategy-explanations-v1.json",
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/strategy-explanation-v1.json",
       "model_id": "same_aggregate_different_combo_seat0",
       "revision": "v2",
       "registry_ref": {
@@ -43,12 +43,12 @@
     },
     {
       "pull_request": 705,
-      "artifact": "research/strategy_generalization/results/policy-interventions-v1.json",
+      "artifact": "research/strategy_generalization/results/fixed-opponent-plo4-v1/combo-attribution-v1.json",
       "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
     },
     {
       "pull_request": 706,
-      "artifact": "research/strategy_generalization/results/multi-context-generalization-v1.json",
+      "artifact": "research/strategy_generalization/results/multi-context-transfer-plo4-v1.json",
       "status": "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
     },
     {
@@ -69,7 +69,7 @@
     },
     {
       "pull_request": 713,
-      "artifact": "research/strategy_generalization/results/economic-break-even-v1.json",
+      "artifact": "research/strategy_generalization/results/economic-break-even-v1/economic-break-even-v1.json",
       "model_revisions": [
         {"model_id": "check_call_passive_seat0", "revision": "v1"},
         {"model_id": "target_solver_seat0", "revision": "v1"}
