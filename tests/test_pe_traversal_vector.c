@@ -920,6 +920,12 @@ static void test_locked_strategy(void)
               "storage advertising locks without a reader was accepted");
         incomplete = *storage_ops;
         incomplete.value_arrays &= (uint8_t)~(1u << PE_VALUES_LOCKED);
+        incomplete.get_flags = NULL;
+        incomplete.values_const = NULL;
+        CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) == 0,
+              "unlocked-only legacy port was rejected");
+        incomplete = *storage_ops;
+        incomplete.value_arrays &= (uint8_t)~(1u << PE_VALUES_LOCKED);
         CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) == 0,
               "unlocked-only storage could not be injected");
         locked[0] = 0.8;

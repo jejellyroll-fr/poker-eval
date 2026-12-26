@@ -418,8 +418,9 @@ int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
                                  void *storage_self)
 {
     if (!ctx || !ctx->initialized || !storage || !storage_self ||
-        !storage->resolve || !storage->values || !storage->get_flags ||
-        (pe_storage_serves(storage, PE_VALUES_LOCKED) && !storage->values_const))
+        !storage->resolve || !storage->values ||
+        (pe_storage_serves(storage, PE_VALUES_LOCKED) &&
+         (!storage->get_flags || !storage->values_const)))
         return -1;
     if (ctx->game == NULL ||
         ctx->game->combo_count > PE_COMBO_COUNT_MAX)
