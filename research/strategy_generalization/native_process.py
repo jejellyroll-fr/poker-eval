@@ -89,12 +89,17 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
                 directory / "build-economic/tools/pe-plo4-certify.exe",
             }
             working_directory = directory if stable_build else executable.parent
-            # Launch the resolved executable with separate arguments and no shell.
-            process = await asyncio.create_subprocess_exec(
-                str(executable), *arguments, cwd=str(working_directory), env=env,
-                shell=False, stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE, start_new_session=(os.name == "posix"),
-            )
+            # Pass the validated native option explicitly and launch the resolved
+            # executable directly, with no shell or path search.
+            options = {"cwd": str(working_directory), "env": env, "shell": False,
+                       "stdout": asyncio.subprocess.PIPE, "stderr": asyncio.subprocess.PIPE,
+                       "start_new_session": os.name == "posix"}
+            if arguments[0] == "--board":
+                process = await asyncio.create_subprocess_exec(
+                    str(executable), "--board", *arguments[1:], **options)
+            else:
+                process = await asyncio.create_subprocess_exec(
+                    str(executable), "--tree-manifest", *arguments[1:], **options)
             readers = [asyncio.create_task(_read_limited(process.stdout)),
                        asyncio.create_task(_read_limited(process.stderr))]
             stdout, _ = await asyncio.gather(*readers)
