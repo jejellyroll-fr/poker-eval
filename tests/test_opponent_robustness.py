@@ -39,6 +39,13 @@ def test_finite_model_set_preserves_context_and_builds_stress_policies():
     assert manifest["tree_hash"] == target["tree_hash"]
 
 
+def test_finite_model_set_uses_supplied_root_registry():
+    _manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
+    with pytest.raises(ValueError, match="resolve exactly once"):
+        build_finite_model_set(
+            target, mixed, argmax, transfer, ranges,
+            registry={"schema": "pe-555-opponent-model-registry/v1", "records": []},
+        )
 def test_model_provenance_marks_constructed_passive_and_aggregate_models():
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
@@ -190,6 +197,18 @@ def test_persisted_native_cross_check_covers_all_candidate_model_pairs():
     assert report["model_provenance"]["check_call_passive_seat0"]["model_kind"] == (
         "constructed_policy"
     )
+
+
+def test_report_and_combined_profiles_load_the_registry_from_the_repository(tmp_path, monkeypatch):
+    """Both generator entry points must work when given the repository root."""
+    monkeypatch.setattr(robustness, "_persisted_native_ledger",
+                        lambda *_args: {"status": "not exercised"})
+
+    assert robustness.write_combined_profile_documents(ROOT, tmp_path) == 24
+    report = robustness.build_report(ROOT)
+
+    assert set(report["opponent_model_registry"]["model_revisions"]) == set(
+        report["opponent_model_policy_documents"])
 
 
 def _verify_mutated_certificates(tmp_path, mutate):

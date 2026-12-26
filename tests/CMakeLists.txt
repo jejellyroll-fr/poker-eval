@@ -1156,6 +1156,14 @@ if(Python3_Interpreter_FOUND)
             LABELS "research;strategy;issue555"
             RUN_SERIAL TRUE
             TIMEOUT 60)
+        add_test(NAME pe_strategy_native_turn_policy_export
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_native_turn_policy_export.py)
+        set_tests_properties(pe_strategy_native_turn_policy_export PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 120)
         add_test(NAME pe_strategy_generalization_solver_plo4_profiles
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profiles.py)

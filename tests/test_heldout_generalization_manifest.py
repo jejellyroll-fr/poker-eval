@@ -30,10 +30,10 @@ def _prospective_protocol():
         "budgets": {"complexity": 3, "tuning_trials": 2},
         "acceptance": {"max_transfer_loss_chips": 5.0},
         "contexts": [
-            {"context_id": "train-1", "split": "training", "board_key": "board-a",
+            {"context_id": "train-1", "split": "training", "board_key": "AcKdQh",
              "tree_hash": "tree-a", "range_hashes": ["range-a"], "family_key": "family-a",
              "checkpoint_ids": ["train-cp"], "candidate_policy_hashes": []},
-            {"context_id": "held-1", "split": "held_out", "board_key": "board-b",
+            {"context_id": "held-1", "split": "held_out", "board_key": "AcKdJh",
              "tree_hash": "tree-b", "range_hashes": ["range-b"], "family_key": "family-b",
              "checkpoint_ids": ["held-cp"], "candidate_policy_hashes": []},
         ],
@@ -120,7 +120,7 @@ def test_each_heldout_context_requires_its_own_checkpoint_lineage():
 def test_context_ids_cannot_receive_conflicting_split_assignments():
     protocol = _prospective_protocol()
     protocol["contexts"].append({
-        **protocol["contexts"][0], "split": "held_out", "board_key": "board-c",
+        **protocol["contexts"][0], "split": "held_out", "board_key": "AcKdTh",
         "tree_hash": "tree-c", "range_hashes": ["range-c"],
         "family_key": "family-c", "checkpoint_ids": ["held-cp"],
     })
@@ -193,6 +193,35 @@ def test_checkpoint_parent_and_hash_types_are_strict():
         validate_prospective_protocol(protocol)
 
 
+@pytest.mark.parametrize("board", ["AsKhQd", "QdAsKh"])
+def test_suit_isomorphic_boards_cannot_cross_splits(board):
+    protocol = _prospective_protocol()
+    protocol["contexts"][1]["board_key"] = board
+    with pytest.raises(ValueError, match="board crosses"):
+        validate_prospective_protocol(protocol)
+    with pytest.raises(ValueError, match="leakage: board_key"):
+        validate_no_leakage([
+            {"board_key": "AcKdQh", "split": "training"},
+            {"board_key": board, "split": "held_out"},
+        ])
+
+
+@pytest.mark.parametrize("board", ["AcAcQh", "AcKdQx", "board-a", "AcKd", None])
+def test_invalid_physical_boards_are_rejected(board):
+    protocol = _prospective_protocol()
+    protocol["contexts"][0]["board_key"] = board
+    with pytest.raises(ValueError, match="board_key"):
+        validate_prospective_protocol(protocol)
+
+
+@pytest.mark.parametrize("digest", ["+" + "a" * 63, "_" + "a" * 63, " " + "a" * 63])
+def test_checkpoint_digest_must_be_exactly_hexadecimal(digest):
+    protocol = _prospective_protocol()
+    protocol["checkpoint_lineage"][0]["sha256"] = digest
+    with pytest.raises(ValueError, match="SHA-256"):
+        validate_prospective_protocol(protocol)
+
+
 def test_historical_manifest_is_not_relabelled_as_prospective():
     manifest = build_manifest()
     assert manifest["split_frozen_before_candidate_fit"] is False
@@ -202,12 +231,12 @@ def test_historical_manifest_is_not_relabelled_as_prospective():
 @pytest.mark.parametrize("held_out_field", ["fitted_strategy_hash", "strategy_hash"])
 def test_split_validator_rejects_a_reused_fitted_policy(held_out_field):
     base = {
-        "profile_id": "a", "split": "development", "board_key": "board-a",
+        "profile_id": "a", "split": "development", "board_key": "AcKdQh",
         "tree_hash": "tree-a", "range_hashes": ["range-a"],
         "strategy_hash": "policy-a", "fitted_strategy_hash": "fitted-a",
     }
     other = {
-        "profile_id": "b", "split": "held_out", "board_key": "board-b",
+        "profile_id": "b", "split": "held_out", "board_key": "AcKdJh",
         "tree_hash": "tree-b", "range_hashes": ["range-b"],
         "strategy_hash": "policy-b", "fitted_strategy_hash": "fitted-b",
         held_out_field: "fitted-a",

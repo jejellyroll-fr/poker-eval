@@ -6,6 +6,10 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+# Callers usually read the comparison tolerance from the artifact under test, so
+# the contract caps it: the committed ledgers declare 1e-10 chips.
+MAX_COMPARISON_TOLERANCE_CHIPS = 1e-6
+
 
 class CertificateContractError(ValueError):
     """Native certificate is malformed, stale, or internally inconsistent."""
@@ -42,6 +46,9 @@ def validate_native_plo4_certificate(
         raise CertificateContractError("native certificate is not certified and converged")
     if certificate.get("mode") != "exact" or certificate.get("guarantee") != "nash":
         raise CertificateContractError("native certificate does not provide an exact Nash guarantee")
+    if not all(isinstance(value, str) and value.strip()
+               for value in (expected_tree_hash, expected_strategy_hash)):
+        raise CertificateContractError("expected tree and strategy hashes must be nonempty strings")
     if certificate.get("tree_hash") != expected_tree_hash:
         raise CertificateContractError("native certificate tree hash differs")
     if certificate.get("strategy_hash") != expected_strategy_hash:
@@ -49,12 +56,17 @@ def validate_native_plo4_certificate(
     if (not isinstance(expected_range_hashes, Sequence)
             or isinstance(expected_range_hashes, (str, bytes))
             or len(expected_range_hashes) != 2
+            or not all(isinstance(value, str) and value.strip() for value in expected_range_hashes)
             or certificate.get("range_hashes") != list(expected_range_hashes)):
         raise CertificateContractError("native certificate ordered range hashes differ")
     actual_board = certificate.get("board")
     if (not isinstance(expected_board, Sequence)
             or isinstance(expected_board, (str, bytes))
-            or len(expected_board) != 5):
+            or len(expected_board) != 5
+            or not all(isinstance(card, str) and len(card) == 2
+                       and card[0] in "23456789TJQKA" and card[1] in "cdhs"
+                       for card in expected_board)
+            or len(set(expected_board)) != 5):
         raise CertificateContractError("expected board must contain five cards")
     if (not isinstance(actual_board, str) or len(actual_board) != 10
             or len({actual_board[index:index + 2] for index in range(0, 10, 2)}) != 5
@@ -62,6 +74,10 @@ def validate_native_plo4_certificate(
         raise CertificateContractError("native certificate board differs")
 
     tolerance = _finite(comparison_tolerance_chips, "comparison tolerance", nonnegative=True)
+    if tolerance > MAX_COMPARISON_TOLERANCE_CHIPS:
+        raise CertificateContractError(
+            f"comparison tolerance exceeds {MAX_COMPARISON_TOLERANCE_CHIPS:g} chips"
+        )
     policy_value = certificate.get("policy_value")
     actual = policy_value.get("chips") if isinstance(policy_value, Mapping) else None
     if (not isinstance(actual, list) or len(actual) != 2
