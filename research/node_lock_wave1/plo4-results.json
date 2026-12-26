@@ -1,0 +1,1191 @@
+{
+  "conditional_ranges_by_turn": {
+    "2c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "7/36",
+        "Ah Qc Jd Tc": "5/12",
+        "As Ad Qd Td": "5/18",
+        "Kd Kc Ac 2d": "1/9"
+      },
+      "oop_range": {
+        "Kc Kh 9c 9h": "1/2",
+        "Kd Ad Qd Jc": "2/9",
+        "Qs Js Tc 8c": "5/18"
+      },
+      "probability": "9/451"
+    },
+    "2d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "4/19",
+        "Ah Qc Jd Tc": "9/19",
+        "As Ad Qd Td": "6/19"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "3/19",
+        "Kc Kh 9c 9h": "9/19",
+        "Kd Ad Qd Jc": "4/19",
+        "Qs Js Tc 8c": "3/19"
+      },
+      "probability": "19/902"
+    },
+    "2h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "2s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "3c": {
+      "ip_range": {
+        "Ah Qc Jd Tc": "1/2",
+        "As Ad Qd Td": "1/3",
+        "Kd Kc Ac 2d": "1/6"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "7/36",
+        "Kc Kh 9c 9h": "5/12",
+        "Kd Ad Qd Jc": "1/6",
+        "Qs Js Tc 8c": "2/9"
+      },
+      "probability": "9/451"
+    },
+    "3d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "3h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "7/36",
+        "Ah Qc Jd Tc": "5/12",
+        "As Ad Qd Td": "5/18",
+        "Kd Kc Ac 2d": "1/9"
+      },
+      "oop_range": {
+        "Kc Kh 9c 9h": "1/2",
+        "Kd Ad Qd Jc": "2/9",
+        "Qs Js Tc 8c": "5/18"
+      },
+      "probability": "9/451"
+    },
+    "3s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "4c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "4d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "4h": {
+      "ip_range": {
+        "Ah Qc Jd Tc": "1/2",
+        "As Ad Qd Td": "1/3",
+        "Kd Kc Ac 2d": "1/6"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "7/36",
+        "Kc Kh 9c 9h": "5/12",
+        "Kd Ad Qd Jc": "1/6",
+        "Qs Js Tc 8c": "2/9"
+      },
+      "probability": "9/451"
+    },
+    "4s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "5c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "5d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "5h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "5s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "7/36",
+        "Ah Qc Jd Tc": "5/12",
+        "As Ad Qd Td": "5/18",
+        "Kd Kc Ac 2d": "1/9"
+      },
+      "oop_range": {
+        "Kc Kh 9c 9h": "1/2",
+        "Kd Ad Qd Jc": "2/9",
+        "Qs Js Tc 8c": "5/18"
+      },
+      "probability": "9/451"
+    },
+    "6c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "6h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "6s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "7c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "7/36",
+        "Ah Qc Jd Tc": "5/12",
+        "As Ad Qd Td": "5/18",
+        "Kd Kc Ac 2d": "1/9"
+      },
+      "oop_range": {
+        "Kc Kh 9c 9h": "1/2",
+        "Kd Ad Qd Jc": "2/9",
+        "Qs Js Tc 8c": "5/18"
+      },
+      "probability": "9/451"
+    },
+    "7d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "7h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "7s": {
+      "ip_range": {
+        "Ah Qc Jd Tc": "1/2",
+        "As Ad Qd Td": "1/3",
+        "Kd Kc Ac 2d": "1/6"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "7/36",
+        "Kc Kh 9c 9h": "5/12",
+        "Kd Ad Qd Jc": "1/6",
+        "Qs Js Tc 8c": "2/9"
+      },
+      "probability": "9/451"
+    },
+    "8c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "3/17",
+        "Ah Qc Jd Tc": "9/17",
+        "As Ad Qd Td": "4/17",
+        "Kd Kc Ac 2d": "1/17"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/17",
+        "Kc Kh 9c 9h": "9/17",
+        "Kd Ad Qd Jc": "4/17"
+      },
+      "probability": "17/902"
+    },
+    "8d": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "8h": {
+      "ip_range": {
+        "Ah Qc Jd Tc": "1/2",
+        "As Ad Qd Td": "1/3",
+        "Kd Kc Ac 2d": "1/6"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "7/36",
+        "Kc Kh 9c 9h": "5/12",
+        "Kd Ad Qd Jc": "1/6",
+        "Qs Js Tc 8c": "2/9"
+      },
+      "probability": "9/451"
+    },
+    "8s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "9c": {
+      "ip_range": {
+        "3c 4h 7s 8h": "5/26",
+        "Ah Qc Jd Tc": "9/26",
+        "As Ad Qd Td": "3/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/13",
+        "Kd Ad Qd Jc": "4/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "9h": {
+      "ip_range": {
+        "3c 4h 7s 8h": "5/26",
+        "Ah Qc Jd Tc": "9/26",
+        "As Ad Qd Td": "3/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/13",
+        "Kd Ad Qd Jc": "4/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "9s": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "Ac": {
+      "ip_range": {
+        "3c 4h 7s 8h": "4/19",
+        "Ah Qc Jd Tc": "9/19",
+        "As Ad Qd Td": "6/19"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "3/19",
+        "Kc Kh 9c 9h": "9/19",
+        "Kd Ad Qd Jc": "4/19",
+        "Qs Js Tc 8c": "3/19"
+      },
+      "probability": "19/902"
+    },
+    "Ad": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/4",
+        "Ah Qc Jd Tc": "1/2",
+        "Kd Kc Ac 2d": "1/4"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "1/4",
+        "Kc Kh 9c 9h": "1/2",
+        "Qs Js Tc 8c": "1/4"
+      },
+      "probability": "6/451"
+    },
+    "Ah": {
+      "ip_range": {
+        "3c 4h 7s 8h": "4/13",
+        "As Ad Qd Td": "6/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "5/26",
+        "Kc Kh 9c 9h": "9/26",
+        "Kd Ad Qd Jc": "1/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "As": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/4",
+        "Ah Qc Jd Tc": "9/16",
+        "Kd Kc Ac 2d": "3/16"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "3/16",
+        "Kc Kh 9c 9h": "3/8",
+        "Kd Ad Qd Jc": "1/4",
+        "Qs Js Tc 8c": "3/16"
+      },
+      "probability": "8/451"
+    },
+    "Jc": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/6",
+        "Ah Qc Jd Tc": "1/3",
+        "As Ad Qd Td": "1/3",
+        "Kd Kc Ac 2d": "1/6"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/9",
+        "Kc Kh 9c 9h": "1/2",
+        "Qs Js Tc 8c": "5/18"
+      },
+      "probability": "9/451"
+    },
+    "Jd": {
+      "ip_range": {
+        "3c 4h 7s 8h": "4/13",
+        "As Ad Qd Td": "6/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "5/26",
+        "Kc Kh 9c 9h": "9/26",
+        "Kd Ad Qd Jc": "1/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "Jh": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "Js": {
+      "ip_range": {
+        "3c 4h 7s 8h": "3/17",
+        "Ah Qc Jd Tc": "9/17",
+        "As Ad Qd Td": "4/17",
+        "Kd Kc Ac 2d": "1/17"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/17",
+        "Kc Kh 9c 9h": "9/17",
+        "Kd Ad Qd Jc": "4/17"
+      },
+      "probability": "17/902"
+    },
+    "Kc": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/4",
+        "Ah Qc Jd Tc": "9/20",
+        "As Ad Qd Td": "3/10"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "3/10",
+        "Kd Ad Qd Jc": "2/5",
+        "Qs Js Tc 8c": "3/10"
+      },
+      "probability": "5/451"
+    },
+    "Kd": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/5",
+        "Ah Qc Jd Tc": "2/5",
+        "As Ad Qd Td": "2/5"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "1/5",
+        "Kc Kh 9c 9h": "3/5",
+        "Qs Js Tc 8c": "1/5"
+      },
+      "probability": "15/902"
+    },
+    "Kh": {
+      "ip_range": {
+        "3c 4h 7s 8h": "5/26",
+        "Ah Qc Jd Tc": "9/26",
+        "As Ad Qd Td": "3/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/13",
+        "Kd Ad Qd Jc": "4/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "Qc": {
+      "ip_range": {
+        "3c 4h 7s 8h": "4/13",
+        "As Ad Qd Td": "6/13",
+        "Kd Kc Ac 2d": "3/13"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "5/26",
+        "Kc Kh 9c 9h": "9/26",
+        "Kd Ad Qd Jc": "1/13",
+        "Qs Js Tc 8c": "5/13"
+      },
+      "probability": "13/902"
+    },
+    "Qd": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/4",
+        "Ah Qc Jd Tc": "1/2",
+        "Kd Kc Ac 2d": "1/4"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "1/4",
+        "Kc Kh 9c 9h": "1/2",
+        "Qs Js Tc 8c": "1/4"
+      },
+      "probability": "6/451"
+    },
+    "Qh": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "Qs": {
+      "ip_range": {
+        "3c 4h 7s 8h": "3/17",
+        "Ah Qc Jd Tc": "9/17",
+        "As Ad Qd Td": "4/17",
+        "Kd Kc Ac 2d": "1/17"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "4/17",
+        "Kc Kh 9c 9h": "9/17",
+        "Kd Ad Qd Jc": "4/17"
+      },
+      "probability": "17/902"
+    },
+    "Tc": {
+      "ip_range": {
+        "3c 4h 7s 8h": "3/8",
+        "As Ad Qd Td": "1/2",
+        "Kd Kc Ac 2d": "1/8"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "5/16",
+        "Kc Kh 9c 9h": "9/16",
+        "Kd Ad Qd Jc": "1/8"
+      },
+      "probability": "4/451"
+    },
+    "Td": {
+      "ip_range": {
+        "3c 4h 7s 8h": "1/4",
+        "Ah Qc Jd Tc": "9/16",
+        "Kd Kc Ac 2d": "3/16"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "3/16",
+        "Kc Kh 9c 9h": "3/8",
+        "Kd Ad Qd Jc": "1/4",
+        "Qs Js Tc 8c": "3/16"
+      },
+      "probability": "8/451"
+    },
+    "Th": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    },
+    "Ts": {
+      "ip_range": {
+        "3c 4h 7s 8h": "2/11",
+        "Ah Qc Jd Tc": "9/22",
+        "As Ad Qd Td": "3/11",
+        "Kd Kc Ac 2d": "3/22"
+      },
+      "oop_range": {
+        "2c 3h 5s 7c": "2/11",
+        "Kc Kh 9c 9h": "9/22",
+        "Kd Ad Qd Jc": "2/11",
+        "Qs Js Tc 8c": "5/22"
+      },
+      "probability": "1/41"
+    }
+  },
+  "fixture": {
+    "both_known_unordered": 820,
+    "compatible_pairs": 12,
+    "excluded_pairs": 4,
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "hero_known_ordered": 1980,
+    "joint_weight": "44",
+    "mass": "1",
+    "oop_equity": "38881/72160",
+    "ordered_runouts_per_pair": 1640,
+    "outcome_counts": {
+      "loss": 10022,
+      "tie": 266,
+      "win": 9392
+    },
+    "probability": {
+      "loss": "2041/4510",
+      "tie": "623/36080",
+      "win": "1739/3280"
+    },
+    "public_only_ordered": 2352,
+    "ranges": [
+      [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          3
+        ],
+        [
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          2
+        ],
+        [
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          2
+        ],
+        [
+          [
+            "2c",
+            "3h",
+            "5s",
+            "7c"
+          ],
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "Kd",
+            "Kc",
+            "Ac",
+            "2d"
+          ],
+          2
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          3
+        ],
+        [
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          2
+        ],
+        [
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ],
+          1
+        ]
+      ]
+    ],
+    "terminal_evaluations": 19680,
+    "turn_mass": {
+      "2c": "9/451",
+      "2d": "19/902",
+      "2h": "1/41",
+      "2s": "1/41",
+      "3c": "9/451",
+      "3d": "1/41",
+      "3h": "9/451",
+      "3s": "1/41",
+      "4c": "1/41",
+      "4d": "1/41",
+      "4h": "9/451",
+      "4s": "1/41",
+      "5c": "1/41",
+      "5d": "1/41",
+      "5h": "1/41",
+      "5s": "9/451",
+      "6c": "1/41",
+      "6h": "1/41",
+      "6s": "1/41",
+      "7c": "9/451",
+      "7d": "1/41",
+      "7h": "1/41",
+      "7s": "9/451",
+      "8c": "17/902",
+      "8d": "1/41",
+      "8h": "9/451",
+      "8s": "1/41",
+      "9c": "13/902",
+      "9h": "13/902",
+      "9s": "1/41",
+      "Ac": "19/902",
+      "Ad": "6/451",
+      "Ah": "13/902",
+      "As": "8/451",
+      "Jc": "9/451",
+      "Jd": "13/902",
+      "Jh": "1/41",
+      "Js": "17/902",
+      "Kc": "5/451",
+      "Kd": "15/902",
+      "Kh": "13/902",
+      "Qc": "13/902",
+      "Qd": "6/451",
+      "Qh": "1/41",
+      "Qs": "17/902",
+      "Tc": "4/451",
+      "Td": "8/451",
+      "Th": "1/41",
+      "Ts": "1/41"
+    }
+  },
+  "fixture_sha256": "73f0861c1790439a180ee0af1a953aa671173d4aff38a132cf683ddbe23afada",
+  "lines": {
+    "checkdown": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "check"
+      ],
+      "ev_bb": [
+        "2801/7216",
+        "-2801/7216"
+      ],
+      "pot": "10",
+      "spent": [
+        "0",
+        "0"
+      ]
+    },
+    "flop_pot_call": {
+      "actions": [
+        "bet_pot",
+        "call",
+        "check",
+        "check",
+        "check",
+        "check"
+      ],
+      "ev_bb": [
+        "8403/7216",
+        "-8403/7216"
+      ],
+      "pot": "30",
+      "spent": [
+        "10",
+        "10"
+      ]
+    },
+    "river_half_call": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_half",
+        "call"
+      ],
+      "ev_bb": [
+        "2801/3608",
+        "-2801/3608"
+      ],
+      "pot": "20",
+      "spent": [
+        "5",
+        "5"
+      ]
+    },
+    "river_pot_call": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "call"
+      ],
+      "ev_bb": [
+        "8403/7216",
+        "-8403/7216"
+      ],
+      "pot": "30",
+      "spent": [
+        "10",
+        "10"
+      ]
+    },
+    "river_pot_fold": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "fold"
+      ],
+      "ev_bb": [
+        "-5",
+        "5"
+      ],
+      "pot": "20",
+      "spent": [
+        "0",
+        "10"
+      ]
+    },
+    "river_pot_raise_call": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "raise_pot",
+        "call"
+      ],
+      "ev_bb": [
+        "25209/7216",
+        "-25209/7216"
+      ],
+      "pot": "90",
+      "spent": [
+        "40",
+        "40"
+      ]
+    },
+    "river_pot_raise_fold": {
+      "actions": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "raise_pot",
+        "fold"
+      ],
+      "ev_bb": [
+        "15",
+        "-15"
+      ],
+      "pot": "60",
+      "spent": [
+        "40",
+        "10"
+      ]
+    },
+    "turn_pot_call": {
+      "actions": [
+        "check",
+        "check",
+        "bet_pot",
+        "call",
+        "check",
+        "check"
+      ],
+      "ev_bb": [
+        "8403/7216",
+        "-8403/7216"
+      ],
+      "pot": "30",
+      "spent": [
+        "10",
+        "10"
+      ]
+    }
+  },
+  "schema": 1,
+  "specification": {
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "lines": {
+      "checkdown": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "check"
+      ],
+      "flop_pot_call": [
+        "bet_pot",
+        "call",
+        "check",
+        "check",
+        "check",
+        "check"
+      ],
+      "river_half_call": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_half",
+        "call"
+      ],
+      "river_pot_call": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "call"
+      ],
+      "river_pot_fold": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "fold"
+      ],
+      "river_pot_raise_call": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "raise_pot",
+        "call"
+      ],
+      "river_pot_raise_fold": [
+        "check",
+        "check",
+        "check",
+        "check",
+        "check",
+        "bet_pot",
+        "raise_pot",
+        "fold"
+      ],
+      "turn_pot_call": [
+        "check",
+        "check",
+        "bet_pot",
+        "call",
+        "check",
+        "check"
+      ]
+    },
+    "pot": 10,
+    "rake": 0,
+    "ranges": [
+      [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          3
+        ],
+        [
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          2
+        ],
+        [
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          2
+        ],
+        [
+          [
+            "2c",
+            "3h",
+            "5s",
+            "7c"
+          ],
+          1
+        ]
+      ],
+      [
+        [
+          [
+            "Kd",
+            "Kc",
+            "Ac",
+            "2d"
+          ],
+          2
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          3
+        ],
+        [
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          2
+        ],
+        [
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ],
+          1
+        ]
+      ]
+    ],
+    "rules": "PLO4 high; one pot-sized raise per street; ordered uniform runouts",
+    "stacks": [
+      100,
+      100
+    ]
+  }
+}
