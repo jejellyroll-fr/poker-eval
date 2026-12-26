@@ -77,13 +77,15 @@ an independent compatible-pair traversal matches the native certifier within
 `7.11e-15` chips. These results are scoped to this PR's single context and
 remain subject to its own merge and hosted-check gates.
 
-| Target seat | Target solver EV | Target-fit EV (delta vs reference) | Transferred EV (delta vs reference) | Simplification loss | Additional transfer loss |
+| Target seat | Target solver EV | Target mixed-fit EV (delta vs reference) | Transferred category-argmax EV (delta vs reference) | Mixed-fit loss | Cross-family EV difference |
 |---|---:|---:|---:|---:|---:|
 | 0 | 42.68616061 | 42.40534229 (`-0.28081832`) | 45.95307911 (`+3.26691850`) | `+0.28081832` | `-3.54773614` |
 | 1 | 9.31383939 | 9.78541861 (`+0.47157922`) | 15.91105212 (`+6.59721273`) | `-0.47157922` | `-6.12563351` |
 
-Loss is reference EV minus candidate EV, so negative values are allowed. The
-loss decomposition identity holds by construction for each seat. Identity and
+Differences are reference EV minus candidate EV, so negative values are allowed.
+The last column compares mixed fit with category argmax and cannot isolate
+transfer loss. The matched category-argmax control in the evidence report gives
+transfer losses of 0 and +2.1146851867 chips for seats 0 and 1. Identity and
 certified node mappings produce identical root EV in this experiment, despite
 differing action distributions on one combo at node 15; that node has zero
 compatible joint reach here. This source-fitted rule family and single context

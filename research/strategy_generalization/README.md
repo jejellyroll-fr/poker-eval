@@ -678,6 +678,15 @@ independent PLO4 test oracle separately enumerates two private and three board
 cards and checks selected cases, suit/card-order invariance and seat payoff
 perspective.
 
+The blocker tests and native certificate scripts below are in follow-up
+[#708](https://github.com/jejellyroll-fr/poker-eval/pull/708). Reproduce them
+from its pinned revision in a separate worktree:
+
+```sh
+git worktree add --detach /tmp/poker-555-blocker-reproduction 9b20e560ec1f6a634538c6ea286eaae4cf4538d0
+cd /tmp/poker-555-blocker-reproduction
+```
+
 Reproduce the local research tests:
 
 ```sh
