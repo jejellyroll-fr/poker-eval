@@ -281,3 +281,29 @@ def test_bundle_states_that_the_reference_is_not_an_equilibrium():
     tradeoff = bundle["verified_patterns"]["nominal_ev_and_exploitability_tradeoff"]
     assert tradeoff["target_solver_nashconv_chips"] > 1.0
     assert any("not an equilibrium" in line for line in bundle["validity_boundaries"])
+
+
+def _foreign_passive_profile(document):
+    profile = document["opponent_model_policy_documents"]["check_call_passive_seat0"]
+    _foreign_policy_content(profile)
+
+
+def _foreign_passive_certificate(field):
+    def mutate(document):
+        certificate = document["native_certification"]["profiles"][
+            "target_category_argmax__vs__check_call_passive_seat0"
+        ]
+        certificate[field] = "sha256:" + "0" * 64
+    return mutate
+
+
+@pytest.mark.parametrize("mutate", [
+    _foreign_passive_profile,
+    _foreign_passive_certificate("candidate_policy_hash"),
+    _foreign_passive_certificate("opponent_policy_hash"),
+    _foreign_passive_certificate("combined_policy_hash"),
+])
+def test_passive_evidence_binds_actual_profile_and_native_certificate(tmp_path, mutate):
+    staged = _forge(tmp_path, "opponent_robustness", mutate)
+    with pytest.raises(ValueError, match="passive.*provenance"):
+        build_bundle(staged)
