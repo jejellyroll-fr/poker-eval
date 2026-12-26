@@ -67,11 +67,13 @@ class DevelopmentLauncherSecurityTests(unittest.TestCase):
             launch.assert_not_called()
 
     def test_timeout_propagates(self):
-        with patch.object(runner, "OUTPUT_DIR", self.output), patch.object(
-            runner, "FROZEN_NATIVE_LANE_SHA256", self.digest
-        ), patch.object(runner.subprocess, "run", side_effect=subprocess.TimeoutExpired("synthetic", 86400)):
-            with self.assertRaises(subprocess.TimeoutExpired):
-                runner._run_verified(self.command, self.native)
+        with (
+            patch.object(runner, "OUTPUT_DIR", self.output),
+            patch.object(runner, "FROZEN_NATIVE_LANE_SHA256", self.digest),
+            patch.object(runner.subprocess, "run", side_effect=subprocess.TimeoutExpired("synthetic", 86400)),
+            self.assertRaises(subprocess.TimeoutExpired),
+        ):
+            runner._run_verified(self.command, self.native)
 
 
 if __name__ == "__main__":

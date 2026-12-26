@@ -2,7 +2,6 @@
 import hashlib
 import importlib.util
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -213,11 +212,14 @@ def synthetic_development(tmp_path, monkeypatch):
     contexts = []
     for sign in ("positive", "negative"):
         for number in (1, 2):
-            contexts.append(dict(context_id=f"development-{sign}-{number}", split="development",
-                                 coverage_expectation="synthetic", invested=[1, 1], board="synthetic", range0="a", range1="b",
-                                 pot=2, stack=10, big_blind=1, min_raise=1, first_to_act=0,
-                                 bet_fractions=[0.5], solver={"iterations": 1,
-                                 "exploitability_interval": 1, "algorithm": "synthetic"}, seed=1))
+            contexts.append({
+                "context_id": f"development-{sign}-{number}", "split": "development",
+                "coverage_expectation": "synthetic", "invested": [1, 1], "board": "synthetic",
+                "range0": "a", "range1": "b", "pot": 2, "stack": 10, "big_blind": 1,
+                "min_raise": 1, "first_to_act": 0, "bet_fractions": [0.5],
+                "solver": {"iterations": 1, "exploitability_interval": 1, "algorithm": "synthetic"},
+                "seed": 1,
+            })
     contexts.append({"context_id": "synthetic-unselected", "split": "synthetic-unselected"})
     def document(name, value):
         path = tmp_path / name
