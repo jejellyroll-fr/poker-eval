@@ -16,6 +16,7 @@ import json
 import math
 import shlex
 from collections.abc import Mapping
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -40,23 +41,11 @@ def _tol(*values: float, abs_tol: float, rel_tol: float) -> float:
     return abs_tol + rel_tol * max((abs(value) for value in values), default=0.0)
 
 
-def _sign(value: float, scale: tuple[float, ...], abs_tol: float, rel_tol: float) -> int:
-    tolerance = _tol(*scale, abs_tol=abs_tol, rel_tol=rel_tol)
-    return 0 if abs(value) <= tolerance else (1 if value > 0 else -1)
-
-
-def _scale_at(p: float, a0: float, a1: float, b0: float, b1: float) -> float:
-    """Magnitude of the terms that enter the EV difference at probability p.
-
-    Weighting each endpoint by its share of the mixture keeps a large EV at one
-    endpoint from widening the tie tolerance at the other one.
-    """
-    return max((1.0 - p) * max(abs(a0), abs(b0)), p * max(abs(a1), abs(b1)))
-
-
 def _validated_domain_and_tolerances(
     domain: tuple[float, float], abs_tol: float, rel_tol: float
 ) -> tuple[float, float, float, float]:
+    if not isinstance(domain, (tuple, list)) or len(domain) != 2:
+        raise ValueError("probability domain must contain exactly two bounds")
     lo, hi = (_finite(domain[0], "domain lower bound"), _finite(domain[1], "domain upper bound"))
     if not (0 <= lo <= hi <= 1):
         raise ValueError("probability domain must satisfy 0 <= lower <= upper <= 1")
@@ -77,66 +66,86 @@ def pairwise_threshold(
     abs_tol: float = ABS_TOL,
     rel_tol: float = REL_TOL,
 ) -> dict[str, Any]:
-    """Classify a pairwise crossing for EVs linear in passive-model weight p."""
+    """Classify a linear EV crossing without projecting it into the domain.
+
+    The algebraic root is diagnostic only. The feasible root is present only
+    within the requested probability interval. Tolerances are retained for
+    reporting and envelope ranking, and never move a root onto a boundary.
+    """
     lo, hi, abs_tol, rel_tol = _validated_domain_and_tolerances(domain, abs_tol, rel_tol)
-    if any(value is None for value in (ev_at_model_a, ev_at_model_b, other_a, other_b)):
-        return {
-            "status": "UNSUPPORTED",
-            "difference_at_model_a_chips": None,
-            "difference_at_model_b_chips": None,
-            "crossing_probability_model_b": None,
-            "domain": list(domain),
-            "abs_tolerance": abs_tol,
-            "rel_tolerance": rel_tol,
-            "mixture_semantics": "opponent_type_sampled_once_before_hand",
-            "reason": "one or more candidate/model EV endpoints are unsupported",
-        }
-    values = tuple(_finite(v, "EV") for v in (ev_at_model_a, ev_at_model_b, other_a, other_b))
-    a0, a1, b0, b1 = values
-    d0 = a0 - b0
-    d1 = a1 - b1
-    slope = d1 - d0
-    if not all(math.isfinite(value) for value in (d0, d1, slope)):
-        raise ValueError("EV differences are outside the finite chip range")
-    # Interpolate as (1-p)*d0 + p*d1: d0 + p*slope loses d1 next to a large d0.
-    sign_lo = _sign((1.0 - lo) * d0 + lo * d1, (_scale_at(lo, *values),), abs_tol, rel_tol)
-    sign_hi = _sign((1.0 - hi) * d0 + hi * d1, (_scale_at(hi, *values),), abs_tol, rel_tol)
-    same = all(abs(x - y) <= _tol(x, y, abs_tol=abs_tol, rel_tol=rel_tol)
-               for x, y in ((a0, b0), (a1, b1)))
-    if same:
-        status = "EQUIVALENT"
-        crossing = None
-    elif sign_lo == 0 and sign_hi == 0:
-        # The candidate differences are within declared numerical tolerance
-        # throughout this bounded linear domain.
-        status = "EQUIVALENT"
-        crossing = None
-    elif sign_lo == 0:
-        status = "ENDPOINT_TIE"
-        crossing = lo
-    elif sign_hi == 0:
-        status = "ENDPOINT_TIE"
-        crossing = hi
-    elif sign_lo != sign_hi:
-        crossing = -d0 / slope
-        if crossing < lo - abs_tol or crossing > hi + abs_tol:
-            status = "INCONCLUSIVE"
-            crossing = None
-        else:
-            status = "UNIQUE_CROSSING"
-            crossing = min(hi, max(lo, crossing))
-    else:
-        status = "ALWAYS_A_BETTER" if sign_lo > 0 else "ALWAYS_B_BETTER"
-        crossing = None
-    return {
-        "status": status,
-        "difference_at_model_a_chips": d0,
-        "difference_at_model_b_chips": d1,
-        "crossing_probability_model_b": crossing,
+    raw = (ev_at_model_a, ev_at_model_b, other_a, other_b)
+    values = tuple(None if v is None else _finite(v, "EV") for v in raw)
+    common = {
         "domain": [lo, hi],
         "abs_tolerance": abs_tol,
         "rel_tolerance": rel_tol,
         "mixture_semantics": "opponent_type_sampled_once_before_hand",
+    }
+    if any(v is None for v in values):
+        return {
+            **common, "status": "UNSUPPORTED", "crossing_status": "UNSUPPORTED",
+            "difference_at_model_a_chips": None, "difference_at_model_b_chips": None,
+            "crossing_probability_model_b": None, "algebraic_crossing": None,
+            "feasible_probability_crossing": None,
+            "reason": "one or more candidate/model EV endpoints are unsupported",
+        }
+    a0, a1, b0, b1 = values
+    d0, d1 = a0 - b0, a1 - b1
+    if not all(math.isfinite(v) for v in (d0, d1, d1 - d0)):
+        raise ValueError("EV differences are outside the finite chip range")
+
+    # Exact ratios of the represented endpoint differences avoid overflow
+    # and prevent rounding a root just outside [0,1] onto an endpoint.
+    x0, x1 = Fraction(d0), Fraction(d1)
+    algebraic = feasible = None
+    if x0 == x1:
+        location = "IDENTICAL" if x0 == 0 else "PARALLEL"
+        status = "EQUIVALENT" if x0 == 0 else (
+            "ALWAYS_A_BETTER" if x0 > 0 else "ALWAYS_B_BETTER"
+        )
+    else:
+        root = x0 / (x0 - x1)
+        try:
+            algebraic = float(root)
+        except OverflowError:
+            algebraic = None
+        if algebraic is not None and (not math.isfinite(algebraic)
+                                      or (algebraic == 0 and root != 0)):
+            algebraic = None
+        if root < 0 or root > 1:
+            location = "OUTSIDE_PROBABILITY_DOMAIN"
+        elif root < Fraction(lo) or root > Fraction(hi):
+            location = "OUTSIDE_REQUESTED_DOMAIN"
+        elif (algebraic is None or
+              (root not in (0, 1) and algebraic in (0.0, 1.0))):
+            # A float cannot represent this interior probability distinctly
+            # from an endpoint. Do not claim an endpoint crossing.
+            location = "NUMERICALLY_UNRESOLVED"
+        else:
+            feasible = algebraic
+            if root == 0:
+                location = "AT_ZERO"
+            elif root == 1:
+                location = "AT_ONE"
+            elif root in (Fraction(lo), Fraction(hi)):
+                location = "AT_DOMAIN_BOUNDARY"
+            else:
+                location = "INTERIOR"
+        if feasible is not None:
+            status = "UNIQUE_CROSSING" if location == "INTERIOR" else "ENDPOINT_TIE"
+        elif location == "NUMERICALLY_UNRESOLVED":
+            status = "INCONCLUSIVE"
+        else:
+            midpoint = (Fraction(lo) + Fraction(hi)) / 2
+            difference = (1 - midpoint) * x0 + midpoint * x1
+            status = "ALWAYS_A_BETTER" if difference > 0 else "ALWAYS_B_BETTER"
+
+    return {
+        **common, "status": status, "crossing_status": location,
+        "difference_at_model_a_chips": d0, "difference_at_model_b_chips": d1,
+        "crossing_probability_model_b": feasible,
+        "algebraic_crossing": algebraic,
+        "feasible_probability_crossing": feasible,
     }
 
 
@@ -323,7 +332,15 @@ def _write_svg(path: Path, matrix: Mapping[str, Mapping[str, float]], model_a: s
 def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float]],
                  output_dir: Path, source_path: Path, source_sha256: str) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
-    result["source_artifact"] = {"path": str(source_path), "sha256": source_sha256}
+    root = Path(__file__).resolve().parents[2]
+    resolved = source_path.resolve()
+    try:
+        display_path = resolved.relative_to(root).as_posix()
+        path_scope = "repository_relative"
+    except ValueError:
+        display_path = resolved.name
+        path_scope = "external_filename_only"
+    result["source_artifact"] = {"path": display_path, "path_scope": path_scope, "sha256": source_sha256}
     (output_dir / "economic-break-even-v1.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     with (output_dir / "economic-break-even-v1.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -344,7 +361,7 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
     def markdown_cell(value: Any) -> str:
         return html.escape(str(value), quote=False).replace("|", "&#124;").replace("\r", " ").replace("\n", " ")
     lines = ["# Two-model fixed-policy break-even analysis", "",
-             f"Source: `{source_path}` (SHA-256 `{source_sha256}`).", "",
+             f"Source: `{display_path}` (SHA-256 `{source_sha256}`).", "",
              f"Fixture: `{context.get('profile_id', 'unspecified')}`, board `{''.join(context.get('board', []))}`, hero seat `{context.get('hero_seat', 'unspecified')}`.",
              f"Tree: `{context.get('tree_hash', 'unspecified')}`; compatible private-hand pairs: `{context.get('compatible_private_hand_pairs', 'unspecified')}`; joint weighted mass: `{context.get('joint_weighted_mass', 'unspecified')}`.", "",
              "Model type is sampled once before the hand and remains fixed. This is not a population frequency estimate.", "",
@@ -372,15 +389,15 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
         "",
         "See `economic-break-even-v1.svg` for the EV plot.",
         "",
-        "Reproduce this report from the repository root:",
+        "Reproduce this report from the repository root. For external inputs, place the named file there first:",
         "",
         "```sh",
         "python3 research/strategy_generalization/economic_break_even.py \\",
-        f"  --input-json {shlex.quote(source_path.as_posix())} \\",
+        f"  --input-json {shlex.quote(display_path)} \\",
         f"  --model-a {shlex.quote(result['model_a'])} \\",
         f"  --model-b {shlex.quote(result['model_b'])} \\",
         f"  --p-min {result['domain'][0]!r} --p-max {result['domain'][1]!r} \\",
-        f"  --output-dir {shlex.quote(output_dir.as_posix())}",
+        "  --output-dir economic-break-even-reproduction",
         "```",
         "",
     ]
