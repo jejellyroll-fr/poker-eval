@@ -7,7 +7,6 @@ from unittest.mock import patch
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/strategy_generalization"))
-from certify_hybrid_policy_discovery import _unique_object
 from native_test_tools import native_script
 from solver_profiles import SolverProfileError, _run_json
 
@@ -59,7 +58,7 @@ def test_invalid_responses(output, message):
         patch("solver_profiles.run_native_process", return_value=SimpleNamespace(returncode=0, stdout=output)),
         pytest.raises(SolverProfileError, match=message),
     ):
-        _run_json(["tool"], 1, "test", object_pairs_hook=_unique_object)
+        _run_json(["tool"], 1, "test", object_pairs_hook=dict)
 
 
 def test_exit_error_does_not_expose_output():
