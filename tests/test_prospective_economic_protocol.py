@@ -147,6 +147,12 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "negative_control .* has eligible mass"):
             freeze.build_protocol(fixture)
 
+    def test_v2_builder_rejects_duplicate_context_id(self):
+        fixture = v2_generator.build_fixture()
+        fixture["contexts"][1]["context_id"] = fixture["contexts"][0]["context_id"]
+        with self.assertRaisesRegex(ValueError, "duplicate context id"):
+            freeze.build_protocol(fixture)
+
     def test_protocol_never_claims_population_or_profitability(self):
         historical = freeze.json.loads(freeze.OUTPUT.read_text(encoding="utf-8"))
         self.assertEqual(historical["acceptance"]["population_profitability_claim"], "unsupported")

@@ -159,6 +159,25 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
                 self.assertFalse(output_dir.exists())
                 self.assertFalse(report_path.exists())
 
+    def test_modified_fixture_is_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = root / "fixture.json"
+            fixture.write_bytes(runner.FIXTURE.read_bytes() + b" ")
+            output_dir = root / "outputs"
+            report_path = root / "report.json"
+            with (
+                patch.object(runner, "FIXTURE", fixture),
+                patch.object(runner, "OUTPUT_DIR", output_dir),
+                patch.object(runner, "REPORT", report_path),
+                patch.object(runner.subprocess, "run") as native_run,
+            ):
+                with self.assertRaisesRegex(ValueError, "fixture hash does not match"):
+                    runner.run_development(root / "unused-binary")
+                native_run.assert_not_called()
+                self.assertFalse(output_dir.exists())
+                self.assertFalse(report_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
