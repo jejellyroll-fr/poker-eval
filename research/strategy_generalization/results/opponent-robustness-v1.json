@@ -133,7 +133,11 @@
     },
     "same_aggregate_different_combo_seat0": {
       "model_kind": "constructed_policy",
-      "policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549"
+      "policy_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      }
     },
     "target_category_argmax_seat0": {
       "model_kind": "persisted_policy",
@@ -478,7 +482,7 @@
     },
     "reproduction": {
       "build_command": "cmake --preset release -B build-economic && cmake --build build-economic --target pe-plo4-certify -j 8",
-      "command": "python3 research/strategy_generalization/opponent_robustness.py --write-combined-profiles research/strategy_generalization/results/opponent-robustness-v1/combined-profiles && bash research/strategy_generalization/run_opponent_robustness_certification.sh",
+      "command": "python3 research/strategy_generalization/opponent_robustness.py --write-combined-profiles research/strategy_generalization/results/opponent-robustness-v1/combined-profiles --output research/strategy_generalization/results/opponent-robustness-v1.json && bash research/strategy_generalization/run_opponent_robustness_certification.sh",
       "manifest_relative_path": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
       "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
       "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5",
@@ -5245,6 +5249,44 @@
       "strategy_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
       "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
     }
+  },
+  "opponent_model_registry": {
+    "artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+    "model_revisions": {
+      "certified_transfer_seat0": {
+        "model_id": "certified_transfer_seat0",
+        "revision": "v1"
+      },
+      "check_call_passive_seat0": {
+        "model_id": "check_call_passive_seat0",
+        "revision": "v1"
+      },
+      "overfold_stress_seat0": {
+        "model_id": "overfold_stress_seat0",
+        "revision": "v1"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      },
+      "target_category_argmax_seat0": {
+        "model_id": "target_category_argmax_seat0",
+        "revision": "v1"
+      },
+      "target_mixed_fit_seat0": {
+        "model_id": "target_mixed_fit_seat0",
+        "revision": "v1"
+      },
+      "target_solver_seat0": {
+        "model_id": "target_solver_seat0",
+        "revision": "v1"
+      },
+      "underfold_stress_seat0": {
+        "model_id": "underfold_stress_seat0",
+        "revision": "v1"
+      }
+    },
+    "schema": "pe-555-opponent-model-registry/v1"
   },
   "policy_hashes": {
     "certified_transfer": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
