@@ -20,6 +20,15 @@ from strategy_explanations import (
 )
 
 
+def test_bundle_rejects_non_normalized_action_probabilities():
+    bundle = _checked_in_bundle()
+    bundle["examples"][0]["target_argmax_probabilities"] = [
+        0.0 for _ in bundle["examples"][0]["legal_actions"]
+    ]
+    with pytest.raises(ValueError, match="action probabilities do not normalize"):
+        validate_bundle(bundle)
+
+
 def test_explanation_bundle_is_deterministic_and_artifact_bound():
     research = ROOT / "research" / "strategy_generalization"
     first = build_bundle(research)
