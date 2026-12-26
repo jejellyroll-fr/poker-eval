@@ -186,6 +186,11 @@ def _known_fixture_keys(
     for path in (ROOT / "research/strategy_generalization/fixtures").glob("*.json"):
         if path.resolve() == exclude_path.resolve():
             continue
+        # The v21 artifacts are descendants of this protocol, not historical
+        # inputs. Counting them would make validation depend on later PRs.
+        if path.name.startswith(("prospective-economic-factorial-v21-",
+                                 "prospective-economic-v21-")):
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         for game in _declared_games(data):
             board = game.get("board")
