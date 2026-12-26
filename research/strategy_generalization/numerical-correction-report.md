@@ -9,8 +9,10 @@ seat-1 special case reversed the pair, indexing a hero range with an opponent
 index. Seat 0 used the right order.
 
 The exporter now passes `(combo, other)` for both seats. The regression uses
-unequal range sizes and weights; it fails with the original code because the
-swapped index is out of bounds. Independent row-oracle coverage checks both
+unequal range sizes and weights; its original-code mutation rejects the
+swapped index as out of bounds. A separate historical reproduction against
+exporter commit `1faf06b5` observed a seat-1 action-EV mismatch of `20.0`
+versus `16.91178660422537` chips. Independent row-oracle coverage checks both
 seat orientations, per-combo action EVs, variable action probabilities, and
 the weighted root identity with a `1e-10` chip tolerance.
 
@@ -65,6 +67,32 @@ profiles by target-tree NashConv, with corrected deltas `+163.5187135`,
 uncovered target categories. Transfer conclusions are bounded to the exact
 declared tree and mapping; no population or economic-EV claim follows.
 
+## Bounded fixed-opponent root EV follow-up
+
+Open PR #704 measures the target solver, target-fitted policy and source-row
+made-category argmax transfer on the v4-to-v3 PLO4 target tree. Each arm
+replaces one target seat while the opponent remains the target solver policy.
+Across both seats, policy hashes and full tree/range provenance are persisted;
+an independent compatible-pair traversal matches the native certifier within
+`7.11e-15` chips. These results are scoped to this PR's single context and
+remain subject to its own merge and hosted-check gates.
+
+| Target seat | Target solver EV | Target mixed-fit EV (delta vs reference) | Transferred category-argmax EV (delta vs reference) | Mixed-fit loss | Cross-family EV difference |
+|---|---:|---:|---:|---:|---:|
+| 0 | 42.68616061 | 42.40534229 (`-0.28081832`) | 45.95307911 (`+3.26691850`) | `+0.28081832` | `-3.54773614` |
+| 1 | 9.31383939 | 9.78541861 (`+0.47157922`) | 15.91105212 (`+6.59721273`) | `-0.47157922` | `-6.12563351` |
+
+Differences are reference EV minus candidate EV, so negative values are allowed.
+The last column compares mixed fit with category argmax and cannot isolate
+transfer loss. The matched category-argmax control in the evidence report gives
+transfer losses of 0 and +2.1146851867 chips for seats 0 and 1. Identity and
+certified node mappings produce identical root EV in this experiment, despite
+differing action distributions on one combo at node 15; that node has zero
+compatible joint reach here. This source-fitted rule family and single context
+do not establish universal transfer behavior. The full certified-policy
+NashConv artifact has not been regenerated with the shared resolver, and
+deterministic baselines and other source-fit families remain outstanding.
+
 ## Before/after scientific interpretation
 
 - **Fitted-policy quality:** the former conclusion that all seven fitted
@@ -78,9 +106,10 @@ declared tree and mapping; no population or economic-EV claim follows.
 - **Complete transfer:** direction is unchanged for the three supported cases
   (all have higher target-tree NashConv), but magnitudes change substantially.
   The fourth remains unsupported.
-- **Inconclusive:** no corrected result isolates simplification loss from
-  transfer loss under an identically budgeted target-fit control. No result
-  measures fixed-opponent realized EV loss or population transfer.
+- **Inconclusive:** the bounded #704 evidence isolates simplification and
+  additional transfer loss for one source-fit family against a fixed opponent,
+  but does not cover deterministic baselines, other contexts or population
+  transfer. No general economic-loss conclusion follows.
 
 ## Regenerated artifacts and tests
 
@@ -98,7 +127,10 @@ manually edited. Tests pass:
 
 The independent internal-node continuation-EV oracle passes for both seats,
 deterministic asymmetric fixtures, ties/folds/showdown/continuation, blocker
-compatibility, and a zero-reach case. Full local CTest passed all 543
-registered tests; GPU/optional differential cases were skipped or disabled
-without the required hardware/configuration. GitHub CI for PR #699 remains
-in progress, including sanitizer jobs.
+compatibility, and a zero-reach case. The refreshed cumulative integration
+candidate `12b5de8b52949eb9b527ff5202f15407702a7f7f` passed all 522 CTest tests
+that ran; two tests were disabled and three were skipped for unavailable
+optional hardware/configuration. Its tree was unchanged after master advanced
+through PR #703. PR #699 and PR #703 have since merged after their required
+checks passed; other campaign PRs remain subject to their own current hosted
+checks and review gates.

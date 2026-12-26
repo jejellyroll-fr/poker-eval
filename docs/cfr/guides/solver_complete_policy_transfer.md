@@ -103,7 +103,8 @@ weighted ranges. The v4 source shares the target tree family and action sizes,
 so it isolates made-category coverage rather than cross-tree mapping. The
 transferred policies use made-category argmax rules from selected source nodes
 and explicit mappings; semantic equivalence of action labels and node types is
-a declared assumption, not a proof. Uncovered made categories remain
+a declared assumption, not a proof; independent semantic review of these
+mapping-dependent conclusions is pending. Uncovered made categories remain
 unsupported, and covered targets can still produce policies worse than their
 source. Exact certification proves exploitability on the declared target tree,
 not strategic quality or transfer to other boards, range families, tree
