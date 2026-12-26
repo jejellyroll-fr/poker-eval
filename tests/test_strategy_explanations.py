@@ -213,12 +213,26 @@ def _foreign_row_ranges(document):
     profile["ranges"].reverse()
 
 
+def _foreign_row_source(document):
+    profile = next(item for item in document["profiles"]
+                   if item["profile_id"] == "plo4-solver-two-raise-1")
+    profile["source_profile"]["strategy_hash"] = "sha256:" + "0" * 64
+
+
+def _foreign_row_tree(document):
+    profile = next(item for item in document["profiles"]
+                   if item["profile_id"] == "plo4-solver-two-raise-1")
+    profile["tree"]["hash"] = "sha256:" + "0" * 64
+
+
 @pytest.mark.parametrize("key, mutate, message", [
     ("root_certificates", _foreign_root_reference, "root certificate policy provenance"),
     ("complete_profile_certificates", _foreign_complete_reference, "complete profile certificate"),
     ("blocker_certificates", _foreign_blocker_row(1, "A"), "blocker certificate policy"),
     ("blocker_certificates", _foreign_blocker_row(0, "D"), "blocker certificate policy"),
-    ("rows", _foreign_row_ranges, "range hashes"),
+    ("rows", _foreign_row_ranges, "ordered ranges"),
+    ("rows", _foreign_row_source, "row source strategy"),
+    ("rows", _foreign_row_tree, "tree hashes"),
 ])
 def test_bundle_rejects_evidence_about_another_policy(tmp_path: Path, key, mutate, message):
     with pytest.raises(ValueError, match=message):
