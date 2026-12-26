@@ -16,6 +16,19 @@ def native_script(directory: Path, code: str) -> Path:
     return path
 
 
+def native_lane_arguments(directory: Path, marker: str = "AsAhKdKc:1") -> list[str]:
+    """Supply the complete lane invocation for a synthetic executable."""
+    return [
+        "--board", "AsKhQdJcTs", "--pot", "100", "--stack", "100",
+        "--invested", "0", "--big-blind", "1", "--bet-fractions", "0.5",
+        "--raise-fractions", "1", "--min-raise", "1", "--combos", "1",
+        "--iterations", "1", "--exploitability-interval", "1", "--algorithm", "cfr",
+        "--seed", "1", "--range0", marker, "--range1", "AsAhKdKc:1",
+        "--tree-manifest", str(directory / "tree.json"),
+        "--frozen-strategy", str(directory / "profile.json"),
+    ]
+
+
 def test_native_script_is_executable(tmp_path):
     path = native_script(tmp_path / "tool directory", "print('{}')")
     assert path.name == "pe-plo4-lane-a"

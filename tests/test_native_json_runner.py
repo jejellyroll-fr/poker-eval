@@ -7,14 +7,14 @@ from unittest.mock import patch
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "research/strategy_generalization"))
-from native_test_tools import native_script
+from native_test_tools import native_lane_arguments, native_script
 from solver_profiles import SolverProfileError, _run_json
 
 
 def test_legacy_signature_and_structured_arguments(tmp_path):
     value = "literal ; $HOME *"
-    tool = native_script(tmp_path, "import json,sys; print(json.dumps({'arg':sys.argv[2]}))")
-    result = _run_json([str(tool), "--board", value], 10, "test")
+    tool = native_script(tmp_path, "import json,sys; print(json.dumps({'arg':sys.argv[sys.argv.index('--range0')+1]}))")
+    result = _run_json([str(tool), *native_lane_arguments(tmp_path, value)], 10, "test")
     assert result == {"arg": value}
 
 
@@ -23,7 +23,7 @@ def test_explicit_cwd_is_independent_of_caller(tmp_path, name):
     directory = tmp_path / name
     directory.mkdir()
     tool = native_script(tmp_path / "tools", "import os,json; print(json.dumps({'cwd':os.getcwd()}))")
-    result = _run_json([str(tool), "--board"], 10, "test", cwd=directory)
+    result = _run_json([str(tool), *native_lane_arguments(directory)], 10, "test", cwd=directory)
     assert Path(result["cwd"]).resolve() == tool.parent.resolve()
 
 
@@ -81,5 +81,5 @@ def test_system_and_decoding_errors_preserve_cause(error):
 def test_real_process_timeout(tmp_path):
     tool = native_script(tmp_path, "import time; time.sleep(10)")
     with pytest.raises(SolverProfileError, match="timed out") as caught:
-        _run_json([str(tool), "--board"], 0.1, "test")
+        _run_json([str(tool), *native_lane_arguments(tmp_path)], 0.1, "test")
     assert caught.value.__cause__ is not None

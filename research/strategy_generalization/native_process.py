@@ -45,6 +45,41 @@ def native_certifier_paths(root: Path, *, platform: str | None = None) -> tuple[
     return (root / "build/release/tools" / name, root / "build-economic/tools" / name)
 
 
+_CERTIFIER_OPTIONS = ("--tree-manifest", "--frozen-strategy", "--range0", "--range1",
+                      "--max-iterations")
+_LANE_OPTIONS = ("--board", "--pot", "--stack", "--invested", "--big-blind",
+                 "--bet-fractions", "--raise-fractions", "--min-raise", "--combos",
+                 "--iterations", "--exploitability-interval", "--algorithm", "--seed",
+                 "--range0", "--range1", "--tree-manifest", "--frozen-strategy")
+
+
+def _validate_native_arguments(executable: Path, directory: Path, arguments: list[str]) -> None:
+    """Validate the complete option sequence produced by the native callers."""
+    lane_name = "pe-plo4-lane-a.exe" if os.name == "nt" else "pe-plo4-lane-a"
+    options = _LANE_OPTIONS if executable.name == lane_name else _CERTIFIER_OPTIONS
+    if len(arguments) != 2 * len(options) or tuple(arguments[::2]) != options:
+        raise NativeProcessError("unsupported native invocation argument structure")
+    values = dict(zip(options, arguments[1::2]))
+    if any(not value or value.startswith("--") for value in values.values()):
+        raise NativeProcessError("invalid native argument value")
+    if options == _LANE_OPTIONS:
+        board = values["--board"]
+        cards = [board[index:index + 2] for index in range(0, len(board), 2)]
+        if (len(board) != 10 or len(set(cards)) != 5
+                or any(card[0] not in "23456789TJQKA" or card[1] not in "cdhs"
+                       for card in cards)):
+            raise NativeProcessError("invalid native board")
+    for option in ("--tree-manifest", "--frozen-strategy"):
+        path = Path(values[option])
+        if ".." in path.parts or path.suffix.lower() != ".json":
+            raise NativeProcessError("invalid native JSON path")
+        path = path if path.is_absolute() else directory / path
+        if not path.parent.is_dir() or path.is_symlink():
+            raise NativeProcessError("invalid native JSON path")
+        if options == _CERTIFIER_OPTIONS and not path.is_file():
+            raise NativeProcessError("native input JSON file is missing")
+
+
 def _validate_json_depth(data: str) -> None:
     """Bound container nesting before the JSON decoder allocates nested objects."""
     depth = 0
@@ -199,6 +234,7 @@ def run_native_process(command: Sequence[str], *, timeout: float,
             raise NativeProcessError("invalid native executable or directory")
 
         arguments = list(command[1:])
+        _validate_native_arguments(executable, directory, arguments)
         # Resolve only native file options against the caller's working directory.
         stable_build = executable in native_certifier_paths(directory)
         for index in range(len(arguments) - 1):
