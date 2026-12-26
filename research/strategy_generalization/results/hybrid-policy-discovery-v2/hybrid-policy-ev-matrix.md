@@ -1,0 +1,42 @@
+# Hybrid policy EV matrix
+
+Schema: `pe-hybrid-policy-ev-matrix/v2`; evaluation: `retrospective_in_sample_fixed_policy_root_ev`.
+
+All values are chips per hand under the fixture's ordered weighted ranges.
+This is a retrospective in-sample finite-model experiment.
+
+| Candidate | Interventions | certified_transfer_seat0 | check_call_passive_seat0 | overfold_stress_seat0 | same_aggregate_different_combo_seat0 | same_aggregate_different_combo_seat0@v2 | target_category_argmax_seat0 | target_mixed_fit_seat0 | target_solver_seat0 | underfold_stress_seat0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A | 1 | 21.7313432836 | 23.2835820896 | 16.8620467319 | 17.514927761 | 17.5338425582 | 21.7313432836 | 18.8877624378 | 17.5925397013 | 19.9507499301 |
+| AB | 2 | 21.7313432836 | 23.2835820896 | 15.9337004546 | 16.5865814837 | 16.6054962808 | 21.7313432836 | 17.9492372231 | 16.664193424 | 19.0224036528 |
+| ABC | 3 | 21.7313432836 | 23.2835820896 | 15.1805591522 | 15.8334401812 | 15.8523549784 | 21.7313432836 | 16.8681004851 | 15.9110521215 | 18.2692623504 |
+| AC | 2 | 21.7313432836 | 23.2835820896 | 16.1089054295 | 16.7617864586 | 16.7807012558 | 21.7313432836 | 17.8066256998 | 16.8393983989 | 19.1976086277 |
+| B | 1 | 21.7313432836 | 21.7313432836 | 16.7493351233 | 17.0973910309 | 17.0973910309 | 21.7313432836 | 17.0934310802 | 17.0973910309 | 18.1246251811 |
+| BC | 2 | 21.7313432836 | 21.7313432836 | 15.9961938209 | 16.3442497284 | 16.3442497284 | 21.7313432836 | 16.0122943422 | 16.3442497284 | 17.3714838787 |
+| C | 1 | 21.7313432836 | 21.7313432836 | 16.9245400983 | 17.2725960058 | 17.2725960058 | 21.7313432836 | 16.9508195569 | 17.2725960058 | 18.299830156 |
+| certified_transfer | 0 | 21.7313432836 | 23.2835820896 | 15.1805591522 | 15.8334401812 | 15.8523549784 | 21.7313432836 | 16.8681004851 | 15.9110521215 | 18.2692623504 |
+| none | 0 | 21.7313432836 | 21.7313432836 | 17.6776814007 | 18.0257373082 | 18.0257373082 | 21.7313432836 | 18.0319562949 | 18.0257373082 | 19.0529714584 |
+| target_category_argmax | 0 | 21.7313432836 | 21.7313432836 | 17.6776814007 | 18.0257373082 | 18.0257373082 | 21.7313432836 | 18.0319562949 | 18.0257373082 | 19.0529714584 |
+| target_solver | 0 | 6.04692089007 | 22.1113119063 | 8.52270873289 | 9.28553440068 | 9.29243260618 | 6.04692089007 | 9.5946577104 | 9.31383938898 | 11.8048662087 |
+
+## Weak dominance
+
+- `none` weakly dominates `B`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `none` weakly dominates `C`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `none` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `B`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `AB`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `AC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `BC`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `A` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `B` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `C` weakly dominates `BC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `AB` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `AC` weakly dominates `BC`; strict on check_call_passive_seat0, overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+- `AC` weakly dominates `ABC`; strict on overfold_stress_seat0, same_aggregate_different_combo_seat0, same_aggregate_different_combo_seat0@v2, target_mixed_fit_seat0, target_solver_seat0, underfold_stress_seat0.
+
+## Native verification
+
+Certified pairs: 72; maximum absolute native/Python EV difference: 7.1054273576010019e-15 chips.
+
+Interaction terms and full policy identities are recorded in the JSON report.
