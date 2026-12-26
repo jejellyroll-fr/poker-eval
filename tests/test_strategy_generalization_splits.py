@@ -1,23 +1,24 @@
-#!/usr/bin/env python3
 """Exercise deterministic split manifests and leakage rejection for #555."""
 
 from __future__ import annotations
 
 import copy
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from splits import CampaignError, SCHEMA, load_campaign, split_campaign  # noqa: E402
-from candidate_replay import (  # noqa: E402
-    CANDIDATE_SCHEMA, CandidateError, UnsupportedTransferError,
-    evaluate_candidate, evaluate_deterministic_baselines,
+from candidate_replay import (
+    CANDIDATE_SCHEMA,
+    CandidateError,
+    UnsupportedTransferError,
+    evaluate_candidate,
+    evaluate_deterministic_baselines,
 )
+from splits import SCHEMA, CampaignError, load_campaign, split_campaign
 
 
 class StrategyGeneralizationSplitTests(unittest.TestCase):
