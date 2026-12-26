@@ -24,6 +24,34 @@ from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError
 
 
+def test_hybrid_matrix_rejects_missing_intervention_subsets():
+    with pytest.raises(SolverProfileError, match="all eight subsets"):
+        evaluate_hybrid_matrix({}, {}, {"opponent": {}}, ("", ""))
+
+
+def test_historical_model_order_matches_published_v4_matrix():
+    published = (ROOT / "research/strategy_generalization/results/"
+                 "hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json")
+    assert build_report(ROOT)["model_set"] == json.loads(published.read_text())["model_set"]
+
+
+def test_registry_v2_rejects_mismatched_full_policy_identity(monkeypatch):
+    import hybrid_policy_discovery as discovery
+
+    original = discovery._read_json
+
+    def altered_report(path):
+        document = original(path)
+        if path.name == "matrix-report.json":
+            document["opponent_set"][0]["full_policy_artifact_hash"] = "invalid"
+        return document
+
+    monkeypatch.setattr(discovery, "_read_json", altered_report)
+    registry = ROOT / "research/strategy_generalization/results/registry-ev-matrix-v2"
+    with pytest.raises(SolverProfileError, match="registry full policy identity differs"):
+        discovery.load_registry_v2_opponents(ROOT, registry)
+
+
 def test_reach_uses_the_hero_seats_ordered_weighted_combos():
     from hybrid_policy_discovery import _policy_node_combo_reach_probability
 

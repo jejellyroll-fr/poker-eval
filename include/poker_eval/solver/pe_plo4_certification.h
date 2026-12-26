@@ -378,6 +378,28 @@ typedef struct
 typedef int (*pe_plo4_cert_reach_trace_fn)(
     const pe_plo4_cert_reach_trace_t *trace, void *user);
 
+/* A completed average-policy row from the native fixed-bet turn game. The
+ * probability buffer is borrowed for the synchronous callback and is laid
+ * out action-major, then combo index. `combo_count` is the declared range
+ * width for `actor` (padded internal slots are omitted). Infoset keys encode
+ * actor and facing-bet state in this bounded game; they do not carry a
+ * multi-street action history. */
+typedef struct
+{
+    uint64_t infoset_key;
+    uint8_t actor;
+    uint8_t facing_bet;
+    uint16_t action_count;
+    size_t combo_count;
+    const double *action_probabilities;
+    /* Borrowed alongside action_probabilities. False marks a declared range
+       combo that is absent from the solver's reachable strategy storage. */
+    const uint8_t *combo_present;
+} pe_plo4_cert_average_strategy_row_t;
+
+typedef int (*pe_plo4_cert_average_strategy_fn)(
+    const pe_plo4_cert_average_strategy_row_t *row, void *user);
+
 typedef struct
 {
     void (*on_checkpoint)(const pe_plo4_cert_checkpoint_t *checkpoint,
@@ -400,6 +422,18 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,
     const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve the bounded fixed-bet turn game and emit its completed average
+ * strategy synchronously. The callback and its borrowed buffers are valid
+ * only during the call. A nonzero callback result aborts the export. This
+ * separate entry point preserves the layout of pe_plo4_cert_observer_t. */
+pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *average_strategy_user,
     pe_plo4_cert_solve_result_t *out_result);
 
 /* Experimental river-only solve. During CFR traversal, the showdown adapter
