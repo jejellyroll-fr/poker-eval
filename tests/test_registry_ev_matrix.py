@@ -253,3 +253,22 @@ def test_matrix_generation_refuses_to_replace_existing_evidence(tmp_path):
     (tmp_path / "registry-ev-matrix-v1").mkdir()
     with pytest.raises(SolverProfileError, match="already exists"):
         build_registry_ev_matrices(tmp_path / "unused", tmp_path)
+
+
+def test_downstream_safety_report_uses_portable_matrix_identity(tmp_path, monkeypatch):
+    import safety_constrained_economics as safety
+
+    checkout = tmp_path / "checkout"
+    matrix = checkout / "inputs" / "matrix.json"
+    matrix.parent.mkdir(parents=True)
+    matrix.write_text(json.dumps({
+        "schema": "test-matrix",
+        "candidate_ev_by_model_chips": {"candidate": {"model": 1.0}},
+    }))
+    monkeypatch.setattr(safety, "__file__", str(
+        checkout / "research/strategy_generalization/safety_constrained_economics.py"
+    ))
+    result = safety.analyze(matrix, {"model": 1.0}, "candidate", {})
+    assert result["source_matrix"]["path"] == "inputs/matrix.json"
+    assert result["source_matrix"]["path_scope"] == "repository_relative"
+    assert result["source_matrix"]["sha256"] == hashlib.sha256(matrix.read_bytes()).hexdigest()
