@@ -297,10 +297,9 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
         root.mkdir()
         artifact_dir, executable, manifest = _scratch_certification_root(root, output_name, build_path)
 
-        def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout, encoding,
+        def fake_run(argv, *, cwd, timeout,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
-            assert shell is False
             assert argv[0] == f"./{build_path}/pe-plo4-certify"
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
             assert profile_path.parent == root / "build/hybrid-certification-inputs-v1"
@@ -330,7 +329,7 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
             }
             return SimpleNamespace(stdout=json.dumps(certificate), returncode=0)
 
-        with patch("solver_profiles.subprocess.run", side_effect=fake_run):
+        with patch("solver_profiles.run_native_process", side_effect=fake_run):
             first = certify(root, artifact_dir, executable, workers=1)
             second = certify(root, artifact_dir, executable, workers=1)
         assert first["source_matrix_sha256"] == second["source_matrix_sha256"]
@@ -367,8 +366,7 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
     artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
     matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
 
-    def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout, encoding):
-        assert shell is False
+    def fake_run(argv, *, cwd, timeout):
         profile_path = tmp_path / argv[argv.index("--frozen-strategy") + 1]
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
         candidate, model = profile_path.stem.removeprefix("hybrid-").split("__vs__", 1)
@@ -398,7 +396,7 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
         "native ordered-range identity" if "range_hashes" in override else
         "exact best response"
     )
-    with patch("solver_profiles.subprocess.run", side_effect=fake_run), \
+    with patch("solver_profiles.run_native_process", side_effect=fake_run), \
             pytest.raises(SolverProfileError, match=expected_error):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
@@ -410,14 +408,14 @@ def test_certification_rejects_executable_changed_during_invocation(tmp_path):
         executable.write_bytes(b"replaced executable")
         return SimpleNamespace(returncode=0, stdout="{}")
 
-    with patch("solver_profiles.subprocess.run", side_effect=replace_binary), \
+    with patch("solver_profiles.run_native_process", side_effect=replace_binary), \
             pytest.raises(SolverProfileError, match="native certifier changed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
 
 def test_certification_reports_native_execution_failure(tmp_path):
     artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
-    with patch("solver_profiles.subprocess.run", side_effect=OSError("failed")), \
+    with patch("solver_profiles.run_native_process", side_effect=OSError("failed")), \
             pytest.raises(SolverProfileError, match="native certifier execution failed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
@@ -518,7 +516,7 @@ def test_removed_binary_is_reported_as_certifier_error(tmp_path):
         executable.unlink()
         return SimpleNamespace(returncode=0, stdout="{}")
 
-    with patch("solver_profiles.subprocess.run", side_effect=remove_binary), \
+    with patch("solver_profiles.run_native_process", side_effect=remove_binary), \
             pytest.raises(SolverProfileError, match="native certifier changed during"):
         certify(tmp_path, artifact_dir, executable, workers=1)
 

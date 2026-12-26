@@ -28,7 +28,6 @@ import json
 import math
 import re
 import struct
-import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -39,6 +38,7 @@ from native_certificate_contract import (
     CertificateContractError,
     validate_native_plo4_certificate,
 )
+from native_process import NativeProcessError, NativeTimeoutError, run_native_process
 
 FIXTURE_SCHEMA = "pe-strategy-generalization-solver-profile-fixture/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-solver-profiles/v1"
@@ -608,20 +608,27 @@ def _run_json(
              and math.isfinite(timeout) and timeout > 0,
              f"{label} timeout must be positive and finite")
     try:
-        completed = subprocess.run(
-            command, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-            timeout=timeout, check=False, shell=False,
-        )
-    except subprocess.TimeoutExpired as error:
+        completed = run_native_process(command, cwd=cwd, timeout=timeout)
+    except NativeTimeoutError as error:
         raise SolverProfileError(f"{label} timed out after {timeout} seconds") from error
-    except (OSError, UnicodeError) as error:
-        raise SolverProfileError(f"{label} failed to run or decode output") from error
+    except (NativeProcessError, OSError, UnicodeError) as error:
+        raise SolverProfileError(f"{label} failed to run or decode output: {error}") from error
     if completed.returncode != 0:
         raise SolverProfileError(f"{label} failed with exit code {completed.returncode}")
     if not completed.stdout.strip():
         raise SolverProfileError(f"{label} emitted empty JSON")
     try:
-        report = json.loads(completed.stdout, object_pairs_hook=object_pairs_hook)
+        def reject_nonfinite(value):
+            raise ValueError("nonfinite JSON value")
+
+        def finite_float(value):
+            number = float(value)
+            if not math.isfinite(number):
+                reject_nonfinite(value)
+            return number
+
+        report = json.loads(completed.stdout, object_pairs_hook=object_pairs_hook,
+                            parse_constant=reject_nonfinite, parse_float=finite_float)
     except SolverProfileError:
         raise
     except (ValueError, RecursionError) as error:
