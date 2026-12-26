@@ -235,15 +235,22 @@ def build_bundle(root: Path) -> dict[str, Any]:
         for candidate in ("target_category_argmax", "certified_transfer")
     }
     passive_profile = opponent_robustness["opponent_model_policy_documents"][passive_model]
-    if (opponent_robustness["model_provenance"][passive_model]["policy_hash"]
+    if (canonical_profile_hash(passive_profile) != passive_profile["strategy_hash"]
+            or opponent_robustness["model_provenance"][passive_model]["policy_hash"]
             != passive_profile["strategy_hash"]):
         raise ValueError("passive opponent model provenance differs from its profile")
     native_passive = {}
-    for candidate in ("target_category_argmax", "certified_transfer"):
+    for candidate, profile in (("target_category_argmax", argmax),
+                               ("certified_transfer", transfer)):
         combined_id = f"{candidate}__vs__{passive_model}"
         native = opponent_robustness["native_certification"]["profiles"].get(combined_id)
         if native is None or native.get("native_verdict") != "certified":
             raise ValueError(f"passive-model native certificate missing: {combined_id}")
+        combined = compose_one_seat_policy(passive_profile, profile, 1)
+        if (native.get("candidate_policy_hash") != profile["strategy_hash"]
+                or native.get("opponent_policy_hash") != passive_profile["strategy_hash"]
+                or native.get("combined_policy_hash") != combined["strategy_hash"]):
+            raise ValueError(f"passive-model native certificate provenance mismatch: {combined_id}")
         native_ev = float(native["native_root_ev_chips"][1])
         if abs(native_ev - passive_ev[candidate]) > 1e-10:
             raise ValueError(f"passive-model EV does not match native root: {combined_id}")
