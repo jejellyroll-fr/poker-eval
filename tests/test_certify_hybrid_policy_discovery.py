@@ -131,6 +131,29 @@ def test_certification_rejects_staging_directory_outside_build(tmp_path):
     assert "staging directory escapes" in str(error.value)
 
 
+@pytest.mark.parametrize("redirect", ["staging", "certificates"])
+def test_certification_rejects_redirects_within_allowed_directories(tmp_path, redirect):
+    root = tmp_path / "checkout"
+    root.mkdir()
+    artifact_dir, executable, _ = _scratch_certification_root(root)
+    if redirect == "staging":
+        parent = root / "build"
+        link = parent / "hybrid-certification-inputs-v1"
+    else:
+        parent = artifact_dir
+        link = parent / "native-certificates"
+    parent.mkdir(exist_ok=True)
+    destination = parent / "other-directory"
+    destination.mkdir()
+    try:
+        link.symlink_to(destination, target_is_directory=True)
+    except OSError as error:
+        pytest.skip(f"symlink creation unavailable: {error}")
+    with pytest.raises(SolverProfileError, match="redirected"):
+        certify(root, artifact_dir, executable, workers=1)
+    assert not list(destination.iterdir())
+
+
 def test_source_matrix_digest_excludes_derived_certifier_outputs():
     matrix, _ = _matrix_and_profile_dir()
     before = _source_matrix_digest(matrix)

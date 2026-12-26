@@ -58,8 +58,9 @@ def _atomic_text_writer(path: Path):
 def _certification_lock(root: Path):
     """Serialize users of the stable native staging path across processes."""
     build = root / "build"
+    _require(build.resolve() == build, "build directory is redirected")
     build.mkdir(exist_ok=True)
-    _require(build.resolve().is_relative_to(root), "build directory escapes repository root")
+    _require(build.resolve() == build, "build directory is redirected")
     lock = build / ".hybrid-certification.lock"
     deadline = time.monotonic() + _CERTIFICATION_LOCK_TIMEOUT
     while True:
@@ -316,6 +317,7 @@ def _certify(
     _require(matrix.get("ranges_sha256") == expected_range_hashes,
              "ordered range identities differ from source EV matrix")
     cert_dir = artifact_dir / "native-certificates"
+    _require(cert_dir.resolve() == cert_dir, "certificate directory is redirected")
     cert_dir.mkdir(parents=True, exist_ok=True)
     range0 = "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1"
     range1 = "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
@@ -323,11 +325,12 @@ def _certify(
     # Keep the native argv profile path stable when callers choose a different
     # artifact output directory. Verify staged bytes against the source matrix.
     native_input_dir = root / "build/hybrid-certification-inputs-v1"
+    _require(native_input_dir.resolve() == native_input_dir,
+             "native staging directory escapes or is redirected")
     native_input_dir.mkdir(parents=True, exist_ok=True)
-    _require(native_input_dir.resolve().is_relative_to(root / "build"),
-             "native staging directory escapes the build directory")
-    _require(cert_dir.resolve().is_relative_to(artifact_dir),
-             "certificate directory escapes the artifact directory")
+    _require(native_input_dir.resolve() == native_input_dir,
+             "native staging directory escapes or is redirected")
+    _require(cert_dir.resolve() == cert_dir, "certificate directory is redirected")
     native_jobs = []
     for profile_path, candidate_id, model_id, expected, expected_hash in jobs:
         native_profile = native_input_dir / profile_path.name
