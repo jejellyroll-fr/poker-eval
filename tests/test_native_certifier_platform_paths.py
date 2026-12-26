@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -137,6 +138,14 @@ def test_certification_rejects_redirected_matrix_before_dispatch(tmp_path):
         pytest.skip(f"symlink creation unavailable: {error}")
     with pytest.raises(SolverProfileError, match="redirected"):
         certification.certify(tmp_path, artifacts, executable)
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFO unavailable")
+def test_artifact_json_rejects_fifo_without_opening_it(tmp_path):
+    fifo = tmp_path / "matrix.json"
+    os.mkfifo(fifo)
+    with pytest.raises(SolverProfileError, match="regular file"):
+        certification._read(fifo)
 
 
 @pytest.mark.parametrize("build", ["build/release/tools", "build-economic/tools"])

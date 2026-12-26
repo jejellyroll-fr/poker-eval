@@ -83,7 +83,10 @@ def _read(path: Path) -> dict[str, Any]:
     try:
         supplied = path.absolute()
         _require(path.resolve(strict=True) == supplied, "artifact JSON path is redirected")
-        with path.open("rb") as handle:
+        _require(path.is_file(), "artifact JSON path is not a regular file")
+        flags = (os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+                 | getattr(os, "O_BINARY", 0))
+        with os.fdopen(os.open(path, flags), "rb") as handle:
             identity = os.fstat(handle.fileno())
             _require(stat.S_ISREG(identity.st_mode)
                      and path.resolve(strict=True) == supplied
