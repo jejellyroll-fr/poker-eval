@@ -5,7 +5,16 @@ from itertools import permutations
 import pytest
 
 from research.runout_locks.selector import (
-    Action, Combo, Decision, DECK, GAME, Selection, Snapshot, projection_digest, resolve, snapshot_from_port,
+    DECK,
+    GAME,
+    Action,
+    Combo,
+    Decision,
+    Selection,
+    Snapshot,
+    projection_digest,
+    resolve,
+    snapshot_from_port,
 )
 from research.strategic_constraints.solver_bridge import CampaignSolverV3Port
 
@@ -198,6 +207,7 @@ def test_existing_solver_port_projection():
 
 def test_bound_port_can_stage_native_lock():
     import os
+
     from research.runout_locks.locks import ComboPolicy, NativeLockStore
 
     library = os.environ.get("POKER_EVAL_SOLVER_LIBRARY")
@@ -226,3 +236,23 @@ def test_raise_descriptor_and_pot_limit_are_checked():
         _action(replace(action, amount=401))
     with pytest.raises(ValueError, match="requires an exact chip"):
         _port_action(replace(action, id="raise_to:1pot"))
+
+
+def test_actor_known_hand_is_not_its_own_blocker():
+    snapshot, selection = example()
+    opponent = ("2c", "3c", "4c", "5c")
+    decision = replace(snapshot.decisions[0], combos=(HAND, Combo("opponent", opponent)))
+    snapshot = replace(snapshot, decisions=(decision,))
+    selection = replace(selection, known_hands=(HAND.cards, opponent), actor_known_hand=HAND.cards)
+    result = resolve(snapshot, selection)
+    assert result["counts"]["legal"] == 1640
+    assert [row["combo"] for row in result["rows"]] == [HAND.id]
+    with pytest.raises(ValueError, match="one of the known hands"):
+        resolve(snapshot, replace(selection, actor_known_hand=("7c", "8c", "Tc", "Jc")))
+
+
+def test_all_in_without_stack_contract_is_rejected():
+    from research.runout_locks.selector import _port_action
+
+    with pytest.raises(ValueError, match="explicit stack contract"):
+        _port_action(Action("BB", "river", "all_in_bet:50chips:no_reopen", "all_in", 50, 100))

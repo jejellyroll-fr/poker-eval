@@ -9,13 +9,16 @@ from __future__ import annotations
 import ctypes
 import math
 import re
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from itertools import permutations
-from typing import Callable
 
 from research.strategic_constraints.analysis_contract import (
-    CARD_RANKS, CARD_SUITS, canonical_digest, canonicalize_action_descriptor,
+    CARD_RANKS,
+    CARD_SUITS,
+    canonical_digest,
+    canonicalize_action_descriptor,
     stable_infoset_key,
 )
 
@@ -88,6 +91,8 @@ class Selection:
     dead: tuple[str, ...] = ()
     known_hands: tuple[tuple[str, ...], ...] = ()
     whole_buckets: bool = False
+    # When supplied, identifies the actor's holding within known_hands.
+    actor_known_hand: tuple[str, ...] = ()
 
 
 class NativeTextures:
@@ -264,6 +269,10 @@ def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
         if cards & (flop | dead):
             raise ValueError("known hand overlaps board or dead cards")
         dead |= cards
+    if selection.actor_known_hand:
+        actor_hand = _cards(selection.actor_known_hand, 4)
+        if not any(actor_hand == set(hand) for hand in selection.known_hands):
+            raise ValueError("actor known hand must be one of the known hands")
     if selection.mode not in ("single", "list", "all", "texture"):
         raise ValueError("unsupported selection mode")
     if selection.mode == "single" and len(selection.runouts) != 1:
@@ -299,6 +308,12 @@ def resolve(snapshot: Snapshot, selection: Selection,
             texture_id: Callable[[tuple[str, ...]], int] | None = None) -> dict:
     """Resolve without modifying the snapshot. Unknown reach is represented by null."""
     blocked = _validate(snapshot, selection)
+    actor_hand = set(selection.actor_known_hand)
+    private_blocked = blocked - actor_hand
+
+    def private_compatible(cards):
+        holding = set(cards)
+        return not (holding & private_blocked) and (not actor_hand or holding == actor_hand)
     if selection.mode == "texture" and (texture_id is None or not getattr(texture_id, "identity", None)):
         raise ValueError("texture selection requires an identified existing texture provider")
     public = set(snapshot.flop)
@@ -364,7 +379,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
     for i, (d, c) in enumerate(all_rows):
         if (d.turn, d.river) not in wanted:
             reasons["runout"] += 1
-        elif set(c.cards) & blocked:
+        elif not private_compatible(c.cards):
             reasons["blocker"] += 1
         elif d.history != selection.history:
             reasons["history"] += 1
@@ -386,7 +401,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
     blocked_bucket_rows = {
         i for i in extra
         if (all_rows[i][0].turn, all_rows[i][0].river) not in legal
-        or bool(set(all_rows[i][1].cards) & blocked)
+        or not private_compatible(all_rows[i][1].cards)
     }
     refused = bool(extra and (not selection.whole_buckets or blocked_bucket_rows))
     if refused:
@@ -409,14 +424,20 @@ def resolve(snapshot: Snapshot, selection: Selection,
     for field in ("runouts", "textures", "combo_ids", "dead"):
         request[field] = sorted(request[field])
     request["known_hands"] = sorted(sorted(hand) for hand in request["known_hands"])
+    request["actor_known_hand"] = sorted(request["actor_known_hand"])
     request_hash = canonical_digest({"schema": SCHEMA, "game": snapshot.game,
                                      "flop": snapshot.flop, "selection": request,
                                      "texture_provider": getattr(texture_id, "identity", None)
                                      if selection.mode == "texture" else None})
     resolution_hash = canonical_digest(rows)
+    projection_weights = sorted(
+        ({"decision": asdict(d) | {"combos": []}, "combo": asdict(c)} for d, c in all_rows),
+        key=canonical_digest,
+    )
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
+        "projection_weights_digest": canonical_digest(projection_weights),
         "tree_digest": snapshot.tree_digest, "strategy_digest": snapshot.strategy_digest,
         "baseline_digest": snapshot.baseline_digest, "generation": snapshot.generation,
         "texture_provider": getattr(texture_id, "identity", None) if selection.mode == "texture" else None,

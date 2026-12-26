@@ -6,16 +6,26 @@ Times include tracemalloc instrumentation. No solver traversal is benchmarked.
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
-from itertools import permutations
 import json
+import tracemalloc
+from dataclasses import asdict, replace
+from itertools import permutations
 from pathlib import Path
 from time import perf_counter
-import tracemalloc
+
+from research.strategic_constraints.analysis_contract import canonical_digest
 
 from .manifest import audit_manifest
-from .selector import Action, Combo, DECK, Decision, NativeTextures, Selection, Snapshot, resolve
-from research.strategic_constraints.analysis_contract import canonical_digest
+from .selector import (
+    DECK,
+    Action,
+    Combo,
+    Decision,
+    NativeTextures,
+    Selection,
+    Snapshot,
+    resolve,
+)
 
 FLOP = ("Ks", "9d", "6d")
 HISTORY = (
@@ -58,6 +68,7 @@ def fixture(limit: int | None = None) -> tuple[Snapshot, Selection]:
 def manual_keys(snapshot: Snapshot, selection: Selection, texture=None) -> set[tuple]:
     """Independent direct filter for comparison with the production resolver."""
     blocked = set(selection.dead).union(*(set(h) for h in selection.known_hands))
+    actor_hand = set(selection.actor_known_hand)
     result = set()
     for d in snapshot.decisions:
         pair = (d.turn, d.river)
@@ -68,7 +79,9 @@ def manual_keys(snapshot: Snapshot, selection: Selection, texture=None) -> set[t
         if selection.mode == "texture" and texture(snapshot.flop + pair) not in selection.textures:
             continue
         for c in d.combos:
-            if not set(c.cards) & blocked and (not selection.combo_ids or c.id in selection.combo_ids):
+            if (not set(c.cards) & (blocked - actor_hand)
+                    and (not actor_hand or set(c.cards) == actor_hand)
+                    and (not selection.combo_ids or c.id in selection.combo_ids)):
                 result.add((*pair, d.infoset, c.id))
     return result
 
@@ -89,7 +102,11 @@ def measure(operation):
     return value, {"seconds": elapsed, "peak_python_bytes": peak}
 
 
-def run(library: str | None = None) -> dict:
+def fixture_digest(snapshot: Snapshot, selection: Selection) -> str:
+    return canonical_digest({"snapshot": asdict(snapshot), "selection": asdict(selection)})
+
+
+def run(library: str | None = None, include_timings: bool = False) -> dict:
     small, sel = fixture(16)
     pairs = tuple((d.turn, d.river) for d in small.decisions[:8])
     batch = replace(sel, mode="list", runouts=pairs)
@@ -122,7 +139,7 @@ def run(library: str | None = None) -> dict:
         texture_ids = []
     outputs = {}
     for name, request in cases.items():
-        resolved, metrics = measure(lambda: resolve(large, request, texture))
+        resolved, metrics = measure(lambda request=request: resolve(large, request, texture))
         expected = manual_keys(large, request, texture)
         if row_keys(resolved) != expected:
             raise AssertionError(f"{name} differs from the manual selection")
@@ -130,29 +147,36 @@ def run(library: str | None = None) -> dict:
                         "rows_per_second": len(resolved["rows"]) / metrics["seconds"],
                         "manifest_bytes": len(json.dumps(audit_manifest(resolved), sort_keys=True).encode()),
                         "resolved_digest": resolved["resolved_digest"], "mass": resolved["mass"]})
+        if not include_timings:
+            metrics.pop("seconds")
+            metrics.pop("peak_python_bytes")
+            metrics.pop("rows_per_second")
         outputs[name] = metrics
     a = replace(sel, mode="list", runouts=pairs[:5])
     b = replace(sel, mode="list", runouts=pairs[3:])
     first, second = row_keys(resolve(small, a)), row_keys(resolve(small, b))
     if not first & second:
         raise AssertionError("expected overlapping selections")
-    return {"schema": "pe-ordered-river-benchmark/v1",
+    result = {"schema": "pe-ordered-river-benchmark/v1",
             "scope": "synthetic detached selection; Python allocation peaks only; no native traversal",
             "small_tree_decisions": len(small.decisions), "comparison_rows": len(manual),
-            "comparison": timings, "scenarios": outputs,
+            "scenarios": outputs,
             "overlap": {"first": len(first), "second": len(second), "shared": len(first & second)},
             "texture_provider": getattr(texture, "identity", None),
             "parallel": "unavailable; no scheduler implemented",
-            "fixture_digest": canonical_digest({"flop": FLOP, "history": [a.id for a in HISTORY],
-                                                "ranges": ["a", "b"], "schema": 1})}
+            "fixture_digest": fixture_digest(large, all_sel)}
+    if include_timings:
+        result["comparison_timings"] = timings
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--library", help="Path to the built poker-eval shared library for textures")
     parser.add_argument("--output", type=Path, help="Optional JSON output path")
+    parser.add_argument("--timings", action="store_true", help="Include non-reproducible timing and memory measurements")
     args = parser.parse_args()
-    text = json.dumps(run(args.library), sort_keys=True, indent=2, allow_nan=False) + "\n"
+    text = json.dumps(run(args.library, args.timings), sort_keys=True, indent=2, allow_nan=False) + "\n"
     if args.output:
         args.output.write_text(text)
     else:

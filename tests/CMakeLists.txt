@@ -1082,27 +1082,45 @@ if(Python3_Interpreter_FOUND)
             add_test(NAME pe_ordered_river_native
                 COMMAND ${CMAKE_COMMAND} -E env
                     "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
+                    "POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>"
                     $<TARGET_FILE:Python3::Interpreter> -m unittest discover
                     -s tests -p test_wave2_runout_native.py)
             set_tests_properties(pe_ordered_river_native PROPERTIES
                 LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
-            execute_process(
-                COMMAND ${Python3_EXECUTABLE} -c "import pytest"
-                RESULT_VARIABLE wave2_has_pytest OUTPUT_QUIET ERROR_QUIET)
-            if(wave2_has_pytest EQUAL 0)
-                add_test(NAME pe_ordered_river_pytest
-                    COMMAND ${CMAKE_COMMAND} -E env
-                        "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
-                        "PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>"
-                        $<TARGET_FILE:Python3::Interpreter> -m pytest -q -p no:cacheprovider
-                        tests/test_wave2_runout_selector.py tests/test_wave2_runout_blockers.py
-                        tests/test_wave2_runout_locks.py)
-                set_tests_properties(pe_ordered_river_pytest PROPERTIES
-                    LABELS "research;solver;ordered-river;issue790" TIMEOUT 120
-                    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+            if(ENABLE_SANITIZERS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+                if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+                    execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libclang_rt.asan-${CMAKE_SYSTEM_PROCESSOR}.so
+                        OUTPUT_VARIABLE wave2_asan OUTPUT_STRIP_TRAILING_WHITESPACE)
+                else()
+                    execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libasan.so
+                        OUTPUT_VARIABLE wave2_asan OUTPUT_STRIP_TRAILING_WHITESPACE)
+                endif()
+                if(NOT EXISTS "${wave2_asan}")
+                    message(FATAL_ERROR "Cannot locate ASan runtime for Python native solver tests")
+                endif()
+                set_tests_properties(pe_ordered_river_native PROPERTIES
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan};ASAN_OPTIONS=detect_leaks=0")
             endif()
         endif()
+    endif()
+    execute_process(COMMAND ${Python3_EXECUTABLE} -c "import pytest"
+        RESULT_VARIABLE wave2_has_pytest OUTPUT_QUIET ERROR_QUIET)
+    if(wave2_has_pytest EQUAL 0)
+        if(TARGET poker_solver AND wave2_solver_type STREQUAL "SHARED_LIBRARY" AND NOT ENABLE_SANITIZERS)
+            set(wave2_pytest_env
+                "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
+                "POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>"
+                "PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
+        endif()
+        add_test(NAME pe_ordered_river_pytest
+            COMMAND ${CMAKE_COMMAND} -E env ${wave2_pytest_env}
+                $<TARGET_FILE:Python3::Interpreter> -m pytest -q -p no:cacheprovider
+                tests/test_wave2_runout_selector.py tests/test_wave2_runout_blockers.py
+                tests/test_wave2_runout_locks.py)
+        set_tests_properties(pe_ordered_river_pytest PROPERTIES
+            LABELS "research;solver;ordered-river;issue790" TIMEOUT 120
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
     endif()
     add_test(NAME pe_strategic_constraints_contract
         COMMAND Python3::Interpreter

@@ -1,13 +1,19 @@
 """Independent card-space and abstraction checks for Wave 2 selection."""
+import os
 from collections import Counter
 from dataclasses import replace
 from itertools import permutations
-import os
 
 import pytest
 
 from research.runout_locks.selector import (
-    Action, Combo, Decision, NativeTextures, Selection, Snapshot, resolve,
+    Action,
+    Combo,
+    Decision,
+    NativeTextures,
+    Selection,
+    Snapshot,
+    resolve,
 )
 
 # Deliberately independent of the selector deck ordering.
@@ -144,6 +150,24 @@ def test_native_texture_classes_and_global_suit_permutations():
     result = resolve(original, selection(mode="texture", textures=(target_class,)), texture)
     assert [(r["turn"], r["river"]) for r in result["rows"]] == pairs
     assert len(result["rows"]) == len(pairs)
+
+
+@pytest.mark.parametrize(("flop", "pair", "expected"), [
+    (("Ks", "9d", "6d"), ("2c", "Kh"), (True, False)),
+    (("As", "Ks", "Qs"), ("Js", "2h"), (False, True)),
+])
+def test_paired_and_flush_selection_without_native_library(flop, pair, expected):
+    def texture(board):
+        return int(len({c[0] for c in board}) < 5) + 2 * int(max(Counter(c[1] for c in board).values()) >= 3)
+
+    texture.identity = "test-pair-flush/v1"
+    board = flop + pair
+    assert (len({c[0] for c in board}) < 5, max(Counter(c[1] for c in board).values()) >= 3) == expected
+    d = decision(*pair)
+    original = replace(snapshot((d,)), flop=flop)
+    target = int(expected[0]) + 2 * int(expected[1])
+    assert len(resolve(original, selection(mode="texture", textures=(target,)), texture)["rows"]) == 1
+    assert not resolve(original, selection(mode="texture", textures=((target + 1) % 4,)), texture)["rows"]
 
 
 def test_whole_bucket_refuses_blocked_private_combo():

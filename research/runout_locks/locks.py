@@ -7,12 +7,17 @@ the entire infoset, so partial combo selections cannot be written faithfully.
 from __future__ import annotations
 
 import ctypes as C
-from dataclasses import asdict, dataclass
 import math
+from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass
 from threading import Lock
-from typing import Callable, Mapping
+from typing import ClassVar
 
-from research.strategic_constraints.analysis_contract import canonical_digest, stable_infoset_key
+from research.strategic_constraints.analysis_contract import (
+    canonical_digest,
+    stable_infoset_key,
+)
+
 from .selector import Selection, Snapshot, resolve
 
 PE_INFOSET_LOCKED = 1
@@ -78,6 +83,16 @@ class _Meta(C.Structure):
 
 class _Library:
     def __init__(self, path: str):
+        import os
+        from pathlib import Path
+
+        self.dll_directories = []
+        if os.name == "nt":
+            directories = [str(Path(path).resolve().parent)]
+            directories.extend(filter(None, os.environ.get("POKER_EVAL_DLL_DIRECTORIES", "").split(os.pathsep)))
+            directories.extend(directory for directory in os.environ.get("PATH", "").split(os.pathsep)
+                               if directory and Path(directory).is_dir())
+            self.dll_directories = [os.add_dll_directory(directory) for directory in dict.fromkeys(directories)]
         self.lib = C.CDLL(path)
         signatures = {
             "pe_storage_create": ([C.c_size_t], C.c_void_p),
@@ -191,7 +206,7 @@ class NativeLockStore:
     No pointer is exposed, and no running solver is modified. Use as a
     context manager or call close() to release native memory.
     """
-    capabilities = {
+    capabilities: ClassVar[dict] = {
         "backend": "pe-storage-f64-detached/v1",
         "explicit_combo": True, "partial_node_uniform_residual": True,
         "aggregate": False, "observed_frequency": False,

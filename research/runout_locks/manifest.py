@@ -53,6 +53,7 @@ def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
         "selector_version": resolution["selector_version"],
         "request_digest": resolution["request_digest"],
         "resolved_digest": resolution["resolved_digest"],
+        "projection_weights_digest": resolution["projection_weights_digest"],
         "tree_digest": resolution["tree_digest"],
         "strategy_digest": resolution["strategy_digest"],
         "baseline_digest": resolution["baseline_digest"],

@@ -1,8 +1,13 @@
 """Standard-library tests for the ordered-river audit contract."""
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 
-from research.runout_locks.benchmark import fixture, manual_keys, row_keys
+from research.runout_locks.benchmark import (
+    fixture,
+    fixture_digest,
+    manual_keys,
+    row_keys,
+)
 from research.runout_locks.manifest import audit_manifest, verify_manifest
 from research.runout_locks.selector import resolve
 
@@ -60,6 +65,20 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(coverage["unrepresented_runouts"], 49 * 48 - 12)
         self.assertIsNone(known["unknown"])
         self.assertEqual(coverage["tree_completeness"], "unverified")
+
+    def test_weights_bind_projection_and_fixture(self):
+        first = self.snapshot.decisions[0]
+        a = first.combos[0]
+        b = replace(a, id="second", cards=("7c", "8c", "Tc", "Jc"), weight=0.25)
+        first = replace(first, combos=(a, b))
+        original_snapshot = replace(self.snapshot, decisions=(first,) + self.snapshot.decisions[1:])
+        swapped = replace(first, combos=(replace(a, weight=b.weight), replace(b, weight=a.weight)))
+        changed = replace(original_snapshot, decisions=(swapped,) + self.snapshot.decisions[1:])
+        original = audit_manifest(resolve(original_snapshot, self.selection))
+        updated = audit_manifest(resolve(changed, self.selection))
+        self.assertNotEqual(original["projection_weights_digest"], updated["projection_weights_digest"])
+        self.assertNotEqual(original["manifest_digest"], updated["manifest_digest"])
+        self.assertNotEqual(fixture_digest(original_snapshot, self.selection), fixture_digest(changed, self.selection))
 
     def test_manual_single_and_batch_agree(self):
         pairs = tuple((d.turn, d.river) for d in self.snapshot.decisions[:4])
