@@ -297,6 +297,8 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
     contexts = []
     seen_boards: set[str] = set()
     seen_ranges: set[tuple[tuple[str, ...], str]] = set()
+    historical_hands = {hand for family in old_ranges for hand, _ in family}
+    seen_hands: set[tuple[str, ...]] = set()
     for context in fixture["contexts"]:
         key = board_key(context["board"])
         if key in old_boards or key in seen_boards:
@@ -307,6 +309,13 @@ def build_protocol(fixture: dict[str, Any] | None = None) -> dict[str, Any]:
             raise ValueError(f"range text overlap: {context['context_id']}")
         if range0_family in seen_ranges or range1_family in seen_ranges:
             raise ValueError(f"reused range text: {context['context_id']}")
+        if is_v2:
+            hands = {hand for family in (range0_family, range1_family) for hand, _ in family}
+            if hands & historical_hands:
+                raise ValueError(f"historical holding overlap: {context['context_id']}")
+            if hands & seen_hands:
+                raise ValueError(f"reused holding across contexts: {context['context_id']}")
+            seen_hands.update(hands)
         board_cards = {context["board"][i:i + 2] for i in range(0, 10, 2)}
         for range_name in ("range0", "range1"):
             for entry in context[range_name].split(","):
