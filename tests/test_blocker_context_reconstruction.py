@@ -9,7 +9,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import blocker_context_reconstruction as reconstruction
 from blocker_context_reconstruction import (
+    _validate,
     conditional_opponent_actions,
     reconstruct,
 )
@@ -186,6 +188,46 @@ def test_zero_hero_history_reach_is_explicitly_unsupported():
         fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
     )
     assert result["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+
+
+def test_reconstruction_abstains_when_hero_history_has_zero_reach(monkeypatch):
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    original = reconstruction._opponent_path_reach
+
+    def zero_one_hero_history(by_path, path, seat, hand):
+        if (path, seat, hand) == ("r/bet:0.5", 1, "5c5d4h2c"):
+            return 0.0
+        return original(by_path, path, seat, hand)
+
+    monkeypatch.setattr(reconstruction, "_opponent_path_reach", zero_one_hero_history)
+    report = reconstruct(fixture)
+    conditioned = next(row for row in report["hero_conditioned_opponent_actions"]
+                       if row["node"] == 30 and row["hero_hand"] == "5c5d4h2c")
+    assert conditioned["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+    assert conditioned["action_mass"] is None
+    blocker = next(row for row in report["blocker_contexts"]
+                   if row["node"] == 30 and row["hero_hand"] == "5c5d4h2c")
+    assert blocker["compatible_mass_status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+    assert blocker["opponent_action_mass"] is None
+
+
+@pytest.mark.parametrize(("field", "message"), [
+    ("strategy_hash", "certificate and profile strategy hashes differ"),
+    ("tree_hash", "certificate and profile tree hashes differ"),
+    ("range_hashes", "certificate and profile range hashes differ"),
+])
+def test_certificate_is_bound_to_the_reconstructed_profile(field, message):
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    fixture["rows"]["source_profile"]["certificate"][field] = "stale"
+    with pytest.raises(ValueError, match=message):
+        _validate(fixture)
+
+
+def test_row_profile_id_must_match_bundle():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    fixture["rows"]["profile_id"] = "stale"
+    with pytest.raises(ValueError, match="different profile IDs"):
+        _validate(fixture)
 
 
 def test_joint_mass_and_conditioned_action_normalization_are_reconstructed():
