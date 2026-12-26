@@ -282,12 +282,12 @@
     },
     "historical_mixed_minimax_regret": {
       "certified_transfer_seat0": 21.731343283582092,
-      "check_call_passive_seat0": 22.326361924387804,
+      "check_call_passive_seat0": 22.3263619243878,
       "overfold_stress_seat0": 16.720461235515852,
-      "same_aggregate_different_combo_seat0": 17.18536554858558,
+      "same_aggregate_different_combo_seat0": 17.185365548585576,
       "target_category_argmax_seat0": 21.731343283582092,
-      "target_mixed_fit_seat0": 17.585816242594515,
-      "target_solver_seat0": 17.215116480625863,
+      "target_mixed_fit_seat0": 17.58581624259451,
+      "target_solver_seat0": 17.21511648062586,
       "underfold_stress_seat0": 18.75255278158099
     },
     "target_category_argmax": {
@@ -313,13 +313,13 @@
   },
   "schema": "pe-economic-sensitivity-pareto/v1",
   "source_artifacts": {
-    "break_even_report_sha256": "f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca",
+    "break_even_report_sha256_declared_unverified": "f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca",
     "mixed_minimax_report": {
       "path": "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json",
       "sha256": "9fa72621119c92ff46c6e4dde0209fbcef22ae7603f0e5f6957fe35b37c908a7"
     },
     "opponent_matrix": {
-      "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
+      "path": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
       "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
     },
     "scenario_file": {
@@ -333,6 +333,14 @@
     "semantics": "opponent type sampled once before hand",
     "solver_model_id": "target_solver_seat0"
   },
+  "two_model_sensitivity_prior_ids": [
+    "solver_passive_p_0",
+    "solver_passive_p_0.25",
+    "solver_passive_p_0.5",
+    "solver_passive_p_0.576691851512",
+    "solver_passive_p_0.75",
+    "solver_passive_p_1"
+  ],
   "weight_semantics": {
     "hero_policy_mixture": "probability of selecting a complete candidate policy before the hand",
     "opponent_model_prior": "probability mass over fixed opponent model IDs before the hand",

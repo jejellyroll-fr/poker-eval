@@ -10,6 +10,16 @@ on:
       - 'docs/**'
   pull_request:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 # BUILD_GPU defaults to ON, yet every other workflow forces it OFF, so the GPU
 # sources were never compiled anywhere. This job builds them. It needs no GPU:
 # the OpenCL ICD loader and headers are enough to compile and link.
