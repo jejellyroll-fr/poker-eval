@@ -94,11 +94,16 @@ def pairwise_threshold(
     if not all(math.isfinite(v) for v in (d0, d1, d1 - d0)):
         raise ValueError("EV differences are outside the finite chip range")
 
-    # Exact ratios of the represented endpoint differences avoid overflow
-    # and prevent rounding a root just outside [0,1] onto an endpoint.
-    x0, x1 = Fraction(d0), Fraction(d1)
+    # Subtract the represented endpoints exactly before computing the root.
+    # This avoids rounding the differences before the rational calculation.
+    x0, x1 = Fraction(a0) - Fraction(b0), Fraction(a1) - Fraction(b1)
     algebraic = feasible = None
-    if x0 == x1:
+    # Apply tolerance to differences, independently of a common EV offset.
+    equivalent = (abs(d0) <= _tol(d0, abs_tol=abs_tol, rel_tol=rel_tol)
+                  and abs(d1) <= _tol(d1, abs_tol=abs_tol, rel_tol=rel_tol))
+    if equivalent and (x0 != 0 or x1 != 0):
+        location, status = "EQUIVALENT_WITHIN_TOLERANCE", "EQUIVALENT"
+    elif x0 == x1:
         location = "IDENTICAL" if x0 == 0 else "PARALLEL"
         status = "EQUIVALENT" if x0 == 0 else (
             "ALWAYS_A_BETTER" if x0 > 0 else "ALWAYS_B_BETTER"
@@ -117,9 +122,9 @@ def pairwise_threshold(
         elif root < Fraction(lo) or root > Fraction(hi):
             location = "OUTSIDE_REQUESTED_DOMAIN"
         elif (algebraic is None or
-              (root not in (0, 1) and algebraic in (0.0, 1.0))):
-            # A float cannot represent this interior probability distinctly
-            # from an endpoint. Do not claim an endpoint crossing.
+              (algebraic in (lo, hi) and root not in (Fraction(lo), Fraction(hi)))):
+            # An interior root can round onto any requested boundary.
+            # Do not publish that boundary as a crossing.
             location = "NUMERICALLY_UNRESOLVED"
         else:
             feasible = algebraic
@@ -190,20 +195,24 @@ def analyze_two_model_envelope(
         a, b = points[candidate]
         return (1.0 - p) * a + p * b
 
+    def winners_at(p: float) -> list[str]:
+        probability = Fraction(p)
+        scores = {name: (1 - probability) * Fraction(a) + probability * Fraction(b)
+                  for name, (a, b) in points.items()}
+        best = max(scores.values())
+        return sorted(name for name, value in scores.items()
+                      if best - value <= Fraction(abs_tol) + Fraction(rel_tol) * (best - value))
+
     envelope: list[dict[str, Any]] = []
     for left, right in itertools.pairwise(ordered):
         midpoint = (left + right) / 2
         scores = {candidate: ev(candidate, midpoint) for candidate in candidates}
-        best = max(scores.values())
-        winners = sorted(name for name, value in scores.items()
-                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        winners = winners_at(midpoint)
         envelope.append({"p_interval": [left, right], "best_candidates": winners,
                          "midpoint_ev_chips": {name: scores[name] for name in winners}})
     if domain[0] == domain[1]:
         scores = {candidate: ev(candidate, domain[0]) for candidate in candidates}
-        best = max(scores.values())
-        winners = sorted(name for name, value in scores.items()
-                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        winners = winners_at(domain[0])
         envelope.append({"p_interval": [domain[0], domain[1]], "best_candidates": winners,
                          "midpoint_ev_chips": {name: scores[name] for name in winners}})
     merged_envelope: list[dict[str, Any]] = []
@@ -219,12 +228,20 @@ def analyze_two_model_envelope(
             candidate: ev(candidate, midpoint) for candidate in region["best_candidates"]
         }
 
+    if any(pair["crossing_status"] == "NUMERICALLY_UNRESOLVED" for pair in pairwise):
+        # A missing representable boundary can change the winner inside any
+        # reported interval. Conservatively withhold the envelope certificate.
+        merged_envelope = [{
+            "p_interval": [domain_lo, domain_hi],
+            "status": "NUMERICALLY_UNRESOLVED",
+            "best_candidates": [],
+            "possible_best_candidates": candidates,
+            "midpoint_ev_chips": {},
+        }]
+
     boundary_winners = []
     for probability in ordered:
-        scores = {candidate: ev(candidate, probability) for candidate in candidates}
-        best = max(scores.values())
-        winners = sorted(name for name, value in scores.items()
-                         if abs(value - best) <= _tol(value, best, abs_tol=abs_tol, rel_tol=rel_tol))
+        winners = winners_at(probability)
         boundary_winners.append({"p_model_b": probability, "best_candidates": winners})
 
     candidate_summary: dict[str, Any] = {}
@@ -384,7 +401,10 @@ def write_report(result: dict[str, Any], matrix: Mapping[str, Mapping[str, float
         lines.append(f"| {markdown_cell(pair['candidate_a'])} | {markdown_cell(pair['candidate_b'])} | {markdown_cell(pair['status'])} | {crossing_text} | {pair['difference_at_model_a_chips']:.12f} | {pair['difference_at_model_b_chips']:.12f} |")
     lines += ["", "## Optimal candidate regions", ""]
     for region in result["optimal_candidate_envelope"]:
-        lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(markdown_cell(name) for name in region['best_candidates'])}")
+        if region.get("status") == "NUMERICALLY_UNRESOLVED":
+            lines.append("- Envelope unresolved at floating-point precision.")
+        else:
+            lines.append(f"- p ∈ [{region['p_interval'][0]:.12g}, {region['p_interval'][1]:.12g}]: {', '.join(markdown_cell(name) for name in region['best_candidates'])}")
     lines += [
         "",
         "See `economic-break-even-v1.svg` for the EV plot.",

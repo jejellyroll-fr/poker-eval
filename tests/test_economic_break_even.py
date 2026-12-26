@@ -329,3 +329,27 @@ def test_report_does_not_disclose_external_paths(tmp_path):
     assert data["source_artifact"]["path"] == "input.json"
     assert data["source_artifact"]["path_scope"] == "external_filename_only"
     assert str(tmp_path) not in (output / "economic-break-even-v1.md").read_text()
+
+
+def test_interior_root_rounding_to_requested_boundary_is_unresolved():
+    result = pairwise_threshold(1, -0.9999999999999999, 0, 0,
+                                domain=(0.5, 0.75), abs_tol=0, rel_tol=0)
+    assert result["crossing_status"] == "NUMERICALLY_UNRESOLVED"
+    assert result["feasible_probability_crossing"] is None
+
+
+def test_unresolved_crossing_does_not_certify_an_entire_envelope():
+    result = analyze_two_model_envelope(
+        {"a": {"s": 1e16, "p": -0.01}, "b": {"s": 0, "p": 0}}, "s", "p",
+        abs_tol=0, rel_tol=0,
+    )
+    region = result["optimal_candidate_envelope"][0]
+    assert region["status"] == "NUMERICALLY_UNRESOLVED"
+    assert not region["best_candidates"]
+    assert set(region["possible_best_candidates"]) == {"a", "b"}
+
+
+def test_near_identical_candidates_follow_declared_tolerance():
+    result = pairwise_threshold(1.0, 2.0, 1.0 + 2e-16, 2.0 - 2e-16)
+    assert result["status"] == "EQUIVALENT"
+    assert result["feasible_probability_crossing"] is None

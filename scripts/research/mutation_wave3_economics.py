@@ -1,6 +1,7 @@
 """Business mutation probes. Mutants run in fresh interpreters; only assertions kill.
 
-Run: python mutation_harness.py --run <module-directory> <output-directory>
+Run from the repository root:
+    python scripts/research/mutation_wave3_economics.py --run research/strategy_generalization <output-directory>
 The script never modifies production source. Source replacements are checked
 for uniqueness and executed in memory in the child process.
 """
