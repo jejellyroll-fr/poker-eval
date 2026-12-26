@@ -1402,6 +1402,36 @@ def test_plo4_cards_and_ties():
     ) == ("check", True)
 
 
+def test_conditional_check_ev_uses_only_compatible_mass():
+    raw = json.loads(FIXTURE.read_text())
+    source = next(c["source_campaign"] for c in raw["contexts"]
+                  if c["context_split"] == "development")
+    source["models"] = [m for m in source["models"]
+                        if m["model_split"] in ("nominal", "compatible")]
+    parsed = ablation.blocker.parse_campaign(source, json.dumps(source).encode())
+    result = ablation.blocker.evaluate_exact(parsed)
+    rows = {r["row_id"]: r for r in result["models"][0]["hero_rows"]}
+    board = parse_cards(source["board"])
+    pot = F(source["pot"]) - F(source["rake"])
+    checked = 0
+    for hero in source["hero_range"]:
+        hole = parse_cards(hero["cards"])
+        positive = [o for o in source["opponent_range"] if F(o["weight"]) > 0]
+        compatible = [o for o in positive if not set(hole) & set(parse_cards(o["cards"]))]
+        if not compatible or len(compatible) == len(positive):
+            continue
+        hero_rank = omaha_rank(hole, board)
+        total = ZERO
+        for opponent in compatible:
+            rank = omaha_rank(parse_cards(opponent["cards"]), board)
+            payoff = pot if hero_rank > rank else pot / 2 if hero_rank == rank else ZERO
+            total += F(opponent["weight"]) * payoff
+        mass = sum((F(o["weight"]) for o in compatible), ZERO)
+        assert rows[hero["combo_id"]]["action_ev"][source["actions"][0]] == total / mass
+        checked += 1
+    assert checked > 0
+
+
 def test_synthetic_development_fixture_demonstrates_conditional_blocker_effect():
     report = ablation.run_campaign(FIXTURE)
     context = next(row for row in report["contexts"]
