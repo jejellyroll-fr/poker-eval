@@ -33,9 +33,9 @@ def decode_json_object(raw: bytes) -> dict[str, Any]:
                               parse_float=finite_float, parse_constant=reject_constant)
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
         raise ValueError("invalid UTF-8 JSON document") from error
-    if not isinstance(document, dict):
-        raise ValueError("JSON document must be an object")
-    return document
+    if isinstance(document, dict):
+        return document
+    raise ValueError("JSON document must be an object")
 
 
 def read_json_snapshot(path: Path) -> tuple[dict[str, Any], str]:
