@@ -15,14 +15,42 @@ SPEC.loader.exec_module(runner)
 
 
 class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
+    def _synthetic_documents(self):
+        # Reserved entries are deliberately incomplete sentinels. Accessing their
+        # economic fields would fail the test without opening a real partition.
+        ids = [f"development-{kind}-{i}" for kind in ("positive", "negative")
+               for i in (1, 2)]
+        contexts = [{
+            "context_id": context_id, "split": "development",
+            "coverage_expectation": "synthetic", "board": "AsKhQdJcTs",
+            "range0": "synthetic-range-0", "range1": "synthetic-range-1",
+            "pot": 10, "stack": 20, "invested": [0, 0],
+            "big_blind": 1, "min_raise": 1, "first_to_act": 0,
+            "bet_fractions": [0.5], "seed": 1,
+            "solver": {"iterations": 1, "exploitability_interval": 1,
+                       "algorithm": "dcfr"},
+        } for context_id in ids]
+        contexts.extend({"context_id": name, "split": name}
+                        for name in ("validation", "final-test"))
+        fixture = {"contexts": contexts}
+        protocol = {
+            "schema": "pe-555-prospective-economic-protocol/v2",
+            "execution_status": "NOT EXECUTED",
+            "context_manifest": [{"context_id": context_id,
+                                  "range_spec_sha256": "synthetic"}
+                                 for context_id in ids],
+        }
+        return fixture, protocol
+
     def test_verified_launcher_stages_only_pinned_bytes_without_shell(self):
         native_bytes = b"verified native executable"
         digest = hashlib.sha256(native_bytes).hexdigest()
         staged = []
 
         def fake_run(argv, **kwargs):
-            self.assertEqual(argv[0], "pe-plo4-lane-a")
             executable = Path(kwargs["executable"])
+            self.assertTrue(executable.is_absolute())
+            self.assertEqual(argv[0], str(executable))
             staged.append(executable)
             self.assertEqual(executable.read_bytes(), native_bytes)
             self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
@@ -51,6 +79,17 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "inside the development output directory"):
                 runner._run_verified([*command[:-1], "/tmp/outside.json"], native_bytes)
             self.assertEqual(native_run.call_count, 1)
+
+        def altered_copy(argv, **kwargs):
+            Path(kwargs["executable"]).write_bytes(b"altered native executable")
+            return object()
+
+        with (
+            patch.object(runner, "FROZEN_NATIVE_LANE_SHA256", digest),
+            patch.object(runner.subprocess, "run", side_effect=altered_copy),
+            self.assertRaisesRegex(ValueError, "changed during launch"),
+        ):
+            runner._run_verified(command, native_bytes)
 
     def _write_frozen_generation(self, root, fixture, protocol, binary):
         fixture_bytes = fixture.read_bytes()
@@ -90,8 +129,10 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
             report_path = root / "run.json"
             binary = root / "lane-a"
             binary.write_bytes(b"mock native lane")
-            fixture.write_bytes(runner.FIXTURE.read_bytes())
-            protocol.write_bytes(runner.PROTOCOL.read_bytes())
+            fixture_data, protocol_data = self._synthetic_documents()
+            fixture.write_text(json.dumps(fixture_data), encoding="utf-8")
+            protocol_data["fixture_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            protocol.write_text(json.dumps(protocol_data), encoding="utf-8")
             generation_path, generation_hash, binary_hash = self._write_frozen_generation(
                 root, fixture, protocol, binary
             )
@@ -119,6 +160,10 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
                 patch.object(runner, "FIXTURE", fixture),
                 patch.object(runner, "PROTOCOL", protocol),
                 patch.object(runner, "REFERENCE_GENERATION", generation_path),
+                patch.object(runner, "FROZEN_FIXTURE_SHA256",
+                             hashlib.sha256(fixture.read_bytes()).hexdigest()),
+                patch.object(runner, "FROZEN_PROTOCOL_SHA256",
+                             hashlib.sha256(protocol.read_bytes()).hexdigest()),
                 patch.object(runner, "OUTPUT_DIR", output_dir),
                 patch.object(runner, "REPORT", report_path),
                 patch.object(runner, "FROZEN_REFERENCE_GENERATION_SHA256", generation_hash),
@@ -171,11 +216,15 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             fixture = root / "fixture.json"
-            fixture.write_bytes(runner.FIXTURE.read_bytes() + b" ")
+            fixture.write_bytes(b'{"contexts": []} ')
+            protocol = root / "protocol.json"
+            protocol.write_bytes(b'{"schema":"pe-555-prospective-economic-protocol/v2",'
+                                 b'"fixture_sha256":"synthetic"}')
             output_dir = root / "outputs"
             report_path = root / "report.json"
             with (
                 patch.object(runner, "FIXTURE", fixture),
+                patch.object(runner, "PROTOCOL", protocol),
                 patch.object(runner, "OUTPUT_DIR", output_dir),
                 patch.object(runner, "REPORT", report_path),
                 patch.object(runner.subprocess, "run") as native_run,
@@ -189,27 +238,21 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
     def test_incompatible_investments_are_rejected_before_output_creation(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            fixture = json.loads(runner.FIXTURE.read_bytes())
+            fixture, protocol = self._synthetic_documents()
             contexts = [row for row in fixture["contexts"] if row["split"] == "development"]
             contexts[-1]["invested"] = [0, 1]
             fixture_path = root / "fixture.json"
             fixture_path.write_text(json.dumps(fixture), encoding="utf-8")
             fixture_hash = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
-            protocol = json.loads(runner.PROTOCOL.read_bytes())
             protocol["fixture_sha256"] = fixture_hash
             protocol_path = root / "protocol.json"
             protocol_path.write_text(json.dumps(protocol), encoding="utf-8")
             protocol_hash = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
-            reference = json.loads(runner.REFERENCE_GENERATION.read_bytes())
-            reference["reference_generation"]["fixture_sha256"] = fixture_hash
-            reference["reference_generation"]["parent_protocol_sha256"] = protocol_hash
-            reference_path = root / "reference.json"
             lane = root / "lane"
             lane.write_bytes(b"test native bytes")
-            lane_hash = hashlib.sha256(lane.read_bytes()).hexdigest()
-            reference["reference_generation"]["native_lane_binary_sha256"] = lane_hash
-            reference_path.write_text(json.dumps(reference), encoding="utf-8")
-            reference_hash = hashlib.sha256(reference_path.read_bytes()).hexdigest()
+            reference_path, reference_hash, lane_hash = self._write_frozen_generation(
+                root, fixture_path, protocol_path, lane
+            )
             output, report = root / "output", root / "report.json"
             with (
                 patch.multiple(runner, FIXTURE=fixture_path, PROTOCOL=protocol_path,

@@ -53,12 +53,15 @@ def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.Com
         executable.chmod(0o700)
         if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:
             raise ValueError("verified native executable copy changed before launch")
-        # Use a fixed argv[0] and explicitly execute the verified private copy.
+        # Both the executable and argv[0] identify the verified private copy.
         # The caller-provided path is never passed to the process launcher.
-        return subprocess.run(
-            ["pe-plo4-lane-a", *command[1:]], executable=str(executable),
+        completed = subprocess.run(
+            [str(executable), *command[1:]], executable=str(executable),
             capture_output=True, text=True, check=False, shell=False,
         )
+        if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:
+            raise ValueError("verified native executable copy changed during launch")
+        return completed
 
 
 def run_development(binary: Path | None = None) -> dict[str, Any]:
