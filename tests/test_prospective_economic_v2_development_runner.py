@@ -21,7 +21,8 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
         staged = []
 
         def fake_run(argv, **kwargs):
-            executable = Path(argv[0])
+            self.assertEqual(argv[0], "pe-plo4-lane-a")
+            executable = Path(kwargs["executable"])
             staged.append(executable)
             self.assertEqual(executable.read_bytes(), native_bytes)
             self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
@@ -177,6 +178,47 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
                 native_run.assert_not_called()
                 self.assertFalse(output_dir.exists())
                 self.assertFalse(report_path.exists())
+
+    def test_incompatible_investments_are_rejected_before_output_creation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = json.loads(runner.FIXTURE.read_bytes())
+            contexts = [row for row in fixture["contexts"] if row["split"] == "development"]
+            contexts[-1]["invested"] = [0, 1]
+            fixture_path = root / "fixture.json"
+            fixture_path.write_text(json.dumps(fixture), encoding="utf-8")
+            fixture_hash = hashlib.sha256(fixture_path.read_bytes()).hexdigest()
+            protocol = json.loads(runner.PROTOCOL.read_bytes())
+            protocol["fixture_sha256"] = fixture_hash
+            protocol_path = root / "protocol.json"
+            protocol_path.write_text(json.dumps(protocol), encoding="utf-8")
+            protocol_hash = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
+            reference = json.loads(runner.REFERENCE_GENERATION.read_bytes())
+            reference["reference_generation"]["fixture_sha256"] = fixture_hash
+            reference["reference_generation"]["parent_protocol_sha256"] = protocol_hash
+            reference_path = root / "reference.json"
+            lane = root / "lane"
+            lane.write_bytes(b"test native bytes")
+            lane_hash = hashlib.sha256(lane.read_bytes()).hexdigest()
+            reference["reference_generation"]["native_lane_binary_sha256"] = lane_hash
+            reference_path.write_text(json.dumps(reference), encoding="utf-8")
+            reference_hash = hashlib.sha256(reference_path.read_bytes()).hexdigest()
+            output, report = root / "output", root / "report.json"
+            with (
+                patch.multiple(runner, FIXTURE=fixture_path, PROTOCOL=protocol_path,
+                               REFERENCE_GENERATION=reference_path,
+                               FROZEN_FIXTURE_SHA256=fixture_hash,
+                               FROZEN_PROTOCOL_SHA256=protocol_hash,
+                               FROZEN_REFERENCE_GENERATION_SHA256=reference_hash,
+                               FROZEN_NATIVE_LANE_SHA256=lane_hash,
+                               OUTPUT_DIR=output, REPORT=report),
+                patch.object(runner, "_run_verified") as launch,
+                self.assertRaisesRegex(ValueError, "equal investments"),
+            ):
+                runner.run_development(lane)
+            launch.assert_not_called()
+            self.assertFalse(output.exists())
+            self.assertFalse(report.exists())
 
 
 if __name__ == "__main__":

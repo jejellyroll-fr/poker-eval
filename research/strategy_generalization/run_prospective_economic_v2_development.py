@@ -53,10 +53,11 @@ def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.Com
         executable.chmod(0o700)
         if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:
             raise ValueError("verified native executable copy changed before launch")
-        # The executable is the absolute path of the verified private copy.
+        # Use a fixed argv[0] and explicitly execute the verified private copy.
+        # The caller-provided path is never passed to the process launcher.
         return subprocess.run(
-            [str(executable), *command[1:]], capture_output=True, text=True,
-            check=False, shell=False,
+            ["pe-plo4-lane-a", *command[1:]], executable=str(executable),
+            capture_output=True, text=True, check=False, shell=False,
         )
 
 
@@ -113,6 +114,12 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
     manifest_ids = [row["context_id"] for row in protocol["context_manifest"]]
     if any(manifest_ids.count(value) != 1 for value in context_ids):
         raise ValueError("development contexts must each occur exactly once in the frozen protocol")
+    for context in development:
+        invested = context["invested"]
+        if not isinstance(invested, list) or len(invested) != 2 or invested[0] != invested[1]:
+            raise ValueError(
+                f"native CLI requires equal investments for both seats in {context['context_id']}"
+            )
     if OUTPUT_DIR.exists() and any(OUTPUT_DIR.iterdir()):
         raise FileExistsError(
             f"development output directory is not empty: {OUTPUT_DIR}; "
@@ -128,11 +135,6 @@ def run_development(binary: Path | None = None) -> dict[str, Any]:
         profile_path = prefix.with_suffix(".profile.json")
         report_path = prefix.with_suffix(".solver.json")
         invested = context["invested"]
-        if len(invested) != 2 or invested[0] != invested[1]:
-            raise ValueError(
-                f"native CLI accepts one invested amount; context {context['context_id']} "
-                "must have equal investments for both seats"
-            )
         command = [
             str(lane),
             "--board", _board_text(context["board"]),

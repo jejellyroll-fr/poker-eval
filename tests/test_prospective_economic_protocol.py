@@ -153,6 +153,32 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate context id"):
             freeze.build_protocol(fixture)
 
+    def test_v2_requires_two_positive_and_two_negative_per_partition(self):
+        fixture = v2_generator.build_fixture()
+        positive = next(row for row in fixture["contexts"]
+                        if row["split"] == "development"
+                        and row["coverage_expectation"] == "positive")
+        negative = next(row for row in fixture["contexts"]
+                        if row["split"] == "validation"
+                        and row["coverage_expectation"] == "negative_control")
+        positive["split"], negative["split"] = negative["split"], positive["split"]
+        with self.assertRaisesRegex(ValueError, "two positive contexts"):
+            freeze.build_protocol(fixture)
+
+    def test_v2_rejects_incompatible_history_scope_seats_and_actions(self):
+        for field, value, message in (
+            ("action_history_identity", "facing_bet", "action history identity"),
+            ("semantic_decision_scope", "turn_root", "semantic decision scope"),
+            ("opponent_seat", 0, "opponent_seat"),
+            ("eligible_action_mapping", {"check": "fold", "bet": "bet:0.5"},
+             "action mapping"),
+        ):
+            with self.subTest(field=field):
+                fixture = v2_generator.build_fixture()
+                fixture["contexts"][0][field] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    freeze.build_protocol(fixture)
+
     def test_protocol_never_claims_population_or_profitability(self):
         historical = freeze.json.loads(freeze.OUTPUT.read_text(encoding="utf-8"))
         self.assertEqual(historical["acceptance"]["population_profitability_claim"], "unsupported")
