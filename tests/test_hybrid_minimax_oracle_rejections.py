@@ -87,3 +87,11 @@ def test_wrong_dual_witness_is_rejected(witness, message):
 def test_unbound_solution_is_rejected(artifact, message):
     with pytest.raises(OracleError, match=re.escape(message)):
         require_matrix_binding({"matrix_artifact": artifact}, "a" * 64)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_oracle_exact_rejects_nonfinite_inputs(value):
+    from verify_hybrid_minimax_oracle import _exact
+
+    with pytest.raises(OracleError, match="not a finite number"):
+        _exact(value, "EV")
