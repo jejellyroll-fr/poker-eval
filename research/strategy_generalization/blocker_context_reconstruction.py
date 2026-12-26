@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from solver_profile_rows import omaha_best_value, parse_weighted_range
-from solver_profiles import canonical_profile_hash
+from solver_profiles import validate_profile_payload
 
 SCHEMA = "pe-plo4-blocker-context-reconstruction/v1"
 REACH_TOLERANCE = 1e-12
@@ -48,7 +48,27 @@ def _validate_supplied_ranges(
                 for seat, value in enumerate(ranges_text)]
     if supplied != declared:
         raise ValueError("supplied weighted ranges differ from manifest range hashes")
+    board = manifest["board"].split(",")
+    if any(set(combo["cards"]) & set(board) for seat in ranges for combo in seat):
+        raise ValueError("weighted range contains a board card")
     return ranges
+
+
+def _validate_profile_context(manifest: dict[str, Any], profile: dict[str, Any]) -> None:
+    """Validate exported decisions against the native tree, even when rehashed."""
+    if profile.get("tree_hash") != manifest.get("tree_hash"):
+        raise ValueError("profile and manifest tree hashes differ")
+    if profile.get("range_hashes") != [entry["hash"] for entry in manifest["ranges"]]:
+        raise ValueError("profile and manifest range hashes differ")
+    nodes = manifest["nodes"]
+    if len({node["id"] for node in nodes}) != len(nodes):
+        raise ValueError("manifest contains duplicate nodes")
+    decisions = {node["id"]: node for node in nodes if not node["terminal"]}
+    # The profile validator normally consumes the validated native manifest
+    # adapter. These fields are the subset needed for decision validation.
+    adapted = {"hash": manifest["tree_hash"], "ranges": manifest["ranges"],
+               "decisions": len(decisions), "decision_nodes": decisions}
+    validate_profile_payload(profile, adapted, {"board": manifest["board"].replace(",", "")})
 
 
 def _opponent_path_reach(
@@ -70,10 +90,7 @@ def evaluate_profile_root(
     manifest: dict[str, Any], profile: dict[str, Any], ranges_text: tuple[str, str] | list[str]
 ) -> list[float]:
     """Independent exact two-hand traversal of the declared frozen profile."""
-    if profile.get("tree_hash") != manifest.get("tree_hash"):
-        raise ValueError("profile and manifest tree hashes differ")
-    if profile.get("strategy_hash") != canonical_profile_hash(profile):
-        raise ValueError("profile strategy hash is not canonical")
+    _validate_profile_context(manifest, profile)
     ranges = _validate_supplied_ranges(manifest, ranges_text)
     if profile.get("range_hashes") != [
         manifest["ranges"][seat]["hash"] for seat in (0, 1)
@@ -147,10 +164,7 @@ def conditional_opponent_actions(
     """
     if hero_seat not in (0, 1) or len(ranges_text) != 2:
         raise ValueError("two ranges and a valid hero seat are required")
-    if profile.get("tree_hash") != manifest.get("tree_hash"):
-        raise ValueError("profile and manifest tree hashes differ")
-    if profile.get("strategy_hash") != canonical_profile_hash(profile):
-        raise ValueError("profile strategy hash is not canonical")
+    _validate_profile_context(manifest, profile)
     ranges = _validate_supplied_ranges(manifest, ranges_text)
     if profile.get("range_hashes") != [
         manifest["ranges"][seat]["hash"] for seat in (0, 1)
@@ -334,6 +348,7 @@ def _validate(bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     profile, rows = bundle.get("profile"), bundle.get("rows")
     if not isinstance(profile, dict) or not isinstance(rows, dict):
         raise TypeError("profile and row report are required")
+    _validate_profile_context(bundle["manifest"], profile)
     if profile.get("tree_hash") != rows.get("tree", {}).get("hash"):
         raise ValueError("profile and rows have different tree hashes")
     if profile.get("range_hashes") != [x.get("hash") for x in rows.get("ranges", [])]:
@@ -353,9 +368,39 @@ def _validate(bundle: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
                 item.get("hash") for item in rows.get("ranges", [])
             ]:
         raise ValueError("supplied weighted ranges differ from row range hashes")
-    for node in rows.get("nodes", []):
-        if [row["hand"] for row in node["rows"]] != [combo["label"] for combo in parsed_ranges[node["player"]]]:
+    policies = {node["node"]: node for node in profile["decisions"]}
+    row_nodes = rows.get("nodes", [])
+    if len({node["node"] for node in row_nodes}) != len(row_nodes) or {
+        node["node"] for node in row_nodes
+    } != set(policies):
+        raise ValueError("policy and row node coverage differs")
+    for node in row_nodes:
+        policy = policies[node["node"]]
+        if (node["path"], node["player"], node["action_ids"]) != (
+            policy["path"], policy["player"], policy["action_ids"]
+        ):
+            raise ValueError(f"node {node['node']} policy/row semantics differ")
+        combos = parsed_ranges[node["player"]]
+        if [row["hand"] for row in node["rows"]] != [combo["label"] for combo in combos]:
             raise ValueError(f"node {node['node']} combo ordering differs from canonical range ordering")
+        for index, (row, combo) in enumerate(zip(node["rows"], combos, strict=True)):
+            if row["hand_mask"] != combo["mask"]:
+                raise ValueError(f"node {node['node']} hand mask differs from range")
+            reach = float(row["reach_weight"])
+            if not math.isfinite(reach) or reach < 0:
+                raise ValueError(f"node {node['node']} reach audit has invalid weight")
+            evs = row["conditional_action_ev"]
+            if len(evs) != len(policy["action_ids"]) or not all(
+                math.isfinite(float(value)) for value in evs
+            ):
+                raise ValueError(f"node {node['node']} conditional EV audit has invalid values")
+            probabilities = row["action_probabilities"]
+            expected = [vector[index] for vector in policy["probabilities"]]
+            if len(probabilities) != len(expected) or not all(
+                math.isclose(float(actual), float(want), rel_tol=0.0, abs_tol=1e-12)
+                for actual, want in zip(probabilities, expected, strict=True)
+            ):
+                raise ValueError(f"node {node['node']} row probabilities differ from policy")
     return profile, rows
 
 
@@ -413,12 +458,11 @@ def reconstruct(bundle: dict[str, Any]) -> dict[str, Any]:
     # actor-side combo weight after the public history and is the mass used by
     # the row exporter for this decision node.
     conditioned: list[dict[str, Any]] = []
-    range_weights: dict[int, dict[str, float]] = {}
-    for seat, text in enumerate(bundle.get("weighted_ranges", [])):
-        range_weights[seat] = {
-            hand: float(weight) for hand, weight in
-            (entry.split(":", 1) for entry in text.split(","))
-        }
+    range_weights = {
+        seat: {combo["label"]: combo["weight"]
+               for combo in parse_weighted_range(text, f"range{seat}")}
+        for seat, text in enumerate(bundle["weighted_ranges"])
+    }
     if set(range_weights) != {0, 1}:
         raise ValueError("both explicit weighted ranges are required")
     for node in decisions:

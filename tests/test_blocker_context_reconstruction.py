@@ -316,3 +316,50 @@ def test_zero_reach_hero_context_keeps_the_supported_result_keys():
     assert context["probabilities"] is None
     assert context["action_conditioned_continuation"] is None
     assert context["actor_combo_continuation_ev"] is None
+
+
+@pytest.mark.parametrize("mutation", ["negative_probability", "wrong_action", "wrong_board", "duplicate_node"])
+def test_conditional_rejects_resealed_invalid_profile(mutation):
+    bundle = _fixture()
+    profile = bundle["profile"]
+    root = next(row for row in profile["decisions"] if row["node"] == 0)
+    if mutation == "negative_probability":
+        root["probabilities"][0][0] = -1.0
+        root["probabilities"][1][0] = 2.0
+        root["probabilities"][2][0] = 0.0
+    elif mutation == "wrong_action":
+        root["action_ids"][0] = "illegal"
+    elif mutation == "wrong_board":
+        profile["board"][0] = "2c"
+    else:
+        profile["decisions"][1]["node"] = root["node"]
+    profile["strategy_hash"] = canonical_profile_hash(profile)
+    with pytest.raises(ValueError):
+        conditional_opponent_actions(
+            bundle["manifest"], profile, bundle["weighted_ranges"], 1, 30, 0
+        )
+
+
+@pytest.mark.parametrize("mutation", ["mask", "probability", "nan_ev", "nan_reach"])
+def test_reconstruction_rejects_malformed_export_rows(mutation):
+    bundle = _fixture()
+    row = bundle["rows"]["nodes"][0]["rows"][0]
+    if mutation == "mask":
+        row["hand_mask"] ^= 1
+    elif mutation == "probability":
+        row["action_probabilities"][0] += 0.1
+    elif mutation == "nan_ev":
+        row["conditional_action_ev"][-1] = float("nan")
+    else:
+        row["reach_weight"] = float("nan")
+    with pytest.raises(ValueError):
+        reconstruct(bundle)
+
+
+def test_reconstruction_uses_canonical_parsed_range_weights():
+    bundle = _fixture()
+    baseline = reconstruct(bundle)
+    bundle["weighted_ranges"][0] = bundle["weighted_ranges"][0].replace(
+        "AsAhQsQh:1", " AsAhQsQh "
+    )
+    assert reconstruct(bundle) == baseline
