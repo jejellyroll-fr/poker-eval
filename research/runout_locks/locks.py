@@ -90,8 +90,14 @@ class _Library:
         if os.name == "nt":
             directories = [str(Path(path).resolve().parent)]
             directories.extend(filter(None, os.environ.get("POKER_EVAL_DLL_DIRECTORIES", "").split(os.pathsep)))
-            directories.extend(directory for directory in os.environ.get("PATH", "").split(os.pathsep)
-                               if directory and Path(directory).is_dir())
+            compiler_bin = os.environ.get("POKER_EVAL_COMPILER_BIN")
+            if compiler_bin:
+                directories.append(compiler_bin)
+            # PATH can contain incompatible copies of MinGW runtime DLLs.
+            # Only use it when the caller supplied no build-time directories.
+            if not compiler_bin and not os.environ.get("POKER_EVAL_DLL_DIRECTORIES"):
+                directories.extend(directory for directory in os.environ.get("PATH", "").split(os.pathsep)
+                                   if directory and Path(directory).is_dir())
             self.dll_directories = [os.add_dll_directory(directory) for directory in dict.fromkeys(directories)]
         self.lib = C.CDLL(path)
         signatures = {
