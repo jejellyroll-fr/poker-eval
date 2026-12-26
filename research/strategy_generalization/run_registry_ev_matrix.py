@@ -477,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--certifier", type=Path, required=True)
     parser.add_argument("--output-root", type=Path,
-                        default=ROOT / "research/strategy_generalization/results/registry-ev-matrix-validated-20261226")
+                        default=ROOT / "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2")
     args = parser.parse_args(argv)
     build_registry_ev_matrices(args.certifier.resolve(), args.output_root.resolve())
     return 0

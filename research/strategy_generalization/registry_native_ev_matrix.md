@@ -62,6 +62,13 @@ its source is recoverable from commit
 `research/strategy_generalization/run_registry_ev_matrix.py`.
 The original generation is not evidence that the shared validator ran.
 The generator refuses to write into the historical results root.
+The separate `registry-ev-matrix-validated-20261226-r2/` generation uses
+the updated shared certificate contract. The first validated generation
+remains unchanged. The reports bind the contract SHA, so the two generations
+have different producer identities even though their root EVs agree. Tests
+validate both generations against the independent oracle and current contract.
+Generation requires a fresh output directory.
+
 The earlier generated evidence, produced with matrix generator SHA-256
 `ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d`, is
 preserved under `results/registry-ev-matrix-v1-prior-generator-20261222/` and

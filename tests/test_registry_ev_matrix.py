@@ -166,11 +166,18 @@ def test_native_certificate_requires_bound_consistent_exact_evidence():
         _validate_exact_certificate(corrupted, "mutated-scope", **expected)
 
 
-def test_validated_generation_binds_every_seat_and_matches_historical_oracle():
+@pytest.mark.parametrize("generation", ["registry-ev-matrix-validated-20261226",
+                                        "registry-ev-matrix-validated-20261226-r2"])
+def test_validated_generation_binds_every_seat_and_matches_historical_oracle(generation):
     data = _load_policies()
-    root = ROOT / "research/strategy_generalization/results/registry-ev-matrix-validated-20261226"
-    generator_hash = hashlib.sha256((ROOT / "research/strategy_generalization/run_registry_ev_matrix.py").read_bytes()).hexdigest()
-    contract_hash = hashlib.sha256((ROOT / "research/strategy_generalization/native_certificate_contract.py").read_bytes()).hexdigest()
+    root = ROOT / "research/strategy_generalization/results" / generation
+    if generation.endswith("-r2"):
+        generator_hash = hashlib.sha256((ROOT / "research/strategy_generalization/run_registry_ev_matrix.py").read_bytes()).hexdigest()
+        contract_hash = hashlib.sha256((ROOT / "research/strategy_generalization/native_certificate_contract.py").read_bytes()).hexdigest()
+    else:
+        # Preserve the producer identities of the first validation generation.
+        generator_hash = "5272a44451285dfeef12aa0457c6b6ea7de8b766d22610c27efa430c3989961c"
+        contract_hash = "e191ef2e774be883cfcd03e37b57acc5db007f6648c40255cc2035025cc92468"
     opponents = dict(data["v1_models"])
     opponents["same_aggregate_different_combo_seat0@v2"] = data["v2_models"]["same_aggregate_different_combo_seat0"]
     max_delta = 0.0
