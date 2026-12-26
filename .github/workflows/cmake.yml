@@ -147,6 +147,15 @@ jobs:
         "CC=$cc" >> $env:GITHUB_ENV
         "CXX=$cxx" >> $env:GITHUB_ENV
     
+    # CMake registers the pytest tests only when pytest is available at
+    # configure time. Install the pinned dependencies before that discovery.
+    - name: Install Python test dependencies
+      if: matrix.preset == 'linux-gcc'
+      shell: bash
+      run: |
+        python3 -m pip install --require-hashes \
+          -r .github/ci/python-tests-requirements.txt
+
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
     
@@ -204,8 +213,6 @@ jobs:
       timeout-minutes: 10
       shell: bash
       run: |
-        python3 -m pip install --require-hashes \
-          -r .github/ci/python-tests-requirements.txt
         # The same rule as the Test step: a pull request skips `slow`.
         exclude=()
         if [ "${{ github.event_name }}" = "pull_request" ]; then
