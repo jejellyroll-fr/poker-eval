@@ -1,0 +1,181 @@
+{
+  "candidate_revisions": [
+    {
+      "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+      "candidate_source": "certified_transfer",
+      "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+    },
+    {
+      "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+      "candidate_source": "same_aggregate_different_combo_seat1",
+      "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+      "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+      "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat1",
+        "revision": "v2"
+      },
+      "registry_status": "REGISTERED_SEAT1_V2",
+      "seat": 1,
+      "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+    },
+    {
+      "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+      "candidate_source": "target_category_argmax",
+      "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+    },
+    {
+      "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+      "candidate_source": "target_solver",
+      "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+    }
+  ],
+  "dependencies": {
+    "matrix_generator_sha256": "ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d",
+    "native_certifier_sha256": "12626e50583ed154d7239c59ea2d55bc63c3a4870a25a3bce183d8cbc0e34a6a",
+    "ordered_range_hashes": [
+      "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+      "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+    ],
+    "python_native_comparison_tolerance_chips": 1e-10,
+    "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+    "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "registry_bound_consumer_sha256": "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db",
+    "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
+    "reproduction_ranges": {
+      "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+      "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
+    },
+    "source_robustness_artifact": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
+    "source_robustness_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+    "tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
+    "tree_manifest_sha256": "5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+  },
+  "ev_matrix": {
+    "candidate_count": 4,
+    "opponent_count": 9,
+    "pair_count": 36,
+    "report_path": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
+    "report_sha256": "b49c9b0d0e9c48e41a780eb68ade46dd77eb7f3d084041e868e9dcea0cd616b2",
+    "root_ev_seats": [
+      0,
+      1
+    ],
+    "root_ev_units": "chips per hand under declared weighted legal private-hand pair distribution",
+    "values_include_native_and_independent_python": true
+  },
+  "independent_reconstruction": {
+    "all_pairs_within_tolerance": true,
+    "max_abs_delta_chips": 1.4210854715202004e-14,
+    "method": "Python exhaustive_pair_policy_values independently enumerates compatible hand pairs, tree actions, and policy probabilities; compares both seats to native exact fixed-policy certificate root values."
+  },
+  "matrix_revision": "v2",
+  "opponent_revisions": [
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "model_id": "certified_transfer_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "model_id": "check_call_passive_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "model_id": "overfold_stress_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+      "revision": "v2"
+    },
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "model_id": "target_category_argmax_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "model_id": "target_mixed_fit_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "model_id": "target_solver_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+      "model_id": "underfold_stress_seat0",
+      "opponent_seat": 0,
+      "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+      "revision": "v1"
+    }
+  ],
+  "profile_count": 36,
+  "report": "research/strategy_generalization/results/registry-ev-matrix-v2/matrix-report.json",
+  "report_sha256": "b49c9b0d0e9c48e41a780eb68ade46dd77eb7f3d084041e868e9dcea0cd616b2",
+  "schema": "pe-555-registry-ev-matrix-dependency-manifest/v1",
+  "source_lineage": {
+    "candidate_origin_solver_convergence": "not inferred from policy files; separate training lineage is not part of this matrix evidence",
+    "historical_source_artifact": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
+    "historical_source_origin_commit": "6659e71d (pre-registry #707 report)",
+    "historical_source_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+    "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+    "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "registry_bound_consumer_sha256": "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db",
+    "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511"
+  },
+  "status": "EXACT_FIXED_POLICY_MATRIX_PYTHON_NATIVE_AGREEMENT"
+}
