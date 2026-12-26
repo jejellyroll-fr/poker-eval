@@ -29,6 +29,12 @@ def test_hybrid_matrix_rejects_missing_intervention_subsets():
         evaluate_hybrid_matrix({}, {}, {"opponent": {}}, ("", ""))
 
 
+def test_historical_model_order_matches_published_v4_matrix():
+    published = (ROOT / "research/strategy_generalization/results/"
+                 "hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json")
+    assert build_report(ROOT)["model_set"] == json.loads(published.read_text())["model_set"]
+
+
 def test_registry_v2_rejects_mismatched_full_policy_identity(monkeypatch):
     import hybrid_policy_discovery as discovery
 

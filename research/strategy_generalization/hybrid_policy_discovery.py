@@ -77,6 +77,14 @@ def _json_digest(value: Any) -> str:
                              ensure_ascii=False, allow_nan=False).encode())
 
 
+def _historical_model_order(models: Mapping[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Keep the passive control last in the published historical matrix."""
+    ordered = dict(models)
+    passive = ordered.pop("check_call_passive_seat0")
+    ordered["check_call_passive_seat0"] = passive
+    return ordered
+
+
 def _rows(profile: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
     decisions = profile.get("decisions")
     _require(isinstance(decisions, list), "policy decisions must be a list")
@@ -550,6 +558,7 @@ def build_report(root: Any) -> dict[str, Any]:
     from opponent_robustness import build_finite_model_set
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    models = _historical_model_order(models)
     result, _ = build_hybrid_report_inputs(
         manifest, target, argmax, transfer, models, ranges
     )
@@ -601,6 +610,7 @@ def write_artifacts(
 
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
     models, _ = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    models = _historical_model_order(models)
     report, candidates = build_hybrid_report_inputs(
         manifest, target, argmax, transfer, models, ranges
     )
