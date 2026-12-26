@@ -97,7 +97,8 @@ def test_certifier_loads_only_expected_profiles_with_matrix_policy_hashes(tmp_pa
         _load_profile_jobs(narrowed, artifact_dir)
 
 
-def _scratch_certification_root(root: Path, output_name="hybrids"):
+def _scratch_certification_root(root: Path, output_name="hybrids",
+                                build_path="build/release/tools"):
     source_matrix, source_profiles = _matrix_and_profile_dir()
     model_id = source_matrix["model_set"][0]
     source_profile = json.loads(
@@ -120,7 +121,7 @@ def _scratch_certification_root(root: Path, output_name="hybrids"):
                      "plo4-solver-two-raise-1-tree-manifest.json")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    build_dir = root / "build/release/tools"
+    build_dir = root / build_path
     build_dir.mkdir(parents=True)
     executable = build_dir / "pe-plo4-certify"
     executable.write_bytes(b"mock executable")
@@ -158,17 +159,19 @@ def _scratch_certification_root(root: Path, output_name="hybrids"):
     return artifact_dir, executable, manifest
 
 
-def test_certification_is_idempotent_and_checkout_path_independent(tmp_path):
+@pytest.mark.parametrize("build_path", ["build/release/tools", "build-economic/tools"])
+def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, build_path):
     ledgers = []
     for name, output_name in (("checkout-a", "hybrids"),
                               ("checkout-b", "alternate-output/location")):
         root = tmp_path / name
         root.mkdir()
-        artifact_dir, executable, manifest = _scratch_certification_root(root, output_name)
+        artifact_dir, executable, manifest = _scratch_certification_root(root, output_name, build_path)
 
         def fake_run(argv, *, cwd, check, capture_output, text,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
+            assert argv[0] == f"./{build_path}/pe-plo4-certify"
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
             assert profile_path.parent == root / "build/hybrid-certification-inputs-v1"
             profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -212,7 +215,7 @@ def test_certification_rejects_noncanonical_executable_before_writing(tmp_path):
     alternate = tmp_path / "build/other/pe-plo4-certify"
     alternate.parent.mkdir()
     shutil.copy2(executable, alternate)
-    with pytest.raises(SolverProfileError, match="release build"):
+    with pytest.raises(SolverProfileError, match="release or economic build"):
         certify(tmp_path, artifact_dir, alternate, workers=1)
     assert not (artifact_dir / "native-certificates").exists()
 
