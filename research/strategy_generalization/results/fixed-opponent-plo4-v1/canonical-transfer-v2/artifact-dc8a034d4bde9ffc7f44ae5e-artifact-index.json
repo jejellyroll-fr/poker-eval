@@ -1,0 +1,31 @@
+{
+  "artifact_id": "v1-profile0-to-v3-profile0",
+  "files": [
+    {
+      "bytes": 9059,
+      "path": "artifact-dc8a034d4bde9ffc7f44ae5e-profile-07aefa5dc37f01003bd33988.json",
+      "sha256": "aea8fcf8088e84f695b6c08f161b0efeac7448a9d2c988bb2324a768c00241a6"
+    },
+    {
+      "bytes": 12295,
+      "path": "artifact-dc8a034d4bde9ffc7f44ae5e-profile-4819970d65b19a5246ed719d.json",
+      "sha256": "d9093130b4cffb1b97fac2384108b3b998d10ac744024559623f4afa77ef6ff0"
+    },
+    {
+      "bytes": 29683,
+      "path": "artifact-dc8a034d4bde9ffc7f44ae5e-tree-manifest.json",
+      "sha256": "b54bd4cff681cef0d6dcfb5df6a4527f64f6063dad5b53c2c31ed6a14a1e8cac"
+    }
+  ],
+  "logical_names": {
+    "certified_transfer": "artifact-dc8a034d4bde9ffc7f44ae5e-profile-07aefa5dc37f01003bd33988.json",
+    "target_solver": "artifact-dc8a034d4bde9ffc7f44ae5e-profile-4819970d65b19a5246ed719d.json",
+    "tree_manifest": "artifact-dc8a034d4bde9ffc7f44ae5e-tree-manifest.json"
+  },
+  "profiles": [
+    "certified_transfer",
+    "target_solver"
+  ],
+  "schema": "pe-555-complete-policy-artifacts/v1",
+  "tree_hash": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3"
+}
