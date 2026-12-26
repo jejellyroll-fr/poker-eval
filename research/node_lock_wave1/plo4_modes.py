@@ -63,7 +63,8 @@ class Game:
             self.n[p] += len(actions)
             self.infos[p][key] = (seq[p], actions, ids)
         parent, old_actions, ids = self.infos[p][key]
-        assert parent == seq[p] and old_actions == actions, "imperfect recall"
+        if parent != seq[p] or old_actions != actions:
+            raise ValueError("imperfect recall")
         children = []
         for action, index in zip(actions, ids):
             next_seq = list(seq)
@@ -188,13 +189,14 @@ def solve_modes():
     A, flows = game.matrices()
     lock = {key: tuple({"fold": 0.8, "call": 0.2, "raise_pot": 0.0}[a] for a in actions)
             for key, (_, actions, _) in game.infos[0].items() if is_lock(key)}
-    assert lock
+    if not lock:
+        raise ValueError("empty lock")
     def solve(flow0, flow1):
         x, lower = maximin(A, flow0, flow1)
         y, neg_upper = maximin(-A.T, flow1, flow0)
         gap = -neg_upper - lower
         return x, y, gap
-    xa, ya, ga = solve(*flows)
+    xa, ya, ga = solve(flows[0], flows[1])
     fa = game.constrain(flows, 0, lock)
     xb, yb, gb = solve(fa, flows[1])
     fixed = game.policy(0, xa)
@@ -228,8 +230,10 @@ def solve_modes():
                 public[k] = {"street": k[0], "history": k[1], "turn": k[2],
                              "river": k[3], "reach": 0.}
             public[k]["reach"] += row["reach"]
-        assert flow_error < 1e-8 and valuation_error < 1e-8 and abs(gap) < 1e-8
-        assert abs(admissible0 - root) < 1e-8 and abs(neg_br1 + root) < 1e-8
+        if not (flow_error < 1e-8 and valuation_error < 1e-8 and abs(gap) < 1e-8):
+            raise ArithmeticError("LP residual exceeds tolerance")
+        if not (abs(admissible0 - root) < 1e-8 and abs(neg_br1 + root) < 1e-8):
+            raise ArithmeticError("admissible deviation exceeds tolerance")
         out[name] = {
             "root_oop_ev_bb": root, "root_ip_ev_bb": -root,
             "lp_primal_dual_gap_bb": gap,

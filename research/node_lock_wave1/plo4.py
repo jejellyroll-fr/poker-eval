@@ -253,7 +253,8 @@ def conditional_ranges():
             row[0] += mass
             row[1][" ".join(a)] += mass
             row[2][" ".join(b)] += mass
-    assert sum(row[0] for row in turns.values()) == 1
+    if sum(row[0] for row in turns.values()) != 1:
+        raise ArithmeticError("turn probability mass differs from one")
     return {turn: {"probability": str(mass),
                    "oop_range": {h: str(w / mass) for h, w in sorted(oop.items())},
                    "ip_range": {h: str(w / mass) for h, w in sorted(ip.items())}}

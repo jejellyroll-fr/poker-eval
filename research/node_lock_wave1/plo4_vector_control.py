@@ -51,8 +51,10 @@ def evaluate(lock, forced=None, hero=None):
                for i in range(2) for j in range(2) if hero is None or i == hero)/(4 if hero is None else 2)
 
 if __name__ == '__main__':
-    assert evaluate(F(1,2)) == F(162161,10240)
-    assert evaluate(F(4,5)) == F(161531,10240)
+    if evaluate(F(1,2)) != F(162161,10240):
+        raise ArithmeticError("reference value at 1/2")
+    if evaluate(F(4,5)) != F(161531,10240):
+        raise ArithmeticError("reference value at 4/5")
     for lock in (.5,.8):
         print(lock, evaluate(lock), 'root Q by combo',
               [[evaluate(lock,(i,a),i) for a in range(2)] for i in range(2)])

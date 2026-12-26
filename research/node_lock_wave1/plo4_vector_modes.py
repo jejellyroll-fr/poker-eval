@@ -33,7 +33,8 @@ class Control(Game):
             self.n[actor] += 2
             infos[key] = (seq[actor], actions, ids)
         parent, old, ids = infos[key]
-        assert parent == seq[actor] and old == actions
+        if parent != seq[actor] or old != actions:
+            raise ValueError("imperfect recall")
         children = []
         for a, action in enumerate(actions):
             ns = list(seq); ns[actor] = ids[a]

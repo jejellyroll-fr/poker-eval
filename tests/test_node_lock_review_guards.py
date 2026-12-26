@@ -12,7 +12,7 @@ from research.node_lock_wave1.plo4_vector_modes import Control
 class EvidenceGuards(unittest.TestCase):
     def test_duplicate_modes_rejected(self):
         line = "mode A iterations 25 root 0 constrained gaps 0 0 unrestricted gaps 0 0\n"
-        with self.assertRaises(AssertionError):
+        with self.assertRaises(ValueError):
             check(line * 3, {"modes": {"A": {"root_oop_ev_bb": 0, "lp_gap_bb": 0}}})
 
     def test_frozen_policy_requires_complete_export(self):
