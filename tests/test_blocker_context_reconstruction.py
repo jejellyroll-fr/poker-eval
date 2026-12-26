@@ -366,7 +366,10 @@ def test_reconstruction_uses_canonical_parsed_range_weights():
 
 
 def test_supplied_range_rejects_board_collision_even_with_matching_hashes():
-    from blocker_context_reconstruction import _validate_supplied_ranges, _weighted_range_hash
+    from blocker_context_reconstruction import (
+        _validate_supplied_ranges,
+        _weighted_range_hash,
+    )
 
     ranges = ["AcAdKhKs:1", "2c3d4h5s:1"]
     manifest = {
