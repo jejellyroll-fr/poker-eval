@@ -18,7 +18,7 @@ from artifact_generation_contract import (
     validate_dependency_closure,
 )
 from economic_sensitivity_pareto import analyze_sensitivity
-from mixed_minimax_regret import load_historical_matrix, write_outputs
+from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_regret
 
 MATRIX = {
     "candidate-a": {"passive": 2.0, "stress": -1.0},
@@ -26,6 +26,8 @@ MATRIX = {
 }
 HISTORICAL_REPORT_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 REGISTRY_REPORT_SHA256 = "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db"
+# Master refreshes model-kind and reproduction metadata without changing the EV matrix.
+CURRENT_REPORT_SHA256 = "6005ffaaf7a238a2b2399214a22613ed7e0cb8828d5d5273e8b73b467c1170a4"
 HISTORICAL_MATRIX_SHA256 = "9cdc3f1fa61a4edbbd6620b9b85dd5359924ea8b9206c0e5b2deb6dce2c45047"
 
 
@@ -50,8 +52,10 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         current_doc_sha256 = document_sha256(payload)
         matrix_sha256 = ev_matrix_sha256(source["candidate_ev_by_model_chips"])
         self.assertEqual(matrix_sha256, HISTORICAL_MATRIX_SHA256)
-        self.assertIn(current_doc_sha256, {HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256})
-        if current_doc_sha256 == REGISTRY_REPORT_SHA256:
+        self.assertIn(current_doc_sha256, {
+            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256
+        })
+        if current_doc_sha256 != HISTORICAL_REPORT_SHA256:
             historical_path = ROOT / (
                 "research/strategy_generalization/results/"
                 "opponent-robustness-v1-historical-"
@@ -69,11 +73,13 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         current_payload = path.read_bytes()
         current = json.loads(current_payload)
         current_doc_sha256 = document_sha256(current_payload)
-        self.assertIn(current_doc_sha256, {HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256})
+        self.assertIn(current_doc_sha256, {
+            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256
+        })
         self.assertEqual(
             ev_matrix_sha256(current["candidate_ev_by_model_chips"]), HISTORICAL_MATRIX_SHA256
         )
-        if current_doc_sha256 == REGISTRY_REPORT_SHA256:
+        if current_doc_sha256 != HISTORICAL_REPORT_SHA256:
             historical_path = ROOT / (
                 "research/strategy_generalization/results/"
                 "opponent-robustness-v1-historical-"
@@ -201,7 +207,10 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             validate_dependency(semantic_ref, bad_current)
 
     def test_legacy_sensitivity_gate_rejects_matrix_equivalent_registry_generation(self):
-        matrix_path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+        matrix_path = ROOT / (
+            "research/strategy_generalization/results/"
+            f"opponent-robustness-v1-historical-{HISTORICAL_REPORT_SHA256}.json"
+        )
         minimax_path = ROOT / "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json"
         scenarios_path = ROOT / "research/strategy_generalization/fixtures/economic-sensitivity-scenarios-v1.json"
         old_bytes = matrix_path.read_bytes()
@@ -222,26 +231,22 @@ class ArtifactGenerationContractTests(unittest.TestCase):
                 analyze_sensitivity(new_path, minimax_path, scenarios_path)
 
             old_mixed_sha = document_sha256(minimax_path.read_bytes())
-            new_result, new_source_sha = load_historical_matrix(new_path)
+            with self.assertRaisesRegex(ValueError, "historical opponent-robustness artifact SHA-256 mismatch"):
+                load_historical_matrix(new_path)
             old_result, old_source_sha = load_historical_matrix(matrix_path)
+            new_source_sha = document_sha256(new_path.read_bytes())
+            new_result = solve_mixed_minimax_regret(registry_doc["candidate_ev_by_model_chips"])
             self.assertNotEqual(new_source_sha, old_source_sha)
             self.assertEqual(new_result["candidate_weights"], old_result["candidate_weights"])
             self.assertEqual(
                 new_result["worst_case_expected_regret_chips"],
                 old_result["worst_case_expected_regret_chips"],
             )
-            mixed_out = Path(temp_dir) / "mixed"
-            write_outputs(new_result, mixed_out)
-            new_mixed_sha = document_sha256(
-                (mixed_out / "mixed-minimax-regret-v1.json").read_bytes()
-            )
-            self.assertNotEqual(new_mixed_sha, old_mixed_sha)
             sensitivity_path = ROOT / "research/strategy_generalization/results/"
             sensitivity_path /= "economic-sensitivity-pareto-v1/economic-sensitivity-pareto-v1.json"
             sensitivity = json.loads(sensitivity_path.read_bytes())
             stored_mixed_sha = sensitivity["source_artifacts"]["mixed_minimax_report"]["sha256"]
             self.assertEqual(stored_mixed_sha, old_mixed_sha)
-            self.assertNotEqual(stored_mixed_sha, new_mixed_sha)
 
             old_contract = _contract(
                 "opponent-robustness", old_doc["schema"], old_bytes,
