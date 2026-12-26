@@ -1,0 +1,379 @@
+{
+  "schema": 1,
+  "solver": "scipy.optimize.linprog highs",
+  "scipy_version": "1.18.1",
+  "game": {
+    "turns": [
+      "2d",
+      "2s"
+    ],
+    "rivers": [
+      "3d",
+      "3s"
+    ],
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "chance": "uniform legal restricted cards conditional on hands",
+    "actions": "check, pot bet, fold, call; one pot raise on river",
+    "lock": "OOP folds 80%, calls 20%, raises 0% after five checks and IP pot on turn 2d",
+    "C": "OOP freezes A behavioral policy at every other decision; zero-parent sequences use uniform"
+  },
+  "scenario_count": 44,
+  "sequences": [
+    545,
+    479
+  ],
+  "infosets": [
+    296,
+    260
+  ],
+  "modes": {
+    "A": {
+      "root_oop_ev_bb": 0.9659090909090908,
+      "root_ip_ev_bb": -0.9659090909090908,
+      "lp_primal_dual_gap_bb": 0.0,
+      "unrestricted_deviation_gain_bb": [
+        -1.1102230246251565e-16,
+        2.220446049250313e-16
+      ],
+      "admissible_deviation_gain_bb": [
+        -1.1102230246251565e-16,
+        2.220446049250313e-16
+      ],
+      "target_path_probability": 0,
+      "flow_residual": 2.220446049250313e-16,
+      "valuation_residual_bb": 4.440892098500626e-16,
+      "information_sets_sha256": "fa00a546c388612dda05eb24a276d91547a512ce078f7b65fd8bc8e7ffefa718",
+      "target_information_sets": []
+    },
+    "B": {
+      "root_oop_ev_bb": 0.7644628099173555,
+      "root_ip_ev_bb": -0.7644628099173555,
+      "lp_primal_dual_gap_bb": -1.887379141862766e-15,
+      "unrestricted_deviation_gain_bb": [
+        2.117768595041323,
+        1.1102230246251565e-16
+      ],
+      "admissible_deviation_gain_bb": [
+        2.220446049250313e-16,
+        1.1102230246251565e-16
+      ],
+      "target_path_probability": 0.04695717505634872,
+      "flow_residual": 4.3021142204224816e-16,
+      "valuation_residual_bb": 5.551115123125783e-16,
+      "information_sets_sha256": "8a4d7b38146d132386ee9ba4db85c84228f5d2f57eaa3f6077e508b2e66448e6",
+      "target_information_sets": [
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3d",
+          "reach": 0.02347858752817436,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -4.999999999999999,
+            -14.999999999999998,
+            -18.600000000000033
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3s",
+          "reach": 0.02347858752817436,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -4.999999999999999,
+            -14.999999999999998,
+            -18.600000000000033
+          ]
+        }
+      ]
+    },
+    "C": {
+      "root_oop_ev_bb": 0.011363636363635899,
+      "root_ip_ev_bb": -0.011363636363635899,
+      "lp_primal_dual_gap_bb": -1.1102230246251565e-16,
+      "unrestricted_deviation_gain_bb": [
+        14.76136363636364,
+        -3.434752482434078e-16
+      ],
+      "admissible_deviation_gain_bb": [
+        2.42861286636753e-17,
+        -3.434752482434078e-16
+      ],
+      "target_path_probability": 0.15909090909090914,
+      "flow_residual": 5.551115123125783e-17,
+      "valuation_residual_bb": 1.0061396160665481e-16,
+      "information_sets_sha256": "72673c77e699a9e4d95e6490f4d35178c9c00d082a3ecd3315cbcd448a5df55b",
+      "target_information_sets": [
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3d",
+          "reach": 0.04318181818181817,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.000000000000002,
+            15.000000000000002
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3s",
+          "reach": 0.04318181818181817,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.000000000000002,
+            15.000000000000002
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3d",
+          "reach": 0.00681818181818191,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.000000000000002,
+            15.000000000000002
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3s",
+          "reach": 0.020454545454545444,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.0,
+            15.0
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "2c",
+            "3h",
+            "5s",
+            "7c"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3d",
+          "reach": 0.022727272727272728,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.000000000000002,
+            15.000000000000002
+          ]
+        },
+        {
+          "player": 0,
+          "street": 2,
+          "hand": [
+            "2c",
+            "3h",
+            "5s",
+            "7c"
+          ],
+          "history": [
+            "check",
+            "check",
+            "check",
+            "check",
+            "check",
+            "bet_pot"
+          ],
+          "turn": "2d",
+          "river": "3s",
+          "reach": 0.022727272727272728,
+          "actions": [
+            "fold",
+            "call",
+            "raise_pot"
+          ],
+          "policy": [
+            0.8,
+            0.2,
+            0.0
+          ],
+          "conditional_action_ev": [
+            -5.0,
+            15.000000000000002,
+            15.000000000000002
+          ]
+        }
+      ]
+    }
+  }
+}
