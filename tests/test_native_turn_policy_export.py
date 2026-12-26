@@ -1,5 +1,7 @@
+import copy
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -147,8 +149,8 @@ class NativeTurnLaneTests(unittest.TestCase):
         output.write_text('{"previous":"complete"}\n')
         completed = subprocess.run(
             [LANE, "--board", "Ac8s6d4h", "--combos", "8",
-             "--iterations", "1", "--turn-policy-export", str(output),
-             "--output", str(output)],
+             "--iterations", "1", "--exploitability-interval", "1",
+             "--turn-policy-export", str(output), "--output", str(output)],
             check=False, capture_output=True, text=True,
         )
         self.assertEqual(completed.returncode, 2, completed.stderr)
@@ -164,7 +166,8 @@ class NativeTurnLaneTests(unittest.TestCase):
             "import os,sys; "
             "os.symlink(sys.argv[2], sys.argv[1] + '.tmp.' + str(os.getpid())); "
             "os.execv(sys.argv[3], [sys.argv[3], '--board', 'Ac8s6d4h', "
-            "'--combos', '8', '--iterations', '1', '--turn-policy-export', sys.argv[1]])"
+            "'--combos', '8', '--iterations', '1', '--exploitability-interval', '1', "
+            "'--turn-policy-export', sys.argv[1]])"
         )
         completed = subprocess.Popen(
             [sys.executable, "-c", script, str(output), str(target), LANE],
@@ -255,6 +258,94 @@ class NativeTurnLaneTests(unittest.TestCase):
                 self._assert_probabilities_close(generated_combo["action_probabilities"],
                                                  canonical_combo["action_probabilities"])
 
+
+    def test_native_rows_validate_and_compose_with_independent_chance(self):
+        root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(root / "research" / "strategy_generalization"))
+        from native_turn_policy_adapter import adapt_native_turn_policy
+        from solver_profile_rows import omaha_best_value
+        from turn_policy_export_contract import TurnPolicyExportError
+        from turn_river_chance import enumerate_turn_river_chance
+
+        output = self.tmp_path / "policy.json"
+        completed = subprocess.run(
+            [LANE, "--board", "Ac8s6d4h", "--combos", "4", "--iterations", "2",
+             "--exploitability-interval", "2", "--turn-policy-export", str(output),
+             "--output", str(self.tmp_path / "report.json")],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        native = json.loads(output.read_text())
+        contract = adapt_native_turn_policy(native)
+        self.assertEqual(contract["provenance_status"], "UNVERIFIED")
+        for change in (
+            lambda d: d.pop("combo_order_contract"),
+            lambda d: d["ranges"][0].update(hash="sha256:" + "0" * 64),
+            lambda d: d["rows"][0]["combo_policy_rows"][0].update(combo_index=999),
+            lambda d: d["rows"][0]["combo_policy_rows"][0].update(present=False),
+            lambda d: d["rows"][0]["combo_policy_rows"][0].update(action_probabilities=[float("nan"), 1]),
+            lambda d: d["rows"][0].update(actor=1 - d["rows"][0]["actor"]),
+        ):
+            mutated = copy.deepcopy(native)
+            change(mutated)
+            with self.assertRaises(TurnPolicyExportError):
+                adapt_native_turn_policy(mutated)
+
+        context = contract["context"]
+        ranges = [r["combos"] for r in context["ranges"]]
+        chance = enumerate_turn_river_chance(native["board"], ranges)
+        nodes = {n["node_id"]: n for n in contract["nodes"]}
+        first = context["first_to_act"]
+        second = 1 - first
+        policies = {
+            node_id: {frozenset(row["cards"][i:i + 2] for i in range(0, 8, 2)):
+                      row["action_probabilities"] for row in node["combo_policy_rows"]}
+            for node_id, node in nodes.items()
+        }
+        def policy(node_id, hand):
+            return policies[node_id][frozenset(hand[i:i + 2] for i in range(0, 8, 2))]
+        def cards(text):
+            return [text[i:i + 2] for i in range(0, len(text), 2)]
+
+        weighted_value = 0.0
+        total_weight = 0.0
+        for pair in chance["pair_rows"]:
+            hands = [pair["seat0_cards"], pair["seat1_cards"]]
+            root_check, root_bet = policy("turn/root", hands[first])
+            check_check, check_bet = policy("turn/check", hands[second])
+            check_fold, check_call = policy("turn/check/bet", hands[first])
+            bet_fold, bet_call = policy("turn/bet", hands[second])
+            branches = [
+                (root_check * check_check, None, [0.0, 0.0]),
+                (root_check * check_bet * check_fold, second,
+                 [native["bet_size"] if i == second else 0.0 for i in range(2)]),
+                (root_check * check_bet * check_call, None, [native["bet_size"]] * 2),
+                (root_bet * bet_fold, first,
+                 [native["bet_size"] if i == first else 0.0 for i in range(2)]),
+                (root_bet * bet_call, None, [native["bet_size"]] * 2),
+            ]
+            self.assertAlmostEqual(math.fsum(b[0] for b in branches), 1.0, places=10)
+            rivers = pair["legal_rivers"]
+            self.assertEqual(len(set(rivers)), 40)
+            self.assertAlmostEqual(pair["conditional_probability_per_legal_river"], 1 / 40)
+            value = 0.0
+            for river in rivers:
+                board = cards(native["board"]) + [river]
+                ranks = [omaha_best_value(tuple(cards(hand)), board) for hand in hands]
+                for probability, winner, bets in branches:
+                    if winner is None:
+                        winner = 0 if ranks[0] > ranks[1] else 1 if ranks[1] > ranks[0] else -1
+                    pot = native["pot"] + sum(bets)
+                    share = 0.5 if winner == -1 else float(winner == 0)
+                    payoff0 = pot * share - native["invested"][0] - bets[0]
+                    payoff1 = pot * (1 - share) - native["invested"][1] - bets[1]
+                    self.assertAlmostEqual(payoff0 + payoff1,
+                                           native["pot"] - sum(native["invested"]), places=10)
+                    value += probability * payoff0 / len(rivers)
+            weighted_value += pair["joint_weight"] * value
+            total_weight += pair["joint_weight"]
+        self.assertGreater(total_weight, 0)
+        self.assertTrue(math.isfinite(weighted_value / total_weight))
 
     def test_turn_policy_export_is_json_for_a_separated_board(self):
         output = self.tmp_path / "turn-policy.json"

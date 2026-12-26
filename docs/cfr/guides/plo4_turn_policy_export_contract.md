@@ -82,6 +82,32 @@ check. The native producer binds policy rows to the same legal-river chance
 semantics within its one-round turn game, but does not produce a multi-street
 composition report or economic comparison.
 
+## Bounded validation and composition
+
+New native exports include `combo_order_contract=canonical_numeric_mask_index/v1`.
+`native_turn_policy_adapter.adapt_native_turn_policy` verifies the ordered
+physical masks and native range hashes, checks all four fixed-bet decisions,
+and translates the rows to the research contract. It rejects missing strategy
+rows and legacy exports without the ordering marker. The returned document
+binds the source export hash and remains `UNVERIFIED` for provenance. Its tree
+declarations follow the fixed-bet specification and have no independent native
+tree attestation.
+
+The adapter limits the Cartesian product to 4,096 pairs, matching the chance
+enumerator. The native integration test composes the turn action probabilities
+with pair-conditional legal rivers and evaluates terminal high hands using the
+independent two-hole/three-board Python oracle. The native export has no river
+betting policy and no root EV certificate. This test establishes bounded
+one-round showdown evaluation, with no claim of multi-street support or
+equilibrium convergence.
+
+The C API provides `pe_plo4_cert_solve_observed_turn_strategy` as a separate
+opt-in entry point. The existing observer structure retains its layout. The
+callback receives borrowed action-major buffers for the duration of the call
+and can abort by returning nonzero. Temporary output is created exclusively,
+so a pre-existing temporary file or symlink causes failure. Identical report
+and export paths are rejected.
+
 ## Research export contract
 
 `research/strategy_generalization/turn_policy_export_contract.py` remains a
