@@ -24,6 +24,7 @@ from native_certificate_contract import (
     CertificateContractError,
     validate_native_plo4_certificate,
 )
+from opponent_model_registry import reference_for_policy_hash, resolve_registry_ref
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError, canonical_profile_hash
 
@@ -36,7 +37,16 @@ _MODEL_KINDS = {
     "underfold_stress_seat0": "constructed_stress_policy",
     "same_aggregate_different_combo_seat0": "constructed_policy",
     "check_call_passive_seat0": "constructed_policy",
+    "target_solver_seat1": "persisted_policy",
+    "target_mixed_fit_seat1": "persisted_policy",
+    "target_category_argmax_seat1": "persisted_policy",
+    "certified_transfer_seat1": "persisted_policy",
+    "overfold_stress_seat1": "constructed_stress_policy",
+    "underfold_stress_seat1": "constructed_stress_policy",
+    "check_call_passive_seat1": "constructed_policy",
 }
+
+_REGISTRY_ARTIFACT = "research/strategy_generalization/results/opponent-model-registry-v1.json"
 
 
 def _validate_profile(profile: dict[str, Any], reference: dict[str, Any], label: str) -> None:
@@ -98,8 +108,7 @@ def _fold_scaled_policy(
 
 def _aggregate_preserving_policy(
     profile: dict[str, Any], seat: int, ranges_text: tuple[str, str], *,
-    node_id: int = 30, first_combo: int = 0, second_combo: int = 1,
-    delta: float = 0.05,
+    node_id: int, first_combo: int, second_combo: int, delta: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Shift fold/call mass between combos while preserving weighted totals."""
     result = copy.deepcopy(profile)
@@ -166,6 +175,7 @@ def build_finite_model_set(
     category_argmax: dict[str, Any],
     transfer: dict[str, Any],
     ranges_text: tuple[str, str],
+    registry: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build target-solver, fitted, transfer and explicit stress policies."""
     for label, profile in (("target_solver", reference), ("target_mixed", mixed),
@@ -174,7 +184,20 @@ def build_finite_model_set(
         _validate_profile(profile, reference, label)
     overfold = _fold_scaled_policy(reference, 0, multiplier=1.5, model_id="overfold_stress")
     underfold = _fold_scaled_policy(reference, 0, multiplier=0.5, model_id="underfold_stress")
-    same_aggregate, metadata = _aggregate_preserving_policy(reference, 0, ranges_text)
+    if registry is None:
+        registry_path = Path(__file__).parent / "results" / "opponent-model-registry-v1.json"
+        registry = json.loads(registry_path.read_text())
+    ref = {"model_id": "same_aggregate_different_combo_seat0", "revision": "v1"}
+    entry = resolve_registry_ref(registry, ref)
+    parameters = entry["parameters"]
+    same_aggregate, metadata = _aggregate_preserving_policy(
+        reference, 0, ranges_text, node_id=int(parameters["node_id"]),
+        first_combo=int(parameters["combo_indices"][0]),
+        second_combo=int(parameters["combo_indices"][1]),
+        delta=float(entry["effective_perturbation"]),
+    )
+    if same_aggregate["strategy_hash"] != entry["full_policy_artifact_hash"]:
+        raise SolverProfileError("registry v1 policy does not match regenerated aggregate model")
     passive = _check_call_passive_policy(reference, 0)
     models = {
         "target_solver_seat0": reference,
@@ -277,12 +300,14 @@ def evaluate_finite_opponent_set(
 def write_combined_profile_documents(root: Path, destination: Path) -> int:
     """Write every combined candidate/model profile for native CLI checks."""
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(root)
+    registry = json.loads((root / _REGISTRY_ARTIFACT).read_text(encoding="utf-8"))
     models, _aggregate_check = build_finite_model_set(
         target,
         _mixed,
         argmax,
         transfer,
         ranges,
+        registry,
     )
     candidates = {
         "target_solver": target,
@@ -305,8 +330,21 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
     """Verify saved native JSON outputs against all persisted candidate/model pairs."""
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     expected = artifact["native_certification"]["profiles"]
-    if not expected:
+    # The ledger cannot define its own completeness: it must cover exactly the
+    # published matrix, and agree with it cell by cell.
+    matrix = artifact.get("candidate_ev_by_model_chips")
+    cells = {
+        f"{candidate_id}__vs__{model_id}": value
+        for candidate_id, row in (matrix.items() if isinstance(matrix, Mapping) else ())
+        for model_id, value in (row.items() if isinstance(row, Mapping) else ())
+    }
+    if not expected and not cells:
         raise SolverProfileError("persisted native ledger declares no certificates")
+    if not cells or not isinstance(expected, Mapping) or set(expected) != set(cells):
+        raise SolverProfileError("native ledger does not cover every candidate and model of the EV matrix")
+    for profile_id, record in expected.items():
+        if record.get("python_hero_root_ev_chips") != cells[profile_id]:
+            raise SolverProfileError(f"published EV matrix differs from the native ledger for {profile_id}")
     verified = 0
     maximum_delta = 0.0
     for profile_id, record in expected.items():
@@ -493,11 +531,30 @@ def load_fixture(root: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, A
 
 def build_report(root: Any) -> dict[str, Any]:
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(root)
-    models, aggregate_check = build_finite_model_set(target, mixed, argmax, transfer, ranges)
+    registry = json.loads((root / _REGISTRY_ARTIFACT).read_text(encoding="utf-8"))
+    models, aggregate_check = build_finite_model_set(
+        target, mixed, argmax, transfer, ranges, registry
+    )
     candidates = {"target_solver": target, "target_category_argmax": argmax,
                   "certified_transfer": transfer}
     report = evaluate_finite_opponent_set(manifest, target, candidates, models, ranges)
+    registry_refs = {}
+    for model_id, model in models.items():
+        try:
+            registry_refs[model_id] = reference_for_policy_hash(registry, model["strategy_hash"])
+        except ValueError as exc:
+            raise SolverProfileError(
+                f"opponent model lacks an immutable registry revision: {model_id}"
+            ) from exc
     report["opponent_model_policy_documents"] = models
+    report["opponent_model_registry"] = {
+        "artifact": _REGISTRY_ARTIFACT,
+        "schema": registry["schema"],
+        "model_revisions": registry_refs,
+    }
+    report["model_provenance"]["same_aggregate_different_combo_seat0"]["registry_ref"] = registry_refs[
+        "same_aggregate_different_combo_seat0"
+    ]
     report["native_certification"] = _persisted_native_ledger(
         root, target, candidates, models, report["candidate_ev_by_model_chips"]
     )
