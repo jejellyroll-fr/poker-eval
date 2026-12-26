@@ -153,6 +153,17 @@ def test_dominated_near_tie_is_excluded_and_support_matches_positive_weights():
     assert result["strictly_dominated_candidates_excluded"] == ["z_bad"]
 
 
+def test_weak_dominance_with_tied_model_is_not_reported_as_strict():
+    result = solve_mixed_minimax_regret({
+        "best": {"m0": 2.0, "m1": 1.0},
+        "weak": {"m0": 1.0, "m1": 1.0},
+        "strict": {"m0": 0.0, "m1": 0.0},
+    })
+    assert result["weakly_dominated_candidates_excluded"] == ["strict", "weak"]
+    assert result["strictly_dominated_candidates_excluded"] == ["strict"]
+    assert result["candidate_weights"] == {"best": 1.0, "strict": 0.0, "weak": 0.0}
+
+
 def test_duplicate_columns_and_constant_column_shifts_preserve_solution():
     matrix = {
         "a": {"m0": -2.0, "m1": 1.0},

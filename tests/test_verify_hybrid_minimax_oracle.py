@@ -92,6 +92,32 @@ def test_source_matrix_binding_is_required_and_must_match():
         require_matrix_binding(solution, "different")
 
 
+def test_oracle_rejects_negative_mass_and_duplicate_identities():
+    matrix, solution = fixture()
+    broken = deepcopy(solution)
+    broken["candidate_ids"].append("A")
+    with pytest.raises(OracleError, match="candidate identity"):
+        verify(matrix, broken)
+    broken = deepcopy(solution)
+    broken["opponent_model_ids"].append("passive")
+    with pytest.raises(OracleError, match="opponent identity"):
+        verify(matrix, broken)
+    broken = deepcopy(solution)
+    broken["candidate_weights"] = {"A": 1.0 + 1e-12, "B": -1e-12}
+    with pytest.raises(OracleError, match="primal mixture is infeasible"):
+        verify(matrix, broken)
+    with pytest.raises(OracleError, match="dual witness is infeasible"):
+        verify(matrix, solution, dual_witness={"passive": 1.0 + 1e-12, "overfold": -1e-12})
+
+
+def test_oracle_rejects_corrupted_reported_model_regret():
+    matrix = {"A": {"m0": 10.0, "m1": 0.0}, "B": {"m0": 0.0, "m1": 10.0}}
+    solution = solve_mixed_minimax_regret(matrix)
+    solution["expected_regret_by_model_chips"]["m0"] += 1
+    with pytest.raises(OracleError, match="reported mixture regret differs"):
+        verify({"candidate_ev_by_model_chips": matrix}, solution)
+
+
 def test_oracle_verifies_three_candidate_three_model_optimum_with_dual_witness():
     candidates = ("c0", "c1", "c2")
     models = ("m0", "m1", "m2")
@@ -130,6 +156,7 @@ def test_oracle_accepts_primal_support_spanning_equivalent_candidates():
     solution = solve_mixed_minimax_regret(matrix)
     assert solution["equivalent_candidate_groups"] == [["A", "A-copy"]]
     solution["candidate_weights"] = {"A": 0.25, "A-copy": 0.25, "B": 0.5}
+    solution["support"] = ["A", "A-copy", "B"]
     result = verify({"candidate_ev_by_model_chips": matrix}, solution)
     assert result["verdict"] == "VERIFIED"
     assert result["primal_dual_gap_chips"] == pytest.approx(0.0, abs=1e-12)
@@ -167,11 +194,16 @@ def test_expanded_matrix_certificate_count_tracks_hybrid_candidates_and_models(t
 
     # v4 keeps the same semantic identity when JSON whitespace/key order changes,
     # while the full byte digest remains bound to the exact input file.
-    report["schema"] = "pe-hybrid-policy-ev-matrix/v4"
-    artifact.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    _, v4_provenance = load_matrix(artifact)
-    assert v4_provenance["semantic_sha256"] == provenance["semantic_sha256"]
-    assert v4_provenance["sha256"] != provenance["sha256"]
+    v4_source = RESULTS / "hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json"
+    _, original_v4 = load_matrix(v4_source)
+    v4_dir = tmp_path / "v4"
+    v4_dir.mkdir()
+    (v4_dir / "native-certificates").symlink_to(v4_source.parent / "native-certificates", target_is_directory=True)
+    v4_copy = v4_dir / v4_source.name
+    v4_copy.write_text(json.dumps(json.loads(v4_source.read_text()), indent=1), encoding="utf-8")
+    _, v4_provenance = load_matrix(v4_copy)
+    assert v4_provenance["semantic_sha256"] == original_v4["semantic_sha256"]
+    assert v4_provenance["sha256"] != original_v4["sha256"]
 
     report["native_certificates"]["native_certificate_count"] = 2
     artifact.write_text(json.dumps(report), encoding="utf-8")

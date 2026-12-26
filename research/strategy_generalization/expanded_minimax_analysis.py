@@ -6,6 +6,8 @@ import argparse
 import csv
 import hashlib
 import json
+import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,68 @@ from mixed_minimax_regret import (
 )
 
 HISTORICAL = ("target_solver", "target_category_argmax", "certified_transfer")
+
+
+def _validate_native_bindings(path: Path, report: dict, matrix: dict, ledger: dict) -> None:
+    """Check the v3/v4 source identity and each published native certificate.
+
+    Older generations predate the current canonical source digest. Their bytes
+    remain historical and are bound by the full matrix hash in the output.
+    """
+    if report["schema"] not in {"pe-hybrid-policy-ev-matrix/v3", "pe-hybrid-policy-ev-matrix/v4"}:
+        return
+    derived = {"native_certificates", "delta_vs_argmax_chips", "absolute_delta_vs_argmax_chips",
+               "delta_semantics", "weak_dominance", "finite_model_ev_equivalence_classes",
+               "report_correction"}
+    source = {key: value for key, value in report.items() if key not in derived}
+    canonical = json.dumps(source, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                           allow_nan=False).encode("utf-8")
+    if hashlib.sha256(canonical).hexdigest() != ledger.get("source_matrix_sha256"):
+        raise ValueError(f"native certificate source matrix digest differs: {path}")
+    combined = report.get("combined_policy_hashes", {})
+    expected_candidates = {"none", "A", "B", "C", "AB", "AC", "BC", "ABC"}
+    if (set(report["candidate_policy_hashes"]) != expected_candidates
+            or not all(isinstance(model, str) and re.fullmatch(r"[A-Za-z0-9_@-]+", model)
+                       for model in report["model_set"])):
+        raise ValueError(f"native certificate candidate or model identity differs: {path}")
+    deltas = []
+    for record in ledger["certificates"]:
+        candidate, model = record["candidate"], record["model"]
+        expected = matrix[candidate][model]
+        if (record.get("policy_sha256") != combined.get(candidate, {}).get(model)
+                or not record.get("policy_sha256")
+                or record.get("python_ev_chips") != expected):
+            raise ValueError(f"native certificate policy or EV binding differs: {candidate}/{model}")
+        native = record.get("native_ev_chips")
+        delta = record.get("abs_delta_chips")
+        if (not isinstance(native, (int, float)) or not math.isfinite(native)
+                or not isinstance(delta, (int, float)) or not math.isfinite(delta)
+                or delta != abs(native - expected) or delta > 1e-9):
+            raise ValueError(f"native certificate EV delta differs: {candidate}/{model}")
+        expected_path = f"native-certificates/hybrid-{candidate}__vs__{model}.json"
+        if record.get("certificate_path") != expected_path:
+            raise ValueError(f"native certificate path differs: {candidate}/{model}")
+        certificate_path = path.parent / expected_path
+        if not certificate_path.is_file():
+            raise ValueError(f"native certificate is missing: {candidate}/{model}")
+        raw = certificate_path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != record.get("certificate_sha256"):
+            raise ValueError(f"native certificate digest differs: {candidate}/{model}")
+        certificate = json.loads(raw)
+        scope = certificate.get("exactness_scope", {})
+        chips = certificate.get("policy_value", {}).get("chips", [])
+        if (certificate.get("strategy_hash") != record["policy_sha256"]
+                or certificate.get("verdict") != "certified"
+                or certificate.get("converged") is not True
+                or certificate.get("schema") != "pe-plo4-tree-certification/v1"
+                or certificate.get("mode") != "exact" or certificate.get("guarantee") != "nash"
+                or scope.get("br_mode") != "exact_best_response"
+                or scope.get("all_legal_deviations") is not True
+                or len(chips) != 2 or chips[1] != native):
+            raise ValueError(f"native certificate contents differ: {candidate}/{model}")
+        deltas.append(delta)
+    if not deltas or max(deltas) != ledger.get("max_abs_python_vs_native_root_delta_chips"):
+        raise ValueError(f"native certificate maximum delta differs: {path}")
 
 
 def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]]:
@@ -65,6 +129,7 @@ def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]
             or ledger.get("native_certificate_count") != expected
             or len(certificates) != expected or certified_pairs != expected_pairs):
         raise ValueError(f"hybrid matrix native certification incomplete: {path}")
+    _validate_native_bindings(path, report, matrix, ledger)
     candidate_hashes = {**hybrid_hashes, **source_hashes}
     return matrix, {
         **_artifact_reference(path), "sha256": hashlib.sha256(raw).hexdigest(),

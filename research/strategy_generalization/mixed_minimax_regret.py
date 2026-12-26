@@ -134,20 +134,24 @@ def solve_mixed_minimax_regret(
         for candidate, row in regrets.items()
     }
 
-    # Equal EV rows are one LP point: the last name of each group represents it,
-    # which is also the lexicographically smallest weight vector. A strictly
-    # dominated policy cannot improve any component of the minimax objective.
+    # Equal EV rows are one LP point: use the last name of each group for a
+    # deterministic representative. A weakly
+    # dominated policy can be replaced without worsening any model's regret.
     rows_by_values: dict[tuple[float, ...], list[str]] = {}
     for candidate in candidates:
         rows_by_values.setdefault(tuple(values[candidate][model] for model in model_ids), []).append(candidate)
     equivalence_classes = [members for members in rows_by_values.values() if len(members) > 1]
-    dominated = {candidate for candidate in candidates if any(
+    weakly_dominated = {candidate for candidate in candidates if any(
         all(values[other][model] >= values[candidate][model] for model in model_ids)
         and any(values[other][model] > values[candidate][model] for model in model_ids)
         for other in candidates
     )}
+    strictly_dominated = {candidate for candidate in candidates if any(
+        all(values[other][model] > values[candidate][model] for model in model_ids)
+        for other in candidates
+    )}
     active_candidates = [members[-1] for members in rows_by_values.values()
-                         if members[-1] not in dominated]
+                         if members[-1] not in weakly_dominated]
     max_support = min(len(active_candidates), len(model_ids))
     vertex_systems = len(active_candidates) + sum(
         math.comb(len(active_candidates), support_size)
@@ -248,7 +252,8 @@ def solve_mixed_minimax_regret(
         "enumerated_vertex_systems": vertex_systems,
         "enumeration_systems": vertex_systems,
         "enumeration_system_limit": MAX_ENUMERATION_SYSTEMS,
-        "strictly_dominated_candidates_excluded": sorted(dominated),
+        "strictly_dominated_candidates_excluded": sorted(strictly_dominated),
+        "weakly_dominated_candidates_excluded": sorted(weakly_dominated),
         "finite_ev_equivalence_classes": equivalence_classes,
         "equivalent_candidate_groups": equivalence_classes,
         "limitations": ["Finite candidate and declared opponent-model family only.",

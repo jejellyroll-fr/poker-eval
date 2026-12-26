@@ -334,6 +334,9 @@
       "active_model_gap_chips": 9.667923668160841e-11,
       "relative": 1e-12
     },
+    "weakly_dominated_candidates_excluded": [
+      "target_solver"
+    ],
     "worst_case_expected_regret_chips": 0.9572201651644398
   },
   "limitations": [
@@ -539,13 +542,6 @@
   "regret_improvement_vs_best_pure_fraction": 0.34445872106286407,
   "schema": "pe-mixed-minimax-regret/v2",
   "strictly_dominated_candidates_excluded": [
-    "AB",
-    "ABC",
-    "AC",
-    "B",
-    "BC",
-    "C",
-    "certified_transfer",
     "target_solver"
   ],
   "support": [
@@ -571,5 +567,15 @@
     "target_category_argmax": 6.717294411671478,
     "target_solver": 0.0
   },
+  "weakly_dominated_candidates_excluded": [
+    "AB",
+    "ABC",
+    "AC",
+    "B",
+    "BC",
+    "C",
+    "certified_transfer",
+    "target_solver"
+  ],
   "worst_case_expected_regret_chips": 0.5346821938886245
 }

@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "research/strategy_generalization/results"
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
+from expanded_minimax_analysis import load_matrix
 from mixed_minimax_regret import solve_mixed_minimax_regret
 from verify_hybrid_minimax_oracle import require_matrix_binding, verify
 
@@ -43,3 +44,37 @@ def test_current_solver_output_passes_the_current_oracle():
     matrix = {"a": {"x": 10.0, "y": 0.0}, "b": {"x": 0.0, "y": 10.0}}
     report = {"candidate_ev_by_model_chips": matrix}
     assert verify(report, solve_mixed_minimax_regret(matrix))["verdict"] == "VERIFIED"
+
+
+@pytest.mark.parametrize("mutation, message", [
+    ("matrix", "source matrix digest differs"),
+    ("policy", "policy or EV binding differs"),
+    ("python_ev", "policy or EV binding differs"),
+    ("native_ev", "EV delta differs"),
+    ("path", "certificate path differs"),
+    ("certificate", "certificate digest differs"),
+])
+def test_v4_rejects_mutated_native_evidence(tmp_path, mutation, message):
+    import json
+
+    source = RESULTS / "hybrid-policy-discovery-v4/hybrid-policy-ev-matrix-v4.json"
+    report = json.loads(source.read_text())
+    record = report["native_certificates"]["certificates"][0]
+    if mutation == "matrix":
+        report["candidate_ev_by_model_chips"][record["candidate"]][record["model"]] += 1
+    elif mutation == "policy":
+        record["policy_sha256"] = "sha256:wrong"
+    elif mutation == "python_ev":
+        record["python_ev_chips"] += 1
+    elif mutation == "native_ev":
+        record["native_ev_chips"] += 1
+    elif mutation == "path":
+        record["certificate_path"] = "../outside.json"
+    elif mutation == "certificate":
+        certificate = tmp_path / record["certificate_path"]
+        certificate.parent.mkdir(parents=True)
+        certificate.write_text("{}")
+    path = tmp_path / source.name
+    path.write_text(json.dumps(report))
+    with pytest.raises(ValueError, match=message):
+        load_matrix(path)

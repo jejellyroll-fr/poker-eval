@@ -66,6 +66,6 @@
   },
   "relative_tolerance": 1e-09,
   "schema": "pe-independent-hybrid-minimax-oracle/v1",
-  "solution_sha256": "8b6b03349c3fd16003348267b05358b07edfd90fffb5e985cdbe8f3748ff37c4",
+  "solution_sha256": "8de378714a93115a27fb9b63e0415ded6e0615c7a72d40c2ed792302ec9f2d46",
   "verdict": "VERIFIED"
 }

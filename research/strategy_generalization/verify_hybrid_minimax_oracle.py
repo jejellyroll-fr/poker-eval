@@ -47,6 +47,8 @@ def require_matrix_binding(solution: dict[str, Any], matrix_sha: str) -> None:
 
 
 def _exact(value: Any, label: str) -> Fraction:
+    _require(isinstance(value, (int, float)) and not isinstance(value, bool),
+             f"{label} is not a finite number")
     try:
         number = float(value)
     except (TypeError, ValueError, OverflowError) as error:
@@ -66,10 +68,11 @@ def _distribution(values: dict[str, Any], label: str, tolerance: Fraction) -> di
     """Return the exactly normalized distribution behind rounded probabilities."""
     _require(bool(values), f"{label} is empty")
     exact = {key: _exact(value, label) for key, value in values.items()}
-    _require(all(value >= -tolerance for value in exact.values()), f"{label} is infeasible")
+    _require(all(value >= 0 for value in exact.values()), f"{label} is infeasible")
     _require(abs(sum(exact.values()) - 1) <= tolerance, f"{label} does not sum to one")
     clipped = {key: max(value, Fraction(0)) for key, value in exact.items()}
     total = sum(clipped.values())
+    _require(total > 0, f"{label} has zero mass")
     return {key: value / total for key, value in clipped.items()}
 
 
@@ -82,7 +85,7 @@ def verify(
 ) -> dict[str, Any]:
     """Certify a mixture by weak duality; `tolerance` is relative."""
     relative = _exact(tolerance, "tolerance")
-    _require(relative >= 0, "tolerance must be nonnegative")
+    _require(0 <= relative < 1, "tolerance must be in [0, 1)")
 
     def close(reported: Any, expected: Fraction, label: str) -> bool:
         return abs(_exact(reported, label) - expected) <= relative * abs(expected)
@@ -97,9 +100,9 @@ def verify(
                  for value in row.values()), "EV matrix contains nonfinite values")
     exact = {candidate: {model: _exact(values[candidate][model], f"EV {candidate}/{model}")
                          for model in models} for candidate in candidates}
-    _require(set(solution.get("candidate_ids", [])) == set(candidates),
+    _require(sorted(solution.get("candidate_ids", [])) == candidates,
              "candidate identity set differs")
-    _require(set(solution.get("opponent_model_ids", [])) == set(models),
+    _require(sorted(solution.get("opponent_model_ids", [])) == models,
              "opponent identity set differs")
     for candidate in candidates:
         _require(set(solution["candidate_ev_by_model_chips"][candidate]) == set(models),
@@ -133,6 +136,14 @@ def verify(
         for model in models
     }
     primal_objective = max(primal_by_model.values())
+    if solution.get("schema") == "pe-mixed-minimax-regret/v2":
+        _require(set(solution.get("support", [])) == {c for c, w in weights.items() if w > 0},
+                 "reported primal support differs")
+        reported_by_model = solution.get("expected_regret_by_model_chips", {})
+        _require(set(reported_by_model) == set(models), "reported regret model identity differs")
+        for model in models:
+            _require(close(reported_by_model[model], primal_by_model[model], f"mixture regret {model}"),
+                     f"reported mixture regret differs for {model}")
     objective = float(solution["worst_case_expected_regret_chips"])
     _require(math.isfinite(objective) and objective >= 0.0, "reported objective is invalid")
     _require(close(objective, primal_objective,
