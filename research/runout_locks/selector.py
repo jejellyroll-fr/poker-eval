@@ -95,6 +95,29 @@ class Selection:
     actor_known_hand: tuple[str, ...] = ()
 
 
+def load_native_library(path: str):
+    """Keep Windows DLL directory handles alive while the library is in use."""
+    import os
+    from pathlib import Path
+
+    handles = []
+    if os.name == "nt":
+        directories = [str(Path(path).resolve().parent)]
+        directories.extend(filter(None, os.environ.get("POKER_EVAL_DLL_DIRECTORIES", "").split(os.pathsep)))
+        root = os.environ.get("POKER_EVAL_DLL_ROOT")
+        if root:
+            directories.extend(str(parent) for parent in sorted(
+                {dll.parent for dll in Path(root).rglob("*.dll")}))
+        compiler_bin = os.environ.get("POKER_EVAL_COMPILER_BIN")
+        if compiler_bin:
+            directories.append(compiler_bin)
+        if not compiler_bin and not os.environ.get("POKER_EVAL_DLL_DIRECTORIES") and not root:
+            directories.extend(directory for directory in os.environ.get("PATH", "").split(os.pathsep)
+                               if directory and Path(directory).is_dir())
+        handles = [os.add_dll_directory(directory) for directory in dict.fromkeys(directories)]
+    return ctypes.CDLL(path), handles
+
+
 class NativeTextures:
     """Call the existing #149 board texture ID at LARGE granularity.
 
@@ -105,7 +128,7 @@ class NativeTextures:
     identity = "pe_board_texture_id/large/v1"
 
     def __init__(self, library: str):
-        self.library = ctypes.CDLL(library)
+        self.library, self.dll_directories = load_native_library(library)
         self.function = self.library.pe_board_texture_id
         self.function.argtypes = (ctypes.c_uint64, ctypes.c_int)
         self.function.restype = ctypes.c_uint64

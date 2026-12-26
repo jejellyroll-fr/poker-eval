@@ -1084,7 +1084,7 @@ if(Python3_Interpreter_FOUND)
                 COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
             set_tests_properties(pe_ordered_river_native PROPERTIES
                 LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
-                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
             if(ENABLE_SANITIZERS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
                 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
@@ -1110,6 +1110,7 @@ if(Python3_Interpreter_FOUND)
             list(APPEND wave2_pytest_env
                 "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
                 "POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>"
+                "POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src"
                 "POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
                 "PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
         endif()

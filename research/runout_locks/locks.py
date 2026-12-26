@@ -18,7 +18,7 @@ from research.strategic_constraints.analysis_contract import (
     stable_infoset_key,
 )
 
-from .selector import Selection, Snapshot, resolve
+from .selector import Selection, Snapshot, load_native_library, resolve
 
 PE_INFOSET_LOCKED = 1
 PE_VALUES_LOCKED = 3
@@ -83,23 +83,7 @@ class _Meta(C.Structure):
 
 class _Library:
     def __init__(self, path: str):
-        import os
-        from pathlib import Path
-
-        self.dll_directories = []
-        if os.name == "nt":
-            directories = [str(Path(path).resolve().parent)]
-            directories.extend(filter(None, os.environ.get("POKER_EVAL_DLL_DIRECTORIES", "").split(os.pathsep)))
-            compiler_bin = os.environ.get("POKER_EVAL_COMPILER_BIN")
-            if compiler_bin:
-                directories.append(compiler_bin)
-            # PATH can contain incompatible copies of MinGW runtime DLLs.
-            # Only use it when the caller supplied no build-time directories.
-            if not compiler_bin and not os.environ.get("POKER_EVAL_DLL_DIRECTORIES"):
-                directories.extend(directory for directory in os.environ.get("PATH", "").split(os.pathsep)
-                                   if directory and Path(directory).is_dir())
-            self.dll_directories = [os.add_dll_directory(directory) for directory in dict.fromkeys(directories)]
-        self.lib = C.CDLL(path)
+        self.lib, self.dll_directories = load_native_library(path)
         signatures = {
             "pe_storage_create": ([C.c_size_t], C.c_void_p),
             "pe_storage_destroy": ([C.c_void_p], None),
