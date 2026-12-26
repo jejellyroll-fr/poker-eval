@@ -48,7 +48,7 @@
     "target_solver": 0.0
   },
   "enumerated_vertex_systems": 30,
-  "enumeration_system_limit": 250000,
+  "enumeration_system_limit": 200000,
   "enumeration_systems": 30,
   "equivalent_candidate_groups": [],
   "exact_vertex_enumeration": true,
