@@ -48,6 +48,23 @@ def _contract(artifact_id, schema, payload, projections, dependencies=(), revisi
     )
 
 
+def _malformed_contract_fields(source):
+    paths = (
+        ("artifact", "id"), ("artifact", "schema"), ("artifact", "path"),
+        ("artifact", "document_sha256"), ("producer", "name"),
+        ("producer", "revision"), ("semantic_projections", "ev", "schema"),
+        ("semantic_projections", "ev", "sha256"),
+    )
+    for path in paths:
+        for value in (None, "", "  \t", 12, []):
+            malformed = copy.deepcopy(source)
+            parent = malformed
+            for part in path[:-1]:
+                parent = parent[part]
+            parent[path[-1]] = value
+            yield path, value, malformed
+
+
 class ArtifactGenerationContractTests(unittest.TestCase):
     def test_historical_document_and_numeric_matrix_have_distinct_fixed_fingerprints(self):
         path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
@@ -325,6 +342,12 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         Draft202012Validator.check_schema(schema)
         validator = Draft202012Validator(schema)
         source = _contract("source", "source/v1", b"source", {"ev": ("ev/v1", MATRIX)})
+        self.assertTrue(validator.is_valid(source))
+        for path, value, malformed in _malformed_contract_fields(source):
+            with self.subTest(path=path, value=value):
+                self.assertFalse(validator.is_valid(malformed))
+                with self.assertRaises(ArtifactContractError):
+                    validate_dependency_closure(malformed, {})
         for policy in ("document_exact", "semantic_projection"):
             ref = dependency_reference(source, role="source", projection="ev", compatibility=policy)
             valid = _contract("consumer", "consumer/v1", b"consumer", {}, [ref])
@@ -411,34 +434,12 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         with self.assertRaises(ArtifactContractError):
             dependency_reference(source, role="source", compatibility=[])
 
-    def test_schema_and_closure_reject_malformed_contract_fields(self):
-        from jsonschema import Draft202012Validator
-
-        schema_path = ROOT / (
-            "research/strategy_generalization/schemas/"
-            "artifact-generation-contract-v1.schema.json"
-        )
-        validator = Draft202012Validator(json.loads(schema_path.read_bytes()))
+    def test_closure_rejects_malformed_contract_fields(self):
         source = _contract("source", "source/v1", b"source", {"ev": ("ev/v1", MATRIX)})
-        self.assertTrue(validator.is_valid(source))
         validate_dependency_closure(source, {})
-        paths = (
-            ("artifact", "id"), ("artifact", "schema"), ("artifact", "path"),
-            ("artifact", "document_sha256"), ("producer", "name"),
-            ("producer", "revision"), ("semantic_projections", "ev", "schema"),
-            ("semantic_projections", "ev", "sha256"),
-        )
-        for path in paths:
-            for value in (None, "", "  \t", 12, []):
-                with self.subTest(path=path, value=value):
-                    malformed = copy.deepcopy(source)
-                    parent = malformed
-                    for part in path[:-1]:
-                        parent = parent[part]
-                    parent[path[-1]] = value
-                    self.assertFalse(validator.is_valid(malformed))
-                    with self.assertRaises(ArtifactContractError):
-                        validate_dependency_closure(malformed, {})
+        for path, value, malformed in _malformed_contract_fields(source):
+            with self.subTest(path=path, value=value), self.assertRaises(ArtifactContractError):
+                validate_dependency_closure(malformed, {})
 
     def test_dependency_cycle_is_rejected(self):
         first = _contract("first", "source/v1", b"first", {})
