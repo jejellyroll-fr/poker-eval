@@ -133,6 +133,25 @@ class ProspectiveEconomicProtocolTests(unittest.TestCase):
         serialized = (json.dumps(fixture, indent=2, sort_keys=True) + "\n").encode()
         self.assertEqual(protocol["fixture_sha256"], freeze.digest(serialized))
 
+    def test_v2_rejects_partial_historical_holding_overlap(self):
+        fixture = v2_generator.build_fixture()
+        hand = fixture["contexts"][0]["range0"].split(",")[0].split(":")[0]
+        reversed_hand = "".join(hand[i:i + 2] for i in (6, 4, 2, 0))
+        boards, ranges = freeze._known_fixture_keys(
+            freeze.ROOT / fixture["fixture_path"])
+        ranges.add(freeze.canonical_range_family(reversed_hand + ":1"))
+        with mock.patch.object(freeze, "_known_fixture_keys", return_value=(boards, ranges)):
+            with self.assertRaisesRegex(ValueError, "historical holding overlap"):
+                freeze.build_protocol(fixture)
+
+    def test_v2_rejects_partial_holding_overlap_between_contexts(self):
+        fixture = v2_generator.build_fixture()
+        first, second = fixture["contexts"][:2]
+        hand = first["range0"].split(",")[0].split(":")[0]
+        second["range0"] += "," + hand + ":0"
+        with self.assertRaisesRegex(ValueError, "reused holding across contexts"):
+            freeze.build_protocol(fixture)
+
     def test_v2_builder_rejects_positive_mass_mislabeled_as_negative_control(self):
         fixture = v2_generator.build_fixture()
         negative = next(row for row in fixture["contexts"]
