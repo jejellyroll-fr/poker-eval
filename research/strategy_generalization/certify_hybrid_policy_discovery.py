@@ -274,8 +274,9 @@ def _certify(
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
     }
     executable = native_executable.resolve(strict=True)
-    release_executable = root / "build/release/tools/pe-plo4-certify"
-    economic_executable = root / "build-economic/tools/pe-plo4-certify"
+    native_name = "pe-plo4-certify.exe" if os.name == "nt" else "pe-plo4-certify"
+    release_executable = root / "build/release/tools" / native_name
+    economic_executable = root / "build-economic/tools" / native_name
     _require(
         executable in (release_executable, economic_executable)
         and executable.is_file()
