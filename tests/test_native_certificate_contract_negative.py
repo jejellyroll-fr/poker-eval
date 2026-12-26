@@ -159,3 +159,9 @@ def test_solver_profile_reader_rejects_nonfinite_derived_units(changes):
             certificate, expected_tree_hash="tree", expected_strategy_hash="strategy",
             expected_range_hashes=["r0", "r1"], board="".join(BOARD), label="test",
         )
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), -float("inf")])
+def test_direct_certificate_rejects_all_nonfinite_root_values(value):
+    with pytest.raises(CertificateContractError, match="finite"):
+        _run({"policy_value": {"chips": [value, -1.0]}})
