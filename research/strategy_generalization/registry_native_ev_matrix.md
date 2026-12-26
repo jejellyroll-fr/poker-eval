@@ -42,12 +42,33 @@ the 36 role-compatible registered combinations described above.
 cmake --preset release -B build-economic
 cmake --build build-economic --target pe-plo4-certify -j 8
 python3 research/strategy_generalization/run_registry_ev_matrix.py \
-  --certifier build-economic/tools/pe-plo4-certify
-pytest -q tests/test_registry_ev_matrix.py  # 7 passed
+  --certifier build-economic/tools/pe-plo4-certify \
+  --output-root build-economic/registry-reproduction
+pytest -q tests/test_registry_ev_matrix.py
 ```
 
 Machine-readable reports and dependency manifests are in
 `results/registry-ev-matrix-v1/` and `results/registry-ev-matrix-v2/`.
+Those directories remain unchanged. The new
+`results/registry-ev-matrix-validated-20261226/` generation validates each
+native certificate against the shared certificate contract, the composed
+profile, board, ordered ranges and the independently enumerated root EVs.
+It additionally records the shared validator's SHA-256. All 60 root EV pairs
+match the preserved generation, with maximum Python/native difference
+`1.4210854715202004e-14` chips. The original generator's SHA-256 is
+`3ecd99eddc0fe33364a42ef75ae29d1c9bcf51017828e659f89099a4995f609b`;
+its source is recoverable from commit
+`b3cea30d391dd110698a85742073a7c5502655ce` at
+`research/strategy_generalization/run_registry_ev_matrix.py`.
+The original generation is not evidence that the shared validator ran.
+The generator refuses to write into the historical results root.
+The separate `registry-ev-matrix-validated-20261226-r2/` generation uses
+the updated shared certificate contract. The first validated generation
+remains unchanged. The reports bind the contract SHA, so the two generations
+have different producer identities even though their root EVs agree. Tests
+validate both generations against the independent oracle and current contract.
+Generation requires a fresh output directory.
+
 The earlier generated evidence, produced with matrix generator SHA-256
 `ed9b4829672ee0fbcd51024077048dbaf264fba21468634d687da1d7e62c8d0d`, is
 preserved under `results/registry-ev-matrix-v1-prior-generator-20261222/` and

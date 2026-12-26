@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import os
 import subprocess  # nosec B404: a validated local certifier is needed for native EV certificates.
 from pathlib import Path
@@ -15,6 +14,10 @@ from behavioral_policy_identity import seat_policy_identity
 from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
+)
+from native_certificate_contract import (
+    CertificateContractError,
+    validate_native_plo4_certificate,
 )
 from opponent_model_registry import resolve_registry_ref
 from opponent_robustness import (
@@ -206,24 +209,34 @@ def _run_certifier(
         raise SolverProfileError(f"native certificate JSON invalid for {label}") from error
 
 
-def _validate_exact_certificate(certificate: dict[str, Any], pair_id: str) -> list[float]:
-    scope = certificate.get("exactness_scope")
-    values = certificate.get("policy_value", {}).get("chips")
-    if (certificate.get("schema") != "pe-plo4-tree-certification/v1"
-            or certificate.get("mode") != "exact"
-            or certificate.get("guarantee") != "nash"
-            or not isinstance(scope, dict)
-            or scope.get("kind") != "exact_exhaustive_declared_tree_and_legal_deals"
-            or scope.get("br_mode") != "exact_best_response"
-            or scope.get("all_legal_deviations") is not True
-            or scope.get("zero_reach_rows_required") is not True
-            or certificate.get("verdict") != "certified"
-            or certificate.get("converged") is not True
-            or not isinstance(values, list) or len(values) != 2
-            or any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
-                   for value in values)):
-        raise SolverProfileError(f"native exactness evidence failed for {pair_id}")
-    return values
+def _validate_exact_certificate(
+    certificate: dict[str, Any],
+    pair_id: str,
+    *,
+    tree_hash: str,
+    strategy_hash: str,
+    range_hashes: list[str],
+    board: list[str],
+    python_values: tuple[float, float],
+) -> list[float]:
+    """Validate the certificate against this exact composition and oracle."""
+    try:
+        evidence = validate_native_plo4_certificate(
+            certificate,
+            expected_tree_hash=tree_hash,
+            expected_strategy_hash=strategy_hash,
+            expected_range_hashes=range_hashes,
+            expected_board=board,
+            expected_root_ev_chips=python_values,
+            comparison_tolerance_chips=CERTIFICATE_TOLERANCE_CHIPS,
+        )
+    except CertificateContractError as error:
+        raise SolverProfileError(f"native exactness evidence failed for {pair_id}: {error}") from error
+    scope = certificate["exactness_scope"]
+    if (scope.get("kind") != "exact_exhaustive_declared_tree_and_legal_deals"
+            or scope.get("zero_reach_rows_required") is not True):
+        raise SolverProfileError(f"native exactness evidence failed for {pair_id}: incomplete scope")
+    return evidence["policy_value_chips"]
 
 
 def _evaluate_version(
@@ -260,14 +273,14 @@ def _evaluate_version(
             )
             py_values = exhaustive_pair_policy_values(manifest, joint, ranges)
             certificate = _run_certifier(certifier, profile_path, ranges, pair_id)
-            native_values = _validate_exact_certificate(certificate, pair_id)
+            native_values = _validate_exact_certificate(
+                certificate, pair_id, tree_hash=joint["tree_hash"],
+                strategy_hash=joint["strategy_hash"], range_hashes=joint["range_hashes"],
+                board=joint["board"], python_values=py_values,
+            )
             cert_path = certificate_dir / f"{pair_id}.json"
             cert_bytes = (json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
             cert_path.write_bytes(cert_bytes)
-            if (certificate.get("strategy_hash") != joint["strategy_hash"] or
-                    certificate.get("tree_hash") != data["target"]["tree_hash"] or
-                    certificate.get("range_hashes") != data["target"]["range_hashes"]):
-                raise SolverProfileError(f"native fixed-policy evidence failed integrity checks for {pair_id}")
             seat_deltas = [abs(float(native_values[seat]) - float(py_values[seat])) for seat in (0, 1)]
             max_abs_delta = max(max_abs_delta, *seat_deltas)
             if max(seat_deltas) > CERTIFICATE_TOLERANCE_CHIPS:
@@ -348,6 +361,9 @@ def _evaluate_version(
             "reproduction_ranges": {"range0": ranges[0], "range1": ranges[1]},
             "native_certifier_sha256": _sha256(certifier),
             "matrix_generator_sha256": _sha256(Path(__file__)),
+            "native_certificate_contract_sha256": _sha256(
+                Path(__file__).with_name("native_certificate_contract.py")
+            ),
             "python_native_comparison_tolerance_chips": CERTIFICATE_TOLERANCE_CHIPS,
             "output_root": _report_path(output_root),
             "output_root_is_external": not output_root.resolve().is_relative_to(ROOT),
@@ -425,6 +441,10 @@ def _evaluate_version(
 
 
 def build_registry_ev_matrices(certifier: Path, output_root: Path) -> dict[str, Any]:
+    if output_root.resolve() == (ROOT / "research/strategy_generalization/results").resolve():
+        raise SolverProfileError("refusing to overwrite the historical registry matrix generation")
+    if any((output_root / f"registry-ev-matrix-{version}").exists() for version in ("v1", "v2")):
+        raise SolverProfileError("output generation already exists; choose a fresh output root")
     data = _load_policies()
     v1_candidates = data["v1_candidates"]
     v1_opponents = data["v1_models"]
@@ -457,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--certifier", type=Path, required=True)
     parser.add_argument("--output-root", type=Path,
-                        default=ROOT / "research/strategy_generalization/results")
+                        default=ROOT / "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2")
     args = parser.parse_args(argv)
     build_registry_ev_matrices(args.certifier.resolve(), args.output_root.resolve())
     return 0
