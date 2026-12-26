@@ -84,6 +84,17 @@ static int reference_policy(const void *s, uint64_t k, uint16_t a,
     v->v[0] = p;
     return 0;
 }
+/* The callback deliberately disagrees with the stored river lock.
+   Evaluation uses reference_policy separately because it does not read storage. */
+static int decoy_policy(const void *s, uint64_t k, uint16_t a,
+                        pe_value_vec_t *v, void *u)
+{
+    if (state_id(s) == RESPONSE) {
+        v->v[0] = a == 0 ? 0.123 : 0.877;
+        return 0;
+    }
+    return reference_policy(s, k, a, v, u);
+}
 /* Evaluate the actually accumulated policy. A zero-reach average has no
    observations and falls back to uniform; it is never evidence of a decision. */
 static int average_policy(const void *s, uint64_t k, uint16_t a,
@@ -145,7 +156,7 @@ static void check_reference(double fold)
     CHECK(store->create(&storage, 4u) == 0, "storage create");
     if (!storage) goto done;
     CHECK(lock_response(store, storage, fold) == 0, "lock response");
-    game.strategy = reference_policy;
+    game.strategy = decoy_policy;
     CHECK(pe_traversal_ctx_init(&ctx, &game) == 0, "context init");
     if (!ctx.initialized) goto done;
     CHECK(pe_traversal_ctx_set_storage(&ctx, store, storage) == 0, "set storage");
@@ -172,7 +183,9 @@ static void check_reference(double fold)
     CHECK(ops->end_iteration(&ctx, 1u) == 0, "end");
     /* Evaluate this exact policy through the independent engine evaluator.
        Off-path nodes above are checked even when root reach is zero. */
-    CHECK(pe_exploitability_vector(&game, &brcfg, &ev) == PE_SOLVER_OK, "evaluate");
+    pe_vector_game_t evaluated = game;
+    evaluated.strategy = reference_policy;
+    CHECK(pe_exploitability_vector(&evaluated, &brcfg, &ev) == PE_SOLVER_OK, "evaluate");
     CHECK(NEAR(ev.policy_value[0], root) && NEAR(ev.policy_value[1], -root),
           "F=%.3f root %.9g expected %.9g", fold, ev.policy_value[0], root);
     /* Optional machine-readable measurements for cross-repository checks.
@@ -181,13 +194,36 @@ static void check_reference(double fold)
         double measured[3] = {0};
         for (int street = FLOP; street <= RIVER; ++street) {
             pe_exploitability_vector_result_t sub = {0};
-            game.root = &states[street];
-            CHECK(pe_exploitability_vector(&game, &brcfg, &sub) == PE_SOLVER_OK,
+            evaluated.root = &states[street];
+            CHECK(pe_exploitability_vector(&evaluated, &brcfg, &sub) == PE_SOLVER_OK,
                   "subtree evaluation failed");
             measured[street] = sub.policy_value[0];
         }
         printf("{\"fold\":%.17g,\"flop\":%.17g,\"turn\":%.17g,\"river\":%.17g}\n",
                fold, measured[FLOP], measured[TURN], measured[RIVER]);
+    }
+    /* Negative control: removing the flag must expose the decoy in
+       the river action values and change the free ancestor update. */
+    {
+        pe_infoset_id_t response = store->find(storage, 103u);
+        CHECK(store->set_flags(storage, response, 0u, PE_INFOSET_LOCKED) == 0,
+              "remove lock");
+        pe_update_batch_clear(&batch);
+        CHECK(ops->begin_iteration(&ctx, 2u) == 0 &&
+              ops->run_iteration(&ctx, &batch) == 0, "decoy traversal");
+        const pe_update_group_t *river = group_for(&batch, store->find(storage, 102u));
+        const pe_update_group_t *flop = group_for(&batch, store->find(storage, 100u));
+        CHECK(river && flop, "negative control ancestors missing");
+        if (river && flop) {
+            const double *rd = batch.soa.deltas + river->offset;
+            const double *fd = batch.soa.deltas + flop->offset;
+            CHECK(NEAR(rd[1] - rd[0], 20.0 * 0.123 - 10.0),
+                  "unlocked river did not use decoy");
+            if (NEAR(fold, 0.8))
+                CHECK(fabs((fd[1] - fd[0]) - (q[0][1] - q[0][0])) > 1.0,
+                      "unlocked decoy did not change root action gap");
+        }
+        CHECK(ops->end_iteration(&ctx, 2u) == 0, "decoy end");
     }
 done:
     pe_update_batch_destroy(&batch);

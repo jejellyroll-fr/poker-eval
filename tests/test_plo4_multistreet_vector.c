@@ -97,12 +97,21 @@ static int policy(const void *s,uint64_t k,uint16_t a,pe_value_vec_t *v,void *u)
 {
     const node *n=s; (void)k;(void)u;
     for (int i=0;i<2;++i) {
-        double p=n->target?lock_fold:(n->actor==0||n->actor==1 ?
+        double p=n->target?.123:(n->actor==0||n->actor==1 ?
           /* Facing a bet is identifiable by unequal contributions within
              this street, so store its indicator in winner at decisions. */
           (n->winner ? (i==0?.4:.6) : (i==0?.25:.75)) : 0);
         v->v[i]=a==0?p:1-p;
     }
+    return 0;
+}
+/* The evaluator reads callbacks only, so supply the intended stored
+   policy separately when measuring the locked profile. */
+static int evaluated_policy(const void *s,uint64_t k,uint16_t a,pe_value_vec_t *v,void *u)
+{
+    const node *n=s;
+    if (!n->target) return policy(s,k,a,v,u);
+    for (int i=0;i<2;++i) v->v[i]=a==0?lock_fold:1-lock_fold;
     return 0;
 }
 static int compatible(const void *s,uint8_t p,pe_combo_id_t i,uint8_t q,pe_combo_id_t j,void *u)
@@ -129,6 +138,7 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
     }
     return 0;
 }
+#ifndef PE_WAVE1_EMBEDDED
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -200,10 +210,13 @@ int main(void)
         CHECK(found && locked==2,"root and targeted infosets");
         CHECK(ops->end_iteration(&ctx,run+1)==0,"end");
         pe_exploitability_vector_result_t ev={0};
-        CHECK(pe_exploitability_vector(&game,&cfg,&ev)==PE_SOLVER_OK,"evaluate policy");
+        pe_vector_game_t evaluated=game;
+        evaluated.strategy=evaluated_policy;
+        CHECK(pe_exploitability_vector(&evaluated,&cfg,&ev)==PE_SOLVER_OK,"evaluate policy");
         CHECK(fabs(ev.policy_value[0]-expected[run])<1e-8,"independent root EV");
         printf("lock %.1f root %.12f\n",lock_fold,ev.policy_value[0]);
     }
     pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
     return failures?1:0;
 }
+#endif

@@ -1,9 +1,8 @@
 /* AI-assisted restricted PLO4 solve and independent legal deviation audit.
  * Reuses the fixed-control public tree, card masks and showdown primitive.
  */
-#define main fixed_control_main
+#define PE_WAVE1_EMBEDDED
 #include "test_plo4_multistreet_vector.c"
-#undef main
 
 static double profile[50000][2][2], baseline[50000][2][2];
 
@@ -98,6 +97,24 @@ static void export_baseline(void)
                     nodes[i].r,nodes[i].history,h,profile[i][h][0]);
     if (fclose(f)) { fprintf(stderr,"cannot finish export\n"); exit(2); }
 }
+/* Export the complete selected behavioral profile for independent
+ * street/reach analysis. Include zero-reach decisions explicitly. */
+static void export_profile(int mode)
+{
+    const char *prefix=getenv("PE_WAVE1_PROFILE_PREFIX");
+    if (!prefix) return;
+    char path[4096];
+    int n=snprintf(path,sizeof(path),"%s%c.csv",prefix,'A'+mode);
+    if (n<0 || (size_t)n>=sizeof(path)) { fprintf(stderr,"profile path too long\n"); exit(2); }
+    FILE *f=fopen(path,"w");
+    if (!f) { fprintf(stderr,"cannot export profile\n"); exit(2); }
+    fprintf(f,"player,street,turn,river,history,hand,p0\n");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0)
+        for (int h=0;h<2;++h)
+            fprintf(f,"%d,%d,%d,%d,%s,%d,%.17g\n",nodes[i].actor,nodes[i].street,
+                    nodes[i].t,nodes[i].r,nodes[i].history,h,profile[i][h][0]);
+    if (fclose(f)) { fprintf(stderr,"cannot finish profile\n"); exit(2); }
+}
 static int solve(pe_vector_game_t game,node *root,int mode)
 {
     const pe_storage_ops_t *store=pe_storage_ram_ops();
@@ -144,6 +161,7 @@ static int solve(pe_vector_game_t game,node *root,int mode)
         }
     }
     snapshot(store,storage,mode);
+    export_profile(mode);
     printf("mode %c iterations %d root %.9f constrained gaps %.9f %.9f unrestricted gaps %.9f %.9f %s\n",
         'A'+mode,iter,measure(root,0,0,0,mode),gap[0],gap[1],
         measure(root,0,1,0,mode)-measure(root,0,0,0,mode),

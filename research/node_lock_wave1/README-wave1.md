@@ -25,3 +25,21 @@ interfaces. The numerical references use original synthetic inputs. Existing
 repository licensing and notices apply to modifications. The optional
 strategic linear program calls SciPy/HiGHS as an installed dependency.
 No external solver data or private histories are included.
+
+
+## Review controls for the restricted vector game
+
+The traversal tests use a deliberately different callback at the locked
+node. The independent evaluator receives the intended locked policy
+separately. The analytical test also clears the lock and checks that the
+decoy changes the ancestor update.
+
+Set `PE_WAVE1_PROFILE_PREFIX=/path/to/profile-` when running
+`test_plo4_multistreet_solve` to export complete A/B/C profiles. Run
+`python -m research.node_lock_wave1.plo4_profile_analysis profile-A.csv profile-B.csv profile-C.csv`
+from the repository root to reproduce street decision-visit EV, conditional
+hand distributions and action drift. Street mass counts decision visits,
+so it can exceed one. Public-history comparisons report undefined conditional
+distributions when either reach is zero. The frozen A policy CSV must cover
+every opponent information set, including zero-reach sets. The log checker
+requires exactly one result per mode.

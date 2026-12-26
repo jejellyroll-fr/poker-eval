@@ -3,6 +3,7 @@ AI-assisted. Optional CSV supplies the exact selected A policy for mode C.
 """
 import csv
 import json
+import math
 import sys
 from .plo4_vector_control import HANDS, FLOP, share
 from .plo4_modes import Game, maximin, maximize_response, TURNS, RIVERS, LOCK_HISTORY
@@ -61,7 +62,7 @@ class Control(Game):
                     continue
                 v = float(share(i,j,TURNS[ti],RIVERS[ri]))*pot_next-sp[0]-5
             self.entries.append((ns[0], ns[1], v / 16))
-            children.append(v)
+            children.append(float(v))
         return key, tuple(children)
 
 
@@ -73,15 +74,28 @@ def run(policy_csv=None):
             if k[2] == LOCK_HISTORY and k[3] == "2d"}
     fixed = dict(lock)
     if policy_csv:
+        exported = {}
         with open(policy_csv, newline="") as f:
-            for row in csv.DictReader(f):
-                key = (0, HANDS[0][int(row["hand"])],
+            reader = csv.DictReader(f)
+            if reader.fieldnames != ["street", "turn", "river", "history", "hand", "p0"]:
+                raise ValueError("invalid policy CSV header")
+            for row in reader:
+                hand, street, turn, river = (int(row[k]) for k in ("hand", "street", "turn", "river"))
+                prob = float(row["p0"])
+                if hand not in range(2) or street not in range(3) or turn not in range(2) or river not in range(2) or not math.isfinite(prob) or not 0 <= prob <= 1:
+                    raise ValueError("invalid policy CSV value")
+                key = (0, HANDS[0][hand],
                        tuple({"C":"check","B":"bet_pot","F":"fold","K":"call"}[a]
                              for a in row["history"]),
-                       TURNS[int(row["turn"])] if row["street"] != "0" else "",
-                       RIVERS[int(row["river"])] if row["street"] == "2" else "")
-                if key not in lock:
-                    fixed[key] = (float(row["p0"]), 1-float(row["p0"]))
+                       TURNS[turn] if street >= 1 else "",
+                       RIVERS[river] if street == 2 else "")
+                if key in exported or key not in game.infos[0]:
+                    raise ValueError("duplicate or unknown policy key")
+                exported[key] = (prob, 1-prob)
+        if set(exported) != set(game.infos[0]):
+            raise ValueError("incomplete frozen opponent policy")
+        fixed.update(exported)
+        fixed.update(lock)
     out = {}
     for name in "ABC":
         if name == "C" and not policy_csv:
