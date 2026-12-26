@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 CONTRACT_SCHEMA = "pe-research-artifact-generation-contract/v1"
@@ -292,8 +292,47 @@ def _validate_contract_shape(contract: Mapping[str, Any]) -> None:
         _validate_reference_shape(reference)
 
 
+def validate_ev_matrix_artifact(
+    contract: Mapping[str, Any], payload: bytes, *, projection: str = "ev_matrix"
+) -> None:
+    """Verify a matrix sidecar against independently obtained document bytes.
+
+    A dependency comparison alone compares two declarations. Consumers of
+    persisted EV matrices must also verify the bytes and recompute the named
+    projection from the document before accepting a semantic dependency.
+    """
+    _validate_contract_shape(contract)
+    if not isinstance(payload, bytes):
+        raise ArtifactContractError("artifact payload must be exact bytes")
+    if document_sha256(payload) != contract["artifact"]["document_sha256"]:
+        raise ArtifactContractError("artifact document SHA-256 differs")
+    _require_nonempty_string(projection, "semantic projection name")
+    declared = contract["semantic_projections"].get(projection)
+    if not isinstance(declared, Mapping) or declared.get("schema") != MATRIX_SCHEMA:
+        raise ArtifactContractError("artifact lacks the required EV matrix projection")
+
+    def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ArtifactContractError("duplicate key in artifact document")
+            result[key] = value
+        return result
+
+    try:
+        document = json.loads(payload, object_pairs_hook=unique_object)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ArtifactContractError("artifact document must be valid JSON") from error
+    if not isinstance(document, Mapping) or "candidate_ev_by_model_chips" not in document:
+        raise ArtifactContractError("artifact document lacks the EV matrix")
+    if document.get("schema") != contract["artifact"]["schema"]:
+        raise ArtifactContractError("artifact document schema differs")
+    if ev_matrix_sha256(document["candidate_ev_by_model_chips"]) != declared["sha256"]:
+        raise ArtifactContractError("artifact EV matrix projection differs")
+
+
 def validate_dependency(reference: Mapping[str, Any], current: Mapping[str, Any]) -> None:
-    """Validate a recorded dependency against the current artifact contract."""
+    """Compare two declarations; use closure validation to verify document bytes."""
     if not isinstance(reference, Mapping) or not isinstance(current, Mapping):
         raise ArtifactContractError("dependency and current contract must be objects")
     _validate_reference_shape(reference)
@@ -359,12 +398,23 @@ def validate_dependency_closure(
     contract: Mapping[str, Any],
     current_contracts: Mapping[str, Mapping[str, Any]],
     *,
+    current_payloads: Mapping[str, bytes] | None = None,
+    projection_verifiers: Mapping[str, Callable[[bytes], Any]] | None = None,
     _active: frozenset[str] = frozenset(),
 ) -> None:
-    """Validate all direct and transitive dependencies against current contracts."""
+    """Validate dependencies against their independently read document bytes.
+
+    EV matrix projections are recomputed from their documents.
+    Other projection schemas require a trusted verifier that derives the
+    projection value from document bytes. Unknown schemas are rejected.
+    """
     _validate_contract_shape(contract)
     if not isinstance(current_contracts, Mapping):
         raise ArtifactContractError("current dependency contracts must be an object")
+    if current_payloads is not None and not isinstance(current_payloads, Mapping):
+        raise ArtifactContractError("current dependency payloads must be an object")
+    if projection_verifiers is not None and not isinstance(projection_verifiers, Mapping):
+        raise ArtifactContractError("projection verifiers must be an object")
     if contract.get("schema") != CONTRACT_SCHEMA:
         raise ArtifactContractError("unsupported artifact generation contract")
     artifact = contract.get("artifact")
@@ -391,5 +441,25 @@ def validate_dependency_closure(
         current = current_contracts.get(artifact_id)
         if current is None:
             raise ArtifactContractError(f"missing current dependency contract: {artifact_id}")
+        payload = current_payloads.get(artifact_id) if current_payloads is not None else None
+        if not isinstance(payload, bytes):
+            raise ArtifactContractError(f"missing current dependency payload: {artifact_id}")
+        _validate_contract_shape(current)
+        if document_sha256(payload) != current["artifact"]["document_sha256"]:
+            raise ArtifactContractError("artifact document SHA-256 differs")
         validate_dependency(reference, current)
-        validate_dependency_closure(current, current_contracts, _active=active)
+        expected = reference.get("semantic_projection")
+        if expected is not None:
+            name, schema = expected["name"], expected["schema"]
+            if schema == MATRIX_SCHEMA:
+                validate_ev_matrix_artifact(current, payload, projection=name)
+            else:
+                verifier = (projection_verifiers or {}).get(schema)
+                if not callable(verifier):
+                    raise ArtifactContractError(f"missing independent projection verifier: {schema}")
+                if semantic_sha256(schema, verifier(payload)) != expected["sha256"]:
+                    raise ArtifactContractError("artifact semantic projection differs")
+        validate_dependency_closure(
+            current, current_contracts, current_payloads=current_payloads,
+            projection_verifiers=projection_verifiers, _active=active
+        )

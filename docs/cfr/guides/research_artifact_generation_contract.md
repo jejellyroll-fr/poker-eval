@@ -47,6 +47,17 @@ the producer revision to differ only when the consumer's versioned semantic
 projection remains identical; semantic changes require a projection schema
 revision bump.
 
+Comparing two sidecars alone does not establish that either describes the
+underlying document. Consumers must pass independently read document bytes
+through `current_payloads` to `validate_dependency_closure`. This checks
+every dependency's document digest and recomputes EV matrix projections from
+their JSON documents. A missing payload or an inconsistent projection is
+rejected. For a single matrix document, use `validate_ev_matrix_artifact`.
+Other projection schemas require trusted functions in
+`projection_verifiers`, keyed by schema. Each function derives the projection
+value from document bytes. Unknown schemas are rejected.
+`validate_dependency` only compares declarations and does not verify bytes.
+
 For migration, keep legacy `source_artifact.sha256` values as written. When a
 legacy artifact carries the consumed numeric matrix, compute a separate
 semantic projection and write an additive v1 contract sidecar. When it lacks

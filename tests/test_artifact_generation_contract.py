@@ -18,6 +18,7 @@ from artifact_generation_contract import (
     normalize_ev_matrix,
     validate_dependency,
     validate_dependency_closure,
+    validate_ev_matrix_artifact,
 )
 from economic_sensitivity_pareto import analyze_sensitivity
 from mixed_minimax_regret import load_historical_matrix, solve_mixed_minimax_regret
@@ -66,6 +67,105 @@ def _malformed_contract_fields(source):
 
 
 class ArtifactGenerationContractTests(unittest.TestCase):
+    def test_matrix_payload_is_independently_verified(self):
+        document = {"schema": "matrix/v1", "candidate_ev_by_model_chips": MATRIX}
+        payload = json.dumps(document, sort_keys=True).encode()
+        source = _contract(
+            "matrix", "matrix/v1", payload,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+        )
+        validate_ev_matrix_artifact(source, payload)
+
+        # A copied projection must not validate a document with different EVs,
+        # even when the attacker has updated the document digest in the sidecar.
+        changed = copy.deepcopy(document)
+        changed["candidate_ev_by_model_chips"]["candidate-b"]["stress"] = 99
+        changed_payload = json.dumps(changed, sort_keys=True).encode()
+        forged = _contract(
+            "matrix", "matrix/v1", changed_payload,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
+        )
+        validate_dependency(dependency_reference(source, role="matrix", projection="ev_matrix"), forged)
+        with self.assertRaisesRegex(ArtifactContractError, "EV matrix projection differs"):
+            validate_ev_matrix_artifact(forged, changed_payload)
+        with self.assertRaisesRegex(ArtifactContractError, "document SHA-256 differs"):
+            validate_ev_matrix_artifact(source, changed_payload)
+        consumer = _contract(
+            "consumer", "consumer/v1", b"consumer", {},
+            [dependency_reference(source, role="matrix", projection="ev_matrix")],
+        )
+        validate_dependency_closure(
+            consumer, {"matrix": source}, current_payloads={"matrix": payload}
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "EV matrix projection differs"):
+            validate_dependency_closure(
+                consumer, {"matrix": forged}, current_payloads={"matrix": changed_payload}
+            )
+        with self.assertRaisesRegex(ArtifactContractError, "missing current dependency payload"):
+            validate_dependency_closure(consumer, {"matrix": source}, current_payloads={})
+        with self.assertRaisesRegex(ArtifactContractError, "missing current dependency payload"):
+            validate_dependency_closure(consumer, {"matrix": source})
+
+    def test_matrix_payload_rejects_duplicate_keys_and_schema_changes(self):
+        duplicate = (
+            b'{"schema":"matrix/v1","candidate_ev_by_model_chips":'
+            b'{"a":{"m":1,"m":2}}}'
+        )
+        source = _contract(
+            "matrix", "matrix/v1", duplicate,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", {"a": {"m": 2}})},
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "duplicate key"):
+            validate_ev_matrix_artifact(source, duplicate)
+        wrong_schema = b'{"schema":"matrix/v2","candidate_ev_by_model_chips":{"a":{"m":2}}}'
+        source = _contract(
+            "matrix", "matrix/v1", wrong_schema,
+            {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", {"a": {"m": 2}})},
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "document schema differs"):
+            validate_ev_matrix_artifact(source, wrong_schema)
+
+    def test_ordered_profile_projection_rejects_changed_contract_inputs(self):
+        profile = {
+            "profiles": ["p1", "p2"], "models": ["m1", "m2"],
+            "ordered_ranges": ["r1", "r2"], "units": "chips",
+            "actions": ["check", "bet"],
+        }
+        source = _contract(
+            "profile", "profile/v1", b"original",
+            {"profile": ("profile-projection/v1", profile)},
+        )
+        reference = dependency_reference(source, role="profile", projection="profile")
+        for field, value in (
+            ("profiles", ["p1"]), ("profiles", ["p1", "p1"]),
+            ("models", ["m2", "m1"]), ("ordered_ranges", ["r2", "r1"]),
+            ("units", "big_blinds"), ("actions", ["bet", "check"]),
+        ):
+            changed = {**profile, field: value}
+            current = _contract(
+                "profile", "profile/v1", b"changed",
+                {"profile": ("profile-projection/v1", changed)},
+            )
+            with self.subTest(field=field, value=value):
+                with self.assertRaisesRegex(ArtifactContractError, "semantic projection differs"):
+                    validate_dependency(reference, current)
+
+    def test_closure_recomputes_custom_projection_from_document_bytes(self):
+        source = _contract(
+            "profile", "profile/v1", b'{"actions":["bet","check"]}',
+            {"profile": ("profile-projection/v1", {"actions": ["check", "bet"]})},
+        )
+        consumer = _contract(
+            "consumer", "consumer/v1", b"consumer", {},
+            [dependency_reference(source, role="profile", projection="profile")],
+        )
+        with self.assertRaisesRegex(ArtifactContractError, "artifact semantic projection differs"):
+            validate_dependency_closure(
+                consumer, {"profile": source},
+                current_payloads={"profile": b'{"actions":["bet","check"]}'},
+                projection_verifiers={"profile-projection/v1": json.loads},
+            )
+
     def test_historical_document_and_numeric_matrix_have_distinct_fixed_fingerprints(self):
         path = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
         payload = path.read_bytes()
@@ -190,6 +290,7 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         validate_dependency_closure(
             _contract("consumer", "consumer/v1", b"consumer", {}, [exact]),
             {"legacy-input": legacy},
+            current_payloads={"legacy-input": b"legacy bytes"},
         )
 
     def test_missing_dependency_identities_are_rejected_directly_and_transitively(self):
@@ -289,19 +390,25 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             )
 
     def test_transitive_contract_accepts_metadata_only_update_and_rejects_stale_matrix(self):
+        source_schema = "pe-finite-opponent-robustness/v1"
+        old_payload = json.dumps({"schema": source_schema, "candidate_ev_by_model_chips": MATRIX}).encode()
+        new_payload = json.dumps({
+            "schema": source_schema, "candidate_ev_by_model_chips": MATRIX, "registry": "v1"
+        }).encode()
         source_old = _contract(
-            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"old-document",
+            "opponent-robustness", source_schema, old_payload,
             {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
         )
         source_new = _contract(
-            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"registry-added",
+            "opponent-robustness", source_schema, new_payload,
             {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", MATRIX)},
             revision="registry-v1",
         )
         mixed_semantics = {"candidate_weights": {"candidate-a": 0.75, "candidate-b": 0.25},
                            "worst_case_regret": 0.5}
+        mixed_payload = json.dumps(mixed_semantics, sort_keys=True).encode()
         mixed = _contract(
-            "mixed-minimax", "pe-mixed-minimax-regret/v1", b"mixed-report-v1",
+            "mixed-minimax", "pe-mixed-minimax-regret/v1", mixed_payload,
             {"solution": ("pe-mixed-minimax-solution/v1", mixed_semantics)},
             dependencies=[dependency_reference(source_old, role="source EV matrix", projection="ev_matrix")],
         )
@@ -313,12 +420,20 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         validate_dependency_closure(sensitivity, {
             "opponent-robustness": source_new,
             "mixed-minimax": mixed,
-        })
+        }, current_payloads={"opponent-robustness": new_payload, "mixed-minimax": mixed_payload},
+           projection_verifiers={"pe-mixed-minimax-solution/v1": json.loads})
+        with self.assertRaisesRegex(ArtifactContractError, "missing independent projection verifier"):
+            validate_dependency_closure(sensitivity, {
+                "opponent-robustness": source_new, "mixed-minimax": mixed,
+            }, current_payloads={"opponent-robustness": new_payload, "mixed-minimax": mixed_payload})
 
         changed_matrix = {"candidate-a": {"passive": 2.0, "stress": -1.0},
                           "candidate-b": {"passive": 4.0, "stress": 1.25}}
+        changed_payload = json.dumps({
+            "schema": source_schema, "candidate_ev_by_model_chips": changed_matrix
+        }).encode()
         changed_source = _contract(
-            "opponent-robustness", "pe-finite-opponent-robustness/v1", b"matrix-changed",
+            "opponent-robustness", source_schema, changed_payload,
             {"ev_matrix": ("pe-candidate-opponent-ev-matrix/v1", changed_matrix)},
             revision="registry-v1",
         )
@@ -326,7 +441,9 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             validate_dependency_closure(sensitivity, {
                 "opponent-robustness": changed_source,
                 "mixed-minimax": mixed,
-            })
+            }, current_payloads={
+                "opponent-robustness": changed_payload, "mixed-minimax": mixed_payload
+            }, projection_verifiers={"pe-mixed-minimax-solution/v1": json.loads})
 
     def test_schema_and_python_dependency_identity_parity(self):
         try:
@@ -451,7 +568,10 @@ class ArtifactGenerationContractTests(unittest.TestCase):
             first, role="first", compatibility="document_exact"
         )]
         with self.assertRaisesRegex(ArtifactContractError, "dependency cycle"):
-            validate_dependency_closure(first, {"first": first, "second": second})
+            validate_dependency_closure(
+                first, {"first": first, "second": second},
+                current_payloads={"first": b"first", "second": b"second"},
+            )
 
     def test_matrix_normalization_rejects_nonfinite_values(self):
         for value in (float("nan"), float("inf"), float("-inf")):
