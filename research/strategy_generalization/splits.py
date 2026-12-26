@@ -12,10 +12,9 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
-
 
 SCHEMA = "pe-strategy-generalization-campaign/v1"
 REPORT_SCHEMA = "pe-strategy-generalization-split-report/v1"
@@ -148,8 +147,10 @@ def split_campaign(metadata: dict[str, Any], records: list[dict[str, Any]]) -> d
     ))
     if len(groups) < 3:
         raise CampaignError("at least three distinct groups are required for train/validation/test")
-    holdout_count = min(len(groups) - 1,
-                        max(2, int(math.floor(len(groups) * metadata["holdout_fraction"] + 0.5))))
+    holdout_count = min(
+        len(groups) - 1,
+        max(2, math.floor(len(groups) * metadata["holdout_fraction"] + 0.5)),
+    )
     test_count = max(1, holdout_count // 2)
     validation_count = holdout_count - test_count
     if validation_count == 0:

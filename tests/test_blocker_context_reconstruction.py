@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -9,7 +10,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 
+import blocker_context_reconstruction as reconstruction
 from blocker_context_reconstruction import (
+    _validate,
     conditional_opponent_actions,
     reconstruct,
 )
@@ -174,6 +177,24 @@ def test_public_conditional_opponent_actions_api_reproduces_blocker_mass():
                for action in result["action_conditioned_continuation"])
 
 
+def test_conditional_opponent_combos_exclude_hero_cards():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    hero_range = parse_weighted_range(fixture["weighted_ranges"][1], "1")
+    checked = 0
+    for node in fixture["profile"]["decisions"]:
+        if node["player"] == 1 or node["node"] not in (30, 45):
+            continue
+        for index, hero in enumerate(hero_range):
+            result = conditional_opponent_actions(
+                fixture["manifest"], fixture["profile"], fixture["weighted_ranges"],
+                1, node["node"], index,
+            )
+            for opponent in result["compatible_opponent_combos"]:
+                checked += 1
+                assert not set(hero["cards"]) & set(opponent["hand"])
+    assert checked > 0
+
+
 def test_zero_hero_history_reach_is_explicitly_unsupported():
     fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
     profile = json.loads(json.dumps(fixture["profile"]))
@@ -186,6 +207,46 @@ def test_zero_hero_history_reach_is_explicitly_unsupported():
         fixture["manifest"], profile, fixture["weighted_ranges"], 1, 30, 0
     )
     assert result["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+
+
+def test_reconstruction_abstains_when_hero_history_has_zero_reach(monkeypatch):
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    original = reconstruction._opponent_path_reach
+
+    def zero_one_hero_history(by_path, path, seat, hand):
+        if (path, seat, hand) == ("r/bet:0.5", 1, "5c5d4h2c"):
+            return 0.0
+        return original(by_path, path, seat, hand)
+
+    monkeypatch.setattr(reconstruction, "_opponent_path_reach", zero_one_hero_history)
+    report = reconstruct(fixture)
+    conditioned = next(row for row in report["hero_conditioned_opponent_actions"]
+                       if row["node"] == 30 and row["hero_hand"] == "5c5d4h2c")
+    assert conditioned["status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+    assert conditioned["action_mass"] is None
+    blocker = next(row for row in report["blocker_contexts"]
+                   if row["node"] == 30 and row["hero_hand"] == "5c5d4h2c")
+    assert blocker["compatible_mass_status"] == "UNSUPPORTED_ZERO_HERO_REACH"
+    assert blocker["opponent_action_mass"] is None
+
+
+@pytest.mark.parametrize(("field", "message"), [
+    ("strategy_hash", "certificate and profile strategy hashes differ"),
+    ("tree_hash", "certificate and profile tree hashes differ"),
+    ("range_hashes", "certificate and profile range hashes differ"),
+])
+def test_certificate_is_bound_to_the_reconstructed_profile(field, message):
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    fixture["rows"]["source_profile"]["certificate"][field] = "stale"
+    with pytest.raises(ValueError, match=message):
+        _validate(fixture)
+
+
+def test_row_profile_id_must_match_bundle():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    fixture["rows"]["profile_id"] = "stale"
+    with pytest.raises(ValueError, match="different profile IDs"):
+        _validate(fixture)
 
 
 def test_joint_mass_and_conditioned_action_normalization_are_reconstructed():
@@ -387,3 +448,102 @@ def test_resealed_rows_cannot_permute_physical_combo_order():
     rows[0], rows[1] = rows[1], rows[0]
     with pytest.raises(ValueError, match="combo ordering differs"):
         reconstruct(fixture)
+
+
+# Independently enumerated legal hands, public reaches and forced-action EVs.
+_CONDITIONAL_ORACLE_CASES = [[3,
+  0,
+  3.501501396079361,
+  [0.36099881234679054, 0.3920712088783521, 0.1471687464562494, 0.09976123231860794],
+  [0, 64.86382142386059, 83.3737284573899, 82.94410750184947]],
+ [6,
+  0,
+  1.196138472719761,
+  [0.15360449813990554, 0.06536065019018351, 0.7810348516699109],
+  [-26, 130, 130.5821235779956]],
+ [24,
+  1,
+  0.04147226358447138,
+  [0.44230402858545764, 0.5576959714145423],
+  [-130, 62.55716788223845]],
+ [30,
+  2,
+  1,
+  [0.8400803718330884, 0.07562901132419783, 0.020189794950911565, 0.06410082189180233],
+  [0, -26, -90.64418296396406, -130.61209486273574]],
+ [42,
+  1,
+  1.8665657771768869,
+  [0.13808526269418853, 0.8619147373058116],
+  [-130, 149.52213491965736]],
+ [45,
+  2,
+  1,
+  [0.937088666504232, 0.01875757812092882, 0.021058151119831434, 0.023095604255007854],
+  [0, -52, -139.36861482541764, -168.7053701175967]]]
+
+@pytest.mark.parametrize("node,combo,mass,probabilities,evs", _CONDITIONAL_ORACLE_CASES)
+def test_conditional_mass_and_forced_action_values_against_oracle(
+    node, combo, mass, probabilities, evs
+):
+    bundle = json.loads(
+        (ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text()
+    )
+    actor = next(row["player"] for row in bundle["profile"]["decisions"] if row["node"] == node)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], 1 - actor, node, combo
+    )
+    assert result["status"] == "SUPPORTED"
+    assert result["compatible_mass"] == pytest.approx(mass, rel=1e-12, abs=1e-12)
+    assert result["probabilities"] == pytest.approx(probabilities, rel=1e-12, abs=1e-12)
+    assert [
+        row["continuation_ev_chips"] for row in result["action_conditioned_continuation"]
+    ] == pytest.approx(evs, rel=1e-12, abs=1e-12)
+
+
+def test_conditional_actions_reject_actor_and_zero_compatible_mass(monkeypatch):
+    import blocker_context_reconstruction as reconstruction
+
+    bundle = _fixture()
+    root = next(row for row in bundle["profile"]["decisions"] if row["node"] == 0)
+    with pytest.raises(ValueError, match="opponent decision"):
+        conditional_opponent_actions(
+            bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], root["player"], 0, 0
+        )
+    ranges = [
+        parse_weighted_range(spec, str(seat))
+        for seat, spec in enumerate(bundle["weighted_ranges"])
+    ]
+    for seat in ranges:
+        for hand in seat:
+            hand["mask"] = 1
+    monkeypatch.setattr(reconstruction, "_validate_supplied_ranges", lambda *_: ranges)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"], 1 - root["player"], 0, 0
+    )
+    assert result["status"] == "UNSUPPORTED_ZERO_MASS"
+
+
+def test_plo4_duplicate_cards_and_exactly_two_hole_cards():
+    with pytest.raises(ValueError, match="repeats a card"):
+        parse_weighted_range("AcAcKdKh:1", "range")
+    rank = omaha_best_value(("Ac", "Ad", "Ah", "As"), ["Kc", "Kd", "Kh", "2s", "3s"])
+    assert rank[0] == 6
+
+
+def test_conditional_mass_uses_stable_weighted_sum():
+    bundle = _fixture()
+    node = next(row for row in bundle["profile"]["decisions"] if row["node"] == 3)
+    result = conditional_opponent_actions(
+        bundle["manifest"], bundle["profile"], bundle["weighted_ranges"],
+        1 - node["player"], 3, 0,
+    )
+    assert result["status"] == "SUPPORTED"
+    compatible = result["compatible_opponent_combos"]
+    mass = math.fsum(row["mass"] for row in compatible)
+    assert result["compatible_mass"] == mass
+    assert result["probabilities"] == [
+        math.fsum(row["mass"] * node["probabilities"][action][row["combo_index"]]
+                  for row in compatible) / mass
+        for action in range(len(node["action_ids"]))
+    ]
