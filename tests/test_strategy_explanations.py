@@ -20,6 +20,15 @@ from strategy_explanations import (
 )
 
 
+def test_bundle_rejects_non_normalized_action_probabilities():
+    bundle = _checked_in_bundle()
+    bundle["examples"][0]["target_argmax_probabilities"] = [
+        0.0 for _ in bundle["examples"][0]["legal_actions"]
+    ]
+    with pytest.raises(ValueError, match="action probabilities do not normalize"):
+        validate_bundle(bundle)
+
+
 def test_explanation_bundle_is_deterministic_and_artifact_bound():
     research = ROOT / "research" / "strategy_generalization"
     first = build_bundle(research)
@@ -213,12 +222,37 @@ def _foreign_row_ranges(document):
     profile["ranges"].reverse()
 
 
+def _foreign_row_source(document):
+    profile = next(item for item in document["profiles"]
+                   if item["profile_id"] == "plo4-solver-two-raise-1")
+    profile["source_profile"]["strategy_hash"] = "sha256:" + "0" * 64
+
+
+def _foreign_row_tree(document):
+    profile = next(item for item in document["profiles"]
+                   if item["profile_id"] == "plo4-solver-two-raise-1")
+    profile["tree"]["hash"] = "sha256:" + "0" * 64
+
+
+def _foreign_policy_content(document):
+    decision = next(row for row in document["decisions"] if len(row["probabilities"]) > 1)
+    decision["probabilities"][0][0] = 0.123456789
+
+
+@pytest.mark.parametrize("key", ["reference", "target_argmax", "transfer"])
+def test_policy_content_must_match_declared_hash(tmp_path: Path, key):
+    with pytest.raises(ValueError, match="policy content hash mismatch"):
+        build_bundle(_forge(tmp_path, key, _foreign_policy_content))
+
+
 @pytest.mark.parametrize("key, mutate, message", [
     ("root_certificates", _foreign_root_reference, "root certificate policy provenance"),
     ("complete_profile_certificates", _foreign_complete_reference, "complete profile certificate"),
     ("blocker_certificates", _foreign_blocker_row(1, "A"), "blocker certificate policy"),
     ("blocker_certificates", _foreign_blocker_row(0, "D"), "blocker certificate policy"),
-    ("rows", _foreign_row_ranges, "range hashes"),
+    ("rows", _foreign_row_ranges, "ordered ranges"),
+    ("rows", _foreign_row_source, "row source strategy"),
+    ("rows", _foreign_row_tree, "tree hashes"),
 ])
 def test_bundle_rejects_evidence_about_another_policy(tmp_path: Path, key, mutate, message):
     with pytest.raises(ValueError, match=message):

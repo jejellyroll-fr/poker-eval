@@ -8,7 +8,10 @@ import math
 from pathlib import Path
 from typing import Any
 
-from fixed_opponent_profile_eval import compose_one_seat_policy
+from fixed_opponent_profile_eval import (
+    compose_one_seat_policy,
+    validate_target_row_profile_context,
+)
 from solver_blocker_ablation import build_four_arms
 from solver_profiles import canonical_profile_hash
 
@@ -72,6 +75,10 @@ def build_bundle(root: Path) -> dict[str, Any]:
         inputs[key], hashes[key] = _read(path)
     manifest = inputs["manifest"]
     reference, argmax, transfer = inputs["reference"], inputs["target_argmax"], inputs["transfer"]
+    for label, profile in (("reference", reference), ("target_argmax", argmax),
+                           ("transfer", transfer)):
+        if profile.get("strategy_hash") != canonical_profile_hash(profile):
+            raise ValueError(f"explanation policy content hash mismatch: {label}")
     if any(profile["tree_hash"] != manifest["tree_hash"] for profile in (reference, argmax, transfer)):
         raise ValueError("explanation policies do not share the manifest tree")
     manifest_range_hashes = [item["hash"] for item in manifest["ranges"]]
@@ -80,6 +87,10 @@ def build_bundle(root: Path) -> dict[str, Any]:
     row_profiles = inputs["rows"]["profiles"]
     rows = next(profile for profile in row_profiles
                 if profile["profile_id"] == "plo4-solver-two-raise-1")
+    validate_target_row_profile_context(reference, rows, manifest,
+                                        expected_profile_id="plo4-solver-two-raise-1")
+    if rows["source_profile"]["strategy_hash"] != reference["strategy_hash"]:
+        raise ValueError("row source strategy differs from the reference policy")
     attribution = inputs["combo_attribution"]
     blockers = inputs["blocker_context"]
     ablation = inputs["blocker_ablation"]

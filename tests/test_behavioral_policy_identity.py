@@ -18,13 +18,26 @@ from behavioral_policy_identity import (
 
 def profile():
     return {
-        "board": "KdKsTd8h3d", "tree_hash": "tree", "range_hashes": ["r0", "r1"],
-        "combo_width": 2, "strategy_hash": "full-a",
+        "board": "KdKsTd8h3d",
+        "tree_hash": "tree",
+        "range_hashes": ["r0", "r1"],
+        "combo_width": 2,
+        "strategy_hash": "full-a",
         "decisions": [
-            {"node": 0, "player": 0, "path": "root", "action_ids": ["check", "bet"],
-             "probabilities": [[0.75, 0.25], [0.25, 0.75]]},
-            {"node": 1, "player": 1, "path": "reply", "action_ids": ["fold", "call"],
-             "probabilities": [[0.5, 0.4], [0.5, 0.6]]},
+            {
+                "node": 0,
+                "player": 0,
+                "path": "root",
+                "action_ids": ["check", "bet"],
+                "probabilities": [[0.75, 0.25], [0.25, 0.75]],
+            },
+            {
+                "node": 1,
+                "player": 1,
+                "path": "reply",
+                "action_ids": ["fold", "call"],
+                "probabilities": [[0.5, 0.4], [0.5, 0.6]],
+            },
         ],
     }
 
@@ -45,7 +58,9 @@ def test_structural_identity_distinguishes_unreachable_combo_but_supported_does_
     right["decisions"][0]["probabilities"] = [[0.75, 0.8], [0.25, 0.2]]
     assert seat_policy_identity(left, 0) != seat_policy_identity(right, 0)
     reach = {0: [1.0, 0.0]}
-    assert supported_behavior_identity(left, 0, reach) == supported_behavior_identity(right, 0, reach)
+    assert supported_behavior_identity(left, 0, reach) == supported_behavior_identity(
+        right, 0, reach
+    )
 
 
 def test_duplicate_groups_and_declared_vs_distinct_weighting():
@@ -84,7 +99,9 @@ def test_rejects_nonfinite_values_and_bad_reach():
 
 def test_zero_prior_behavior_group_is_excluded_from_the_weighted_behavior_mean():
     result = weighting_summary(
-        {"a": 1.0, "b": 2.0}, {"a": "x", "b": "y"}, {"a": 1.0, "b": 0.0},
+        {"a": 1.0, "b": 2.0},
+        {"a": "x", "b": "y"},
+        {"a": 1.0, "b": 0.0},
     )
     assert result["declared_weighted_mean"] == pytest.approx(1.0)
     assert result["distinct_behavior_mean"] == pytest.approx(1.0)
@@ -107,5 +124,15 @@ def test_zero_prior_duplicate_group_keeps_other_groups_weighted():
 def test_prior_whose_total_overflows_is_rejected_instead_of_zeroing_weights():
     with pytest.raises(ValueError, match="finite total"):
         weighting_summary(
-            {"a": 5.0, "b": 7.0}, {"a": "x", "b": "y"}, {"a": 1e308, "b": 1e308},
+            {"a": 5.0, "b": 7.0},
+            {"a": "x", "b": "y"},
+            {"a": 1e308, "b": 1e308},
         )
+
+
+@pytest.mark.parametrize("probabilities", [None, [[0.5], [0.5, 0.5]], [[0.5], [0.5]]])
+def test_malformed_policy_vectors_are_rejected_with_a_validation_error(probabilities):
+    malformed = profile()
+    malformed["decisions"][0]["probabilities"] = probabilities
+    with pytest.raises(ValueError, match="shape|combo index"):
+        seat_policy_identity(malformed, 0)

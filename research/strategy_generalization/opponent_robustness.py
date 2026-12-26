@@ -344,8 +344,21 @@ def verify_native_certificate_documents(artifact_path: Path, certificates_dir: P
     """Verify saved native JSON outputs against all persisted candidate/model pairs."""
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     expected = artifact["native_certification"]["profiles"]
-    if not expected:
+    # The ledger cannot define its own completeness: it must cover exactly the
+    # published matrix, and agree with it cell by cell.
+    matrix = artifact.get("candidate_ev_by_model_chips")
+    cells = {
+        f"{candidate_id}__vs__{model_id}": value
+        for candidate_id, row in (matrix.items() if isinstance(matrix, Mapping) else ())
+        for model_id, value in (row.items() if isinstance(row, Mapping) else ())
+    }
+    if not expected and not cells:
         raise SolverProfileError("persisted native ledger declares no certificates")
+    if not cells or not isinstance(expected, Mapping) or set(expected) != set(cells):
+        raise SolverProfileError("native ledger does not cover every candidate and model of the EV matrix")
+    for profile_id, record in expected.items():
+        if record.get("python_hero_root_ev_chips") != cells[profile_id]:
+            raise SolverProfileError(f"published EV matrix differs from the native ledger for {profile_id}")
     verified = 0
     maximum_delta = 0.0
     for profile_id, record in expected.items():
