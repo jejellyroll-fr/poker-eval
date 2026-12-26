@@ -287,8 +287,8 @@ becomes `165.3090909090909` (delta `+163.51871346622553`), exploitability
 combo columns change across 20 nodes. The v2 profile-1 to v3 profile-1
 experiment remains unsupported: target made categories `5` and `7` have no
 source rule, leaving `30/80` rows uncovered, with no hidden fallback and no
-transferred certificate. The target solver profile itself is still certified
-(`11.978816418136029` NashConv chips).
+transferred certificate. The target solver profile has an exact certificate, but
+it is not an equilibrium: its NashConv is `11.978816418136029` chips.
 
 The bounded v4 source fixture
 [`fixtures/solver-plo4-profile-rows-v4.json`](fixtures/solver-plo4-profile-rows-v4.json)
@@ -716,3 +716,35 @@ ranking; native certification covers 24 original candidate/model combinations.
 Inspect `results/fixed-opponent-plo4-v1/solver-blocker-ablation-v4.json`,
 `results/fixed-opponent-plo4-v1/native-blocker-ablation-certification-v1.json`,
 and `results/opponent-robustness-v1.json`.
+## Fixed-opponent PLO4 root EV and matched transfer attribution (#555)
+
+[`fixed-opponent-root-ev.md`](fixed-opponent-root-ev.md) documents a bounded
+v4-to-v3 river comparison with five complete policies: target solver, target
+mixed fit, target-fitted weighted made-category argmax, identity source-row
+argmax, and certified source-row argmax. Ten seat-replacement root-EV vectors
+are recorded in
+[`results/fixed-opponent-plo4-v1/fixed-opponent-root-ev-plo4-v2.json`](results/fixed-opponent-plo4-v1/fixed-opponent-root-ev-plo4-v2.json).
+Each run replaces one seat while the opponent retains the target solver
+policy; the two seats are separate compositions.
+
+The target-fitted argmax reuses `solver_profile_transfer.build_source_candidate`
+for the same weighted category aggregation, action scoring, and tie-breaking
+as the source transfer. It is an in-sample diagnostic control. Matched
+additional transfer loss is `0` chips for seat 0 and `+2.1146851867` chips for
+seat 1. The earlier comparison to target mixed-fit scores is cross-family and
+is reported separately. Both identity and certified mapping distributions
+cover 20 nodes and 80 combos; their root EVs agree in this fixture because
+node 15 has zero compatible joint reach under the measured compositions.
+
+The five complete policies and their native certificate plus independent
+root/best-response reconstruction are indexed by
+[`five-complete-profile-certificates-v1.json`](results/fixed-opponent-plo4-v1/five-complete-profile-certificates-v1.json).
+Full-profile NashConv is `11.9788164181` chips for the target solver,
+`14.2201171780` for target mixed fit, `25.6119402985` for target category
+argmax, and `33.3731343284` for both transferred mappings. This is distinct
+from the one-seat fixed-opponent EV results. Neither "solver" profile has
+converged (target NashConv `11.9788164181`, v4 source `6.3182588537` chips): the
+production CFR lane ignores the declared combo weights, so no solver profile
+here is an equilibrium or an optimal reference. All values are bounded to the
+specified tree, weighted ranges and policy family; no population claim
+follows.

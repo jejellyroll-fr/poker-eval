@@ -1,0 +1,354 @@
+{
+  "schema": "pe-plo4-frozen-strategy/v1",
+  "game": "plo4_river_tree",
+  "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+  "range_hashes": [
+    "sha256:8de7584d2035dd982893e27601193209bbdfa6adf4648fd8c0669ba22d8a009e",
+    "sha256:f30b0b607959db5ac067afefbcefce18c93a10aa49ca5fe137d6d76c6275a32a"
+  ],
+  "board": [
+    "3c",
+    "5d",
+    "Kd",
+    "7h",
+    "9s"
+  ],
+  "combo_width": 4,
+  "averaging": "average_policy",
+  "quantization": "float64",
+  "strategy_hash": "sha256:ebebb5ef7a24cb6c5e08ecb4fc11eec5999c0e1f27920664f5d1a0e581cd11bd",
+  "decisions": [
+    {
+      "node": 0,
+      "path": "r",
+      "player": 1,
+      "action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "probabilities": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 1,
+      "path": "r/check",
+      "player": 0,
+      "action_ids": [
+        "check",
+        "bet:0.5",
+        "bet:1"
+      ],
+      "probabilities": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 3,
+      "path": "r/check/bet:0.5",
+      "player": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:1"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 6,
+      "path": "r/check/bet:0.5/raise:1",
+      "player": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 9,
+      "path": "r/check/bet:0.5/raise:1/all-in",
+      "player": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "node": 12,
+      "path": "r/check/bet:1",
+      "player": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 15,
+      "path": "r/check/bet:1/all-in",
+      "player": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "node": 18,
+      "path": "r/bet:0.5",
+      "player": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "raise:1"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 21,
+      "path": "r/bet:0.5/raise:1",
+      "player": 1,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 24,
+      "path": "r/bet:0.5/raise:1/all-in",
+      "player": 0,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "node": 27,
+      "path": "r/bet:1",
+      "player": 0,
+      "action_ids": [
+        "fold",
+        "call",
+        "all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "node": 30,
+      "path": "r/bet:1/all-in",
+      "player": 1,
+      "action_ids": [
+        "fold",
+        "call-all-in"
+      ],
+      "probabilities": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

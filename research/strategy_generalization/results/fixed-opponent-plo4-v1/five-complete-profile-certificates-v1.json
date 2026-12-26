@@ -1,0 +1,198 @@
+{
+  "artifact_index": {
+    "artifact_id": "fixed-opponent-plo4-v1-five-profile-comparison",
+    "files": [
+      {
+        "bytes": 9059,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-07aefa5dc37f01003bd33988.json",
+        "sha256": "2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54"
+      },
+      {
+        "bytes": 12603,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-4819970d65b19a5246ed719d.json",
+        "sha256": "fc2525b60a3792f78d9511f6830a9e76f9570f3620e1cfaf5ba12a9fe3359e5b"
+      },
+      {
+        "bytes": 11611,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-569976cd1da009a248792e1a.json",
+        "sha256": "2561826d629adc8676e4c217784ac271bec56747b0077f88c35f2673ab2ecec3"
+      },
+      {
+        "bytes": 9059,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-71c01901d2b877b20606aab1.json",
+        "sha256": "a7e2620d1879422c1942d68f275564fcf84427fca7caa7097bdf7ca2dda9e39e"
+      },
+      {
+        "bytes": 9059,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-d0ad9c39f41c4111ecf08a8a.json",
+        "sha256": "9e5520ac8b690cb4403482a52a142379049b762efb25b3c640e29d7223c2649e"
+      },
+      {
+        "bytes": 29699,
+        "path": "artifact-e8c72cd1ba8d2086866aacfc-tree-manifest.json",
+        "sha256": "5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+      }
+    ],
+    "logical_names": {
+      "certified_transfer": "artifact-e8c72cd1ba8d2086866aacfc-profile-07aefa5dc37f01003bd33988.json",
+      "identity_transfer": "artifact-e8c72cd1ba8d2086866aacfc-profile-d0ad9c39f41c4111ecf08a8a.json",
+      "target_fit_category_argmax": "artifact-e8c72cd1ba8d2086866aacfc-profile-71c01901d2b877b20606aab1.json",
+      "target_fit_mixed": "artifact-e8c72cd1ba8d2086866aacfc-profile-569976cd1da009a248792e1a.json",
+      "target_solver": "artifact-e8c72cd1ba8d2086866aacfc-profile-4819970d65b19a5246ed719d.json",
+      "tree_manifest": "artifact-e8c72cd1ba8d2086866aacfc-tree-manifest.json"
+    },
+    "profiles": [
+      "certified_transfer",
+      "identity_transfer",
+      "target_fit_category_argmax",
+      "target_fit_mixed",
+      "target_solver"
+    ],
+    "schema": "pe-555-complete-policy-artifacts/v1",
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+  },
+  "independent_method": "exact compatible weighted hand-pair enumeration; per-combo action choices aggregate opponent reach before maximizing; not exported conditional action EV rows",
+  "range_hashes": [
+    "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+    "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+  ],
+  "results": {
+    "certified_transfer": {
+      "best_response_gap_chips": [
+        29.492537313432834,
+        3.8805970149253732
+      ],
+      "best_response_value_chips": [
+        59.76119402985074,
+        25.611940298507463
+      ],
+      "exploitability_chips": 16.686567164179102,
+      "independent_best_response_value_chips": [
+        59.761194029850756,
+        25.611940298507463
+      ],
+      "independent_policy_value_chips": [
+        30.268656716417908,
+        21.731343283582092
+      ],
+      "independent_root_and_br_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+      "nashconv_chips": 33.373134328358205,
+      "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "policy_value_chips": [
+        30.268656716417908,
+        21.73134328358209
+      ],
+      "verdict": "certified"
+    },
+    "identity_transfer": {
+      "best_response_gap_chips": [
+        29.492537313432834,
+        3.8805970149253732
+      ],
+      "best_response_value_chips": [
+        59.76119402985074,
+        25.611940298507463
+      ],
+      "exploitability_chips": 16.686567164179102,
+      "independent_best_response_value_chips": [
+        59.761194029850756,
+        25.611940298507463
+      ],
+      "independent_policy_value_chips": [
+        30.268656716417908,
+        21.731343283582092
+      ],
+      "independent_root_and_br_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+      "nashconv_chips": 33.373134328358205,
+      "policy_hash": "sha256:08b1ca0a1ed4c4fb35bef905106822a056c586e4227fc0a61d3f8274a7bf1eea",
+      "policy_value_chips": [
+        30.268656716417908,
+        21.73134328358209
+      ],
+      "verdict": "certified"
+    },
+    "target_fit_category_argmax": {
+      "best_response_gap_chips": [
+        21.73134328358209,
+        3.8805970149253732
+      ],
+      "best_response_value_chips": [
+        52,
+        25.611940298507463
+      ],
+      "exploitability_chips": 12.805970149253731,
+      "independent_best_response_value_chips": [
+        51.999999999999986,
+        25.611940298507463
+      ],
+      "independent_policy_value_chips": [
+        30.268656716417908,
+        21.731343283582092
+      ],
+      "independent_root_and_br_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+      "nashconv_chips": 25.611940298507463,
+      "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "policy_value_chips": [
+        30.268656716417908,
+        21.73134328358209
+      ],
+      "verdict": "certified"
+    },
+    "target_fit_mixed": {
+      "best_response_gap_chips": [
+        5.522338856321224,
+        8.697778321673201
+      ],
+      "best_response_value_chips": [
+        47.29878497798376,
+        18.921332200010667
+      ],
+      "exploitability_chips": 7.110058588997212,
+      "independent_best_response_value_chips": [
+        47.298784977983765,
+        18.921332200010667
+      ],
+      "independent_policy_value_chips": [
+        41.77644612166254,
+        10.22355387833746
+      ],
+      "independent_root_and_br_oracle_max_abs_delta_chips": 7.105427357601002e-15,
+      "nashconv_chips": 14.220117177994425,
+      "policy_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "policy_value_chips": [
+        41.77644612166254,
+        10.223553878337466
+      ],
+      "verdict": "certified"
+    },
+    "target_solver": {
+      "best_response_gap_chips": [
+        3.2669184989043454,
+        8.711897919231683
+      ],
+      "best_response_value_chips": [
+        45.953079109926634,
+        18.02573730820939
+      ],
+      "exploitability_chips": 5.9894082090680145,
+      "independent_best_response_value_chips": [
+        45.95307910992665,
+        18.025737308209386
+      ],
+      "independent_policy_value_chips": [
+        42.6861606110223,
+        9.313839388977703
+      ],
+      "independent_root_and_br_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+      "nashconv_chips": 11.978816418136029,
+      "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "policy_value_chips": [
+        42.686160611022295,
+        9.313839388977707
+      ],
+      "verdict": "certified"
+    }
+  },
+  "schema": "pe-555-five-complete-profile-certificates/v1",
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+}
