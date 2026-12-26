@@ -24,6 +24,41 @@ from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError
 
 
+def test_reach_uses_the_hero_seats_ordered_weighted_combos():
+    from hybrid_policy_discovery import _policy_node_combo_reach_probability
+
+    manifest = {"nodes": [
+        {"id": 0, "player": 0, "actions": [{"child": 1}, {"child": 2}]},
+        {"id": 1, "terminal": True},
+        {"id": 2, "terminal": True},
+    ]}
+    profile = {"decisions": [{"node": 0, "probabilities": [[1.0, 0.0], [0.0, 1.0]]}]}
+    ranges = ("AsAhKsKh:1,QsQhJsJh:3", "AcAdKcKd:1,TcTd9c9d:1")
+    seat0 = _policy_node_combo_reach_probability(manifest, profile, ranges, hero_seat=0)
+    seat1 = _policy_node_combo_reach_probability(manifest, profile, ranges, hero_seat=1)
+    # Range parsing orders physical combos by card identity.
+    assert seat0["0"] == pytest.approx({"0": 0.75, "1": 0.25})
+    assert seat0["1"] == pytest.approx({"0": 0.75, "1": 0.0})
+    assert seat1["0"] == pytest.approx({"0": 0.5, "1": 0.5})
+    assert seat1["1"] == pytest.approx({"0": 0.375, "1": 0.375})
+
+
+def test_hybrid_attribution_uses_the_declared_hero_seat(monkeypatch):
+    import hybrid_policy_discovery as discovery
+
+    original = discovery._policy_node_combo_reach_probability
+    seats = []
+
+    def record_seat(*args, hero_seat, **kwargs):
+        seats.append(hero_seat)
+        return original(*args, hero_seat=hero_seat, **kwargs)
+
+    monkeypatch.setattr(discovery, "_policy_node_combo_reach_probability", record_seat)
+    report = discovery.build_report(ROOT)
+    assert seats
+    assert set(seats) == {report["hero_seat"]} == {1}
+
+
 def test_hybrid_candidates_are_complete_hash_bound_and_cover_all_subsets():
     _manifest, target, _mixed, argmax, transfer, ranges = load_fixture(ROOT)
     hands = parse_weighted_range(ranges[1], "range1")

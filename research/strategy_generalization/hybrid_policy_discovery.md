@@ -167,3 +167,11 @@ python3 research/strategy_generalization/run_hybrid_policy_discovery.py \
   --native-executable build/release/tools/pe-plo4-certify \
   --generation v4
 ```
+
+The certifier accepts only the release or economic build at the documented
+repository-relative path. It checks the executable SHA-256 before and after each
+invocation, uses separate arguments with shell execution disabled, and rejects
+failed invocations. The digest detects changes during the run and does not
+authenticate the build's provenance. Native results must also match the
+declared tree, ordered ranges, policy and hero EV. For this rake-free fixture,
+the two seat values must sum to the root pot.
