@@ -31,6 +31,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -595,23 +596,36 @@ def simplify_profile_argmax(profile: dict[str, Any]) -> tuple[dict[str, Any], in
     return simplified, mixed_columns
 
 
-def _run_json(command: list[str], timeout: int, label: str) -> dict[str, Any]:
+def _run_json(
+    command: list[str], timeout: int, label: str, *, cwd: Path | None = None,
+    object_pairs_hook: Callable[[list[tuple[str, Any]]], Any] | None = None,
+) -> dict[str, Any]:
+    """Run a native JSON tool without a shell and validate its response."""
+    _require(isinstance(command, list) and bool(command)
+             and all(isinstance(arg, str) and "\0" not in arg for arg in command)
+             and bool(command[0]), f"{label} command must be a nonempty argument list")
+    _require(isinstance(timeout, (int, float)) and not isinstance(timeout, bool)
+             and math.isfinite(timeout) and timeout > 0,
+             f"{label} timeout must be positive and finite")
     try:
         completed = subprocess.run(
-            command, capture_output=True, text=True, timeout=timeout,
-            check=False,
+            command, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+            timeout=timeout, check=False, shell=False,
         )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise SolverProfileError(f"{label} failed to run: {error}") from error
+    except subprocess.TimeoutExpired as error:
+        raise SolverProfileError(f"{label} timed out after {timeout} seconds") from error
+    except (OSError, UnicodeError) as error:
+        raise SolverProfileError(f"{label} failed to run or decode output") from error
     if completed.returncode != 0:
-        detail = (completed.stderr or completed.stdout or "").strip()
-        raise SolverProfileError(
-            f"{label} failed with exit code {completed.returncode}: {detail[-1000:]}"
-        )
+        raise SolverProfileError(f"{label} failed with exit code {completed.returncode}")
+    if not completed.stdout.strip():
+        raise SolverProfileError(f"{label} emitted empty JSON")
     try:
-        report = json.loads(completed.stdout)
-    except json.JSONDecodeError as error:
-        raise SolverProfileError(f"{label} emitted invalid JSON: {error}") from error
+        report = json.loads(completed.stdout, object_pairs_hook=object_pairs_hook)
+    except SolverProfileError:
+        raise
+    except (ValueError, RecursionError) as error:
+        raise SolverProfileError(f"{label} emitted invalid JSON") from error
     _require(isinstance(report, dict), f"{label} result must be a JSON object")
     return report
 

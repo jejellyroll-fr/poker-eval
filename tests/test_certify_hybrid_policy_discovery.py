@@ -4,7 +4,6 @@ import hashlib
 import json
 import multiprocessing
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -297,10 +296,9 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
         root.mkdir()
         artifact_dir, executable, manifest = _scratch_certification_root(root, output_name, build_path)
 
-        def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout,
+        def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout, encoding,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
-            assert timeout > 0
             assert shell is False
             assert argv[0] == f"./{build_path}/pe-plo4-certify"
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
@@ -329,9 +327,9 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
                     "frozen_strategy": argv[argv.index("--frozen-strategy") + 1],
                 },
             }
-            return SimpleNamespace(stdout=json.dumps(certificate))
+            return SimpleNamespace(stdout=json.dumps(certificate), returncode=0)
 
-        with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run):
+        with patch("solver_profiles.subprocess.run", side_effect=fake_run):
             first = certify(root, artifact_dir, executable, workers=1)
             second = certify(root, artifact_dir, executable, workers=1)
         assert first["source_matrix_sha256"] == second["source_matrix_sha256"]
@@ -368,8 +366,7 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
     artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
     matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
 
-    def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout):
-        assert timeout > 0
+    def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout, encoding):
         assert shell is False
         profile_path = tmp_path / argv[argv.index("--frozen-strategy") + 1]
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -390,7 +387,7 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
             "input": {},
         }
         certificate.update(override)
-        return SimpleNamespace(stdout=json.dumps(certificate))
+        return SimpleNamespace(stdout=json.dumps(certificate), returncode=0)
 
     expected_error = (
         "native certification failed" if "verdict" in override or "converged" in override else
@@ -400,7 +397,7 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
         "native ordered-range identity" if "range_hashes" in override else
         "exact best response"
     )
-    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run), \
+    with patch("solver_profiles.subprocess.run", side_effect=fake_run), \
             pytest.raises(SolverProfileError, match=expected_error):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
@@ -412,29 +409,16 @@ def test_certification_rejects_executable_changed_during_invocation(tmp_path):
         executable.write_bytes(b"replaced executable")
         return SimpleNamespace(stdout="{}")
 
-    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=replace_binary), \
+    with patch("solver_profiles.subprocess.run", side_effect=replace_binary), \
             pytest.raises(SolverProfileError, match="native certifier changed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
 
 def test_certification_reports_native_execution_failure(tmp_path):
     artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
-    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=OSError("failed")), \
+    with patch("solver_profiles.subprocess.run", side_effect=OSError("failed")), \
             pytest.raises(SolverProfileError, match="native certifier execution failed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
-
-
-def test_certification_reports_native_timeout_and_releases_lock(tmp_path):
-    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
-
-    def timeout_run(argv, **kwargs):
-        assert kwargs["timeout"] > 0
-        raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
-
-    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=timeout_run), \
-            pytest.raises(SolverProfileError, match="native certifier timed out"):
-        certify(tmp_path, artifact_dir, executable, workers=1)
-    assert not (tmp_path / "build/.hybrid-certification.lock").exists()
 
 
 @pytest.mark.parametrize("generation,has_control_hashes", [
@@ -472,3 +456,80 @@ def test_duplicate_model_id_is_rejected():
             "candidate_ev_by_model_chips": {},
             "combined_policy_hashes": {},
         })
+
+
+def test_failed_native_job_does_not_publish_partial_certificates(tmp_path, monkeypatch):
+    import certify_hybrid_policy_discovery as module
+
+    artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
+    cert_dir = artifact_dir / "native-certificates"
+    cert_dir.mkdir()
+    previous = cert_dir / "previous.json"
+    previous.write_bytes(b"previous generation")
+    original_matrix = (artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_bytes()
+    calls = []
+
+    def fail_second(command, **kwargs):
+        calls.append(command)
+        if len(calls) == 2:
+            raise SolverProfileError("timed out")
+        profile = json.loads((tmp_path / command[command.index("--frozen-strategy") + 1]).read_text())
+        matrix = json.loads(original_matrix)
+        stem = Path(command[command.index("--frozen-strategy") + 1]).stem.removeprefix("hybrid-")
+        candidate, model = stem.split("__vs__", 1)
+        expected = matrix["candidate_ev_by_model_chips"][candidate][model]
+        return {
+            "schema": "pe-plo4-tree-certification/v1", "verdict": "certified",
+            "converged": True, "mode": "exact", "guarantee": "nash",
+            "exactness_scope": {"br_mode": "exact_best_response", "all_legal_deviations": True},
+            "strategy_hash": profile["strategy_hash"], "tree_hash": manifest["tree_hash"],
+            "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
+            "policy_value": {"chips": [manifest["pot"] - expected, expected]},
+        }
+
+    monkeypatch.setattr(module, "_run_json", fail_second)
+    with pytest.raises(SolverProfileError, match="timed out"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+    assert len(calls) >= 2
+    assert list(cert_dir.iterdir()) == [previous]
+    assert previous.read_bytes() == b"previous generation"
+    assert (artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_bytes() == original_matrix
+    assert not (tmp_path / "build/.hybrid-certification.lock").exists()
+
+
+def test_staging_symlink_cannot_escape_repository(tmp_path):
+    root = tmp_path / "root"
+    root.mkdir()
+    artifact_dir, executable, _ = _scratch_certification_root(root)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (root / "build/hybrid-certification-inputs-v1").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(SolverProfileError, match="staging directory escapes"):
+        certify(root, artifact_dir, executable, workers=1)
+    assert not list(outside.iterdir())
+    assert not (root / "build/.hybrid-certification.lock").exists()
+
+
+def test_removed_binary_is_reported_as_certifier_error(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+
+    def remove_binary(*args, **kwargs):
+        executable.unlink()
+        return SimpleNamespace(returncode=0, stdout="{}")
+
+    with patch("solver_profiles.subprocess.run", side_effect=remove_binary), \
+            pytest.raises(SolverProfileError, match="native certifier changed during"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+
+
+def test_certification_reports_native_timeout_and_releases_lock(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+
+    def timeout_run(command, **kwargs):
+        assert kwargs["timeout"] == 3600
+        raise SolverProfileError("hybrid certifier timed out")
+
+    with patch("certify_hybrid_policy_discovery._run_json", side_effect=timeout_run), \
+            pytest.raises(SolverProfileError, match="timed out"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+    assert not (tmp_path / "build/.hybrid-certification.lock").exists()
