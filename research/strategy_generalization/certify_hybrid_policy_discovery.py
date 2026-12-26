@@ -24,6 +24,8 @@ from hybrid_policy_discovery import summarize_candidate_economics
 from solver_profiles import SolverProfileError, _require, canonical_profile_hash
 
 _CERTIFICATION_LOCK_TIMEOUT = 300.0
+# Bound each native invocation independently while allowing long exact searches.
+_NATIVE_CERTIFIER_TIMEOUT_SECONDS = 3600
 
 
 def _atomic_write(path: Path, contents: bytes) -> None:
@@ -326,12 +328,16 @@ def _certify(
                 completed = subprocess.run(  # nosec B603
                     ["./build/release/tools/pe-plo4-certify", *arguments],
                     cwd=root, check=True, capture_output=True, text=True, shell=False,
+                    timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS,
                 )
             else:
                 completed = subprocess.run(  # nosec B603
                     ["./build-economic/tools/pe-plo4-certify", *arguments],
                     cwd=root, check=True, capture_output=True, text=True, shell=False,
+                    timeout=_NATIVE_CERTIFIER_TIMEOUT_SECONDS,
                 )
+        except subprocess.TimeoutExpired as error:
+            raise SolverProfileError(f"native certifier timed out for {profile_path.name}") from error
         except (OSError, subprocess.CalledProcessError) as error:
             raise SolverProfileError(f"native certifier execution failed for {profile_path.name}") from error
         _require(_digest(executable) == executable_sha256,

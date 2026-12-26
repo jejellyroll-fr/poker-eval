@@ -4,6 +4,7 @@ import hashlib
 import json
 import multiprocessing
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -296,9 +297,10 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
         root.mkdir()
         artifact_dir, executable, manifest = _scratch_certification_root(root, output_name, build_path)
 
-        def fake_run(argv, *, cwd, check, capture_output, text, shell,
+        def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
+            assert timeout > 0
             assert shell is False
             assert argv[0] == f"./{build_path}/pe-plo4-certify"
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
@@ -366,7 +368,8 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
     artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
     matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
 
-    def fake_run(argv, *, cwd, check, capture_output, text, shell):
+    def fake_run(argv, *, cwd, check, capture_output, text, shell, timeout):
+        assert timeout > 0
         assert shell is False
         profile_path = tmp_path / argv[argv.index("--frozen-strategy") + 1]
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
@@ -419,6 +422,19 @@ def test_certification_reports_native_execution_failure(tmp_path):
     with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=OSError("failed")), \
             pytest.raises(SolverProfileError, match="native certifier execution failed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
+
+
+def test_certification_reports_native_timeout_and_releases_lock(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+
+    def timeout_run(argv, **kwargs):
+        assert kwargs["timeout"] > 0
+        raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+
+    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=timeout_run), \
+            pytest.raises(SolverProfileError, match="native certifier timed out"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+    assert not (tmp_path / "build/.hybrid-certification.lock").exists()
 
 
 @pytest.mark.parametrize("generation,has_control_hashes", [
