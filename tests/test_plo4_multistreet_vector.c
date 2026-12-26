@@ -142,9 +142,11 @@ int main(void)
         const char *b[]={board[0],board[1],board[2],board[3+t],board[5+r]};
         StdDeck_CardMask bm=mask(b,5);
         for (int i=0;i<2;++i) for (int j=0;j<2;++j) {
-            HandVal x,y;
-            CHECK(StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x)==0 &&
-                  StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y)==0,"Omaha evaluation");
+            HandVal x=0,y=0;
+            int xrc=StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x);
+            int yrc=StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y);
+            CHECK(xrc==0 && yrc==0,"Omaha evaluation");
+            if (xrc!=0 || yrc!=0) return 1;
             shares[t][r][i][j]=x>y?1:x<y?0:.5;
         }
     }
