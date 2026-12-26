@@ -80,8 +80,8 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
     finished = False
     try:
         async with asyncio.timeout(timeout):
-            # Native tools start with one of two documented options. Keep that
-            # option explicit while launching the canonical executable directly.
+            if not arguments or arguments[0] not in {"--board", "--tree-manifest"}:
+                raise NativeProcessError("unsupported native invocation")
             stable_build = executable in {
                 directory / "build/release/tools/pe-plo4-certify",
                 directory / "build-economic/tools/pe-plo4-certify",
@@ -89,17 +89,12 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
                 directory / "build-economic/tools/pe-plo4-certify.exe",
             }
             working_directory = directory if stable_build else executable.parent
-            options = {"cwd": str(working_directory), "env": env, "shell": False,
-                       "stdout": asyncio.subprocess.PIPE, "stderr": asyncio.subprocess.PIPE,
-                       "start_new_session": os.name == "posix"}
-            if arguments and arguments[0] == "--board":
-                process = await asyncio.create_subprocess_exec(
-                    str(executable), "--board", *arguments[1:], **options)
-            elif arguments and arguments[0] == "--tree-manifest":
-                process = await asyncio.create_subprocess_exec(
-                    str(executable), "--tree-manifest", *arguments[1:], **options)
-            else:
-                raise NativeProcessError("unsupported native invocation")
+            # Launch the resolved executable with separate arguments and no shell.
+            process = await asyncio.create_subprocess_exec(
+                str(executable), *arguments, cwd=str(working_directory), env=env,
+                shell=False, stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE, start_new_session=(os.name == "posix"),
+            )
             readers = [asyncio.create_task(_read_limited(process.stdout)),
                        asyncio.create_task(_read_limited(process.stderr))]
             stdout, _ = await asyncio.gather(*readers)

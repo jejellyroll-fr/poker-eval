@@ -25,6 +25,35 @@ def test_native_json_preserves_arguments_and_cwd(tmp_path):
     assert json.loads(result.stdout) == [str(tmp_path.resolve()), "space ü ; $HOME"]
 
 
+def test_unsupported_invocation_never_launches(monkeypatch, tmp_path):
+    import native_process
+
+    tool = native_script(tmp_path, "print('{}')")
+    async def unexpected_launch(*args, **kwargs):
+        pytest.fail("unsupported invocation launched a process")
+
+    monkeypatch.setattr(native_process.asyncio, "create_subprocess_exec", unexpected_launch)
+    with pytest.raises(NativeProcessError, match="unsupported native invocation"):
+        run_native_process([str(tool), "--unsupported"], timeout=5)
+
+
+def test_launch_uses_the_resolved_executable(monkeypatch, tmp_path):
+    import native_process
+
+    tool = native_script(tmp_path / "space directory", "print('{}')")
+    launch = asyncio.create_subprocess_exec
+    calls = []
+
+    async def record(*args, **kwargs):
+        calls.append((args, kwargs))
+        return await launch(*args, **kwargs)
+
+    monkeypatch.setattr(native_process.asyncio, "create_subprocess_exec", record)
+    assert run_native_json([str(tool), "--board"], timeout=5, cwd=tmp_path) == {}
+    assert calls[0][0][0] == str(tool.resolve())
+    assert calls[0][1]["shell"] is False
+
+
 @pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan"), True])
 def test_invalid_timeout_is_rejected(timeout):
     with pytest.raises(NativeProcessError, match="timeout"):
