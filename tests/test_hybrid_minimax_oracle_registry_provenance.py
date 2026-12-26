@@ -116,6 +116,64 @@ def test_loader_rejects_registry_markers_removed_from_versioned_models(tmp_path)
         load_matrix(path)
 
 
+@pytest.mark.parametrize("mutation, message", [
+    ("duplicate", "duplicate matrix registry reference"),
+    ("alias", "matrix registry model key differs"),
+    ("reference", "matrix registry record revision differs"),
+    ("record-type", "matrix registry model identity differs"),
+    ("policy", "matrix registry policy binding differs"),
+    ("record-hash", "invalid matrix registry policy or record hash"),
+    ("behavior-hash", "invalid matrix registry policy or record hash"),
+    ("seat", "invalid matrix registry seat"),
+    ("source-digest", "invalid matrix registry source digest"),
+    ("missing-record", "matrix registry identities differ"),
+    ("generation", "matrix generation conflicts with schema"),
+])
+def test_loader_rejects_invalid_registry_contract(tmp_path, mutation, message):
+    from expanded_minimax_analysis import load_matrix
+
+    matrix, _ = documents()
+    key = "same_aggregate_different_combo_seat0"
+    record = matrix["opponent_registry_records"][key]
+    if mutation == "duplicate":
+        record["revision"] = record["registry_ref"]["revision"] = "v2"
+    elif mutation == "alias":
+        record["model_id"] = record["registry_ref"]["model_id"] = "different_identity"
+    elif mutation == "reference":
+        record["registry_ref"]["revision"] = "v2"
+    elif mutation == "record-type":
+        matrix["opponent_registry_records"][key] = None
+    elif mutation == "policy":
+        record["full_policy_artifact_hash"] = "sha256:" + "0" * 64
+    elif mutation == "record-hash":
+        record["record_hash"] = "invalid"
+    elif mutation == "behavior-hash":
+        record["behavioral_policy_hash"] = "invalid"
+    elif mutation == "seat":
+        record["seat"] = False
+    elif mutation == "source-digest":
+        matrix["registry_source_matrix_sha256"] = "invalid"
+    elif mutation == "missing-record":
+        del matrix["opponent_registry_records"][key]
+    else:
+        matrix["artifact_generation"] = "unknown"
+    source = {key: value for key, value in matrix.items() if key not in DERIVED}
+    matrix["native_certificates"]["source_matrix_sha256"] = sha(json.dumps(
+        source, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode())
+    path = tmp_path / "matrix.json"
+    path.write_bytes(encoded(matrix))
+    with pytest.raises(ValueError, match=message):
+        load_matrix(path)
+
+
+@pytest.mark.parametrize("family", FAMILIES)
+def test_loader_accepts_authentic_registry_contract(family):
+    from expanded_minimax_analysis import load_matrix
+
+    matrix, provenance = load_matrix(RESULTS / FAMILIES[family][0])
+    assert matrix and provenance["native_count"] > 0
+
+
 @pytest.mark.parametrize("field,value", [
     ("semantic_sha256", "0" * 64),  # M38
     ("native_count", 0),            # M39
