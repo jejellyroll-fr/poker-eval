@@ -28,6 +28,8 @@ HISTORICAL_REPORT_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c
 REGISTRY_REPORT_SHA256 = "91a73d7c8828addb7a6721208bb84c98927e56bc36c559f887d241703a3ed2db"
 # Master refreshes model-kind and reproduction metadata without changing the EV matrix.
 CURRENT_REPORT_SHA256 = "6005ffaaf7a238a2b2399214a22613ed7e0cb8828d5d5273e8b73b467c1170a4"
+# Wave 1 #715 adds registry provenance to the same numeric matrix.
+REGISTRY_ENRICHED_REPORT_SHA256 = "062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8"
 HISTORICAL_MATRIX_SHA256 = "9cdc3f1fa61a4edbbd6620b9b85dd5359924ea8b9206c0e5b2deb6dce2c45047"
 
 
@@ -53,7 +55,8 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         matrix_sha256 = ev_matrix_sha256(source["candidate_ev_by_model_chips"])
         self.assertEqual(matrix_sha256, HISTORICAL_MATRIX_SHA256)
         self.assertIn(current_doc_sha256, {
-            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256
+            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256,
+            REGISTRY_ENRICHED_REPORT_SHA256,
         })
         if current_doc_sha256 != HISTORICAL_REPORT_SHA256:
             historical_path = ROOT / (
@@ -74,7 +77,8 @@ class ArtifactGenerationContractTests(unittest.TestCase):
         current = json.loads(current_payload)
         current_doc_sha256 = document_sha256(current_payload)
         self.assertIn(current_doc_sha256, {
-            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256
+            HISTORICAL_REPORT_SHA256, REGISTRY_REPORT_SHA256, CURRENT_REPORT_SHA256,
+            REGISTRY_ENRICHED_REPORT_SHA256,
         })
         self.assertEqual(
             ev_matrix_sha256(current["candidate_ev_by_model_chips"]), HISTORICAL_MATRIX_SHA256
