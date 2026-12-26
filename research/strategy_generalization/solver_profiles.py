@@ -967,7 +967,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        fixture = json.loads(args.fixture.resolve().read_text(encoding="utf-8"))
+        fixture = strict_json(args.fixture.resolve().read_text(encoding="utf-8"))
         report = evaluate_solver_profiles(
             fixture, args.lane_a, args.certify, timeout=args.timeout
         )

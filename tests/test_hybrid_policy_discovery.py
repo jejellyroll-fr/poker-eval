@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from certify_hybrid_policy_discovery import _write_summary_files
 from hybrid_policy_discovery import (
     INTERVENTIONS,
+    _read_json,
     build_hybrid_candidates,
     build_report,
     evaluate_hybrid_matrix,
@@ -22,6 +23,14 @@ from hybrid_policy_discovery import (
 from opponent_robustness import load_fixture
 from solver_profile_rows import parse_weighted_range
 from solver_profiles import SolverProfileError
+
+
+@pytest.mark.parametrize("payload", ['{"x":1,"x":2}', '{"x":NaN}', '{"x":1e9999}', '[]'])
+def test_hybrid_input_json_uses_strict_policy(tmp_path, payload):
+    path = tmp_path / "input.json"
+    path.write_text(payload, encoding="utf-8")
+    with pytest.raises(SolverProfileError, match="invalid hybrid input JSON"):
+        _read_json(path)
 
 
 def test_hybrid_matrix_rejects_missing_intervention_subsets():

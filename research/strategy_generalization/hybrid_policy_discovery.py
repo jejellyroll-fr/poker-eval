@@ -20,6 +20,7 @@ from fixed_opponent_profile_eval import (
     compose_one_seat_policy,
     exhaustive_pair_policy_values,
 )
+from native_process import NativeProcessError, strict_json
 from opponent_robustness import load_fixture
 from solver_profiles import SolverProfileError, _require, canonical_profile_hash
 
@@ -717,9 +718,10 @@ def load_registry_v2_opponents(
 
 
 def _read_json(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
-    _require(isinstance(value, dict), f"expected JSON object in {path}")
-    return value
+    try:
+        return strict_json(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, NativeProcessError) as error:
+        raise SolverProfileError("invalid hybrid input JSON") from error
 
 
 def write_registry_v2_hybrid_artifacts(

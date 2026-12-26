@@ -117,6 +117,26 @@ def test_atomic_output_keeps_previous_bytes_on_failure(tmp_path):
     assert destination.read_bytes() == b"previous"
 
 
+def test_report_set_restores_previous_files_after_publication_failure(tmp_path, monkeypatch):
+    first, added, last = (tmp_path / name for name in ("first", "added", "last"))
+    first.write_bytes(b"old first")
+    last.write_bytes(b"old last")
+    replace = cert_module.os.replace
+
+    def fail_last(source, destination):
+        if destination == last:
+            raise OSError("synthetic publication failure")
+        return replace(source, destination)
+
+    monkeypatch.setattr(cert_module.os, "replace", fail_last)
+    with pytest.raises(OSError, match="publication failure"):
+        cert_module._publish_files(tmp_path, [(first, b"new"), (added, b"new"), (last, b"new")])
+    assert first.read_bytes() == b"old first"
+    assert last.read_bytes() == b"old last"
+    assert not added.exists()
+    assert set(tmp_path.iterdir()) == {first, last}
+
+
 def test_certification_rejects_staging_directory_outside_build(tmp_path):
     root = tmp_path / "checkout"
     root.mkdir()

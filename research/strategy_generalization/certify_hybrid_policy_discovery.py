@@ -10,6 +10,7 @@ import io
 import json
 import math
 import os
+import shutil
 import stat
 import tempfile
 import time
@@ -45,6 +46,66 @@ def _atomic_write(path: Path, contents: bytes) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+
+
+def _publish_files(root: Path, files: list[tuple[Path, bytes]]) -> None:
+    """Stage a report set and restore previous files if publication fails."""
+    stage = Path(tempfile.mkdtemp(prefix=".hybrid-publish-", dir=root))
+    published: list[tuple[Path, Path | None]] = []
+    keep_stage = False
+    try:
+        staged = []
+        for index, (destination, contents) in enumerate(files):
+            _require(destination.is_relative_to(root) and destination.resolve() == destination,
+                     "report destination is redirected")
+            _require(not destination.exists() or destination.is_file(),
+                     "report destination is not a regular file")
+            backup = None
+            if destination.exists():
+                backup = stage / f"old-{index}"
+                shutil.copy2(destination, backup)
+            new = stage / f"new-{index}"
+            _atomic_write(new, contents)
+            staged.append((destination, new, backup))
+        try:
+            for destination, new, backup in staged:
+                os.replace(new, destination)
+                published.append((destination, backup))
+        except BaseException:
+            rollback_errors = []
+            for destination, backup in reversed(published):
+                try:
+                    if backup is None:
+                        destination.unlink(missing_ok=True)
+                    else:
+                        os.replace(backup, destination)
+                except OSError as error:
+                    rollback_errors.append(error)
+            if rollback_errors:
+                keep_stage = True
+                raise SolverProfileError(
+                    f"report rollback failed; recovery files retained at {stage}"
+                ) from rollback_errors[0]
+            raise
+    finally:
+        if not keep_stage:
+            shutil.rmtree(stage, ignore_errors=True)
+
+
+def _publish_reports(matrix: dict[str, Any], matrix_path: Path,
+                     certificates: list[tuple[Path, bytes]]) -> None:
+    """Prepare all derived reports before replacing any published file."""
+    directory = matrix_path.parent
+    with tempfile.TemporaryDirectory(prefix=".hybrid-summary-", dir=directory) as temporary:
+        summary = Path(temporary)
+        _write_summary_files(matrix, summary)
+        files = list(certificates)
+        files.append((matrix_path, (json.dumps(matrix, indent=2, sort_keys=True,
+                                               allow_nan=False) + "\n").encode("utf-8")))
+        for name in ("hybrid-policy-ev-matrix.csv", "hybrid-policy-intervention-attribution.csv",
+                     "hybrid-policy-ev-matrix.md", "hybrid-policy-ev-delta.svg"):
+            files.append((directory / name, (summary / name).read_bytes()))
+        _publish_files(directory, files)
 
 
 @contextmanager
@@ -421,8 +482,6 @@ def _certify(
     _require(len(rows) == expected_count,
              f"expected {expected_count} native certificates, got {len(rows)}")
     # Publish only after every native invocation and scientific check succeeds.
-    for row, contents in results:
-        _atomic_write(artifact_dir / row["certificate_path"], contents)
     ledger = {
         "schema": "pe-hybrid-native-certificate-ledger/v1",
         "native_certificate_count": len(rows),
@@ -438,9 +497,9 @@ def _certify(
         ),
     }
     matrix["native_certificates"] = ledger
-    _atomic_write(matrix_path, (json.dumps(matrix, indent=2, sort_keys=True,
-                                           allow_nan=False) + "\n").encode("utf-8"))
-    _write_summary_files(matrix, artifact_dir)
+    _publish_reports(matrix, matrix_path, [
+        (artifact_dir / row["certificate_path"], contents) for row, contents in results
+    ])
     return ledger
 
 
@@ -507,9 +566,7 @@ def _regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
         "legacy_artifact_history": "prior serialized report remains available in git history",
     }
-    _atomic_write(matrix_path, (json.dumps(matrix, indent=2, sort_keys=True,
-                                           allow_nan=False) + "\n").encode("utf-8"))
-    _write_summary_files(matrix, artifact_dir)
+    _publish_reports(matrix, matrix_path, [])
     return {"artifact": matrix_path.name, "candidate_count": len(deltas),
             "model_count": len(matrix["model_set"]),
             "delta_count": sum(map(len, deltas.values())),
