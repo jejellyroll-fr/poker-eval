@@ -1,0 +1,205 @@
+{
+  "rows": [
+    {
+      "arm": "A",
+      "best_response_values_chips": [
+        45.953079109926634,
+        18.02573730820939
+      ],
+      "exhaustive_best_response_values_chips": [
+        45.95307910992665,
+        18.025737308209386
+      ],
+      "exhaustive_root_values_chips": [
+        42.6861606110223,
+        9.313839388977703
+      ],
+      "hero_seat": 0,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 11.978816418136029,
+      "root_values_chips": [
+        42.686160611022295,
+        9.313839388977707
+      ],
+      "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "verdict": "certified"
+    },
+    {
+      "arm": "B",
+      "best_response_values_chips": [
+        45.953079109926634,
+        25.611940298507463
+      ],
+      "exhaustive_best_response_values_chips": [
+        45.95307910992665,
+        25.611940298507463
+      ],
+      "exhaustive_root_values_chips": [
+        45.95307910992665,
+        6.046920890073358
+      ],
+      "hero_seat": 0,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 19.565019408434104,
+      "root_values_chips": [
+        45.95307910992664,
+        6.046920890073359
+      ],
+      "strategy_hash": "sha256:51ba78f9cfdcd5d62335f15ddbff8b31d364ce45348d1898985eb2224967f67f",
+      "verdict": "certified"
+    },
+    {
+      "arm": "C",
+      "best_response_values_chips": [
+        45.953079109926634,
+        25.611940298507463
+      ],
+      "exhaustive_best_response_values_chips": [
+        45.95307910992665,
+        25.611940298507463
+      ],
+      "exhaustive_root_values_chips": [
+        45.95307910992665,
+        6.046920890073358
+      ],
+      "hero_seat": 0,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 19.565019408434104,
+      "root_values_chips": [
+        45.95307910992664,
+        6.046920890073359
+      ],
+      "strategy_hash": "sha256:319fb282426f5a4d28a137e602c4414b17de359c96f7f5e0e30fece36f17df33",
+      "verdict": "certified"
+    },
+    {
+      "arm": "D",
+      "best_response_values_chips": [
+        45.953079109926634,
+        25.611940298507463
+      ],
+      "exhaustive_best_response_values_chips": [
+        45.95307910992665,
+        25.611940298507463
+      ],
+      "exhaustive_root_values_chips": [
+        45.95307910992665,
+        6.046920890073358
+      ],
+      "hero_seat": 0,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 19.565019408434104,
+      "root_values_chips": [
+        45.95307910992664,
+        6.046920890073359
+      ],
+      "strategy_hash": "sha256:319fb282426f5a4d28a137e602c4414b17de359c96f7f5e0e30fece36f17df33",
+      "verdict": "certified"
+    },
+    {
+      "arm": "A",
+      "best_response_values_chips": [
+        45.953079109926634,
+        18.02573730820939
+      ],
+      "exhaustive_best_response_values_chips": [
+        45.95307910992665,
+        18.025737308209386
+      ],
+      "exhaustive_root_values_chips": [
+        42.6861606110223,
+        9.313839388977703
+      ],
+      "hero_seat": 1,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 11.978816418136029,
+      "root_values_chips": [
+        42.686160611022295,
+        9.313839388977707
+      ],
+      "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "verdict": "certified"
+    },
+    {
+      "arm": "B",
+      "best_response_values_chips": [
+        52,
+        18.02573730820939
+      ],
+      "exhaustive_best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "exhaustive_root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "hero_seat": 1,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 18.025737308209397,
+      "root_values_chips": [
+        33.97426269179061,
+        18.025737308209383
+      ],
+      "strategy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "verdict": "certified"
+    },
+    {
+      "arm": "C",
+      "best_response_values_chips": [
+        52,
+        18.02573730820939
+      ],
+      "exhaustive_best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "exhaustive_root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "hero_seat": 1,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 18.025737308209397,
+      "root_values_chips": [
+        33.97426269179061,
+        18.025737308209383
+      ],
+      "strategy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "verdict": "certified"
+    },
+    {
+      "arm": "D",
+      "best_response_values_chips": [
+        52,
+        18.02573730820939
+      ],
+      "exhaustive_best_response_values_chips": [
+        51.999999999999986,
+        18.025737308209386
+      ],
+      "exhaustive_root_values_chips": [
+        33.974262691790614,
+        18.025737308209386
+      ],
+      "hero_seat": 1,
+      "max_abs_agreement_delta_chips": 1.4210854715202004e-14,
+      "mode": "exact",
+      "nashconv_chips": 18.025737308209397,
+      "root_values_chips": [
+        33.97426269179061,
+        18.025737308209383
+      ],
+      "strategy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "verdict": "certified"
+    }
+  ],
+  "schema": "pe-native-blocker-ablation-certification/v1"
+}

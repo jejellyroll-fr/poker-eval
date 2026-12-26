@@ -44,7 +44,7 @@ def test_finite_model_set_uses_supplied_root_registry():
     with pytest.raises(ValueError, match="resolve exactly once"):
         build_finite_model_set(
             target, mixed, argmax, transfer, ranges,
-            {"schema": "pe-555-opponent-model-registry/v1", "records": []},
+            registry={"schema": "pe-555-opponent-model-registry/v1", "records": []},
         )
 def test_model_provenance_marks_constructed_passive_and_aggregate_models():
     manifest, target, mixed, argmax, transfer, ranges = load_fixture(ROOT)
