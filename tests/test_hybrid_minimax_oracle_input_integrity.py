@@ -12,6 +12,28 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 import verify_hybrid_minimax_oracle as oracle
 
 
+def test_failed_atomic_publication_preserves_previous_report(tmp_path, monkeypatch):
+    output = tmp_path / "report.json"
+    output.write_bytes(b"previous report")
+
+    def fail_replace(source, destination):
+        raise OSError("simulated publication failure")
+
+    monkeypatch.setattr(oracle.os, "replace", fail_replace)
+    with pytest.raises(OSError):
+        oracle._publish_report(output, "new report")
+    assert output.read_bytes() == b"previous report"
+    assert list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("witness", [{"m0": 1.1, "m1": -0.1}, {"m0": 0.9, "m1": 0.1}])
+def test_invalid_or_nonoptimal_dual_is_rejected(tmp_path, monkeypatch, witness):
+    paths = synthetic_inputs(tmp_path)
+    paths["witness"].write_text(json.dumps(witness))
+    with pytest.raises(ValueError):
+        run_oracle(monkeypatch, paths, tmp_path / "report.json")
+
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
