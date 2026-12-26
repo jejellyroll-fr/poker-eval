@@ -363,3 +363,24 @@ def test_reconstruction_uses_canonical_parsed_range_weights():
         "AsAhQsQh:1", " AsAhQsQh "
     )
     assert reconstruct(bundle) == baseline
+
+
+def test_supplied_range_rejects_board_collision_even_with_matching_hashes():
+    from blocker_context_reconstruction import _validate_supplied_ranges, _weighted_range_hash
+
+    ranges = ["AcAdKhKs:1", "2c3d4h5s:1"]
+    manifest = {
+        "board": "Ac,7c,8c,9c,Tc",
+        "ranges": [{"hash": _weighted_range_hash(value, f"range{seat}")}
+                   for seat, value in enumerate(ranges)],
+    }
+    with pytest.raises(ValueError, match="weighted range contains a board card"):
+        _validate_supplied_ranges(manifest, ranges)
+
+
+def test_resealed_rows_cannot_permute_physical_combo_order():
+    fixture = json.loads((ROOT / "research/strategy_generalization/fixtures/plo4-target-v3-blocker-dependency-v1.json").read_text())
+    rows = next(node["rows"] for node in fixture["rows"]["nodes"] if len(node["rows"]) >= 2)
+    rows[0], rows[1] = rows[1], rows[0]
+    with pytest.raises(ValueError, match="combo ordering differs"):
+        reconstruct(fixture)
