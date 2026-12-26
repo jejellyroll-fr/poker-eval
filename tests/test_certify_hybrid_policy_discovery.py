@@ -11,9 +11,11 @@ from unittest.mock import patch
 
 import pytest
 
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
+import certify_hybrid_policy_discovery as cert_module
 from certify_hybrid_policy_discovery import (
     _atomic_text_writer,
     _atomic_write,
@@ -407,7 +409,7 @@ def test_certification_rejects_executable_changed_during_invocation(tmp_path):
 
     def replace_binary(*args, **kwargs):
         executable.write_bytes(b"replaced executable")
-        return SimpleNamespace(stdout="{}")
+        return SimpleNamespace(returncode=0, stdout="{}")
 
     with patch("solver_profiles.subprocess.run", side_effect=replace_binary), \
             pytest.raises(SolverProfileError, match="native certifier changed"):
@@ -533,3 +535,77 @@ def test_certification_reports_native_timeout_and_releases_lock(tmp_path):
             pytest.raises(SolverProfileError, match="timed out"):
         certify(tmp_path, artifact_dir, executable, workers=1)
     assert not (tmp_path / "build/.hybrid-certification.lock").exists()
+
+
+def test_before_binary_identity(tmp_path):
+    artifact, executable, _ = _scratch_certification_root(tmp_path)
+    digest = cert_module._digest
+    calls = []
+
+    def changed(path):
+        value = digest(path)
+        if path == executable:
+            calls.append(path)
+            if len(calls) > 1:
+                return "0" * 64
+        return value
+
+    with patch.object(cert_module, "_digest", side_effect=changed), \
+            patch.object(cert_module, "_run_json") as runner:
+        with pytest.raises(cert_module.SolverProfileError, match="changed before"):
+            cert_module.certify(tmp_path, artifact, executable, workers=1)
+    runner.assert_not_called()
+
+
+@pytest.mark.parametrize(("field", "message"), [
+    ("manifest_hash", "tree manifest identity"),
+    ("ranges_sha256", "ordered range identities"),
+])
+def test_input_identity(tmp_path, field, message):
+    artifact, executable, _ = _scratch_certification_root(tmp_path)
+    path = artifact / "hybrid-policy-ev-matrix-v1.json"
+    matrix = json.loads(path.read_text())
+    matrix[field] = "incorrect"
+    path.write_text(json.dumps(matrix))
+    with pytest.raises(cert_module.SolverProfileError, match=message):
+        cert_module.certify(tmp_path, artifact, executable, workers=1)
+
+
+def test_native_argv_contract(tmp_path):
+    exe, tree, profile = (tmp_path / name for name in ("tool", "tree", "profile"))
+    for path in (exe, tree, profile):
+        path.write_text("{}")
+    args = cert_module._certifier_argv(tmp_path, exe, tree, profile, "a", "b")
+    assert args == ["./tool", "--tree-manifest", "tree", "--frozen-strategy", "profile",
+                    "--range0", "a", "--range1", "b", "--max-iterations", "64"]
+
+
+def test_certification_obeys_existing_lock(tmp_path, monkeypatch):
+    artifact, executable, _ = _scratch_certification_root(tmp_path)
+    lock = tmp_path / "build/.hybrid-certification.lock"
+    lock.mkdir()
+    monkeypatch.setattr(cert_module, "_CERTIFICATION_LOCK_TIMEOUT", 0)
+    with pytest.raises(cert_module.SolverProfileError, match="lock timed out"):
+        cert_module.certify(tmp_path, artifact, executable, workers=1)
+    assert lock.is_dir()
+
+
+def test_native_ev_tolerance(tmp_path):
+    artifact, executable, manifest = _scratch_certification_root(tmp_path)
+    matrix = json.loads((artifact / "hybrid-policy-ev-matrix-v1.json").read_text())
+
+    def fake(command, **kwargs):
+        path = tmp_path / command[command.index("--frozen-strategy") + 1]
+        profile = json.loads(path.read_text())
+        candidate, model = path.stem.removeprefix("hybrid-").split("__vs__", 1)
+        value = matrix["candidate_ev_by_model_chips"][candidate][model] + 1e-6
+        return {"schema": "pe-plo4-tree-certification/v1", "verdict": "certified",
+                "converged": True, "mode": "exact", "guarantee": "nash",
+                "exactness_scope": {"br_mode": "exact_best_response", "all_legal_deviations": True},
+                "strategy_hash": profile["strategy_hash"], "tree_hash": manifest["tree_hash"],
+                "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
+                "policy_value": {"chips": [manifest["pot"] - value, value]}}
+
+    with patch.object(cert_module, "_run_json", side_effect=fake):
+        with pytest.raises(cert_module.SolverProfileError, match="EV mismatch"):
+            cert_module.certify(tmp_path, artifact, executable, workers=1)
