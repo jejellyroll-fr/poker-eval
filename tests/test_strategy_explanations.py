@@ -234,6 +234,17 @@ def _foreign_row_tree(document):
     profile["tree"]["hash"] = "sha256:" + "0" * 64
 
 
+def _foreign_policy_content(document):
+    decision = next(row for row in document["decisions"] if len(row["probabilities"]) > 1)
+    decision["probabilities"][0][0] = 0.123456789
+
+
+@pytest.mark.parametrize("key", ["reference", "target_argmax", "transfer"])
+def test_policy_content_must_match_declared_hash(tmp_path: Path, key):
+    with pytest.raises(ValueError, match="policy content hash mismatch"):
+        build_bundle(_forge(tmp_path, key, _foreign_policy_content))
+
+
 @pytest.mark.parametrize("key, mutate, message", [
     ("root_certificates", _foreign_root_reference, "root certificate policy provenance"),
     ("complete_profile_certificates", _foreign_complete_reference, "complete profile certificate"),

@@ -75,6 +75,10 @@ def build_bundle(root: Path) -> dict[str, Any]:
         inputs[key], hashes[key] = _read(path)
     manifest = inputs["manifest"]
     reference, argmax, transfer = inputs["reference"], inputs["target_argmax"], inputs["transfer"]
+    for label, profile in (("reference", reference), ("target_argmax", argmax),
+                           ("transfer", transfer)):
+        if profile.get("strategy_hash") != canonical_profile_hash(profile):
+            raise ValueError(f"explanation policy content hash mismatch: {label}")
     if any(profile["tree_hash"] != manifest["tree_hash"] for profile in (reference, argmax, transfer)):
         raise ValueError("explanation policies do not share the manifest tree")
     manifest_range_hashes = [item["hash"] for item in manifest["ranges"]]
