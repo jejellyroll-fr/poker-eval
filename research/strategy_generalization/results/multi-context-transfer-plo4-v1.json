@@ -1,0 +1,527 @@
+{
+  "limitations": [
+    "This summarizes existing certified source-to-target transfers; it does not refit candidates.",
+    "Only the weighted made-category transfer has complete-policy evidence for these pairs.",
+    "Target-fit and deterministic baseline arms are not matched across every pair.",
+    "Results are finite declared-tree certificates, not held-out population generalization."
+  ],
+  "pairs": [
+    {
+      "additional_families": {
+        "constant_action": "unsupported: no comparable persisted candidate",
+        "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
+        "integer_scorecard": "unsupported: no comparable persisted candidate",
+        "target_category_argmax": "unsupported_for_this_pair: no persisted target-fit certificate",
+        "target_mixed_fit": "unsupported_for_this_pair: no persisted target-fit certificate"
+      },
+      "candidate_certificate": {
+        "best_response_gap_chips": [
+          156.5090909090909,
+          8.799999999999999
+        ],
+        "best_response_value_chips": null,
+        "exploitability_chips": 82.65454545454546,
+        "nashconv_chips": 165.3090909090909,
+        "policy_value_chips": null,
+        "root_and_best_response_values_unavailable_reason": "canonical transfer certificate persists gaps and NashConv, not EV vectors"
+      },
+      "candidate_family": "weighted-made-category-argmax-v1",
+      "candidate_nashconv_chips": 165.3090909090909,
+      "candidate_policy_hash": "sha256:f8e7a1ce865c822d491b151b6957f55700a06c57f8c0b0ec3ed6dbc77b5be769",
+      "coverage": {
+        "changed_combo_columns": 80,
+        "total_combo_columns": 80,
+        "uncovered_categories": [],
+        "uncovered_rows": 0
+      },
+      "delta_nashconv_transferred_minus_target_solver_chips": 163.51871346622553,
+      "economic_values": {
+        "candidate_policy_value_chips": null,
+        "source_policy_value_chips": null,
+        "source_policy_value_unavailable_reason": "source summary stores NashConv but not the complete root value vector",
+        "target_policy_value_chips": null
+      },
+      "experiment_id": "v1-profile0-to-v3-profile0",
+      "mapped_node_count": 20,
+      "mapping_ids": [
+        "complete-v1-check-bet-identity-v1",
+        "complete-v1-fold-call-all-in-2action-identity-v1",
+        "complete-v1-fold-call-all-in-identity-v1",
+        "complete-v1-fold-call-all-in-to-raise05-all-in-v1",
+        "complete-v1-fold-call-raise1-to-raise1-v1"
+      ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 165.3090909090909,
+        "source_solver_chips": 5.935536083849741,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 1.790377442865366,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
+      "source": {
+        "board": "Ks9d4c2hTs",
+        "nashconv_chips": 5.935536083849741,
+        "profile_id": "plo4-solver-multi-size-0",
+        "range_hashes": [
+          "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+          "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+        ],
+        "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139",
+        "tree_family": "plo4-river-multi-size-raise-v1",
+        "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60"
+      },
+      "status": "supported",
+      "target": {
+        "board": "Ah9d7s5c2h",
+        "nashconv_chips": 1.790377442865366,
+        "profile_id": "plo4-solver-two-raise-0",
+        "range_hashes": [
+          "sha256:8ec4ee6e5a669e87ab747f6181454fc644237c0127a32d92918f39a7194db4d3",
+          "sha256:a9a906ae17840edfee161a74be5cc48d5f7ed97fcd766f6189ecc6133dfe0dae"
+        ],
+        "strategy_hash": "sha256:4fb99e7d62ffed2e83cbe2a125312647ef4fe5a51eaa29a8b8d1612f68e74c3f",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3"
+      },
+      "target_certificate": {
+        "averaging": "average_policy",
+        "br_gap_chips": [
+          0.19035717480614534,
+          1.6000202680592208
+        ],
+        "br_gap_mbb_per_game": [
+          95.17858740307267,
+          800.0101340296104
+        ],
+        "br_iterations": [
+          3,
+          2
+        ],
+        "combo_width": 4,
+        "combos": {
+          "declared": [
+            4,
+            4
+          ],
+          "joint_mass": 13.75,
+          "live": [
+            4,
+            4
+          ],
+          "width": 4
+        },
+        "converged": true,
+        "exactness_scope": {
+          "all_legal_deviations": true,
+          "br_mode": "exact_best_response",
+          "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+        },
+        "exploitability_chips": 0.895188721432683,
+        "exploitability_pct_of_reference_pot": 2.034519821437916,
+        "guarantee": "nash",
+        "mode": "exact",
+        "nashconv_chips": 1.790377442865366,
+        "nashconv_mbb_per_game": 895.188721432683,
+        "quantization": "float64",
+        "range_hashes": [
+          "sha256:8ec4ee6e5a669e87ab747f6181454fc644237c0127a32d92918f39a7194db4d3",
+          "sha256:a9a906ae17840edfee161a74be5cc48d5f7ed97fcd766f6189ecc6133dfe0dae"
+        ],
+        "strategy_hash": "sha256:4fb99e7d62ffed2e83cbe2a125312647ef4fe5a51eaa29a8b8d1612f68e74c3f",
+        "tree_hash": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3",
+        "verdict": "certified"
+      },
+      "unsupported_reason": null
+    },
+    {
+      "additional_families": {
+        "constant_action": "unsupported: no comparable persisted candidate",
+        "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
+        "integer_scorecard": "unsupported: no comparable persisted candidate",
+        "target_category_argmax": "available_for_target_context_only; not a matched source-pair arm",
+        "target_mixed_fit": "available_for_target_context_only; not a matched source-pair arm"
+      },
+      "candidate_certificate": null,
+      "candidate_family": "weighted-made-category-argmax-v1",
+      "candidate_nashconv_chips": null,
+      "candidate_policy_hash": null,
+      "coverage": {
+        "changed_combo_columns": 0,
+        "total_combo_columns": 80,
+        "uncovered_categories": [
+          5,
+          7
+        ],
+        "uncovered_rows": 30
+      },
+      "delta_nashconv_transferred_minus_target_solver_chips": null,
+      "economic_values": {
+        "candidate_policy_value_chips": null,
+        "source_policy_value_chips": null,
+        "source_policy_value_unavailable_reason": "source summary stores NashConv but not the complete root value vector",
+        "target_policy_value_chips": null
+      },
+      "experiment_id": "v2-profile1-to-v3-profile1",
+      "mapped_node_count": 20,
+      "mapping_ids": [
+        "complete-v2-check-bet-identity-v1",
+        "complete-v2-fold-call-all-in-2action-identity-v1",
+        "complete-v2-fold-call-all-in-identity-v1",
+        "complete-v2-fold-call-all-in-to-raise05-all-in-v1",
+        "complete-v2-fold-call-raise05-v1"
+      ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": null,
+        "source_solver_chips": 5.00599120613921,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
+      "source": {
+        "board": "Tc6s6h4d2c",
+        "nashconv_chips": 5.00599120613921,
+        "profile_id": "plo4-solver-mixed-sizes-1",
+        "range_hashes": [
+          "sha256:0a8e4c7bf214d59731a18350baf33fd9ce2a7828fe5ab2e7ea5df1fd74d7fe2b",
+          "sha256:071d09a98acd5cc12f6fa98e95b651d8232ac4141626749c4cf7f5ed236386a1"
+        ],
+        "strategy_hash": "sha256:0f5d9d85e5681e1d4df4d0f4b28a24ef3274457d51542180c56173c11fc4e585",
+        "tree_family": "plo4-river-mixed-sizes-v1",
+        "tree_hash": "sha256:ba45025b00872f9d63e03a3a2ffa6e0cb94ec163099f15407fcf3a4e1241e14c"
+      },
+      "status": "unsupported",
+      "target": {
+        "board": "KdKsTd8h3d",
+        "nashconv_chips": 11.978816418136029,
+        "profile_id": "plo4-solver-two-raise-1",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_certificate": {
+        "averaging": "average_policy",
+        "br_gap_chips": [
+          3.2669184989043454,
+          8.711897919231683
+        ],
+        "br_gap_mbb_per_game": [
+          1633.4592494521728,
+          4355.948959615842
+        ],
+        "br_iterations": [
+          3,
+          3
+        ],
+        "combo_width": 4,
+        "combos": {
+          "declared": [
+            4,
+            4
+          ],
+          "joint_mass": 16.75,
+          "live": [
+            4,
+            4
+          ],
+          "width": 4
+        },
+        "converged": true,
+        "exactness_scope": {
+          "all_legal_deviations": true,
+          "br_mode": "exact_best_response",
+          "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+        },
+        "exploitability_chips": 5.9894082090680145,
+        "exploitability_pct_of_reference_pot": 11.518092709746181,
+        "guarantee": "nash",
+        "mode": "exact",
+        "nashconv_chips": 11.978816418136029,
+        "nashconv_mbb_per_game": 5989.408209068015,
+        "quantization": "float64",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+        "verdict": "certified"
+      },
+      "unsupported_reason": "uncovered_target_made_categories"
+    },
+    {
+      "additional_families": {
+        "constant_action": "unsupported: no comparable persisted candidate",
+        "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
+        "integer_scorecard": "unsupported: no comparable persisted candidate",
+        "target_category_argmax": "available_for_target_context_only; not a matched source-pair arm",
+        "target_mixed_fit": "available_for_target_context_only; not a matched source-pair arm"
+      },
+      "candidate_certificate": {
+        "best_response_gap_chips": [
+          29.492537313432834,
+          3.8805970149253732
+        ],
+        "best_response_value_chips": null,
+        "exploitability_chips": 16.686567164179102,
+        "nashconv_chips": 33.373134328358205,
+        "policy_value_chips": null,
+        "root_and_best_response_values_unavailable_reason": "canonical transfer certificate persists gaps and NashConv, not EV vectors"
+      },
+      "candidate_family": "weighted-made-category-argmax-v1",
+      "candidate_nashconv_chips": 33.373134328358205,
+      "candidate_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "coverage": {
+        "changed_combo_columns": 80,
+        "total_combo_columns": 80,
+        "uncovered_categories": [],
+        "uncovered_rows": 0
+      },
+      "delta_nashconv_transferred_minus_target_solver_chips": 21.394317910222178,
+      "economic_values": {
+        "candidate_policy_value_chips": null,
+        "source_policy_value_chips": null,
+        "source_policy_value_unavailable_reason": "source summary stores NashConv but not the complete root value vector",
+        "target_policy_value_chips": null
+      },
+      "experiment_id": "v4-profile0-to-v3-profile1",
+      "mapped_node_count": 20,
+      "mapping_ids": [
+        "complete-v4-profile0-check-bet-identity-v1",
+        "complete-v4-profile0-fold-call-all-in-2action-identity-v1",
+        "complete-v4-profile0-fold-call-all-in-identity-v1",
+        "complete-v4-profile0-fold-call-raise05-all-in-identity-v1",
+        "complete-v4-profile0-fold-call-raise05-raise1-identity-v1"
+      ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 33.373134328358205,
+        "source_solver_chips": 6.318258853713996,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
+      "source": {
+        "board": "9h7h4h9s2c",
+        "nashconv_chips": 6.318258853713996,
+        "profile_id": "plo4-solver-flush-quads-0",
+        "range_hashes": [
+          "sha256:a1c4d10bafde08deb4e71d3904674b72cefe48112a45aebc1a2a6203839eab00",
+          "sha256:b4c906d60e39f8efc64dad4e29544a56f9eca5562580a3edcd5a9ae7ec520903"
+        ],
+        "strategy_hash": "sha256:5c45de328444c9a6bf47c948b5edf26310a2906f24e6e9ede9318eceb325aabf",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:afa52350860853e4c479dd5ae8f65bd9b82ed86507a117c97471e2e6ec80206e"
+      },
+      "status": "supported",
+      "target": {
+        "board": "KdKsTd8h3d",
+        "nashconv_chips": 11.978816418136029,
+        "profile_id": "plo4-solver-two-raise-1",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_certificate": {
+        "averaging": "average_policy",
+        "br_gap_chips": [
+          3.2669184989043454,
+          8.711897919231683
+        ],
+        "br_gap_mbb_per_game": [
+          1633.4592494521728,
+          4355.948959615842
+        ],
+        "br_iterations": [
+          3,
+          3
+        ],
+        "combo_width": 4,
+        "combos": {
+          "declared": [
+            4,
+            4
+          ],
+          "joint_mass": 16.75,
+          "live": [
+            4,
+            4
+          ],
+          "width": 4
+        },
+        "converged": true,
+        "exactness_scope": {
+          "all_legal_deviations": true,
+          "br_mode": "exact_best_response",
+          "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+        },
+        "exploitability_chips": 5.9894082090680145,
+        "exploitability_pct_of_reference_pot": 11.518092709746181,
+        "guarantee": "nash",
+        "mode": "exact",
+        "nashconv_chips": 11.978816418136029,
+        "nashconv_mbb_per_game": 5989.408209068015,
+        "quantization": "float64",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+        "verdict": "certified"
+      },
+      "unsupported_reason": null
+    },
+    {
+      "additional_families": {
+        "constant_action": "unsupported: no comparable persisted candidate",
+        "dominance_or_ev_rule": "unsupported: no comparable persisted candidate",
+        "integer_scorecard": "unsupported: no comparable persisted candidate",
+        "target_category_argmax": "available_for_target_context_only; not a matched source-pair arm",
+        "target_mixed_fit": "available_for_target_context_only; not a matched source-pair arm"
+      },
+      "candidate_certificate": {
+        "best_response_gap_chips": [
+          24.83582089552239,
+          3.8805970149253732
+        ],
+        "best_response_value_chips": null,
+        "exploitability_chips": 14.358208955223882,
+        "nashconv_chips": 28.716417910447763,
+        "policy_value_chips": null,
+        "root_and_best_response_values_unavailable_reason": "canonical transfer certificate persists gaps and NashConv, not EV vectors"
+      },
+      "candidate_family": "weighted-made-category-argmax-v1",
+      "candidate_nashconv_chips": 28.716417910447763,
+      "candidate_policy_hash": "sha256:a214b457a29f9fce77866b5b2f8922d3552fee02e86434de308f791e91e173e6",
+      "coverage": {
+        "changed_combo_columns": 80,
+        "total_combo_columns": 80,
+        "uncovered_categories": [],
+        "uncovered_rows": 0
+      },
+      "delta_nashconv_transferred_minus_target_solver_chips": 16.737601492311732,
+      "economic_values": {
+        "candidate_policy_value_chips": null,
+        "source_policy_value_chips": null,
+        "source_policy_value_unavailable_reason": "source summary stores NashConv but not the complete root value vector",
+        "target_policy_value_chips": null
+      },
+      "experiment_id": "v4-profile1-to-v3-profile1",
+      "mapped_node_count": 20,
+      "mapping_ids": [
+        "complete-v4-profile1-check-bet-identity-v1",
+        "complete-v4-profile1-fold-call-all-in-2action-identity-v1",
+        "complete-v4-profile1-fold-call-all-in-identity-v1",
+        "complete-v4-profile1-fold-call-raise05-all-in-identity-v1",
+        "complete-v4-profile1-fold-call-raise05-raise1-identity-v1"
+      ],
+      "nashconv_baselines": {
+        "candidate_transfer_chips": 28.716417910447763,
+        "source_solver_chips": 4.939045172792341,
+        "source_solver_is_context_only": true,
+        "target_solver_chips": 11.978816418136029,
+        "transfer_delta_basis": "candidate_transfer_minus_target_solver"
+      },
+      "source": {
+        "board": "8h6h3h8s4c",
+        "nashconv_chips": 4.939045172792341,
+        "profile_id": "plo4-solver-flush-quads-1",
+        "range_hashes": [
+          "sha256:bee7f922e1388ac07b175e4f5fd56181ffe7ec6ca3ebeb1d29925ed2282b9b6e",
+          "sha256:a7a9dc7f51cfa4da077a0fee6a53289f50b0c35199e81b8f8c41e7be0f3b5b00"
+        ],
+        "strategy_hash": "sha256:6e181e1dc97f68b8c882aabe7937adc329bb6f7e6859250256f880d649623ff7",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:617bed6f98a97724318e3e575161ceda2f0f28ac3251d3c66e3be144b94cb9e5"
+      },
+      "status": "supported",
+      "target": {
+        "board": "KdKsTd8h3d",
+        "nashconv_chips": 11.978816418136029,
+        "profile_id": "plo4-solver-two-raise-1",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_family": "plo4-river-two-raise-sizes-v1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_certificate": {
+        "averaging": "average_policy",
+        "br_gap_chips": [
+          3.2669184989043454,
+          8.711897919231683
+        ],
+        "br_gap_mbb_per_game": [
+          1633.4592494521728,
+          4355.948959615842
+        ],
+        "br_iterations": [
+          3,
+          3
+        ],
+        "combo_width": 4,
+        "combos": {
+          "declared": [
+            4,
+            4
+          ],
+          "joint_mass": 16.75,
+          "live": [
+            4,
+            4
+          ],
+          "width": 4
+        },
+        "converged": true,
+        "exactness_scope": {
+          "all_legal_deviations": true,
+          "br_mode": "exact_best_response",
+          "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+        },
+        "exploitability_chips": 5.9894082090680145,
+        "exploitability_pct_of_reference_pot": 11.518092709746181,
+        "guarantee": "nash",
+        "mode": "exact",
+        "nashconv_chips": 11.978816418136029,
+        "nashconv_mbb_per_game": 5989.408209068015,
+        "quantization": "float64",
+        "range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "strategy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+        "verdict": "certified"
+      },
+      "unsupported_reason": null
+    }
+  ],
+  "schema": "pe-plo4-multi-context-transfer/v1",
+  "source_artifact": {
+    "path_label": "solver-complete-policy-transfer-canonical-v2.json",
+    "schema": "pe-strategy-generalization-complete-policy-transfer/v1",
+    "sha256": "c813f3be8d1e38b1a8eee2d869af92ba50e6b7c219e28d4239d01b3ca24db675"
+  },
+  "split_protocol": {
+    "fit_validation_test": "not available in these persisted transfer experiments",
+    "held_out_claim": false,
+    "leakage_controls": "No split is inferred from rows or boards; source-target pairs are reported as finite cross-context transfers only."
+  },
+  "summary": {
+    "mean_supported_delta_nashconv_transferred_minus_target_solver_chips": 67.21687762291981,
+    "pair_count": 4,
+    "source_context_count": 4,
+    "supported_count": 3,
+    "target_context_count": 2,
+    "unsupported_count": 1
+  },
+  "uncertainty": "Finite descriptive counts only; no population estimate or confidence interval."
+}

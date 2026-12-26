@@ -27,17 +27,34 @@ def _context(profile: Mapping[str, Any]) -> dict[str, Any]:
     missing = [field for field in required if field not in profile]
     if missing:
         raise ValueError(f"policy identity is missing context fields: {missing}")
-    return {"game": profile.get("game", "plo4"), "variant": profile.get("variant", "PLO4"),
-            "board": profile["board"], "tree_hash": profile["tree_hash"],
-            "range_hashes": profile["range_hashes"], "combo_width": int(profile["combo_width"])}
+    return {
+        "game": profile.get("game", "plo4"),
+        "variant": profile.get("variant", "PLO4"),
+        "board": profile["board"],
+        "tree_hash": profile["tree_hash"],
+        "range_hashes": profile["range_hashes"],
+        "combo_width": int(profile["combo_width"]),
+    }
 
 
-def _row_payload(row: Mapping[str, Any], combo_indices: Sequence[int]) -> dict[str, Any]:
+def _row_payload(
+    row: Mapping[str, Any], combo_indices: Sequence[int]
+) -> dict[str, Any]:
     actions = row.get("action_ids")
     probs = row.get("probabilities")
-    width = len(probs[0]) if isinstance(probs, list) and probs else -1
-    if not isinstance(actions, list) or not actions or len(probs) != len(actions):
+    if (
+        not isinstance(actions, list)
+        or not actions
+        or not isinstance(probs, list)
+        or len(probs) != len(actions)
+        or not all(isinstance(vector, list) for vector in probs)
+    ):
         raise ValueError("decision action/probability shape is invalid")
+    width = len(probs[0])
+    if any(len(vector) != width for vector in probs):
+        raise ValueError("decision action/probability shape is invalid")
+    if any(combo < 0 or combo >= width for combo in combo_indices):
+        raise ValueError("combo index is outside the policy width")
     normalized = []
     for combo in combo_indices:
         values = [float(vector[combo]) for vector in probs]
@@ -46,11 +63,14 @@ def _row_payload(row: Mapping[str, Any], combo_indices: Sequence[int]) -> dict[s
         if abs(sum(values) - 1.0) > 1e-9:
             raise ValueError("policy action probabilities must sum to one")
         normalized.append([x.hex() for x in values])
-    if width < 0 or any(combo < 0 or combo >= width for combo in combo_indices):
-        raise ValueError("combo index is outside the policy width")
-    return {"node": int(row["node"]), "path": row.get("path"),
-            "history": row.get("history", row.get("path")),
-            "actions": actions, "combos": list(combo_indices), "probabilities": normalized}
+    return {
+        "node": int(row["node"]),
+        "path": row.get("path"),
+        "history": row.get("history", row.get("path")),
+        "actions": actions,
+        "combos": list(combo_indices),
+        "probabilities": normalized,
+    }
 
 
 def joint_policy_identity(profile: Mapping[str, Any]) -> str:
@@ -65,13 +85,19 @@ def seat_policy_identity(profile: Mapping[str, Any], seat: int) -> str:
     width = int(profile["combo_width"])
     rows = [row for row in profile["decisions"] if int(row["player"]) == seat]
     rows.sort(key=lambda row: (int(row["node"]), str(row.get("path", ""))))
-    payload = {"schema": SCHEMA, "context": _context(profile), "seat": seat,
-               "decisions": [_row_payload(row, list(range(width))) for row in rows]}
+    payload = {
+        "schema": SCHEMA,
+        "context": _context(profile),
+        "seat": seat,
+        "decisions": [_row_payload(row, list(range(width))) for row in rows],
+    }
     return _canonical_hash(payload)
 
 
 def supported_behavior_identity(
-    profile: Mapping[str, Any], seat: int, reach_by_node: Mapping[int, Sequence[float]],
+    profile: Mapping[str, Any],
+    seat: int,
+    reach_by_node: Mapping[int, Sequence[float]],
 ) -> str:
     """Hash behavior only on combos with positive declared node reach.
 
@@ -92,11 +118,22 @@ def supported_behavior_identity(
         if len(reach) != width or not all(math.isfinite(x) and x >= 0.0 for x in reach):
             raise ValueError(f"reach vector for node {node} is invalid")
         supported = [i for i, value in enumerate(reach) if value > 0.0]
-        rows.append({"reach_hex": [reach[i].hex() for i in supported],
-                     **_row_payload(row, supported)})
+        rows.append(
+            {
+                "reach_hex": [reach[i].hex() for i in supported],
+                **_row_payload(row, supported),
+            }
+        )
     rows.sort(key=lambda row: (row["node"], str(row["path"])))
-    return _canonical_hash({"schema": SCHEMA, "scope": "declared-positive-reach/v1",
-                            "context": _context(profile), "seat": seat, "decisions": rows})
+    return _canonical_hash(
+        {
+            "schema": SCHEMA,
+            "scope": "declared-positive-reach/v1",
+            "context": _context(profile),
+            "seat": seat,
+            "decisions": rows,
+        }
+    )
 
 
 def duplicate_groups(identities: Mapping[str, str]) -> list[list[str]]:
@@ -108,7 +145,8 @@ def duplicate_groups(identities: Mapping[str, str]) -> list[list[str]]:
 
 
 def weighting_summary(
-    values: Mapping[str, float], identities: Mapping[str, str],
+    values: Mapping[str, float],
+    identities: Mapping[str, str],
     prior: Mapping[str, float] | None = None,
 ) -> dict[str, Any]:
     """Summarize declared-ID and distinct-behavior means with explicit weights."""
@@ -122,8 +160,12 @@ def weighting_summary(
         weights = {model: 1.0 / len(values) for model in values}
         prior_kind = "uniform_declared_model_ids"
     else:
-        if set(prior) != set(values) or any(not math.isfinite(float(w)) or w < 0 for w in prior.values()):
-            raise ValueError("prior must provide finite nonnegative weights for each model")
+        if set(prior) != set(values) or any(
+            not math.isfinite(float(w)) or w < 0 for w in prior.values()
+        ):
+            raise ValueError(
+                "prior must provide finite nonnegative weights for each model"
+            )
         total = sum(float(w) for w in prior.values())
         if total <= 0.0:
             raise ValueError("prior must have positive total weight")
@@ -139,7 +181,9 @@ def weighting_summary(
         behavior_weights[behavior] += weight
         behavior_values[behavior].append((weight, float(values[model])))
     if prior is None:
-        distinct_weights = {key: 1.0 / len(behavior_weights) for key in behavior_weights}
+        distinct_weights = {
+            key: 1.0 / len(behavior_weights) for key in behavior_weights
+        }
         behavior_value = {
             key: sum(value for _weight, value in items) / len(items)
             for key, items in behavior_values.items()
@@ -153,10 +197,18 @@ def weighting_summary(
             for key, items in behavior_values.items()
             if behavior_weights[key] > 0.0
         }
-    return {"declared_model_count": len(values), "distinct_behavior_count": len(behavior_weights),
-            "duplicate_groups": duplicate_groups(identities), "prior_kind": prior_kind,
-            "declared_weights": weights,
-            "behavior_weights": {key: behavior_weights[key] for key in sorted(behavior_weights)},
-            "declared_weighted_mean": sum(weights[k] * float(values[k]) for k in values),
-            "distinct_behavior_mean": sum(distinct_weights[k] * behavior_value[k] for k in behavior_value),
-            "worst_case": min(float(value) for value in values.values())}
+    return {
+        "declared_model_count": len(values),
+        "distinct_behavior_count": len(behavior_weights),
+        "duplicate_groups": duplicate_groups(identities),
+        "prior_kind": prior_kind,
+        "declared_weights": weights,
+        "behavior_weights": {
+            key: behavior_weights[key] for key in sorted(behavior_weights)
+        },
+        "declared_weighted_mean": sum(weights[k] * float(values[k]) for k in values),
+        "distinct_behavior_mean": sum(
+            distinct_weights[k] * behavior_value[k] for k in behavior_value
+        ),
+        "worst_case": min(float(value) for value in values.values()),
+    }
