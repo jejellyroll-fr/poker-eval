@@ -1,0 +1,69 @@
+{
+  "active_opponent_models": [
+    "check_call_passive_seat0",
+    "overfold_stress_seat0"
+  ],
+  "arithmetic": "exact_rational_over_declared_binary64_evs",
+  "candidate_count": 11,
+  "candidate_relative_regret": true,
+  "dual_expected_regret_by_candidate_chips": {
+    "A": 0.5346821938886245,
+    "AB": 1.1432514998291687,
+    "ABC": 1.636966712441018,
+    "AC": 1.028397406500475,
+    "B": 1.1432514998291687,
+    "BC": 1.636966712441018,
+    "C": 1.028397406500475,
+    "certified_transfer": 1.636966712441018,
+    "none": 0.5346821938886245,
+    "target_category_argmax": 0.5346821938886245,
+    "target_solver": 6.405261179351137
+  },
+  "dual_lower_bound_chips": 0.5346821938886245,
+  "dual_model_weights": {
+    "certified_transfer_seat0": 0.0,
+    "check_call_passive_seat0": 0.34445872106286407,
+    "overfold_stress_seat0": 0.655541278937136,
+    "same_aggregate_different_combo_seat0": 0.0,
+    "target_category_argmax_seat0": 0.0,
+    "target_mixed_fit_seat0": 0.0,
+    "target_solver_seat0": 0.0,
+    "underfold_stress_seat0": 0.0
+  },
+  "limitations": [
+    "The oracle verifies the supplied matrix and solution; it does not independently reconstruct native EVs.",
+    "It shares the persisted numeric input artifacts but no optimizer or traversal code."
+  ],
+  "matrix_revision": "v4",
+  "matrix_sha256": "fce8086aefa9e4984c66aa3012683402833c5ce388d3be64601a92dc74cc447b",
+  "opponent_count": 8,
+  "primal_dual_gap_chips": 1.432911387714852e-17,
+  "primal_expected_regret_by_model_chips": {
+    "certified_transfer_seat0": 0.0,
+    "check_call_passive_seat0": 0.5346821938886245,
+    "overfold_stress_seat0": 0.5346821938886246,
+    "same_aggregate_different_combo_seat0": 0.33485674386902664,
+    "target_category_argmax_seat0": 0.0,
+    "target_mixed_fit_seat0": 0.2947898894600489,
+    "target_solver_seat0": 0.2839789132649509,
+    "underfold_stress_seat0": 0.3092476241594386
+  },
+  "primal_objective_chips": 0.5346821938886246,
+  "primal_weights": {
+    "A": 0.655541278937136,
+    "AB": 0.0,
+    "ABC": 0.0,
+    "AC": 0.0,
+    "B": 0.0,
+    "BC": 0.0,
+    "C": 0.0,
+    "certified_transfer": 0.0,
+    "none": 0.0,
+    "target_category_argmax": 0.34445872106286407,
+    "target_solver": 0.0
+  },
+  "relative_tolerance": 1e-09,
+  "schema": "pe-independent-hybrid-minimax-oracle/v1",
+  "solution_sha256": "d249c48558a250802871765f5255de600b6b330eebfc3c4e244ed884938a9887",
+  "verdict": "VERIFIED"
+}

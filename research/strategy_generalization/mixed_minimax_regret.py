@@ -20,10 +20,13 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from minimax_json import decode_json_object
+
 SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
-MAX_VERTEX_SYSTEMS = 200_000
+MAX_ENUMERATION_SYSTEMS = 250_000
+MAX_DIMENSION = 12
 HISTORICAL_MATRIX_SHA256 = "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
 
 
@@ -36,6 +39,8 @@ def _finite(value: Any, label: str) -> float:
         raise ValueError(f"{label} is outside the finite float range") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite numeric")
+    if isinstance(value, int) and int(result) != value:
+        raise ValueError(f"{label} is not exactly representable as binary64")
     return result
 
 
@@ -92,8 +97,9 @@ def solve_mixed_minimax_regret(
     arithmetic, so no payoff, however large, can change the numerical treatment
     of the others; values are rounded to floats only in the report. `abs_tol`
     (chips) and `rel_tol` only decide which models are listed as binding.
-    Enumeration is bounded by the number of vertex systems, not by a fixed
-    matrix shape.
+    The matrix is limited to twelve candidates and models, and enumeration to
+    a measured number of vertex systems; larger problems need a separate LP
+    backend.
     """
     if not isinstance(candidate_evs, Mapping) or not candidate_evs:
         raise ValueError("candidate EV matrix must be a nonempty mapping")
@@ -101,6 +107,8 @@ def solve_mixed_minimax_regret(
     model_ids = sorted(models if models is not None else next(iter(candidate_evs.values())))
     if not model_ids or len(set(model_ids)) != len(model_ids):
         raise ValueError("model IDs must be nonempty and unique")
+    if len(candidates) > MAX_DIMENSION or len(model_ids) > MAX_DIMENSION:
+        raise ValueError("exact vertex enumeration is bounded to at most twelve candidates and models")
     if abs_tol < 0 or rel_tol < 0 or not math.isfinite(abs_tol + rel_tol):
         raise ValueError("tolerances must be finite and nonnegative")
 
@@ -130,26 +138,34 @@ def solve_mixed_minimax_regret(
         for candidate, row in regrets.items()
     }
 
-    # A strictly dominated policy cannot improve any component of the
-    # minimax objective. Removing only such policies prevents tolerance-based
-    # ties from selecting a worse representative while preserving EV-equivalent
-    # candidates for explicit equivalence reporting.
-    active_candidates = [candidate for candidate in candidates if not any(
-        other != candidate
-        and all(values[other][model] >= values[candidate][model] for model in model_ids)
+    # Equal EV rows are one LP point: use the last name of each group for a
+    # deterministic representative. A weakly
+    # dominated policy can be replaced without worsening any model's regret.
+    rows_by_values: dict[tuple[float, ...], list[str]] = {}
+    for candidate in candidates:
+        rows_by_values.setdefault(tuple(values[candidate][model] for model in model_ids), []).append(candidate)
+    equivalence_classes = [members for members in rows_by_values.values() if len(members) > 1]
+    weakly_dominated = {candidate for candidate in candidates if any(
+        all(values[other][model] >= values[candidate][model] for model in model_ids)
         and any(values[other][model] > values[candidate][model] for model in model_ids)
         for other in candidates
-    )]
+    )}
+    strictly_dominated = {candidate for candidate in candidates if any(
+        all(values[other][model] > values[candidate][model] for model in model_ids)
+        for other in candidates
+    )}
+    active_candidates = [members[-1] for members in rows_by_values.values()
+                         if members[-1] not in weakly_dominated]
     max_support = min(len(active_candidates), len(model_ids))
     vertex_systems = len(active_candidates) + sum(
         math.comb(len(active_candidates), support_size)
         * math.comb(len(model_ids), support_size)
         for support_size in range(2, max_support + 1)
     )
-    if vertex_systems > MAX_VERTEX_SYSTEMS:
+    if vertex_systems > MAX_ENUMERATION_SYSTEMS:
         raise ValueError(
-            f"exact vertex enumeration requires {vertex_systems} systems; "
-            f"limit is {MAX_VERTEX_SYSTEMS}"
+            "exact vertex enumeration exceeds the measured work budget: "
+            f"{vertex_systems} support/model systems > {MAX_ENUMERATION_SYSTEMS}"
         )
     candidates_list = list(candidates)
     models_list = list(model_ids)
@@ -213,11 +229,6 @@ def solve_mixed_minimax_regret(
     pure_regret = {candidate: max(regrets[candidate].values()) for candidate in candidates_list}
     best_pure = min(pure_regret.values())
     improvement = float((best_pure - objective) / best_pure) if best_pure > 0 else 0.0
-    equivalence: dict[tuple[float, ...], list[str]] = {}
-    for candidate in candidates_list:
-        key = tuple(values[candidate][model] for model in models_list)
-        equivalence.setdefault(key, []).append(candidate)
-    equivalence_classes = [members for members in equivalence.values() if len(members) > 1]
     return {
         "schema": SCHEMA,
         "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -244,10 +255,9 @@ def solve_mixed_minimax_regret(
         },
         "enumerated_vertex_systems": vertex_systems,
         "enumeration_systems": vertex_systems,
-        "enumeration_system_limit": MAX_VERTEX_SYSTEMS,
-        "strictly_dominated_candidates_excluded": sorted(
-            set(candidates_list) - set(active_candidates)
-        ),
+        "enumeration_system_limit": MAX_ENUMERATION_SYSTEMS,
+        "strictly_dominated_candidates_excluded": sorted(strictly_dominated),
+        "weakly_dominated_candidates_excluded": sorted(weakly_dominated),
         "finite_ev_equivalence_classes": equivalence_classes,
         "equivalent_candidate_groups": equivalence_classes,
         "limitations": ["Finite candidate and declared opponent-model family only.",
@@ -261,7 +271,7 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
     source_sha = hashlib.sha256(payload).hexdigest()
     if source_sha != HISTORICAL_MATRIX_SHA256:
         raise ValueError("historical opponent-robustness artifact SHA-256 mismatch")
-    report = json.loads(payload)
+    report = decode_json_object(payload)
     if report.get("schema") != "pe-finite-opponent-robustness/v1":
         raise ValueError("unsupported historical opponent-robustness schema")
     matrix = report.get("candidate_ev_by_model_chips")
@@ -348,7 +358,7 @@ def _write_svg(result: dict[str, Any], path: Path) -> None:
             elements.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{bar_width-2:.2f}" height="{bar_height:.2f}" fill="{color}"/>')
         label = html.escape(model.replace("_seat0", ""), quote=True)
         elements.append(f'<text x="{center:.2f}" y="{chart_bottom+18}" text-anchor="middle" font-family="sans-serif" font-size="8">{label}</text>')
-    legend_items = [(candidate, palette[index]) for index, candidate in enumerate(candidates)] + [("mixed", "#222222")]
+    legend_items = [(candidate, palette[index]) for index, candidate in enumerate(candidates)] + [("mixed policy", "#222222")]
     legend_y = chart_bottom + 48
     for index, (label, color) in enumerate(legend_items):
         column, row = divmod(index, legend_rows)

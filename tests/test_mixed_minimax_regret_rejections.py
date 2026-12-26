@@ -25,6 +25,7 @@ MATRIX = {"a": {"m0": 1.0, "m1": 0.0}, "b": {"m0": 0.0, "m1": 1.0}}
     (float("nan"), ValueError, "must be finite numeric"),
     (float("inf"), ValueError, "must be finite numeric"),
     (10 ** 400, ValueError, "outside the finite float range"),
+    (2 ** 53 + 1, ValueError, "not exactly representable as binary64"),
 ])
 def test_unusable_ev_is_rejected_for_its_own_reason(value, error, message):
     with pytest.raises(error, match=re.escape(message)):
