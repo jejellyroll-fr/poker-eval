@@ -13,13 +13,32 @@ import hashlib
 import html
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from .economic_break_even import pairwise_threshold
+else:
+    from economic_break_even import pairwise_threshold
+
+
+def _json_loads(raw: str | bytes) -> Any:
+    """Reject duplicate keys instead of silently overriding safety limits."""
+    def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+
+    return json.loads(raw, object_pairs_hook=unique_object)
 
 
 def _read(path: Path) -> tuple[dict[str, Any], bytes]:
     raw = path.read_bytes()
-    value = json.loads(raw)
+    value = _json_loads(raw)
     if not isinstance(value, dict):
         raise TypeError(f"expected JSON object: {path}")
     return value, raw
@@ -28,13 +47,18 @@ def _read(path: Path) -> tuple[dict[str, Any], bytes]:
 def _finite(value: Any, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{label} must be a finite number")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} must be finite") from error
     if not math.isfinite(result):
         raise ValueError(f"{label} must be finite")
     return result
 
 
 def _distribution(values: dict[str, float], names: list[str], label: str) -> dict[str, float]:
+    if not isinstance(values, dict):
+        raise TypeError(f"{label} must be an object")
     if set(values) != set(names):
         raise ValueError(f"{label} must specify every model exactly once")
     result = {name: _finite(values[name], f"{label}/{name}") for name in names}
@@ -268,11 +292,53 @@ def _simplex_maximize(
     return solution, iterations
 
 
+_SAFETY_KEYS = frozenset({
+    "max_regret_chips", "frozen_solver_model_id", "min_frozen_solver_ev_chips",
+    "max_downside_vs_reference_by_model_chips", "minimum_ev_by_model_chips",
+    "minimum_coverage", "max_complexity", "max_interventions",
+})
+_RESERVED_FRONTIER_IDS = frozenset({"global_safety_optimum", "restricted_two_policy_optimum"})
+
+
+def _validate_safety(safety: dict[str, Any], models: list[str]) -> None:
+    """Reject unrecognized or malformed constraints before constructing the LP.
+
+    Invalid inputs raise TypeError or ValueError. Valid constraints whose
+    intersection is empty return INFEASIBLE from optimize.
+    """
+    if not isinstance(safety, dict):
+        raise TypeError("safety must be an object")
+    unknown = set(safety) - _SAFETY_KEYS
+    if unknown:
+        raise ValueError(f"unknown safety keys: {sorted(map(str, unknown))}")
+    if "frozen_solver_model_id" in safety:
+        model = safety["frozen_solver_model_id"]
+        if not isinstance(model, str) or model not in models:
+            raise ValueError("frozen solver model is absent or invalid")
+    if "min_frozen_solver_ev_chips" in safety and "frozen_solver_model_id" not in safety:
+        raise ValueError("frozen solver model is required for minimum frozen solver EV")
+    for key in ("max_downside_vs_reference_by_model_chips", "minimum_ev_by_model_chips"):
+        if key not in safety:
+            continue
+        limits = safety[key]
+        if not isinstance(limits, dict):
+            raise TypeError(f"{key} must be an object keyed by model")
+        for model in limits:
+            if not isinstance(model, str) or model not in models:
+                raise ValueError(f"{key} model is absent: {model}")
+    if ("max_complexity" in safety and "max_interventions" in safety
+            and _finite(safety["max_complexity"], "max_complexity")
+            != _finite(safety["max_interventions"], "max_interventions")):
+        raise ValueError("max_complexity and max_interventions specify conflicting aliases")
+
+
 def _coverage(matrix_report: dict[str, Any], candidate: str) -> float | None:
     coverage_map = matrix_report.get("coverage", {})
     if not isinstance(coverage_map, dict):
         raise TypeError("coverage metadata must be an object keyed by candidate")
-    coverage = coverage_map.get(candidate)
+    if candidate not in coverage_map:
+        return None
+    coverage = coverage_map[candidate]
     if isinstance(coverage, (float, int)) and not isinstance(coverage, bool):
         value = _finite(coverage, f"coverage/{candidate}")
         if not 0.0 <= value <= 1.0:
@@ -280,7 +346,7 @@ def _coverage(matrix_report: dict[str, Any], candidate: str) -> float | None:
         return value
     if isinstance(coverage, dict) and isinstance(coverage.get("complete"), bool):
         return 1.0 if coverage["complete"] else 0.0
-    return None
+    raise ValueError(f"invalid coverage metadata: {candidate}")
 
 
 def optimize(
@@ -291,20 +357,35 @@ def optimize(
     safety: dict[str, Any],
     complexities: dict[str, float] | None = None,
 ) -> dict[str, Any]:
+    if not isinstance(matrix_report, dict):
+        raise TypeError("matrix report must be an object")
     matrix = matrix_report.get("candidate_ev_by_model_chips")
     if not isinstance(matrix, dict) or not matrix:
         raise ValueError("missing candidate EV matrix")
+    if any(not isinstance(c, str) or not c for c in matrix):
+        raise ValueError("candidate identifiers must be nonempty strings")
     candidates = sorted(matrix)
-    models = sorted(next(iter(matrix.values())))
+    collisions = _RESERVED_FRONTIER_IDS.intersection(candidates)
+    if collisions:
+        raise ValueError(f"reserved safety frontier candidate identifiers: {sorted(collisions)}")
+    first_row = next(iter(matrix.values()))
+    if not isinstance(first_row, dict) or not first_row:
+        raise ValueError("candidate rows must be nonempty model objects")
+    if any(not isinstance(m, str) or not m for m in first_row):
+        raise ValueError("model identifiers must be nonempty strings")
+    models = sorted(first_row)
     if reference_candidate not in candidates:
         raise ValueError("reference candidate is absent")
     if any(not isinstance(matrix[c], dict) or set(matrix[c]) != set(models)
            for c in candidates):
         raise ValueError("candidate rows have inconsistent model dimensions")
+    _validate_safety(safety, models)
     values = {candidate: {model: _finite(matrix[candidate][model], f"{candidate}/{model}")
                           for model in models} for candidate in candidates}
     prior = _distribution(nominal_prior, models, "nominal opponent prior")
-    if complexities:
+    if complexities is not None:
+        if not isinstance(complexities, dict):
+            raise TypeError("complexity must be an object")
         if set(complexities) != set(candidates):
             raise ValueError("complexity must specify every candidate")
         declared = complexities
@@ -312,6 +393,8 @@ def optimize(
         declared = matrix_report.get("intervention_count", {})
         if not isinstance(declared, dict):
             raise TypeError("intervention_count complexity metadata must be an object")
+        if set(declared) - set(candidates):
+            raise ValueError("intervention_count contains unknown candidates")
     # A candidate without a declared cost is unknown, never zero.
     complexity = {candidate: _finite(declared[candidate], f"complexity/{candidate}")
                   for candidate in candidates if candidate in declared}
@@ -328,6 +411,8 @@ def optimize(
                      for model in models}
     regret = {candidate: {model: best_by_model[model] - values[candidate][model]
                           for model in models} for candidate in candidates}
+    if any(not math.isfinite(value) for row in regret.values() for value in row.values()):
+        raise ValueError("candidate EV differences exceed the finite chip range")
     constraints = []
     if "max_regret_chips" in safety:
         cap = _finite(safety["max_regret_chips"], "max_regret_chips")
@@ -377,8 +462,13 @@ def optimize(
         constraints.append(("unknown_complexity_ineligible",
                             {c: float(c in unknown_complexity) for c in candidates}, 0.0))
 
+    if any(not math.isfinite(limit) or any(not math.isfinite(v) for v in coefficients.values())
+           for _, coefficients, limit in constraints):
+        raise ValueError("safety constraints exceed the finite chip range")
+
     def nominal(candidate: str) -> float:
-        return sum(prior[model] * values[candidate][model] for model in models)
+        return _finite(sum(prior[model] * values[candidate][model] for model in models),
+                       f"nominal EV/{candidate}")
 
     def score_pair(left: str, right: str, weight_left: float) -> tuple[float, dict[str, float]]:
         weights = {c: 0.0 for c in candidates}
@@ -432,13 +522,15 @@ def optimize(
                       for index, candidate in enumerate(candidates)}
     # Independent post-solve checks recompute normalization, nonnegativity and
     # every original safety inequality from the selected weights.
+    if any(not math.isfinite(weight) for weight in global_weights.values()):
+        raise RuntimeError("global LP vertex contains a nonfinite policy weight")
     if not math.isclose(sum(global_weights.values()), 1.0, rel_tol=0.0, abs_tol=1e-8):
         raise RuntimeError("global LP vertex failed normalization verification")
     if any(weight < -1e-9 for weight in global_weights.values()):
         raise RuntimeError("global LP vertex contains a negative policy weight")
     for name, coefficients, limit in constraints:
         independently_observed = sum(global_weights[c] * coefficients[c] for c in candidates)
-        if independently_observed > limit + 1e-8:
+        if not math.isfinite(independently_observed) or independently_observed > limit + 1e-8:
             raise RuntimeError(f"global LP vertex failed independent feasibility check: {name}")
     restricted_weights = best[1] if best is not None else None
     # Remove rounding residue so an ineligible candidate has exactly zero weight.
@@ -556,24 +648,25 @@ def analyze(matrix_path: Path, prior: dict[str, float], reference: str,
     values = matrix["candidate_ev_by_model_chips"]
     solver_id, passive_id = "target_solver_seat0", "check_call_passive_seat0"
     crossings = []
+    classifications = []
     if solver_id in next(iter(values.values())) and passive_id in next(iter(values.values())):
         for i, left in enumerate(sorted(values)):
             for right in sorted(values)[i + 1:]:
-                # EV(p) = (1-p) * EV(solver) + p * EV(passive).
+                # p samples the opponent model once before the hand.
                 left0, left1 = values[left][solver_id], values[left][passive_id]
                 right0, right1 = values[right][solver_id], values[right][passive_id]
-                denominator = (left1 - left0) - (right1 - right0)
-                if abs(denominator) <= 1e-14:
-                    continue
-                p = (right0 - left0) / denominator
-                if 0.0 <= p <= 1.0:
-                    ev = left0 + p * (left1 - left0)
+                outcome = pairwise_threshold(left0, left1, right0, right1)
+                classifications.append({"left_candidate": left, "right_candidate": right, **outcome})
+                p = outcome["feasible_probability_crossing"]
+                if p is not None:
+                    ev = (1.0 - p) * left0 + p * left1
                     crossings.append({"left_candidate": left, "right_candidate": right,
                                       "passive_model_prior": p, "crossing_ev_chips": ev})
     result["two_model_break_even"] = {
         "solver_model_id": solver_id, "passive_model_id": passive_id,
         "semantics": "opponent model sampled once before hand",
         "pairwise_candidate_crossings": crossings,
+        "pairwise_candidate_classifications": classifications,
         "historical_transfer_vs_argmax_crossing": next((row["passive_model_prior"]
             for row in crossings if {row["left_candidate"], row["right_candidate"]} ==
             {"certified_transfer", "target_category_argmax"}), None),
@@ -688,8 +781,12 @@ def main() -> int:
     parser.add_argument("--safety-json", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    result = analyze(args.matrix, json.loads(args.prior_json.read_text()),
-                     args.reference_candidate, json.loads(args.safety_json.read_text()))
+    try:
+        result = analyze(args.matrix, _json_loads(args.prior_json.read_text()),
+                         args.reference_candidate, _json_loads(args.safety_json.read_text()))
+    except (TypeError, ValueError, OSError) as error:
+        print(json.dumps({"status": "INVALID_INPUT", "error": str(error)}), file=sys.stderr)
+        return 2
     write_report(result, args.output_dir)
     return 0
 
