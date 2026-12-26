@@ -1,0 +1,61 @@
+{
+  "consumer_artifact": "research/strategy_generalization/results/mixed-minimax-regret-v1/mixed-minimax-regret-v1.json",
+  "consumer_pr": 712,
+  "historical_source_preserved": true,
+  "models": [
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "model_id": "certified_transfer_seat0",
+      "policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "model_id": "check_call_passive_seat0",
+      "policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "model_id": "overfold_stress_seat0",
+      "policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "model_id": "target_category_argmax_seat0",
+      "policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "model_id": "target_mixed_fit_seat0",
+      "policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "model_id": "target_solver_seat0",
+      "policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "revision": "v1"
+    },
+    {
+      "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "model_id": "underfold_stress_seat0",
+      "policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+      "revision": "v1"
+    }
+  ],
+  "registry_path": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+  "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
+  "schema": "pe-555-opponent-consumer-registry-binding/v1",
+  "source_robustness_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+  "source_robustness_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+  "status": "SUPPLEMENTAL_BINDING_AWAITING_DOWNSTREAM_REPORT_REGENERATION"
+}
