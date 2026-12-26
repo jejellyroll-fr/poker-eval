@@ -206,6 +206,12 @@ def test_validated_generation_binds_every_seat_and_matches_historical_oracle(gen
                 certificate = json.loads(cert_path.read_text())
                 assert canonical_profile_hash(profile) == profile["strategy_hash"] == row["combined_policy_hash"]
                 assert row["candidate"] == candidate_meta[candidate]
+                model_id, separator, revision = opponent.partition("@")
+                assert row["opponent"]["model_id"] == model_id
+                assert row["opponent"]["revision"] == (revision if separator else "v1")
+                assert row["opponent"]["registry_ref"] == {
+                    "model_id": model_id, "revision": revision if separator else "v1",
+                }
                 assert row["opponent"]["record_hash"] in opponent_meta
                 assert row["opponent"]["model_id"] == opponent_meta[row["opponent"]["record_hash"]]["model_id"]
                 assert row["opponent"]["revision"] == opponent_meta[row["opponent"]["record_hash"]]["revision"]
