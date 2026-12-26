@@ -43,8 +43,10 @@ def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.Com
             or tuple(command[1::2]) != NATIVE_OPTIONS
             or any(not isinstance(value, str) or "\0" in value for value in command)):
         raise ValueError("native arguments do not match the fixed development invocation")
+    if any(not value or value.startswith("-") for value in command[2::2]):
+        raise ValueError("native argument values must be nonempty and cannot be options")
     for path in command[-5::2]:
-        if Path(path).resolve().parent != OUTPUT_DIR.resolve():
+        if not Path(path).is_absolute() or Path(path).resolve().parent != OUTPUT_DIR.resolve():
             raise ValueError("native output path must be inside the development output directory")
     if hashlib.sha256(executable_bytes).hexdigest() != FROZEN_NATIVE_LANE_SHA256:
         raise ValueError("native solver binary differs from the frozen reference-generation SHA-256")
@@ -58,7 +60,8 @@ def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.Com
         # The caller-provided path is never passed to the process launcher.
         # The private executable is hash-verified before and after launch.
         completed = subprocess.run(  # nosec B603
-            [str(executable), *command[1:]], executable=str(executable),
+            ["./pe-plo4-lane-a", *command[1:]],
+            cwd=temporary, env={"LANG": "C", "LC_ALL": "C"}, timeout=86400,
             capture_output=True, text=True, check=False, shell=False,
         )
         if sha256(executable) != FROZEN_NATIVE_LANE_SHA256:

@@ -48,9 +48,12 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
         staged = []
 
         def fake_run(argv, **kwargs):
-            executable = Path(kwargs["executable"])
+            executable = Path(kwargs["cwd"]) / argv[0]
             self.assertTrue(executable.is_absolute())
-            self.assertEqual(argv[0], str(executable))
+            self.assertEqual(argv[0], "./pe-plo4-lane-a")
+            self.assertEqual(Path(kwargs["cwd"]), executable.parent)
+            self.assertEqual(kwargs["env"], {"LANG": "C", "LC_ALL": "C"})
+            self.assertEqual(kwargs["timeout"], 86400)
             staged.append(executable)
             self.assertEqual(executable.read_bytes(), native_bytes)
             self.assertEqual(executable.stat().st_mode & 0o777, 0o700)
@@ -81,7 +84,7 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
             self.assertEqual(native_run.call_count, 1)
 
         def altered_copy(argv, **kwargs):
-            Path(kwargs["executable"]).write_bytes(b"altered native executable")
+            (Path(kwargs["cwd"]) / argv[0]).write_bytes(b"altered native executable")
             return object()
 
         with (
@@ -195,19 +198,35 @@ class ProspectiveEconomicDevelopmentRunnerTests(unittest.TestCase):
     def test_alternate_executable_path_and_content_are_rejected_before_launch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
+            fixture = root / "fixture.json"
+            protocol = root / "protocol.json"
+            binary = root / "lane-a"
             output_dir = root / "outputs"
             report_path = root / "run.json"
-            alternate_binary = root / "alternate" / "lane-a"
-            alternate_binary.parent.mkdir()
-            alternate_binary.write_bytes(b"different executable content")
+            fixture_data, protocol_data = self._synthetic_documents()
+            fixture.write_text(json.dumps(fixture_data), encoding="utf-8")
+            fixture_hash = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            protocol_data["fixture_sha256"] = fixture_hash
+            protocol.write_text(json.dumps(protocol_data), encoding="utf-8")
+            protocol_hash = hashlib.sha256(protocol.read_bytes()).hexdigest()
+            binary.write_bytes(b"expected native bytes")
+            generation, generation_hash, binary_hash = self._write_frozen_generation(
+                root, fixture, protocol, binary
+            )
+            binary.write_bytes(b"different executable content")
 
             with (
-                patch.object(runner, "OUTPUT_DIR", output_dir),
-                patch.object(runner, "REPORT", report_path),
+                patch.multiple(runner, FIXTURE=fixture, PROTOCOL=protocol,
+                               REFERENCE_GENERATION=generation,
+                               FROZEN_FIXTURE_SHA256=fixture_hash,
+                               FROZEN_PROTOCOL_SHA256=protocol_hash,
+                               FROZEN_REFERENCE_GENERATION_SHA256=generation_hash,
+                               FROZEN_NATIVE_LANE_SHA256=binary_hash,
+                               OUTPUT_DIR=output_dir, REPORT=report_path),
                 patch.object(runner.subprocess, "run") as native_run,
             ):
                 with self.assertRaisesRegex(ValueError, "frozen reference-generation SHA-256"):
-                    runner.run_development(alternate_binary)
+                    runner.run_development(binary)
                 native_run.assert_not_called()
                 self.assertFalse(output_dir.exists())
                 self.assertFalse(report_path.exists())
