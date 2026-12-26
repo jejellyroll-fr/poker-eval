@@ -33,6 +33,7 @@ static StdDeck_CardMask mask(const char **cards, int n)
 }
 typedef struct node {
     int kind, street, actor, t, r, winner, target;
+    char history[32];
     double pot, spent[2];
     struct node *child[2];
 } node;
@@ -64,6 +65,7 @@ static node *build(int street,int actor,int checks,double owed,double pot,
     node *n=alloc_node();
     char h[32];
     n->street=street; n->actor=actor; n->kind=0; n->t=t; n->r=r; n->winner=owed>0;
+    snprintf(n->history,sizeof(n->history),"%s",hist);
     n->target=street==2 && t==0 && actor==0 && strcmp(hist,"CCCCCB")==0;
     snprintf(h,sizeof(h),"%s%c",hist,owed>0?'F':'C');
     if (owed>0) {

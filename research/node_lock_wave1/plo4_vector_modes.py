@@ -1,0 +1,102 @@
+"""Independent sequence-form LP for the reduced vector control.
+AI-assisted. Optional CSV supplies the exact selected A policy for mode C.
+"""
+import csv
+import json
+import sys
+from .plo4_vector_control import HANDS, FLOP, share
+from .plo4_modes import Game, maximin, maximize_response, TURNS, RIVERS, LOCK_HISTORY
+
+
+class Control(Game):
+    def __init__(self):
+        self.infos = ({}, {})
+        self.n = [1, 1]
+        self.entries, self.roots = [], []
+        for i in range(2):
+            for j in range(2):
+                for ti, t in enumerate(TURNS):
+                    for ri, r in enumerate(RIVERS):
+                        node = self.build(0, 0, False, 0, 10, (0, 0), (),
+                                          (0, 0), i, j, ti, ri)
+                        self.roots.append((1 / 16, node))
+
+    def build(self, street, actor, checked, owed, pot, spent, hist, seq, i, j, ti, ri):
+        hand = HANDS[actor][i if actor == 0 else j]
+        key = (actor, hand, hist, TURNS[ti] if street >= 1 else "",
+               RIVERS[ri] if street >= 2 else "")
+        actions = ("fold", "call") if owed else ("check", "bet_pot")
+        infos = self.infos[actor]
+        if key not in infos:
+            ids = tuple(range(self.n[actor], self.n[actor] + 2))
+            self.n[actor] += 2
+            infos[key] = (seq[actor], actions, ids)
+        parent, old, ids = infos[key]
+        assert parent == seq[actor] and old == actions
+        children = []
+        for a, action in enumerate(actions):
+            ns = list(seq); ns[actor] = ids[a]
+            nh = hist + (action,)
+            sp = list(spent)
+            if action == "fold":
+                v = (pot if actor == 1 else 0) - spent[0] - 5
+            elif action == "bet_pot":
+                sp[actor] += pot
+                children.append(self.build(street, 1-actor, False, pot, 2*pot,
+                                           tuple(sp), nh, tuple(ns), i,j,ti,ri))
+                continue
+            elif action == "check" and not checked:
+                children.append(self.build(street, 1-actor, True, 0, pot, spent,
+                                           nh, tuple(ns), i,j,ti,ri))
+                continue
+            else:
+                if action == "call":
+                    sp[actor] += owed
+                    pot_next = pot + owed
+                else:
+                    pot_next = pot
+                if street < 2:
+                    children.append(self.build(street+1, 0, False, 0, pot_next,
+                                               tuple(sp), nh, tuple(ns), i,j,ti,ri))
+                    continue
+                v = float(share(i,j,TURNS[ti],RIVERS[ri]))*pot_next-sp[0]-5
+            self.entries.append((ns[0], ns[1], v / 16))
+            children.append(v)
+        return key, tuple(children)
+
+
+def run(policy_csv=None):
+    import scipy
+    game = Control()
+    A, flows = game.matrices()
+    lock = {k: (.8,.2) for k in game.infos[0]
+            if k[2] == LOCK_HISTORY and k[3] == "2d"}
+    fixed = dict(lock)
+    if policy_csv:
+        with open(policy_csv, newline="") as f:
+            for row in csv.DictReader(f):
+                key = (0, HANDS[0][int(row["hand"])],
+                       tuple({"C":"check","B":"bet_pot","F":"fold","K":"call"}[a]
+                             for a in row["history"]),
+                       TURNS[int(row["turn"])] if row["street"] != "0" else "",
+                       RIVERS[int(row["river"])] if row["street"] == "2" else "")
+                if key not in lock:
+                    fixed[key] = (float(row["p0"]), 1-float(row["p0"]))
+    out = {}
+    for name in "ABC":
+        if name == "C" and not policy_csv:
+            continue
+        f0 = flows[0] if name == "A" else game.constrain(flows,0,lock if name=="B" else fixed)
+        x, lo = maximin(A,f0,flows[1])
+        y, neg_hi = maximin(-A.T,flows[1],f0)
+        root = float(x @ (A @ y))
+        _, br0 = maximize_response(A,f0,y)
+        _, br1 = maximize_response(-A.T,flows[1],x)
+        out[name] = {"root_oop_ev_bb":root, "admissible_gaps_bb":[br0-root,br1+root],
+                     "lp_gap_bb":-neg_hi-lo}
+    return {"scipy":scipy.__version__, "scenarios":16, "infosets":[len(x) for x in game.infos],
+            "modes":out}
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(sys.argv[1] if len(sys.argv)>1 else None),indent=2))
