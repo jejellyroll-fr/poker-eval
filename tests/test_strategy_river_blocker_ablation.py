@@ -12,7 +12,6 @@ from itertools import combinations
 from math import isclose
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research" / "strategy_generalization"))
 import river_blocker_ablation as ablation
@@ -1314,6 +1313,95 @@ def test_rejections():
         expect(different_pot, "identical pot, stack, rake and hero reach")
 
 
+def test_physical_blockers_and_conditional_masses():
+    blocker = ablation.blocker
+    hero = blocker.parse_cards("AsQsJsTs", "hero", 4)
+    unblocked_hero = blocker.parse_cards("AhKhQhJh", "hero", 4)
+    cards = ("As2c3c4c", "5c6c7c8c", "9cTcJcQc")
+    policies = (
+        {"fold": ONE, "call": ZERO, "raise": ZERO},
+        {"fold": ZERO, "call": ONE, "raise": ZERO},
+        {"fold": F("1/2"), "call": ZERO, "raise": F("1/2")},
+    )
+    entries = []
+    for index, (text, weight, policy) in enumerate(zip(cards, (2, 3, 1), policies)):
+        hand = blocker.parse_cards(text, "opponent", 4)
+        entries.append({
+            "combo_id": str(index), "mask": blocker.cards_mask(hand),
+            "weight": F(weight), "policy": policy,
+        })
+    unchanged = blocker.conditional_masses(unblocked_hero, entries)
+    assert unchanged["blocked_combos"] == []
+    assert unchanged["compatible_mass"] == F(6)
+    filtered = blocker.conditional_masses(hero, entries)
+    assert filtered["blocked_combos"] == [{"combo_id": "0", "shared_card_count": 1}]
+    assert filtered["reference_mass"] == F(6)
+    assert filtered["compatible_mass"] == F(4)
+    assert filtered["response_mass"] == {
+        "fold": F("1/2"), "call": F(3), "raise": F("1/2"),
+    }
+    assert filtered["response_probability"] == {
+        "fold": F("1/8"), "call": F("3/4"), "raise": F("1/8"),
+    }
+    empty = blocker.conditional_masses(hero, entries[:1])
+    assert empty["classification"] == "zero_compatible_mass"
+    assert empty["compatible_mass"] == ZERO
+    assert all(value is None for value in empty["response_probability"].values())
+
+    # A global suit rotation preserves physical intersections and all masses.
+    def rotate(card):
+        return card % 13 + 13 * ((card // 13 + 1) % 4)
+
+    rotated = []
+    for entry, text in zip(entries, cards):
+        hand = blocker.parse_cards(text, "opponent", 4)
+        rotated.append({**entry, "mask": blocker.cards_mask(tuple(map(rotate, hand)))})
+    assert blocker.conditional_masses(tuple(map(rotate, hero)), rotated) == filtered
+
+
+def test_plo4_cards_and_ties():
+    blocker = ablation.blocker
+    board = blocker.parse_cards("2c7d9hKs3d", "board", 5)
+    hole = blocker.parse_cards("AsQsJsTs", "hole", 4)
+    # Independent five-card oracle enumerates exactly two private and three board cards.
+    independent_hole = parse_cards("AsQsJsTs")
+    independent_board = parse_cards("2c7d9hKs3d")
+    expected = max(rank5(private + public)
+                   for private in combinations(independent_hole, 2)
+                   for public in combinations(independent_board, 3))
+    assert blocker.omaha_rank(hole, board) == expected
+    try:
+        blocker.parse_cards("AsAsJsTs", "hole", 4)
+    except blocker.CampaignError as error:
+        assert "duplicate cards" in str(error)
+    else:
+        raise AssertionError("duplicate physical cards were accepted")
+    # The same physical combo in a different order is still a duplicate.
+    duplicate = [
+        {"combo_id": "first", "cards": "AsQsJsTs", "weight": 1},
+        {"combo_id": "second", "cards": "TsJsQsAs", "weight": 1},
+    ]
+    try:
+        blocker.parse_range(duplicate, "range", blocker.cards_mask(board), 0,
+                            positive=True, max_entries=2)
+    except blocker.CampaignError as error:
+        assert "duplicates another combo" in str(error)
+    else:
+        raise AssertionError("duplicate physical combo was accepted")
+    overlap = [{"combo_id": "overlap", "cards": "2cQsJsTs", "weight": 1}]
+    try:
+        blocker.parse_range(overlap, "range", blocker.cards_mask(board), 0,
+                            positive=True, max_entries=1)
+    except blocker.CampaignError as error:
+        assert "overlap the board" in str(error)
+    else:
+        raise AssertionError("board collision was accepted")
+    actions = ["check", "bet:10chips"]
+    assert ablation.choose_with_margin(
+        {"check": ZERO, "bet:10chips": ZERO}, actions, ZERO, ZERO
+    ) == ("check", True)
+
+
 def test_synthetic_development_fixture_demonstrates_conditional_blocker_effect():
     report = ablation.run_campaign(FIXTURE)
     context = next(row for row in report["contexts"]
@@ -1346,6 +1434,8 @@ def main():
     test_zero_compatible_mass_abstains()
     test_rejections()
     test_synthetic_development_fixture_demonstrates_conditional_blocker_effect()
+    test_physical_blockers_and_conditional_masses()
+    test_plo4_cards_and_ties()
     print("PLO4 river blocker-ablation oracle tests passed")
 
 
