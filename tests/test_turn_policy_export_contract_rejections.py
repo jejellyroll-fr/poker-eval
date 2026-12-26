@@ -143,3 +143,24 @@ def test_each_stale_hash_is_rejected(message, mutate):
     mutate(document)
     with pytest.raises(contract.TurnPolicyExportError, match=re.escape(message)):
         contract.validate_turn_policy_export(document)
+
+
+def test_root_actor_matches_first_to_act():
+    document = fixture()
+    document["context"]["first_to_act"] = 1
+    _rebind(document)
+    with pytest.raises(contract.TurnPolicyExportError, match="root actor"):
+        contract.validate_turn_policy_export(document)
+
+
+def test_range_identity_preserves_all_integer_digits():
+    first = [{"cards": "AsAhQsQh", "weight": 123456789012345678901234567890}]
+    second = [{"cards": "AsAhQsQh", "weight": 123456789012345678901234567891}]
+    assert contract.canonical_range_sha256(first) != contract.canonical_range_sha256(second)
+
+
+def test_nonfinite_extra_metadata_is_rejected_explicitly():
+    document = fixture()
+    document["metadata"] = {"score": float("nan")}
+    with pytest.raises(contract.TurnPolicyExportError):
+        contract.validate_turn_policy_export(document)

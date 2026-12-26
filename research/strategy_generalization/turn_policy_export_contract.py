@@ -56,12 +56,20 @@ def _decimal_token(value: Any, label: str, *, nonnegative: bool = True) -> str:
         raise TurnPolicyExportError(f"{label} must be a finite number") from None
     if not number.is_finite() or (nonnegative and number < 0):
         raise TurnPolicyExportError(f"{label} must be a finite nonnegative number")
-    return format(number.normalize(), "f")
+    # Decimal.normalize() rounds using the active context precision. Preserve
+    # every input digit so distinct range weights cannot share an identity.
+    if number.is_zero():
+        return "0"
+    token = format(number, "f")
+    return token.rstrip("0").rstrip(".") if "." in token else token
 
 
 def canonical_sha256(value: Any) -> str:
-    payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
-                         allow_nan=False).encode("utf-8")
+    try:
+        payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                             allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        raise TurnPolicyExportError("canonical content must be finite JSON") from None
     return "sha256:" + hashlib.sha256(payload).hexdigest()
 
 
@@ -183,6 +191,9 @@ def validate_turn_policy_export(document: Any) -> dict[str, Any]:
             raise TurnPolicyExportError(f"{key} must have two finite nonnegative values")
     if not _is_seat(context.get("first_to_act")):
         raise TurnPolicyExportError("invalid first_to_act")
+    root = declared_nodes.get("turn/root")
+    if root is None or root["actor"] != context.get("first_to_act"):
+        raise TurnPolicyExportError("turn/root actor must match first_to_act")
     if document.get("chance_semantics") != "conditional_uniform_legal_river_per_private_hand_pair":
         raise TurnPolicyExportError("unsupported turn-to-river chance semantics")
     if not isinstance(document.get("policy_hash"), str) or not _SHA256.fullmatch(

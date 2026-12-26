@@ -65,9 +65,11 @@ compatible positive joint mass, duplicate actions, policy rows that differ
 from the declared tree-action list, invalid probabilities, unsupported chance
 semantics, and stale export hashes. Every seat field (node actor, declared
 actor, `first_to_act`) must be the integer 0 or 1; `0.0` and `false` are
-rejected. Range and policy hashes are recomputed from
+rejected. The declared `turn/root` actor must match `first_to_act`. Range and
+policy hashes are recomputed from
 canonical content; `1` and `1.0` have the same weight identity and card
-permutations have the same physical-hand identity. A tree hash binds the
+permutations have the same physical-hand identity. Weight identities preserve
+all decimal digits. A tree hash binds the
 in-document node/action declarations, but those declarations are not compared
 with an independently trusted native tree artifact.
 
