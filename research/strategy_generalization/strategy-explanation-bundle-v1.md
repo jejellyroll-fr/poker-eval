@@ -45,3 +45,12 @@ python3 research/strategy_generalization/strategy_explanations.py
 python3 -m pytest -q tests/test_strategy_explanations.py
 ruff check research/strategy_generalization/strategy_explanations.py tests/test_strategy_explanations.py
 ```
+
+# Consumer manifest references
+
+The consumer manifest retains the historical statuses of earlier pull requests.
+The paths for #705, #706 and #713 identify their published artifacts. The
+historical #712 downstream report has no published JSON at its recorded path.
+Its separate registry binding is available at the manifest's
+`supplemental_binding` path. The historical status remains
+`SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED`.
