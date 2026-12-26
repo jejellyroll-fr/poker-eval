@@ -111,3 +111,51 @@ def test_root_ev_at_exactly_the_tolerance_is_accepted():
     step = 2.0 ** -30  # exactly representable next to 1.0 and below any sane cap
     _run(expected={"expected_root_ev_chips": [1.0 + step, -1.0],
                    "comparison_tolerance_chips": step})
+
+
+@pytest.mark.parametrize("changes", [
+    {"mode": "sampled"},
+    {"guarantee": "heuristic"},
+    {"policy_value": {"chips": [float("nan"), -1.0]}},
+    {"br_value": {"chips": [1.4, -0.8]}},
+    {"br_gap": {"chips": [0.2, 0.3]}},
+])
+def test_solver_profile_reader_rejects_inconsistent_exact_evidence(changes):
+    from solver_profiles import SolverProfileError, validate_certificate
+
+    certificate = copy.deepcopy(CERTIFICATE)
+    certificate.update(changes)
+    with pytest.raises(SolverProfileError):
+        validate_certificate(
+            certificate, expected_tree_hash="tree", expected_strategy_hash="strategy",
+            expected_range_hashes=["r0", "r1"], board="".join(BOARD), label="test",
+        )
+
+
+@pytest.mark.parametrize("expected", [
+    {"expected_tree_hash": None},
+    {"expected_strategy_hash": ""},
+    {"expected_range_hashes": ["r0", ""]},
+    {"expected_board": ["As", "Kd", "Qh", "Jc", "Jc"]},
+    {"expected_board": ["As", "Kd", "Qh", "Jc", "XX"]},
+])
+def test_invalid_expected_identity_is_rejected(expected):
+    with pytest.raises(CertificateContractError):
+        _run(expected=expected)
+
+
+@pytest.mark.parametrize("changes", [
+    {"nashconv": {"chips": 0.5, "mbb_per_game": float("inf")}},
+    {"exploitability": {"chips": 0.25, "percent_of_reference_pot": True}},
+    {"br_gap": {"chips": [0.3, 0.2], "mbb_per_game": [float("nan"), 1]}},
+])
+def test_solver_profile_reader_rejects_nonfinite_derived_units(changes):
+    from solver_profiles import SolverProfileError, validate_certificate
+
+    certificate = copy.deepcopy(CERTIFICATE)
+    certificate.update(changes)
+    with pytest.raises(SolverProfileError):
+        validate_certificate(
+            certificate, expected_tree_hash="tree", expected_strategy_hash="strategy",
+            expected_range_hashes=["r0", "r1"], board="".join(BOARD), label="test",
+        )

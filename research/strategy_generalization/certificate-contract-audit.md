@@ -4,7 +4,7 @@
 
 | Consumer or producer | Existing path | Audit result |
 |---|---|---|
-| `solver_profiles.validate_certificate` | Shared Python reader used by profile rows, policy certification, complete-policy transfer, and fixed-opponent evaluation | Validates schema, certified/converged state, board/tree/ordered ranges/policy hashes, exact BR scope, finite nonnegative NashConv/exploitability/gaps, and internal NashConv relations. Retained as the richer solver-profile contract. |
+| `solver_profiles.validate_certificate` | Shared Python reader used by profile rows, policy certification, complete-policy transfer, and fixed-opponent evaluation | Delegates schema, mode, guarantee, identity, exact BR scope, finite root/BR values and NashConv relations to the shared contract. Also checks finite derived units. Callers remain responsible for binding root EV to an independent reference when available. |
 | `opponent_robustness.verify_native_certificate_documents` | Reads the persisted 24 native documents against the robustness report | Calls the reusable contract and binds tree, board, ordered ranges, policy, verdict and root EV to the Python ledger. The contract now requires the native schema's `br_gap.chips` vector, checks exactly two finite nonnegative seat gaps, verifies their sum against NashConv and verifies each gap against `br_value.chips - policy_value.chips`. |
 | `opponent_robustness._persisted_native_ledger` | Regenerates ledger rows from native certificate documents | Uses the same contract with independent Python root EV and current target context. Missing `br_gap` is rejected even when a legacy `best_response_gap` alias is supplied. |
 | `verify_native_blocker_certificates.py` (#708) | Verifies blocker profile identities and native/exhaustive values | Separate checker; already has explicit runtime failures after Codacy flagged optimization-sensitive assertions. It was not edited in this follow-up. |
@@ -12,7 +12,7 @@
 
 ## Negative regressions
 
-The focused test module copies a real certificate set and mutates one document while retaining its strategy/tree/range hashes:
+The focused test modules exercise the persisted certificate set and mutate individual fields while retaining strategy/tree/range hashes. The solver-profile reader shares the same checks, including mode and guarantee:
 
 - NaN hero root EV is rejected.
 - A non-certified verdict is rejected.
@@ -29,7 +29,7 @@ The focused test module copies a real certificate set and mutates one document w
 
 Commands: `rtk pytest -q tests/test_native_certificate_contract_audit.py`, `rtk env PYTHONOPTIMIZE=1 pytest -q tests/test_native_certificate_contract_audit.py`, and `rtk env PYTHONOPTIMIZE=2 pytest -q tests/test_native_certificate_contract_audit.py`.
 
-All three runs pass 31 tests. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
+The focused contract test modules also cover malformed expected identities and non-finite derived units. Test counts depend on the current checkout. The optimized pytest runs warn that bare `assert` statements in the test harness are disabled by Python optimization; mutation checks use `pytest.raises` and still execute. The published 24 certificates already contain the correct `br_gap` field and remain valid, so no numerical result or certificate bytes change.
 
 Scope remains bounded to the declared certificate schema and current research consumers. It does not validate an external signature or authenticate artifact origin.
 
