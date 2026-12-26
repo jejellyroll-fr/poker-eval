@@ -100,8 +100,10 @@ def run(library: str | None = None) -> dict:
                              for p in pairs))
     serial_rows, timings["serial"] = measure(serial)
     result, timings["batch"] = measure(lambda: resolve(small, batch))
-    assert manual == serial_rows == row_keys(result)
-    assert result["counts"]["applied_locks"] == 0
+    if not manual == serial_rows == row_keys(result):
+        raise AssertionError("manual, serial and batch selections differ")
+    if result["counts"]["applied_locks"] != 0:
+        raise AssertionError("selection unexpectedly applied locks")
     audit = audit_manifest(result)
     timings["batch"]["manifest_bytes"] = len(json.dumps(audit, sort_keys=True).encode())
     timings["batch"]["resolved_rows_bytes"] = len(json.dumps(result["rows"], sort_keys=True).encode())
@@ -122,7 +124,8 @@ def run(library: str | None = None) -> dict:
     for name, request in cases.items():
         resolved, metrics = measure(lambda: resolve(large, request, texture))
         expected = manual_keys(large, request, texture)
-        assert row_keys(resolved) == expected
+        if row_keys(resolved) != expected:
+            raise AssertionError(f"{name} differs from the manual selection")
         metrics.update({"selected_rows": len(resolved["rows"]),
                         "rows_per_second": len(resolved["rows"]) / metrics["seconds"],
                         "manifest_bytes": len(json.dumps(audit_manifest(resolved), sort_keys=True).encode()),
@@ -131,7 +134,8 @@ def run(library: str | None = None) -> dict:
     a = replace(sel, mode="list", runouts=pairs[:5])
     b = replace(sel, mode="list", runouts=pairs[3:])
     first, second = row_keys(resolve(small, a)), row_keys(resolve(small, b))
-    assert len(first & second) > 0
+    if not first & second:
+        raise AssertionError("expected overlapping selections")
     return {"schema": "pe-ordered-river-benchmark/v1",
             "scope": "synthetic detached selection; Python allocation peaks only; no native traversal",
             "small_tree_decisions": len(small.decisions), "comparison_rows": len(manual),
