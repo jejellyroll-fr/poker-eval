@@ -26,11 +26,16 @@
 #include <string.h>
 
 #if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
 #include <process.h>
+#include <sys/stat.h>
 #include <windows.h>
 #define lane_getpid _getpid
 #else
+#include <fcntl.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #define lane_getpid getpid
 #endif
@@ -217,6 +222,37 @@ static char *lane_turn_policy_temp_path(const char *path)
         return NULL;
     }
     return temporary;
+}
+
+/* Never follow or remove a pre-existing temporary path. A stale file or
+ * symlink must cause a failure without modifying its target. */
+static FILE *lane_open_turn_policy_temp(const char *path)
+{
+    int fd;
+    FILE *file;
+#if defined(_WIN32)
+    fd = _open(path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY,
+               _S_IREAD | _S_IWRITE);
+    if (fd < 0)
+        return NULL;
+    file = _fdopen(fd, "w");
+    if (!file)
+    {
+        _close(fd);
+        (void)remove(path);
+    }
+#else
+    fd = open(path, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
+    if (fd < 0)
+        return NULL;
+    file = fdopen(fd, "w");
+    if (!file)
+    {
+        close(fd);
+        (void)remove(path);
+    }
+#endif
+    return file;
 }
 
 static int lane_publish_turn_policy(const char *temporary, const char *path)
@@ -1082,6 +1118,7 @@ int main(int argc, char **argv)
     FILE *trace_file = NULL;
     FILE *turn_policy_file = NULL;
     char *turn_policy_temp_path = NULL;
+    int turn_policy_temp_created = 0;
     mask_t board = MASK_EMPTY;
     int tree_built = 0;
     int profile_built = 0;
@@ -1438,7 +1475,16 @@ int main(int argc, char **argv)
             fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
             return 1;
         }
-        (void)remove(turn_policy_temp_path);
+        if ((options.output && strcmp(options.output, options.turn_policy_export) == 0) ||
+            (options.manifest_output && strcmp(options.manifest_output, options.turn_policy_export) == 0) ||
+            (options.frozen_output && strcmp(options.frozen_output, options.turn_policy_export) == 0) ||
+            (options.reach_trace_output && strcmp(options.reach_trace_output, options.turn_policy_export) == 0) ||
+            (options.output && strcmp(options.output, turn_policy_temp_path) == 0))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: turn policy output paths must be distinct\n");
+            free(turn_policy_temp_path);
+            return 2;
+        }
     }
 
     if (options.range_text[0])
@@ -1518,7 +1564,7 @@ int main(int argc, char **argv)
 
     if (options.turn_policy_export)
     {
-        turn_policy_file = fopen(turn_policy_temp_path, "w");
+        turn_policy_file = lane_open_turn_policy_temp(turn_policy_temp_path);
         if (!turn_policy_file)
         {
             fprintf(stderr, "pe-plo4-lane-a: cannot write turn policy %s\n",
@@ -1526,9 +1572,11 @@ int main(int argc, char **argv)
             exit_code = 1;
             goto cleanup;
         }
+        turn_policy_temp_created = 1;
         fprintf(turn_policy_file,
                 "{\"schema\":\"pe-plo4-turn-average-policy-rows/v1\","
                 "\"producer_status\":\"native_solver_export\","
+                "\"combo_order_contract\":\"canonical_numeric_mask_index/v1\","
                 "\"scope\":\"fixed_bet_turn_state_check_bet_fold_call\","
                 "\"board\":\"");
         /* parse_cards() accepts separators, including a tab that a JSON
@@ -1670,11 +1718,6 @@ int main(int argc, char **argv)
     memset(&observer, 0, sizeof(observer));
     observer.on_checkpoint = lane_history_add;
     observer.user = &history;
-    if (turn_policy_file)
-    {
-        observer.on_average_strategy_row = lane_turn_policy_row;
-        observer.average_strategy_user = &turn_policy_writer;
-    }
     if (options.reach_trace_output)
     {
         trace_file = fopen(options.reach_trace_output, "w");
@@ -1708,8 +1751,12 @@ int main(int argc, char **argv)
         }
         profile_built = 1;
     }
-    else if (pe_plo4_cert_solve_observed(&spec, &config, &observer,
-                                         &result) != PE_SOLVER_OK)
+    else if ((turn_policy_file
+                  ? pe_plo4_cert_solve_observed_turn_strategy(
+                        &spec, &config, &observer, lane_turn_policy_row,
+                        &turn_policy_writer, &result)
+                  : pe_plo4_cert_solve_observed(
+                        &spec, &config, &observer, &result)) != PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
         exit_code = 1;
@@ -1794,7 +1841,7 @@ cleanup:
         fclose(trace_file);
     if (turn_policy_file)
         fclose(turn_policy_file);
-    if (turn_policy_temp_path && exit_code != 0)
+    if (turn_policy_temp_created && exit_code != 0)
         (void)remove(turn_policy_temp_path);
     free(turn_policy_temp_path);
     free(history.items);

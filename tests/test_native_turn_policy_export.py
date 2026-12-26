@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -140,6 +141,40 @@ class NativeTurnLaneTests(unittest.TestCase):
         self.assertEqual(output.read_text(), '{"previous":"complete"}\n')
         self.assertEqual(list(tmp_path.glob("turn-policy.json.tmp.*")), [])
 
+
+    def test_turn_export_cannot_overwrite_the_report(self):
+        output = self.tmp_path / "shared.json"
+        output.write_text('{"previous":"complete"}\n')
+        completed = subprocess.run(
+            [LANE, "--board", "Ac8s6d4h", "--combos", "8",
+             "--iterations", "1", "--turn-policy-export", str(output),
+             "--output", str(output)],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("output paths must be distinct", completed.stderr)
+        self.assertEqual(output.read_text(), '{"previous":"complete"}\n')
+
+    @unittest.skipIf(os.name == "nt", "requires POSIX exec and symlinks")
+    def test_turn_export_does_not_remove_or_follow_existing_temp_symlink(self):
+        output = self.tmp_path / "policy.json"
+        target = self.tmp_path / "target.json"
+        target.write_text("untouched")
+        script = (
+            "import os,sys; "
+            "os.symlink(sys.argv[2], sys.argv[1] + '.tmp.' + str(os.getpid())); "
+            "os.execv(sys.argv[3], [sys.argv[3], '--board', 'Ac8s6d4h', "
+            "'--combos', '8', '--iterations', '1', '--turn-policy-export', sys.argv[1]])"
+        )
+        completed = subprocess.Popen(
+            [sys.executable, "-c", script, str(output), str(target), LANE],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+        _, stderr = completed.communicate()
+        self.assertNotEqual(completed.returncode, 0, stderr)
+        self.assertTrue(Path(str(output) + ".tmp." + str(completed.pid)).is_symlink())
+        self.assertEqual(target.read_text(), "untouched")
+        self.assertFalse(output.exists())
 
     def test_turn_export_rejects_output_path_beyond_supported_bound(self):
         tmp_path = self.tmp_path

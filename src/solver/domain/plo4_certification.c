@@ -1044,12 +1044,12 @@ static pe_solver_status_t cert_capture_average_profile(
 
 static pe_solver_status_t cert_emit_turn_average_strategy(
     const pe_plo4_cert_spec_t *spec, pe_solver_t *solver,
-    const pe_plo4_cert_observer_t *observer)
+    pe_plo4_cert_average_strategy_fn callback, void *user)
 {
     size_t index;
     size_t emitted = 0u;
 
-    if (!spec || !solver || !observer || !observer->on_average_strategy_row ||
+    if (!spec || !solver || !callback ||
         spec->tree || mask_popcount(spec->board) !=
                           (int)PE_PLO4_CERT_TURN_BOARD_CARDS)
         return PE_SOLVER_ERR_INVALID_CONFIG;
@@ -1122,10 +1122,7 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         row.combo_count = spec->ranges[actor].count;
         row.action_probabilities = probabilities;
         row.combo_present = combo_present;
-        if (observer->on_average_strategy_row(
-                &row, observer->average_strategy_user
-                          ? observer->average_strategy_user : observer->user) !=
-            0)
+        if (callback(&row, user) != 0)
         {
             free(probabilities);
             free(combo_present);
@@ -2259,7 +2256,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     int *out_delta_sweep_used,
     pe_plo4_cert_delta_metrics_t out_delta_sweep[PE_PLO4_CERT_PLAYERS],
     const pe_plo4_weighted_range_t *profile_ranges, mask_t profile_board,
-    pe_plo4_tree_profile_t *out_profile)
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_average_strategy_fn strategy_callback, void *strategy_user)
 {
     plo4_cert_ctx_t ctx;
     pe_betting_rules_t rules;
@@ -2287,7 +2285,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         (use_delta_sweep &&
          mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return PE_SOLVER_ERR_INVALID_CONFIG;
-    if (observer && observer->on_average_strategy_row &&
+    if (strategy_callback &&
         (spec->tree || mask_popcount(spec->board) !=
                            (int)PE_PLO4_CERT_TURN_BOARD_CARDS || out_profile))
         return PE_SOLVER_ERR_INVALID_CONFIG;
@@ -2476,9 +2474,10 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             out_result->exploitability / spec->pot * 100.0;
     }
 
-    if (observer && observer->on_average_strategy_row)
+    if (strategy_callback)
     {
-        status = cert_emit_turn_average_strategy(spec, solver, observer);
+        status = cert_emit_turn_average_strategy(
+            spec, solver, strategy_callback, strategy_user);
         if (status != PE_SOLVER_OK)
         {
             if (out_profile)
@@ -2501,7 +2500,7 @@ pe_solver_status_t pe_plo4_cert_solve(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, NULL, 0u, NULL);
+                                   NULL, NULL, 0u, NULL, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed(
@@ -2510,7 +2509,20 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, NULL, 0u, NULL);
+                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *average_strategy_user, pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!on_average_strategy_row)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_plo4_cert_solve_impl(
+        spec, config, observer, 0, out_result, NULL, NULL, NULL, 0u, NULL,
+        on_average_strategy_row, average_strategy_user);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_tree_profile(
@@ -2523,7 +2535,7 @@ pe_solver_status_t pe_plo4_cert_solve_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, ranges, board, out_profile);
+                                   NULL, ranges, board, out_profile, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
@@ -2537,7 +2549,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, ranges, board, out_profile);
+                                   NULL, NULL, ranges, board, out_profile, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
@@ -2550,7 +2562,7 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, 1, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL);
+        NULL, 0u, NULL, NULL, NULL);
 }
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)

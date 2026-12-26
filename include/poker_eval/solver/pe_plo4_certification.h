@@ -410,11 +410,6 @@ typedef struct
     pe_plo4_cert_reach_trace_fn on_showdown_reach;
     /* If NULL, the trace callback receives `user`. */
     void *showdown_reach_user;
-    /* Optional completed native average-policy export. Supported only for
-       the fixed-bet turn game without a versioned river tree. */
-    pe_plo4_cert_average_strategy_fn on_average_strategy_row;
-    /* If NULL, the strategy callback receives `user`. */
-    void *average_strategy_user;
 } pe_plo4_cert_observer_t;
 
 pe_solver_status_t pe_plo4_cert_solve(
@@ -427,6 +422,18 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,
     const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve the bounded fixed-bet turn game and emit its completed average
+ * strategy synchronously. The callback and its borrowed buffers are valid
+ * only during the call. A nonzero callback result aborts the export. This
+ * separate entry point preserves the layout of pe_plo4_cert_observer_t. */
+pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *average_strategy_user,
     pe_plo4_cert_solve_result_t *out_result);
 
 /* Experimental river-only solve. During CFR traversal, the showdown adapter
