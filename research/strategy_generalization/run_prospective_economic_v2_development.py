@@ -5,7 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import subprocess
+# The native executable is copied to a private directory and hash-verified.
+import subprocess  # nosec B404
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -55,7 +56,8 @@ def _run_verified(command: list[str], executable_bytes: bytes) -> subprocess.Com
             raise ValueError("verified native executable copy changed before launch")
         # Both the executable and argv[0] identify the verified private copy.
         # The caller-provided path is never passed to the process launcher.
-        completed = subprocess.run(
+        # The private executable is hash-verified before and after launch.
+        completed = subprocess.run(  # nosec B603
             [str(executable), *command[1:]], executable=str(executable),
             capture_output=True, text=True, check=False, shell=False,
         )
