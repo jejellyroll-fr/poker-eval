@@ -110,6 +110,15 @@ def test_oracle_rejects_negative_mass_and_duplicate_identities():
         verify(matrix, solution, dual_witness={"passive": 1.0 + 1e-12, "overfold": -1e-12})
 
 
+def test_oracle_rejects_nonunit_mass_before_normalization():
+    matrix, solution = fixture()
+    solution["candidate_weights"] = {"A": 0.4, "B": 0.4}
+    with pytest.raises(OracleError, match="primal mixture does not sum to one"):
+        verify(matrix, solution)
+    with pytest.raises(OracleError, match="dual witness does not sum to one"):
+        verify(matrix, solution=fixture()[1], dual_witness={"passive": 0.4, "overfold": 0.4})
+
+
 def test_oracle_rejects_corrupted_reported_model_regret():
     matrix = {"A": {"m0": 10.0, "m1": 0.0}, "B": {"m0": 0.0, "m1": 10.0}}
     solution = solve_mixed_minimax_regret(matrix)
