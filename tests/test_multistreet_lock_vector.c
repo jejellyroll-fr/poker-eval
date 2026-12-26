@@ -161,8 +161,8 @@ static void check_reference(double fold)
             CHECK(NEAR(d[0], 0) && NEAR(d[1], 0), "locked regrets %.9g %.9g", d[0], d[1]);
         } else {
             double diff = q[street][1] - q[street][0];
-            double d0 = diff > 1e-10 ? -diff : (fabs(diff) < 1e-10 ? 0 : 0);
-            double d1 = diff < -1e-10 ? diff : (fabs(diff) < 1e-10 ? 0 : 0);
+            double d0 = diff > 1e-10 ? -diff : 0.0;
+            double d1 = diff < -1e-10 ? diff : 0.0;
             CHECK(NEAR(d[0], d0) && NEAR(d[1], d1),
                   "F=%.3f street=%d regrets (%.9g,%.9g), expected (%.9g,%.9g)",
                   fold, street, d[0], d[1], d0, d1);
@@ -183,15 +183,15 @@ done:
 /* Execute actual regret-matching traversal and apply its raw updates.
    Average sums are kept separately from regrets and cleared on a new lock. */
 static int iterate(pe_traversal_ctx_t *ctx, const pe_storage_ops_t *store,
-                   void *storage, unsigned iterations)
+                   void *storage, unsigned first, unsigned iterations)
 {
     const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
     pe_update_batch_t batch = {0};
     int rc = 0;
     for (unsigned it = 1; it <= iterations && rc == 0; ++it) {
         pe_update_batch_clear(&batch);
-        if (ops->begin_iteration(ctx, it) || ops->run_iteration(ctx, &batch) ||
-            ops->end_iteration(ctx, it)) { rc = -1; break; }
+        if (ops->begin_iteration(ctx, (uint64_t)first + it - 1u) || ops->run_iteration(ctx, &batch) ||
+            ops->end_iteration(ctx, (uint64_t)first + it - 1u)) { rc = -1; break; }
         for (size_t j = 0; j < batch.soa.group_count; ++j) {
             pe_update_group_t g = batch.soa.groups[j];
             double *regret = store->values(storage, g.infoset, PE_VALUES_REGRET, NULL);
@@ -239,7 +239,7 @@ static void check_resume(void)
     CHECK(pe_traversal_ctx_init(&ctx, &game) == 0, "context init");
     if (!ctx.initialized) goto done;
     CHECK(pe_traversal_ctx_set_storage(&ctx, store, storage) == 0, "storage attach");
-    CHECK(iterate(&ctx, store, storage, 100u) == 0, "baseline solve");
+    CHECK(iterate(&ctx, store, storage, 1u, 100u) == 0, "baseline solve");
     CHECK(lock_response(store, storage, 0.8) == 0, "change lock");
     f.fold = 0.8;
     pe_infoset_id_t flop = store->find(storage, 100u);
@@ -256,7 +256,7 @@ static void check_resume(void)
         CHECK(pe_traversal_ctx_init(&river_ctx, &river_game) == 0, "river context");
         if (river_ctx.initialized) {
             CHECK(pe_traversal_ctx_set_storage(&river_ctx, store, storage) == 0, "river storage");
-            CHECK(iterate(&river_ctx, store, storage, 20u) == 0, "river-only solve");
+            CHECK(iterate(&river_ctx, store, storage, 101u, 20u) == 0, "river-only solve");
             r = store->values_const(storage, flop, PE_VALUES_REGRET, NULL);
             old = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
             CHECK(r && old && NEAR(r[0], saved_r[0]) && NEAR(r[1], saved_r[1]) &&
@@ -277,7 +277,7 @@ static void check_resume(void)
     clear_profile_history(store, storage);
     const double *cleared = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
     CHECK(cleared && cleared[0] == 0.0 && cleared[1] == 0.0, "stale average survived reset");
-    CHECK(iterate(&ctx, store, storage, 1000u) == 0, "re-solve from flop");
+    CHECK(iterate(&ctx, store, storage, 1u, 1000u) == 0, "re-solve from flop");
     const double *avg = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
     CHECK(avg && avg[1] / (avg[0] + avg[1]) > 0.98, "flop did not adapt");
     pe_infoset_id_t turn = store->find(storage, 101u);
@@ -296,7 +296,7 @@ static void check_resume(void)
         CHECK(pe_traversal_ctx_init(&fresh_ctx, &game) == 0, "fresh context");
         if (fresh_ctx.initialized) {
             CHECK(pe_traversal_ctx_set_storage(&fresh_ctx, store, fresh) == 0, "fresh attach");
-            CHECK(iterate(&fresh_ctx, store, fresh, 1000u) == 0, "clean solve");
+            CHECK(iterate(&fresh_ctx, store, fresh, 1u, 1000u) == 0, "clean solve");
             for (int s = FLOP; s <= RESPONSE; ++s) {
                 pe_infoset_id_t a = store->find(storage, (uint64_t)(100 + s));
                 pe_infoset_id_t b = store->find(fresh, (uint64_t)(100 + s));
@@ -324,8 +324,8 @@ static void check_resume(void)
     CHECK(pe_traversal_ctx_init(&restored_ctx, &game) == 0, "restored context");
     if (!restored_ctx.initialized) goto done;
     CHECK(pe_traversal_ctx_set_storage(&restored_ctx, store, restored) == 0, "restored attach");
-    CHECK(iterate(&ctx, store, storage, 1u) == 0 &&
-          iterate(&restored_ctx, store, restored, 1u) == 0, "resume iteration");
+    CHECK(iterate(&ctx, store, storage, 1001u, 1u) == 0 &&
+          iterate(&restored_ctx, store, restored, 1001u, 1u) == 0, "resume iteration");
     for (int s = FLOP; s <= RESPONSE; ++s) {
         pe_infoset_id_t a = store->find(storage, (uint64_t)(100 + s));
         pe_infoset_id_t b = store->find(restored, (uint64_t)(100 + s));
@@ -337,7 +337,7 @@ static void check_resume(void)
     }
     CHECK(store->set_flags(restored, store->find(restored, 103u), 0u, PE_INFOSET_LOCKED) == 0,
           "unlock");
-    CHECK(iterate(&restored_ctx, store, restored, 1u) == 0, "unlocked iteration");
+    CHECK(iterate(&restored_ctx, store, restored, 1002u, 1u) == 0, "unlocked iteration");
     rr = store->values_const(restored, store->find(restored, 103u), PE_VALUES_REGRET, NULL);
     CHECK(rr && (fabs(rr[0]) > 1e-9 || fabs(rr[1]) > 1e-9), "unlock did not resume regret");
     {
