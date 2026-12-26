@@ -25,12 +25,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#include <process.h>
+#include <sys/stat.h>
+#include <windows.h>
+#define lane_getpid _getpid
+#else
+#include <fcntl.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#define lane_getpid getpid
 #endif
 
 #define PE_LANE_A_MAX_COMBOS 194580u
 #define PE_LANE_A_MAX_FRACTIONS PE_PLO4_RIVER_TREE_MAX_SIZES
+#define PE_LANE_A_MAX_OUTPUT_PATH_BYTES 4096u
 
 typedef struct
 {
@@ -124,6 +136,7 @@ typedef struct
     const char *board_text;
     const char *output;
     const char *reach_trace_output;
+    const char *turn_policy_export;
     double pot;
     double invested[2];
     double stacks[2];
@@ -176,6 +189,151 @@ typedef struct
     int metadata_written;
     int failed;
 } reach_trace_writer_t;
+
+typedef struct
+{
+    FILE *file;
+    int first_row;
+    int failed;
+    /* Maps canonical manifest combo indices back to the solver's declared
+       range indices. The strategy callback itself remains in solver order. */
+    const size_t *combo_source_index[2];
+} turn_policy_writer_t;
+
+static char *lane_turn_policy_temp_path(const char *path)
+{
+    size_t length;
+    char *temporary;
+    int written;
+
+    if (!path)
+        return NULL;
+    length = strnlen(path, PE_LANE_A_MAX_OUTPUT_PATH_BYTES + 1u);
+    if (length > PE_LANE_A_MAX_OUTPUT_PATH_BYTES || length > SIZE_MAX - 48u)
+        return NULL;
+    temporary = (char *)malloc(length + 48u);
+    if (!temporary)
+        return NULL;
+    written = snprintf(temporary, length + 48u, "%s.tmp.%lu", path,
+                       (unsigned long)lane_getpid());
+    if (written < 0 || (size_t)written >= length + 48u)
+    {
+        free(temporary);
+        return NULL;
+    }
+    return temporary;
+}
+
+/* Never follow or remove a pre-existing temporary path. A stale file or
+ * symlink must cause a failure without modifying its target. */
+static FILE *lane_open_turn_policy_temp(const char *path)
+{
+    int fd;
+    FILE *file;
+#if defined(_WIN32)
+    fd = _open(path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY,
+               _S_IREAD | _S_IWRITE);
+    if (fd < 0)
+        return NULL;
+    file = _fdopen(fd, "w");
+    if (!file)
+    {
+        _close(fd);
+        (void)remove(path);
+    }
+#else
+    fd = open(path, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
+    if (fd < 0)
+        return NULL;
+    file = fdopen(fd, "w");
+    if (!file)
+    {
+        close(fd);
+        (void)remove(path);
+    }
+#endif
+    return file;
+}
+
+static int lane_publish_turn_policy(const char *temporary, const char *path)
+{
+#if defined(_WIN32)
+    return MoveFileExA(temporary, path,
+                       MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)
+               ? 0
+               : -1;
+#else
+    return rename(temporary, path);
+#endif
+}
+
+static int lane_turn_policy_row(
+    const pe_plo4_cert_average_strategy_row_t *row, void *user)
+{
+    turn_policy_writer_t *writer = (turn_policy_writer_t *)user;
+    size_t combo;
+    uint16_t action;
+    const char *actions[2];
+
+    if (!writer || !writer->file || !row || row->actor > 1u ||
+        row->facing_bet > 1u || row->action_count != 2u ||
+        row->combo_count == 0u || !row->action_probabilities ||
+        !row->combo_present)
+        return -1;
+    if (row->facing_bet)
+    {
+        actions[0] = "fold";
+        actions[1] = "call";
+    }
+    else
+    {
+        actions[0] = "check";
+        actions[1] = "bet";
+    }
+    if (!writer->first_row)
+        fputc(',', writer->file);
+    writer->first_row = 0;
+    fprintf(writer->file,
+            "{\"infoset_key\":%llu,\"actor\":%u,\"facing_bet\":%s,"
+            "\"ordered_actions\":[\"%s\",\"%s\"],\"combo_policy_rows\":[",
+            (unsigned long long)row->infoset_key, (unsigned)row->actor,
+            row->facing_bet ? "true" : "false", actions[0], actions[1]);
+    for (combo = 0u; combo < row->combo_count; ++combo)
+    {
+        size_t source_combo;
+
+        if (!writer->combo_source_index[row->actor])
+        {
+            writer->failed = 1;
+            return -1;
+        }
+        source_combo = writer->combo_source_index[row->actor][combo];
+        if (source_combo >= row->combo_count)
+        {
+            writer->failed = 1;
+            return -1;
+        }
+        if (combo != 0u)
+            fputc(',', writer->file);
+        fprintf(writer->file,
+                "{\"combo_index\":%zu,\"present\":%s,"
+                "\"action_probabilities\":[",
+                combo, row->combo_present[source_combo] ? "true" : "false");
+        for (action = 0u; action < row->action_count; ++action)
+            fprintf(writer->file, "%s%.17g", action ? "," : "",
+                    row->action_probabilities[(size_t)action *
+                                               row->combo_count +
+                                               source_combo]);
+        fputs("]}", writer->file);
+    }
+    fputs("]}", writer->file);
+    if (ferror(writer->file))
+    {
+        writer->failed = 1;
+        return -1;
+    }
+    return 0;
+}
 
 static int lane_reach_trace(const pe_plo4_cert_reach_trace_t *trace,
                             void *user)
@@ -493,25 +651,73 @@ static int lane_combo_order(const void *left, const void *right)
     return ka > kb ? 1 : 0;
 }
 
+typedef struct
+{
+    pe_omaha_combo_t combo;
+    size_t source_index;
+} lane_ordered_combo_t;
+
+static int lane_ordered_combo_compare(const void *left, const void *right)
+{
+    const lane_ordered_combo_t *a = (const lane_ordered_combo_t *)left;
+    const lane_ordered_combo_t *b = (const lane_ordered_combo_t *)right;
+    int comparison = lane_combo_order(&a->combo, &b->combo);
+
+    if (comparison != 0)
+        return comparison;
+    return a->source_index < b->source_index ? -1 :
+           a->source_index > b->source_index ? 1 : 0;
+}
+
 static int lane_range_view(const pe_omaha_range_t *source,
-                           pe_plo4_weighted_range_t *out)
+                           pe_plo4_weighted_range_t *out,
+                           size_t **out_source_index)
 {
     size_t i;
     double declared = 0.0;
     double positive = 0.0;
     size_t live = 0u;
+    lane_ordered_combo_t *ordered;
 
+    if (!source || !out || !source->combos || source->count == 0u ||
+        source->count > SIZE_MAX / sizeof(*ordered) ||
+        (out_source_index &&
+         source->count > SIZE_MAX / sizeof(**out_source_index)))
+        return -1;
+    if (out_source_index)
+        *out_source_index = NULL;
     memset(out, 0, sizeof(*out));
+    ordered = (lane_ordered_combo_t *)calloc(source->count,
+                                              sizeof(*ordered));
     out->combos = (pe_omaha_combo_t *)calloc(source->count,
                                              sizeof(*out->combos));
-    if (!out->combos)
+    if (out_source_index)
+        *out_source_index = (size_t *)malloc(
+            source->count * sizeof(**out_source_index));
+    if (!ordered || !out->combos ||
+        (out_source_index && !*out_source_index))
+    {
+        free(ordered);
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
+        pe_plo4_weighted_range_free(out);
         return -1;
-    for (i = 0u; i < source->count; ++i)
-        out->combos[i] = source->combos[i];
-    qsort(out->combos, source->count, sizeof(*out->combos),
-          lane_combo_order);
+    }
     for (i = 0u; i < source->count; ++i)
     {
+        ordered[i].combo = source->combos[i];
+        ordered[i].source_index = i;
+    }
+    qsort(ordered, source->count, sizeof(*ordered),
+          lane_ordered_combo_compare);
+    for (i = 0u; i < source->count; ++i)
+    {
+        out->combos[i] = ordered[i].combo;
+        if (out_source_index)
+            (*out_source_index)[i] = ordered[i].source_index;
         declared += out->combos[i].weight;
         if (out->combos[i].weight > 0.0)
         {
@@ -523,8 +729,14 @@ static int lane_range_view(const pe_omaha_range_t *source,
     out->live_count = live;
     out->declared_weight_sum = declared;
     out->positive_weight_sum = positive;
+    free(ordered);
     if (pe_plo4_weighted_range_hash(out, out->hash) != 0)
     {
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
         pe_plo4_weighted_range_free(out);
         return -1;
     }
@@ -597,6 +809,7 @@ static void usage(const char *program)
             "  --tree-manifest PATH  write the canonical tree/range manifest\n"
             "  --frozen-strategy PATH  write the solved average profile bound to\n"
             "                        the tree and explicit range hashes\n"
+            "  --turn-policy-export PATH  export native fixed-bet turn average rows\n"
             "  --big-blind CHIPS     unit for bb/mbb (default 2)\n"
             "  --combos N            combos per range up to 178365 (default 512)\n"
             "  --first-to-act SEAT   seat acting first at the root (default 1)\n"
@@ -893,14 +1106,19 @@ int main(int argc, char **argv)
     lane_history_t history = {0};
     pe_plo4_cert_observer_t observer;
     reach_trace_writer_t trace_writer = {0};
+    turn_policy_writer_t turn_policy_writer = {0};
     pe_omaha_range_t ranges[2];
     pe_plo4_weighted_range_t weighted[2];
     pe_plo4_weighted_range_t manifest_ranges[2];
+    size_t *manifest_source_indices[2] = {NULL, NULL};
     pe_plo4_river_tree_t tree;
     pe_plo4_tree_profile_t profile;
     pe_omaha_combo_t *combos = NULL;
     char *loaded_ranges[2] = {NULL, NULL};
     FILE *trace_file = NULL;
+    FILE *turn_policy_file = NULL;
+    char *turn_policy_temp_path = NULL;
+    int turn_policy_temp_created = 0;
     mask_t board = MASK_EMPTY;
     int tree_built = 0;
     int profile_built = 0;
@@ -985,6 +1203,8 @@ int main(int argc, char **argv)
             options.output = value;
         else if (strcmp(name, "--reach-trace") == 0 && value)
             options.reach_trace_output = value;
+        else if (strcmp(name, "--turn-policy-export") == 0 && value)
+            options.turn_policy_export = value;
         else if (strcmp(name, "--pot") == 0 && value)
         {
             if (parse_double(value, &options.pot) != 0)
@@ -1227,11 +1447,44 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: the multi-size tree requires a river board\n");
         return 2;
     }
+    if (options.turn_policy_export && mask_popcount(board) != 4)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --turn-policy-export requires a four-card turn board\n");
+        return 2;
+    }
+    if (options.turn_policy_export && options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --turn-policy-export supports only the fixed-bet turn game\n");
+        return 2;
+    }
     if (options.reach_trace_output && mask_popcount(board) != 5)
     {
         fprintf(stderr,
                 "pe-plo4-lane-a: --reach-trace requires a five-card river board\n");
         return 2;
+    }
+    /* Allocated after the argument checks that return directly. */
+    if (options.turn_policy_export)
+    {
+        turn_policy_temp_path = lane_turn_policy_temp_path(
+            options.turn_policy_export);
+        if (!turn_policy_temp_path)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
+            return 1;
+        }
+        if ((options.output && strcmp(options.output, options.turn_policy_export) == 0) ||
+            (options.manifest_output && strcmp(options.manifest_output, options.turn_policy_export) == 0) ||
+            (options.frozen_output && strcmp(options.frozen_output, options.turn_policy_export) == 0) ||
+            (options.reach_trace_output && strcmp(options.reach_trace_output, options.turn_policy_export) == 0) ||
+            (options.output && strcmp(options.output, turn_policy_temp_path) == 0))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: turn policy output paths must be distinct\n");
+            free(turn_policy_temp_path);
+            return 2;
+        }
     }
 
     if (options.range_text[0])
@@ -1275,7 +1528,8 @@ int main(int argc, char **argv)
         if (options.combos > pe_omaha_combo_count(board, 4u))
         {
             fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
-            return 2;
+            exit_code = 2;
+            goto cleanup;
         }
         options.range_enumerated =
             options.combos == pe_omaha_combo_count(board, 4u);
@@ -1296,13 +1550,78 @@ int main(int argc, char **argv)
         size_t i;
         for (i = 0u; i < 2u; ++i)
         {
-            if (lane_range_view(&ranges[i], &manifest_ranges[i]) != 0)
+            if (lane_range_view(
+                    &ranges[i], &manifest_ranges[i],
+                    options.turn_policy_export ? &manifest_source_indices[i]
+                                               : NULL) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: range summary failed\n");
                 exit_code = 1;
                 goto cleanup;
             }
         }
+    }
+
+    if (options.turn_policy_export)
+    {
+        turn_policy_file = lane_open_turn_policy_temp(turn_policy_temp_path);
+        if (!turn_policy_file)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot write turn policy %s\n",
+                    options.turn_policy_export);
+            exit_code = 1;
+            goto cleanup;
+        }
+        turn_policy_temp_created = 1;
+        fprintf(turn_policy_file,
+                "{\"schema\":\"pe-plo4-turn-average-policy-rows/v1\","
+                "\"producer_status\":\"native_solver_export\","
+                "\"combo_order_contract\":\"canonical_numeric_mask_index/v1\","
+                "\"scope\":\"fixed_bet_turn_state_check_bet_fold_call\","
+                "\"board\":\"");
+        /* parse_cards() accepts separators, including a tab that a JSON
+           string cannot hold: emit the card characters only. */
+        for (const char *c = options.board_text; *c != '\0'; ++c)
+            if (*c != ' ' && *c != ',' && *c != '\t')
+                fputc(*c, turn_policy_file);
+        fprintf(turn_policy_file,
+                "\",\"pot\":%.17g,\"bet_size\":%.17g,"
+                "\"invested\":[%.17g,%.17g],\"stacks\":[%.17g,%.17g],"
+                "\"big_blind\":%.17g,\"first_to_act\":%d,"
+                "\"chance_semantics\":\"uniform_legal_river_per_compatible_hand_pair\","
+                "\"algorithm\":\"%s\","
+                "\"solver_seed\":%llu,\"iteration_budget\":%llu,"
+                "\"ranges\":[",
+                options.pot, options.bet_size,
+                options.invested[0], options.invested[1], options.stacks[0],
+                options.stacks[1], options.big_blind, options.first_to_act,
+                pe_preset_name(options.algorithm),
+                (unsigned long long)options.seed,
+                (unsigned long long)options.iterations);
+        for (size_t seat = 0u; seat < 2u; ++seat)
+        {
+            if (seat != 0u)
+                fputc(',', turn_policy_file);
+            fprintf(turn_policy_file,
+                    "{\"seat\":%zu,\"hash\":\"%s\",\"combos\":[",
+                    seat, manifest_ranges[seat].hash);
+            for (size_t combo = 0u; combo < manifest_ranges[seat].count;
+                 ++combo)
+            {
+                if (combo != 0u)
+                    fputc(',', turn_policy_file);
+                fprintf(turn_policy_file,
+                        "{\"cards_mask\":\"0x%016llx\",\"weight\":%.17g}",
+                        (unsigned long long)manifest_ranges[seat].combos[combo].cards,
+                        manifest_ranges[seat].combos[combo].weight);
+            }
+            fputs("]}", turn_policy_file);
+        }
+        fputs("],\"rows\":[", turn_policy_file);
+        turn_policy_writer.file = turn_policy_file;
+        turn_policy_writer.first_row = 1;
+        turn_policy_writer.combo_source_index[0] = manifest_source_indices[0];
+        turn_policy_writer.combo_source_index[1] = manifest_source_indices[1];
     }
 
     memset(&spec, 0, sizeof(spec));
@@ -1432,12 +1751,37 @@ int main(int argc, char **argv)
         }
         profile_built = 1;
     }
-    else if (pe_plo4_cert_solve_observed(&spec, &config, &observer,
-                                         &result) != PE_SOLVER_OK)
+    else if ((turn_policy_file
+                  ? pe_plo4_cert_solve_observed_turn_strategy(
+                        &spec, &config, &observer, lane_turn_policy_row,
+                        &turn_policy_writer, &result)
+                  : pe_plo4_cert_solve_observed(
+                        &spec, &config, &observer, &result)) != PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
         exit_code = 1;
         goto cleanup;
+    }
+    if (turn_policy_file)
+    {
+        fprintf(turn_policy_file,
+                "],\"solver_progress\":{\"iterations\":%llu,"
+                "\"complete\":%s,\"target_reached\":%s}}\n",
+                (unsigned long long)result.iterations,
+                result.complete ? "true" : "false",
+                result.target_reached ? "true" : "false");
+        /* fclose() can succeed after an earlier write failed. */
+        int stream_failed = ferror(turn_policy_file);
+
+        if (fclose(turn_policy_file) != 0 || stream_failed ||
+            turn_policy_writer.failed)
+        {
+            turn_policy_file = NULL;
+            fprintf(stderr, "pe-plo4-lane-a: turn policy export failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        turn_policy_file = NULL;
     }
     if (trace_file)
     {
@@ -1482,11 +1826,24 @@ int main(int argc, char **argv)
         exit_code = 1;
         goto cleanup;
     }
+    if (turn_policy_temp_path &&
+        lane_publish_turn_policy(turn_policy_temp_path,
+                                 options.turn_policy_export) != 0)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: turn policy publication failed\n");
+        exit_code = 1;
+        goto cleanup;
+    }
     exit_code = 0;
 
 cleanup:
     if (trace_file)
         fclose(trace_file);
+    if (turn_policy_file)
+        fclose(turn_policy_file);
+    if (turn_policy_temp_created && exit_code != 0)
+        (void)remove(turn_policy_temp_path);
+    free(turn_policy_temp_path);
     free(history.items);
     free(combos);
     free(loaded_ranges[0]);
@@ -1495,6 +1852,8 @@ cleanup:
     pe_plo4_weighted_range_free(&weighted[1]);
     pe_plo4_weighted_range_free(&manifest_ranges[0]);
     pe_plo4_weighted_range_free(&manifest_ranges[1]);
+    free(manifest_source_indices[0]);
+    free(manifest_source_indices[1]);
     if (profile_built)
         pe_plo4_tree_profile_free(&profile);
     if (tree_built)
