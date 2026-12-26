@@ -20,6 +20,23 @@ from strategy_explanations import (
 )
 
 
+def test_consumer_manifest_links_published_artifacts_and_preserves_historical_status():
+    manifest = json.loads(
+        (ROOT / "research/strategy_generalization/results/opponent-model-consumer-manifest-v1.json")
+        .read_text(encoding="utf-8")
+    )
+    consumers = {item["pull_request"]: item for item in manifest["consumers"]}
+    for number in (705, 706, 713):
+        assert (ROOT / consumers[number]["artifact"]).is_file()
+    assert consumers[705]["status"] == "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    assert consumers[706]["status"] == "NO_FINITE_OPPONENT_MODEL_REFERENCE_IN_CURRENT_ARTIFACT"
+    for number in (712, 713):
+        assert (ROOT / consumers[number]["supplemental_binding"]).is_file()
+        assert consumers[number]["status"] == (
+            "SUPPLEMENTAL_BINDING_CREATED_DOWNSTREAM_REPORT_NOT_REGENERATED"
+        )
+
+
 def test_bundle_rejects_non_normalized_action_probabilities():
     bundle = _checked_in_bundle()
     bundle["examples"][0]["target_argmax_probabilities"] = [
