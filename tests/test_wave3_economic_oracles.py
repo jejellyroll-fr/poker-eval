@@ -4,10 +4,13 @@ The reference optimizers use SciPy HiGHS, independently of the production
 simplex and vertex enumeration. Fixed seeds make every counterexample
 replayable. No production calculation is used to construct expected values.
 """
+import itertools
+import os
 import random
 import sys
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -17,6 +20,68 @@ from mixed_minimax_regret import solve_mixed_minimax_regret
 from safety_constrained_economics import optimize
 
 SEED = 55573203
+
+
+def _solve_equalities(rows, rhs):
+    """Solve a square system exactly, returning None for singular systems."""
+    n = len(rhs)
+    augmented = [[Fraction(x) for x in row] + [Fraction(value)]
+                 for row, value in zip(rows, rhs)]
+    for column in range(n):
+        pivot = next((r for r in range(column, n) if augmented[r][column]), None)
+        if pivot is None:
+            return None
+        augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
+        scale = augmented[column][column]
+        augmented[column] = [value / scale for value in augmented[column]]
+        for r in range(n):
+            if r != column and augmented[r][column]:
+                scale = augmented[r][column]
+                augmented[r] = [a - scale * b for a, b in zip(augmented[r], augmented[column])]
+    return [row[-1] for row in augmented]
+
+
+def _vertex_linprog(c, *, A_ub, b_ub, A_eq, b_eq, bounds, method):
+    """Independent exact vertex enumeration for these small nonnegative LPs.
+
+    Each game has one normalization equality. Safety is bounded on the
+    simplex, and minimax has a nonnegative epigraph variable with a finite
+    optimum. Only these test problems are supported.
+    """
+    n = len(c)
+    assert method == "highs" and len(A_eq) == len(b_eq) == 1
+    assert bounds == (0, None) or bounds == [(0, None)] * n
+    inequalities = [[Fraction(x) for x in row] for row in (A_ub or [])]
+    limits = [Fraction(x) for x in (b_ub or [])]
+    for i in range(n):
+        inequalities.append([Fraction(-int(i == j)) for j in range(n)])
+        limits.append(Fraction(0))
+    equality = [Fraction(x) for x in A_eq[0]]
+    objective = [Fraction(x) for x in c]
+    best = None
+    for active in itertools.combinations(range(len(inequalities)), n - 1):
+        point = _solve_equalities([equality, *(inequalities[i] for i in active)],
+                                  [b_eq[0], *(limits[i] for i in active)])
+        if point is None or any(sum(a * x for a, x in zip(row, point)) > limit
+                                for row, limit in zip(inequalities, limits)):
+            continue
+        value = sum(a * x for a, x in zip(objective, point))
+        if best is None or value < best:
+            best = value
+    return SimpleNamespace(status=2 if best is None else 0, success=best is not None,
+                           fun=None if best is None else float(best),
+                           message="infeasible" if best is None else "optimal")
+
+
+def _linprog():
+    if os.environ.get("WAVE3_ORACLE_BACKEND") != "vertex":
+        try:
+            from scipy.optimize import linprog
+        except ImportError:
+            pass
+        else:
+            return linprog
+    return _vertex_linprog
 
 
 def _game(rng, index):
@@ -34,8 +99,8 @@ def _game(rng, index):
     return policies, models, values, prior, cost, coverage
 
 
-def test_safety_against_independent_highs_1000_games():
-    linprog = pytest.importorskip("scipy.optimize").linprog
+def test_safety_against_independent_lp_1000_games():
+    linprog = _linprog()
     rng = random.Random(SEED)
     for index in range(1000):
         policies, models, values, prior, cost, coverage = _game(rng, index)
@@ -112,8 +177,8 @@ def test_safety_against_independent_highs_1000_games():
         assert report["worst_case_regret_chips_against_full_candidate_envelope"] == pytest.approx(regret, abs=1e-8), case
 
 
-def test_minimax_against_independent_highs_350_games():
-    linprog = pytest.importorskip("scipy.optimize").linprog
+def test_minimax_against_independent_lp_350_games():
+    linprog = _linprog()
     rng = random.Random(SEED + 1)
     for index in range(350):
         policies, models, values, _, _, _ = _game(rng, index)
