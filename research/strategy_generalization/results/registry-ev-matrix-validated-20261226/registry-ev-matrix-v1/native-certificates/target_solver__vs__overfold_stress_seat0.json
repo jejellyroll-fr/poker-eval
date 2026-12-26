@@ -1,0 +1,116 @@
+{
+  "averaging": "declared",
+  "board": "3d8hTdKdKs",
+  "br_gap": {
+    "bb": [
+      1.237893921407439,
+      4.577486333896025
+    ],
+    "chips": [
+      2.475787842814878,
+      9.15497266779205
+    ],
+    "mbb_per_game": [
+      1237.893921407439,
+      4577.486333896025
+    ]
+  },
+  "br_iterations": [
+    3,
+    3
+  ],
+  "br_value": {
+    "bb": [
+      22.976539554963317,
+      8.838840700340146
+    ],
+    "chips": [
+      45.953079109926634,
+      17.677681400680292
+    ],
+    "mbb_per_game": [
+      22976.539554963318,
+      8838.840700340146
+    ]
+  },
+  "combo_width": 4,
+  "combos": {
+    "declared": [
+      4,
+      4
+    ],
+    "joint_mass": 16.75,
+    "live": [
+      4,
+      4
+    ],
+    "width": 4
+  },
+  "converged": true,
+  "exactness_scope": {
+    "all_legal_deviations": true,
+    "br_mode": "exact_best_response",
+    "certification_cost": {
+      "br_iterations": [
+        3,
+        3
+      ],
+      "combo_width": 4,
+      "decision_nodes": 20,
+      "terminal_nodes": 37
+    },
+    "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+    "zero_reach_rows_required": true
+  },
+  "exploitability": {
+    "bb": 2.907690127651732,
+    "chips": 5.815380255303464,
+    "mbb_per_game": 2907.690127651732,
+    "percent_of_reference_pot": 11.183423567891277
+  },
+  "game_scope": "heads-up PLO4 river, declared versioned tree, declared weighted ranges and rake",
+  "generated_by": "pe-plo4-certify",
+  "guarantee": "nash",
+  "input": {
+    "frozen_strategy": "../../research/strategy_generalization/results/registry-ev-matrix-validated-20261226/registry-ev-matrix-v1/combined-profiles/target_solver__vs__overfold_stress_seat0.json",
+    "max_iterations": 64,
+    "tree_manifest": "../../research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json"
+  },
+  "issue": 632,
+  "mode": "exact",
+  "nashconv": {
+    "bb": 5.815380255303464,
+    "chips": 11.630760510606928,
+    "mbb_per_game": 5815.380255303464
+  },
+  "normalization": {
+    "exploitability": "NashConv / 2 for two-player zero-sum",
+    "initial_pot_reference": 52,
+    "nashconv": "unilateral gap 0 + unilateral gap 1",
+    "unit": "chips per hand under the declared joint range prior"
+  },
+  "policy_value": {
+    "bb": [
+      21.73864563355588,
+      4.261354366444121
+    ],
+    "chips": [
+      43.47729126711176,
+      8.522708732888242
+    ],
+    "mbb_per_game": [
+      21738.64563355588,
+      4261.354366444121
+    ]
+  },
+  "quantization": "float64",
+  "range_hashes": [
+    "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+    "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+  ],
+  "reason": "none",
+  "schema": "pe-plo4-tree-certification/v1",
+  "strategy_hash": "sha256:90b200b5b0343a1a5c8378c5fa5b227628fbee9fdb69a441d1a1b4fad8f4cd9b",
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+  "verdict": "certified"
+}

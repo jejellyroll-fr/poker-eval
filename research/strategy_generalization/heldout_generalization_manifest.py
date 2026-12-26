@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -30,6 +32,20 @@ SPLIT = {
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _board_identity(board: str) -> str:
+    """Canonicalize physical cards under all suit permutations."""
+    if not isinstance(board, str) or not re.fullmatch(r"(?:[2-9TJQKA][cdhs]){3,5}", board):
+        raise ValueError("board_key must contain three to five physical cards")
+    cards = [board[index:index + 2] for index in range(0, len(board), 2)]
+    if len(set(cards)) != len(cards):
+        raise ValueError("board_key contains duplicate physical cards")
+    return min(
+        "".join(sorted(card[0] + suits[card[1]] for card in cards))
+        for permutation in itertools.permutations("cdhs")
+        for suits in [dict(zip("cdhs", permutation))]
+    )
 
 
 def _contexts() -> list[dict[str, Any]]:
@@ -67,7 +83,7 @@ def validate_no_leakage(contexts: list[dict[str, Any]]) -> None:
     seen: dict[tuple[str, str], str] = {}
     for row in contexts:
         for key, namespace in keys.items():
-            value = row.get(key)
+            value = _board_identity(row.get(key)) if key == "board_key" else row.get(key)
             if not value:
                 continue
             compound = (namespace, value)
@@ -171,7 +187,7 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
             raise ValueError(f"context {context_id} needs explicit checkpoint_ids")
         if not context["tree_hash"] or not context["range_hashes"]:
             raise ValueError("tree and ordered range identities are required")
-        keys = [("board", context["board_key"]), ("tree", context["tree_hash"]),
+        keys = [("board", _board_identity(context["board_key"])), ("tree", context["tree_hash"]),
                 ("family", context["family_key"])]
         keys.extend(("range", value) for value in context["range_hashes"])
         candidate_hashes = context["candidate_policy_hashes"]
@@ -203,12 +219,8 @@ def validate_prospective_protocol(protocol: dict[str, Any]) -> None:
         checkpoint_id = item["checkpoint_id"]
         if not isinstance(checkpoint_id, str) or not checkpoint_id:
             raise ValueError("checkpoint ID must be a non-empty string")
-        if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64:
+        if not isinstance(item["sha256"], str) or not re.fullmatch(r"[0-9a-fA-F]{64}", item["sha256"]):
             raise ValueError("checkpoint SHA-256 must contain 64 hex characters")
-        try:
-            int(item["sha256"], 16)
-        except ValueError as exc:
-            raise ValueError("checkpoint SHA-256 must be hexadecimal") from exc
         if not isinstance(item["parent_checkpoint_ids"], list) or any(
             not isinstance(parent_id, str) or not parent_id
             for parent_id in item["parent_checkpoint_ids"]
