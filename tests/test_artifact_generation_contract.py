@@ -14,6 +14,7 @@ from artifact_generation_contract import (
     dependency_reference,
     document_sha256,
     ev_matrix_sha256,
+    normalize_ev_matrix,
     validate_dependency,
     validate_dependency_closure,
 )
@@ -355,6 +356,25 @@ class ArtifactGenerationContractTests(unittest.TestCase):
                        {"a": {"m": 1}, "b": {"n": 2}}):
             with self.assertRaises(ArtifactContractError):
                 ev_matrix_sha256(matrix)
+
+    def test_dependency_cycle_is_rejected(self):
+        first = _contract("first", "source/v1", b"first", {})
+        second = _contract("second", "source/v1", b"second", {})
+        first["dependencies"] = [dependency_reference(
+            second, role="second", compatibility="document_exact"
+        )]
+        second["dependencies"] = [dependency_reference(
+            first, role="first", compatibility="document_exact"
+        )]
+        with self.assertRaisesRegex(ArtifactContractError, "dependency cycle"):
+            validate_dependency_closure(first, {"first": first, "second": second})
+
+    def test_matrix_normalization_rejects_nonfinite_values(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaisesRegex(
+                ArtifactContractError, "must be finite"
+            ):
+                normalize_ev_matrix({"candidate": {"model": value}})
 
     def test_contract_rejects_missing_dependencies_nonfinite_ev_and_incomplete_matrix(self):
         source = _contract("matrix", "matrix/v1", b"matrix", {"ev": ("matrix-data/v1", MATRIX)})
