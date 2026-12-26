@@ -56,3 +56,17 @@ def test_sync_adapter_inside_event_loop():
     async def invoke():
         return run_native_json([sys.executable, "-c", "print('{}')"], timeout=5)
     assert asyncio.run(invoke()) == {}
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_output_limit_does_not_deadlock(monkeypatch, stream):
+    import native_process
+
+    monkeypatch.setattr(native_process, "MAX_OUTPUT_BYTES", 4096)
+    start = time.monotonic()
+    with pytest.raises(NativeProcessError, match="output limit"):
+        run_native_process(
+            [sys.executable, "-c", f"import sys; sys.{stream}.buffer.write(b'x' * 4000000)"],
+            timeout=2,
+        )
+    assert time.monotonic() - start < 7

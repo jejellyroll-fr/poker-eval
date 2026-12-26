@@ -68,6 +68,11 @@ async def _read_limited(stream: asyncio.StreamReader) -> bytes:
     return bytes(data)
 
 
+async def _discard(stream: asyncio.StreamReader) -> None:
+    while await stream.read(65536):
+        pass
+
+
 async def _execute(executable: Path, arguments: list[str], cwd: Path,
                    env: Mapping[str, str] | None, timeout: float) -> NativeResult:
     process = None
@@ -84,9 +89,9 @@ async def _execute(executable: Path, arguments: list[str], cwd: Path,
                        asyncio.create_task(_read_limited(process.stderr))]
             stdout, _ = await asyncio.gather(*readers)
             code = await process.wait()
+        finished = True
         if code:
             raise NativeProcessError(f"native process exited with code {code}")
-        finished = True
         try:
             return NativeResult(stdout.decode("utf-8"), code)
         except UnicodeDecodeError as error:
@@ -94,6 +99,11 @@ async def _execute(executable: Path, arguments: list[str], cwd: Path,
     except TimeoutError as error:
         raise NativeTimeoutError("native process timed out") from error
     finally:
+        for reader in readers:
+            if not reader.done():
+                reader.cancel()
+        if readers:
+            await asyncio.gather(*readers, return_exceptions=True)
         if process is not None and not finished:
             try:
                 if os.name == "posix":
@@ -102,12 +112,16 @@ async def _execute(executable: Path, arguments: list[str], cwd: Path,
                     process.kill()
             except ProcessLookupError:
                 pass
-            await process.wait()
-        for reader in readers:
-            if not reader.done():
-                reader.cancel()
-        if readers:
-            await asyncio.gather(*readers, return_exceptions=True)
+            # Drain the pipes after cancellation so a paused pipe cannot
+            # prevent process.wait() from completing on output overflow.
+            try:
+                await asyncio.wait_for(
+                    asyncio.gather(_discard(process.stdout), _discard(process.stderr), process.wait()),
+                    timeout=5,
+                )
+            except TimeoutError:
+                # A detached descendant may still hold a pipe open.
+                process._transport.close()
 
 
 def run_native_process(command: Sequence[str], *, timeout: float,
