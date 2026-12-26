@@ -43,7 +43,10 @@ def test_historical_eight_model_mixture_matches_independent_targets():
 
 
 def test_historical_loader_rejects_changed_artifact_bytes(tmp_path):
-    artifact = ROOT / "research/strategy_generalization/results/opponent-robustness-v1.json"
+    artifact = ROOT / (
+        "research/strategy_generalization/results/opponent-robustness-v1-historical-"
+        "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json"
+    )
     changed = tmp_path / "changed.json"
     changed.write_bytes(artifact.read_bytes() + b" ")
     with pytest.raises(ValueError, match="SHA-256 mismatch"):

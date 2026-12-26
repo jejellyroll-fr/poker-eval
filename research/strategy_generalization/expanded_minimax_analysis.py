@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from minimax_json import decode_json_object
 from mixed_minimax_regret import (
     _artifact_reference,
     _finite,
@@ -66,7 +67,7 @@ def _validate_native_bindings(path: Path, report: dict, matrix: dict, ledger: di
         raw = certificate_path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != record.get("certificate_sha256"):
             raise ValueError(f"native certificate digest differs: {candidate}/{model}")
-        certificate = json.loads(raw)
+        certificate = decode_json_object(raw)
         scope = certificate.get("exactness_scope", {})
         chips = certificate.get("policy_value", {}).get("chips", [])
         if (certificate.get("strategy_hash") != record["policy_sha256"]
@@ -85,7 +86,7 @@ def _validate_native_bindings(path: Path, report: dict, matrix: dict, ledger: di
 
 def load_matrix(path: Path) -> tuple[dict[str, dict[str, float]], dict[str, Any]]:
     raw = path.read_bytes()
-    report = json.loads(raw)
+    report = decode_json_object(raw)
     if report.get("schema") not in {
         "pe-hybrid-policy-ev-matrix/v1",
         "pe-hybrid-policy-ev-matrix/v2",

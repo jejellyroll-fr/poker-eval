@@ -10,12 +10,16 @@ the same way at any chip scale and whatever unrelated payoffs the matrix holds.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
+import os
+import sys
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+
+from minimax_json import read_json_snapshot
 
 # Declared criterion for listing a model as binding: its slack is within
 # ACTIVE_ABS_CHIPS * min(1, objective) + ACTIVE_REL * objective.
@@ -30,10 +34,6 @@ class OracleError(ValueError):
 def _require(ok: bool, message: str) -> None:
     if not ok:
         raise OracleError(message)
-
-
-def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def require_matrix_binding(solution: dict[str, Any], matrix_sha: str) -> None:
@@ -64,6 +64,13 @@ def _chips(value: Fraction) -> float:
         return float(value)
     except OverflowError as error:
         raise OracleError("a value is outside the finite chip range") from error
+
+
+def _identities(value: Any, label: str) -> set[str]:
+    _require(isinstance(value, list) and all(isinstance(item, str) for item in value),
+             f"{label} must be a list of identities")
+    _require(len(value) == len(set(value)), f"{label} contains duplicate identities")
+    return set(value)
 
 
 def _distribution(values: dict[str, Any], label: str, tolerance: Fraction) -> dict[str, Fraction]:
@@ -105,9 +112,9 @@ def verify(
              "EV matrix contains nonfinite values")
     exact = {candidate: {model: _exact(values[candidate][model], f"EV {candidate}/{model}")
                          for model in models} for candidate in candidates}
-    _require(sorted(solution.get("candidate_ids", [])) == candidates,
+    _require(_identities(solution.get("candidate_ids"), "candidate identity") == set(candidates),
              "candidate identity set differs")
-    _require(sorted(solution.get("opponent_model_ids", [])) == models,
+    _require(_identities(solution.get("opponent_model_ids"), "opponent identity") == set(models),
              "opponent identity set differs")
     for field in ("candidate_ev_by_model_chips", "regret_by_pure_candidate_and_model_chips"):
         table = solution.get(field)
@@ -123,6 +130,13 @@ def verify(
                             f"solution EV {candidate}/{model}") == exact[candidate][model],
                      f"solution EV changed for {candidate}/{model}")
     best = {model: max(exact[candidate][model] for candidate in candidates) for model in models}
+    if "per_model_best_candidate_ev_chips" in solution or solution.get("schema") == "pe-mixed-minimax-regret/v2":
+        reported_best = solution.get("per_model_best_candidate_ev_chips")
+        _require(isinstance(reported_best, dict) and set(reported_best) == set(models),
+                 "reported reference envelope identity differs")
+        for model in models:
+            _require(_exact(reported_best[model], f"reference envelope {model}") == best[model],
+                     f"reported reference envelope differs for {model}")
     regret = {candidate: {model: best[model] - exact[candidate][model] for model in models}
               for candidate in candidates}
     groups_by_row: dict[tuple[float, ...], list[str]] = {}
@@ -139,7 +153,8 @@ def verify(
                            regret[candidate][model], f"regret {candidate}/{model}"),
                      f"regret differs for {candidate}/{model}")
 
-    _require(set(solution["candidate_weights"]) == set(candidates),
+    _require(isinstance(solution.get("candidate_weights"), dict)
+             and set(solution["candidate_weights"]) == set(candidates),
              "primal candidate support identity differs")
     weights = _distribution(solution["candidate_weights"], "primal mixture", relative)
     primal_by_model = {
@@ -148,21 +163,23 @@ def verify(
     }
     primal_objective = max(primal_by_model.values())
     if solution.get("schema") == "pe-mixed-minimax-regret/v2":
-        _require(set(solution.get("support", [])) == {c for c, w in weights.items() if w > 0},
+        _require(_identities(solution.get("support"), "primal support") == {c for c, w in weights.items() if w > 0},
                  "reported primal support differs")
         reported_by_model = solution.get("expected_regret_by_model_chips", {})
         _require(set(reported_by_model) == set(models), "reported regret model identity differs")
         for model in models:
             _require(close(reported_by_model[model], primal_by_model[model], f"mixture regret {model}"),
                      f"reported mixture regret differs for {model}")
-    objective = float(solution["worst_case_expected_regret_chips"])
-    _require(math.isfinite(objective) and objective >= 0.0, "reported objective is invalid")
-    _require(close(objective, primal_objective,
-                   "reported objective"),
+    try:
+        objective = _exact(solution["worst_case_expected_regret_chips"], "reported objective")
+    except OracleError as error:
+        raise OracleError("reported objective is invalid") from error
+    _require(objective >= 0, "reported objective is invalid")
+    _require(abs(objective - primal_objective) <= relative * abs(primal_objective),
              "reported objective does not bound the primal mixture")
     slack = ACTIVE_ABS_CHIPS * min(Fraction(1), primal_objective) + ACTIVE_REL * primal_objective
     active = [model for model, value in primal_by_model.items() if primal_objective - value <= slack]
-    _require(set(active) == set(solution.get("active_worst_case_models", [])),
+    _require(set(active) == _identities(solution.get("active_worst_case_models"), "active models"),
              "active constraint set differs")
 
     positive = [candidate for candidate, value in weights.items() if value > 0]
@@ -226,6 +243,21 @@ def verify(
     }
 
 
+def _publish_report(path: Path, content: str) -> None:
+    """Replace the output only after the complete report has been written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, required=True)
@@ -234,23 +266,40 @@ def main() -> int:
     parser.add_argument("--dual-witness", type=Path,
                         help="JSON {model: weight}, required for supports other than two")
     args = parser.parse_args()
-    matrix = json.loads(args.matrix.read_text(encoding="utf-8"))
-    solution = json.loads(args.solution.read_text(encoding="utf-8"))
-    matrix_sha = _sha(args.matrix)
+    for source in (args.matrix, args.solution, args.dual_witness):
+        if source is not None and (args.output.resolve() == source.resolve()
+                or (args.output.exists() and source.exists() and args.output.samefile(source))):
+            raise OracleError("output must differ from input paths")
+    matrix, matrix_sha = read_json_snapshot(args.matrix)
+    solution, solution_sha = read_json_snapshot(args.solution)
     require_matrix_binding(solution, matrix_sha)
     witness = None
+    witness_sha = None
     if args.dual_witness is not None:
-        witness = json.loads(args.dual_witness.read_text(encoding="utf-8"))
+        witness, witness_sha = read_json_snapshot(args.dual_witness)
     result = verify(matrix, solution, dual_witness=witness)
     result["matrix_sha256"] = matrix_sha
-    result["solution_sha256"] = _sha(args.solution)
+    result["solution_sha256"] = solution_sha
+    if witness_sha is not None:
+        result["dual_witness_sha256"] = witness_sha
     result["matrix_revision"] = solution["matrix_revision"]
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True,
-                                      allow_nan=False) + "\n", encoding="utf-8")
-    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+    report = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
+    _publish_report(args.output, report + "\n")
+    print(report)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        status = main()
+    except (ValueError, TypeError, KeyError, OSError, OverflowError) as error:
+        safe_messages = {
+            "duplicate JSON object key", "nonfinite JSON number", "invalid UTF-8 JSON document",
+            "JSON document must be an object", "solution is bound to a different full matrix generation",
+            "solution is missing matrix artifact binding", "solution is missing matrix SHA-256 binding",
+            "output must differ from input paths",
+        }
+        detail = str(error) if str(error) in safe_messages else type(error).__name__
+        print(f"Oracle validation failed ({detail}); no new report published.", file=sys.stderr)
+        status = 1
+    raise SystemExit(status)

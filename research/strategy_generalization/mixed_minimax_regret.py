@@ -20,6 +20,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from minimax_json import decode_json_object
+
 SCHEMA = "pe-mixed-minimax-regret/v2"
 ABS_TOL = 1e-10
 REL_TOL = 1e-12
@@ -269,7 +271,7 @@ def load_historical_matrix(path: Path) -> tuple[dict[str, dict[str, float]], str
     source_sha = hashlib.sha256(payload).hexdigest()
     if source_sha != HISTORICAL_MATRIX_SHA256:
         raise ValueError("historical opponent-robustness artifact SHA-256 mismatch")
-    report = json.loads(payload)
+    report = decode_json_object(payload)
     if report.get("schema") != "pe-finite-opponent-robustness/v1":
         raise ValueError("unsupported historical opponent-robustness schema")
     matrix = report.get("candidate_ev_by_model_chips")
