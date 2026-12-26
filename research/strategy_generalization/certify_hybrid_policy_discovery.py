@@ -10,6 +10,7 @@ import io
 import json
 import math
 import os
+import stat
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -79,11 +80,21 @@ def _certification_lock(root: Path):
 
 def _read(path: Path) -> dict[str, Any]:
     try:
-        return strict_json(path.read_text(encoding="utf-8"))
+        supplied = path.absolute()
+        _require(path.resolve(strict=True) == supplied, "artifact JSON path is redirected")
+        with path.open("rb") as handle:
+            identity = os.fstat(handle.fileno())
+            _require(stat.S_ISREG(identity.st_mode)
+                     and path.resolve(strict=True) == supplied
+                     and os.path.samestat(identity, path.lstat()),
+                     "artifact JSON path is redirected or not a regular file")
+            return strict_json(handle.read().decode("utf-8"))
     except NativeProcessError as error:
         raise SolverProfileError(f"invalid artifact JSON: {error}") from error
     except UnicodeError as error:
         raise SolverProfileError("artifact JSON is not UTF-8") from error
+    except (OSError, RuntimeError) as error:
+        raise SolverProfileError("artifact JSON path is invalid") from error
 
 
 def _digest(path: Path) -> str:

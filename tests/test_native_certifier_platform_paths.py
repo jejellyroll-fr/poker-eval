@@ -103,6 +103,42 @@ def test_certifier_rejects_redirected_build_directory(tmp_path):
         certification._validated_certifier(root, build / "tools" / executable.name)
 
 
+@pytest.mark.parametrize("redirect", ["file", "parent"])
+def test_artifact_json_rejects_redirected_paths(tmp_path, redirect):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "matrix.json").write_text('{"valid":true}', encoding="utf-8")
+    link = tmp_path / "link"
+    try:
+        if redirect == "file":
+            link.symlink_to(outside / "matrix.json")
+            path = link
+        else:
+            link.symlink_to(outside, target_is_directory=True)
+            path = link / "matrix.json"
+    except OSError as error:
+        pytest.skip(f"symlink creation unavailable: {error}")
+    with pytest.raises(SolverProfileError, match="redirected"):
+        certification._read(path)
+
+
+def test_certification_rejects_redirected_matrix_before_dispatch(tmp_path):
+    executable = tmp_path / "build/release/tools" / native_process.native_certifier_name()
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b"synthetic executable")
+    executable.chmod(0o755)
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    outside = tmp_path / "outside.json"
+    outside.write_text('{"valid":true}', encoding="utf-8")
+    try:
+        (artifacts / "hybrid-policy-ev-matrix-v4.json").symlink_to(outside)
+    except OSError as error:
+        pytest.skip(f"symlink creation unavailable: {error}")
+    with pytest.raises(SolverProfileError, match="redirected"):
+        certification.certify(tmp_path, artifacts, executable)
+
+
 @pytest.mark.parametrize("build", ["build/release/tools", "build-economic/tools"])
 @pytest.mark.parametrize("entrypoint", ["certify", "_certify"])
 def test_synthetic_windows_certification(tmp_path, monkeypatch, build, entrypoint):
