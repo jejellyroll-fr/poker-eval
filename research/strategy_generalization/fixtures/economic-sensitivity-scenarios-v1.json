@@ -1,0 +1,49 @@
+{
+  "schema": "pe-economic-sensitivity-scenarios/v1",
+  "opponent_priors": {
+    "uniform_declared_model_ids": {
+      "certified_transfer_seat0": 0.125,
+      "check_call_passive_seat0": 0.125,
+      "overfold_stress_seat0": 0.125,
+      "same_aggregate_different_combo_seat0": 0.125,
+      "target_category_argmax_seat0": 0.125,
+      "target_mixed_fit_seat0": 0.125,
+      "target_solver_seat0": 0.125,
+      "underfold_stress_seat0": 0.125
+    },
+    "uniform_distinct_behaviors": {
+      "certified_transfer_seat0": 0.07142857142857142,
+      "check_call_passive_seat0": 0.14285714285714285,
+      "overfold_stress_seat0": 0.14285714285714285,
+      "same_aggregate_different_combo_seat0": 0.14285714285714285,
+      "target_category_argmax_seat0": 0.07142857142857142,
+      "target_mixed_fit_seat0": 0.14285714285714285,
+      "target_solver_seat0": 0.14285714285714285,
+      "underfold_stress_seat0": 0.14285714285714285
+    }
+  },
+  "solver_model_id": "target_solver_seat0",
+  "passive_model_id": "check_call_passive_seat0",
+  "two_model_passive_weights": [
+    0.0,
+    0.25,
+    0.5,
+    0.576691851511854,
+    0.75,
+    1.0
+  ],
+  "break_even_reference": {
+    "passive_weight": 0.576691851511854,
+    "report_sha256": "f40b05635e4e9bf5020b554b1244125a5ac87904eff5a1fbf501859b577ec3ca",
+    "description": "#713 reported analytical crossing for certified_transfer versus target_category_argmax under a once-before-hand solver/passive mixture"
+  },
+  "notes": {
+    "matrix_revision": "historical-opponent-robustness-v1",
+    "behavioral_duplicate_ids": [
+      "certified_transfer_seat0",
+      "target_category_argmax_seat0"
+    ],
+    "hero_mixture_source": "#717 mixed-minimax-regret-v1 output",
+    "opponent_priors_are_not_hero_policy_weights": true
+  }
+}
