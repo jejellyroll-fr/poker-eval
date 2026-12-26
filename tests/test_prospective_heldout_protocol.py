@@ -264,3 +264,19 @@ def test_freeze_rejects_private_cards_on_board(tmp_path, monkeypatch):
     monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
     with pytest.raises(ValueError, match="board"):
         build_plan(fixture_path)
+
+
+@pytest.mark.parametrize("range0,range1", [
+    ("AsKsQsJs:0", "AdKdQdJd:1"),
+    ("AsKsQsJs:1", "AsKdQdJd:1"),
+])
+def test_freeze_rejects_zero_compatible_joint_mass(tmp_path, monkeypatch, range0, range1):
+    original = ROOT / "research/strategy_generalization/fixtures/prospective-heldout-plo4-v1.json"
+    fixture = json.loads(original.read_text())
+    fixture["profiles"][0].update(range0=range0, range1=range1)
+    fixture_path = tmp_path / "fixtures" / "prospective.json"
+    fixture_path.parent.mkdir()
+    fixture_path.write_text(json.dumps(fixture))
+    monkeypatch.setattr(freeze_protocol, "RESEARCH", tmp_path)
+    with pytest.raises(ValueError, match="positive joint mass"):
+        build_plan(fixture_path)
