@@ -6,19 +6,70 @@ import argparse
 import csv
 import hashlib
 import html
+import io
 import json
 import math
 import os
-import shutil
 
 # Native certification requires executing the allowlisted local binary.
-import subprocess
+import subprocess  # nosec B404
+import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 from hybrid_policy_discovery import summarize_candidate_economics
 from solver_profiles import SolverProfileError, _require, canonical_profile_hash
+
+_CERTIFICATION_LOCK_TIMEOUT = 300.0
+
+
+def _atomic_write(path: Path, contents: bytes) -> None:
+    """Publish a complete file or leave the previous version intact."""
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(contents)
+            handle.flush()
+        os.replace(temporary, path)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+@contextmanager
+def _atomic_text_writer(path: Path):
+    with io.StringIO(newline="") as handle:
+        yield handle
+        _atomic_write(path, handle.getvalue().encode("utf-8"))
+
+
+@contextmanager
+def _certification_lock(root: Path):
+    """Serialize users of the stable native staging path across processes."""
+    build = root / "build"
+    build.mkdir(exist_ok=True)
+    _require(build.resolve().is_relative_to(root), "build directory escapes repository root")
+    lock = build / ".hybrid-certification.lock"
+    deadline = time.monotonic() + _CERTIFICATION_LOCK_TIMEOUT
+    while True:
+        try:
+            lock.mkdir(mode=0o700)
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise SolverProfileError(
+                    "native certification lock timed out; inspect the active or stale lock"
+                ) from None
+            time.sleep(0.1)
+    try:
+        yield
+    finally:
+        lock.rmdir()
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -156,6 +207,29 @@ def certify(
     workers: int = 8,
     tolerance: float = 1e-9,
 ) -> dict[str, Any]:
+    """Certify under an exclusive lock for the stable native staging path."""
+    root = root.resolve(strict=True)
+    artifact_dir = artifact_dir.resolve(strict=True)
+    executable = native_executable.resolve(strict=True)
+    _require(artifact_dir.is_relative_to(root),
+             "certified artifact files must be under the repository root")
+    _require(executable in (
+        root / "build/release/tools/pe-plo4-certify",
+        root / "build-economic/tools/pe-plo4-certify",
+    ) and executable.is_file() and os.access(executable, os.X_OK),
+        "native certifier must be the release or economic build under the repository root")
+    with _certification_lock(root):
+        return _certify(root, artifact_dir, executable, workers=workers, tolerance=tolerance)
+
+
+def _certify(
+    root: Path,
+    artifact_dir: Path,
+    native_executable: Path,
+    *,
+    workers: int = 8,
+    tolerance: float = 1e-9,
+) -> dict[str, Any]:
     root = root.resolve(strict=True)
     artifact_dir = artifact_dir.resolve(strict=True)
     _require(artifact_dir.is_relative_to(root),
@@ -224,10 +298,14 @@ def certify(
     # artifact output directory. Verify staged bytes against the source matrix.
     native_input_dir = root / "build/hybrid-certification-inputs-v1"
     native_input_dir.mkdir(parents=True, exist_ok=True)
+    _require(native_input_dir.resolve().is_relative_to(root / "build"),
+             "native staging directory escapes the build directory")
+    _require(cert_dir.resolve().is_relative_to(artifact_dir),
+             "certificate directory escapes the artifact directory")
     native_jobs = []
     for profile_path, candidate_id, model_id, expected, expected_hash in jobs:
         native_profile = native_input_dir / profile_path.name
-        shutil.copyfile(profile_path, native_profile)
+        _atomic_write(native_profile, profile_path.read_bytes())
         _require(canonical_profile_hash(_read(native_profile)) == expected_hash,
                  f"staged native profile differs from source matrix for {profile_path.name}")
         native_jobs.append((native_profile, candidate_id, model_id, expected, expected_hash))
@@ -243,13 +321,14 @@ def certify(
         try:
             # Both executable names are literal allowlisted paths. Arguments
             # are separate and the executable identity is checked around the call.
+            # Shell interpretation is disabled for both validated invocations.
             if executable == release_executable:
-                completed = subprocess.run(
+                completed = subprocess.run(  # nosec B603
                     ["./build/release/tools/pe-plo4-certify", *arguments],
                     cwd=root, check=True, capture_output=True, text=True, shell=False,
                 )
             else:
-                completed = subprocess.run(
+                completed = subprocess.run(  # nosec B603
                     ["./build-economic/tools/pe-plo4-certify", *arguments],
                     cwd=root, check=True, capture_output=True, text=True, shell=False,
                 )
@@ -295,10 +374,9 @@ def certify(
         _require(math.isfinite(native_ev) and
                  math.isclose(native_ev, expected, rel_tol=0.0, abs_tol=tolerance),
                  f"native/Python EV mismatch for {profile_path.name}")
-        certificate_path.write_text(
-            json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False) + "\n",
-            encoding="utf-8",
-        )
+        _atomic_write(certificate_path, (
+            json.dumps(certificate, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        ).encode("utf-8"))
         return {"candidate": candidate_id, "model": model_id,
                 "policy_sha256": profile["strategy_hash"],
                 "certificate_path": str(certificate_path.relative_to(artifact_dir)),
@@ -331,8 +409,8 @@ def certify(
         ),
     }
     matrix["native_certificates"] = ledger
-    matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True,
-                                      allow_nan=False) + "\n", encoding="utf-8")
+    _atomic_write(matrix_path, (json.dumps(matrix, indent=2, sort_keys=True,
+                                           allow_nan=False) + "\n").encode("utf-8"))
     _write_summary_files(matrix, artifact_dir)
     return ledger
 
@@ -361,7 +439,17 @@ def _signed_delta_matrix(matrix: dict[str, Any]) -> dict[str, dict[str, float]]:
     return deltas
 
 
-def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
+def regenerate_delta_reports(artifact_dir: Path, *, root: Path | None = None) -> dict[str, Any]:
+    """Rebuild reports under the same lock used by native certification."""
+    root = (root or Path(__file__).resolve().parents[2]).resolve(strict=True)
+    artifact_dir = artifact_dir.resolve(strict=True)
+    _require(artifact_dir.is_relative_to(root),
+             "certified artifact files must be under the repository root")
+    with _certification_lock(root):
+        return _regenerate_delta_reports(artifact_dir)
+
+
+def _regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
     """Repair derived signed-delta outputs without rerunning native certificates."""
     matrix_path = next((path for path in (
         artifact_dir / "hybrid-policy-ev-matrix-v4.json",
@@ -390,8 +478,8 @@ def regenerate_delta_reports(artifact_dir: Path) -> dict[str, Any]:
         "dominance_candidate_count": len(matrix["candidate_ev_by_model_chips"]),
         "legacy_artifact_history": "prior serialized report remains available in git history",
     }
-    matrix_path.write_text(json.dumps(matrix, indent=2, sort_keys=True,
-                                      allow_nan=False) + "\n", encoding="utf-8")
+    _atomic_write(matrix_path, (json.dumps(matrix, indent=2, sort_keys=True,
+                                           allow_nan=False) + "\n").encode("utf-8"))
     _write_summary_files(matrix, artifact_dir)
     return {"artifact": matrix_path.name, "candidate_count": len(deltas),
             "model_count": len(matrix["model_set"]),
@@ -418,7 +506,7 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
     if matrix.get("artifact_generation") not in _CSV_WITHOUT_CONTROL_HASHES:
         csv_policy_hashes = {**matrix.get("source_policy_hashes", {}), **csv_policy_hashes}
     csv_path = artifact_dir / "hybrid-policy-ev-matrix.csv"
-    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+    with _atomic_text_writer(csv_path) as handle:
         writer = csv.DictWriter(handle, fieldnames=[
             "candidate", "opponent_model", "root_ev_chips", "delta_vs_argmax_chips",
             "intervention_count", "candidate_policy_sha256", "combined_policy_sha256",
@@ -443,7 +531,7 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
                     "native_abs_delta_chips": format(float(cert.get("abs_delta_chips", 0.0)), ".17g"),
                 })
     attribution_path = artifact_dir / "hybrid-policy-intervention-attribution.csv"
-    with attribution_path.open("w", encoding="utf-8", newline="") as handle:
+    with _atomic_text_writer(attribution_path) as handle:
         writer = csv.DictWriter(handle, fieldnames=[
             "candidate", "opponent_model", "intervention", "node",
             "hero_combo_index", "hero_hand", "reach_probability", "zero_reach",
@@ -528,9 +616,8 @@ def _write_summary_files(matrix: dict[str, Any], artifact_dir: Path) -> None:
          + f"{matrix['native_certificates']['max_abs_python_vs_native_root_delta_chips']:.17g} chips."),
         "", "Interaction terms and full policy identities are recorded in the JSON report.",
     ])
-    (artifact_dir / "hybrid-policy-ev-matrix.md").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    _atomic_write(artifact_dir / "hybrid-policy-ev-matrix.md",
+                  ("\n".join(lines) + "\n").encode("utf-8"))
     _write_delta_svg(matrix, deltas, artifact_dir / "hybrid-policy-ev-delta.svg")
 
 
@@ -574,7 +661,7 @@ def _write_delta_svg(matrix: dict[str, Any], deltas: dict[str, dict[str, float]]
             parts.append(f'<text x="{x + cell_w / 2:g}" y="{y + 20}" font-size="9" '
                          f'font-family="sans-serif" text-anchor="middle">{value:.6g}</text>')
     parts.append("</svg>")
-    path.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    _atomic_write(path, ("\n".join(parts) + "\n").encode("utf-8"))
 
 
 def main() -> int:
@@ -587,7 +674,7 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     if args.report_only:
-        result = regenerate_delta_reports(args.artifact_dir)
+        result = regenerate_delta_reports(args.artifact_dir, root=args.root)
     else:
         if args.native_executable is None:
             parser.error("--native-executable is required unless --report-only is set")

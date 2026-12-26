@@ -2,6 +2,7 @@ import copy
 import csv
 import hashlib
 import json
+import multiprocessing
 import shutil
 import sys
 from pathlib import Path
@@ -14,7 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 from certify_hybrid_policy_discovery import (
+    _atomic_text_writer,
+    _atomic_write,
     _canonical_digest,
+    _certification_lock,
     _certifier_argv,
     _expected_certificate_pairs,
     _load_profile_jobs,
@@ -30,6 +34,100 @@ def _matrix_and_profile_dir():
     artifact_dir = ROOT / "research/strategy_generalization/results/hybrid-policy-discovery-v1"
     matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
     return matrix, artifact_dir / "combined-profiles"
+
+
+def _hold_native_staging_lock(root, started, entered, release):
+    started.set()
+    with _certification_lock(Path(root)):
+        entered.set()
+        if not release.wait(15):
+            raise TimeoutError("test failed to release lock")
+
+
+def test_native_staging_lock_serializes_processes_and_releases_on_error(tmp_path):
+    ctx = multiprocessing.get_context("spawn")
+    started1, entered1, release1 = (ctx.Event() for _ in range(3))
+    started2, entered2, release2 = (ctx.Event() for _ in range(3))
+    first = ctx.Process(target=_hold_native_staging_lock,
+                        args=(str(tmp_path), started1, entered1, release1))
+    second = ctx.Process(target=_hold_native_staging_lock,
+                         args=(str(tmp_path), started2, entered2, release2))
+    first.start()
+    try:
+        assert entered1.wait(10)
+        second.start()
+        assert started2.wait(10)
+        assert not entered2.wait(0.3)
+        release1.set()
+        assert entered2.wait(10)
+    finally:
+        release1.set()
+        release2.set()
+        first.join(10)
+        if second.pid is not None:
+            second.join(10)
+        for process in (first, second):
+            if process.is_alive():
+                process.terminate()
+                process.join(5)
+    assert first.exitcode == second.exitcode == 0
+
+    with pytest.raises(ValueError), _certification_lock(tmp_path):
+        raise ValueError("native failure")
+    assert not (tmp_path / "build/.hybrid-certification.lock").exists()
+
+
+def test_native_staging_lock_does_not_remove_existing_lock(tmp_path, monkeypatch):
+    import certify_hybrid_policy_discovery as module
+
+    lock = tmp_path / "build/.hybrid-certification.lock"
+    lock.mkdir(parents=True)
+    monkeypatch.setattr(module, "_CERTIFICATION_LOCK_TIMEOUT", 0.0)
+    with pytest.raises(SolverProfileError, match="lock timed out"), _certification_lock(tmp_path):
+        pytest.fail("an existing lock must not be acquired")
+    assert lock.is_dir()
+
+
+def test_report_only_respects_native_certification_lock(tmp_path, monkeypatch):
+    import certify_hybrid_policy_discovery as module
+
+    lock = tmp_path / "build/.hybrid-certification.lock"
+    lock.mkdir(parents=True)
+    monkeypatch.setattr(module, "_CERTIFICATION_LOCK_TIMEOUT", 0.0)
+    with pytest.raises(SolverProfileError, match="lock timed out"):
+        regenerate_delta_reports(tmp_path, root=tmp_path)
+    assert lock.is_dir()
+
+
+def test_atomic_output_keeps_previous_bytes_on_failure(tmp_path):
+    destination = tmp_path / "certificate.json"
+    destination.write_bytes(b"previous")
+    with (
+        patch("certify_hybrid_policy_discovery.os.replace", side_effect=OSError("failed")),
+        pytest.raises(OSError, match="failed"),
+    ):
+        _atomic_write(destination, b"new")
+    assert destination.read_bytes() == b"previous"
+    assert list(tmp_path.iterdir()) == [destination]
+
+    with pytest.raises(ValueError), _atomic_text_writer(destination) as handle:
+        handle.write("incomplete")
+        raise ValueError("failed")
+    assert destination.read_bytes() == b"previous"
+
+
+def test_certification_rejects_staging_directory_outside_build(tmp_path):
+    root = tmp_path / "checkout"
+    root.mkdir()
+    artifact_dir, executable, _ = _scratch_certification_root(root)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    staging = root / "build/hybrid-certification-inputs-v1"
+    staging.symlink_to(outside, target_is_directory=True)
+    with pytest.raises(SolverProfileError) as error:
+        certify(root, artifact_dir, executable, workers=1)
+    assert not list(outside.iterdir())
+    assert "staging directory escapes" in str(error.value)
 
 
 def test_source_matrix_digest_excludes_derived_certifier_outputs():
@@ -335,7 +433,7 @@ def test_control_rows_carry_their_policy_hash_except_in_published_generations(
     if generation is not None:
         matrix["artifact_generation"] = generation
     (tmp_path / "hybrid-policy-ev-matrix-v1.json").write_text(json.dumps(matrix))
-    regenerate_delta_reports(tmp_path)
+    regenerate_delta_reports(tmp_path, root=tmp_path)
     with (tmp_path / "hybrid-policy-ev-matrix.csv").open(newline="") as handle:
         hashes = {row["candidate"]: row["candidate_policy_sha256"]
                   for row in csv.DictReader(handle)}
