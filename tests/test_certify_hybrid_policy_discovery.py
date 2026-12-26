@@ -16,7 +16,9 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from certify_hybrid_policy_discovery import (
     _canonical_digest,
     _certifier_argv,
+    _expected_certificate_pairs,
     _load_profile_jobs,
+    _read,
     _source_matrix_digest,
     certify,
     regenerate_delta_reports,
@@ -37,6 +39,13 @@ def test_source_matrix_digest_excludes_derived_certifier_outputs():
     matrix["delta_vs_argmax_chips"] = {"derived": {"m": 999.0}}
     matrix["report_correction"] = {"derived": True}
     assert _source_matrix_digest(matrix) == before
+
+
+def test_read_rejects_duplicate_candidate_keys(tmp_path):
+    path = tmp_path / "matrix.json"
+    path.write_text('{"intervention_count": {"A": 1, "A": 2}}', encoding="utf-8")
+    with pytest.raises(SolverProfileError, match="duplicate JSON key: A"):
+        _read(path)
 
 
 def test_native_certifier_argv_is_independent_of_checkout_path(tmp_path):
@@ -95,6 +104,24 @@ def test_certifier_loads_only_expected_profiles_with_matrix_policy_hashes(tmp_pa
     first.write_text(json.dumps(profile), encoding="utf-8")
     with pytest.raises(SolverProfileError, match="combined profile hash differs"):
         _load_profile_jobs(narrowed, artifact_dir)
+    profile["strategy_hash"] = matrix["combined_policy_hashes"][candidate_ids[0]][model_id]
+    profile["decisions"][0]["probabilities"][0][0] += 0.125
+    first.write_text(json.dumps(profile), encoding="utf-8")
+    with pytest.raises(SolverProfileError, match="combined profile content differs"):
+        _load_profile_jobs(narrowed, artifact_dir)
+
+
+@pytest.mark.parametrize("defect", ["missing_candidate", "duplicate_model", "missing_ev"])
+def test_certificate_pair_set_rejects_incomplete_or_duplicate_inputs(defect):
+    matrix, _ = _matrix_and_profile_dir()
+    if defect == "missing_candidate":
+        del matrix["intervention_count"]["A"]
+    elif defect == "duplicate_model":
+        matrix["model_set"].append(matrix["model_set"][0])
+    else:
+        del matrix["candidate_ev_by_model_chips"]["A"][matrix["model_set"][0]]
+    with pytest.raises(SolverProfileError):
+        _expected_certificate_pairs(matrix)
 
 
 def _scratch_certification_root(root: Path, output_name="hybrids",
@@ -115,6 +142,8 @@ def _scratch_certification_root(root: Path, output_name="hybrids",
     manifest = {
         "tree_hash": source_profile["tree_hash"],
         "ranges": [{"hash": value} for value in source_profile["range_hashes"]],
+        "pot": 1000,
+        "rake": {"fraction": 0},
     }
     manifest_path = (root / "research" / "strategy_generalization" / "results" /
                      "fixed-opponent-plo4-v1" /
@@ -132,6 +161,7 @@ def _scratch_certification_root(root: Path, output_name="hybrids",
     matrix = {
         "schema": "pe-hybrid-policy-ev-matrix/v1",
         "evaluation_kind": "test",
+        "hero_seat": 1,
         "model_set": [model_id],
         "candidate_ev_by_model_chips": {
             candidate: {model_id: value} for candidate, value in values.items()
@@ -168,9 +198,10 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
         root.mkdir()
         artifact_dir, executable, manifest = _scratch_certification_root(root, output_name, build_path)
 
-        def fake_run(argv, *, cwd, check, capture_output, text,
+        def fake_run(argv, *, cwd, check, capture_output, text, shell,
                      root=root, artifact_dir=artifact_dir, manifest=manifest):
             assert cwd == root
+            assert shell is False
             assert argv[0] == f"./{build_path}/pe-plo4-certify"
             profile_path = root / argv[argv.index("--frozen-strategy") + 1]
             assert profile_path.parent == root / "build/hybrid-certification-inputs-v1"
@@ -180,6 +211,7 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
             matrix = json.loads(
                 (artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text()
             )
+            expected = matrix["candidate_ev_by_model_chips"][candidate][model]
             certificate = {
                 "schema": "pe-plo4-tree-certification/v1",
                 "verdict": "certified",
@@ -191,8 +223,7 @@ def test_certification_is_idempotent_and_checkout_path_independent(tmp_path, bui
                 "strategy_hash": profile["strategy_hash"],
                 "tree_hash": manifest["tree_hash"],
                 "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
-                "policy_value": {"chips": [0.0, matrix[
-                    "candidate_ev_by_model_chips"][candidate][model]]},
+                "policy_value": {"chips": [manifest["pot"] - expected, expected]},
                 "input": {
                     "tree_manifest": argv[argv.index("--tree-manifest") + 1],
                     "frozen_strategy": argv[argv.index("--frozen-strategy") + 1],
@@ -227,15 +258,22 @@ def test_certification_rejects_noncanonical_executable_before_writing(tmp_path):
     {"exactness_scope": None},
     {"exactness_scope": {"br_mode": "exact_best_response", "all_legal_deviations": False}},
     {"exactness_scope": {"br_mode": "sampled", "all_legal_deviations": True}},
+    {"policy_value": {"chips": [0.0, 0.0]}},
+    {"strategy_hash": "sha256:" + "0" * 64},
+    {"tree_hash": "sha256:" + "0" * 64},
+    {"range_hashes": ["sha256:" + "0" * 64, "sha256:" + "1" * 64]},
+    {"converged": False},
 ])
 def test_certification_rejects_certificates_without_exact_scope(tmp_path, override):
     artifact_dir, executable, manifest = _scratch_certification_root(tmp_path)
     matrix = json.loads((artifact_dir / "hybrid-policy-ev-matrix-v1.json").read_text())
 
-    def fake_run(argv, *, cwd, check, capture_output, text):
+    def fake_run(argv, *, cwd, check, capture_output, text, shell):
+        assert shell is False
         profile_path = tmp_path / argv[argv.index("--frozen-strategy") + 1]
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
         candidate, model = profile_path.stem.removeprefix("hybrid-").split("__vs__", 1)
+        expected = matrix["candidate_ev_by_model_chips"][candidate][model]
         certificate = {
             "schema": "pe-plo4-tree-certification/v1",
             "verdict": "certified",
@@ -247,16 +285,41 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
             "strategy_hash": profile["strategy_hash"],
             "tree_hash": manifest["tree_hash"],
             "range_hashes": [entry["hash"] for entry in manifest["ranges"]],
-            "policy_value": {"chips": [0.0, matrix[
-                "candidate_ev_by_model_chips"][candidate][model]]},
+            "policy_value": {"chips": [manifest["pot"] - expected, expected]},
             "input": {},
         }
         certificate.update(override)
         return SimpleNamespace(stdout=json.dumps(certificate))
 
-    expected_error = "native certification failed" if "verdict" in override else "exact best response"
+    expected_error = (
+        "native certification failed" if "verdict" in override or "converged" in override else
+        "do not conserve the root pot" if "policy_value" in override else
+        "native policy identity" if "strategy_hash" in override else
+        "native tree identity" if "tree_hash" in override else
+        "native ordered-range identity" if "range_hashes" in override else
+        "exact best response"
+    )
     with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run), \
             pytest.raises(SolverProfileError, match=expected_error):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+
+
+def test_certification_rejects_executable_changed_during_invocation(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+
+    def replace_binary(*args, **kwargs):
+        executable.write_bytes(b"replaced executable")
+        return SimpleNamespace(stdout="{}")
+
+    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=replace_binary), \
+            pytest.raises(SolverProfileError, match="native certifier changed"):
+        certify(tmp_path, artifact_dir, executable, workers=1)
+
+
+def test_certification_reports_native_execution_failure(tmp_path):
+    artifact_dir, executable, _ = _scratch_certification_root(tmp_path)
+    with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=OSError("failed")), \
+            pytest.raises(SolverProfileError, match="native certifier execution failed"):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
 

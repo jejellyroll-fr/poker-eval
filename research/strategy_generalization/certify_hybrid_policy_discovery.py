@@ -10,7 +10,9 @@ import json
 import math
 import os
 import shutil
-import subprocess  # nosec B404: a validated local native certifier is required for verification.
+
+# Native certification requires executing the allowlisted local binary.
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -19,8 +21,16 @@ from hybrid_policy_discovery import summarize_candidate_economics
 from solver_profiles import SolverProfileError, _require, canonical_profile_hash
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        _require(key not in result, f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def _read(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
+    value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     _require(isinstance(value, dict), f"expected JSON object in {path}")
     return value
 
@@ -186,11 +196,18 @@ def certify(
         and os.access(executable, os.X_OK),
         "native certifier must be the release or economic build under the repository root",
     )
+    executable_sha256 = _digest(executable)
     manifest_path = (root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/"
                      "plo4-solver-two-raise-1-tree-manifest.json")
     manifest = _read(manifest_path)
     _require(_canonical_digest(manifest) == matrix.get("manifest_hash"),
              "tree manifest identity differs from source EV matrix")
+    _require(matrix.get("hero_seat") == 1, "hybrid matrix must identify hero seat 1")
+    _require(isinstance(manifest.get("rake"), dict) and manifest["rake"].get("fraction") == 0,
+             "two-seat conservation requires a rake-free tree")
+    root_pot = manifest.get("pot")
+    _require(isinstance(root_pot, (int, float)) and not isinstance(root_pot, bool)
+             and math.isfinite(root_pot) and root_pot >= 0, "invalid root pot")
     expected_range_hashes = [hashlib.sha256(value.encode("utf-8")).hexdigest()
                              for value in (
                                  "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
@@ -221,17 +238,26 @@ def certify(
         arguments = _certifier_argv(
             root, executable, manifest_path, profile_path, range0, range1
         )[1:]
-        if executable == release_executable:
-            completed = subprocess.run(
-                ["./build/release/tools/pe-plo4-certify", *arguments],
-                cwd=root, check=True, capture_output=True, text=True,
-            )
-        else:
-            completed = subprocess.run(
-                ["./build-economic/tools/pe-plo4-certify", *arguments],
-                cwd=root, check=True, capture_output=True, text=True,
-            )
-        certificate = json.loads(completed.stdout)
+        _require(_digest(executable) == executable_sha256,
+                 "native certifier changed before execution")
+        try:
+            # Both executable names are literal allowlisted paths. Arguments
+            # are separate and the executable identity is checked around the call.
+            if executable == release_executable:
+                completed = subprocess.run(
+                    ["./build/release/tools/pe-plo4-certify", *arguments],
+                    cwd=root, check=True, capture_output=True, text=True, shell=False,
+                )
+            else:
+                completed = subprocess.run(
+                    ["./build-economic/tools/pe-plo4-certify", *arguments],
+                    cwd=root, check=True, capture_output=True, text=True, shell=False,
+                )
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise SolverProfileError(f"native certifier execution failed for {profile_path.name}") from error
+        _require(_digest(executable) == executable_sha256,
+                 "native certifier changed during execution")
+        certificate = json.loads(completed.stdout, object_pairs_hook=_unique_object)
         _require(certificate.get("schema") == "pe-plo4-tree-certification/v1",
                  f"unsupported native certificate schema for {profile_path.name}")
         _require(certificate.get("verdict") == "certified" and
@@ -256,7 +282,16 @@ def certify(
         _require(certificate.get("range_hashes") == [
             entry["hash"] for entry in manifest["ranges"]
         ], f"native ordered-range identity differs for {profile_path.name}")
-        native_ev = float(certificate["policy_value"]["chips"][1])
+        seat_values = certificate.get("policy_value", {}).get("chips")
+        _require(isinstance(seat_values, list) and len(seat_values) == 2
+                 and all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                         for value in seat_values),
+                 f"native seat values are incomplete for {profile_path.name}")
+        opponent_ev, native_ev = map(float, seat_values)
+        _require(math.isfinite(opponent_ev) and math.isfinite(native_ev)
+                 and math.isclose(opponent_ev + native_ev, root_pot,
+                                  rel_tol=0.0, abs_tol=tolerance),
+                 f"native seat values do not conserve the root pot for {profile_path.name}")
         _require(math.isfinite(native_ev) and
                  math.isclose(native_ev, expected, rel_tol=0.0, abs_tol=tolerance),
                  f"native/Python EV mismatch for {profile_path.name}")
