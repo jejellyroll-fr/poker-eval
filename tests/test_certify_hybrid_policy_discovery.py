@@ -221,6 +221,7 @@ def test_certification_rejects_noncanonical_executable_before_writing(tmp_path):
 
 
 @pytest.mark.parametrize("override", [
+    {"verdict": "rejected"},
     {"mode": "sampled"},
     {"guarantee": "heuristic"},
     {"exactness_scope": None},
@@ -253,8 +254,9 @@ def test_certification_rejects_certificates_without_exact_scope(tmp_path, overri
         certificate.update(override)
         return SimpleNamespace(stdout=json.dumps(certificate))
 
+    expected_error = "native certification failed" if "verdict" in override else "exact best response"
     with patch("certify_hybrid_policy_discovery.subprocess.run", side_effect=fake_run), \
-            pytest.raises(SolverProfileError, match="exact best response"):
+            pytest.raises(SolverProfileError, match=expected_error):
         certify(tmp_path, artifact_dir, executable, workers=1)
 
 
