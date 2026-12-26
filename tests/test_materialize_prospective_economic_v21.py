@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +14,7 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 import generate_prospective_economic_v21_fixture as fixture_generator
 import materialize_prospective_economic_v21 as physical
+import native_action_preflight_v21 as native_preflight
 import prospective_economic_v21_design as design
 
 
@@ -231,6 +234,168 @@ def test_generation_six_artifacts_bind_hashes_and_report_scope() -> None:
             assert row["hero_compatible_best_opponent_rank"]
             assert row["weighted_range_effective_nuts_rank"]
 
+
+def test_native_action_preflight_binds_exact_tree_actions_and_parent() -> None:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-6.json")
+    fixture_bytes = fixture_path.read_bytes()
+    output_path = (ROOT / "research/strategy_generalization/fixtures/"
+                   "prospective-economic-factorial-v21-native-action-preflight-1.json")
+    output_bytes = output_path.read_bytes()
+    document = json.loads(output_bytes)
+    attestation_path = output_path.with_name(
+        "prospective-economic-factorial-v21-native-action-preflight-1-parser-attestation.json")
+    attestation_bytes = attestation_path.read_bytes()
+    attestation = json.loads(attestation_bytes)
+    attestation_hash = attestation_path.with_suffix(
+        attestation_path.suffix + ".sha256").read_text().split()[0]
+    assert hashlib.sha256(attestation_bytes).hexdigest() == attestation_hash
+    output_hash = output_path.with_suffix(output_path.suffix + ".sha256").read_text().split()[0]
+    assert hashlib.sha256(output_bytes).hexdigest() == output_hash
+    assert document["parent_fixture_sha256"] == hashlib.sha256(fixture_bytes).hexdigest()
+    assert document["native_parser_attestation_sha256"] == native_preflight.sha256(attestation)
+    assert attestation["result"] == "PASSED"
+    assert attestation["validated_tree_count"] == 150
+    assert len(attestation["native_parser_binary_sha256"]) == 64
+    assert attestation["original_binary"]["retained"] is False
+    assert attestation["original_binary"]["sha256"] != attestation[
+        "independent_source_replay"]["binary_sha256"]
+    stdout_path = output_path.with_name(attestation["validation_stdout_artifact_id"])
+    assert hashlib.sha256(stdout_path.read_bytes()).hexdigest() == attestation[
+        "validation_stdout_sha256"]
+    expected_source_hashes = {
+        **native_preflight.native_source_hashes(),
+        **native_preflight.implementation_source_hashes(),
+    }
+    assert attestation["source_sha256"] == expected_source_hashes
+    changed_source_attestation = copy.deepcopy(attestation)
+    changed_source_attestation["source_sha256"][
+        "research/strategy_generalization/native_action_preflight_v21.py"] = "0" * 64
+    with pytest.raises(ValueError, match="source hashes do not match current bytes"):
+        native_preflight.build_preflight(json.loads(fixture_bytes), changed_source_attestation)
+    assert native_preflight.canonical_bytes(native_preflight.build_preflight(
+        json.loads(fixture_bytes), attestation)) == output_bytes
+    for source_path, source_hash in document["native_tree_source_sha256"].items():
+        assert hashlib.sha256((ROOT / source_path).read_bytes()).hexdigest() == source_hash
+    assert document["context_count"] == document["supported_context_count"] == 150
+    assert document["emitted_tree_count"] == attestation["validated_tree_count"] == 150
+    assert document["candidate_outcomes_read"] is False
+    assert document["parser_validation_status"].startswith("PASSED")
+    assert attestation["mpf_tree_source_sha256"] == document[
+        "native_tree_source_sha256"]["src/engine/solvers/cfr/mpf_tree.c"]
+    assert attestation["mpf_tree_header_sha256"] == document[
+        "native_tree_source_sha256"]["include/poker_eval/engine/solvers/cfr/mpf_tree.h"]
+    assert document["native_parser_attestation_sha256"] == native_preflight.sha256(attestation)
+    assert document["execution_status"].startswith("NOT EXECUTABLE")
+    for row in document["contexts"]:
+        tree = row["tree"]
+        assert native_preflight.sha256(tree) == row["tree_sha256"]
+        assert native_preflight.sha256(row["action_map"]) == row["action_map_sha256"]
+        assert [action["semantic_action_id"] for action in row["action_map"]] == [
+            "CHECK", "RAISE_25", "RAISE_33", "RAISE_50", "RAISE_75", "RAISE_100"
+        ]
+        assert row["support"]["CHECK"]["native_label"] == "CALL"
+        assert len(tree["betProfiles"][0]["sizes"]) == 5
+        assert tree["betProfiles"][0]["pot_sizing"] is True
+        for action in row["action_map"][1:]:
+            assert action["exact"] is True
+            assert action["native_label"] == action["semantic_action_id"]
+            fraction = action["fraction_of_pot_exact_rational"]
+            assert fraction["source"] == (
+                "frozen v2.1 semantic sizing ID; no nearest-size substitution")
+            assert fraction["numerator"] / fraction["denominator"] == action[
+                "fraction_of_unopened_pot"]
+        for support in row["support"].values():
+            assert support["status"] == "SUPPORTED_STRUCTURAL_PREFLIGHT"
+            assert support["native_tree_sha256"] == row["tree_sha256"]
+    for split in ("development", "validation", "final_test"):
+        for stratum in design.STRATA:
+            gate = document["per_split_stratum_sizing_support_gate"][stratum][split]
+            assert set(gate) == set(native_preflight.SEMANTIC_ACTIONS)
+            assert all(value["supported_context_count"] == 4 for value in gate.values())
+            assert all(value["expected_context_count"] == 4 and
+                       value["unsupported_context_ids"] == [] and
+                       value["status"] == "SUPPORTED_STRUCTURAL_PREFLIGHT"
+                       for value in gate.values())
+
+
+def _read_native_preflight_fixture() -> dict:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-6.json")
+    return json.loads(fixture_path.read_bytes())
+
+
+def test_native_support_gate_retains_mixed_and_wholly_unsupported_contexts() -> None:
+    fixture = _read_native_preflight_fixture()
+    split = "development"
+    stratum = design.STRATA[0]
+    rows = [row for row in fixture["contexts"]
+            if row["split"] == split and row["stratum"] == stratum]
+    assert len(rows) == 4
+    unsupported_id = rows[0]["context_id"]
+    rows[0]["materialization_status"] = "UNSUPPORTED"
+    rows[0]["unsupported_reason"] = "mutation: missing exact context identity"
+    mixed = native_preflight.build_preflight(fixture)
+    gate = mixed["per_split_stratum_sizing_support_gate"][stratum][split]["CHECK"]
+    assert gate["status"] == "UNSUPPORTED"
+    assert gate["expected_context_count"] == 4
+    assert gate["supported_context_count"] == 3
+    assert gate["unsupported_context_ids"] == [unsupported_id]
+    assert gate["exact_native_tree_action_hashes_present"] is False
+    assert mixed["context_count"] == 150
+    assert mixed["emitted_tree_count"] == mixed["supported_context_count"] == 149
+
+    fixture = _read_native_preflight_fixture()
+    rows = [row for row in fixture["contexts"]
+            if row["split"] == split and row["stratum"] == stratum]
+    unsupported_ids = sorted(row["context_id"] for row in rows)
+    for row in rows:
+        row["materialization_status"] = "UNSUPPORTED"
+        row["unsupported_reason"] = "mutation: wholly unsupported stratum split"
+    unsupported = native_preflight.build_preflight(fixture)
+    for action in native_preflight.SEMANTIC_ACTIONS:
+        gate = unsupported["per_split_stratum_sizing_support_gate"][stratum][split][action]
+        assert gate["status"] == "UNSUPPORTED"
+        assert gate["expected_context_count"] == 4
+        assert gate["supported_context_count"] == 0
+        assert gate["unsupported_context_ids"] == unsupported_ids
+        assert gate["exact_native_tree_action_hashes_present"] is False
+
+
+def test_native_parser_attestation_count_binds_emitted_trees() -> None:
+    fixture = _read_native_preflight_fixture()
+    attestation_path = (ROOT / "research/strategy_generalization/fixtures/"
+                        "prospective-economic-factorial-v21-native-action-preflight-1-parser-attestation.json")
+    attestation = json.loads(attestation_path.read_bytes())
+    attestation["validated_tree_count"] -= 1
+    with pytest.raises(ValueError, match="count does not match emitted trees"):
+        native_preflight.build_preflight(fixture, attestation)
+
+
+def test_native_action_preflight_rejects_nearest_size_substitution() -> None:
+    fixture_path = (ROOT / "research/strategy_generalization/fixtures/"
+                    "prospective-economic-factorial-v21-physical-generation-5.json")
+    fixture = json.loads(fixture_path.read_bytes())
+    context = fixture["contexts"][0]
+    context["stack"] = context["pot"] - 1
+    with pytest.raises(ValueError, match="effective stack must exceed the pot"):
+        native_preflight.build_native_tree(context)
+
+
+
+def test_native_card_ids_follow_the_mpf_adapter_suit_order() -> None:
+    """MPF reads snapshot boards as modern card-mask ids (c, d, h, s).
+
+    ``pe_deck_string_to_card`` orders suits h, d, c, s, so following it would
+    swap clubs and hearts in every native tree.
+    """
+    header = (ROOT / "include/poker_eval/core/modern_cardmask.h").read_text()
+    suits = {name: int(value) for name, value in re.findall(
+        r"#define MODERN_SUIT_(CLUBS|DIAMONDS|HEARTS|SPADES)\s+(\d)", header)}
+    assert len(suits) == 4
+    for suit, name in zip("cdhs", ("CLUBS", "DIAMONDS", "HEARTS", "SPADES")):
+        assert native_preflight.native_card_id("2" + suit) == 13 * suits[name]
+        assert native_preflight.native_card_id("A" + suit) == 13 * suits[name] + 12
 
 
 def test_generation_history_points_at_the_generation_the_generator_writes() -> None:
