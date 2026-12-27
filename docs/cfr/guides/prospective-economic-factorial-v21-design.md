@@ -55,15 +55,51 @@ must be bound to the exact native action ID and tree hash. Missing sizes remain
 unsupported unless a separately identified tree is generated.
 
 The `generate_prospective_economic_v21_design.py` command deterministically
-writes the abstract design manifest. It does not generate native trees, policy
-profiles, candidate outcomes, or validation/final results. A separate
-stratified board/range materializer and independent legality/coverage oracle
-must produce the physical contexts. Native action IDs and tree hashes must
-then pass preflight before any candidate EV execution. The minimax mixture is
+writes the abstract design manifest. The separate
+`generate_prospective_economic_v21_fixture.py` command writes physical
+outcome-blind contexts. The materializer proposes boards from declared
+stratum-specific shapes, orders cards with SHA-256 domain-separated keys derived
+from the abstract family seed, rejects duplicate boards, and stops after 10,000
+board proposals per family. It then verifies exact PLO4 ranks and matched
+same-core blocker pairs. Full-house strata are classified against the frozen
+positive-weight opponent range after excluding the board and all four hero
+cards. The constructive `nut_full_house` witness has board `Ah As Kd 7c 2h`,
+hero `Kc Ks Ac Qc`, and rank A-full-of-K `(6, 12, 11)`. Exhaustive compatible
+two-private-pair enumeration gives the same maximum; the independent audit also
+found 820 tied four-card holdings among 123,410 legal opponent holdings.
+
+The current artifact is generation 6,
+`research/strategy_generalization/fixtures/prospective-economic-factorial-v21-physical-generation-6.json`,
+with 72 board families, 144 positive contexts, and six controls. Its detached
+SHA-256 and progress checkpoint sit beside it. Generations 1 to 5 are
+superseded and must not be executed. Generation 2 used an incorrect board-only
+nuts test, generation 3's repeated rank templates caused canonical-board
+duplicates, generation 4 misclassified full-house strata, and generation 5 used
+PRNG sampling. The compact generation-history manifest records every
+generation's ID, SHA-256, and supersession reason; the raw exports of
+generations 1 to 3 are not included.
+
+No native trees, policy profiles, candidate outcomes, or validation/final
+results were generated. Raw blocker mass in these fixtures measures card
+collisions only; call-class removal still requires the frozen per-combo
+opponent policy. Native action IDs and tree hashes must pass preflight before
+any candidate EV execution. The minimax mixture is
 generated from development outcomes only, independently certified, and frozen
 before validation. The manifest binds the parent v2 reference-generation
 plan, r1 run manifest, runner, native lane, and donor/fallback identities; its
 own canonical self-hash and generator source hashes are also recorded.
+
+## Limitation of physical generation 6: one-combo hero ranges
+
+All 150 contexts give the hero a single-combo range, so any native opponent
+solve plays against a publicly known hand. In 78 of the 144 positive contexts
+the hero wins every compatible showdown, and in 84 it is never beaten (wins or
+ties). The 24 matched quads call-removal contexts all belong to the first group:
+card removal cannot change their showdown value, so their high-minus-low
+contrast is expected to be zero by construction and is evidence neither for nor
+against a blocker effect. Generation 6 and its descendants therefore stay NOT
+EXECUTABLE. A blocker test needs a new protocol generation with multi-combo
+hero ranges, opponent holdings that beat some of them, and fresh test contexts.
 
 ## Design generation 2
 
