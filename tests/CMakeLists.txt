@@ -1105,15 +1105,6 @@ if(Python3_Interpreter_FOUND)
     execute_process(COMMAND ${Python3_EXECUTABLE} -c "import pytest"
         RESULT_VARIABLE wave2_has_pytest OUTPUT_QUIET ERROR_QUIET)
     if(wave2_has_pytest EQUAL 0)
-        set(wave2_pytest_env "PYTHONPATH=${PROJECT_SOURCE_DIR}")
-        if(TARGET poker_solver AND wave2_solver_type STREQUAL "SHARED_LIBRARY" AND NOT ENABLE_SANITIZERS)
-            list(APPEND wave2_pytest_env
-                "POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>"
-                "POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>"
-                "POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src"
-                "POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
-                "PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
-        endif()
         # Each file needs its own CTest entry for the Python inventory and
         # optimized-mode replay. Use absolute paths so CTest exposes them.
         add_test(NAME pe_ordered_river_pytest
@@ -1128,7 +1119,14 @@ if(Python3_Interpreter_FOUND)
         set_tests_properties(pe_ordered_river_pytest pe_ordered_river_pytest_blockers
             pe_ordered_river_pytest_locks PROPERTIES
             LABELS "research;solver;ordered-river;issue790" TIMEOUT 120
-            ENVIRONMENT "${wave2_pytest_env}" WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+            ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}" WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+        if(TARGET poker_solver AND wave2_solver_type STREQUAL "SHARED_LIBRARY" AND NOT ENABLE_SANITIZERS)
+            # Keep target expressions on the test properties so the Python
+            # inventory recognizes these tests as requiring native artifacts.
+            set_tests_properties(pe_ordered_river_pytest pe_ordered_river_pytest_blockers
+                pe_ordered_river_pytest_locks PROPERTIES
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin};PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
+        endif()
     endif()
     add_test(NAME pe_strategic_constraints_contract
         COMMAND Python3::Interpreter
