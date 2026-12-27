@@ -419,6 +419,33 @@ set(TEST_SOURCES
     test_paytable_ev.c
 )
 
+# Narrow parser harness for the outcome-blind v2.1 action-tree fixture.
+# It is built explicitly by the research preflight and is not an EV test.
+add_executable(validate_v21_native_action_preflight
+    validate_v21_native_action_preflight.c
+)
+target_include_directories(validate_v21_native_action_preflight PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/include/inlines
+    ${CMAKE_BINARY_DIR}/include
+)
+if(TARGET poker_eval_modular)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker_eval_modular)
+elseif(TARGET poker-eval)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker-eval)
+else()
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker-eval-static)
+endif()
+if(NOT APPLE)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE m)
+endif()
+# The harness compares the exact zero the parser stores in snapshot.to_call. Its
+# source is pinned by SHA-256 in the v2.1 parser attestation, so relax the
+# warning here instead of editing the file.
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(validate_v21_native_action_preflight PRIVATE -Wno-float-equal)
+endif()
+
 
 # Five sources of this directory are compiled by another module's
 # CMakeLists.txt, because their target needs a library that this directory
