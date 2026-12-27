@@ -1,0 +1,79 @@
+"""Compact, deterministic audit records for offline ordered-river selections.
+
+Receipts describe writes to detached storage only. They are not evidence of
+live CFR propagation. The full resolved rows remain available to the caller.
+"""
+from __future__ import annotations
+
+from research.strategic_constraints.analysis_contract import canonical_digest
+
+SCHEMA = "pe-ordered-river-audit/v1"
+
+
+def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
+    """Validate a resolution and optionally bind a matching transaction receipt."""
+    if resolution.get("schema") != "pe-ordered-river-selection/v1" or resolution.get("mode") != "dry_run":
+        raise ValueError("unsupported selection schema or mode")
+    if canonical_digest(resolution["rows"]) != resolution["resolved_digest"]:
+        raise ValueError("resolved rows do not match their digest")
+    counts = dict(resolution["counts"])
+    pairs = {(row["infoset"], row["combo"]) for row in resolution["rows"]}
+    if counts["infosets"] != len({name for name, _ in pairs}) or counts["combos"] != len(pairs) \
+            or counts["proposed_locks"] != len(pairs):
+        raise ValueError("resolution counts do not match rows")
+    if counts["applied_locks"] != 0:
+        raise ValueError("a dry-run resolution cannot report applied locks")
+    applied = None
+    if receipt is not None:
+        if receipt.get("schema") != "pe-runout-lock-transaction/v1":
+            raise ValueError("unsupported transaction schema")
+        for field in ("request_digest", "resolved_digest"):
+            if receipt.get(field) != resolution[field]:
+                raise ValueError(f"transaction {field} does not match resolution")
+        n = receipt.get("applied_combos")
+        infosets = receipt.get("applied_infosets")
+        if type(n) is not int or not 0 <= n <= counts["proposed_locks"]:
+            raise ValueError("invalid applied combo count")
+        if type(infosets) is not int or not 0 <= infosets <= counts["infosets"]:
+            raise ValueError("invalid applied infoset count")
+        if bool(n) != bool(infosets) or infosets > n:
+            raise ValueError("inconsistent applied counts")
+        if not receipt.get("policy_digest") or not receipt.get("backend"):
+            raise ValueError("transaction identity is missing")
+        if receipt.get("live_cfr") is not False:
+            raise ValueError("unsupported live solver receipt")
+        counts["applied_locks"] = n
+        applied = {field: receipt[field] for field in (
+            "schema", "backend", "policy_identity", "policy_digest", "revision",
+            "applied_infosets", "applied_combos", "live_cfr",
+        )}
+    result = {
+        "schema": SCHEMA,
+        "selection_schema": resolution["schema"],
+        "selector_version": resolution["selector_version"],
+        "request_digest": resolution["request_digest"],
+        "resolved_digest": resolution["resolved_digest"],
+        "projection_weights_digest": resolution["projection_weights_digest"],
+        "tree_digest": resolution["tree_digest"],
+        "strategy_digest": resolution["strategy_digest"],
+        "baseline_digest": resolution["baseline_digest"],
+        "generation": resolution["generation"],
+        "texture_provider": resolution["texture_provider"],
+        "size_convention": resolution["size_convention"],
+        "weight_definition": resolution["weight_definition"],
+        "capabilities": dict(resolution["capabilities"]),
+        "counts": counts,
+        "coverage": resolution.get("coverage"),
+        "mass": dict(resolution["mass"]),
+        "excluded_reasons": dict(resolution["excluded_reasons"]),
+        "bucket_collisions": list(resolution["bucket_collisions"]),
+        "abstention_reasons": list(resolution["abstention_reasons"]),
+        "transaction": applied,
+    }
+    return {**result, "manifest_digest": canonical_digest(result)}
+
+
+def verify_manifest(manifest: dict) -> bool:
+    """Verify integrity of a compact manifest without requiring native storage."""
+    payload = {key: value for key, value in manifest.items() if key != "manifest_digest"}
+    return manifest.get("schema") == SCHEMA and canonical_digest(payload) == manifest.get("manifest_digest")
