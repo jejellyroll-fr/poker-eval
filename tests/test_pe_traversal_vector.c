@@ -701,6 +701,123 @@ static void test_toy_tree(void)
     storage_ops->destroy(storage);
 }
 
+/* Lock only player 1 after root action 0. The sibling and the free
+   ancestor must still emit their own counterfactual updates. */
+static int duo_lock_run(int enable, double root_delta[2 * DUO_COMBOS],
+                        double sibling_delta[2 * DUO_COMBOS],
+                        double locked_delta[2 * DUO_COMBOS])
+{
+    pe_vector_game_t game = {0};
+    pe_traversal_ctx_t ctx;
+    pe_update_batch_t batch = {0};
+    const pe_storage_ops_t *store = pe_storage_ram_ops();
+    const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+    void *storage = NULL;
+    int result = -1;
+    game.root = &DUO_ROOT;
+    game.player_count = 2u;
+    game.combo_count = DUO_COMBOS;
+    game.is_terminal = duo_is_terminal;
+    game.acting_player = duo_acting_player;
+    game.action_count = duo_action_count;
+    game.infoset_key = duo_infoset_key;
+    game.strategy = duo_strategy;
+    game.apply_action = duo_apply_action;
+    game.terminal_values = duo_terminal_values;
+    game.combo_compatible = duo_combo_compatible;
+    if (pe_traversal_ctx_init(&ctx, &game) != 0)
+        return -1;
+    if (store->create(&storage, 3u) != 0 ||
+        pe_traversal_ctx_set_storage(&ctx, store, storage) != 0)
+        goto cleanup;
+    if (enable)
+    {
+        pe_infoset_id_t id = store->resolve(storage, UINT64_C(10), 2u,
+                                           DUO_COMBOS, PE_STREET_UNKNOWN);
+        double *policy = store->values(storage, id, PE_VALUES_LOCKED, NULL);
+        if (!policy || store->set_flags(storage, id, PE_INFOSET_LOCKED, 0u) != 0)
+            goto cleanup;
+        for (size_t c = 0u; c < DUO_COMBOS; ++c)
+        {
+            policy[c] = 1.0;
+            policy[DUO_COMBOS + c] = 0.0;
+        }
+    }
+    if (ops->begin_iteration(&ctx, 1u) != 0 ||
+        ops->run_iteration(&ctx, &batch) != 0 ||
+        ops->end_iteration(&ctx, 1u) != 0)
+        goto cleanup;
+    {
+        pe_infoset_id_t ids[3] = {store->find(storage, UINT64_C(1)),
+                                 store->find(storage, UINT64_C(11)),
+                                 store->find(storage, UINT64_C(10))};
+        double *outputs[3] = {root_delta, sibling_delta, locked_delta};
+        unsigned found = 0u;
+        for (size_t g = 0u; g < batch.soa.group_count; ++g)
+            for (unsigned k = 0u; k < 3u; ++k)
+                if (batch.soa.groups[g].infoset == ids[k] &&
+                    batch.soa.groups[g].actions == 2u &&
+                    batch.soa.groups[g].combos == DUO_COMBOS)
+                {
+                    memcpy(outputs[k], batch.soa.deltas + batch.soa.groups[g].offset,
+                           2u * DUO_COMBOS * sizeof(double));
+                    found |= 1u << k;
+                }
+        if (found != 7u)
+            goto cleanup;
+    }
+    result = 0;
+cleanup:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    if (storage)
+        store->destroy(storage);
+    return result;
+}
+
+static void test_locked_descendant(void)
+{
+    double root_before[2 * DUO_COMBOS], sibling_before[2 * DUO_COMBOS];
+    double child_before[2 * DUO_COMBOS], root_after[2 * DUO_COMBOS];
+    double sibling_after[2 * DUO_COMBOS], child_after[2 * DUO_COMBOS];
+    double change = 0.0, free_signal = 0.0;
+    CHECK(duo_lock_run(0, root_before, sibling_before, child_before) == 0,
+          "unlocked descendant traversal failed");
+    CHECK(duo_lock_run(1, root_after, sibling_after, child_after) == 0,
+          "locked descendant traversal failed");
+    for (pe_combo_id_t h = 0u; h < DUO_COMBOS; ++h)
+    {
+        double value[2] = {0.0, 0.0}, mass = 0.0;
+        double root_prob = 0.15 + 0.07 * (double)h + 0.05;
+        for (pe_combo_id_t v = 0u; v < DUO_COMBOS; ++v)
+        {
+            if ((duo_mask(h) & duo_mask(v)) != 0u)
+                continue;
+            mass += 1.0;
+            value[0] += duo_payoff(h, v, &DUO_LEAVES[0][0]);
+            double prob = 0.15 + 0.07 * (double)v + 0.05 * (double)(UINT64_C(11) % 3u);
+            value[1] += prob * duo_payoff(h, v, &DUO_LEAVES[1][0]) +
+                        (1.0 - prob) * duo_payoff(h, v, &DUO_LEAVES[1][1]);
+        }
+        double node = root_prob * value[0] + (1.0 - root_prob) * value[1];
+        for (unsigned a = 0u; a < 2u; ++a)
+        {
+            size_t slot = (size_t)a * DUO_COMBOS + h;
+            CHECK(fabs(root_after[slot] - (value[a] - node)) < 1e-10,
+                  "free ancestor slot %zu has wrong counterfactual delta", slot);
+            CHECK(fabs(child_after[slot]) < 1e-12,
+                  "locked descendant slot %zu accumulated regret", slot);
+            CHECK(fabs(sibling_after[slot] - sibling_before[slot]) < 1e-10,
+                  "sibling slot %zu changed under unrelated lock", slot);
+            change += fabs(root_after[slot] - root_before[slot]);
+            free_signal += fabs(sibling_after[slot]);
+        }
+        CHECK(mass > 0.0, "fixture has no compatible opponent");
+    }
+    CHECK(change > 1e-8, "locking the descendant did not affect ancestor regrets");
+    CHECK(free_signal > 1e-8, "unlocked sibling emitted no regrets");
+}
+
 static void test_locked_strategy(void)
 {
     pe_vector_game_t game;
@@ -770,14 +887,57 @@ static void test_locked_strategy(void)
     CHECK(ops->end_iteration(&ctx, 1u) == 0,
           "locked iteration end failed");
 
-    /* Impossible per-combo totals must fail closed instead of being normalized. */
-    locked[0] = 0.9;
-    locked[3] = 0.2;
-    pe_update_batch_clear(&batch);
-    CHECK(ops->begin_iteration(&ctx, 2u) == 0,
-          "invalid-lock iteration begin failed");
-    CHECK(ops->run_iteration(&ctx, &batch) != 0,
-          "locked policy with a 1.1 probability sum was accepted");
+    /* Invalid per-combo policies must fail closed, including non-finite
+       values, illegal probabilities and missing mass in a single column. */
+    {
+        const double invalid[][2] = {
+            {0.9, 0.2}, {NAN, 0.2}, {INFINITY, 0.2},
+            {-0.1, 1.1}, {1.1, -0.1}, {0.0, 0.0}
+        };
+        for (size_t case_id = 0u; case_id < sizeof(invalid) / sizeof(invalid[0]);
+             ++case_id)
+        {
+            locked[0] = invalid[case_id][0];
+            locked[3] = invalid[case_id][1];
+            pe_update_batch_clear(&batch);
+            CHECK(ops->begin_iteration(&ctx, 2u) == 0,
+                  "invalid-lock iteration begin failed");
+            CHECK(ops->run_iteration(&ctx, &batch) != 0,
+                  "invalid locked column %zu was accepted", case_id);
+        }
+    }
+
+    /* A storage port with no flag reader cannot establish whether a policy
+       is locked. An advertised locked array must also be readable. */
+    {
+        pe_storage_ops_t incomplete = *storage_ops;
+        incomplete.get_flags = NULL;
+        CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) != 0,
+              "storage without a flag reader was accepted");
+        incomplete = *storage_ops;
+        incomplete.values_const = NULL;
+        CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) != 0,
+              "storage advertising locks without a reader was accepted");
+        incomplete = *storage_ops;
+        incomplete.value_arrays &= (uint8_t)~(1u << PE_VALUES_LOCKED);
+        incomplete.get_flags = NULL;
+        incomplete.values_const = NULL;
+        CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) == 0,
+              "unlocked-only legacy port was rejected");
+        incomplete = *storage_ops;
+        incomplete.value_arrays &= (uint8_t)~(1u << PE_VALUES_LOCKED);
+        CHECK(pe_traversal_ctx_set_storage(&ctx, &incomplete, storage) == 0,
+              "unlocked-only storage could not be injected");
+        locked[0] = 0.8;
+        locked[3] = 0.2;
+        pe_update_batch_clear(&batch);
+        CHECK(ops->begin_iteration(&ctx, 3u) == 0,
+              "unsupported-lock iteration begin failed");
+        CHECK(ops->run_iteration(&ctx, &batch) != 0,
+              "unadvertised locked array was accepted");
+        CHECK(pe_traversal_ctx_set_storage(&ctx, storage_ops, storage) == 0,
+              "restoring storage failed");
+    }
 
 cleanup:
     pe_update_batch_destroy(&batch);
@@ -790,6 +950,7 @@ int main(void)
     test_batch_lifetime();
     test_toy_tree();
     test_locked_strategy();
+    test_locked_descendant();
     test_combo_mass_matches_pairwise();
     test_combo_mass_rejects_failures();
     test_three_player_keeps_joint_compatibility();

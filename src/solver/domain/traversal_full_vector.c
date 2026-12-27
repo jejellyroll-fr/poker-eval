@@ -418,7 +418,9 @@ int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
                                  void *storage_self)
 {
     if (!ctx || !ctx->initialized || !storage || !storage_self ||
-        !storage->resolve || !storage->values)
+        !storage->resolve || !storage->values ||
+        (pe_storage_serves(storage, PE_VALUES_LOCKED) &&
+         (!storage->get_flags || !storage->values_const)))
         return -1;
     if (ctx->game == NULL ||
         ctx->game->combo_count > PE_COMBO_COUNT_MAX)
@@ -634,7 +636,11 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     if (strategy_locked)
     {
         size_t locked_len = 0u;
-        const double *locked = ctx->storage->values_const
+        /* A flag from an adapter that cannot serve a locked policy is
+           invalid. Never fall back to a callback or regret matching. */
+        const double *locked =
+            pe_storage_serves(ctx->storage, PE_VALUES_LOCKED) &&
+                ctx->storage->values_const
             ? ctx->storage->values_const(ctx->storage_self, infoset,
                                          PE_VALUES_LOCKED, &locked_len)
             : NULL;

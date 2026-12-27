@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "frozen_utc": "2026-12-26T10:48:57.900706+00:00",
+  "sources": [
+    "https://github.com/jejellyroll-fr/poker-eval/issues/789",
+    "https://github.com/jejellyroll-fr/poker-claims-lab/issues/43"
+  ],
+  "baseline_a": "440406daf739183937deeb073a1bd7309936ca7f",
+  "baseline_b": "4b9512f3b5604fa554ec74ae7cfdc63f02b0f337",
+  "units": "incremental big blinds from common baseline; no rake",
+  "analytic": {
+    "outside_flop": 3,
+    "outside_turn": 2,
+    "river_check": 0,
+    "river_bluff_fold": 10,
+    "river_bluff_call": -10,
+    "fold_percent": [
+      0,
+      40,
+      49,
+      50,
+      51,
+      55,
+      59,
+      60,
+      61,
+      64,
+      65,
+      66,
+      70,
+      80,
+      90,
+      100
+    ],
+    "optimal_actions": "all ties retained; evaluate off-path conditionally"
+  },
+  "textures": {
+    "weights": [
+      0.2,
+      0.8
+    ],
+    "uniform_fold": [
+      0.8,
+      0.8
+    ],
+    "heterogeneous_fold": [
+      0.4,
+      0.9
+    ],
+    "hidden_control": "single common action",
+    "additional_weights": [
+      [
+        0.8,
+        0.2
+      ],
+      [
+        0.5,
+        0.5
+      ]
+    ]
+  },
+  "plo": {
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "game": "HU PLO4 high, explicit bounded weighted ranges, ordered legal runouts, two hole and three board cards",
+    "rake": 0,
+    "require": "target check/check, check/check, check/pot and fold/call/raise if legal, earlier bets, sibling river and alternative river size; publish exact restrictions"
+  },
+  "modes": {
+    "A": "both players free",
+    "B": "only specified river policy fixed, both players free elsewhere",
+    "C": "legal Hero best response to opponent frozen at all decisions"
+  },
+  "tolerances": {
+    "rational": "exact equality",
+    "float": "absolute 1e-9 BB or probability for arithmetic, scale by max(1, abs(reference)) for relative comparison",
+    "cfr": "report residual and action gaps; no equilibrium certification without independent deviation bounds; target <=0.05 BB per player, otherwise partial"
+  },
+  "validation": "synthetic only; split calibration and held-out seeds before evaluating; report sample sizes, drift, downside and selection separately",
+  "independence": "no code or numerical output exchange until independent result hashes frozen; compare common cases only",
+  "restrictions": "no reserved campaign data, no proprietary sources, no CI or automation changes"
+}

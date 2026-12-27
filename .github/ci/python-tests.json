@@ -1,6 +1,20 @@
 {
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
+    {
+      "path": "tests/test_node_lock_plo4_modes.py",
+      "owner": "standalone",
+      "allow_skips": 1,
+      "skip_match": ["scipy is optional"],
+      "reason": "The sequence-form LP test requires optional scipy."
+    },
+    {
+      "path": "tests/test_node_lock_review_guards.py",
+      "owner": "standalone",
+      "allow_skips": 1,
+      "skip_match": ["scipy is optional"],
+      "reason": "The frozen-policy test requires optional scipy."
+    },
     {"path": "scripts/ci/tests/test_change_impact.py", "owner": "workflow", "workflow": ".github/workflows/licensing-inventory.yml", "mentions": "scripts/ci/tests/test_change_impact.py", "reason": "shadow-mode planner: kept out of the required Linux GCC step"},
     {
       "path": "tests/test_licensing_inventory.py",
