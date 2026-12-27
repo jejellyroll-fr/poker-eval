@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import os
 import signal
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -164,15 +167,18 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
             working_directory = directory if stable_build else executable.parent
             # Pass the validated native option explicitly and launch the resolved
             # executable directly, with no shell or path search.
-            options = {"cwd": str(working_directory), "env": env, "shell": False,
-                       "stdout": asyncio.subprocess.PIPE, "stderr": asyncio.subprocess.PIPE,
-                       "start_new_session": os.name == "posix"}
             if arguments[0] == "--board":
                 process = await asyncio.create_subprocess_exec(
-                    str(executable), "--board", *arguments[1:], **options)
+                    str(executable), "--board", *arguments[1:], cwd=str(working_directory),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                    start_new_session=os.name == "posix")
             else:
                 process = await asyncio.create_subprocess_exec(
-                    str(executable), "--tree-manifest", *arguments[1:], **options)
+                    str(executable), "--tree-manifest", *arguments[1:], cwd=str(working_directory),
+                    env=env, shell=False, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                    start_new_session=os.name == "posix")
+            if process.stdout is None or process.stderr is None:
+                raise NativeProcessError("native output pipes unavailable")
             readers = [asyncio.create_task(_read_limited(process.stdout)),
                        asyncio.create_task(_read_limited(process.stderr))]
             stdout, _ = await asyncio.gather(*readers)
@@ -204,12 +210,15 @@ async def _execute(executable: Path, directory: Path, arguments: list[str],
             # prevent process.wait() from completing on output overflow.
             try:
                 await asyncio.wait_for(
-                    asyncio.gather(_discard(process.stdout), _discard(process.stderr), process.wait()),
+                    asyncio.gather(*(_discard(stream) for stream in (process.stdout, process.stderr)
+                                     if stream is not None), process.wait()),
                     timeout=5,
                 )
             except TimeoutError:
                 # A detached descendant may still hold a pipe open.
-                process._transport.close()
+                transport = getattr(process, "_transport", None)
+                if transport is not None:
+                    transport.close()
 
 
 def run_native_process(command: Sequence[str], *, timeout: float,
@@ -261,3 +270,80 @@ def run_native_process(command: Sequence[str], *, timeout: float,
 def run_native_json(command: Sequence[str], *, timeout: float,
                     cwd: Path | None = None) -> dict[str, Any]:
     return strict_json(run_native_process(command, timeout=timeout, cwd=cwd).stdout)
+
+
+_REFERENCE_OPTIONS = (
+    "--board", "--range0", "--range1", "--pot", "--stack", "--invested",
+    "--big-blind", "--min-raise", "--first-to-act", "--bet-fractions",
+    "--raise-fractions", "--iterations", "--exploitability-interval",
+    "--seed", "--algorithm", "--tree-manifest", "--frozen-strategy", "--output",
+)
+
+
+@contextmanager
+def verified_reference_lane(binary: bytes, expected_sha256: str):
+    """Keep one private executable snapshot and verify it around every invocation."""
+    def digest(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
+
+    if not isinstance(binary, bytes) or digest(binary) != expected_sha256:
+        raise NativeProcessError("reference executable identity mismatch")
+    with tempfile.TemporaryDirectory(prefix="verified-reference-lane-") as directory:
+        private = Path(directory).resolve()
+        executable = private / ("pe-plo4-lane-a.exe" if os.name == "nt" else "pe-plo4-lane-a")
+        executable.write_bytes(binary)
+        executable.chmod(0o700)
+
+        def metadata(path: Path) -> tuple[int, int, int, int, int]:
+            stat = path.stat()
+            return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+        executable_metadata = metadata(executable)
+        directory_metadata = metadata(private)
+
+        def verify() -> None:
+            try:
+                unchanged = (not executable.is_symlink() and executable.is_file()
+                             and metadata(executable) == executable_metadata
+                             and metadata(private) == directory_metadata
+                             and digest(executable.read_bytes()) == expected_sha256
+                             and metadata(executable) == executable_metadata
+                             and metadata(private) == directory_metadata)
+            except OSError as error:
+                raise NativeProcessError("reference executable changed") from error
+            if not unchanged:
+                raise NativeProcessError("reference executable changed")
+
+        def invoke(arguments: Sequence[str], *, output_dir: Path, timeout: float) -> NativeResult:
+            if (isinstance(arguments, (str, bytes))
+                    or len(arguments) != 2 * len(_REFERENCE_OPTIONS)
+                    or tuple(arguments[::2]) != _REFERENCE_OPTIONS
+                    or any(not isinstance(v, str) or not v or chr(0) in v
+                           for v in arguments)
+                    or any(v.startswith("-") for v in arguments[1::2])):
+                raise NativeProcessError("invalid reference arguments")
+            board = arguments[1]
+            cards = [board[i:i + 2] for i in range(0, len(board), 2)]
+            if (len(board) != 10 or len(set(cards)) != 5
+                    or any(c[0] not in "23456789TJQKA" or c[1] not in "cdhs" for c in cards)):
+                raise NativeProcessError("invalid reference board")
+            if not isinstance(timeout, (float, int)) or not math.isfinite(timeout) or timeout <= 0:
+                raise NativeProcessError("invalid reference timeout")
+            root = output_dir.resolve(strict=True)
+            for value in arguments[-5::2]:
+                path = Path(value)
+                if (not path.is_absolute() or path.parent != root or path.is_symlink()
+                        or path.exists() or path.suffix != ".json"):
+                    raise NativeProcessError("invalid reference output path")
+            verify()
+            try:
+                return asyncio.run(_execute(executable, root, list(arguments),
+                                            {"LANG": "C", "LC_ALL": "C"}, timeout))
+            finally:
+                verify()
+
+        verify()
+        try:
+            yield invoke
+        finally:
+            verify()
