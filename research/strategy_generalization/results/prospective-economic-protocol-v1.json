@@ -1,0 +1,86 @@
+{
+  "acceptance": {
+    "interpretation": "descriptive bounded synthetic evaluation; four contexts cannot support a population or real-world profitability claim",
+    "minimum_context_count_for_generalization_claim": 0,
+    "no_final_test_model_or_candidate_selection": true,
+    "population_profitability_claim": "unsupported",
+    "report_all_contexts_individually": true,
+    "require_native_and_independent_ev_agreement": true,
+    "require_no_overlap_by_board_isomorphism_or_range_family": true
+  },
+  "candidate_generation": {
+    "checkpoint_selection": "fixed by fixture and seed before run",
+    "families": [
+      "constant legal-action baselines",
+      "native solver average policy",
+      "target-fitted category argmax (in-sample control only)",
+      "full certified transfer",
+      "frozen semantic hybrid rule",
+      "blocker-blind and nuts-only controls when supported"
+    ],
+    "training_on_validation_or_final_test": false,
+    "tuning_budget": 0
+  },
+  "context_manifest": [
+    {
+      "board_suit_isomorphism_key": "3c7d9hJsKd",
+      "context_id": "development-river-a",
+      "range_spec_sha256": "e9b30464217ed874440d2be66ac4214e0f1775660dd97f21a03fd15670cfc37e",
+      "seed": 4101,
+      "split": "development",
+      "tree_spec_sha256": "61072c3f4765b5ae0b658e956b56317dad654c039a8ed79e47f35d93802249d9"
+    },
+    {
+      "board_suit_isomorphism_key": "4c8dAhQsTs",
+      "context_id": "development-river-b",
+      "range_spec_sha256": "1e15d67305dbef114d0b52ec02d9b750c62b27263ea833ed55daab6b25618025",
+      "seed": 4102,
+      "split": "development",
+      "tree_spec_sha256": "c77954963fa69236478eb8a6d0c841786889799fd31e2b7bb375d2d1bbf9e06b"
+    },
+    {
+      "board_suit_isomorphism_key": "2c6d9hAdKs",
+      "context_id": "validation-river-a",
+      "range_spec_sha256": "3ad5dbde7d6da42cf5c2c912a7ea15fa16206c74ccdb9aea2f2d884083793e0c",
+      "seed": 4201,
+      "split": "validation",
+      "tree_spec_sha256": "a86300fb7bcba5483f1643305b0b34b69b22a137a0fced0455eb0e62cecbf672"
+    },
+    {
+      "board_suit_isomorphism_key": "2c5d8hJsQc",
+      "context_id": "final-test-river-a",
+      "range_spec_sha256": "e4f1ecebb4837c9a5c5e42c426289c58637ba67de3c4026b0169c32f7ce3f4bb",
+      "seed": 4301,
+      "split": "final_test",
+      "tree_spec_sha256": "2139cff3a3c1712ece9c39af48cb8ed70f0b617fe10ed002f79fd46d653d9cdf"
+    }
+  ],
+  "execution_status": "NOT EXECUTED",
+  "fixture_path": "research/strategy_generalization/fixtures/prospective-economic-heldout-v1.json",
+  "fixture_sha256": "0ba52cccd8d7b0b284fe09da2927e6115fa49f217d7a076e0e2852d7bfb68b8c",
+  "freeze_before_solver_or_candidate_evaluation": true,
+  "frozen_semantic_rule": {
+    "fallback": "retain the frozen target category-argmax distribution when semantic mapping is absent",
+    "literal_node_ids_or_private_card_strings_used": false,
+    "replacement": "copy the frozen donor policy's complete action distribution for selected combos",
+    "rule_id": "river-quads-check-to-half-pot-transfer-v1",
+    "scope": "hero's first-to-act river decision with both check and 0.5-pot bet legal",
+    "selector": "all hero combos whose exact Omaha made-hand category is quads or better"
+  },
+  "metrics": [
+    "fixed-opponent root EV in chips",
+    "worst-case regret over declared frozen models",
+    "EV degradation against frozen solver reference",
+    "coverage and abstention",
+    "decision flips and intervention count",
+    "native NashConv only where exact BR certification is supported"
+  ],
+  "outcomes_inspected_before_freeze": false,
+  "protocol_id": "plo4-semantic-hybrid-heldout-v1",
+  "schema": "pe-555-prospective-economic-protocol/v1",
+  "splits": {
+    "development": 2,
+    "final_test": 1,
+    "validation": 1
+  }
+}

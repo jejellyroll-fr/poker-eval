@@ -1,0 +1,38 @@
+{
+  "schema": "pe-plo4-river-tree/v1",
+  "version": 1,
+  "seats": 2,
+  "board": "Kc,Jd,4h,Kh,Qs",
+  "big_blind": 2,
+  "pot": 70,
+  "invested": [0, 0],
+  "stacks": [100, 100],
+  "first_to_act": 0,
+  "rake": {"fraction": 0, "cap": 0, "scope": "contested showdown pot"},
+  "bet_fractions": [0.5],
+  "raise_fractions": [],
+  "min_raise": 2,
+  "pot_limit": true,
+  "rounding_chip": 0,
+  "reopening": "full-raise-only",
+  "short_all_in": true,
+  "all_in_action": false,
+  "raise_cap": 0,
+  "tree_hash": "sha256:7b33508116157ab8141e4de4b0f1e7136206ecab6ba0f0ba28009d4a1926250a",
+  "tree_nodes": {"total": 9, "decisions": 4, "terminals": 5, "max_actions": 2},
+  "ranges": [
+    {"player": 0, "declared_combos": 4, "live_combos": 4, "declared_weight_sum": 2.75, "positive_weight_sum": 2.75, "hash": "sha256:a95ee4f365471e777ef030205d85c9c10d9a378a70976131aba748d4d0534fd3"},
+    {"player": 1, "declared_combos": 4, "live_combos": 4, "declared_weight_sum": 2.75, "positive_weight_sum": 2.75, "hash": "sha256:b7d61fee5ce869e61a5519f05275553ea2d88041fefc61f7c56cbdd09b5c7355"}
+  ],
+  "nodes": [
+    {"id": 0, "path": "r", "terminal": false, "player": 0, "pot": 70, "to_call": 0, "stacks": [100, 100], "round_contrib": [0, 0], "invested": [0, 0], "min_raise": 2, "actions": [{"id": "check", "kind": "check", "amount": 0, "to": 0, "size_fraction": null, "all_in": false, "child": 1}, {"id": "bet:0.5", "kind": "bet", "amount": 35, "to": 35, "size_fraction": 0.5, "all_in": false, "child": 6}]},
+    {"id": 1, "path": "r/check", "terminal": false, "player": 1, "pot": 70, "to_call": 0, "stacks": [100, 100], "round_contrib": [0, 0], "invested": [0, 0], "min_raise": 2, "actions": [{"id": "check", "kind": "check", "amount": 0, "to": 0, "size_fraction": null, "all_in": false, "child": 2}, {"id": "bet:0.5", "kind": "bet", "amount": 35, "to": 35, "size_fraction": 0.5, "all_in": false, "child": 3}]},
+    {"id": 2, "path": "r/check/check", "terminal": true, "terminal_kind": "showdown", "winner": null, "pot": 70, "invested": [0, 0], "rake": 0, "payoff": null},
+    {"id": 3, "path": "r/check/bet:0.5", "terminal": false, "player": 0, "pot": 105, "to_call": 35, "stacks": [100, 65], "round_contrib": [0, 35], "invested": [0, 35], "min_raise": 35, "actions": [{"id": "fold", "kind": "fold", "amount": 0, "to": 0, "size_fraction": null, "all_in": false, "child": 4}, {"id": "call", "kind": "call", "amount": 35, "to": 35, "size_fraction": null, "all_in": false, "child": 5}]},
+    {"id": 4, "path": "r/check/bet:0.5/fold", "terminal": true, "terminal_kind": "fold", "winner": 1, "pot": 105, "invested": [0, 35], "rake": 0, "payoff": [-0, 70]},
+    {"id": 5, "path": "r/check/bet:0.5/call", "terminal": true, "terminal_kind": "showdown", "winner": null, "pot": 140, "invested": [35, 35], "rake": 0, "payoff": null},
+    {"id": 6, "path": "r/bet:0.5", "terminal": false, "player": 1, "pot": 105, "to_call": 35, "stacks": [65, 100], "round_contrib": [35, 0], "invested": [35, 0], "min_raise": 35, "actions": [{"id": "fold", "kind": "fold", "amount": 0, "to": 0, "size_fraction": null, "all_in": false, "child": 7}, {"id": "call", "kind": "call", "amount": 35, "to": 35, "size_fraction": null, "all_in": false, "child": 8}]},
+    {"id": 7, "path": "r/bet:0.5/fold", "terminal": true, "terminal_kind": "fold", "winner": 0, "pot": 105, "invested": [35, 0], "rake": 0, "payoff": [70, -0]},
+    {"id": 8, "path": "r/bet:0.5/call", "terminal": true, "terminal_kind": "showdown", "winner": null, "pot": 140, "invested": [35, 35], "rake": 0, "payoff": null}
+  ]
+}

@@ -4,6 +4,11 @@ engines:
     language: c
 
 exclude_paths:
+  # Frozen native reference runners use SHA-256-verified executables and
+  # shell=False. Their source hashes and subprocess contracts are checked by
+  # test_frozen_native_reference_security. Preserve the frozen source bytes.
+  - "research/strategy_generalization/run_prospective_economic_v2_reference_generation.py"
+  - "research/strategy_generalization/run_prospective_economic_v3_references.py"
   - "tests/**"
   - "src/examples/**"
   - "src/benchmarks/**"
