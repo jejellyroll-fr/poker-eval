@@ -174,5 +174,7 @@ contract. The adapter does not certify population validity, global
 exploitability, full-tree equilibrium quality or transfer to other games. The
 hash binds the explicit mapping but does not prove semantic equivalence,
 including identity mappings, the `2 -> 3` mapping to the four-action v3 target,
-and the zero held-out regret on covered v3 profile-1 rows with partial coverage. Incompatible contexts remain unsupported. Real LLM
-candidate-generation evidence remains outstanding for #555.
+and the zero held-out regret on covered v3 profile-1 rows with partial
+coverage. Independent review of the mapping-dependent conclusions remains
+pending; incompatible contexts remain unsupported. Real LLM candidate-
+generation evidence remains outstanding for #555.
