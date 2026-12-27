@@ -1,0 +1,644 @@
+{
+  "candidate_selection_or_mixture_fit": false,
+  "context_count": 5,
+  "development_only": true,
+  "final_test_outcome_artifacts_read_or_evaluated": false,
+  "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+  "native_reference_run_manifest_sha256": "ea0fae82c29ca9db623df2872aee26d140149590b5df7a8ec25fb7f7e7798bea",
+  "protocol_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+  "results": [
+    {
+      "actions": {
+        "bet_100": {
+          "action_id": "bet:1",
+          "br_gap_chips": [
+            0.5819576385986949,
+            0.13551527391688153
+          ],
+          "candidate_policy_hash": "sha256:37b75558df3bb8a794a2ec2d93587f0d5062fe42b9e920384fafb3f005ab09a9",
+          "candidate_profile_sha256": "5375155592e63284c76fbba65a0c94ea4548abf80767ca305f6ffb0ec304855e",
+          "combo_ledger": [
+            {
+              "action_id": "bet:1",
+              "compatible_opponent_combo_count": 3,
+              "compatible_opponent_weight": 3.0,
+              "conditional_ev_chips": 100.13551527391688,
+              "hero_combo": "KcKhTcTh",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 3.0,
+              "opponent_response_probabilities": {
+                "call": 0.0013551527391688154,
+                "fold": 0.9986448472608312
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.13551527391688,
+            -0.13551527391688153
+          ],
+          "independent_oracle_max_abs_delta_chips": 0.0,
+          "nashconv_chips": 0.7174729125155764
+        },
+        "bet_50": {
+          "action_id": "bet:0.5",
+          "br_gap_chips": [
+            0.6497152755571278,
+            0.06775763695844077
+          ],
+          "candidate_policy_hash": "sha256:429da5629f411314a129bb029ca435d1167f9ff5cb05e61718759585a76512fa",
+          "candidate_profile_sha256": "c559c0cbd3316c5fc94dfb3673fb9fc71e83717f56e345a962a31a1525ffa07e",
+          "combo_ledger": [
+            {
+              "action_id": "bet:0.5",
+              "compatible_opponent_combo_count": 3,
+              "compatible_opponent_weight": 3.0,
+              "conditional_ev_chips": 100.06775763695845,
+              "hero_combo": "KcKhTcTh",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 3.0,
+              "opponent_response_probabilities": {
+                "call": 0.0013551527391688154,
+                "fold": 0.9986448472608312
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.06775763695845,
+            -0.06775763695844077
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.7174729125155686
+        },
+        "check": {
+          "action_id": "check",
+          "br_gap_chips": [
+            0.000939961433090275,
+            0.7165329510824937
+          ],
+          "candidate_policy_hash": "sha256:6cf34ba905bc319ddc1a4bc4b1a9b6f06a8b291971dec809db513233bb01a35e",
+          "candidate_profile_sha256": "da8a14b0b08418bf4fb541a51abf499f20133ad4e57d691e1a166a5f06f82508",
+          "combo_ledger": [
+            {
+              "action_id": "check",
+              "compatible_opponent_combo_count": 3,
+              "compatible_opponent_weight": 3.0,
+              "conditional_ev_chips": 100.71653295108251,
+              "hero_combo": "KcKhTcTh",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 3.0,
+              "opponent_response_probabilities": {
+                "bet:0.5": 0.012542587931419514,
+                "bet:1": 0.0009034351594458765,
+                "check": 0.9865539769091347
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.71653295108248,
+            -0.7165329510824937
+          ],
+          "independent_oracle_max_abs_delta_chips": 2.842170943040401e-14,
+          "nashconv_chips": 0.717472912515584
+        }
+      },
+      "bet_minus_check_ev_chips": -0.6487753141240375,
+      "candidate_or_mixture_selection_performed": false,
+      "context_id": "development-board-a-high-removal",
+      "heldout_outcome_artifacts_read_or_evaluated": false,
+      "hero_seat": 0,
+      "identities": {
+        "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+        "manifest_bytes_sha256": "d66439875ec36799ec601509dceecf26ce9f3fac6ecefc1a21a5676c88d9755f",
+        "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+        "preregistration_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+        "range_hashes": [
+          "sha256:309a739d3d5bd9c6dc865ed523c5c059325c0d762462897cee5683ae9895c9e8",
+          "sha256:e0b5fa3073ceee4e31f99c69e590ff374e0f0ac3d4bdb0c29d06ef32173140c7"
+        ],
+        "source_sha256": {
+          "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+          "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+          "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+          "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+          "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+        },
+        "target_policy_hash": "sha256:e151e4de365327e8d8acc380fd2ffe8a8f03ae1b1be615996d72bdcb408905ba",
+        "target_profile_bytes_sha256": "6ba8c03814d725d505cfbcdf31a50b321c2d8d2854f7edea490a927a02a08847",
+        "tree_hash": "sha256:2017b28b6707d09f8dc5d0a5126dc822b6f1505a380f6a0547ef872a263fd68a"
+      },
+      "opponent_seat": 1,
+      "schema": "pe-555-development-root-action-evaluation/v1",
+      "split": "development"
+    },
+    {
+      "actions": {
+        "bet_100": {
+          "action_id": "bet:1",
+          "br_gap_chips": [
+            0.5819576385987091,
+            0.13551527391688153
+          ],
+          "candidate_policy_hash": "sha256:94aa22e9f38bd40f3b1a7e35dd653b96bb8ec0678503d265814c43027d8b983f",
+          "candidate_profile_sha256": "e1b58b0fd1d0f219d9e91eae1912a812c6a31bdfaa12f57217e7e0efc0678917",
+          "combo_ledger": [
+            {
+              "action_id": "bet:1",
+              "compatible_opponent_combo_count": 6,
+              "compatible_opponent_weight": 6.0,
+              "conditional_ev_chips": 100.13551527391688,
+              "hero_combo": "KcKh4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 6.0,
+              "opponent_response_probabilities": {
+                "call": 0.001355152739168815,
+                "fold": 0.998644847260831
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.13551527391687,
+            -0.13551527391688153
+          ],
+          "independent_oracle_max_abs_delta_chips": 0.0,
+          "nashconv_chips": 0.7174729125155906
+        },
+        "bet_50": {
+          "action_id": "bet:0.5",
+          "br_gap_chips": [
+            0.649715275557142,
+            0.06775763695844077
+          ],
+          "candidate_policy_hash": "sha256:c6314d6760c66796035f2208fdd927c0572b59becf859894d2b2183955fc5db6",
+          "candidate_profile_sha256": "0a31518e9e69c98f3c6523b750c2f4af7900b561994ec211d8fce35ebb2b2ae0",
+          "combo_ledger": [
+            {
+              "action_id": "bet:0.5",
+              "compatible_opponent_combo_count": 6,
+              "compatible_opponent_weight": 6.0,
+              "conditional_ev_chips": 100.06775763695845,
+              "hero_combo": "KcKh4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 6.0,
+              "opponent_response_probabilities": {
+                "call": 0.001355152739168815,
+                "fold": 0.998644847260831
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.06775763695843,
+            -0.06775763695844077
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.7174729125155828
+        },
+        "check": {
+          "action_id": "check",
+          "br_gap_chips": [
+            0.000939961433090275,
+            0.7165329510824937
+          ],
+          "candidate_policy_hash": "sha256:cc23607afe42804bd7621b24ea603a2a65b2ff7ff8442e352a185362be8bed50",
+          "candidate_profile_sha256": "d0b63c4d5c5aa3d087da2c1c4322d3997ae3e92e1e7f6f742528a3a0a0bbf707",
+          "combo_ledger": [
+            {
+              "action_id": "check",
+              "compatible_opponent_combo_count": 6,
+              "compatible_opponent_weight": 6.0,
+              "conditional_ev_chips": 100.71653295108251,
+              "hero_combo": "KcKh4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 6.0,
+              "opponent_response_probabilities": {
+                "bet:0.5": 0.012542587931419514,
+                "bet:1": 0.0009034351594458767,
+                "check": 0.9865539769091347
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.71653295108248,
+            -0.7165329510824937
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.717472912515584
+        }
+      },
+      "bet_minus_check_ev_chips": -0.6487753141240518,
+      "candidate_or_mixture_selection_performed": false,
+      "context_id": "development-board-a-low-removal",
+      "heldout_outcome_artifacts_read_or_evaluated": false,
+      "hero_seat": 0,
+      "identities": {
+        "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+        "manifest_bytes_sha256": "0385d5057ce74bf97b47b37201f35ddf885986165d2fd098304c03cb11bcd921",
+        "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+        "preregistration_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+        "range_hashes": [
+          "sha256:81b3df978b1e43f614b5c2b46fea005cea4fc4c2f01e72507e695e01c075811e",
+          "sha256:e0b5fa3073ceee4e31f99c69e590ff374e0f0ac3d4bdb0c29d06ef32173140c7"
+        ],
+        "source_sha256": {
+          "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+          "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+          "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+          "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+          "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+        },
+        "target_policy_hash": "sha256:5fea078237ed7833b4d47d900a187d4641f70f8a289e08be5235db8cde3b7007",
+        "target_profile_bytes_sha256": "277f95b0801e019690f48af1fad269eca7ec680c6111cfa176f7f612ac5fbfdc",
+        "tree_hash": "sha256:2017b28b6707d09f8dc5d0a5126dc822b6f1505a380f6a0547ef872a263fd68a"
+      },
+      "opponent_seat": 1,
+      "schema": "pe-555-development-root-action-evaluation/v1",
+      "split": "development"
+    },
+    {
+      "actions": {
+        "bet_100": {
+          "action_id": "bet:1",
+          "br_gap_chips": [
+            0.5819576385986931,
+            0.13551527391688153
+          ],
+          "candidate_policy_hash": "sha256:8ea0272242258780c079df43d4fca60588b4f91c2f271ae91498604abab93a0c",
+          "candidate_profile_sha256": "08ee2035f893a34082787f95778513041134680fd3faa001109b433f9c5cbd18",
+          "combo_ledger": [
+            {
+              "action_id": "bet:1",
+              "compatible_opponent_combo_count": 4,
+              "compatible_opponent_weight": 4.0,
+              "conditional_ev_chips": 100.13551527391688,
+              "hero_combo": "QhQsTcTd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 4.0,
+              "opponent_response_probabilities": {
+                "call": 0.0013551527391688152,
+                "fold": 0.9986448472608311
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.13551527391688,
+            -0.13551527391688153
+          ],
+          "independent_oracle_max_abs_delta_chips": 0.0,
+          "nashconv_chips": 0.7174729125155747
+        },
+        "bet_50": {
+          "action_id": "bet:0.5",
+          "br_gap_chips": [
+            0.6497152755571349,
+            0.06775763695844077
+          ],
+          "candidate_policy_hash": "sha256:a3a43d9f9367174a657b8cebc9342c58500ab4126745a1ba61dacd0fcc793c96",
+          "candidate_profile_sha256": "9850593aaedb30d8f1948a4a8cb00a3ca4cd98ba6962aed455040318ab86264f",
+          "combo_ledger": [
+            {
+              "action_id": "bet:0.5",
+              "compatible_opponent_combo_count": 4,
+              "compatible_opponent_weight": 4.0,
+              "conditional_ev_chips": 100.06775763695845,
+              "hero_combo": "QhQsTcTd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 4.0,
+              "opponent_response_probabilities": {
+                "call": 0.0013551527391688152,
+                "fold": 0.9986448472608311
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.06775763695843,
+            -0.06775763695844077
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.7174729125155757
+        },
+        "check": {
+          "action_id": "check",
+          "br_gap_chips": [
+            0.0009399614330725115,
+            0.7165329510824938
+          ],
+          "candidate_policy_hash": "sha256:a43a7f1f3f6a116ba6e230d9cfcef31e51b40569ff9e1dda135bf94546042dff",
+          "candidate_profile_sha256": "378c1ea1d52d5cb0af7af9925ea58c84015d93d12388a937e67083434635799f",
+          "combo_ledger": [
+            {
+              "action_id": "check",
+              "compatible_opponent_combo_count": 4,
+              "compatible_opponent_weight": 4.0,
+              "conditional_ev_chips": 100.71653295108251,
+              "hero_combo": "QhQsTcTd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 4.0,
+              "opponent_response_probabilities": {
+                "bet:0.5": 0.012542587931419514,
+                "bet:1": 0.0009034351594458766,
+                "check": 0.9865539769091347
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.7165329510825,
+            -0.7165329510824938
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.7174729125155663
+        }
+      },
+      "bet_minus_check_ev_chips": -0.648775314124066,
+      "candidate_or_mixture_selection_performed": false,
+      "context_id": "development-board-b-high-removal",
+      "heldout_outcome_artifacts_read_or_evaluated": false,
+      "hero_seat": 0,
+      "identities": {
+        "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+        "manifest_bytes_sha256": "3d59ce42878ceee78d1f350843a3a1560f9fa9fae5e0ed8cf47a8c0e7ffff926",
+        "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+        "preregistration_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+        "range_hashes": [
+          "sha256:de335a2b4e3b8d44ff89f96ba11268e9b8db56c31354e38bbeb9c1f517cbbfa6",
+          "sha256:e1e4ca541b0ddff876b12f19b883454ad62aa1bae2466ad287cca36f4f1be06d"
+        ],
+        "source_sha256": {
+          "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+          "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+          "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+          "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+          "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+        },
+        "target_policy_hash": "sha256:924ce2d57074ac5f8844aa6ac1d8ddbca4adb96fab5eda7565b81da321a52132",
+        "target_profile_bytes_sha256": "93c8af248f7322da6a4cd1a0dcb2af36a1608f74aa3f7787cc9177e9eb524f70",
+        "tree_hash": "sha256:2017b28b6707d09f8dc5d0a5126dc822b6f1505a380f6a0547ef872a263fd68a"
+      },
+      "opponent_seat": 1,
+      "schema": "pe-555-development-root-action-evaluation/v1",
+      "split": "development"
+    },
+    {
+      "actions": {
+        "bet_100": {
+          "action_id": "bet:1",
+          "br_gap_chips": [
+            0.5819576385987233,
+            0.13551527391688153
+          ],
+          "candidate_policy_hash": "sha256:2dddc4e181ba85b539b0cabe612d87c2164d58ee1fc22c58166de0cdb10e58a0",
+          "candidate_profile_sha256": "f9b074419ae9d3b4d3d616a6fd3606b27f1c665245d1debbff1222b5a4832c3f",
+          "combo_ledger": [
+            {
+              "action_id": "bet:1",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 100.13551527391688,
+              "hero_combo": "QhQs4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "call": 0.001355152739168815,
+                "fold": 0.9986448472608311
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.13551527391687,
+            -0.13551527391688153
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.7174729125156049
+        },
+        "bet_50": {
+          "action_id": "bet:0.5",
+          "br_gap_chips": [
+            0.6497152755571562,
+            0.06775763695844077
+          ],
+          "candidate_policy_hash": "sha256:bffdc9a7d8937531116dddce6a851984a68d3fc983615452beb9385ed128a5d5",
+          "candidate_profile_sha256": "3299f2d232e06994d871fcb33de66c43b2b10524054f46097bcad161a94dde8f",
+          "combo_ledger": [
+            {
+              "action_id": "bet:0.5",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 100.06775763695845,
+              "hero_combo": "QhQs4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "call": 0.001355152739168815,
+                "fold": 0.9986448472608311
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.06775763695843,
+            -0.06775763695844077
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 0.717472912515597
+        },
+        "check": {
+          "action_id": "check",
+          "br_gap_chips": [
+            0.0009399614330618533,
+            0.7165329510824938
+          ],
+          "candidate_policy_hash": "sha256:c1255a00241e9ca1dd90c3ac95bf0b1b77f8b3bfe91e5df531a11a9f28263d82",
+          "candidate_profile_sha256": "fdabf4b693ad81f3660760fe3928f15b9db8ff54a2c9f1662457e97e6bdfc9c4",
+          "combo_ledger": [
+            {
+              "action_id": "check",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 100.71653295108251,
+              "hero_combo": "QhQs4c5c",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "bet:0.5": 0.012542587931419515,
+                "bet:1": 0.0009034351594458767,
+                "check": 0.9865539769091348
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            100.71653295108253,
+            -0.7165329510824938
+          ],
+          "independent_oracle_max_abs_delta_chips": 2.842170943040401e-14,
+          "nashconv_chips": 0.7174729125155557
+        }
+      },
+      "bet_minus_check_ev_chips": -0.6487753141240944,
+      "candidate_or_mixture_selection_performed": false,
+      "context_id": "development-board-b-low-removal",
+      "heldout_outcome_artifacts_read_or_evaluated": false,
+      "hero_seat": 0,
+      "identities": {
+        "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+        "manifest_bytes_sha256": "bcba203e8149958358268418356f285958ee34a24cc5cadfd8d768e690127d2e",
+        "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+        "preregistration_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+        "range_hashes": [
+          "sha256:d57a5616d2fd9e092bbed68236f81f0d1c2539ad12b634ddca7f234f0fbe7a18",
+          "sha256:e1e4ca541b0ddff876b12f19b883454ad62aa1bae2466ad287cca36f4f1be06d"
+        ],
+        "source_sha256": {
+          "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+          "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+          "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+          "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+          "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+        },
+        "target_policy_hash": "sha256:bd0ea79f24199296eca16279cd1a98fc99c1d7dd4de3c7f62d7c5ed9811d81ca",
+        "target_profile_bytes_sha256": "2823e46743f0fed02db59ef9ee3f4f739331199b598181a56ce045200f60b5a9",
+        "tree_hash": "sha256:2017b28b6707d09f8dc5d0a5126dc822b6f1505a380f6a0547ef872a263fd68a"
+      },
+      "opponent_seat": 1,
+      "schema": "pe-555-development-root-action-evaluation/v1",
+      "split": "development"
+    },
+    {
+      "actions": {
+        "bet_100": {
+          "action_id": "bet:1",
+          "br_gap_chips": [
+            12.101439323954402,
+            0.15810115290303628
+          ],
+          "candidate_policy_hash": "sha256:b69a670d532398a7870f2aef4e3d795cd22ccaa53444d0360769b8eee1c860bd",
+          "candidate_profile_sha256": "59bbeea424b3a42ca1c10865ad2427a7150969750b71fc2099a21b8a74d69c94",
+          "combo_ledger": [
+            {
+              "action_id": "bet:1",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 50.15810115290303,
+              "hero_combo": "AhAsJcJd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "call": 0.3337850509130562,
+                "fold": 0.6662149490869437
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            50.15810115290304,
+            49.841898847096964
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 12.259540476857438
+        },
+        "bet_50": {
+          "action_id": "bet:0.5",
+          "br_gap_chips": [
+            1.050557223473021,
+            0.0978721422733102
+          ],
+          "candidate_policy_hash": "sha256:5716e53d8fd1664a2a138f3c540a7b914e77ae5733d76d1232eac072e6397842",
+          "candidate_profile_sha256": "08b4244af88fc7b8576f625d9debe95436e213645fd97ebb68e84fd8dcb7a061",
+          "combo_ledger": [
+            {
+              "action_id": "bet:0.5",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 61.20898325338442,
+              "hero_combo": "AhAsJcJd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "call": 0.3337850509130562,
+                "fold": 0.6662149490869437
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            61.208983253384424,
+            38.791016746615576
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 1.1484293657463311
+        },
+        "check": {
+          "action_id": "check",
+          "br_gap_chips": [
+            1.6558177190471781,
+            4.769069409404658
+          ],
+          "candidate_policy_hash": "sha256:fc69cb72ef09fb650171f8c148f755a53caf5f3f8627dea2100b56a75be74b4b",
+          "candidate_profile_sha256": "f1be816e48a17fa7e87ad49e6c0e492f9bff595fd13ac6f96f115eff59907f12",
+          "combo_ledger": [
+            {
+              "action_id": "check",
+              "compatible_opponent_combo_count": 9,
+              "compatible_opponent_weight": 9.0,
+              "conditional_ev_chips": 60.60372275781026,
+              "hero_combo": "AhAsJcJd",
+              "hero_combo_index": 0,
+              "hero_range_weight": 1.0,
+              "joint_compatible_mass": 9.0,
+              "opponent_response_probabilities": {
+                "bet:0.5": 0.08531875496558668,
+                "bet:1": 0.37655501484605064,
+                "check": 0.5381262301883627
+              }
+            }
+          ],
+          "exact_policy_value_chips": [
+            60.60372275781027,
+            39.39627724218973
+          ],
+          "independent_oracle_max_abs_delta_chips": 1.4210854715202004e-14,
+          "nashconv_chips": 6.424887128451836
+        }
+      },
+      "bet_minus_check_ev_chips": 0.6052604955741572,
+      "candidate_or_mixture_selection_performed": false,
+      "context_id": "development-negative",
+      "heldout_outcome_artifacts_read_or_evaluated": false,
+      "hero_seat": 0,
+      "identities": {
+        "fixture_sha256": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44",
+        "manifest_bytes_sha256": "2b849493a36f5867e77f1747f2a07382af4b1918cd89985a75aeace0f41da6ba",
+        "native_lane_binary_sha256": "d02c3cb44fe94d6906456d9559bbd2b020403df1ac46428837bbed77f5da6ba8",
+        "preregistration_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+        "range_hashes": [
+          "sha256:cff2754d8d6bcd4468ac17d74c95c2b171d1615ca80b6cfd25c096870305df32",
+          "sha256:2eba7640922b65cf905dd955c175e9fccd8dfb0a7f0f9a2a536d9c65560a635a"
+        ],
+        "source_sha256": {
+          "certifier_binary": "3ddbc0e5bc7ba5f7f1b6c10ff03186c5d938a6bbd2881786a5097e92ebcd757f",
+          "evaluator_source": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+          "fixed_opponent_oracle_source": "3477f4559b18ab10f82f618f1b21061a28d2765683d8febbc81170436d40f386",
+          "solver_profile_contract_source": "4abe62e42ba62a2e8fd5d96a1c627df861a6b2591672cde77131edd825f0a69a",
+          "solver_profile_rows_source": "91d63208b03e28a671d62706f0252d1602a52934ba1159e1db988045ee4f8ffd"
+        },
+        "target_policy_hash": "sha256:5b62977d8d8a3e9a79dd344a4c9c4c69641e61435ebec71aed8f3460e9864ed9",
+        "target_profile_bytes_sha256": "f33656b605aa07d52e58e360cbb3e4f6c1dc61d1694c586ab1c51a070828c224",
+        "tree_hash": "sha256:2017b28b6707d09f8dc5d0a5126dc822b6f1505a380f6a0547ef872a263fd68a"
+      },
+      "opponent_seat": 1,
+      "schema": "pe-555-development-root-action-evaluation/v1",
+      "split": "development"
+    }
+  ],
+  "runner_source_sha256": "6af6979548d8e43a9bf61056a4722509cd177de369625a25b208e36d4338e630",
+  "schema": "pe-555-prospective-economic-factorial-v3-development-evaluation/v1",
+  "validation_outcome_artifacts_read_or_evaluated": false
+}

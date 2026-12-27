@@ -1,0 +1,16 @@
+{
+  "development_evaluation_path": "research/strategy_generalization/results/prospective-economic-factorial-v3-development-evaluation-v1.json",
+  "development_evaluation_sha256": "2eaf54817940613f83488e43c542dfbcd3be57a408fda3c5b40333683089f09d",
+  "development_results_evaluator": "superseded",
+  "executed_with_replacement_evaluator": false,
+  "frozen_protocol_and_results_modified": false,
+  "protocol_path": "research/strategy_generalization/results/prospective-economic-factorial-protocol-v3.json",
+  "protocol_sha256": "62d7e80de0f504194c8899b7c29893a083b31fe2329f49e4c1b3136ebadd41bf",
+  "reason": "The single-context entry point did not compare the native tree and seat-ordered ranges with the frozen fixture. The batch entry point, which produced the development results, already did.",
+  "replacement_evaluator_source_sha256": "99073f164a351bfba41c01a7c3bbb7b5c6eaac19e7b6adfafa811cf5af93f912",
+  "schema": "pe-555-prospective-economic-factorial-v3-evaluator-supersession/v1",
+  "status": "NOT EXECUTABLE: protocol v3 binds the superseded evaluator; any further execution requires a new protocol generation frozen before it runs",
+  "superseded_evaluator_source_sha256": "eab80d860860183001bbab708edd093779d6c984c355bf0ea7c327aeb85d0709",
+  "supersession_generation": 1,
+  "validation_or_final_test_executed": false
+}

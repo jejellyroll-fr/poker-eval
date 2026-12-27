@@ -1,0 +1,5 @@
+policy,positive_context_count,equal_context_weighted_mean_ev_chips,delta_vs_strength_only_chips
+strength_only,4,100.067757636958,0.000000000000
+blocker_blind,4,100.067757636958,0.000000000000
+blocker_aware,4,100.392145294020,0.324387657062
+all_check_reference,4,100.716532951082,0.648775314124
