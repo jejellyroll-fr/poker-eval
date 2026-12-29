@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from fractions import Fraction as F
 
-from research.node_lock_wave1.plo4_best_response import _solve, best_response
+from research.node_lock_wave1.plo4_best_response import _solve, best_response, rank_five
 from research.node_lock_wave1.plo4_vector_control import evaluate
 
 
@@ -14,6 +14,14 @@ class LegalBestResponseTests(unittest.TestCase):
                 values = [_solve(locks, hero, hand, (F(1, 2), F(1, 2)),
                                  False, fixed_profile=True)[0] for hand in range(2)]
                 self.assertEqual(sum(values) / 2, expected if hero == 0 else -expected)
+
+    def test_independent_rank_categories_and_wheel(self):
+        def rank(cards):
+            return rank_five(tuple(cards.split()))
+        self.assertLess(rank("As 2s 3s 4s 5s"), rank("2h 3h 4h 5h 6h"))
+        self.assertGreater(rank("As Ah Ad Ac Ks"), rank("Ks Kh Kd As Ah"))
+        self.assertEqual(rank("As Kh Qd Jc 9s"), rank("Ah Kd Qc Js 9h"))
+        self.assertLess(rank("As 2h 3d 4c 5s"), rank("2h 3d 4c 5s 6h"))
 
     def test_showdown_mutation_breaks_independent_reference(self):
         locks = (F(4, 5), F(1, 5))
