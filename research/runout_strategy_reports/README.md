@@ -22,6 +22,14 @@ distribution, including every legal card and summing to one. For `flop_jobs`,
 provide targets keyed by job ID with a flop and nonnegative target weight.
 Identical retries are counted once and conflicting retries are refused.
 
+For `ordered_runout`, provide a flop, dead cards and a river decision
+template with the flop as its board. Row IDs are ordered `[turn, river]`
+pairs. Optional `turn_weights` maps cards to probabilities and
+`river_weights` maps each turn to a distribution over its legal rivers.
+Each distribution must cover its legal cards and sum to one. The report
+multiplies turn chance, conditional river chance and board-conditional reach
+once each. The reach must already account for any intervening actions.
+
 `reach` is conditional on the board and excludes the chance or target weight.
 The report multiplies them once and normalizes frequencies by total exposure.
 Missing policies, reach, mismatched identities and missing jobs are recorded
