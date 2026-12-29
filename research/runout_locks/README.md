@@ -32,3 +32,13 @@ Run the CTest targets `pe_ordered_river_manifest` and
 target is registered for shared-library builds. The extended synthetic pytest
 suite accepts `POKER_EVAL_SOLVER_LIBRARY` and `PE_WAVE2_LIBRARY` pointing to
 that library.
+
+For selective acceptance, set `Selection.accepted_buckets` to the exact
+bucket IDs approved for expansion. Every colliding bucket must be accepted.
+The existing `whole_buckets=True` accepts all colliding buckets. Neither
+option permits blocked cards. Unknown bucket IDs are rejected.
+
+The dry run reports additional rows, blocked rows and supplied mass per
+colliding bucket. Its `detached_native_preview` identifies shared infosets
+and missing combo slots that the native flag cannot isolate. A successful
+selection can therefore still be ineligible for native compilation.

@@ -93,6 +93,8 @@ class Selection:
     whole_buckets: bool = False
     # When supplied, identifies the actor's holding within known_hands.
     actor_known_hand: tuple[str, ...] = ()
+    # Prefer named acceptance when several abstract buckets collide.
+    accepted_buckets: tuple[str, ...] = ()
 
 
 def load_native_library(path: str):
@@ -310,6 +312,9 @@ def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
         raise ValueError("invalid texture ID")
     if len(set(selection.runouts)) != len(selection.runouts) or len(set(selection.combo_ids)) != len(selection.combo_ids):
         raise ValueError("duplicate runout or combo ID")
+    if (any(not isinstance(b, str) or not b for b in selection.accepted_buckets)
+            or len(set(selection.accepted_buckets)) != len(selection.accepted_buckets)):
+        raise ValueError("invalid or duplicate accepted bucket")
     for pair in selection.runouts:
         _cards(pair, 2)
     for action in selection.history:
@@ -426,7 +431,10 @@ def resolve(snapshot: Snapshot, selection: Selection,
         if (all_rows[i][0].turn, all_rows[i][0].river) not in legal
         or not private_compatible(all_rows[i][1].cards)
     }
-    refused = bool(extra and (not selection.whole_buckets or blocked_bucket_rows))
+    if set(selection.accepted_buckets) - bucket_actions.keys():
+        raise ValueError("accepted bucket is absent from snapshot")
+    accepted = buckets if selection.whole_buckets else set(selection.accepted_buckets)
+    refused = bool(extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
     if refused:
         selected = set()
     elif extra:
@@ -444,7 +452,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
     selected_mass = math.fsum(all_rows[i][1].weight for i in selected) if weight_known else None
     excluded_mass = math.fsum(c.weight for i, (_, c) in enumerate(all_rows) if i not in selected) if weight_known else None
     request = asdict(selection)
-    for field in ("runouts", "textures", "combo_ids", "dead"):
+    for field in ("runouts", "textures", "combo_ids", "dead", "accepted_buckets"):
         request[field] = sorted(request[field])
     request["known_hands"] = sorted(sorted(hand) for hand in request["known_hands"])
     request["actor_known_hand"] = sorted(request["actor_known_hand"])
@@ -457,6 +465,43 @@ def resolve(snapshot: Snapshot, selection: Selection,
         ({"decision": asdict(d) | {"combos": []}, "combo": asdict(c)} for d, c in all_rows),
         key=canonical_digest,
     )
+    additional_by_bucket = {}
+    for i in extra:
+        additional_by_bucket.setdefault(all_rows[i][0].bucket, []).append(i)
+    collision_details = []
+    for bucket in collisions:
+        additional = additional_by_bucket[bucket]
+        collision_details.append({
+            "bucket": bucket, "accepted": bucket in accepted,
+            "additional_rows": len(additional),
+            "blocked_rows": sum(i in blocked_bucket_rows for i in additional),
+            "additional_mass": (math.fsum(all_rows[i][1].weight for i in additional)
+                                if weight_known else None),
+        })
+    # The detached v3 backend locks an entire infoset. Preview any shared
+    # slots that would also affect unselected combos or public occurrences.
+    pairs = {(r["infoset"], r["combo"]) for r in rows}
+    names = {name for name, _ in pairs}
+    selected_occurrences = {(r["turn"], r["river"], r["actor"], canonical_digest(r["history"]),
+                             r["infoset"], r["combo"]) for r in rows}
+    slots = {}
+    for d, c in all_rows:
+        if d.infoset not in names:
+            continue
+        slot = slots.setdefault(d.infoset, {"missing_combos": set(), "unselected_occurrences": []})
+        if (d.infoset, c.id) not in pairs:
+            slot["missing_combos"].add(c.id)
+        else:
+            occurrence = (d.turn, d.river, d.actor, canonical_digest([asdict(a) for a in d.history]),
+                          d.infoset, c.id)
+            if occurrence not in selected_occurrences:
+                slot["unselected_occurrences"].append(
+                    {"turn": d.turn, "river": d.river, "actor": d.actor, "combo": c.id})
+    conflicts = [{"infoset": name, "missing_combos": sorted(slot["missing_combos"]),
+                  "unselected_occurrences": sorted(slot["unselected_occurrences"],
+                                                   key=canonical_digest)}
+                 for name, slot in sorted(slots.items())
+                 if slot["missing_combos"] or slot["unselected_occurrences"]]
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
@@ -480,6 +525,9 @@ def resolve(snapshot: Snapshot, selection: Selection,
                      "unrepresented_digest": canonical_digest(sorted(unrepresented)),
                      "tree_completeness": "unverified"},
         "excluded_reasons": reasons, "bucket_collisions": collisions,
+        "bucket_collision_details": collision_details,
+        "detached_native_preview": {"eligible": bool(rows) and not conflicts and not refused,
+                                    "slot_conflicts": conflicts},
         "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
                                ["partial_abstract_bucket"] if refused else
                                ["no_matching_decisions"] if not selected else []),
