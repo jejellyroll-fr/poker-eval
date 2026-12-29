@@ -1,4 +1,5 @@
 """Bounded sequence-form checks; full-deck solve is an opt-in CLI run."""
+import importlib.util
 import unittest
 
 from research.node_lock_wave1.plo4_full_modes import FullGame, solve
@@ -7,6 +8,8 @@ from research.node_lock_wave1.plo4_modes import TURNS, RIVERS, maximize_response
 from research.node_lock_wave1.plo4_vector_control import HANDS
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy") and importlib.util.find_spec("scipy"),
+                     "scipy is optional")
 class FullModesTests(unittest.TestCase):
     def test_fixed_profile_and_responses_match_separate_tree(self):
         import numpy as np

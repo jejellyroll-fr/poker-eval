@@ -1,3 +1,4 @@
+import importlib.util
 import unittest
 
 from research.node_lock_wave1.plo4_full_cfr import PlayerTree, train, solve
@@ -5,6 +6,8 @@ from research.node_lock_wave1.plo4_full_modes import FullGame, maximize_response
 from research.node_lock_wave1.plo4_modes import TURNS, RIVERS, is_lock
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy") and importlib.util.find_spec("scipy"),
+                     "scipy is optional")
 class FullCfrTests(unittest.TestCase):
     def test_best_response_matches_lp_with_and_without_lock(self):
         import numpy as np
