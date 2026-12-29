@@ -45,3 +45,52 @@ unavailable unless their exact finite game and strategy adapter are supplied.
 
 This is research tooling under `research/`; it adds no dependency or behavior
 to the production hexagonal solver.
+
+## Frozen local action gaps
+
+Add `--local-diagnostics` to an evaluation to report original information-set
+action values, policy probabilities, counterfactual reach, on-policy reach,
+and the local gain from changing only that action while keeping the
+continuation frozen. Counterfactual reach includes chance and the other
+player's policy, and excludes the acting player's own reach. A row with zero
+counterfactual reach has no conditional value or gap. A row with zero
+on-policy reach can still have a defined counterfactual value.
+
+The reach-weighted local gaps can overlap along a path. Their sum is not a
+global deviation certificate. Use the separately computed original-game
+best response for global player improvements. The diagnostic requires
+consistent own reach within each information set and rejects incomplete
+policies, mappings and traversals beyond the node limit.
+
+## Kuhn card-merge control
+
+The synthetic source game merges the two lower private cards into one
+information signal for both players. Deals, legal actions and terminal
+payoffs remain those of Kuhn poker. The original-game evaluation retains
+all three private cards. The pinned source strategy and mapping are in
+`fixtures/kuhn_merge_v1`.
+
+In an environment with the OpenSpiel research dependencies installed, run
+
+```sh
+python -m research.abstraction_eval.evaluate \
+  --abstract-game research_kuhn_low_card --original-game kuhn_poker \
+  --strategy research/abstraction_eval/fixtures/kuhn_merge_v1/strategy.json \
+  --mapping research/abstraction_eval/fixtures/kuhn_merge_v1/mapping.json \
+  --local-diagnostics --output /tmp/kuhn-merge-report.json
+python -m research.abstraction_eval.kuhn_fixture \
+  --iterations 200 --output-dir /tmp/kuhn-merge-regenerated
+python -m unittest research.abstraction_eval.test_local_gaps -v
+```
+
+The pinned 200-iteration strategy gives source NashConv about 0.00541 and
+original-game NashConv about 0.36206. Expected returns match under the
+lift. Tests independently enumerate pure responses for both games and
+compare each player's improvement to the OpenSpiel result. This finite
+information-loss example is not a PLO certification. The signed difference
+is a diagnostic and has no general nonnegative bound interpretation.
+
+The mapping SHA-256 is
+`e1784df1c2fd9c7a17fea89a7b5a61f45a8fbe4b6caefc59331d64415bb265fb`.
+The strategy SHA-256 is
+`da3baf68e3361aae049058ab9a18dee06da793d11a43c81428dc299039c8f5a5`.
