@@ -1,12 +1,15 @@
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import asdict, replace
+from pathlib import Path
 
 from research.runout_strategy_reports.report import (
-    Decision, Identity, flop_jobs_report, next_card_report, ordered_runouts, report_json,
+    Decision, Identity, flop_jobs_report, next_card_report, ordered_runout_report,
+    ordered_runouts, report_json,
 )
 
 
@@ -108,6 +111,54 @@ class RunoutReports(unittest.TestCase):
         self.assertAlmostEqual(report["frequencies"][1], (len(legal) + 1) / 200)
         self.assertAlmostEqual(report["exposure"], 0.5)
         self.assertEqual(report["censored_mass"], 0)
+
+    def test_two_street_report_matches_conditional_oracle(self):
+        template = replace(self.identity, street="river")
+        # A paired flop and a suit-asymmetric set of dead cards.
+        board = (0, 13, 27)
+        template = replace(template, board=board)
+        dead = tuple(range(1, 13)) + (40, 41)
+        legal = [c for c in range(52) if c not in board and c not in dead]
+        turns = {c: (c + 1) / sum(x + 1 for x in legal) for c in legal}
+        rivers = {t: {r: (r + 1) / sum(x + 1 for x in legal if x != t)
+                      for r in legal if r != t} for t in legal}
+        rows, terms, exposures = [], [], []
+        for t in legal:
+            for r in legal:
+                if r == t:
+                    continue
+                frequency, reach = (t + r) / 104, (t + 1) / 52
+                rows.append(((t, r), self.row(board + (t, r), frequency, reach)))
+                exposure = turns[t] * rivers[t][r] * reach
+                exposures.append(exposure)
+                terms.append(exposure * frequency)
+        report = ordered_runout_report(board, dead, template, reversed(rows), turns, rivers)
+        self.assertAlmostEqual(report["expected_mass"], 1)
+        self.assertAlmostEqual(report["exposure"], sum(exposures))
+        self.assertAlmostEqual(report["frequencies"][1], sum(terms) / sum(exposures))
+        self.assertEqual(report["censored_mass"], 0)
+        self.assertIn((legal[0], legal[1]), [r["id"] for r in report["rows"]])
+        self.assertIn((legal[1], legal[0]), [r["id"] for r in report["rows"]])
+        with self.assertRaises(ValueError):
+            ordered_runout_report(board, dead, template, rows, turns, {})
+        with self.assertRaises(ValueError):
+            ordered_runout_report(board, dead, template, rows, {legal[0]: 1})
+
+    def test_two_street_cli(self):
+        template = replace(self.identity, street="river")
+        row = self.row(self.board + (3, 4), 0.8, reach=0.5)
+        manifest = {"schema": "pe-reach-input/v1", "mode": "ordered_runout",
+                    "board": self.board, "dead": [], "template": asdict(template),
+                    "rows": [{"id": [3, 4], "decision": asdict(row)}]}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text(json.dumps(manifest), encoding="utf-8")
+            output = subprocess.check_output(
+                [sys.executable, "-m", "research.runout_strategy_reports", str(path)], text=True)
+        report = json.loads(output)
+        self.assertEqual(report["rows"][0]["id"], [3, 4])
+        self.assertAlmostEqual(report["exposure"], 0.5 / (49 * 48))
+        self.assertAlmostEqual(report["frequencies"][1], 0.8)
 
     def test_serial_parallel_equivalence(self):
         targets = {str(i): ((i, 13 + i, 26 + i), i + 1) for i in range(8)}

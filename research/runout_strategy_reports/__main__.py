@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-from .report import Decision, Identity, flop_jobs_report, next_card_report, report_json
+from .report import (Decision, Identity, flop_jobs_report, next_card_report,
+                     ordered_runout_report, report_json)
 
 
 def identity(data):
@@ -37,6 +38,7 @@ def main():
         template = identity(data["template"])
         rows, bindings = [], []
         for row in data["rows"]:
+            key = tuple(row["id"]) if data["mode"] == "ordered_runout" else row["id"]
             if "native_policy" in row:
                 from .native_policy import load_policy_decision
                 if "decision" in row:
@@ -46,15 +48,24 @@ def main():
                 projected, binding = load_policy_decision(
                     path, identity(row["identity"]), spec["context_hash"], spec["action_ids"],
                     spec["total_weight"], spec.get("policy", "source"))
-                rows.append((row["id"], projected))
-                bindings.append({"id": row["id"], **binding})
+                rows.append((key, projected))
+                bindings.append({"id": key, **binding})
             else:
-                rows.append((row["id"], decision(row["decision"])))
+                rows.append((key, decision(row["decision"])))
         if data["mode"] == "next_card":
             weights = data.get("chance_weights")
             if weights is not None:
                 weights = {int(card): weight for card, weight in weights.items()}
             report = next_card_report(data["board"], data["dead"], template, rows, weights)
+        elif data["mode"] == "ordered_runout":
+            turns = data.get("turn_weights")
+            rivers = data.get("river_weights")
+            if turns is not None:
+                turns = {int(card): weight for card, weight in turns.items()}
+            if rivers is not None:
+                rivers = {int(turn): {int(card): weight for card, weight in weights.items()}
+                          for turn, weights in rivers.items()}
+            report = ordered_runout_report(data["board"], data["dead"], template, rows, turns, rivers)
         elif data["mode"] == "flop_jobs":
             campaign = None
             if "campaign" in data:
