@@ -1,7 +1,7 @@
 """Optional OpenSpiel checks for the original-game lift diagnostic."""
 import json
 import itertools
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tempfile
 import unittest
@@ -55,7 +55,7 @@ class LocalGapTests(unittest.TestCase):
             report = root / "report.json"
             command = [sys.executable, "-m", "research.abstraction_eval.evaluate",
                        "--abstract-game", "kuhn_poker", "--original-game", "kuhn_poker"]
-            subprocess.run(command + ["--write-identity-mapping", str(mapping)],
+            subprocess.run(command + ["--write-identity-mapping", str(mapping)],  # nosec B603  # nosemgrep
                            check=True, capture_output=True, text=True)
             strategy.write_text(json.dumps({"game": "kuhn_poker", "policy": [
                 {"player": p, "information_state": info,
@@ -63,7 +63,7 @@ class LocalGapTests(unittest.TestCase):
                 for p, info in sorted(self.strategy)]}))
             run = command + ["--strategy", str(strategy), "--mapping", str(mapping),
                              "--local-diagnostics", "--output", str(report)]
-            subprocess.run(run, check=True, capture_output=True, text=True)
+            subprocess.run(run, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
             result = json.loads(report.read_text())
             self.assertAlmostEqual(result["nash_conv_delta_original_minus_abstract"], 0)
             self.assertEqual(result["mapping_coverage"]["unused_abstract_information_sets"], 0)
@@ -73,12 +73,12 @@ class LocalGapTests(unittest.TestCase):
                        if r["player"] == 0 and r["original_information_state"] == "0")
             row["abstract_information_state"] = "1"
             mapping.write_text(json.dumps(payload))
-            bad = subprocess.run(run, capture_output=True, text=True)
+            bad = subprocess.run(run, capture_output=True, text=True)  # nosec B603  # nosemgrep
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("nonidentity", bad.stderr)
             payload["mapping_type"] = "explicit_user_mapping"
             mapping.write_text(json.dumps(payload))
-            subprocess.run(run, check=True, capture_output=True, text=True)
+            subprocess.run(run, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
             result = json.loads(report.read_text())
             self.assertEqual(result["mapping_coverage"]["unused_abstract_information_sets"], 1)
             lifted = next(r for r in result["original_local_action_gaps"]["information_sets"]
