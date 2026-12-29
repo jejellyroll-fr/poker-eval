@@ -52,4 +52,21 @@ python3 -m unittest discover -s research/multiboard -p 'test_*.py'
 
 These are bounded reference operations. Betting transitions, Hi/Lo, and
 integration with solver ports remain unsupported.
+
+## HU flop best-response oracle
+
+```sh
+python3 research/multiboard/hu_oracle.py research/multiboard/hu-oracle-v1.json
+```
+
+The oracle enumerates joint ordered turn/river cards on both boards and
+computes exact rational payoffs for equal stacks, a common ante and no rake.
+Seat 0 can check or jam, seat 1 can check or jam after a check, and a player
+facing a jam can fold or call all-in. Both seats observe both flops and their
+own private cards. No player observes future cards or the other private type.
+Best responses enumerate pure policies over each seat's own information sets.
+The reported gains are unilateral deviations against the supplied profile.
+The synthetic fixture has four compatible private pairs and 6,720 ordered
+joint deals. The default budget is 10,000 deals. This is an exact oracle for
+the declared finite game only. It does not certify a production solver.
 No equilibrium or full bomb-pot game-tree claim is made.
