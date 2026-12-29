@@ -1,0 +1,70 @@
+"""Project a bound pe-strategy-policy-rows/v1 export into one decision."""
+import hashlib
+import json
+from math import fsum, isfinite
+from pathlib import Path
+import re
+
+from .report import Decision, _valid
+
+
+def load_policy_decision(path, identity, context_hash, action_ids, total_weight, policy="source"):
+    """Use an explicit board/action binding and denominator for native row weights.
+
+    Native row weights alone do not establish the probability of reaching a
+    public decision. total_weight is the caller's board-conditional mass for
+    all possible hands before this decision, in the same weight units.
+    """
+    if policy not in ("source", "candidate") or not isfinite(total_weight) or total_weight <= 0:
+        raise ValueError("invalid policy or reach denominator")
+    if tuple(action_ids) != identity.actions:
+        raise ValueError("native action order differs from decision identity")
+    data = Path(path).read_bytes()
+    records = [json.loads(line) for line in data.splitlines() if line.strip()]
+    if not records:
+        raise ValueError("empty native policy export")
+    header, *rows = records
+    hashes = ("decision_context_hash", "source_policy_sha256", "source_rows_sha256")
+    if (header.get("schema") != "pe-strategy-policy-rows/v1" or
+            any(not re.fullmatch(r"sha256:[0-9a-f]{64}", str(header.get(k, ""))) for k in hashes) or
+            header["decision_context_hash"] != context_hash or header.get("fallback") != "source_policy" or
+            header.get("row_count") != len(rows) or header.get("action_count") != len(action_ids) or
+            header.get("hand_card_count") != 4):
+        raise ValueError("native PLO4 policy manifest does not match binding")
+    seen, hands, weighted, evs = set(), set(), [], []
+    for row in rows:
+        if (row.get("schema") != "pe-strategy-policy-row/v1" or
+                any(row.get(k) != header[k] for k in hashes) or
+                type(row.get("ordinal")) is not int or row["ordinal"] in seen or
+                not isinstance(row.get("hand_id"), str) or
+                not re.fullmatch(r"0x[0-9a-fA-F]{1,16}", row["hand_id"])):
+            raise ValueError("native policy row identity mismatch")
+        seen.add(row["ordinal"])
+        hand = int(row["hand_id"], 16)
+        if hand in hands or hand >= 1 << 52 or hand.bit_count() != 4 or any(hand & (1 << c) for c in identity.board):
+            raise ValueError("invalid or blocked PLO4 hand")
+        hands.add(hand)
+        weight = row["reach_weight"]
+        probs = row[policy + "_action_probabilities"]
+        ev = row.get("conditional_action_ev")
+        if (not isfinite(weight) or weight < 0 or len(probs) != len(action_ids) or
+                any(not isfinite(p) or p < 0 for p in probs) or abs(fsum(probs) - 1) > 1e-9 or
+                (ev is not None and (len(ev) != len(action_ids) or any(not isfinite(x) for x in ev)))):
+            raise ValueError("invalid native policy evidence")
+        weighted.append((weight, probs))
+        if weight > 0:
+            evs.append((weight, ev))
+    if seen != set(range(len(rows))):
+        raise ValueError("native row ordinals must be complete")
+    mass = fsum(w for w, _ in weighted)
+    if mass > total_weight * (1 + 1e-9):
+        raise ValueError("reach exceeds declared denominator")
+    probs = tuple(fsum(w * p[i] for w, p in weighted) / mass for i in range(len(action_ids))) if mass else None
+    ev = (tuple(fsum(w * v[i] for w, v in evs) / mass for i in range(len(action_ids)))
+          if mass and all(v is not None for _, v in evs) else None)
+    decision = Decision(identity, probs, min(1., mass / total_weight), ev)
+    if _valid(decision) not in (None, "missing_policy"):
+        raise ValueError("invalid bound decision identity")
+    return decision, {"schema": "pe-native-policy-binding/v1", "export_sha256": hashlib.sha256(data).hexdigest(),
+                      "context_hash": context_hash, "policy": policy, "weight_denominator": total_weight,
+                      "weight_definition": "native reach weight / declared board-conditional total"}
