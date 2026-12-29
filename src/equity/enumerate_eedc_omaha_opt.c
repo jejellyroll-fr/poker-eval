@@ -207,6 +207,9 @@ int enumExhaustive_eedc_omaha_opt(enum_game_t game, StdDeck_CardMask pockets[],
    * it for them, exactly as INNER_LOOP_OMAHA does in the classic path. */
   const enum_gameparams_t *params = enumGameParams(game);
   const int has_low_half = params != NULL && params->haslopot != 0;
+  if (orderflag && enumResultAlloc(result, npockets, has_low_half ?
+                                  enum_ordering_mode_hilo : enum_ordering_mode_hi))
+    return 1;
 
   // Construire l'ensemble des cartes interdites (dead + pockets + board)
   StdDeck_CardMask effective_dead = dead;
@@ -282,9 +285,16 @@ int enumExhaustive_eedc_omaha_opt(enum_game_t game, StdDeck_CardMask pockets[],
      * ordering allocated first is dropped without being freed — and the
      * histogram merge below then finds a NULL ordering and skips. */
     enumResultClear(local_results[i]);
-    enum_ordering_mode_t mode =
-        result->ordering ? result->ordering->mode : enum_ordering_mode_hi;
-    enumResultAlloc(local_results[i], npockets, mode);
+    if (result->ordering && enumResultAlloc(local_results[i], npockets, result->ordering->mode)) {
+      for (int j = 0; j < i; ++j) {
+        enumResultFree(local_results[j]);
+        free(local_results[j]);
+      }
+      free(local_results[i]);
+      free(local_results);
+      free(combos);
+      return 1;
+    }
     local_results[i]->game = game;
     local_results[i]->nplayers = npockets;
   }
@@ -414,6 +424,17 @@ int enumExhaustive_eedc_omaha_opt(enum_game_t game, StdDeck_CardMask pockets[],
         my_result->ev[i] += potfrac;
       }
       my_result->nsamples++;
+      if (my_result->ordering) {
+        int hi[ENUM_ORDERING_MAXPLAYERS];
+        ENUM_ORDERING_RANK_HI(hival, HandVal_NOTHING, npockets, hi);
+        if (has_low_half) {
+          int lo[ENUM_ORDERING_MAXPLAYERS_HILO];
+          ENUM_ORDERING_RANK_LO(loval, LowHandVal_NOTHING, npockets, lo);
+          ENUM_ORDERING_INCREMENT_HILO(my_result->ordering, npockets, hi, lo);
+        } else {
+          ENUM_ORDERING_INCREMENT(my_result->ordering, npockets, hi);
+        }
+      }
     }
   }
 
