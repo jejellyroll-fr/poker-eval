@@ -1,6 +1,7 @@
 """Read an explicit synthetic or exported manifest and write a report to stdout."""
 import argparse
 import json
+from pathlib import Path
 import sys
 
 from .report import Decision, Identity, flop_jobs_report, next_card_report, report_json
@@ -34,21 +35,48 @@ def main():
         if data["schema"] != "pe-reach-input/v1":
             raise ValueError("unsupported input schema")
         template = identity(data["template"])
-        rows = [(row["id"], decision(row["decision"])) for row in data["rows"]]
+        rows, bindings = [], []
+        for row in data["rows"]:
+            if "native_policy" in row:
+                from .native_policy import load_policy_decision
+                if "decision" in row:
+                    raise ValueError("row cannot contain both decision and native_policy")
+                spec = row["native_policy"]
+                path = Path(args.manifest).resolve().parent / spec["path"]
+                projected, binding = load_policy_decision(
+                    path, identity(row["identity"]), spec["context_hash"], spec["action_ids"],
+                    spec["total_weight"], spec.get("policy", "source"))
+                rows.append((row["id"], projected))
+                bindings.append({"id": row["id"], **binding})
+            else:
+                rows.append((row["id"], decision(row["decision"])))
         if data["mode"] == "next_card":
             weights = data.get("chance_weights")
             if weights is not None:
                 weights = {int(card): weight for card, weight in weights.items()}
             report = next_card_report(data["board"], data["dead"], template, rows, weights)
         elif data["mode"] == "flop_jobs":
-            targets = {key: (entry["board"], entry["weight"])
-                       for key, entry in data["targets"].items()}
+            campaign = None
+            if "campaign" in data:
+                from .campaign import campaign_targets
+                if "targets" in data:
+                    raise ValueError("choose campaign or explicit targets")
+                spec = data["campaign"]
+                path = Path(args.manifest).resolve().parent / spec["path"]
+                targets, campaign = campaign_targets(path, spec["board_bindings"])
+            else:
+                targets = {key: (entry["board"], entry["weight"])
+                           for key, entry in data["targets"].items()}
             report = flop_jobs_report(targets, template, rows)
+            if campaign:
+                report["campaign"] = campaign
         else:
             raise ValueError("unsupported report mode")
         if args.texture_library:
             from .textures import NativeTextureIds, with_textures
             report = with_textures(report, NativeTextureIds(args.texture_library))
+        if bindings:
+            report["native_policy_bindings"] = sorted(bindings, key=lambda b: b["id"])
         print(report_json(report))
     except (OSError, KeyError, TypeError, ValueError, OverflowError) as error:
         print(f"report failed: {error}", file=sys.stderr)

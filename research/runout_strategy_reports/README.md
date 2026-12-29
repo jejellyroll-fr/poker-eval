@@ -29,8 +29,27 @@ separately. Missing EVs produce a null aggregate when they have positive
 exposure. Textures and quality flags come from the caller. No suit reduction is
 performed. A report remains descriptive even with complete target coverage.
 
-This offline interface does not yet import solver or batch manifests directly.
-It does not infer reach, reconstruct missing policies or certify a root solve.
+This offline interface does not infer reach, reconstruct missing policies or
+certify a root solve.
+
+## Native policy and campaign inputs
+
+Each input row may supply `identity` and `native_policy` in place of `decision`.
+The latter names a `pe-strategy-policy-rows/v1` JSONL export, its decision
+context hash, the ordered action IDs, and a board-conditional `total_weight`.
+Set `policy` to `source` (the default) or `candidate`. The board and semantic
+action order must be bound to the source context by the caller. The adapter
+checks row identities, blockers, completeness and weights, and records the
+export digest. The denominator must describe all hands before the decision in
+the same units as native reach weights. A missing denominator cannot be
+replaced by the sum of observed rows. Zero reach leaves the policy unavailable.
+
+For `flop_jobs`, `campaign` may replace `targets`. Its `path` names a #536
+campaign manifest and `board_bindings` maps every derived job ID to `board`
+and `game_sha256`. The adapter validates the campaign and takes the target
+weights from it. Board bindings remain explicit because the benchmark game
+manifest does not establish ordered poker boards. Rows use the derived job IDs.
+No campaign jobs are executed or modified.
 
 To attach native #149 texture IDs to each reported board, pass
 `--texture-library /path/to/libpoker_core.so` or the corresponding built
