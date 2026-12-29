@@ -74,3 +74,9 @@ hand distribution conditional on the public decision.
 
 This sequence-form calculation uses the restricted public cards and betting
 in `plo4_modes`. It does not certify full-deck play or a native solve.
+
+Use `--vector-control` to solve A/B/C on the same restricted 2x2 hand and
+2x2 public-card tree as `test_plo4_multistreet_vector`. This variant has
+no raises and uses the per-hand 0.8/0.2 fold lock. The fixed-profile
+valuation and root action gaps are checked against the independent rational
+control. The equilibrium may avoid the locked path entirely.

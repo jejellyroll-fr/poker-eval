@@ -59,13 +59,21 @@ def _street_summary(infos):
             for (street, player), row in sorted(rows.items())]
 
 
-def solve(details=False):
+def solve(details=False, vector_control=False):
     import numpy as np
     import scipy
 
-    game = Game()
+    if vector_control:
+        from .plo4_vector_game import VectorGame
+        from .plo4_vector_control import HANDS
+        game = VectorGame()
+    else:
+        game = Game()
     payoff, flows = game.matrices()
-    locks = {key: tuple({"fold": .8, "call": .2, "raise_pot": 0.}[a] for a in actions)
+    def lock_actions(key, actions):
+        fold = (.8 if key[1] == HANDS[0][0] else .2) if vector_control else .8
+        return tuple({"fold": fold, "call": 1 - fold, "raise_pot": 0.}[a] for a in actions)
+    locks = {key: lock_actions(key, actions)
              for key, (_, actions, _) in game.infos[0].items() if is_lock(key)}
     if not locks:
         raise ValueError("no matching lock")
@@ -115,6 +123,11 @@ def solve(details=False):
                      "actions": "check, pot, fold, call, river pot raise",
                      "lock": "OOP fold .8 call .2 raise 0 after five checks and IP pot on 2d",
                      "chance": "weighted compatible hands then uniform legal restricted cards"}
+    if vector_control:
+        specification.update(ranges=HANDS, actions="check, pot, fold, call; no raises",
+                             lock="OOP fold .8/.2 by hand after five checks and IP pot on 2d",
+                             chance="uniform 2x2 disjoint hands and 2x2 ordered public cards",
+                             stacks_behind_bb="unbounded in vector fixture")
     digest = hashlib.sha256(json.dumps(specification, sort_keys=True,
                                        separators=(",", ":")).encode()).hexdigest()
     result = {"schema": "plo4-frozen-response/v1", "scipy_version": scipy.__version__,
@@ -137,4 +150,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--details", action="store_true", help="include reachable information sets")
-    print(json.dumps(solve(parser.parse_args().details), indent=2, sort_keys=True))
+    parser.add_argument("--vector-control", action="store_true", help="use the native vector test tree")
+    args = parser.parse_args()
+    print(json.dumps(solve(args.details, args.vector_control), indent=2, sort_keys=True))
