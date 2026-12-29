@@ -1,0 +1,45 @@
+import unittest
+from fractions import Fraction as F
+
+from research.node_lock_wave1.plo4_best_response import _solve, best_response
+from research.node_lock_wave1.plo4_vector_control import evaluate
+
+
+class LegalBestResponseTests(unittest.TestCase):
+    def test_fixed_profile_matches_independent_reference(self):
+        for locks in ((F(1, 2), F(1, 2)), (F(4, 5), F(1, 5))):
+            expected = evaluate(locks)
+            for hero in (0, 1):
+                values = [_solve(locks, hero, hand, (F(1, 2), F(1, 2)),
+                                 False, fixed_profile=True)[0] for hand in range(2)]
+                self.assertEqual(sum(values) / 2, expected if hero == 0 else -expected)
+
+    def test_hidden_hands_are_aggregated_before_choosing(self):
+        locks = (F(4, 5), F(1, 5))
+        for hero, expected, clairvoyant_gap in (
+                (0, F(383, 8), F(123, 80)),
+                (1, F(-5409, 1600), F(1397, 3200))):
+            result = best_response(locks, hero)
+            self.assertEqual(result["value_bb"], expected)
+            clairvoyant = sum(
+                _solve(locks, hero, hand, weights, False)[0]
+                for hand in range(2)
+                for weights in ((F(1), F(0)), (F(0), F(1)))) / 4
+            self.assertEqual(clairvoyant - result["value_bb"], clairvoyant_gap)
+
+    def test_lock_restricts_only_oop_and_validation(self):
+        for locks in ((F(0), F(1)), (F(4, 5), F(1, 5))):
+            free = best_response(locks, 0)["value_bb"]
+            locked = best_response(locks, 0, True)["value_bb"]
+            self.assertLessEqual(locked, free)
+            self.assertEqual(best_response(locks, 1)["value_bb"],
+                             best_response(locks, 1, True)["value_bb"])
+            self.assertGreaterEqual(free, evaluate(locks))
+            self.assertGreaterEqual(best_response(locks, 1)["value_bb"], -evaluate(locks))
+        for locks, hero in (((F(1),), 0), ((F(2), F(0)), 0), ((F(0), F(1)), 2)):
+            with self.assertRaises(ValueError):
+                best_response(locks, hero)
+
+
+if __name__ == "__main__":
+    unittest.main()
