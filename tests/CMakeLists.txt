@@ -408,6 +408,7 @@ set(TEST_SOURCES
     test_hrc_import.c
     test_hrc.c
     test_fgs_tree.c
+    test_bounty_transition.c
     test_fgs_generate.c
     test_nn_depth_value.c
     test_push_fold.c
@@ -730,6 +731,7 @@ set_tests_properties(test_pko_showdown PROPERTIES LABELS "economics;tournament;p
 set_tests_properties(test_hrc_import PROPERTIES LABELS "economics;tournament;hrc;pko;range;betting")
 set_tests_properties(test_hrc PROPERTIES LABELS "economics;tournament;hrc;range")
 set_tests_properties(test_fgs_tree PROPERTIES LABELS "economics;tournament;fgs")
+set_tests_properties(test_bounty_transition PROPERTIES LABELS "economics;tournament;bounty;issue533")
 set_tests_properties(test_fgs_generate PROPERTIES LABELS "economics;tournament;fgs")
 set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")
@@ -1037,6 +1039,11 @@ set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysi
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_preflop_transfer_continuation_oracle
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_preflop_transfer_continuation.py)
+    set_tests_properties(pe_preflop_transfer_continuation_oracle PROPERTIES
+        LABELS "solver;analysis;preflop;issue459" TIMEOUT 30)
     add_test(NAME pe_solver_batch_orchestrator
         COMMAND Python3::Interpreter
             ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
@@ -1849,6 +1856,8 @@ add_poker_test(test_vector_combo_wide)
 add_poker_test(test_pe_vector_cfr)
 add_poker_test(test_pe_storage_port)
 add_poker_test(test_pe_estimate)
+add_poker_test(test_river_preflight)
+set_tests_properties(test_river_preflight PROPERTIES LABELS "solver;memory")
 add_poker_test(test_pe_solver_cluster)
 add_poker_test(test_pe_range)
 add_poker_test(test_mpf_ranges)

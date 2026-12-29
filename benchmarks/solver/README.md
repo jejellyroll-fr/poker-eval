@@ -93,6 +93,23 @@ its `conditional_history_reach` now comes from exact range-and-policy
 enumeration, while the manifest estimate is preserved separately as a
 reference field.
 
+For small synthetic target trees, `preflop_transfer_continuation.py` provides
+an independent exact continuation evaluator. It takes weighted hidden deals,
+terminal focal-player utilities, information-set policies for the native target
+and frozen opponents, and explicit source-to-target action mappings at each
+focal information set. It evaluates both policies in the same target tree.
+Missing mappings on reachable focal continuations are rejected. The evaluator
+checks information-set consistency and perfect recall and enforces a node
+budget. Its rational results cover only the supplied finite tree. The active
+multiway campaign does not export the full continuation policies needed to run
+this oracle, so its local EV results remain local.
+
+Run the oracle fixtures with
+`python3 benchmarks/solver/test_preflop_transfer_continuation.py`.
+The hidden-deal fixture demonstrates that matching root actions can still
+produce different values after a later decision. This is a fixed-opponent
+comparison, without a best-response or population certificate.
+
 ## Splash sensitivity (#586)
 
 `pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
@@ -1088,6 +1105,12 @@ separate BR cost. `--iterations` must be a multiple of `--interval` so the final
 checkpoint is exactly at the horizon. Use the per-iteration fields for a
 common-iteration comparison across methods; its wall times are not directly
 comparable with target-stopped runs that stop earlier.
+
+The v14 report also derives predeclared 0.1%, 0.05% and 0.01% initial-pot
+targets from fixed-horizon checkpoints. It retains censored runs and
+separates solve, BR and process times. See the bounded
+[issue #284 experiment](experiments/issue284_plo4_river_arm64_20261229.md)
+for the command, measured coverage and scope.
 
 `benchmarks/baseline/pe_plo4_time_to_target_spots.json` is one such
 fixed-horizon campaign across all five spots (Apple M5, 512 combos, 160

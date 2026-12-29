@@ -628,6 +628,8 @@ pe_solver_status_t pe_solver_plan(const pe_solver_t *solver,
     return PE_SOLVER_OK;
 }
 
+static uint64_t pe_solver_footprint_bytes(const pe_solver_t *solver);
+
 static void pe_solver_vector_emit_heartbeat(pe_solver_t *solver,
                                              uint64_t iteration)
 {
@@ -1049,6 +1051,22 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         }
         pe_solver_set_iteration(solver, iteration);
         pe_solver_drop_recomputable(solver);
+
+        /* The declared shape can underestimate the actual number of
+           information sets. Enforce the same held-memory budget used by
+           sampled solves at the iteration boundary. The completed iteration
+           remains available for inspection or checkpointing. */
+        if (solver->config.execution.max_ram_bytes > 0u)
+        {
+            solver->memory_bytes = pe_solver_footprint_bytes(solver);
+            if (solver->memory_bytes > solver->config.execution.max_ram_bytes)
+            {
+                solver->memory_exhausted = 1;
+                solver->stop_cause = PE_STOP_MEMORY_BUDGET;
+                pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
+                break;
+            }
+        }
 
         if (((plan->regret != PE_REGRET_VAD &&
               plan->regret != PE_REGRET_WOP) ||

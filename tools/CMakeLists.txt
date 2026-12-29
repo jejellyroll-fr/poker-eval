@@ -74,6 +74,9 @@ target_include_directories(pe-vector-sim PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-vector-sim PRIVATE poker_eval_modular m)
 
 add_executable(pe-plo4-river-bench pe_plo4_river_bench.c)
+add_executable(pe-river-preflight pe_river_preflight.c)
+target_include_directories(pe-river-preflight PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-river-preflight PRIVATE poker_eval_modular m)
 target_include_directories(pe-plo4-river-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-plo4-river-bench PRIVATE poker_eval_modular m)
 

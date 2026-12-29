@@ -1,0 +1,83 @@
+# Offline reach reports
+
+Run the synthetic example from the repository root with
+
+```sh
+python3 -m research.runout_strategy_reports research/runout_strategy_reports/example.json
+python3 -m unittest discover -s tests -p test_runout_strategy_reports.py -v
+```
+
+The input schema is `pe-reach-input/v1` and the output schema is
+`pe-reach-report/v1`. The example compares two independent flop jobs with
+weights 1 and 3. Their 20% and 80% bet frequencies yield 65%. Each row retains
+its tree and policy generation. The caller must supply the same game, tree
+family, ordered action prefix, actor, street, legal action IDs, utility units
+and averaging convention for comparable decisions.
+
+For `next_card`, provide `board`, `dead`, a child decision template whose
+`board` is the parent board, and rows keyed by integer next card. Turn and river
+order is preserved. The default chance distribution is uniform given the
+declared dead cards. Supply `chance_weights` for a nonuniform conditional
+distribution, including every legal card and summing to one. For `flop_jobs`,
+provide targets keyed by job ID with a flop and nonnegative target weight.
+Identical retries are counted once and conflicting retries are refused.
+
+`reach` is conditional on the board and excludes the chance or target weight.
+The report multiplies them once and normalizes frequencies by total exposure.
+Missing policies, reach, mismatched identities and missing jobs are recorded
+separately. Missing EVs produce a null aggregate when they have positive
+exposure. Textures and quality flags come from the caller. No suit reduction is
+performed. A report remains descriptive even with complete target coverage.
+
+This offline interface does not infer reach, reconstruct missing policies or
+certify a root solve.
+
+## Native policy and campaign inputs
+
+Each input row may supply `identity` and `native_policy` in place of `decision`.
+The latter names a `pe-strategy-policy-rows/v1` JSONL export, its decision
+context hash, the ordered action IDs, and a board-conditional `total_weight`.
+Set `policy` to `source` (the default) or `candidate`. The board and semantic
+action order must be bound to the source context by the caller. The adapter
+checks row identities, blockers, completeness and weights, and records the
+export digest. The denominator must describe all hands before the decision in
+the same units as native reach weights. A missing denominator cannot be
+replaced by the sum of observed rows. Zero reach leaves the policy unavailable.
+
+For `flop_jobs`, `campaign` may replace `targets`. Its `path` names a #536
+campaign manifest and `board_bindings` maps every derived job ID to `board`
+and `game_sha256`. The adapter validates the campaign and takes the target
+weights from it. Board bindings remain explicit because the benchmark game
+manifest does not establish ordered poker boards. Rows use the derived job IDs.
+No campaign jobs are executed or modified.
+
+To attach native #149 texture IDs to each reported board, pass
+`--texture-library /path/to/libpoker_core.so` or the corresponding built
+`.dylib` or `.dll`. The report records the provider identity and leaves board
+identities and weights unchanged. Texture IDs use the LARGE filter and are
+comparable only under the same provider version. Native integration tests run
+when `POKER_TEXTURE_LIBRARY` names the built library.
+
+## Paired river lock reports
+
+```sh
+python3 -m research.runout_strategy_reports.paired research/runout_strategy_reports/paired-example.json
+python3 -m unittest discover -s tests -p test_runout_paired_reports.py -v
+```
+
+The `pe-paired-input/v1` example supplies immutable tree and generation
+identities, an explicit selection of river decisions, and separate baseline and
+scenario evidence. Keys retain the ordered action prefix, seat, ordered board
+and response actions including sizes. Both studies must share the same tree,
+game, utility and averaging convention. Chance weights must agree for paired
+decisions. An exact bet's exposure is the product of board chance, conditional
+reach before the bet and the conditional probability of that bet. Each study
+uses its own reach and bet probability.
+
+Mark attempted locks as `enforced` or `excluded`, with a reason for exclusions.
+Rows outside the selection are listed separately as excluded from the report.
+Missing pairs and policies are flagged. Zero exposure produces no pooled
+frequency. Conditional action EVs remain unavailable when required evidence is
+missing. Optional root EVs require an independent source and are never derived
+from conditional EVs. The example is synthetic and the report is descriptive.
+The interface consumes explicit evidence and does not infer solver lock status.

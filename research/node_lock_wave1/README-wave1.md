@@ -79,6 +79,19 @@ checking or folding on earlier streets and betting or folding on the river,
 the constrained OOP values are 15 BB for a call lock, 10 BB for a fold lock
 and 23/2 BB for the mixed lock. The unrestricted response is 15 BB.
 
+## Full-deck chance for the fixed-profile control
+
+Run `python3 -m research.node_lock_wave1.plo4_full_chance` to enumerate all
+41 × 40 legal ordered turn/river pairs for each of the four disjoint private
+hand pairs. The report includes exact rational root and root-action values,
+the target decision's joint reach and a digest of the declared fixture. The
+restricted card subsets are checked against the earlier independent control.
+The betting vocabulary remains check, pot bet, fold and call. This is a
+fixed-profile reference. Native traversal and equilibrium certification over
+the full deck remain open.
+
+Run `python3 -m unittest tests.test_node_lock_full_chance -v` for the pinned
+values, reversed street order and unreachable-lock checks.
 ## Frozen-opponent response
 
 Run `python3 -m research.node_lock_wave1.plo4_frozen_response` with SciPy

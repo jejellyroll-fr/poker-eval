@@ -16,6 +16,8 @@ from open_spiel.python.algorithms import exploitability
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
+from research.abstraction_eval.local_gaps import local_action_gaps
+from research.abstraction_eval import kuhn_abstraction  # Register the optional finite control.
 
 
 class _TabularPolicy(policy.Policy):
@@ -196,7 +198,43 @@ def _load_mapping(path, abstract_game, original_game, abstract_infos, original_i
     if set(rows) != set(original_infos):
         missing = sorted(set(original_infos) - set(rows))
         raise ValueError(f"mapping omits original information sets: {missing[:5]!r}")
+    if payload.get("mapping_type") == "identity_lossless_same_game":
+        if (abstract_game.get_type().short_name != original_game.get_type().short_name or
+                abstract_game.get_parameters() != original_game.get_parameters()):
+            raise ValueError("identity mapping requires the same game and parameters")
+        for (_, original_info), row in rows.items():
+            if (row["abstract_information_state"] != original_info or
+                    any(original != abstract or weight != 1.0
+                        for original, abstract, weight in row["actions"])):
+                raise ValueError("identity mapping contains a nonidentity row")
+    if payload.get("mapping_type") == "kuhn_private_card_merge_v1":
+        if (abstract_game.get_type().short_name != "research_kuhn_low_card" or
+                original_game.get_type().short_name != "kuhn_poker" or
+                abstract_game.get_parameters() or original_game.get_parameters() != {"players": 2}):
+            raise ValueError("Kuhn card merge requires the declared default games")
+        for (_, original_info), row in rows.items():
+            if (row["abstract_information_state"] !=
+                    kuhn_abstraction.abstract_information_state(original_info) or
+                    any(original != abstract or weight != 1.0
+                        for original, abstract, weight in row["actions"])):
+                raise ValueError("Kuhn card merge contains an incompatible row")
     return rows, hashlib.sha256(raw).hexdigest(), payload
+
+
+def _mapping_coverage(mapping, abstract_infos):
+    used = {(player, row["abstract_information_state"])
+            for (player, _), row in mapping.items()}
+    split_actions = 0
+    for row in mapping.values():
+        counts = {}
+        for _, abstract_action, _ in row["actions"]:
+            counts[abstract_action] = counts.get(abstract_action, 0) + 1
+        split_actions += sum(count > 1 for count in counts.values())
+    return {"original_information_sets": len(mapping),
+            "mapped_abstract_information_sets": len(used),
+            "unused_abstract_information_sets": len(set(abstract_infos) - used),
+            "abstract_actions_split_across_original_actions": split_actions,
+            "missing_original_information_sets": 0}
 
 
 def _expected_returns(game, profile, max_nodes):
@@ -281,6 +319,8 @@ def main():
     parser.add_argument("--mapping", help="explicit information-set and action lift manifest")
     parser.add_argument("--write-identity-mapping", help="write a strict identity map when both game names are equal")
     parser.add_argument("--max-nodes", type=int, default=200000)
+    parser.add_argument("--local-diagnostics", action="store_true",
+                        help="report original-game frozen-continuation local action gaps")
     parser.add_argument("--output", default="/output/abstraction-evaluation.json")
     args = parser.parse_args()
     if args.max_nodes <= 0:
@@ -333,6 +373,16 @@ def main():
         started = time.perf_counter()
         original_quality = _quality(original_game, original_policy)
         original_br_seconds = time.perf_counter() - started
+        local_report = None
+        local_seconds = 0.0
+        if args.local_diagnostics:
+            started = time.perf_counter()
+            local_report = local_action_gaps(original_game, original_policy,
+                                             args.max_nodes, mapping)
+            local_seconds = time.perf_counter() - started
+            if any(abs(a - b) > 1e-9 for a, b in
+                   zip(local_report["expected_returns"], original_value)):
+                raise ValueError("local diagnostic returns differ from original evaluation")
     except (AttributeError, KeyError, OSError, TypeError, ValueError,
             RuntimeError, json.JSONDecodeError) as error:
         raise SystemExit(str(error)) from error
@@ -351,6 +401,7 @@ def main():
         },
         "mapping_type": mapping_payload.get("mapping_type", "explicit_user_mapping"),
         "mapping_sha256": mapping_sha256,
+        "mapping_coverage": _mapping_coverage(mapping, abstract_infos),
         "strategy_sha256": strategy_sha256,
         "abstract": {
             "expected_returns": abstract_value,
@@ -379,6 +430,9 @@ def main():
                              original_eval_seconds + original_br_seconds),
         "max_nodes_per_traversal": args.max_nodes,
     }
+    if local_report is not None:
+        report["original_local_action_gaps"] = local_report
+        report["local_diagnostic_seconds"] = local_seconds
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

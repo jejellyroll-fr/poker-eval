@@ -352,10 +352,54 @@ def _classify_candidate_error(error: Exception) -> str:
     return "malformed_candidate"
 
 
+def paired_baseline_metrics(model: dict[str, Any], rows: list[dict[str, Any]], *,
+                            context_sha256: str, legal_actions: tuple[int, ...],
+                            constant_action: int) -> dict[str, Any]:
+    """Compare each baseline on exactly the candidate's positive-reach support."""
+    totals = {name: 0.0 for name in (
+        "uniform_legal_action", "lowest_action_id",
+        "constant_action_selected_by_training_ev")}
+    total_weight = covered_weight = candidate_regret = 0.0
+    covered_rows = 0
+    for index, row in enumerate(rows):
+        weight, ev, _source, features = _validate_row(
+            row, index, "heldout_rows", context_sha256, legal_actions)
+        total_weight += weight
+        action = select_candidate_action(model, features)
+        if action is None or weight <= 0.0:
+            continue
+        covered_rows += 1
+        covered_weight += weight
+        best = max(ev.values())
+        candidate_regret += weight * (best - ev[action])
+        baseline_values = {
+            "uniform_legal_action": sum(ev.values()) / len(legal_actions),
+            "lowest_action_id": ev[min(legal_actions)],
+            "constant_action_selected_by_training_ev": ev[constant_action],
+        }
+        for name, value in baseline_values.items():
+            totals[name] += weight * (best - value)
+    _require(total_weight > 0.0, "heldout_rows have no positive reach weight")
+    return {
+        "support": "candidate_selected_positive_reach_rows",
+        "coverage": covered_weight / total_weight,
+        "covered_rows": covered_rows,
+        "candidate_mean_regret": candidate_regret / covered_weight if covered_weight else None,
+        "baselines": {
+            name: {
+                "mean_regret": value / covered_weight if covered_weight else None,
+                "candidate_minus_baseline_regret": (
+                    (candidate_regret - value) / covered_weight if covered_weight else None),
+            }
+            for name, value in totals.items()
+        },
+    }
+
+
 def _replay_run(metadata: dict[str, Any], *, context_sha256: str,
                 allowed_features: set[str], legal_actions: tuple[int, ...],
                 heldout_rows: list[dict[str, Any]],
-                budget: dict[str, int]) -> dict[str, Any]:
+                budget: dict[str, int], constant_action: int) -> dict[str, Any]:
     base = {
         key: metadata[key] for key in (
             "run_id", "model_id", "prompt_version", "settings", "license",
@@ -455,6 +499,9 @@ def _replay_run(metadata: dict[str, Any], *, context_sha256: str,
         "false_claims": report["false_claims"],
         "unsupported_claims": report["unsupported_claims"],
         "claims_verified": report["claims_verified"],
+        "paired_baseline_metrics": paired_baseline_metrics(
+            model, heldout_rows, context_sha256=context_sha256,
+            legal_actions=legal_actions, constant_action=constant_action),
     }
 
 
@@ -498,6 +545,7 @@ def evaluate_replay_fixture(fixture: Any) -> dict[str, Any]:
             legal_actions=legal_actions,
             heldout_rows=heldout_rows,
             budget=budget,
+            constant_action=baselines["constant_action_selected_by_training_ev"]["action_id"],
         )
         for metadata in parsed["recorded_runs"]
     ]

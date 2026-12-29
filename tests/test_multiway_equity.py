@@ -51,6 +51,32 @@ class TestMultiwayEquityPython(unittest.TestCase):
         self.assertAlmostEqual(payout["players"][0]["ev"], 150)
         self.assertAlmostEqual(payout["players"][1]["ev"], 50)
 
+    def test_exact_weighted_flop_three_way(self):
+        # Independent enumeration of legal joint assignments and runouts (#798).
+        cases = (
+            ("omaha", [["QsQc6s6h"], ["AsAh7h5h{1}", "8d8s2c2s{2}"],
+                       ["AsKsJdTd{1}", "AdKc9h7s{2}"]],
+             (599 / 2664, 319 / 592, 1259 / 5328)),
+            ("holdem", [["QsQc"], ["AsAh{1}", "8d8s{2}"], ["AsKs{1}", "AdKc{2}"]],
+             (27 / 301, 1095 / 1204, 1 / 1204)),
+        )
+        for game, ranges, expected in cases:
+            with self.subTest(game=game):
+                result = self.pe.calculate_multiway_equity(
+                    game, ranges, [100., 100., 100.], board_card_strings=["3h", "6d", "8c"],
+                    use_montecarlo=False)
+                for player, share in zip(result["players"], expected):
+                    self.assertAlmostEqual(player["equity"], share, places=10)
+                    self.assertAlmostEqual(player["ev"], 300 * share, places=8)
+
+    def test_exact_omaha_hilo_turn_three_way(self):
+        # Independent 36-river enumeration, exactly two hole and three board.
+        result = self.pe.calculate_multiway_equity(
+            "omaha8", [["As4cQsJs"], ["Ad4h9c9s"], ["KhKc7s7d"]], [100.] * 3,
+            board_card_strings=["2c", "3d", "8h", "Ks"], use_montecarlo=False)
+        for player, share in zip(result["players"], (5 / 18, 5 / 18, 4 / 9)):
+            self.assertAlmostEqual(player["equity"], share, places=10)
+
     def test_invalid_ranges_are_rejected(self):
         for invalid in ("AA{nan}", "AA{-1}", "AAs", "not-a-hand"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):

@@ -1160,6 +1160,45 @@ uint64_t pe_storage_slot_count(const pe_storage_t *s)
     return s ? s->slot_count : 0u;
 }
 
+static int storage_estimate_add(uint64_t *total, uint64_t count, uint64_t size)
+{
+    if (size && count > (UINT64_MAX - *total) / size) return -1;
+    *total += count * size;
+    return 0;
+}
+
+int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
+                                 pe_precision_mode_t precision, uint32_t arrays,
+                                 uint64_t *out_bytes)
+{
+    uint64_t map = PE_STORAGE_MIN_SLOTS, capacity = 64u, target, total = sizeof(pe_storage_t);
+    uint64_t width;
+    if (!out_bytes || !infosets || !slots || !arrays || infosets > (UINT64_MAX - 7u) / 10u ||
+        precision == PE_PREC_ADAPTIVE || precision == PE_PREC_MIXED || precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
+        return -1;
+    width = precision == PE_PREC_FIXED16 ? 2u : precision == PE_PREC_F32 ? 4u : 8u;
+    target = infosets * 10u / 7u + 1u;
+    while (map < target) { if (map > UINT64_MAX / 2u) return -1; map *= 2u; }
+    while (capacity < slots) { if (capacity > UINT64_MAX / 2u) return -1; capacity *= 2u; }
+    if (storage_estimate_add(&total, map, sizeof(uint32_t)) ||
+        storage_estimate_add(&total, infosets, sizeof(pe_infoset_meta_t)) ||
+        storage_estimate_add(&total, capacity, width * arrays) ||
+        storage_estimate_add(&total, 3u + (uint64_t)arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
+    if (precision == PE_PREC_F32 || precision == PE_PREC_FIXED16)
+    {
+        /* Worst case all decoded spans are live. Their double values are in
+           the plan's span peak, while the indices and allocation headers are here. */
+        if (storage_estimate_add(&total, infosets, arrays * (sizeof(double *) + 2u)) ||
+            storage_estimate_add(&total, infosets, (uint64_t)arrays * PE_STORAGE_ALLOC_OVERHEAD_BYTES) ||
+            storage_estimate_add(&total, arrays, 3u * PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
+        if (precision == PE_PREC_FIXED16 &&
+            (storage_estimate_add(&total, infosets, (uint64_t)arrays * sizeof(float)) ||
+             storage_estimate_add(&total, arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES))) return -1;
+    }
+    *out_bytes = total;
+    return 0;
+}
+
 size_t pe_storage_bytes(const pe_storage_t *s)
 {
     pe_storage_memory_report_t report;

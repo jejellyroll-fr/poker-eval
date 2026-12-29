@@ -98,6 +98,15 @@ jobs:
       - name: Verify built wheel license and notice files
         run: python3 ci/verify_release_asset_notices.py wheelhouse
 
+      - name: Retain tested pull request wheels
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
   freebsd:
     name: Build (FreeBSD x86_64)
     # Pull requests and dispatch only: the weekly schedule is there for the

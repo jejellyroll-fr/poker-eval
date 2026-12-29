@@ -1,0 +1,67 @@
+# Proposed 1.3.7 candidate
+
+This is preparation evidence for #796. No tag or release has been published.
+The tested source is `2532bc88db71008e22e86c8d0f586508661efbc4`.
+The documentation and artifact-retention changes follow that source revision.
+
+## Local macOS ARM64 evidence
+
+The host ran macOS 27.0.1 and CPython 3.13.13 with ABI
+`cpython-313-darwin`. CMake used AppleClang 21. The wheel was built with
+scikit-build-core 1.2.1, then repaired with delocate 0.13.0 to bundle libomp.
+The wheel is tagged `macosx_27_0_arm64` and does not establish support for
+older macOS versions or other architectures.
+
+| Artifact | SHA-256 |
+|---|---|
+| `pypoker_eval-1.3.7-cp313-cp313-macosx_27_0_arm64.whl` | `f99b4f6a0b92a43ba4a26bbe209d940354439b368d1059030b39648e8a9ab5cf` |
+| Installed `pypokereval.so` | `9d1e96ba931cd16d3faa38a792ba1d8aec0c2b91db76082696900c17c0ce9326` |
+| `poker-eval-1.3.7-macos-arm64.tar.gz` | `e9b64bc9d1f010e3793a097d3e81049c9982fb84009d47003ab466beb4f9a322` |
+
+The fresh environment loaded `/private/tmp/poker-796-fixed-venv/lib/python3.13/site-packages/pokereval.py`
+and the adjacent `pypokereval.so`. Its project dependency on libomp resolves
+inside the wheel. The native archive contained 1,012 members, including 258
+under `bin/` and 84 under `lib/`. The extracted `pokenum` ran successfully.
+License checks passed for the wheel and archive. An injected `cp` failure
+made the packaging `find -exec ... {} +` fail, and the empty-directory check
+detected an empty bin directory.
+
+Build the candidate from the pinned revision in a clean checkout. Use
+`uv build --wheel --python python3.13 --out-dir /tmp/wheels`, then
+`delocate-wheel -w /tmp/repaired /tmp/wheels/*.whl`. Install the repaired wheel
+in a fresh environment outside the checkout. The native archive used the
+Unix packaging commands in `.github/workflows/release.yml` with a Release
+build, examples and static and shared libraries enabled.
+
+## Installed API results
+
+The fresh wheel passed 7 multiway, 9 range, 4 2-7 routing, 12 independent
+ranking and 6 Short Deck profile tests. The exact weighted three-player
+regression exposed zero payouts before the histogram fix. Both the default
+and classic enumeration paths now agree with independent results. The
+generic Omaha high and Hi/Lo routes were checked at four, five and six hole
+cards. The named `omaha5`, `omaha6`, `omaha85`, `omaha86`, `omaha5_8` and
+`omaha6_8` Python routes remain unsupported. Consumers must withhold those
+names until #797 certifies explicit dispatch. Generic calls do not enforce a
+named pocket size.
+
+Run `python ci/stabilization_candidate_probe.py` with the installed wheel's
+interpreter. The independent enumeration uses 666 runouts per legal PLO4
+assignment and 903 per NLHE assignment. The exact and sampled shares are
+included in its JSON output. Three seeds used 40,000 samples each and a
+predeclared absolute tolerance of 0.011452 for the 18 comparisons.
+
+| Game | Exact shares by seat |
+|---|---|
+| PLO4 | `599/2664`, `319/592`, `1259/5328` |
+| NLHE | `27/301`, `1095/1204`, `1/1204` |
+
+## Trial and release gates
+
+Pull request workflows retain tested wheels as Actions artifacts for seven
+days. The native ARM64 workflow requires the existing `macos-arm64` label.
+Use the artifact from the candidate revision for an isolated FPDB trial and
+record the FPDB revision, platform, ABI and loaded module path. The local
+wheel above has not been tested inside FPDB. Hosted CI and the FPDB trial
+remain outstanding. Keep v1.3.6 pinned for rollback, and withhold unsupported
+named variants. Check #747 and #607 evidence before a publication decision.

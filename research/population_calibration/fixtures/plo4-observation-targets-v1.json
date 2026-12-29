@@ -1,0 +1,173 @@
+{
+  "decisions": [
+    {
+      "context": {
+        "actor_position": "BB",
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "history": [
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "river"
+          },
+          {
+            "action": "bet_pot",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": 10,
+            "street": "river"
+          }
+        ],
+        "legal_actions": [
+          {
+            "id": "fold",
+            "kind": "fold",
+            "size_bb": null
+          },
+          {
+            "id": "call",
+            "kind": "call",
+            "size_bb": null
+          },
+          {
+            "id": "raise_pot",
+            "kind": "raise",
+            "size_bb": 40
+          }
+        ],
+        "pot_bb": 10,
+        "rake_cap_bb": 0,
+        "rake_pct": 0,
+        "river": "3d",
+        "seats_in_hand": 2,
+        "size_convention": "chips_added_bb",
+        "stack_bb": 100,
+        "stakes_bb": 100,
+        "table_size": 2,
+        "texture": "four_diamond",
+        "turn": "2d",
+        "variant": "plo4"
+      },
+      "id": "decision-0"
+    },
+    {
+      "context": {
+        "actor_position": "BB",
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "history": [
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "river"
+          },
+          {
+            "action": "bet_pot",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": 10,
+            "street": "river"
+          }
+        ],
+        "legal_actions": [
+          {
+            "id": "fold",
+            "kind": "fold",
+            "size_bb": null
+          },
+          {
+            "id": "call",
+            "kind": "call",
+            "size_bb": null
+          },
+          {
+            "id": "raise_pot",
+            "kind": "raise",
+            "size_bb": 40
+          }
+        ],
+        "pot_bb": 10,
+        "rake_cap_bb": 0,
+        "rake_pct": 0,
+        "river": "3s",
+        "seats_in_hand": 2,
+        "size_convention": "chips_added_bb",
+        "stack_bb": 100,
+        "stakes_bb": 100,
+        "table_size": 2,
+        "texture": "three_diamond",
+        "turn": "2d",
+        "variant": "plo4"
+      },
+      "id": "decision-1"
+    }
+  ],
+  "schema": "pe-plo4-observation-targets/v1"
+}
