@@ -793,6 +793,11 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_cd_cfr_kuhn_oracle
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
+            $<TARGET_FILE:poker_solver>)
+    set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
+        LABELS "solver;certificate;issue356" TIMEOUT 60)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py

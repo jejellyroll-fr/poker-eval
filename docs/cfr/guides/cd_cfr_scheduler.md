@@ -1,5 +1,14 @@
 # Certificate-driven CFR allocation prototype
 
+## Independent Kuhn check
+
+`tests/test_cd_cfr_kuhn_oracle.py` enumerates pure best responses with exact
+rational arithmetic. It checks the uniform policy's 11/12 NashConv and a
+zero-gap equilibrium, then supplies those bounds to the native scheduler.
+It also verifies that stale and local evidence cannot pass a global target.
+Best-snapshot records reject observations from another game. The test audits
+the certificate interface and snapshot selection, without measuring solver speed.
+
 Issue #356 adds a solver-domain scheduling primitive in
 `pe_cd_cfr_scheduler.h`. It works on a batch associated with one frozen policy
 snapshot, identified by game hash, strategy hash, and policy version. The
