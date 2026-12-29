@@ -55,6 +55,29 @@ against those values. This fixture has disjoint private cards and a restricted
 two-turn, two-river chance law. It does not certify full-deck PLO4.
 Run `python3 -m unittest tests.test_node_lock_plo4_vector_reference` and
 the `test_plo4_multistreet_vector` CTest target to reproduce the checks.
+# Legal best responses for the restricted vector control
+
+Run `python3 -m research.node_lock_wave1.plo4_best_response` from the
+repository root. The oracle freezes the opponent's per-combo policy at every
+decision, updates hidden-hand weights after observed actions, and maximizes
+only after summing over those hands. The two public turns and rivers are
+restricted to the same cards as the vector control.
+
+The output includes the OOP response with the target lock enforced, the
+unrestricted OOP response, and the IP response to the locked OOP policy.
+Values are net BB on the control's common baseline. These are responses to
+fixed opponents. They do not certify an equilibrium or a native solver run.
+The tests compare fixed-profile values with the independent vector reference
+and check that access to the opponent's private hand produces an upper bound.
+The native `test_plo4_multistreet_vector` also compares both players' best
+response values against the oracle. For the three tested locks, the OOP
+response is 383/8 BB and the IP response is -5409/1600 BB. These values
+are unchanged across the tested locks. Fixed-profile values and ancestor
+action gaps also check lock propagation.
+An additional fixed IP policy exercises upstream sensitivity. With IP
+checking or folding on earlier streets and betting or folding on the river,
+the constrained OOP values are 15 BB for a call lock, 10 BB for a fold lock
+and 23/2 BB for the mixed lock. The unrestricted response is 15 BB.
 
 ## Full-deck chance for the fixed-profile control
 
