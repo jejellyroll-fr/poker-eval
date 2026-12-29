@@ -1,0 +1,56 @@
+"""Read an explicit synthetic or exported manifest and write a report to stdout."""
+import argparse
+import json
+import sys
+
+from .report import Decision, Identity, flop_jobs_report, next_card_report, report_json
+
+
+def identity(data):
+    data = dict(data)
+    data["board"] = tuple(data["board"])
+    data["prefix"] = tuple(tuple(action) for action in data["prefix"])
+    data["actions"] = tuple(data["actions"])
+    return Identity(**data)
+
+
+def decision(data):
+    data = dict(data)
+    data["identity"] = identity(data["identity"])
+    for field in ("frequencies", "ev", "textures", "quality"):
+        if field in data and data[field] is not None:
+            data[field] = tuple(data[field])
+    return Decision(**data)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", help="JSON manifest path")
+    args = parser.parse_args()
+    try:
+        with open(args.manifest, encoding="utf-8") as source:
+            data = json.load(source)
+        if data["schema"] != "pe-reach-input/v1":
+            raise ValueError("unsupported input schema")
+        template = identity(data["template"])
+        rows = [(row["id"], decision(row["decision"])) for row in data["rows"]]
+        if data["mode"] == "next_card":
+            weights = data.get("chance_weights")
+            if weights is not None:
+                weights = {int(card): weight for card, weight in weights.items()}
+            report = next_card_report(data["board"], data["dead"], template, rows, weights)
+        elif data["mode"] == "flop_jobs":
+            targets = {key: (entry["board"], entry["weight"])
+                       for key, entry in data["targets"].items()}
+            report = flop_jobs_report(targets, template, rows)
+        else:
+            raise ValueError("unsupported report mode")
+        print(report_json(report))
+    except (OSError, KeyError, TypeError, ValueError, OverflowError) as error:
+        print(f"report failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

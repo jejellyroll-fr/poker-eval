@@ -1,0 +1,110 @@
+import json
+import subprocess
+import sys
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+
+from research.runout_strategy_reports.report import (
+    Decision, Identity, flop_jobs_report, next_card_report, ordered_runouts, report_json,
+)
+
+
+class RunoutReports(unittest.TestCase):
+    def setUp(self):
+        self.board = (0, 1, 2)
+        self.identity = Identity("tree-a", "family-v1", "nlhe", "policy-1",
+                                 ((0, "check"),), 1, "turn", self.board,
+                                 ("check", "bet:1pot"), "net_chips", "reach_average")
+        self.flop_identity = replace(self.identity, street="flop")
+
+    def row(self, board, freq=0.2, reach=1, **changes):
+        identity = replace(self.identity, board=board, street={3: "flop", 4: "turn", 5: "river"}[len(board)])
+        return replace(Decision(identity, (1 - freq, freq), reach), **changes)
+
+    def test_ordered_blocked_cards(self):
+        for dead, n in [((), 49), ((3, 4), 47), ((3, 4, 5, 6), 45)]:
+            self.assertEqual(len(list(ordered_runouts(self.board, dead))), n)
+        pairs = set(ordered_runouts(self.board, (3, 4, 5, 6, 7, 8, 9, 10), 2))
+        oracle = {(a, b) for a in range(11, 52) for b in range(11, 52) if a != b}
+        self.assertEqual(pairs, oracle)
+        self.assertEqual(len(pairs), 41 * 40)
+        self.assertIn((11, 12), pairs)
+        self.assertIn((12, 11), pairs)
+        with self.assertRaises(ValueError):
+            list(ordered_runouts(self.board, (1,)))
+
+    def test_next_card_reach_and_coverage(self):
+        rows = [(3, self.row(self.board + (3,), 0.2, 0.5)),
+                (4, self.row(self.board + (4,), 0.8, 1, sampled=True)),
+                (5, self.row(self.board + (5,), identity=replace(self.identity,
+                    board=self.board + (5,), tree="wrong")))]
+        report = next_card_report(self.board, (), self.identity, rows)
+        self.assertAlmostEqual(report["frequencies"][1], (0.2 * 0.5 + 0.8) / 1.5)
+        self.assertAlmostEqual(report["exposure"], 1.5 / 49)
+        self.assertAlmostEqual(report["excluded_mass"]["tree_mismatch"], 1 / 49)
+        self.assertAlmostEqual(report["censored_mass"], 46 / 49)
+        self.assertIn("sampled_policy_coverage", report["warnings"])
+        self.assertFalse(report["certified"])
+        with self.assertRaises(ValueError):
+            next_card_report(self.board, (3,), self.identity, rows)
+        weights = {c: (0.75 if c == 3 else 0.25 if c == 4 else 0) for c in range(3, 52)}
+        weighted = next_card_report(self.board, (), self.identity, rows[:2], weights)
+        self.assertAlmostEqual(weighted["frequencies"][1], (0.75 * 0.5 * 0.2 + 0.25 * 0.8) / 0.625)
+        with self.assertRaises(ValueError):
+            next_card_report(self.board, (), self.identity, rows, {3: 1})
+
+    def test_independent_jobs_and_retries(self):
+        a, b = (0, 1, 2), (0, 13, 26)  # paired/suit-asymmetric identities stay distinct
+        targets = {"a": (a, 1), "b": (b, 3)}
+        rows = [("a", self.row(a, 0.2, ev=(1, 2))),
+                ("b", self.row(b, 0.8, identity=replace(self.identity, board=b,
+                    tree="tree-b", generation="policy-b", street="flop")))]
+        report = flop_jobs_report(targets, self.flop_identity, rows + rows[:1])
+        self.assertAlmostEqual(report["frequencies"][1], 0.65)
+        self.assertIsNone(report["ev"])
+        self.assertEqual(report["completed_mass"], 4)
+        self.assertEqual(report_json(report), report_json(flop_jobs_report(targets, self.flop_identity, rows[::-1])))
+        self.assertEqual(json.loads(report_json(report))["schema"], "pe-reach-report/v1")
+        with self.assertRaises(ValueError):
+            flop_jobs_report(targets, self.flop_identity, rows + [("a", self.row(a, 0.4))])
+        missing = flop_jobs_report(targets, self.flop_identity, rows[:1])
+        self.assertEqual(missing["censored_mass"], 3)
+        self.assertIn("incomplete_target_coverage", missing["warnings"])
+
+    def test_invalid_semantics_and_zero_mass(self):
+        a = self.board
+        wrong = self.row(a, identity=replace(self.flop_identity, actions=("check", "bet:halfpot")))
+        report = flop_jobs_report({"a": (a, 1)}, self.flop_identity, [("a", wrong)])
+        self.assertEqual(report["excluded_mass"], {"decision_mismatch": 1})
+        self.assertIsNone(report["frequencies"])
+        zero = flop_jobs_report({"a": (a, 1)}, self.flop_identity, [("a", self.row(a, reach=0))])
+        self.assertIsNone(zero["frequencies"])
+        self.assertIn("zero_exposure", zero["warnings"])
+        no_mass = flop_jobs_report({"a": (a, 0)}, self.flop_identity, [("a", self.row(a))])
+        self.assertIsNone(no_mass["ev"])
+        invalid = self.row(a, frequencies=(float("nan"), 1))
+        report = flop_jobs_report({"a": (a, 1)}, self.flop_identity, [("a", invalid)])
+        self.assertEqual(report["excluded_mass"], {"invalid_policy": 1})
+
+    def test_serial_parallel_equivalence(self):
+        targets = {str(i): ((i, 13 + i, 26 + i), i + 1) for i in range(8)}
+        def produce(item):
+            key, (board, _) = item
+            return key, self.row(board, int(key) / 10)
+        serial = list(map(produce, targets.items()))
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            parallel = list(pool.map(produce, reversed(list(targets.items()))))
+        self.assertEqual(report_json(flop_jobs_report(targets, self.flop_identity, serial)),
+                         report_json(flop_jobs_report(targets, self.flop_identity, parallel)))
+
+    def test_example_cli(self):
+        output = subprocess.check_output([sys.executable, "-m", "research.runout_strategy_reports",
+                                          "research/runout_strategy_reports/example.json"], text=True)
+        report = json.loads(output)
+        self.assertAlmostEqual(report["frequencies"][1], 0.65)
+        self.assertEqual(report["mode"], "flop_jobs")
+
+
+if __name__ == "__main__":
+    unittest.main()
