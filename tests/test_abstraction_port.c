@@ -43,6 +43,106 @@ static mask_t hand4(int r0, int s0, int r1, int s1,
     return mask_set(result, MODERN_MAKE_CARD(r3, s3));
 }
 
+static int test_policy_plans(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig eval_cfg = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&eval_cfg);
+    pe_abstraction_policy_plan_t plans[] = {
+        {PE_ABSTRACTION_PLAN_VERSION, PE_ABSTRACTION_CARDS_IDENTITY,
+         PE_ABSTRACTION_BOARD_EXACT, PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE},
+        {PE_ABSTRACTION_PLAN_VERSION, PE_ABSTRACTION_CARDS_SUIT_ORBITS,
+         PE_ABSTRACTION_BOARD_EXACT, PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE},
+        {PE_ABSTRACTION_PLAN_VERSION, PE_ABSTRACTION_CARDS_EHS_EHS2,
+         PE_ABSTRACTION_BOARD_EXACT, PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE},
+        {PE_ABSTRACTION_PLAN_VERSION, PE_ABSTRACTION_CARDS_EHS_EHS2,
+         PE_ABSTRACTION_BOARD_TEXTURE, PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_MEDIUM}
+    };
+    const pe_abstraction_policy_id_t expected[] = {
+        PE_ABSTRACTION_POLICY_NONE, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
+        PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE
+    };
+    pe_strength_cluster_opts_t strength = {0};
+    pe_abstraction_model_t *model = NULL;
+    pe_abstraction_model_t *loaded = NULL;
+    pe_abstraction_model_t *retrained = NULL;
+    pe_abstraction_policy_id_t id = PE_ABSTRACTION_POLICY_NONE;
+    pe_abstraction_policy_plan_t recovered;
+    pe_abstraction_model_info_t before, after;
+    pe_abstraction_model_info_t repeated;
+    mask_t board = card(8, 0) | card(9, 1) | card(10, 2) |
+                   card(11, 3) | card(12, 0);
+    mask_t hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
+                      hand4(4, 0, 5, 1, 6, 2, 7, 3)};
+    char path[512] = {0};
+    size_t i;
+    int status = 1;
+    if (ops == NULL || ctx == NULL ||
+        test_tmp_path(path, sizeof(path), "poker_eval_abs_plan.pe_sbk") != 0)
+        goto cleanup;
+    strength.n_buckets = 2;
+    strength.hole_cards = 4;
+    strength.max_samples = 2;
+    strength.opp_samples = 4;
+    strength.max_iterations = 4;
+    strength.seed = 349u;
+    for (i = 0u; i < sizeof(plans) / sizeof(plans[0]); ++i)
+    {
+        int original_bucket;
+        int loaded_bucket;
+        if (pe_abstraction_resolve_plan(&plans[i], &id) != 0 || id != expected[i] ||
+            pe_abstraction_train_plan(&model, ctx, board, hands, 2u,
+                                      &strength, &plans[i]) != 0 ||
+            pe_abstraction_model_info(model, &before) != 0 ||
+            ops->save(model, path) != 0 || ops->load(&loaded, path) != 0 ||
+            pe_abstraction_model_info(loaded, &after) != 0 ||
+            pe_abstraction_model_plan(loaded, &recovered) != 0 ||
+            pe_abstraction_resolve_plan(&recovered, &id) != 0 || id != expected[i] ||
+            before.fingerprint_fnv1a64 != after.fingerprint_fnv1a64 ||
+            before.lossy != (i >= 2u) ||
+            pe_abstraction_train_plan(&retrained, ctx, board, hands, 2u,
+                                      &strength, &plans[i]) != 0 ||
+            pe_abstraction_model_info(retrained, &repeated) != 0 ||
+            before.fingerprint_fnv1a64 != repeated.fingerprint_fnv1a64)
+            goto cleanup;
+        original_bucket = ops->bucket_of(model, ctx, hands[0], board, CFR_STREET_RIVER);
+        loaded_bucket = ops->bucket_of(loaded, ctx, hands[0], board, CFR_STREET_RIVER);
+        if (original_bucket < 0 || original_bucket != loaded_bucket)
+            goto cleanup;
+        ops->destroy(model);
+        ops->destroy(loaded);
+        ops->destroy(retrained);
+        model = NULL;
+        loaded = NULL;
+        retrained = NULL;
+    }
+    plans[0].board = PE_ABSTRACTION_BOARD_TEXTURE;
+    plans[0].texture_filter = PE_TEXTURE_FILTER_MEDIUM;
+    id = PE_ABSTRACTION_POLICY_LOSSLESS_SUIT;
+    if (pe_abstraction_resolve_plan(&plans[0], &id) == 0 ||
+        id != PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+        goto cleanup;
+    plans[2].actions = (pe_abstraction_action_policy_t)99;
+    if (pe_abstraction_train_plan(&model, ctx, board, hands, 2u,
+                                  &strength, &plans[2]) == 0 || model != NULL)
+        goto cleanup;
+    plans[3].version = 99u;
+    if (pe_abstraction_resolve_plan(&plans[3], &id) == 0)
+        goto cleanup;
+    status = 0;
+cleanup:
+    if (ops != NULL)
+    {
+        ops->destroy(model);
+        ops->destroy(loaded);
+        ops->destroy(retrained);
+    }
+    eval_context_destroy(ctx);
+    if (path[0] != '\0')
+        remove(path);
+    return status;
+}
+
 static int test_plo4_cert_rejects_omaha8(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -210,6 +310,11 @@ int main(void)
     }
     if (test_lossless_suit_policy_is_deterministic() != 0) {
         fprintf(stderr, "lossless suit policy lost its exact mapping identity\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_policy_plans() != 0) {
+        fprintf(stderr, "versioned abstraction policy plan failed\n");
         eval_context_destroy(ctx);
         return 1;
     }
