@@ -556,6 +556,9 @@ reasons are explicit: `fabricated_feature`, `illegal_action`,
 
 Deterministic baselines on the same held-out rows are `uniform_legal_action`,
 `lowest_action_id` and a constant action selected by training conditional EV.
+Each evaluated run also reports paired baseline regret on exactly its own
+positive-reach, non-abstained rows. This exposes differences caused by selective
+coverage. The GO/NO-GO gate still requires the declared baseline coverage.
 The report includes a GO/NO-GO decision: GO only if at least one evaluated
 proposal covers at least the best baseline coverage, has local regret strictly
 below every deterministic baseline, and has no false or unsupported claims.

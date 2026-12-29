@@ -160,6 +160,23 @@ class LlmCandidateReplayTests(unittest.TestCase):
             self.assertFalse(run["numerical_claims_trusted"])
             self.assertEqual(run["certificate"], "none")
 
+    def test_paired_baselines_use_only_candidate_support(self) -> None:
+        run = self.runs_by_id()["mock-llm-run-0"]
+        paired = run["paired_baseline_metrics"]
+        rows = [row for row in self.fixture["heldout_rows"]
+                if row["features"]["made_hand_score"] >= 5
+                or row["features"]["made_hand_score"] <= 2]
+        _, candidate_regret, _, _ = independent_rule_metrics(
+            self.fixture["heldout_rows"], rule="ge5_le2", action_map={0: 0, 1: 1})
+        _, constant_regret, _, _ = independent_constant_metrics(rows, action=1)
+        self.assertEqual(paired["coverage"], 0.8)
+        self.assertEqual(paired["covered_rows"], len(rows))
+        self.assertAlmostEqual(paired["candidate_mean_regret"], float(candidate_regret))
+        baseline = paired["baselines"]["constant_action_selected_by_training_ev"]
+        self.assertAlmostEqual(baseline["mean_regret"], float(constant_regret))
+        self.assertAlmostEqual(baseline["candidate_minus_baseline_regret"],
+                               float(candidate_regret - constant_regret))
+
     def test_rejected_and_abstaining_runs_are_preserved_with_reasons(self) -> None:
         runs = self.runs_by_id()
         summary = self.report["summary"]
