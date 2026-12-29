@@ -797,6 +797,10 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/pac_cfr/test_local_regret_bound.py)
     set_tests_properties(pe_pac_cfr_local_regret_bound PROPERTIES
         LABELS "solver;precision;issue355" TIMEOUT 30)
+    add_test(NAME pe_multiboard_reference
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
+    set_tests_properties(pe_multiboard_reference PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
