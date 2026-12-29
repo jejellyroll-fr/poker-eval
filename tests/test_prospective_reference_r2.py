@@ -251,7 +251,8 @@ class ReferenceTests(unittest.TestCase):
                 tree = {"schema": "pe-plo4-river-tree/v1", "board": board,
                         "tree_hash": "sha256:" + "1" * 64, "ranges": [{"hash": "sha256:" + c * 64} for c in "ab"],
                         "pot": 2, "stacks": [10, 10], "big_blind": 1, "first_to_act": 0}
-                profile = {"schema": "pe-plo4-frozen-strategy/v1", "board": board,
+                profile = {"schema": "pe-plo4-frozen-strategy/v1",
+                           "board": [board[i:i + 2] for i in range(0, len(board), 2)],
                            "tree_hash": "sha256:" + "1" * 64, "range_hashes": ["sha256:" + c * 64 for c in "ab"]}
                 report = {"schema": "pe-plo4-lane-a/v6", "board": board, "seed": int(values["--seed"]),
                           "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0,
@@ -362,7 +363,8 @@ class ReferenceTests(unittest.TestCase):
             {"schema": "pe-plo4-river-tree/v1", "board": row["board"], "tree_hash": "sha256:" + "1" * 64,
              "ranges": [{"hash": "sha256:" + c * 64} for c in "ab"], "pot": 2, "stacks": [10, 10],
              "big_blind": 1, "first_to_act": 0},
-            {"schema": "pe-plo4-frozen-strategy/v1", "board": row["board"], "tree_hash": "sha256:" + "1" * 64,
+            {"schema": "pe-plo4-frozen-strategy/v1",
+             "board": [row["board"][i:i + 2] for i in range(0, 10, 2)], "tree_hash": "sha256:" + "1" * 64,
              "range_hashes": ["sha256:" + c * 64 for c in "ab"]},
             {"schema": "pe-plo4-lane-a/v6", "board": row["board"], "seed": row["seed"],
              "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0,

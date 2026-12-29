@@ -24,7 +24,7 @@ IDENTITIES = {
 PINNED_SOURCES = {
     "run_prospective_economic_v2_reference_generation.py": IDENTITIES["r1_runner_sha256"],
     "native_process.py": IDENTITIES["launcher_sha256"],
-    "prospective_reference_r2.py": "8b48e9ad8a3a769e6bb5cf67b0241e5ae2418dfe3fa21a5475fad1828e4bd4cf",
+    "prospective_reference_r2.py": "cd6cb8981fefdf08be59de27cf532843863dd26d80ba78e2e4a80423251c4b69",
 }
 # Set only after independent attestation of the development projection.
 PRODUCTION_PROJECTION_SHA256 = None

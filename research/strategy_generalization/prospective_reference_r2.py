@@ -123,10 +123,16 @@ def _validate_outputs(files: list[Path], row: dict) -> dict[str, str]:
     board = "".join(sorted(row["board"][i:i + 2] for i in range(0, 10, 2)))
     for document in (tree, profile, report):
         value = document.get("board")
-        if not isinstance(value, str):
+        if isinstance(value, str):
+            cards = value.replace(",", "")
+            cards = [cards[i:i + 2] for i in range(0, len(cards), 2)]
+        elif isinstance(value, list):
+            cards = value
+        else:
             raise NativeProcessError("missing native output board")
-        cards = value.replace(",", "")
-        if "".join(sorted(cards[i:i + 2] for i in range(0, len(cards), 2))) != board:
+        if (len(cards) != 5 or any(not isinstance(card, str) or
+                re.fullmatch(r"[23456789TJQKA][cdhs]", card) is None for card in cards)
+                or "".join(sorted(cards)) != board):
             raise ValueError("native output board mismatch")
     tree_hash = tree.get("tree_hash")
     range_hashes = ([r.get("hash") for r in tree["ranges"]]
