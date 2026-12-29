@@ -87,17 +87,20 @@ jobs:
           # serves that pull request only: they filled the 10 GB repository
           # quota and would evict every other cache, the compiler cache first.
           disable-cache: ${{ github.event_name == 'pull_request' }}
-          prepare: pkg install -y cmake gmake
+          prepare: pkg install -y cmake gmake python3
           run: |
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
+            set -eu
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
             cmake --build build
             mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
             cp -R include/poker_eval release_pkg/include/
             mkdir -p release_pkg/share/licenses/poker-eval
             cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
             cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-            find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \; 2>/dev/null || true
+            find build \( -type f -o -type l \) \( -name "*.a" -o -name "*.so*" \) -exec sh -c 'cp -p "$@" "$0"' release_pkg/lib/ {} +
+            find build -type f -perm -u+x ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/bin/ {} +
             tar -czvf poker-eval-release-check-freebsd.tar.gz -C release_pkg .
+            python3 ci/verify_release_native.py poker-eval-release-check-freebsd.tar.gz
 
       - name: Verify FreeBSD archive license and notice files
         run: python3 ci/verify_release_asset_notices.py poker-eval-release-check-freebsd.tar.gz

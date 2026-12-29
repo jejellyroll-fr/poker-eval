@@ -61,16 +61,17 @@ jobs:
       - name: Package (Unix)
         if: runner.os != 'Windows'
         run: |
+          set -eu
           mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
           mkdir -p release_pkg/share/licenses/poker-eval
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/lib/ \;
+          find build \( -type f -o -type l \) \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/lib/ {} +
           # -perm -u+x works with GNU and BSD find; -perm +111 is BSD only.
           # CMakeFiles/ holds CMake's own probe binaries: without the exclusion
           # bin/ is never empty and they ship in the archive.
-          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/bin/ \;
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/bin/ {} +
           for dir in bin lib; do
             [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
           done
@@ -87,10 +88,18 @@ jobs:
           Copy-Item -Path include\poker_eval -Destination release_pkg\include\ -Recurse
           Copy-Item -Path LICENSE, LICENCE, THIRD_PARTY_NOTICES.md, docs\governance\licensing.md, docs\governance\license-matrix.md, docs\governance\downstream-guide.md -Destination release_pkg\share\licenses\poker-eval -Force
           Get-ChildItem -Path build -Recurse -Include *.lib, *.dll, *.a, *.pdb | Copy-Item -Destination release_pkg\lib\ -Force
-          Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force -ErrorAction SilentlyContinue
+          Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force
           $asset = "poker-eval-$env:RELEASE_TAG-${{ matrix.asset_suffix }}"
           Compress-Archive -Path release_pkg\* -DestinationPath $asset
           "ASSET_NAME=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Run binary from packaged archive (Unix)
+        if: runner.os != 'Windows'
+        run: python3 ci/verify_release_native.py "${ASSET_NAME}"
+
+      - name: Run binary from packaged archive (Windows)
+        if: runner.os == 'Windows'
+        run: python ci/verify_release_native.py "$env:ASSET_NAME"
 
       - name: Retain release asset for validation
         uses: actions/upload-artifact@v4
@@ -111,7 +120,7 @@ jobs:
       - name: Install cross-compilation toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu qemu-user
 
       - name: Configure CMake for Linux ARM64
         run: |
@@ -133,17 +142,23 @@ jobs:
 
       - name: Package Linux ARM64
         run: |
+          set -eu
           mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
           mkdir -p release_pkg/share/licenses/poker-eval
           cp -R include/poker_eval release_pkg/include/
           cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
           cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-          find build -type f \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/lib/ \;
-          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec cp -p {} release_pkg/bin/ \;
+          find build \( -type f -o -type l \) \( -name "*.a" -o -name "*.dylib" -o -name "*.so*" \) ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/lib/ {} +
+          find build -type f -perm -u+x ! -name "*.dylib" ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/bin/ {} +
           for dir in bin lib; do
             [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
           done
           cd release_pkg && tar -czvf "../poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" ./*
+
+      - name: Run binary from packaged archive under QEMU
+        run: |
+          python3 ci/verify_release_native.py "poker-eval-${RELEASE_TAG}-linux-arm64.tar.gz" \
+            --runner=qemu-aarch64 --runner=-L --runner=/usr/aarch64-linux-gnu
 
       - name: Retain release asset for validation
         uses: actions/upload-artifact@v4
@@ -164,7 +179,7 @@ jobs:
       - name: Configure CMake for Windows ARM64
         shell: powershell
         run: |
-          cmake -B build -S . -A ARM64 -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DBUILD_STATIC_LIBS=ON -DBUILD_SHARED_LIBS=OFF
+          cmake -B build -S . -A ARM64 -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DBUILD_STATIC_LIBS=ON -DBUILD_SHARED_LIBS=OFF
 
       - name: Build
         shell: powershell
@@ -178,7 +193,7 @@ jobs:
           Copy-Item -Path include\poker_eval -Destination release_pkg\include\ -Recurse
           Copy-Item -Path LICENSE, LICENCE, THIRD_PARTY_NOTICES.md, docs\governance\licensing.md, docs\governance\license-matrix.md, docs\governance\downstream-guide.md -Destination release_pkg\share\licenses\poker-eval -Force
           Get-ChildItem -Path build -Recurse -Include *.lib, *.dll, *.a | Copy-Item -Destination release_pkg\lib\ -Force
-          Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force -ErrorAction SilentlyContinue
+          Get-ChildItem -Path build -Recurse -Include *.exe | Copy-Item -Destination release_pkg\bin\ -Force
           Compress-Archive -Path release_pkg\* -DestinationPath "poker-eval-$env:RELEASE_TAG-windows-arm64.zip"
 
       - name: Retain release asset for validation
@@ -202,18 +217,21 @@ jobs:
         with:
           release: "15.2"
           usesh: true
-          prepare: pkg install -y cmake gmake
+          prepare: pkg install -y cmake gmake python3
           run: |
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
+            set -eu
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
             cmake --build build
             mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
             cp -R include/poker_eval release_pkg/include/
             mkdir -p release_pkg/share/licenses/poker-eval
             cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
             cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
-            find build -type f \( -name "*.a" -o -name "*.so*" \) -exec cp {} release_pkg/lib/ \;
+            find build \( -type f -o -type l \) \( -name "*.a" -o -name "*.so*" \) -exec sh -c 'cp -p "$@" "$0"' release_pkg/lib/ {} +
             [ -n "$(ls -A release_pkg/lib)" ] || { echo "release_pkg/lib is empty" >&2; exit 1; }
+            find build -type f -perm -u+x ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/bin/ {} +
             tar -czvf poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz -C release_pkg .
+            python3 ci/verify_release_native.py poker-eval-${{ env.RELEASE_TAG }}-freebsd-x86_64.tar.gz
 
       - name: Retain release asset for validation
         uses: actions/upload-artifact@v4
@@ -251,6 +269,31 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  verify-windows-arm64:
+    name: Verify Windows ARM64 release archive
+    runs-on: windows-11-arm
+    needs: build-windows-arm64
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-windows-arm64
+          path: release_assets
+      - name: Run binary from packaged archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Get-ChildItem release_assets/*.zip
+          if ($archive.Count -ne 1) { throw 'Expected one archive' }
+          $dir = Join-Path $env:RUNNER_TEMP 'release-arm64-check'
+          Expand-Archive -Path $archive.FullName -DestinationPath $dir
+          $output = & "$dir/bin/pokenum.exe" -h As Ah - Kc Kd -- 2c 4d 7h 9s Jc
+          if ($LASTEXITCODE -ne 0) { throw "pokenum failed: $LASTEXITCODE" }
+          if (($output -join "`n") -notmatch 'Holdem Hi:' -or
+              ($output -join "`n") -notmatch '1\.000') { throw 'Unexpected pokenum output' }
+
   attach-release-sboms:
     name: Generate and attach release SBOMs
     runs-on: ubuntu-latest
@@ -260,6 +303,7 @@ jobs:
       - build-native
       - build-linux-arm64
       - build-windows-arm64
+      - verify-windows-arm64
       - build-freebsd
       - build-wheels
     steps:
