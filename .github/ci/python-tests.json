@@ -2,6 +2,20 @@
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
     {
+      "path": "tests/test_multiway_equity.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/release-check.yml",
+      "mentions": "tests/test_multiway_equity.py",
+      "reason": "requires the built Python binding; runs against installed wheels in release-check."
+    },
+    {
+      "path": "tests/test_range_equity.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/release-check.yml",
+      "mentions": "tests/test_range_equity.py",
+      "reason": "requires the built Python binding; runs against installed wheels in release-check."
+    },
+    {
       "path": "tests/test_node_lock_plo4_modes.py",
       "owner": "standalone",
       "allow_skips": 1,
@@ -58,16 +72,6 @@
       "allow_skips": 1,
       "skip_match": ["set POKEREVAL_ORACLE"],
       "reason": "one case compares with an external evaluator named by POKEREVAL_ORACLE"
-    },
-    {
-      "path": "tests/test_multiway_equity.py",
-      "owner": "broken",
-      "reason": "2 of 3 cases fail on master 95ab199a: the hold'em range syntax they pass is not expanded by bindings/python/pokereval.py; never run by CI"
-    },
-    {
-      "path": "tests/test_range_equity.py",
-      "owner": "broken",
-      "reason": "9 of 9 cases fail on master 95ab199a against the current binding (empty expanded ranges, argument types); never run by CI"
     },
     {
       "path": "scripts/ci/tests/test_setup_sdl2_macos.py",

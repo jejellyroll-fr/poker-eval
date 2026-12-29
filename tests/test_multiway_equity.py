@@ -33,12 +33,32 @@ class TestMultiwayEquityPython(unittest.TestCase):
             [100.0, 100.0],
             use_montecarlo=True,
             iterations=1000,
+            seed=12345,
         )
         eq_sum = sum(player['equity'] for player in res['players'])
         self.assertTrue(0.7 <= eq_sum <= 1.3)
         total_ev = sum(player['ev'] for player in res['players'])
         self.assertGreater(total_ev, 0.0)
-        self.assertLessEqual(total_ev, 200.0)
+        self.assertAlmostEqual(total_ev, 200.0, places=8)
+
+    def test_exact_weighted_payout(self):
+        board = ["2c", "4d", "7h", "9s", "Jc"]
+        ranges = [["AsAh{75%}", "QcQd{0.25}"], ["KsKh"]]
+        equity = self.pe.calculate_range_equity("holdem", ranges, board_card_strings=board)
+        self.assertAlmostEqual(equity["eval"][0]["ev"], 0.75)
+        payout = self.pe.calculate_multiway_equity("holdem", ranges, [100, 100],
+                                                   board_card_strings=board)
+        self.assertAlmostEqual(payout["players"][0]["ev"], 150)
+        self.assertAlmostEqual(payout["players"][1]["ev"], 50)
+
+    def test_invalid_ranges_are_rejected(self):
+        for invalid in ("AA{nan}", "AA{-1}", "AAs", "not-a-hand"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.pe.calculate_range_equity("holdem", [[invalid], ["KsKh"]])
+        with self.assertRaisesRegex(ValueError, "Duplicate combo"):
+            self.pe.calculate_range_equity("holdem", [["AA", "AsAh{50%}"], ["KsKh"]])
+        with self.assertRaises(TypeError):
+            self.pe.calculate_range_equity("holdem", [[["AsAh"]], ["KsKh"]])
 
     def test_tie_distribution(self):
         res = self.pe.calculate_multiway_equity(
@@ -51,6 +71,7 @@ class TestMultiwayEquityPython(unittest.TestCase):
             board_card_strings=["2h", "3h"],
             use_montecarlo=True,
             iterations=2000,
+            seed=12345,
         )
         self.assertIn('players', res)
         win_plus_tie = res['players'][0]['win_prob'] + res['players'][0]['tie_prob']

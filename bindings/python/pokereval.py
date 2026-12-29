@@ -26,6 +26,7 @@
 #
 # 
 import math
+import re
 import sys
 
 # CMake builds the native extension as ``pypokereval``.  Importing that stable
@@ -325,101 +326,78 @@ Examples:
             return False
 
     def _expand_player_ranges(self, game_name, list_of_player_range_definitions, board_card_strings, dead_card_strings):
-        processed_player_ranges_uint64 = []
+        """Expand flat lists of range strings into masks and optional weights.
 
-        game_lower = game_name.lower()
-        is_soko = game_lower in ("soko", "sökö")
-        is_omaha_type = "omaha" in game_lower
-        # Sökö is a five-card stud game, so its range strings use the stud
-        # grammar (one downcard pair plus upcards).
-        is_stud_type = "stud" in game_lower or is_soko
-
-        game_total_cards_for_stud = 7
-        if is_soko:
-            game_total_cards_for_stud = 5
-        elif is_stud_type and "5" in game_name:
-            game_total_cards_for_stud = 5
-
-        for p_idx, player_range_def_strings in enumerate(list_of_player_range_definitions):
-            if not isinstance(player_range_def_strings, (list, tuple)):
-                raise TypeError(f"Player {p_idx+1} range definition must be a list of strings.")
-
-            current_player_expanded = []
-            temp_dead_for_generation = list(board_card_strings) + list(dead_card_strings)
-
-            for range_str in player_range_def_strings:
-                specific_hands_as_str_lists = []
-                try:
-                    if is_omaha_type:
-                        specific_hands_as_str_lists = self.omaha_hands(range_str, dead_cards=temp_dead_for_generation)
-                    elif is_soko and len(range_str) == 10 and "(" not in range_str:
-                        # A plain five-card Sökö hand, e.g. "AhAdKsKd2h".
-                        specific_hands_as_str_lists = [[
-                            range_str[i:i + 2] for i in range(0, 10, 2)
-                        ]]
-                    elif is_stud_type:
-                        specific_hands_as_str_lists = self.get_stud_hands(
-                            range_str,
-                            game_total_cards=game_total_cards_for_stud,
-                            dead_cards=temp_dead_for_generation
-                        )
+        Hold'em accepts concrete cards, pairs and two-rank suited/offsuit
+        classes. A suffix such as {75%} or {0.5} weights every combo.
+        Blocked hands are removed. Invalid expressions are rejected.
+        """
+        game = game_name.lower()
+        omaha = "omaha" in game
+        stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
+        blocked = {c.lower() for c in board_card_strings + dead_card_strings}
+        suits = "hdcs"
+        result = []
+        for index, definitions in enumerate(list_of_player_range_definitions):
+            if not isinstance(definitions, (list, tuple)):
+                raise TypeError(f"Player {index + 1} range must be a list of strings")
+            hands = []
+            seen_masks = set()
+            for definition in definitions:
+                if not isinstance(definition, str):
+                    raise TypeError(f"Player {index + 1} range entries must be strings")
+                match = re.fullmatch(r"([^{}]+)(?:\{([0-9]+(?:\.[0-9]+)?)(%)?\})?", definition.strip())
+                if not match:
+                    raise ValueError(f"Invalid range expression {definition!r}")
+                expression, weight_text, percent = match.groups()
+                weight = float(weight_text) / (100 if percent else 1) if weight_text else 1.0
+                if not math.isfinite(weight) or weight < 0:
+                    raise ValueError(f"Invalid weight in {definition!r}")
+                if omaha:
+                    generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
+                elif stud:
+                    if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", expression, re.I) and game in ("soko", "sökö"):
+                        generated = [[expression[i:i+2] for i in range(0, 10, 2)]]
                     else:
-                        if game_name.lower() in ["holdem", "holdem8", "shortdeck", "shortdeckholdem"]:
-                            if len(range_str) == 4 and range_str.count('x') == 0 and range_str.count('X') == 0:
-                                specific_hands_as_str_lists = [[range_str[0:2], range_str[2:4]]]
-                            else:
-                                print(
-                                    f"Warning: Hold'em/other range string '{range_str}' is not a specific 2-card hand "
-                                    "(e.g. AsKs) and full expansion is not supported by this Python method. It will "
-                                    "likely be skipped or result in an error if not parsable by underlying utilities.",
-                                    file=sys.stderr
-                                )
-                        else:
-                            print(
-                                f"Warning: Range string '{range_str}' for game type '{game_name}' might not be correctly "
-                                "expanded. Assuming it's a pre-defined hand if possible.",
-                                file=sys.stderr
-                            )
-                except RuntimeError as e_inst:
-                    print(f"Warning: Error instantiating range string '{range_str}': {e_inst}", file=sys.stderr)
-                    specific_hands_as_str_lists = []
-
-                for hand_as_str_list in specific_hands_as_str_lists:
-                    if not isinstance(hand_as_str_list, (list, tuple)) or not all(isinstance(c, str) for c in hand_as_str_list):
-                        print(
-                            f"Warning: Expected list of card strings from hand generator for '{range_str}', got "
-                            f"{hand_as_str_list}. Skipping this hand.",
-                            file=sys.stderr
-                        )
+                        try:
+                            generated = self.get_stud_hands(expression, game_total_cards=5 if game in ("soko", "sökö") or "5" in game else 7,
+                                                            dead_cards=list(board_card_strings) + list(dead_card_strings))
+                        except RuntimeError as exc:
+                            if game in ("soko", "sökö"):
+                                raise RuntimeError(f"Sökö range {expression!r} is invalid: {exc}") from exc
+                            raise
+                else:
+                    if game not in ("holdem", "holdem8", "shortdeck", "shortdeckholdem"):
+                        raise ValueError(f"Range expansion is unsupported for {game_name!r}")
+                    if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){2}", expression, re.I):
+                        generated = [[expression[:2], expression[2:]]]
+                    else:
+                        pattern = re.fullmatch(r"([2-9TJQKA])([2-9TJQKA])([so]?)", expression, re.I)
+                        if not pattern:
+                            raise ValueError(f"Unsupported Hold'em range {definition!r}")
+                        a, b, mode = pattern.groups()
+                        a, b, mode = a.upper(), b.upper(), mode.lower()
+                        if a == b and mode:
+                            raise ValueError(f"Invalid pair suffix in {definition!r}")
+                        generated = [[a + s, b + t] for s in suits for t in suits
+                                     if (a != b or suits.index(s) < suits.index(t))
+                                     and (not mode or (s == t if mode == "s" else s != t))]
+                for cards in generated:
+                    normalized = [c[0].upper() + c[1].lower() for c in cards]
+                    lowered = {c.lower() for c in normalized}
+                    if len(lowered) != len(normalized):
+                        raise ValueError(f"Duplicate card in {definition!r}")
+                    if lowered & blocked or weight == 0:
                         continue
-                    try:
-                        mask_val = _pokereval.convert_card_strings_to_mask_value(hand_as_str_list)
-                        current_player_expanded.append(mask_val)
-                    except RuntimeError as e_mask:
-                        print(
-                            f"Warning: Could not convert hand {hand_as_str_list} to mask for range '{range_str}': {e_mask}",
-                            file=sys.stderr
-                        )
-
-            if not current_player_expanded:
-                if is_soko:
-                    # Fail here, naming the game and the range: the alternative
-                    # was a misleading "range cannot be empty" error, or a
-                    # silent fallback to whatever hands the caller did supply.
-                    raise RuntimeError(
-                        f"Sökö range '{range_str}' expanded to no hands. Use a "
-                        "five-card hand such as 'AhAdKsKd2h' or a stud pattern "
-                        "such as '(AhAd)KsKd2h'."
-                    )
-                print(
-                    f"Warning: Player {p_idx+1} has no valid hands in their expanded range. "
-                    "This might lead to 0 matchups or errors if other players have hands.",
-                    file=sys.stderr
-                )
-
-            processed_player_ranges_uint64.append(list(current_player_expanded))
-
-        return processed_player_ranges_uint64
+                    mask = _pokereval.convert_card_strings_to_mask_value(normalized)
+                    if mask in seen_masks:
+                        raise ValueError(f"Duplicate combo in player {index + 1} range")
+                    seen_masks.add(mask)
+                    hands.append((mask, weight) if weight != 1 else mask)
+            if not hands:
+                raise ValueError(f"Player {index + 1} range has no unblocked positive-weight hands")
+            result.append(hands)
+        return result
 
     def best_hand(self, side, hand, board=None):
         """\
@@ -934,9 +912,11 @@ Args:
             ["AAxx", "KKxx"],  # Player 1's Omaha range definitions
             ["QQJJ", "AsKdQhJc"]  # Player 2's Omaha range definitions
         ]
-        For Hold'em, currently simple specific hands like "AsKs" are best supported
-        for expansion, e.g., [ ["AsKs", "AdKd"], ["QcQh"] ]. More complex
-        Hold'em ranges like "AJs+" or "TT+" are not yet expanded by this Python method.
+        Hold'em accepts concrete hands, pairs and rank classes such as
+        "AA", "AKs" and "AKo". A suffix such as "AA{75%}" or
+        "AsKs{0.5}" assigns a weight to each generated combo. Entries
+        must be strings in a flat list for each player. Blocked combos
+        are removed. Overlapping positive-weight entries raise ValueError.
     board_card_strings (list of str, optional): Community cards. Default None.
     dead_card_strings (list of str, optional): Dead cards. Default None.
     num_board_cards_to_deal (int, optional): Number of additional board cards to deal.
@@ -1074,7 +1054,7 @@ calling thread's Monte Carlo stream before sampling. Default None.
 
         payload = []
         for combos in processed_player_ranges_uint64:
-            payload.append([int(mask) for mask in combos])
+            payload.append(combos)
 
         invested_floats = [float(x) for x in invested_amounts]
 
