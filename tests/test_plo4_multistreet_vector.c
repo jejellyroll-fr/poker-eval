@@ -4,6 +4,7 @@
  */
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_persist.h>
+#include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
 #include <stdio.h>
@@ -303,6 +304,70 @@ done:
     if (restored) store->destroy(restored);
     remove(path);
 }
+static void check_solver_lifecycle(pe_vector_game_t game)
+{
+    const char *path="test_plo4_solver_lifecycle.bin";
+    pe_persist_target_t target={path,790u,2u,NULL,0u};
+    pe_persist_source_t source={path,790u,2u,NULL,0u,NULL};
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    pe_solver_t *base=NULL,*scenario=NULL,*resumed=NULL,*fresh=NULL;
+    double before[8]={0}, after[8]={0}, other[8]={0};
+    uint64_t root=key(game.root,NULL);
+    game.strategy=NULL;
+    deps.vector_game=&game;
+    deps.persist=pe_persist_checkpoint_ops();
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=(unsigned)used;
+    cfg.problem.expected_actions=2u;
+    cfg.problem.expected_combos=2u;
+    cfg.max_iterations=8u;
+    base=pe_solver_create(&cfg,&deps);
+    scenario=pe_solver_create(&cfg,&deps);
+    CHECK(base && scenario,"create native solvers");
+    if (!base || !scenario) goto done;
+    CHECK(set_locks(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),.5,.5)==0,
+          "native baseline lock");
+    CHECK(pe_solver_run(base)==PE_SOLVER_OK,"native baseline solve");
+    CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,before)==0,
+          "native baseline snapshot");
+    CHECK(set_locks(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),.8,.2)==0,
+          "native scenario lock");
+    CHECK(pe_solver_run(scenario)==PE_SOLVER_OK,"native scenario solve");
+    CHECK(snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),root,after)==0,
+          "native scenario snapshot");
+    CHECK(fabs(before[0]-after[0])+fabs(before[1]-after[1])+
+          fabs(before[2]-after[2])+fabs(before[3]-after[3])>1e-8,
+          "native lock did not propagate to root");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+        CHECK(snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),
+                       (uint64_t)i+1,other)==0,"native locked snapshot");
+        for (int k=0;k<4;++k) CHECK(fabs(other[k])<1e-12,"native locked regret");
+    }
+    CHECK(pe_solver_save(scenario,&target)==PE_SOLVER_OK,"native scenario save");
+    cfg.max_iterations=9u;
+    resumed=pe_solver_create(&cfg,&deps);
+    fresh=pe_solver_create(&cfg,&deps);
+    CHECK(resumed && fresh,"create native resume controls");
+    if (!resumed || !fresh) goto done;
+    CHECK(pe_solver_load(resumed,&source)==PE_SOLVER_OK,"native scenario load");
+    CHECK(set_locks(pe_solver_get_storage(fresh),pe_solver_get_storage_instance(fresh),.8,.2)==0,
+          "native fresh lock");
+    CHECK(pe_solver_run(resumed)==PE_SOLVER_OK && pe_solver_run(fresh)==PE_SOLVER_OK,
+          "native resumed and fresh solve");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        uint64_t k=(uint64_t)i+1;
+        CHECK(snapshot(pe_solver_get_storage(resumed),pe_solver_get_storage_instance(resumed),k,after)==0 &&
+              snapshot(pe_solver_get_storage(fresh),pe_solver_get_storage_instance(fresh),k,other)==0 &&
+              memcmp(after,other,sizeof(after))==0,"native resumed state differs");
+    }
+    CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,after)==0 &&
+          memcmp(before,after,sizeof(before))==0,"native baseline changed");
+done:
+    pe_solver_destroy(base); pe_solver_destroy(scenario);
+    pe_solver_destroy(resumed); pe_solver_destroy(fresh);
+    remove(path);
+}
 #ifndef PE_WAVE1_EMBEDDED
 int main(void)
 {
@@ -397,6 +462,7 @@ int main(void)
         printf("lock %.1f/%.1f root %.12f\n",lock_fold[0],lock_fold[1],ev.policy_value[0]);
     }
     check_lifecycle(game);
+    check_solver_lifecycle(game);
     pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
     return failures?1:0;
 }
