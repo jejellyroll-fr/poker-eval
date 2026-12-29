@@ -39,6 +39,7 @@ EXPERIMENTAL = "Experimental API Build & Tests"
 NATIVE_ARM = "Native Tests (ubuntu-24.04-arm)"
 NATIVE_MAC = "Native Tests (macos-15-intel)"
 PORTABLE, PARITY = "Portable Build & SIMD Dispatch", "Backend Parity Matrix"
+OPENCL = "OpenCL Solver Parity (PoCL)"
 GCC, CLANG, MACOS = "Linux GCC", "Linux Clang", "macOS Clang (Intel)"
 MSVC, MINGW = "Windows MSVC", "Windows MinGW"
 ASAN = "ASan + UBSan (full suite)"
@@ -67,8 +68,8 @@ REQUIRED = {GCC, CLANG, MSVC, MINGW, NATIVE_ARM, RELEASE, ASAN}
 FULL_SUITE = {RELEASE, EXPERIMENTAL, NATIVE_ARM, NATIVE_MAC, GCC, CLANG, MACOS,
               MSVC, MINGW, ASAN, A_REL, A_NAT}
 # Jobs that compile test sources but run only some cases.
-PARTIAL_TESTS = {CROSS, PORTABLE, PARITY, VALGRIND, GUI_W}
-GPU_SET = {GCC, CLANG, MACOS, MSVC, MINGW, PARITY, CPPCHECK, GPU_L, GPU_M, CUDA,
+PARTIAL_TESTS = {CROSS, PORTABLE, PARITY, OPENCL, VALGRIND, GUI_W}
+GPU_SET = {GCC, CLANG, MACOS, MSVC, MINGW, PARITY, OPENCL, CPPCHECK, GPU_L, GPU_M, CUDA,
            GUI_W, A_REL, "Build (FreeBSD x86_64)"}
 EXAMPLES_SET = {RELEASE, GCC, CLANG, MACOS, MSVC, MINGW, VALGRIND, CPPCHECK,
                 EX_L, EX_M, A_REL,

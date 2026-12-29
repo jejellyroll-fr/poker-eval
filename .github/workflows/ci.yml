@@ -534,6 +534,56 @@ jobs:
       if: always()
       uses: ./.github/actions/ccache-report
 
+  opencl-solver-parity:
+    name: OpenCL Solver Parity (PoCL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POCL_MAX_PTHREAD_COUNT: '4'
+      OMP_NUM_THREADS: '2'
+    steps:
+    - uses: actions/checkout@v5
+    - name: Install software OpenCL
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ocl-icd-opencl-dev pocl-opencl-icd
+    - name: Build solver parity test
+      run: |
+        cmake -S . -B build-opencl -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=ON -DENABLE_OPENMP=OFF
+        cmake --build build-opencl --target test_solver_gpu_parity test_opencl_equity_counters --parallel 4
+    - name: Run OpenCL solver parity
+      # Run from the source root to locate the OpenCL kernel files. A missing
+      # device must fail this job instead of being reported as a CTest skip.
+      run: |
+        build-opencl/tests/test_solver_gpu_parity --require-opencl
+        build-opencl/tests/test_opencl_equity_counters
+    - name: Verify a faulty OpenCL kernel fails parity
+      run: |
+        set -eu
+        source_file=src/gpu/kernels_regret_opencl.c
+        backup=$(mktemp)
+        cp "$source_file" "$backup"
+        trap 'cp "$backup" "$source_file"; rm -f "$backup"' EXIT
+        python3 - <<'PY'
+        from pathlib import Path
+        path = Path('src/gpu/kernels_regret_opencl.c')
+        source = path.read_text()
+        original = 'regrets[slot] += regret_deltas[update];'
+        if source.count(original) != 1:
+            raise SystemExit('OpenCL update kernel mutation target not found uniquely')
+        path.write_text(source.replace(original, 'regrets[slot] += regret_deltas[update] + 1.0f;'))
+        PY
+        cmake --build build-opencl --target test_solver_gpu_parity --parallel 4
+        if build-opencl/tests/test_solver_gpu_parity --require-opencl > parity-mutant.log 2>&1; then
+          cat parity-mutant.log
+          echo 'Faulty kernel unexpectedly passed parity' >&2
+          exit 1
+        fi
+        cat parity-mutant.log
+        grep -F 'OpenCL strategy/update parity failed' parity-mutant.log
+
   backend-parity-matrix:
     name: Backend Parity Matrix
     runs-on: ubuntu-latest

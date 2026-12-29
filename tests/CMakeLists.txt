@@ -2158,6 +2158,11 @@ if(BUILD_GPU AND TARGET poker_gpu)
 
     # OpenCL multi-game validation test (CPU vs OpenCL)
     if(TARGET poker_opencl)
+        add_poker_test(test_opencl_equity_counters)
+        target_link_libraries(test_opencl_equity_counters PRIVATE poker_gpu)
+        set_tests_properties(test_opencl_equity_counters PROPERTIES
+            LABELS "gpu;opencl;optional" TIMEOUT 180 SKIP_RETURN_CODE 77
+            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
         add_poker_test(test_opencl_vs_cpu)
         target_link_libraries(test_opencl_vs_cpu PRIVATE poker_gpu)
         target_compile_definitions(test_opencl_vs_cpu PRIVATE HAVE_OPENCL)

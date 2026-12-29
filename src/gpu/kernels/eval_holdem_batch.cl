@@ -546,15 +546,15 @@ __kernel void eval_equity_kernel(
     const uchar villain1,
     __global const uchar* restrict boards,
     const ulong num_boards,
-    __global volatile ulong* out_wins,
-    __global volatile ulong* out_ties,
-    __global volatile ulong* out_losses,
+    __global volatile uint* out_wins,
+    __global volatile uint* out_ties,
+    __global volatile uint* out_losses,
     __global const uchar* restrict nbits_table,
     __global const uchar* restrict straight_table,
     __global const uchar* restrict top_card_table,
     __global const uint* restrict top_five_table
 ) {
-    int idx = get_global_id(0);
+    size_t idx = get_global_id(0);
     if (idx >= num_boards) return;
 
     /* Construct 7-card hands */
@@ -603,11 +603,11 @@ __kernel void eval_equity_kernel(
 
     /* Compare and increment counters atomically */
     if (hero_best > villain_best) {
-        atomic_add(out_wins, 1UL);
+        atomic_add(out_wins, 1U);
     } else if (hero_best == villain_best) {
-        atomic_add(out_ties, 1UL);
+        atomic_add(out_ties, 1U);
     } else {
-        atomic_add(out_losses, 1UL);
+        atomic_add(out_losses, 1U);
     }
 }
 
