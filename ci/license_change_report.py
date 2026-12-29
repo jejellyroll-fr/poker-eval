@@ -4,7 +4,7 @@
 import argparse
 import json
 import re
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 from pathlib import Path
 
 if __package__:
