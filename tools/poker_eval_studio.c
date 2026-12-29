@@ -14,6 +14,7 @@
 #include <poker_eval/solver/pe_monker.h>
 #include <poker_eval/solver/pe_monker_classes.h>
 #include <poker_eval/solver/pe_runtime.h>
+#include <poker_eval/solver/pe_river_preflight.h>
 #include "pe_analysis_model.h"
 #include <poker_eval/solver/pe_solver_plan.h>
 #include <poker_eval/solver/pe_solver_config.h>
@@ -27,6 +28,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <errno.h>
+#include <ctype.h>
 #include <inttypes.h>
 #include <math.h>
 #include <stdlib.h>
@@ -156,6 +158,11 @@ struct _app_t
     Edit *tree_edit;
     Edit *mkr_edit;
     Edit *board_edit;
+    Edit *river_preview_combos;
+    Edit *river_preview_bets;
+    Edit *river_preview_raises;
+    Edit *river_preview_budget;
+    Label *river_preview_result;
     Edit *board_edit_quick;
     Edit *range0_edit;
     Edit *range1_edit;
@@ -7098,8 +7105,7 @@ static void i_solve_request_stop(App *app)
         return;
     }
     int escalate;
-    /* Decide under the lock, act OUTSIDE it.  bproc_terminate and especially
-     * bproc_cancel touch the process and its pipes and can block; holding
+    /* Decide under the lock, act OUTSIDE it. bproc_cancel can block; holding
      * solve_mutex across them deadlocked all three parties: the reader thread
      * waited for the mutex inside i_solve_append_output, so it stopped
      * draining the pipe, so the solver blocked writing to a full pipe, so the
@@ -7113,14 +7119,12 @@ static void i_solve_request_stop(App *app)
         app->solve_terminate_sent = 1;
     bmutex_unlock(app->solve_mutex);
 
-    /* First click: SIGTERM so the solver can flush a checkpoint and a partial
-     * report.  A subsequent click escalates when it has not exited yet. */
+    /* The SDK exposes bproc_cancel for forced termination. The graceful
+     * protocol request above has already failed in this path. */
     if (proc)
     {
-        if (!escalate)
-            (void)bproc_terminate(proc);
-        else
-            (void)bproc_cancel(proc);
+        (void)escalate;
+        (void)bproc_cancel(proc);
     }
     button_text(app->solve_button,
                 app->solve_terminate_sent ? "Force kill" : "Stopping...");
@@ -8196,7 +8200,7 @@ static void i_on_solve(App *app, Event *event)
             /* "exec env VAR=..." makes the shell REPLACE itself with the
              * solver.  Without it bash keeps running as a parent (the
              * trailing redirection stops it from exec-ing on its own), so
-             * bproc_terminate signalled bash and left the solver orphaned:
+             * signalling bash could leave the solver orphaned:
              * it kept writing to the pipe, the reader never saw EOF, and the
              * run stayed "running" forever with no way back. */
             char env_prefix[64];
@@ -8457,6 +8461,104 @@ static void i_on_convergence_preset(App *app, Event *event)
     setup_update_context(app);
 }
 
+/* The bounded preview is a separate river fixture. Studio's imported-tree
+ * runner uses sampled traversal and cannot use this estimate as its budget. */
+static int river_preview_sizes(const char *text, double *sizes, size_t *count)
+{
+    const char *p=text;
+    size_t n=0;
+    if (!p || !strcmp(p,"none")) { *count=0; return 0; }
+    while (*p)
+    {
+        char *end=NULL;
+        double value;
+        while (*p==' ' || *p=='\t' || *p==',') ++p;
+        if (!*p) break;
+        if (n>=PE_PLO4_RIVER_TREE_MAX_SIZES) return -1;
+        errno=0; value=strtod(p,&end);
+        if (errno || end==p || !pe_finite_double(value) || value<=0) return -1;
+        sizes[n++]=value; p=end;
+        if (*p && *p!=' ' && *p!='\t' && *p!=',') return -1;
+    }
+    *count=n;
+    return 0;
+}
+
+static void i_on_river_preview(App *app, Event *event)
+{
+    pe_river_preflight_config_t cfg={0};
+    pe_river_preflight_report_t report;
+    pe_solver_config_t solver=pe_solver_config_default();
+    pe_execution_plan_t plan;
+    enum_game_t game=selected_game(app);
+    uint64_t combos=0,budget=0;
+    char summary[256];
+    unref(event);
+    if (game!=game_holdem && game!=game_omaha)
+    {
+        label_text(app->river_preview_result,"Preview requires Hold'em or PLO4.");
+        return;
+    }
+    if (strspn(edit_get_text(app->river_preview_combos),"0123456789") !=
+            strlen(edit_get_text(app->river_preview_combos)) ||
+        strspn(edit_get_text(app->river_preview_budget),"0123456789") !=
+            strlen(edit_get_text(app->river_preview_budget)) ||
+        parse_ui_u64(edit_get_text(app->river_preview_combos),&combos) ||
+        (strcmp(edit_get_text(app->river_preview_budget),"0") &&
+         parse_ui_u64(edit_get_text(app->river_preview_budget),&budget)) ||
+        combos>(game==game_holdem?1326u:PE_PLO4_RIVER_RANGE_MAX_COMBOS))
+    {
+        label_text(app->river_preview_result,"Invalid combo count or host budget.");
+        return;
+    }
+    cfg.model=game==game_holdem?PE_RIVER_NLHE:PE_RIVER_PLO4;
+    pe_plo4_river_tree_config_default(&cfg.betting);
+    cfg.betting.pot_limit=cfg.model==PE_RIVER_PLO4;
+    cfg.betting.all_in_action=0;
+    if (river_preview_sizes(edit_get_text(app->river_preview_bets),
+                            cfg.betting.bet_fractions,&cfg.betting.bet_fraction_count) ||
+        river_preview_sizes(edit_get_text(app->river_preview_raises),
+                            cfg.betting.raise_fractions,&cfg.betting.raise_fraction_count) ||
+        !cfg.betting.bet_fraction_count)
+    {
+        label_text(app->river_preview_result,"Invalid bet or raise fractions.");
+        return;
+    }
+    for (size_t i=0;i<cfg.betting.bet_fraction_count;++i)
+        if (cfg.betting.bet_fractions[i]>(cfg.model==PE_RIVER_PLO4?1.0:1000.0))
+        { label_text(app->river_preview_result,"Bet exceeds model limit."); return; }
+    for (size_t i=0;i<cfg.betting.raise_fraction_count;++i)
+        if (cfg.betting.raise_fractions[i]>(cfg.model==PE_RIVER_PLO4?1.0:1000.0))
+        { label_text(app->river_preview_result,"Raise exceeds model limit."); return; }
+    cfg.combos[0]=cfg.combos[1]=(uint32_t)combos;
+    cfg.max_nodes=PE_PLO4_RIVER_TREE_MAX_NODES;
+    cfg.host_budget_bytes=budget;
+    solver.execution.precision=selected_precision(app);
+    if (pe_plan_resolve(&solver,PE_CAP_ALL,&plan,NULL)==PE_VALID_ERROR ||
+        pe_river_preflight(&cfg,&plan,&report))
+    {
+        label_text(app->river_preview_result,"Cannot resolve the selected plan.");
+        return;
+    }
+    snprintf(summary,sizeof(summary),"%s | %s | host %llu bytes",
+             report.verdict==PE_PREFLIGHT_FITS?"Fits":
+             report.verdict==PE_PREFLIGHT_EXCEEDS?"Exceeds":"Indeterminate",
+             report.reason,(unsigned long long)report.host_peak_bytes);
+    label_text(app->river_preview_result,summary);
+    status(app,"BOUNDED RIVER FIXTURE PREVIEW\n%s\n"
+           "Model %s | tree %s\nNodes %zu | decisions %zu | actions %llu | slots %llu\n"
+           "Bytes per slot %u | storage %llu | scratch %llu\n"
+           "Host %llu | device %llu | checkpoint disk %llu bytes\n"
+           "Fixture pot 20, stacks 80, blinds 2. Additional allocations assumed zero.\n"
+           "This preview does not describe the imported sampled solve.",
+           summary,cfg.model==PE_RIVER_NLHE?"NLHE":"PLO4",report.tree_hash,
+           report.nodes,report.decisions,(unsigned long long)report.actions,
+           (unsigned long long)report.slots,report.plan.bytes_per_slot,
+           (unsigned long long)report.plan.storage_bytes,(unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)report.host_peak_bytes,(unsigned long long)report.device_peak_bytes,
+           (unsigned long long)report.checkpoint_bytes);
+}
+
 static Panel *i_setup_panel(App *app)
 {
     /* The form is taller than any window it is likely to open in -- 34 rows of
@@ -8466,7 +8568,7 @@ static Panel *i_setup_panel(App *app)
     Panel *panel = panel_scroll(FALSE, TRUE);
     Panel *form_panel = panel_create();
     Layout *root = layout_create(1, 1);
-    Layout *layout = layout_create(2, 35);
+    Layout *layout = layout_create(2, 42);
     Label *title = label_create();
     Label *game_label = label_create();
     Label *players_label = label_create();
@@ -8501,11 +8603,19 @@ static Panel *i_setup_panel(App *app)
     Button *load = button_push();
     Button *solve = button_push();
     Button *stop = button_push();
+    Button *river_preview = button_push();
+    Label *river_preview_title = label_create();
+    Label *river_preview_inputs = label_create();
     app->solve_button = solve;
     app->stop_button = stop;
     app->tree_edit = edit_create();
     app->mkr_edit = edit_create();
     app->board_edit = edit_create();
+    app->river_preview_combos = edit_create();
+    app->river_preview_bets = edit_create();
+    app->river_preview_raises = edit_create();
+    app->river_preview_budget = edit_create();
+    app->river_preview_result = label_create();
     app->setup_pot_edit = edit_create();
     app->range0_edit = edit_create();
     app->range1_edit = edit_create();
@@ -8627,6 +8737,14 @@ static Panel *i_setup_panel(App *app)
     button_text(load, "Load and inspect tree");
     button_text(solve, "Solve this spot");
     button_text(stop, "Stop run");
+    button_text(river_preview, "Preview river fixture");
+    label_text(river_preview_title, "BOUNDED RIVER FIXTURE | synthetic preview only");
+    label_text(river_preview_inputs, "Combos per seat / host budget bytes (0 = unlimited)");
+    label_text(app->river_preview_result, "No preview requested");
+    edit_text(app->river_preview_combos, "100");
+    edit_text(app->river_preview_bets, "0.5");
+    edit_text(app->river_preview_raises, "none");
+    edit_text(app->river_preview_budget, "1073741824");
     combo_add_elem(app->spot_preset_combo, "Custom (leave settings alone)", NULL);
     combo_add_elem(app->spot_preset_combo, "Preflop only - exact boards", NULL);
     combo_add_elem(app->spot_preset_combo,
@@ -8686,6 +8804,7 @@ static Panel *i_setup_panel(App *app)
     button_OnClick(load, listener(app, i_on_load, App));
     button_OnClick(solve, listener(app, i_on_solve, App));
     button_OnClick(stop, listener(app, i_on_stop, App));
+    button_OnClick(river_preview, listener(app, i_on_river_preview, App));
     combo_OnSelect(app->players_combo,
                    listener(app, i_on_setup_players_select, App));
     combo_OnSelect(app->game_combo,
@@ -8761,6 +8880,22 @@ static Panel *i_setup_panel(App *app)
     layout_label(layout, br_samples_label, 1, 33);
     layout_combo(layout, app->board_abstraction_combo, 0, 34);
     layout_edit(layout, app->br_samples_edit, 1, 34);
+    layout_label(layout, river_preview_title, 0, 35);
+    layout_label(layout, river_preview_inputs, 0, 36);
+    layout_edit(layout, app->river_preview_combos, 0, 37);
+    layout_edit(layout, app->river_preview_budget, 1, 37);
+    /* Fractions are multiples of the pot, comma separated. */
+    {
+        Label *bets = label_create(), *raises = label_create();
+        label_text(bets, "Bet fractions");
+        label_text(raises, "Raise fractions or none");
+        layout_label(layout, bets, 0, 38);
+        layout_label(layout, raises, 1, 38);
+    }
+    layout_edit(layout, app->river_preview_bets, 0, 39);
+    layout_edit(layout, app->river_preview_raises, 1, 39);
+    layout_button(layout, river_preview, 0, 40);
+    layout_label(layout, app->river_preview_result, 0, 41);
 
     layout_hsize(layout, 0, 460);
     layout_hsize(layout, 1, 150);
@@ -8782,6 +8917,9 @@ static Panel *i_setup_panel(App *app)
     layout_vmargin(layout, 29, 8);
     layout_vmargin(layout, 32, 8);
     layout_vmargin(layout, 3, 8);
+    layout_vmargin(layout, 35, 8);
+    layout_vmargin(layout, 37, 8);
+    layout_vmargin(layout, 39, 8);
     panel_layout(form_panel, layout);
     layout_panel(root, form_panel, 0, 0);
     layout_margin(root, 10.0f);

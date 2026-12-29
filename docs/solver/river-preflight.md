@@ -69,9 +69,17 @@ manifest or creating the solver. Estimates exclude unrelated process memory.
 
 ## Studio integration follow-up
 
+Studio offers a bounded river fixture preview in Solver Setup. Select Hold'em
+or PLO4, enter the combo count per seat, host budget in bytes and comma-separated
+bet and raise fractions, then select **Preview river fixture**. The report uses
+the selected precision and the fixture's pot of 20, stacks of 80 and blind
+of 2. Additional allocations default to zero. A zero budget is unlimited.
+The detailed report appears in the status view. Preview never starts a solve.
+
 Studio currently launches the general sampled preflop solver. Its imported
 trees do not match the bounded full-vector river model. A matching preflight
 for that backend is still needed before Studio can display and enforce a
-reliable estimate for those solves.
+reliable estimate for those solves. The fixture preview must not be used as
+a budget for an imported sampled solve.
 
 Mixed precision remains unsupported by the storage backend and produces an indeterminate verdict.
