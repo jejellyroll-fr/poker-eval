@@ -1703,6 +1703,13 @@ if(TARGET pe-plo4-lane-a)
         TIMEOUT 120)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_plo4_lane_a_preflight
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/tests/test_plo4_lane_preflight.py
+                $<TARGET_FILE:pe-plo4-lane-a>)
+        set_tests_properties(pe_plo4_lane_a_preflight PROPERTIES
+            LABELS "solver;cli;plo4;river;preflight;iss784"
+            TIMEOUT 120)
         # Issue #284: fixed and hs30 must produce different measurements.
         add_test(NAME pe_plo4_lane_a_schedules
             COMMAND Python3::Interpreter

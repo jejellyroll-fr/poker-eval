@@ -1174,9 +1174,10 @@ int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
     uint64_t map = PE_STORAGE_MIN_SLOTS, capacity = 64u, target, total = sizeof(pe_storage_t);
     uint64_t width;
     if (!out_bytes || !infosets || !slots || !arrays || infosets > (UINT64_MAX - 7u) / 10u ||
-        precision == PE_PREC_ADAPTIVE || precision == PE_PREC_MIXED || precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
+        precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
         return -1;
-    width = precision == PE_PREC_FIXED16 ? 2u : precision == PE_PREC_F32 ? 4u : 8u;
+    width = (precision == PE_PREC_FIXED16 || precision == PE_PREC_ADAPTIVE)
+                ? 2u : precision == PE_PREC_F32 ? 4u : 8u;
     target = infosets * 10u / 7u + 1u;
     while (map < target) { if (map > UINT64_MAX / 2u) return -1; map *= 2u; }
     while (capacity < slots) { if (capacity > UINT64_MAX / 2u) return -1; capacity *= 2u; }
@@ -1184,16 +1185,28 @@ int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
         storage_estimate_add(&total, infosets, sizeof(pe_infoset_meta_t)) ||
         storage_estimate_add(&total, capacity, width * arrays) ||
         storage_estimate_add(&total, 3u + (uint64_t)arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
-    if (precision == PE_PREC_F32 || precision == PE_PREC_FIXED16)
+    if (precision == PE_PREC_F32 || precision == PE_PREC_FIXED16 ||
+        precision == PE_PREC_ADAPTIVE)
     {
         /* Worst case all decoded spans are live. Their double values are in
            the plan's span peak, while the indices and allocation headers are here. */
         if (storage_estimate_add(&total, infosets, arrays * (sizeof(double *) + 2u)) ||
             storage_estimate_add(&total, infosets, (uint64_t)arrays * PE_STORAGE_ALLOC_OVERHEAD_BYTES) ||
             storage_estimate_add(&total, arrays, 3u * PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
-        if (precision == PE_PREC_FIXED16 &&
+        if ((precision == PE_PREC_FIXED16 || precision == PE_PREC_ADAPTIVE) &&
             (storage_estimate_add(&total, infosets, (uint64_t)arrays * sizeof(float)) ||
              storage_estimate_add(&total, arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES))) return -1;
+    }
+    if (precision == PE_PREC_ADAPTIVE)
+    {
+        /* Promoted F32 and F64 side blocks may remain allocated together.
+           Include both for all used slots as a conservative estimate. */
+        uint64_t per_info = (uint64_t)arrays *
+            (sizeof(pe_adaptive_precision_block_t) + 2u * sizeof(void *) +
+             2u * PE_STORAGE_ALLOC_OVERHEAD_BYTES);
+        if (storage_estimate_add(&total, infosets, per_info) ||
+            storage_estimate_add(&total, slots, (uint64_t)arrays *
+                                 (sizeof(float) + sizeof(double)))) return -1;
     }
     *out_bytes = total;
     return 0;
