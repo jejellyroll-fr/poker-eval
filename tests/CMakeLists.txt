@@ -1123,6 +1123,13 @@ if(Python3_Interpreter_FOUND)
                     $<TARGET_FILE:poker_solver>)
             set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
                 LABELS "solver;certificate;issue356" TIMEOUT 60)
+            if(UNIX)
+                add_test(NAME pe_delta_sweep_rational_audit
+                    COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_delta_sweep_rational.py
+                        $<TARGET_FILE:poker_solver>)
+                set_tests_properties(pe_delta_sweep_rational_audit PROPERTIES
+                    LABELS "solver;showdown;issue354" TIMEOUT 60)
+            endif()
             get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             add_test(NAME pe_ordered_river_native
                 COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
@@ -1145,6 +1152,10 @@ if(Python3_Interpreter_FOUND)
                     ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
                 set_property(TEST pe_cd_cfr_kuhn_oracle APPEND PROPERTY
                     ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                if(TEST pe_delta_sweep_rational_audit)
+                    set_property(TEST pe_delta_sweep_rational_audit APPEND PROPERTY
+                        ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                endif()
             endif()
         endif()
     endif()

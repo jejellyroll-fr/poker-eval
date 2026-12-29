@@ -1,5 +1,16 @@
 # Delta Sweep: fixed-board Omaha reaches
 
+## Rational bound audit
+
+`tests/test_delta_sweep_rational.py` compares native snapshots against an
+independent pairwise oracle using exact rational representations of the
+binary64 inputs. It checks signed sparse changes, dense rebuilds, zero reaches,
+ties, blockers and cancellation for four-, five- and six-card hands. The
+reported bounds must enclose each observed error without an added tolerance.
+Run the CTest `pe_delta_sweep_rational_audit` on Unix after building
+`poker_solver`. These finite traces test the bounds and do not establish a
+general proof or an exploitability certificate.
+
 Issue #354, first prototype tranche. `pe_showdown_delta_t` is a solver-domain
 operator for one fixed board, ranges, hand strengths, dead-card mask, pot, and
 four-, five-, or six-card high-only hands. The caller creates it from one
