@@ -88,17 +88,19 @@ int main(int argc, char **argv)
         pe_river_preflight(&cfg, &plan, &report)) return 1;
     printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
-           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%" PRIu64 ",\"slots\":%" PRIu64 ","
-           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%" PRIu64 ","
-           "\"scratch_bytes\":%" PRIu64 ",\"thread_bytes\":%" PRIu64 ",\"locked_bytes\":%" PRIu64 ","
-           "\"terminal_bytes\":%" PRIu64 ",\"host_bytes\":%" PRIu64 ",\"device_bytes\":%" PRIu64 ","
-           "\"checkpoint_bytes\":%" PRIu64 "}\n",
+           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
+           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
+           "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
+           "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
+           "\"checkpoint_bytes\":%llu}\n",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
            report.reason, report.tree_hash, report.nodes, report.decisions, report.terminals,
-           report.actions, report.slots, report.plan.bytes_per_slot, report.plan.value_arrays,
-           report.plan.storage_bytes, report.plan.scratch_bytes, cfg.thread_scratch_bytes,
-           cfg.locked_bytes, cfg.terminal_bytes, report.host_peak_bytes, report.device_peak_bytes,
-           report.checkpoint_bytes);
+           (unsigned long long)report.actions, (unsigned long long)report.slots,
+           report.plan.bytes_per_slot, report.plan.value_arrays,
+           (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)cfg.thread_scratch_bytes, (unsigned long long)cfg.locked_bytes,
+           (unsigned long long)cfg.terminal_bytes, (unsigned long long)report.host_peak_bytes,
+           (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes);
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }
