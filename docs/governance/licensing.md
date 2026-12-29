@@ -221,3 +221,17 @@ version/constraint set, rationale, evidence, reviewer, approval date, and
 expiry; CI prints active exceptions and reports expired or out-of-scope drift.
 An exception records a review decision about inventory drift only and cannot
 establish a license grant or clear an unresolved rights risk.
+
+## Pull request provenance reports
+
+The licensing inventory workflow retains a JSON report for each pull request.
+It compares the exact base and head commits and lists new, changed and removed
+paths. A recorded path still needs review when its content changes, even if
+the inventory previously marked it reviewed. Removed paths need a check for
+distribution notices. The report makes no determination of rights and does not
+approve a license or block a merge.
+
+Run `python3 ci/license_change_report.py --base BASE_COMMIT --head HEAD_COMMIT
+--output report.json` with full commit IDs available locally. Review the
+reported paths against their history, notices and distribution role. The
+inventory and report do not replace qualified review of uncertain rights.
