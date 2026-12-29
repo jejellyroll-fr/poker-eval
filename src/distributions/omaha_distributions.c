@@ -165,7 +165,9 @@ int OmahaHand_Parse(const char* handText, OmahaHandQuery* query) {
         if (len >= suffix_len && strcasecmp(hand_str_copy + len - suffix_len, suffixes[i]) == 0) {
             /* A fifth concrete card such as Ts must not be interpreted
              * as a suit suffix after four fully specified cards. */
-            if (len - suffix_len == 8) {
+            if (suffix_len == 2 && len - suffix_len == 8 &&
+                ohr_char_to_rank(hand_str_copy[len - 2]) >= 0 &&
+                ohr_char_to_suit(hand_str_copy[len - 1]) >= 0) {
                 int concrete = 1;
                 for (int j = 0; j < 8; j += 2)
                     if (ohr_char_to_rank(hand_str_copy[j]) < 0 ||

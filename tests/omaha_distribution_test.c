@@ -33,6 +33,21 @@ static void parse(const char *text, int valid, int specific, int wild,
     CHECK(q.suit_property == property, text);
 }
 
+static void required_ranks(const char *text, const int *expected, int count)
+{
+    OmahaHandQuery q;
+    int ok = OmahaHand_Parse(text, &q);
+    CHECK(ok, text);
+    if (!ok) return;
+    CHECK(q.num_required_ranks == count, "required rank count");
+    for (int i = 0; i < count; ++i) {
+        int found = 0;
+        for (int j = 0; j < q.num_required_ranks; ++j)
+            if (q.required_ranks[j] == expected[i]) found = 1;
+        CHECK(found, "missing required rank");
+    }
+}
+
 static void instantiate(const char *text, const char *dead, int expected)
 {
     OmahaHandQuery q;
@@ -58,6 +73,12 @@ int main(void)
     parse("AsKdQhJc", 1, 4, 0, 4, OMAHA_SUIT_PROPERTY_NONE);
     parse("AAxx", 1, 0, 2, 1, OMAHA_SUIT_PROPERTY_NONE);
     parse("AKQJds", 1, 0, 0, 4, OMAHA_SUIT_PROPERTY_DS);
+    parse("AsKsQhJhds", 1, 4, 0, 4, OMAHA_SUIT_PROPERTY_DS);
+    parse("AsKdQhJcr", 1, 4, 0, 4, OMAHA_SUIT_PROPERTY_RAINBOW);
+    parse("AsKdQhJcQs", 0, 0, 0, 0, OMAHA_SUIT_PROPERTY_NONE);
+    required_ranks("AKQJds", (int[]){StdDeck_Rank_ACE, StdDeck_Rank_KING,
+                   StdDeck_Rank_QUEEN, StdDeck_Rank_JACK}, 4);
+    required_ranks("AAxx", (int[]){StdDeck_Rank_ACE}, 1);
     parse("invalidstr", 0, 0, 0, 0, OMAHA_SUIT_PROPERTY_NONE);
     parse("AsKdQh", 0, 0, 0, 0, OMAHA_SUIT_PROPERTY_NONE);
     parse("AcAdAhAsTs", 0, 0, 0, 0, OMAHA_SUIT_PROPERTY_NONE);
@@ -69,6 +90,8 @@ int main(void)
     instantiate("AsKdQhJc", "As", 0);
     instantiate("AAAx", "Kc", 188);
     instantiate("AKQJds", "", 36);
+    instantiate("AsKsQhJhds", "", 1);
+    instantiate("AsKdQhJcr", "", 1);
     if (failures) return 1;
     puts("Omaha parsing and instantiation passed");
     return 0;
