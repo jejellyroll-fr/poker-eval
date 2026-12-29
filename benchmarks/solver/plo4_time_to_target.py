@@ -70,7 +70,9 @@ can be review-sized without losing the evidence it is quoted for.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import platform
 import statistics
@@ -81,13 +83,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "pe-plo4-time-to-target/v13"
+SCHEMA = "pe-plo4-time-to-target/v14"
 GAME = "plo4"
 BIG_BLIND = 2.0
 FIRST_TO_ACT = 1
 COMBOS = 512
 DEFAULT_SEEDS = (11, 23, 37)
 DEFAULT_TARGETS = (1000.0, 500.0, 250.0)
+POT_TARGETS_PCT = (0.1, 0.05, 0.01)
 DEFAULT_ITERATIONS = 300
 DEFAULT_INTERVAL = 10
 PREFLIGHT_ITERATIONS = 2
@@ -543,6 +546,69 @@ def stopping_reason(progress: dict[str, Any], target_mbb: float | None) -> str:
     return "incomplete"
 
 
+def validate_quality(report: dict[str, Any], target_mbb: float | None) -> None:
+    """Reject measurements that cannot support the advertised exact BR target."""
+    metrics = report.get("metrics", {})
+    if metrics.get("br_mode") != "exact" or metrics.get("guarantee") != "nash":
+        raise RuntimeError("exact NashConv best-response measurement required")
+
+    def finite(value: Any) -> bool:
+        return (isinstance(value, (int, float)) and not isinstance(value, bool)
+                and math.isfinite(value))
+
+    value = metrics.get("exploitability_mbb_per_game")
+    nash = metrics.get("nash_conv")
+    blind = report.get("big_blind")
+    gaps = metrics.get("br_gap")
+    if (not finite(value) or value < 0 or not finite(nash) or nash < 0 or
+            not finite(blind) or blind <= 0 or not isinstance(gaps, list) or
+            len(gaps) != 2 or any(not finite(g) or g < -1e-9 for g in gaps)):
+        raise RuntimeError("invalid exact best-response values")
+    if (not math.isclose(sum(gaps), nash, rel_tol=1e-9, abs_tol=1e-8) or
+            not math.isclose(value, nash * 500.0 / blind, rel_tol=1e-9, abs_tol=1e-8)):
+        raise RuntimeError("inconsistent NashConv or exploitability normalization")
+    checkpoints = report.get("checkpoints")
+    if not isinstance(checkpoints, list) or not checkpoints:
+        raise RuntimeError("exact measurement has no checkpoints")
+    previous = 0
+    for checkpoint in checkpoints:
+        iteration = checkpoint.get("iteration")
+        quality = checkpoint.get("exploitability_mbb_per_game")
+        if (type(iteration) is not int or iteration <= previous or
+                not finite(quality) or quality < 0):
+            raise RuntimeError("invalid quality checkpoint")
+        previous = iteration
+    last = checkpoints[-1]
+    if (metrics.get("measurement_iteration") != last["iteration"] or
+            not math.isclose(value, last["exploitability_mbb_per_game"],
+                             rel_tol=1e-9, abs_tol=1e-8)):
+        raise RuntimeError("quality measurement differs from last checkpoint")
+    progress = report.get("progress", {})
+    reached = progress.get("target_reached")
+    if not isinstance(reached, bool) or reached != (
+            target_mbb is not None and value <= target_mbb):
+        raise RuntimeError("target status differs from measured quality")
+
+
+def validate_game(report: dict[str, Any], spot: dict[str, Any], seed: int,
+                  target_mbb: float | None) -> None:
+    """Bind the measurement to the requested game and range sample."""
+    expected = {"game": GAME, "board": spot["board"], "pot": spot["pot"],
+                "stack": spot["stack"], "bet_size": spot["bet_size"],
+                "big_blind": BIG_BLIND, "first_to_act": FIRST_TO_ACT,
+                "seed": seed, "target_mbb": target_mbb if target_mbb is not None else 0}
+    for key, value in expected.items():
+        if report.get(key) != value:
+            raise RuntimeError(f"solver report {key} differs from requested game")
+    hashes = report.get("range_hashes")
+    if (not isinstance(hashes, list) or len(hashes) != 2 or
+            any(not isinstance(h, str) or not h.startswith("sha256:") or
+                len(h) != 71 or any(c not in "0123456789abcdef" for c in h[7:])
+                for h in hashes) or
+            type(report.get("combos")) is not int or report["combos"] <= 0):
+        raise RuntimeError("solver report lacks valid range identity")
+
+
 def _stats(values: list[Any]) -> dict[str, float | None]:
     """Median/min/max over the present values; all None when nothing is known."""
     present = [float(value) for value in values if value is not None]
@@ -581,6 +647,63 @@ def target_bracket(
         "last_above": last_above,
         "first_below": None,
         "bracketed": False,
+    }
+
+
+def pot_target_analysis(runs: list[dict[str, Any]], spots: list[str]) -> dict[str, Any]:
+    """Derive predeclared pot-normalized target brackets from fixed-horizon runs."""
+    result: dict[str, Any] = {}
+    for spot_id in spots:
+        spot = spot_by_id(spot_id)
+        spot_runs = [run for run in runs if run.get("spot") == spot_id]
+        methods = sorted({run["method"] for run in spot_runs})
+        result[spot_id] = {}
+        for method in methods:
+            method_runs = sorted((r for r in spot_runs if r["method"] == method),
+                                 key=lambda r: r["seed"])
+            targets = {}
+            for pct in POT_TARGETS_PCT:
+                target = pct / 100.0 * spot["pot"] / BIG_BLIND * 1000.0
+                records = []
+                for run in method_runs:
+                    verified = run.get("br_mode") == "exact" and run.get("guarantee") == "nash"
+                    checkpoints = run.get("checkpoints") or []
+                    if not verified or not checkpoints:
+                        records.append({"seed": run["seed"], "status": "unverified"})
+                        continue
+                    bracket = target_bracket(checkpoints, target)
+                    first = bracket["first_below"]
+                    records.append({
+                        "seed": run["seed"],
+                        "status": "reached" if first else "censored",
+                        "bracket": bracket,
+                        "checkpoint_elapsed_seconds": first["elapsed_seconds"] if first else None,
+                        "solve_seconds": first["solve_seconds"] if first else None,
+                        "br_seconds": first["br_seconds"] if first else None,
+                        "last_observed": bracket["last_above"],
+                        "process_total_seconds": run.get("seconds"),
+                        "peak_rss_bytes": run.get("peak_rss_bytes"),
+                        "storage_bytes": run.get("storage_bytes"),
+                        "range_hashes": run.get("range_hashes"),
+                    })
+                reached = [r for r in records if r["status"] == "reached"]
+                targets[f"{pct:g}"] = {
+                    "target_mbb_per_game": target,
+                    "runs": records,
+                    "reached": len(reached),
+                    "all_reached": bool(records) and len(reached) == len(records),
+                    "reached_checkpoint_seconds": _stats(
+                        [r["checkpoint_elapsed_seconds"] for r in reached]),
+                    "reached_solve_seconds": _stats([r["solve_seconds"] for r in reached]),
+                    "reached_br_seconds": _stats([r["br_seconds"] for r in reached]),
+                }
+            result[spot_id][method] = targets
+    return {
+        "definition": "half NashConv in chips divided by initial pot; percent",
+        "timing": "first measured checkpoint, solver elapsed including BR; no interpolation",
+        "censoring": "unreached runs are censored at their last measured checkpoint",
+        "summary_note": "timing summaries include reached runs only; inspect coverage",
+        "spots": result,
     }
 
 
@@ -658,6 +781,8 @@ def run_once(
         )
     with open(output, encoding="utf-8") as report_file:
         report = json.load(report_file)
+    validate_game(report, spot, seed, target_mbb)
+    validate_quality(report, target_mbb)
     reported_precision = report.get("precision")
     if reported_precision is None and precision == "adaptive":
         raise RuntimeError(
@@ -794,6 +919,15 @@ def run_once(
         "precision": report.get("precision"),
         "precision_error_budget": report.get("precision_error_budget"),
         "range_mode": report.get("range_mode"),
+        "range_hashes": report.get("range_hashes"),
+        "solver_kernel": report.get("solver_kernel"),
+        "solver_precision": report.get("solver_precision"),
+        "cpu_threads": report.get("cpu_threads"),
+        "game_identity": {
+            key: report.get(key) for key in
+            ("game", "board", "pot", "stack", "bet_size", "big_blind",
+             "first_to_act", "combos", "range_hashes")
+        },
         "chance": chance,
         "terminal_river_evaluations": (
             terminal_showdowns * chance["candidate_outcomes"]
@@ -1725,10 +1859,41 @@ def cpu_model() -> str | None:
     return None
 
 
+def physical_cores() -> int | None:
+    """Best-effort physical core count, separate from logical workers."""
+    try:
+        if platform.system() == "Darwin":
+            value = subprocess.check_output(
+                ["sysctl", "-n", "hw.physicalcpu"], text=True, timeout=5)
+            return int(value.strip())
+        if platform.system() == "Linux":
+            blocks = Path("/proc/cpuinfo").read_text().split("\n\n")
+            cores = set()
+            for block in blocks:
+                fields = dict(line.split(":", 1) for line in block.splitlines() if ":" in line)
+                fields = {k.strip(): v.strip() for k, v in fields.items()}
+                if "physical id" in fields and "core id" in fields:
+                    cores.add((fields["physical id"], fields["core id"]))
+            return len(cores) or None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def binary_sha256(path: Any) -> str | None:
+    if not isinstance(path, (str, Path)) or not Path(path).is_file():
+        return None
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def parse_targets(text: str) -> list[float]:
     targets = sorted({float(part) for part in text.split(",")}, reverse=True)
-    if not targets or any(target <= 0.0 for target in targets):
-        raise argparse.ArgumentTypeError("targets must be positive mbb/game values")
+    if not targets or any(not math.isfinite(target) or target <= 0.0 for target in targets):
+        raise argparse.ArgumentTypeError("targets must be finite positive mbb/game values")
     return targets
 
 
@@ -1806,13 +1971,21 @@ def campaign(
                     continue
                 for target in targets:
                     for seed in options.seeds:
-                        runs.append(
-                            run_once(
+                        outcome = run_once(
                                 solver, spot, method, seed, target,
                                 options.iterations, options.interval,
                                 options.combos, workdir, *precision_args,
                             )
-                        )
+                        identity = outcome.get("game_identity")
+                        if identity is not None:
+                            for previous in runs:
+                                if (previous.get("spot") == identifier and
+                                        previous.get("seed") == seed and
+                                        previous.get("game_identity") != identity):
+                                    raise RuntimeError(
+                                        f"unmatched game or range for {identifier}/seed {seed}"
+                                    )
+                        runs.append(outcome)
     return runs, unavailable
 
 
@@ -1904,6 +2077,8 @@ def build_document(
             "processor": platform.processor() or None,
             "cpu_model": cpu_model(),
             "logical_cores": os.cpu_count(),
+            "physical_cores": physical_cores(),
+            "solver_binary_sha256": binary_sha256(getattr(options, "solver", None)),
             "python": platform.python_version(),
             "note": (
                 "Wall clocks and peak RSS are machine-specific evidence, not "
@@ -1945,6 +2120,11 @@ def build_document(
         },
         "paired_seed_uncertainty": paired,
         "equal_time_quality": equal_time,
+        "pot_normalized_time_to_target": (
+            pot_target_analysis(runs, spots) if fixed_horizon else {
+                "status": "requires_fixed_horizon_checkpoints"
+            }
+        ),
         "turn_river_cost_comparison": turn_river_costs,
         "diagnostics": {
             "methods_are_inert": inert,
