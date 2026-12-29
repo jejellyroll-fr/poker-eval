@@ -14,6 +14,8 @@
  */
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/solver/pe_batch.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
@@ -1111,7 +1113,7 @@ static int write_report(const char *path, const options_t *options,
 static int lane_preflight(const pe_plo4_river_tree_t *tree,
                           const pe_omaha_range_t ranges[2],
                           const pe_solver_config_t *solver,
-                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget,
+                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen,
                           pe_river_preflight_report_t *report)
 {
     pe_river_preflight_config_t cfg = {0};
@@ -1127,6 +1129,39 @@ static int lane_preflight(const pe_plo4_river_tree_t *tree,
     cfg.combos[1] = (uint32_t)ranges[1].count;
     cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
     cfg.host_budget_bytes = budget;
+    /* The vector batch retains every visited decision's action/combo spans.
+       Tree and range limits bound these products well below UINT64_MAX. */
+    {
+        uint64_t actions = 0u, values, value_capacity = 64u;
+        uint64_t groups = 16u, index_capacity = 32u;
+        uint64_t depth = PE_PLO4_RIVER_TREE_MAX_DEPTH + 1u;
+        uint64_t frame;
+        size_t i;
+        for (i = 0u; i < tree->node_count; ++i)
+            if (!tree->nodes[i].terminal)
+                actions += tree->nodes[i].action_count;
+        values = actions * (uint64_t)width;
+        while (value_capacity < values) value_capacity *= 2u;
+        while (groups < tree->decision_count) groups *= 2u;
+        while (index_capacity < 2u * tree->decision_count) index_capacity *= 2u;
+        cfg.thread_scratch_bytes =
+            2u * value_capacity * sizeof(double) +
+            groups * sizeof(pe_update_group_t) +
+            index_capacity * sizeof(uint32_t);
+        /* Bound live vector frames and allow for arena block growth and
+           per-node strategy/child allocations. The baseline is also kept. */
+        frame = ((uint64_t)tree->max_action_count * 2u + 1u) *
+                    (uint64_t)width * sizeof(double) +
+                ((uint64_t)tree->max_action_count * 2u + 3u) *
+                    2u * (uint64_t)width * sizeof(double) +
+                (uint64_t)tree->max_action_count * 2u * sizeof(pe_value_vec_t);
+        cfg.thread_scratch_bytes += depth * (4u * frame + 65536u);
+        if (frozen)
+            cfg.locked_bytes = (uint64_t)tree->decision_count *
+                                   sizeof(pe_plo4_tree_profile_row_t) +
+                               values * sizeof(double) +
+                               sizeof(pe_plo4_tree_profile_t);
+    }
     /* River masks, strengths, priors, shares and compatible mass. */
     cfg.terminal_bytes = (uint64_t)width *
         (2u * (sizeof(mask_t) + sizeof(int64_t) + sizeof(double)) +
@@ -1150,6 +1185,7 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            "\"tree_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
            "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
            "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
            "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
            r->verdict == PE_PREFLIGHT_FITS ? "fits" :
@@ -1158,6 +1194,8 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            (unsigned long long)r->actions, (unsigned long long)r->slots,
            r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
            (unsigned long long)r->plan.scratch_bytes,
+           (unsigned long long)r->thread_scratch_bytes,
+           (unsigned long long)r->locked_bytes,
            (unsigned long long)r->terminal_bytes,
            (unsigned long long)r->host_peak_bytes,
            (unsigned long long)r->device_peak_bytes,
@@ -1533,7 +1571,7 @@ int main(int argc, char **argv)
         return 2;
     }
     if (options.preflight_only && (options.output || options.manifest_output ||
-        options.frozen_output || options.turn_policy_export || options.reach_trace_output))
+        options.turn_policy_export || options.reach_trace_output))
     {
         fprintf(stderr, "pe-plo4-lane-a: preflight-only cannot write solve artifacts\n");
         return 2;
@@ -1785,7 +1823,7 @@ int main(int argc, char **argv)
         {
             pe_river_preflight_report_t report;
             if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
-                               options.preflight_host_bytes, &report) != 0)
+                               options.preflight_host_bytes, options.frozen_output != NULL, &report) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
                 exit_code = 3;

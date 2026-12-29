@@ -40,6 +40,29 @@ class LanePreflightTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertFalse(manifest.exists())
 
+    def test_frozen_profile_is_charged_without_writing(self):
+        ranges = ("--board", "2c 7d Th Js Qc", "--range0", "AsKsQd3c", "--range1", "9c8d5c6c")
+        plain = self.run_lane("--preflight-only", *ranges)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        plain_report = json.loads(plain.stdout)
+        self.assertGreater(plain_report["thread_scratch_bytes"], 0)
+        self.assertEqual(plain_report["profile_bytes"], 0)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "profile.json"
+            frozen = self.run_lane("--preflight-only", *ranges,
+                                   "--frozen-strategy", output)
+            self.assertEqual(frozen.returncode, 0, frozen.stderr)
+            report = json.loads(frozen.stdout)
+            self.assertGreater(report["profile_bytes"], 0)
+            self.assertEqual(report["host_peak_bytes"],
+                             plain_report["host_peak_bytes"] + report["profile_bytes"])
+            self.assertFalse(output.exists())
+            refused = self.run_lane("--preflight-only", *ranges,
+                                    "--frozen-strategy", output,
+                                    "--preflight-host-bytes", plain_report["host_peak_bytes"])
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertFalse(output.exists())
+
     def test_solve_and_precision(self):
         for precision in ("f64", "f32", "fixed16", "adaptive"):
             with self.subTest(precision=precision):

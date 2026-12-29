@@ -52,7 +52,11 @@ underdeclared full-tree solve also verifies the runtime budget stop.
 
 The versioned river tree in the lane A driver supports a dry run and an
 optional budget gate using the same tree and range widths as the solve.
-The estimate includes the cached blocker index when selected. The budget
+The estimate includes the cached blocker index when selected, the full-tree
+update batch and a conservative allowance for traversal workspace. Passing
+`--frozen-strategy PATH` also charges the resident profile. With
+`--preflight-only`, the profile path is used only to declare that allocation.
+The budget
 also enables the solver's iteration-boundary memory guard.
 
 ```sh
