@@ -251,6 +251,8 @@ jobs:
      consumes: [native-library, ctest-data]}
   - {workflow: ci.yml, job: test-portable-dispatch, check: "Portable Build & SIMD Dispatch",
      consumes: [native-library, test-source]}
+  - {workflow: ci.yml, job: opencl-solver-parity, check: "OpenCL Solver Parity (PoCL)",
+     consumes: [native-library, gpu, test-source]}
   - {workflow: ci.yml, job: backend-parity-matrix, check: "Backend Parity Matrix",
      consumes: [native-library, gpu, test-source]}
   - {workflow: ci.yml, job: test-debug-sanitizers, check: "Debug + Sanitizers (Weekly)",
