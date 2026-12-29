@@ -92,6 +92,73 @@ const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
     return NULL;
 }
 
+int pe_abstraction_resolve_plan(const pe_abstraction_policy_plan_t *plan,
+                                pe_abstraction_policy_id_t *out_id)
+{
+    pe_abstraction_policy_id_t id;
+    if (plan == NULL || out_id == NULL ||
+        plan->version != PE_ABSTRACTION_PLAN_VERSION ||
+        plan->actions != PE_ABSTRACTION_ACTION_EXACT)
+        return -1;
+    if (plan->board == PE_ABSTRACTION_BOARD_EXACT)
+    {
+        if (plan->texture_filter != PE_TEXTURE_FILTER_NONE)
+            return -1;
+        if (plan->cards == PE_ABSTRACTION_CARDS_IDENTITY)
+            id = PE_ABSTRACTION_POLICY_NONE;
+        else if (plan->cards == PE_ABSTRACTION_CARDS_SUIT_ORBITS)
+            id = PE_ABSTRACTION_POLICY_LOSSLESS_SUIT;
+        else if (plan->cards == PE_ABSTRACTION_CARDS_EHS_EHS2)
+            id = PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2;
+        else
+            return -1;
+    }
+    else if (plan->board == PE_ABSTRACTION_BOARD_TEXTURE &&
+             plan->cards == PE_ABSTRACTION_CARDS_EHS_EHS2 &&
+             plan->texture_filter > PE_TEXTURE_FILTER_NONE &&
+             plan->texture_filter < PE_TEXTURE_FILTER_COUNT)
+        id = PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE;
+    else
+        return -1;
+    *out_id = id;
+    return 0;
+}
+
+int pe_abstraction_model_plan(const pe_abstraction_model_t *model,
+                              pe_abstraction_policy_plan_t *out_plan)
+{
+    pe_abstraction_policy_plan_t plan;
+    if (model == NULL || out_plan == NULL || !model->provenance_available)
+        return -1;
+    memset(&plan, 0, sizeof(plan));
+    plan.version = PE_ABSTRACTION_PLAN_VERSION;
+    plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+    plan.board = PE_ABSTRACTION_BOARD_EXACT;
+    plan.texture_filter = PE_TEXTURE_FILTER_NONE;
+    switch (model->policy_id)
+    {
+    case PE_ABSTRACTION_POLICY_NONE:
+        plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+        break;
+    case PE_ABSTRACTION_POLICY_LOSSLESS_SUIT:
+        plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+        break;
+    case PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE:
+    case PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2:
+        plan.cards = PE_ABSTRACTION_CARDS_EHS_EHS2;
+        if (model->texture_filter != PE_TEXTURE_FILTER_NONE)
+        {
+            plan.board = PE_ABSTRACTION_BOARD_TEXTURE;
+            plan.texture_filter = model->texture_filter;
+        }
+        break;
+    default:
+        return -1;
+    }
+    *out_plan = plan;
+    return 0;
+}
+
 static uint64_t fnv1a_bytes(uint64_t hash, const void *data, size_t size)
 {
     const unsigned char *bytes = (const unsigned char *)data;
@@ -562,6 +629,27 @@ int pe_abstraction_train_with_policy(pe_abstraction_model_t **out,
 {
     return abstraction_train_policy(out, ctx, board, hands, hand_count,
                                     config, policy_id);
+}
+
+int pe_abstraction_train_plan(pe_abstraction_model_t **out,
+                              const EvalContext *ctx, mask_t board,
+                              const mask_t *hands, size_t hand_count,
+                              const pe_strength_cluster_opts_t *strength,
+                              const pe_abstraction_policy_plan_t *plan)
+{
+    pe_abstraction_policy_id_t id;
+    pe_abstraction_config_t config;
+    if (out == NULL)
+        return -1;
+    *out = NULL;
+    if (pe_abstraction_resolve_plan(plan, &id) != 0)
+        return -1;
+    memset(&config, 0, sizeof(config));
+    if (strength != NULL)
+        config.strength = *strength;
+    config.texture_filter = plan->texture_filter;
+    return pe_abstraction_train_with_policy(out, ctx, board, hands, hand_count,
+                                            &config, id);
 }
 
 static int abstraction_train(pe_abstraction_model_t **out,

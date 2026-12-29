@@ -125,7 +125,9 @@ static int evaluate_policy(const EvalContext *ctx,
                            mask_t board,
                            pe_omaha_range_t ranges[2],
                            const mask_t *training_hands,
-                           size_t training_hand_count)
+                           size_t training_hand_count,
+                           const pe_abstraction_config_t *config,
+                           int extended)
 {
     pe_abstraction_model_t *model = NULL;
     pe_abstraction_model_info_t info;
@@ -145,7 +147,7 @@ static int evaluate_policy(const EvalContext *ctx,
     int status = 1;
 
     if (pe_abstraction_train_with_policy(
-            &model, ctx, board, training_hands, training_hand_count, NULL,
+            &model, ctx, board, training_hands, training_hand_count, config,
             policy_id) != 0 || model == NULL ||
         pe_abstraction_model_info(model, &info) != 0 ||
         info.bucket_count == 0u ||
@@ -223,7 +225,7 @@ static int evaluate_policy(const EvalContext *ctx,
            "\"original_exploitability_chips_per_hand\":%.17g,"
            "\"original_exploitability_pct_pot\":%.17g,"
            "\"abstract_exploitability_chips_per_hand\":%.17g,"
-           "\"joint_mass\":%.17g}\n",
+           "\"joint_mass\":%.17g",
            policy_name, (unsigned int)RANGE_COMBOS, info.bucket_count,
            (unsigned long long)info.resident_model_bytes,
            (unsigned long long)info.serialized_model_bytes,
@@ -233,6 +235,37 @@ static int evaluate_policy(const EvalContext *ctx,
            (unsigned long long)info.preprocessing_nanoseconds,
            result.exploitability, result.exploitability_pct_of_pot,
            result.abstract_exploitability, result.joint_mass);
+    if (extended)
+    {
+        uint32_t distribution[PE_SBK_MAX_BUCKETS];
+        size_t required = 0u;
+        size_t index;
+        if (info.bucket_count > PE_SBK_MAX_BUCKETS ||
+            pe_abstraction_bucket_distribution(model, distribution,
+                                                PE_SBK_MAX_BUCKETS, &required) != 0)
+            goto cleanup;
+        printf(",\"policy_id\":%u,\"lossy\":%s,\"fingerprint_fnv1a64\":\"%016llx\","
+               "\"deck\":%u,\"rules\":%u,\"board_mask\":\"%016llx\","
+               "\"street_mask\":%u,\"texture_filter\":%u,\"seed\":%u,"
+               "\"cache_bytes\":%llu,\"cache_entries\":%llu,"
+               "\"strength_options\":{\"buckets\":%d,\"hole_cards\":%d,"
+               "\"max_samples\":%u,\"opp_samples\":%u,\"max_iterations\":%d},"
+               "\"bucket_distribution\":[",
+               (unsigned int)info.policy_id, info.lossy ? "true" : "false",
+               (unsigned long long)info.fingerprint_fnv1a64,
+               (unsigned int)info.deck_type, (unsigned int)info.rules,
+               (unsigned long long)info.training_board, (unsigned int)info.street_mask,
+               (unsigned int)info.texture_filter, (unsigned int)info.seed,
+               (unsigned long long)info.cache_bytes, (unsigned long long)info.cache_entries,
+               info.strength_options.n_buckets, info.strength_options.hole_cards,
+               (unsigned int)info.strength_options.max_samples,
+               (unsigned int)info.strength_options.opp_samples,
+               info.strength_options.max_iterations);
+        for (index = 0u; index < required; ++index)
+            printf("%s%u", index == 0u ? "" : ",", (unsigned int)distribution[index]);
+        printf("]");
+    }
+    puts("}");
     status = 0;
 
 cleanup:
@@ -244,7 +277,7 @@ cleanup:
     return status;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
     EvalConfig eval_config = eval_config_omaha();
@@ -255,8 +288,10 @@ int main(void)
     mask_t board = MASK_EMPTY;
     size_t index;
     int result = 1;
+    int extended = argc == 2 && strcmp(argv[1], "--lossy") == 0;
+    pe_abstraction_config_t config = {0};
 
-    if (ops == NULL || ctx == NULL)
+    if ((argc != 1 && !extended) || ops == NULL || ctx == NULL)
         goto cleanup;
     board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
@@ -275,17 +310,40 @@ int main(void)
         training_hands[RANGE_COMBOS + index] = combos[1][index].cards;
     }
 
-    puts("{\"schema\":\"pe-abstraction-policy-tradeoff/v1\","
+    puts(extended ? "{\"schema\":\"pe-abstraction-policy-tradeoff/v2\","
+         "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+         "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+         "\"quality\":\"exact original-game best-response exploitability\","
+         "\"texture_scope\":\"one fixed board; texture merging across boards is unmeasured\"}"
+         : "{\"schema\":\"pe-abstraction-policy-tradeoff/v1\","
          "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
          "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
          "\"quality\":\"exact original-game best-response exploitability\"}");
     if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_NONE,
                         "none_identity", board, ranges, training_hands,
-                        2u * RANGE_COMBOS) != 0 ||
+                        2u * RANGE_COMBOS, NULL, extended) != 0 ||
         evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
                         "lossless_suit", board, ranges, training_hands,
-                        2u * RANGE_COMBOS) != 0)
+                        2u * RANGE_COMBOS, NULL, extended) != 0)
         goto cleanup;
+    if (extended)
+    {
+        config.strength.n_buckets = 8;
+        config.strength.hole_cards = 4;
+        config.strength.max_samples = 64;
+        config.strength.opp_samples = 16;
+        config.strength.max_iterations = 20;
+        config.strength.seed = 0x3492026u;
+        if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                            "strength_ehs_ehs2", board, ranges, training_hands,
+                            2u * RANGE_COMBOS, &config, extended) != 0)
+            goto cleanup;
+        config.texture_filter = PE_TEXTURE_FILTER_MEDIUM;
+        if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE,
+                            "strength_texture_medium", board, ranges, training_hands,
+                            2u * RANGE_COMBOS, &config, extended) != 0)
+            goto cleanup;
+    }
     result = 0;
 
 cleanup:

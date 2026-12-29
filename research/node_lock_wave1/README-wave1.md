@@ -78,3 +78,28 @@ An additional fixed IP policy exercises upstream sensitivity. With IP
 checking or folding on earlier streets and betting or folding on the river,
 the constrained OOP values are 15 BB for a call lock, 10 BB for a fold lock
 and 23/2 BB for the mixed lock. The unrestricted response is 15 BB.
+
+## Frozen-opponent response
+
+Run `python3 -m research.node_lock_wave1.plo4_frozen_response` with SciPy
+installed. Mode A solves the unrestricted restricted-runout game. Mode B
+fixes the OOP river policy while both players remain free elsewhere. Mode C
+computes an unrestricted OOP best response to the entire B IP policy.
+The same IP realization is used at every decision in B and C.
+
+The report includes the fixture digest, LP residuals, root EV, admissible
+and unrestricted deviation gains, target path mass, street decision
+frequencies and conditional EVs, and range drift at shared decisions.
+Use `--details` for reachable information sets with individual policies,
+reach and conditional action values. Street summaries weight each decision
+by its joint reach. Range drift uses total variation of the acting player's
+hand distribution conditional on the public decision.
+
+This sequence-form calculation uses the restricted public cards and betting
+in `plo4_modes`. It does not certify full-deck play or a native solve.
+
+Use `--vector-control` to solve A/B/C on the same restricted 2x2 hand and
+2x2 public-card tree as `test_plo4_multistreet_vector`. This variant has
+no raises and uses the per-hand 0.8/0.2 fold lock. The fixed-profile
+valuation and root action gaps are checked against the independent rational
+control. The equilibrium may avoid the locked path entirely.
