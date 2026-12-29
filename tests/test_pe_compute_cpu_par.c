@@ -343,7 +343,7 @@ int main(void)
     if (failures != 0)
         return 1;
     puts("test_pe_compute_cpu_par: skipped (OpenMP unavailable)");
-    return 0;
+    return 77;
 #else
     test_registration_and_capabilities();
     test_invalid_config_is_refused();
