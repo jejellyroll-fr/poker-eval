@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from ci.verify_release_native import read_members, verify
+from ci.verify_release_native import read_members, verify, verify_linux_dependencies, verify_elf_archive
 
 
 class NativeArchiveTests(unittest.TestCase):
@@ -31,7 +31,9 @@ class NativeArchiveTests(unittest.TestCase):
                 self.assertEqual(binary.read_bytes(), b"binary")
                 self.assertEqual((binary.parent.parent / "lib/libpoker.so.1").read_bytes(), b"library")
                 return subprocess.CompletedProcess(args, 0, "Holdem Hi: 1.000")
-            with patch("ci.verify_release_native.subprocess.run", side_effect=run):
+            with (patch("ci.verify_release_native.verify_linux_dependencies"),
+                  patch("ci.verify_release_native.verify_elf_archive"),
+                  patch("ci.verify_release_native.subprocess.run", side_effect=run)):
                 verify(archive)
 
     def test_missing_duplicate_and_bad_output_fail(self):
@@ -41,14 +43,51 @@ class NativeArchiveTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_members(self.make_tar(root, entries))
             archive = self.make_tar(root, [("bin/pokenum", b"x")])
-            with patch("ci.verify_release_native.subprocess.run",
-                       return_value=subprocess.CompletedProcess([], 0, "wrong")):
+            with (patch("ci.verify_release_native.verify_linux_dependencies"),
+                  patch("ci.verify_release_native.verify_elf_archive"),
+                  patch("ci.verify_release_native.subprocess.run",
+                        return_value=subprocess.CompletedProcess([], 0, "wrong"))):
                 with self.assertRaises(ValueError):
                     verify(archive)
-            with patch("ci.verify_release_native.subprocess.run",
-                       side_effect=subprocess.CalledProcessError(1, "pokenum")):
+            with (patch("ci.verify_release_native.verify_linux_dependencies"),
+                  patch("ci.verify_release_native.verify_elf_archive"),
+                  patch("ci.verify_release_native.subprocess.run",
+                        side_effect=subprocess.CalledProcessError(1, "pokenum"))):
                 with self.assertRaises(subprocess.CalledProcessError):
                     verify(archive)
+
+    def test_linux_rejects_build_tree_fallback_and_missing_libraries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            libdir = root / "lib"
+            libdir.mkdir()
+            packaged = libdir / "libpoker_core.so"
+            packaged.touch()
+            external = root / "libpoker_core.so"
+            external.touch()
+            for target, accepted in ((str(packaged), True), (str(external), False),
+                                     ("not found", False)):
+                output = f"libpoker_core.so => {target} (0x1234)\n"
+                with patch("ci.verify_release_native.subprocess.run",
+                           return_value=subprocess.CompletedProcess([], 0, output, "")):
+                    if accepted:
+                        verify_linux_dependencies(root / "pokenum", libdir, {})
+                    else:
+                        with self.assertRaises(ValueError):
+                            verify_linux_dependencies(root / "pokenum", libdir, {})
+
+    def test_cross_architecture_archive_requires_project_libraries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            libdir = root / "lib"
+            libdir.mkdir()
+            output = " 0x01 (NEEDED) Shared library: [libpoker_core.so]"
+            with patch("ci.verify_release_native.subprocess.run",
+                       return_value=subprocess.CompletedProcess([], 0, output)):
+                with self.assertRaisesRegex(ValueError, "missing from archive"):
+                    verify_elf_archive(root / "pokenum", libdir)
+                (libdir / "libpoker_core.so").touch()
+                verify_elf_archive(root / "pokenum", libdir)
 
     def test_windows_zip_requires_exe(self):
         with tempfile.TemporaryDirectory() as tmp:
