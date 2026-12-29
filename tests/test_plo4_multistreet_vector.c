@@ -311,7 +311,7 @@ static void check_solver_lifecycle(pe_vector_game_t game)
     pe_persist_source_t source={path,790u,2u,NULL,0u,NULL};
     pe_solver_config_t cfg=pe_solver_config_default();
     pe_solver_deps_t deps=pe_solver_deps_default();
-    pe_solver_t *base=NULL,*scenario=NULL,*resumed=NULL,*fresh=NULL;
+    pe_solver_t *base=NULL,*scenario=NULL,*resumed=NULL,*fresh=NULL,*failed=NULL;
     double before[8]={0}, after[8]={0}, other[8]={0};
     uint64_t root=key(game.root,NULL);
     game.strategy=NULL;
@@ -361,11 +361,29 @@ static void check_solver_lifecycle(pe_vector_game_t game)
               snapshot(pe_solver_get_storage(fresh),pe_solver_get_storage_instance(fresh),k,other)==0 &&
               memcmp(after,other,sizeof(after))==0,"native resumed state differs");
     }
+    failed=pe_solver_create(&cfg,&deps);
+    CHECK(failed!=NULL,"create native failure control");
+    if (failed) {
+        pe_progress_t progress={0};
+        CHECK(pe_solver_load(failed,&source)==PE_SOLVER_OK,"load native failure control");
+        fail_terminal=1;
+        pe_solver_status_t status=pe_solver_run(failed);
+        fail_terminal=0;
+        CHECK(status==PE_SOLVER_ERR_EXECUTION,"native traversal failure ignored");
+        CHECK(pe_solver_progress(failed,&progress)==PE_SOLVER_OK && progress.iteration==8u,
+              "failed native iteration advanced");
+        for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+            uint64_t k=(uint64_t)i+1;
+            CHECK(snapshot(pe_solver_get_storage(failed),pe_solver_get_storage_instance(failed),k,after)==0 &&
+                  snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),k,other)==0 &&
+                  memcmp(after,other,sizeof(after))==0,"failed native iteration changed state");
+        }
+    }
     CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,after)==0 &&
           memcmp(before,after,sizeof(before))==0,"native baseline changed");
 done:
     pe_solver_destroy(base); pe_solver_destroy(scenario);
-    pe_solver_destroy(resumed); pe_solver_destroy(fresh);
+    pe_solver_destroy(resumed); pe_solver_destroy(fresh); pe_solver_destroy(failed);
     remove(path);
 }
 #ifndef PE_WAVE1_EMBEDDED
