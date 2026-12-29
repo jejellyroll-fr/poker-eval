@@ -824,9 +824,11 @@ static int tree_build_node(tree_builder_t *builder, const pe_betting_state_t *st
     node.player = -1;
     node.winner = -1;
     node.state = *state;
-    if (strlen(path) >= sizeof(node.path) ||
-        snprintf(node.path, sizeof(node.path), "%s", path) < 0)
-        return -1;
+    {
+        int written = snprintf(node.path, sizeof(node.path), "%s", path);
+        if (written < 0 || (size_t)written >= sizeof(node.path))
+            return -1;
+    }
     nodes = (pe_plo4_river_tree_node_t *)realloc(
         builder->tree->nodes,
         (builder->tree->node_count + 1u) * sizeof(*nodes));
@@ -1330,7 +1332,16 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     out->nodes = tree.node_count;
     out->decisions = tree.decision_count;
     out->terminals = tree.terminal_count;
-    memcpy(out->tree_hash, tree.hash, sizeof(out->tree_hash));
+    {
+        int written = snprintf(out->tree_hash, sizeof(out->tree_hash), "%.*s",
+                               (int)sizeof(tree.hash), tree.hash);
+        if (written < 0 || (size_t)written >= sizeof(out->tree_hash))
+        {
+            pe_plo4_river_tree_free(&tree);
+            out->reason = "tree hash exceeds report capacity";
+            return 0;
+        }
+    }
     for (i = 0u; i < tree.node_count; ++i)
     {
         const pe_plo4_river_tree_node_t *node = &tree.nodes[i];
