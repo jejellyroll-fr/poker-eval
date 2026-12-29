@@ -1,0 +1,55 @@
+/* Bounded, heads-up river memory planning. No solver or checkpoint is created. */
+#ifndef POKER_EVAL_PE_RIVER_PREFLIGHT_H
+#define POKER_EVAL_PE_RIVER_PREFLIGHT_H
+
+#include <poker_eval/solver/pe_plo4_river_tree.h>
+#include <poker_eval/solver/pe_solver_plan.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum { PE_RIVER_NLHE, PE_RIVER_PLO4 } pe_river_model_t;
+typedef enum {
+    PE_PREFLIGHT_FITS, PE_PREFLIGHT_EXCEEDS, PE_PREFLIGHT_INDETERMINATE
+} pe_preflight_verdict_t;
+
+typedef struct {
+    pe_river_model_t model;
+    /* Same betting parameters for both games. pot_limit must match model. */
+    pe_plo4_river_tree_config_t betting;
+    uint32_t combos[2];
+    size_t max_nodes; /* 1..PE_PLO4_RIVER_TREE_MAX_NODES */
+    uint64_t host_budget_bytes, device_budget_bytes; /* 0 means unlimited */
+    /* Additional peak allocations, in bytes. UINT64_MAX means unknown.
+       Thread scratch is the total beyond the plan's baseline scratch. */
+    uint64_t thread_scratch_bytes, locked_bytes, terminal_bytes, checkpoint_bytes;
+    uint64_t device_extra_bytes;
+    /* Shared host/device allocation already included in both estimates.
+       Set to zero for separate memory. UINT64_MAX means unknown. */
+    uint64_t shared_bytes;
+    int device_available, unified_memory;
+} pe_river_preflight_config_t;
+
+typedef struct {
+    pe_preflight_verdict_t verdict;
+    const char *reason; /* static string */
+    char tree_hash[72];
+    size_t nodes, decisions, terminals;
+    uint64_t actions, slots; /* exact for the bounded betting tree */
+    pe_estimate_t plan; /* rectangular storage/scratch estimate, not an RSS bound */
+    uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;
+    uint64_t budgeted_host_bytes; /* union of allocations on unified memory */
+} pe_river_preflight_report_t;
+
+/* Returns 0 for a report, -1 for invalid pointers. Incomplete trees, unknown
+   allocations, sampled growth and unavailable devices yield INDETERMINATE.
+   A FITS verdict is an estimate using the declared additional allocations. */
+int pe_river_preflight(const pe_river_preflight_config_t *config,
+                       const pe_execution_plan_t *plan,
+                       pe_river_preflight_report_t *out);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

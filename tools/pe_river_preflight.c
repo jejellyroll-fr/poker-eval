@@ -1,0 +1,104 @@
+/* Synthetic river preflight. Does not create a solver or write a checkpoint. */
+#include <poker_eval/solver/pe_river_preflight.h>
+#include <errno.h>
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int parse_u64(const char *s, uint64_t *out)
+{
+    char *end;
+    unsigned long long value;
+    if (!s || !*s || *s == '-') return -1;
+    errno = 0;
+    value = strtoull(s, &end, 10);
+    if (errno || *end) return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static int usage(const char *name)
+{
+    fprintf(stderr, "Usage: %s [--model nlhe|plo4] [--combos N] [--host-bytes N]\n"
+            "  [--max-nodes N] [--bet F ...] [--raise F ...]\n"
+            "  [--thread-bytes N] [--locked-bytes N] [--terminal-bytes N] [--checkpoint-bytes N]\n"
+            "  Synthetic fixture; additional allocations default to zero.\n", name);
+    return 1;
+}
+
+int main(int argc, char **argv)
+{
+    pe_river_preflight_config_t cfg = {0};
+    pe_river_preflight_report_t report;
+    pe_solver_config_t solver = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    int i, bets = 0, raises = 0;
+    uint64_t value;
+    pe_plo4_river_tree_config_default(&cfg.betting);
+    cfg.model = PE_RIVER_NLHE;
+    cfg.betting.pot_limit = 0;
+    cfg.betting.bet_fraction_count = 1;
+    cfg.betting.bet_fractions[0] = 0.5;
+    cfg.betting.raise_fraction_count = 0;
+    cfg.betting.all_in_action = 0;
+    cfg.combos[0] = cfg.combos[1] = 100;
+    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+    for (i = 1; i < argc; ++i)
+    {
+        const char *key = argv[i], *arg;
+        if (++i >= argc) return usage(argv[0]);
+        arg = argv[i];
+        if (!strcmp(key, "--model"))
+        {
+            if (!strcmp(arg, "nlhe")) cfg.model = PE_RIVER_NLHE;
+            else if (!strcmp(arg, "plo4")) cfg.model = PE_RIVER_PLO4;
+            else return usage(argv[0]);
+            cfg.betting.pot_limit = cfg.model == PE_RIVER_PLO4;
+        }
+        else if (!strcmp(key, "--bet") || !strcmp(key, "--raise"))
+        {
+            char *end;
+            double fraction;
+            size_t *count = !strcmp(key, "--bet") ? &cfg.betting.bet_fraction_count : &cfg.betting.raise_fraction_count;
+            double *sizes = !strcmp(key, "--bet") ? cfg.betting.bet_fractions : cfg.betting.raise_fractions;
+            int *seen = !strcmp(key, "--bet") ? &bets : &raises;
+            errno = 0;
+            fraction = strtod(arg, &end);
+            if (errno || *end || !isfinite(fraction) || fraction <= 0) return usage(argv[0]);
+            if (!*seen) { *count = 0; *seen = 1; }
+            if (*count >= PE_PLO4_RIVER_TREE_MAX_SIZES) return usage(argv[0]);
+            sizes[(*count)++] = fraction;
+        }
+        else
+        {
+            if (parse_u64(arg, &value)) return usage(argv[0]);
+            if (!strcmp(key, "--combos") && value <= UINT32_MAX) cfg.combos[0] = cfg.combos[1] = (uint32_t)value;
+            else if (!strcmp(key, "--max-nodes") && value <= PE_PLO4_RIVER_TREE_MAX_NODES) cfg.max_nodes = (size_t)value;
+            else if (!strcmp(key, "--host-bytes")) cfg.host_budget_bytes = value;
+            else if (!strcmp(key, "--thread-bytes")) cfg.thread_scratch_bytes = value;
+            else if (!strcmp(key, "--locked-bytes")) cfg.locked_bytes = value;
+            else if (!strcmp(key, "--terminal-bytes")) cfg.terminal_bytes = value;
+            else if (!strcmp(key, "--checkpoint-bytes")) cfg.checkpoint_bytes = value;
+            else return usage(argv[0]);
+        }
+    }
+    if (pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR ||
+        pe_river_preflight(&cfg, &plan, &report)) return 1;
+    printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
+           "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
+           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%" PRIu64 ",\"slots\":%" PRIu64 ","
+           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%" PRIu64 ","
+           "\"scratch_bytes\":%" PRIu64 ",\"thread_bytes\":%" PRIu64 ",\"locked_bytes\":%" PRIu64 ","
+           "\"terminal_bytes\":%" PRIu64 ",\"host_bytes\":%" PRIu64 ",\"device_bytes\":%" PRIu64 ","
+           "\"checkpoint_bytes\":%" PRIu64 "}\n",
+           cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
+           report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
+           report.reason, report.tree_hash, report.nodes, report.decisions, report.terminals,
+           report.actions, report.slots, report.plan.bytes_per_slot, report.plan.value_arrays,
+           report.plan.storage_bytes, report.plan.scratch_bytes, cfg.thread_scratch_bytes,
+           cfg.locked_bytes, cfg.terminal_bytes, report.host_peak_bytes, report.device_peak_bytes,
+           report.checkpoint_bytes);
+    return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
+}
