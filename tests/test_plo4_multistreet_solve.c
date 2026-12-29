@@ -178,6 +178,7 @@ done:
     pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);store->destroy(storage);
     return ok?0:1;
 }
+#ifndef PE_WAVE1_EMBEDDED_SOLVE
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -201,3 +202,4 @@ int main(void)
     int a=solve(game,root,0),b=solve(game,root,1),c=solve(game,root,2);
     return a||b||c;
 }
+#endif
