@@ -69,3 +69,8 @@ Values are net BB on the control's common baseline. These are responses to
 fixed opponents. They do not certify an equilibrium or a native solver run.
 The tests compare fixed-profile values with the independent vector reference
 and check that access to the opponent's private hand produces an upper bound.
+The native `test_plo4_multistreet_vector` also compares both players' best
+response values against the oracle. For the three tested locks, the OOP
+response is 383/8 BB and the IP response is -5409/1600 BB. These values
+are unchanged across the tested locks. Fixed-profile values and ancestor
+action gaps also check lock propagation.

@@ -224,6 +224,11 @@ int main(void)
         evaluated.strategy=evaluated_policy;
         CHECK(pe_exploitability_vector(&evaluated,&cfg,&ev)==PE_SOLVER_OK,"evaluate policy");
         CHECK(fabs(ev.policy_value[0]-expected[run])<1e-8,"independent root EV");
+        /* Exact legal responses from plo4_best_response.py. The opponent's
+         * private hand is hidden when each action is selected. */
+        CHECK(ev.converged,"best response convergence");
+        CHECK(fabs(ev.br_value[0]-383.0/8)<1e-8,"independent OOP best response");
+        CHECK(fabs(ev.br_value[1]+5409.0/1600)<1e-8,"independent IP best response");
         printf("lock %.1f/%.1f root %.12f\n",lock_fold[0],lock_fold[1],ev.policy_value[0]);
     }
     pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
