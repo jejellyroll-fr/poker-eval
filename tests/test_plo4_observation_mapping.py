@@ -70,6 +70,21 @@ class ObservationMappingTests(unittest.TestCase):
             self.assertFalse(row["eligible"])
             self.assertIsNone(row["calibration_v1"])
 
+    def test_numeric_equivalent_context_and_malformed_cards(self):
+        manifest, targets = load()
+        duplicate = deepcopy(manifest["rows"][0])
+        duplicate["id"] = "numeric-retry"
+        duplicate["context"]["pot_bb"] = float(duplicate["context"]["pot_bb"])
+        manifest["rows"].append(duplicate)
+        rows = remap(manifest, targets)["rows"]
+        self.assertEqual(rows[0]["reason"], "overlapping_window")
+        self.assertEqual(rows[-1]["reason"], "overlapping_window")
+        manifest, targets = load()
+        manifest["rows"][0]["context"]["flop"][0] = ["Ks"]
+        rows = remap(manifest, targets)["rows"]
+        self.assertEqual(rows[0]["reason"], "invalid_ordered_board")
+        self.assertTrue(rows[1]["eligible"])
+
     def test_overlapping_windows_refused_in_both_orders(self):
         manifest, targets = load()
         duplicate = deepcopy(manifest["rows"][0])

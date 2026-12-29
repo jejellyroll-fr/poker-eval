@@ -57,9 +57,9 @@ def _eligibility(row, targets):
     if not isinstance(context["flop"], list):
         return "invalid_ordered_board", None
     cards = [*context["flop"], context["turn"], context["river"]]
-    if (len(context["flop"]) != 3 or len(set(cards)) != 5 or
+    if (len(context["flop"]) != 3 or
             any(not isinstance(c, str) or len(c) != 2 or c[0] not in "23456789TJQKA"
-                or c[1] not in "cdhs" for c in cards)):
+                or c[1] not in "cdhs" for c in cards) or len(set(cards)) != 5):
         return "invalid_ordered_board", None
     if not any(t["context"] == context for t in targets["decisions"]):
         return "no_exact_context_match", None
@@ -118,7 +118,7 @@ def map_observations(manifest, targets, expected_digest):
             if not reason and start >= end:
                 reason = "invalid_window"
             if not reason:
-                key = (manifest["source"]["id"], digest(row["context"]))
+                key = (manifest["source"]["id"], target)  # target matching uses numeric equality
                 for old_id, old_start, old_end in windows.get(key, []):
                     if start < old_end and old_start < end:
                         overlapping.update((old_id, row["id"]))
