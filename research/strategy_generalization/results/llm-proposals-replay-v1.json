@@ -126,6 +126,26 @@
       "mean_total_variation_vs_source_when_covered": 0.5875,
       "model_id": "recorded-mock-llm-v1",
       "numerical_claims_trusted": false,
+      "paired_baseline_metrics": {
+        "baselines": {
+          "constant_action_selected_by_training_ev": {
+            "candidate_minus_baseline_regret": 1.0,
+            "mean_regret": 1.5
+          },
+          "lowest_action_id": {
+            "candidate_minus_baseline_regret": -1.5,
+            "mean_regret": 4.0
+          },
+          "uniform_legal_action": {
+            "candidate_minus_baseline_regret": -0.25,
+            "mean_regret": 2.75
+          }
+        },
+        "candidate_mean_regret": 2.5,
+        "coverage": 0.8,
+        "covered_rows": 3,
+        "support": "candidate_selected_positive_reach_rows"
+      },
       "prompt_version": "candidate-prompt-v1",
       "rows": 4,
       "run_id": "mock-llm-run-0",
@@ -164,6 +184,26 @@
       "mean_total_variation_vs_source_when_covered": 0.7000000000000001,
       "model_id": "recorded-mock-llm-v1",
       "numerical_claims_trusted": false,
+      "paired_baseline_metrics": {
+        "baselines": {
+          "constant_action_selected_by_training_ev": {
+            "candidate_minus_baseline_regret": 1.3333333333333333,
+            "mean_regret": 2.0
+          },
+          "lowest_action_id": {
+            "candidate_minus_baseline_regret": 0.0,
+            "mean_regret": 3.3333333333333335
+          },
+          "uniform_legal_action": {
+            "candidate_minus_baseline_regret": 0.6666666666666666,
+            "mean_regret": 2.6666666666666665
+          }
+        },
+        "candidate_mean_regret": 3.3333333333333335,
+        "coverage": 0.6,
+        "covered_rows": 2,
+        "support": "candidate_selected_positive_reach_rows"
+      },
       "prompt_version": "candidate-prompt-v1",
       "rows": 4,
       "run_id": "mock-llm-run-1",

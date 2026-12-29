@@ -408,6 +408,7 @@ set(TEST_SOURCES
     test_hrc_import.c
     test_hrc.c
     test_fgs_tree.c
+    test_bounty_transition.c
     test_fgs_generate.c
     test_nn_depth_value.c
     test_push_fold.c
@@ -730,6 +731,7 @@ set_tests_properties(test_pko_showdown PROPERTIES LABELS "economics;tournament;p
 set_tests_properties(test_hrc_import PROPERTIES LABELS "economics;tournament;hrc;pko;range;betting")
 set_tests_properties(test_hrc PROPERTIES LABELS "economics;tournament;hrc;range")
 set_tests_properties(test_fgs_tree PROPERTIES LABELS "economics;tournament;fgs")
+set_tests_properties(test_bounty_transition PROPERTIES LABELS "economics;tournament;bounty;issue533")
 set_tests_properties(test_fgs_generate PROPERTIES LABELS "economics;tournament;fgs")
 set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")
@@ -792,6 +794,10 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
 
+    add_test(NAME pe_multiboard_reference
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
+    set_tests_properties(pe_multiboard_reference PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
