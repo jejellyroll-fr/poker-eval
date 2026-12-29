@@ -1,0 +1,64 @@
+# Versioned abstraction policies
+
+The existing `pe_abstraction_ops_t` remains the training, persistence and
+lookup port. The policy IDs and serialized model format are unchanged.
+`pe_abstraction_policy_plan_t` describes the effective card, board and action
+choices using version 1. Resolve a plan before training, or call
+`pe_abstraction_train_plan` directly. Read it back with
+`pe_abstraction_model_plan`. Model identity also includes the fingerprint
+and provenance returned by `pe_abstraction_model_info`.
+
+| Cards | Board | Actions | Existing policy ID |
+| --- | --- | --- | --- |
+| Identity | Exact | Exact | 1 |
+| Suit orbits | Exact | Exact | 3 |
+| EHS/EHS2 | Exact | Exact | 2 |
+| EHS/EHS2 | Texture | Exact | 0 |
+
+Texture requires a nonzero supported `pe_texture_filter_level_t`. Other
+combinations and unknown versions are rejected. The port exposes a texture
+identifier for consumers to include in their information-set keys. It does
+not rewrite the game tree or payoff. Action abstraction remains unsupported
+by this port. A legacy policy 0 model with its texture filter disabled
+reports the effective exact-board plan. Its original ID and fingerprint
+remain available in model metadata.
+
+Models are trained for one board and street. To map later streets, train
+separate compatible models and use `pe_abstraction_lift_hands` or
+`pe_abstraction_lift_strategy` with explicit hand and reach coverage.
+These operations do not establish payoff equivalence. Cross-rule mapping
+is restricted to identity policies with the same deck and hole-card count.
+The descriptor's street mask lists supported streets, while the model
+metadata's street mask identifies its trained street.
+
+Suit orbits preserve the board under suit permutations. They are lossless
+for the card representation under that symmetry. A full game is symmetric
+only when its ranges, chance, payoffs and action rules also respect those
+permutations. An asymmetric range or policy can invalidate a lossless-game
+claim. EHS and texture merging are lossy. Neither bucket count nor a shared
+policy name establishes equivalence with another implementation.
+
+## Compare on a fixed game
+
+```sh
+cmake --build build --target pe-abstraction-policy-tradeoff
+build/tools/pe-abstraction-policy-tradeoff --lossy
+```
+
+The default command retains the v1 report. The opt-in v2 JSON lines report
+adds EHS and texture policies, model fingerprints, bucket distributions,
+seed, training options, cache metrics and original-game best-response
+quality. It uses a fixed PLO4 river, 32 weighted combos per seat and a
+deterministic reference policy averaged within each bucket. The model
+metrics are captured before the evaluation lookups. Preprocessing time
+is machine-specific. The single-board fixture cannot measure texture
+merging across boards or establish full-range scalability.
+
+On one local arm64 run, identity, suit, EHS and EHS with texture used
+5,000, 2,824, 1,064 and 1,064 combined model/policy bytes respectively.
+Original-game exploitability was 18.197, 18.052, 18.558 and 18.558 chips
+per hand. These results describe the fixed fixture and reference policy.
+The grouped best response is reported separately from the original-game
+best response. Use original-game quality and coverage when comparing
+policies, and use the independent lifting experiment in
+`research/abstraction_eval` for broader game comparisons.

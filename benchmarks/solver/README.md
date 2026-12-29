@@ -762,6 +762,9 @@ exploitability from the exact original-game best-response certificate. The
 abstract-response value is reported separately from the original-game value;
 the two are not interchangeable. This bounded fixture measures the tradeoff
 for its declared ranges and is not evidence for full-range PLO scalability.
+The opt-in `--lossy` report also compares EHS and texture policies and
+includes model provenance. See [versioned abstraction policies](../../docs/solver/abstraction-policies.md)
+for the contract and scope.
 
 ```bash
 cmake --build build --target pe-abstraction-policy-tradeoff --parallel
