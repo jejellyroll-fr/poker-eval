@@ -342,6 +342,7 @@ Examples:
             if not isinstance(definitions, (list, tuple)):
                 raise TypeError(f"Player {index + 1} range must be a list of strings")
             hands = []
+            seen_masks = set()
             for definition in definitions:
                 if not isinstance(definition, str):
                     raise TypeError(f"Player {index + 1} range entries must be strings")
@@ -389,6 +390,9 @@ Examples:
                     if lowered & blocked or weight == 0:
                         continue
                     mask = _pokereval.convert_card_strings_to_mask_value(normalized)
+                    if mask in seen_masks:
+                        raise ValueError(f"Duplicate combo in player {index + 1} range")
+                    seen_masks.add(mask)
                     hands.append((mask, weight) if weight != 1 else mask)
             if not hands:
                 raise ValueError(f"Player {index + 1} range has no unblocked positive-weight hands")
@@ -912,7 +916,7 @@ Args:
         "AA", "AKs" and "AKo". A suffix such as "AA{75%}" or
         "AsKs{0.5}" assigns a weight to each generated combo. Entries
         must be strings in a flat list for each player. Blocked combos
-        are removed and invalid expressions raise an exception.
+        are removed. Overlapping positive-weight entries raise ValueError.
     board_card_strings (list of str, optional): Community cards. Default None.
     dead_card_strings (list of str, optional): Dead cards. Default None.
     num_board_cards_to_deal (int, optional): Number of additional board cards to deal.

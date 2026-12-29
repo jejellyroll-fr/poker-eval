@@ -55,6 +55,8 @@ class TestMultiwayEquityPython(unittest.TestCase):
         for invalid in ("AA{nan}", "AA{-1}", "AAs", "not-a-hand"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.pe.calculate_range_equity("holdem", [[invalid], ["KsKh"]])
+        with self.assertRaisesRegex(ValueError, "Duplicate combo"):
+            self.pe.calculate_range_equity("holdem", [["AA", "AsAh{50%}"], ["KsKh"]])
         with self.assertRaises(TypeError):
             self.pe.calculate_range_equity("holdem", [[["AsAh"]], ["KsKh"]])
 

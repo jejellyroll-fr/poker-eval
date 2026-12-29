@@ -13,6 +13,12 @@ class TestRangeEquity(unittest.TestCase):
     def setUp(self):
         self.pe = PokerEval()
 
+    def assert_quantized_baseline(self, actual, baseline):
+        # poker_eval exposes integer thousandths, truncating each matchup.
+        # The range API retains the full precision of the same equity.
+        self.assertGreaterEqual(actual + 1e-12, baseline)
+        self.assertLess(actual, baseline + 0.001 + 1e-12)
+
     def assert_equity_results_valid(self, results, expected_num_players, expected_total_matchups=None):
         self.assertIsNotNone(results)
         self.assertIn('info', results)
@@ -64,8 +70,8 @@ class TestRangeEquity(unittest.TestCase):
         )
         # print("Range equity results:", range_results)
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=1)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], baseline_ev1, delta=0.0011)
-        self.assertAlmostEqual(range_results['eval'][1]['ev'], baseline_ev2, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], baseline_ev1)
+        self.assert_quantized_baseline(range_results['eval'][1]['ev'], baseline_ev2)
         print("test_01_hand_vs_hand_holdem_exact PASSED")
 
     def test_02_hand_vs_range_holdem_simple(self):
@@ -98,8 +104,8 @@ class TestRangeEquity(unittest.TestCase):
         )
         # print("Range equity results (AA vs [KK,QQ]):", range_results)
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=2)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], expected_p1_ev, delta=0.0011)
-        self.assertAlmostEqual(range_results['eval'][1]['ev'], expected_p2_ev, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], expected_p1_ev)
+        self.assert_quantized_baseline(range_results['eval'][1]['ev'], expected_p2_ev)
         print("test_02_hand_vs_range_holdem_simple PASSED")
 
     def test_03_omaha_hand_vs_small_range(self):
@@ -139,8 +145,8 @@ class TestRangeEquity(unittest.TestCase):
         )
         # print("Range equity results (Omaha H v R):", range_results)
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=2)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], expected_p1_ev, delta=0.0011)
-        self.assertAlmostEqual(range_results['eval'][1]['ev'], expected_p2_ev, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], expected_p1_ev)
+        self.assert_quantized_baseline(range_results['eval'][1]['ev'], expected_p2_ev)
         print("test_03_omaha_hand_vs_small_range PASSED")
 
     def test_04_range_vs_range_holdem_simple(self):
@@ -177,7 +183,7 @@ class TestRangeEquity(unittest.TestCase):
             num_board_cards_to_deal=2
         )
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=4)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], expected_p1_ev, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], expected_p1_ev)
         print("test_04_range_vs_range_holdem_simple PASSED")
 
     def test_05_omaha_range_expansion(self):
@@ -186,6 +192,15 @@ class TestRangeEquity(unittest.TestCase):
         
         # Expanding the classes is the subject of this test. Exhaustive
         # preflop PLO against every combo would enumerate billions of boards.
+        # Restrict the classes to keep the public river evaluation bounded.
+        board = ["2c", "3d", "4h", "5s", "6c"]
+        dead = [rank + suit for rank in "23456789TJ" for suit in "cdhs"
+                if rank + suit not in board]
+        public = self.pe.calculate_range_equity(
+            "omaha", [["AAxx"], ["KKxx"]], board_card_strings=board,
+            dead_card_strings=dead)
+        self.assert_equity_results_valid(public, 2)
+        self.assertGreater(public["info"][0], 1000)
         expanded = self.pe._expand_player_ranges("omaha", [["AAxx"], ["KKxx"]], [], [])
         self.assertGreater(len(expanded[0]) * len(expanded[1]), 1000)
         result = self.pe.calculate_range_equity(
@@ -215,7 +230,7 @@ class TestRangeEquity(unittest.TestCase):
             num_board_cards_to_deal=5
         )
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=1)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], expected_p1_ev, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], expected_p1_ev)
         print("test_06_conflict_handling_holdem PASSED")
 
     def test_07_dead_card_impact_omaha(self):
@@ -270,7 +285,7 @@ class TestRangeEquity(unittest.TestCase):
             num_board_cards_to_deal=0 
         )
         self.assert_equity_results_valid(range_results, 2, expected_total_matchups=num_matchups)
-        self.assertAlmostEqual(range_results['eval'][0]['ev'], expected_p1_ev, delta=0.0011)
+        self.assert_quantized_baseline(range_results['eval'][0]['ev'], expected_p1_ev)
         print("test_08_stud_7card_hand_vs_range PASSED")
 
     def test_09_montecarlo_vs_exhaustive_simple_holdem(self):

@@ -2,6 +2,20 @@
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
     {
+      "path": "tests/test_multiway_equity.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/release-check.yml",
+      "mentions": "tests/test_multiway_equity.py",
+      "reason": "requires the built Python binding; runs against installed wheels in release-check."
+    },
+    {
+      "path": "tests/test_range_equity.py",
+      "owner": "workflow",
+      "workflow": ".github/workflows/release-check.yml",
+      "mentions": "tests/test_range_equity.py",
+      "reason": "requires the built Python binding; runs against installed wheels in release-check."
+    },
+    {
       "path": "tests/test_node_lock_plo4_modes.py",
       "owner": "standalone",
       "allow_skips": 1,
