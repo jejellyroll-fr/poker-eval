@@ -209,6 +209,14 @@ static void reset_history(const pe_storage_ops_t *store, void *storage)
     }
 }
 
+static int solve_iterations(pe_vector_game_t game, const pe_storage_ops_t *store,
+                            void *storage, unsigned first, unsigned count)
+{
+    for (unsigned i=0;i<count;++i)
+        if (iterate_game(game,store,storage,first+i)) return -1;
+    return 0;
+}
+
 static void check_lifecycle(pe_vector_game_t game)
 {
     const pe_storage_ops_t *store=pe_storage_ram_ops();
@@ -228,39 +236,42 @@ static void check_lifecycle(pe_vector_game_t game)
         CHECK(0,"create lifecycle stores"); goto done;
     }
     CHECK(set_locks(store,base,.5,.5)==0,"baseline locks");
-    CHECK(iterate_game(game,store,base,1)==0,"baseline iteration");
+    CHECK(solve_iterations(game,store,base,1,8)==0,"baseline solve");
     CHECK(snapshot(store,base,root,before)==0,"baseline snapshot");
-    CHECK(persist->save(NULL,&target,&config,store,base,1)==0,"baseline save");
-    CHECK(persist->load(NULL,&source,&config,store,scenario,&iteration)==0 && iteration==1,
+    CHECK(persist->save(NULL,&target,&config,store,base,8)==0,"baseline save");
+    CHECK(persist->load(NULL,&source,&config,store,scenario,&iteration)==0 && iteration==8,
           "isolated scenario load");
     CHECK(set_locks(store,scenario,.8,.2)==0,"scenario locks");
     CHECK(snapshot(store,scenario,root,after)==0,"ancestor snapshot");
     {
         pe_vector_game_t river_game=game;
         river_game.root=&nodes[river-1];
-        CHECK(iterate_game(river_game,store,scenario,2)==0,"river-only iteration");
+        CHECK(iterate_game(river_game,store,scenario,9)==0,"river-only iteration");
         CHECK(snapshot(store,scenario,root,other)==0 &&
               memcmp(after,other,sizeof(after))==0,"river-only changed root");
     }
     reset_history(store,scenario);
     CHECK(set_locks(store,fresh,.8,.2)==0,"clean locks");
-    CHECK(iterate_game(game,store,scenario,1)==0 &&
-          iterate_game(game,store,fresh,1)==0,"flop re-solve and clean solve");
+    CHECK(solve_iterations(game,store,scenario,1,8)==0 &&
+          solve_iterations(game,store,fresh,1,8)==0,"flop re-solve and clean solve");
     CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,fresh,root,other)==0 &&
           memcmp(after,other,sizeof(after))==0,"clean rerun differs");
     CHECK(fabs(after[0])+fabs(after[1])+fabs(after[2])+fabs(after[3])>1e-12,
           "unlocked root did not update");
+    CHECK(fabs(before[0]-after[0])+fabs(before[1]-after[1])+
+          fabs(before[2]-after[2])+fabs(before[3]-after[3])>1e-8,
+          "changed lock did not propagate to root regrets");
     CHECK(snapshot(store,base,root,after)==0 && memcmp(before,after,sizeof(before))==0,
           "baseline changed");
     for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
         CHECK(snapshot(store,scenario,(uint64_t)i+1,after)==0,"locked snapshot");
         for (int k=0;k<4;++k) CHECK(fabs(after[k])<1e-12,"locked regret");
     }
-    CHECK(persist->save(NULL,&target,&config,store,scenario,1)==0,"scenario save");
-    CHECK(persist->load(NULL,&source,&config,store,restored,&iteration)==0 && iteration==1,
+    CHECK(persist->save(NULL,&target,&config,store,scenario,8)==0,"scenario save");
+    CHECK(persist->load(NULL,&source,&config,store,restored,&iteration)==0 && iteration==8,
           "scenario reload");
-    CHECK(iterate_game(game,store,scenario,2)==0 &&
-          iterate_game(game,store,restored,2)==0,"resume iteration");
+    CHECK(iterate_game(game,store,scenario,9)==0 &&
+          iterate_game(game,store,restored,9)==0,"resume iteration");
     CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,restored,root,other)==0 &&
           memcmp(after,other,sizeof(after))==0,"resumed root differs");
     for (int i=0;i<used;++i) if (nodes[i].kind==0) {
@@ -276,7 +287,7 @@ static void check_lifecycle(pe_vector_game_t game)
         if (ctx.initialized) {
             CHECK(pe_traversal_ctx_set_storage(&ctx,store,restored)==0,"cancel storage");
             fail_terminal=1;
-            CHECK(ops->begin_iteration(&ctx,3)==0 && ops->run_iteration(&ctx,&batch)!=0,
+            CHECK(ops->begin_iteration(&ctx,10)==0 && ops->run_iteration(&ctx,&batch)!=0,
                   "terminal failure ignored");
             fail_terminal=0;
             CHECK(snapshot(store,scenario,root,other)==0 && snapshot(store,restored,root,after)==0 &&
