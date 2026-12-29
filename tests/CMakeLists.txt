@@ -793,11 +793,7 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
-    add_test(NAME pe_cd_cfr_kuhn_oracle
-        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
-            $<TARGET_FILE:poker_solver>)
-    set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
-        LABELS "solver;certificate;issue356" TIMEOUT 60)
+
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
@@ -1118,6 +1114,11 @@ if(Python3_Interpreter_FOUND)
     if(TARGET poker_solver)
         get_target_property(wave2_solver_type poker_solver TYPE)
         if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            add_test(NAME pe_cd_cfr_kuhn_oracle
+                COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
+                    $<TARGET_FILE:poker_solver>)
+            set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
+                LABELS "solver;certificate;issue356" TIMEOUT 60)
             get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             add_test(NAME pe_ordered_river_native
                 COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
@@ -1137,6 +1138,8 @@ if(Python3_Interpreter_FOUND)
                     message(FATAL_ERROR "Cannot locate ASan runtime for Python native solver tests")
                 endif()
                 set_property(TEST pe_ordered_river_native APPEND PROPERTY
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                set_property(TEST pe_cd_cfr_kuhn_oracle APPEND PROPERTY
                     ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
             endif()
         endif()
