@@ -200,7 +200,8 @@ int pe_cd_cfr_best_snapshot_observe(
     if (best->initialized &&
         (!certificate_valid(&best->certificate) ||
          best->certificate.scope != PE_CD_CFR_CERT_GLOBAL ||
-         !snapshot_equal(&best->certificate.snapshot, &best->snapshot)))
+         !snapshot_equal(&best->certificate.snapshot, &best->snapshot) ||
+         best->snapshot.game_hash != snapshot->game_hash))
         return -1;
     if (!best->initialized ||
         global_certificate->gain_upper < best->certificate.gain_upper ||

@@ -1118,6 +1118,11 @@ if(Python3_Interpreter_FOUND)
     if(TARGET poker_solver)
         get_target_property(wave2_solver_type poker_solver TYPE)
         if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            add_test(NAME pe_cd_cfr_kuhn_oracle
+                COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
+                    $<TARGET_FILE:poker_solver>)
+            set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
+                LABELS "solver;certificate;issue356" TIMEOUT 60)
             if(UNIX)
                 add_test(NAME pe_delta_sweep_rational_audit
                     COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_delta_sweep_rational.py
@@ -1144,6 +1149,8 @@ if(Python3_Interpreter_FOUND)
                     message(FATAL_ERROR "Cannot locate ASan runtime for Python native solver tests")
                 endif()
                 set_property(TEST pe_ordered_river_native APPEND PROPERTY
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                set_property(TEST pe_cd_cfr_kuhn_oracle APPEND PROPERTY
                     ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
                 if(TEST pe_delta_sweep_rational_audit)
                     set_property(TEST pe_delta_sweep_rational_audit APPEND PROPERTY
