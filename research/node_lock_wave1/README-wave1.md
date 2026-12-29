@@ -43,3 +43,15 @@ so it can exceed one. Public-history comparisons report undefined conditional
 distributions when either reach is zero. The frozen A policy CSV must cover
 every opponent information set, including zero-reach sets. The log checker
 requires exactly one result per mode.
+
+
+## Per-combination propagation control
+
+The vector control also locks the two OOP river combinations to distinct
+fold probabilities, 0.8 and 0.2. The independent rational evaluator gives
+root EV 81373/5120 BB and root action gaps 3433/640 and 987/160 BB for
+the two hands. The native test checks the gaps and zero locked regrets
+against those values. This fixture has disjoint private cards and a restricted
+two-turn, two-river chance law. It does not certify full-deck PLO4.
+Run `python3 -m unittest tests.test_node_lock_plo4_vector_reference` and
+the `test_plo4_multistreet_vector` CTest target to reproduce the checks.
