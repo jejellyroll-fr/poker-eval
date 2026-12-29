@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from fractions import Fraction as F
 
 from research.node_lock_wave1.plo4_best_response import _solve, best_response
@@ -13,6 +14,24 @@ class LegalBestResponseTests(unittest.TestCase):
                 values = [_solve(locks, hero, hand, (F(1, 2), F(1, 2)),
                                  False, fixed_profile=True)[0] for hand in range(2)]
                 self.assertEqual(sum(values) / 2, expected if hero == 0 else -expected)
+
+    def test_showdown_mutation_breaks_independent_reference(self):
+        locks = (F(4, 5), F(1, 5))
+        expected = evaluate(locks)
+        with patch("research.node_lock_wave1.plo4_best_response.showdown", return_value=F(0)):
+            actual = sum(_solve(locks, 0, hand, (F(1, 2), F(1, 2)),
+                                False, fixed_profile=True)[0] for hand in range(2)) / 2
+        self.assertNotEqual(actual, expected)
+
+    def test_fixture_identity_and_no_lock_change(self):
+        a = best_response((F(1, 2), F(1, 2)), 0)
+        b = best_response((F(4, 5), F(1, 5)), 0)
+        self.assertNotEqual(a["fixture_sha256"], b["fixture_sha256"])
+        self.assertFalse(a["certified_equilibrium"])
+        # The target is unreachable when IP always checks the river.
+        ip = (1, 1, 1, 1, 1, 1)
+        self.assertEqual(best_response((0, 0), 0, True, ip)["value_bb"],
+                         best_response((1, 1), 0, True, ip)["value_bb"])
 
     def test_hidden_hands_are_aggregated_before_choosing(self):
         locks = (F(4, 5), F(1, 5))
