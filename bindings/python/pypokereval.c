@@ -1617,12 +1617,12 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     }
   }
 
-  OmahaHandList hand_list;
-  hand_list.count = 0;
+  OmahaHandList hand_list = {0};
   int num_combos = OmahaHand_Instantiate(&query, dead_mask, &hand_list);
 
   if (num_combos < 0)
   {
+    OmahaHandList_Free(&hand_list);
     PyErr_SetString(PyExc_RuntimeError, "Omaha hand instantiation failed (e.g., MAX_OMAHA_COMBOS limit reached or internal error).");
     return NULL;
   }
@@ -1631,6 +1631,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
   if (!py_results_list)
   {
     // PyList_New can fail if num_combos is too large or memory allocation fails
+    OmahaHandList_Free(&hand_list);
     return PyErr_NoMemory();
   }
 
@@ -1642,6 +1643,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     if (!py_single_hand_list)
     {
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return PyErr_NoMemory();
     }
 
@@ -1659,6 +1661,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
         {
           Py_DECREF(py_single_hand_list);
           Py_DECREF(py_results_list);
+          OmahaHandList_Free(&hand_list);
           return PyErr_NoMemory();
         }
 
@@ -1667,6 +1670,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
           // PyList_SetItem DECREFs py_card_str on error.
           Py_DECREF(py_single_hand_list);
           Py_DECREF(py_results_list);
+          OmahaHandList_Free(&hand_list);
           return NULL; // Error already set by PyList_SetItem
         }
         // PyList_SetItem steals the reference to py_card_str, so no Py_DECREF(py_card_str) needed on success.
@@ -1679,6 +1683,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
       PyErr_Format(PyExc_RuntimeError, "Internal error: Generated Omaha hand %d does not have 4 cards (found %d).", i, cards_in_hand_count);
       Py_DECREF(py_single_hand_list);
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return NULL;
     }
 
@@ -1686,11 +1691,13 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     {
       // PyList_SetItem DECREFs py_single_hand_list on error.
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return NULL; // Error already set by PyList_SetItem
     }
     // PyList_SetItem steals the reference to py_single_hand_list, so no Py_DECREF(py_single_hand_list) needed on success.
   }
 
+  OmahaHandList_Free(&hand_list);
   return py_results_list;
 }
 

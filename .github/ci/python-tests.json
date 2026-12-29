@@ -60,16 +60,6 @@
       "reason": "one case compares with an external evaluator named by POKEREVAL_ORACLE"
     },
     {
-      "path": "tests/test_multiway_equity.py",
-      "owner": "broken",
-      "reason": "2 of 3 cases fail on master 95ab199a: the hold'em range syntax they pass is not expanded by bindings/python/pokereval.py; never run by CI"
-    },
-    {
-      "path": "tests/test_range_equity.py",
-      "owner": "broken",
-      "reason": "9 of 9 cases fail on master 95ab199a against the current binding (empty expanded ranges, argument types); never run by CI"
-    },
-    {
       "path": "scripts/ci/tests/test_setup_sdl2_macos.py",
       "owner": "standalone",
       "pending": true,
