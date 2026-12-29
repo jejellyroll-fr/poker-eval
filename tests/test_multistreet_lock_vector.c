@@ -23,6 +23,7 @@ static const int states[] = {FLOP, TURN, RIVER, RESPONSE, TAKE3, TAKE2,
 typedef struct {
     double fold;
     int fail_terminal;
+    int force_continue;
     const pe_storage_ops_t *store;
     void *storage;
 } fixture_t;
@@ -83,6 +84,43 @@ static int reference_policy(const void *s, uint64_t k, uint16_t a,
     } else return -1;
     v->v[0] = p;
     return 0;
+}
+static pe_vector_game_t game_for(fixture_t *f);
+/* A fixed profile can avoid the locked path at the root. Forcing the
+ * earlier continuation makes the same river lock relevant. */
+static int off_path_policy(const void *s, uint64_t k, uint16_t a,
+                           pe_value_vec_t *v, void *u)
+{
+    fixture_t *f = u;
+    int id = state_id(s);
+    double p0;
+    (void)k;
+    if (id == RESPONSE) p0 = f->fold;
+    else if (id == FLOP) p0 = f->force_continue ? 0.0 : 1.0;
+    else if (id == TURN || id == RIVER) p0 = 0.0;
+    else return -1;
+    v->v[0] = a == 0 ? p0 : 1.0 - p0;
+    return 0;
+}
+static void check_unreachable_lock(void)
+{
+    const double folds[] = {0.55, 0.8};
+    pe_best_response_vector_config_t cfg = pe_best_response_vector_config_default();
+    for (size_t i = 0; i < sizeof(folds) / sizeof(folds[0]); ++i) {
+        fixture_t f = {.fold = folds[i]};
+        pe_vector_game_t game = game_for(&f);
+        pe_exploitability_vector_result_t ev = {0};
+        game.strategy = off_path_policy;
+        CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK,
+              "fixed profile evaluation");
+        CHECK(NEAR(ev.policy_value[0], 3.0), "unreachable lock changed root");
+        /* Evaluate the legal deviation at the root with later actions fixed. */
+        f.force_continue = 1;
+        CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK,
+              "deviation evaluation");
+        CHECK(NEAR(ev.policy_value[0], 20.0 * folds[i] - 10.0),
+              "off-policy continuation did not use lock");
+    }
 }
 /* The callback deliberately disagrees with the stored river lock.
    Evaluation uses reference_policy separately because it does not read storage. */
@@ -413,6 +451,7 @@ int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
     for (size_t i = 0; i < sizeof(folds) / sizeof(folds[0]); ++i) check_reference(folds[i]);
+    check_unreachable_lock();
     check_resume();
     if (failures) { fprintf(stderr, "%d failures\n", failures); return 1; }
     puts("multistreet lock vector: thresholds, reach, regrets and resume passed");

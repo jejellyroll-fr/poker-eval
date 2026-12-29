@@ -15,7 +15,9 @@ def share(i, j, t, r):
     return F(shares(HANDS[0][i], HANDS[1][j], (*FLOP, t, r)))
 
 def evaluate(lock, forced=None, hero=None):
-    lock = F(str(lock))
+    locks = tuple(F(str(x)) for x in lock) if isinstance(lock, (tuple, list)) else (F(str(lock)),) * 2
+    if len(locks) != 2 or any(x < 0 or x > 1 for x in locks):
+        raise ValueError("two probabilities in [0, 1] required")
     def visit(street, actor, checks, owed, pot, spent, history, t, r, i, j):
         if street == 3:
             return share(i, j, t, r) * pot - spent[0] - 5
@@ -34,7 +36,7 @@ def evaluate(lock, forced=None, hero=None):
                         history+('bet',),t,r,i,j)
             q = [check, bet]
         if actor == 0 and street == 2 and history == ('check',)*5+('bet',) and t == '2d':
-            p = lock
+            p = locks[i]
         else:
             combo = i if actor == 0 else j
             p = ((F(1,4),F(3,4)) if not owed else (F(2,5),F(3,5)))[combo]

@@ -39,7 +39,7 @@ typedef struct node {
 } node;
 static node nodes[50000];
 static int used;
-static double shares[2][2][2][2], lock_fold;
+static double shares[2][2][2][2], lock_fold[2];
 static node *alloc_node(void)
 {
     if (used >= (int)(sizeof(nodes)/sizeof(nodes[0]))) { fprintf(stderr,"node overflow\n"); exit(2); }
@@ -111,7 +111,7 @@ static int evaluated_policy(const void *s,uint64_t k,uint16_t a,pe_value_vec_t *
 {
     const node *n=s;
     if (!n->target) return policy(s,k,a,v,u);
-    for (int i=0;i<2;++i) v->v[i]=a==0?lock_fold:1-lock_fold;
+    for (int i=0;i<2;++i) v->v[i]=a==0?lock_fold[i]:1-lock_fold[i];
     return 0;
 }
 static int compatible(const void *s,uint8_t p,pe_combo_id_t i,uint8_t q,pe_combo_id_t j,void *u)
@@ -178,16 +178,21 @@ int main(void)
     }
     CHECK(pe_traversal_ctx_init(&ctx,&game)==0,"context init");
     CHECK(pe_traversal_ctx_set_storage(&ctx,store,storage)==0,"storage attach");
-    const double folds[]={.5,.8};
-    const double expected[]={15.83603515625,15.77451171875};
-    const double qdiff[2][2]={{26.190625-20.844140625,11.56328125-5.236328125},
-                             {26.190625-20.8265625,11.56328125-5.078125}};
-    for (int run=0;run<2;++run) {
-        lock_fold=folds[run];
+    /* Root traversal deltas are scaled by the two equally weighted opponent
+     * combos, so their action differences are compared with 2 * qdiff.
+     * Third case fixes different probabilities for each private combo.
+     * Exact independent values come from plo4_vector_control.evaluate. */
+    const double folds[][2]={{.5,.5},{.8,.8},{.8,.2}};
+    const double expected[]={15.83603515625,15.77451171875,15.8931640625};
+    const double qdiff[3][2]={{26.190625-20.844140625,11.56328125-5.236328125},
+                             {26.190625-20.8265625,11.56328125-5.078125},
+                             {3433.0/640,987.0/160}};
+    for (int run=0;run<3;++run) {
+        lock_fold[0]=folds[run][0]; lock_fold[1]=folds[run][1];
         for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
             pe_infoset_id_t id=store->find(storage,(uint64_t)i+1);
             double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
-            if (v) {v[0]=v[1]=lock_fold;v[2]=v[3]=1-lock_fold;}
+            if (v) {for (int h=0;h<2;++h) { v[h]=lock_fold[h]; v[2+h]=1-lock_fold[h]; }}
         }
         pe_update_batch_clear(&batch);
         CHECK(ops->begin_iteration(&ctx,run+1)==0 && ops->run_iteration(&ctx,&batch)==0,"traversal");
@@ -200,7 +205,12 @@ int main(void)
             if (group.infoset==rid) {
                 found=1;
                 for (int i=0;i<2;++i)
+                    {
+                    if (fabs((d[2+i]-d[i])-2*qdiff[run][i])>=1e-8)
+                        fprintf(stderr,"run %d hand %d got %.12f expected %.12f\n",
+                                run,i,d[2+i]-d[i],2*qdiff[run][i]);
                     CHECK(fabs((d[2+i]-d[i])-2*qdiff[run][i])<1e-8,"root action gap");
+                }
             }
             if (k && k<=(uint64_t)used && nodes[k-1].target) {
                 ++locked;
@@ -214,7 +224,7 @@ int main(void)
         evaluated.strategy=evaluated_policy;
         CHECK(pe_exploitability_vector(&evaluated,&cfg,&ev)==PE_SOLVER_OK,"evaluate policy");
         CHECK(fabs(ev.policy_value[0]-expected[run])<1e-8,"independent root EV");
-        printf("lock %.1f root %.12f\n",lock_fold,ev.policy_value[0]);
+        printf("lock %.1f/%.1f root %.12f\n",lock_fold[0],lock_fold[1],ev.policy_value[0]);
     }
     pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
     return failures?1:0;
