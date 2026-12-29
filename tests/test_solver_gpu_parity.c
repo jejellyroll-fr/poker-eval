@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define PARITY_BATCH_SIZE 1000000u
 
@@ -139,7 +140,7 @@ static int run_backend(const pe_compute_ops_t *ops,
     return 0;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     const pe_compute_ops_t *cpu_ops = pe_compute_cpu_ref_ops();
     const pe_compute_ops_t *cuda_ops = pe_compute_cuda_ops();
@@ -156,8 +157,18 @@ int main(void)
     int cuda_ready;
     int opencl_ready;
 
+    if (argc > 2 || (argc == 2 && strcmp(argv[1], "--require-opencl") != 0)) {
+        fprintf(stderr, "usage: %s [--require-opencl]\n", argv[0]);
+        return 2;
+    }
+
     cuda_ready = cuda_ops->create(&cuda, &cfg) == 0;
     opencl_ready = opencl_ops->create(&opencl, &cfg) == 0;
+    if (argc == 2 && !opencl_ready) {
+        fprintf(stderr, "OpenCL parity required but device initialization failed\n");
+        if (cuda_ready) cuda_ops->destroy(cuda);
+        return 1;
+    }
     if (!cuda_ready && !opencl_ready) {
         puts("SKIP: no CUDA or OpenCL device available");
         return 77;

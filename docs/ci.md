@@ -16,6 +16,21 @@ them the macOS Intel legs, the wheels and the release build check.
 | [ci/optimization-results.md](ci/optimization-results.md) | before and after, what is not reached or not certified |
 | [ci/change-impact.md](ci/change-impact.md) | which jobs a change affects (shadow mode) |
 
+## OpenCL solver parity
+
+The `OpenCL Solver Parity (PoCL)` job installs a software OpenCL device on
+Linux and runs `test_solver_gpu_parity --require-opencl` from the repository
+root. Device initialization failure fails the job. The test compares terminal
+evaluation, strategy and updates with the CPU reference. A second run injects
+an incorrect update kernel and must report a parity failure.
+The job also checks win, tie and loss counters and the configured batch limit.
+The OpenCL equity kernel uses portable 32-bit atomic counters and rejects
+batches larger than the counter or allocated buffer can hold.
+
+This job exercises the OpenCL implementation with PoCL. Vendor GPU drivers and
+CUDA still need device-specific validation. The job does not change the list
+of required branch protection checks.
+
 A push that changes only Markdown files or `docs/` runs no build: the
 push-triggered build workflows carry `paths-ignore` for `**.md` and `docs/**`
 (the licensing inventory does not), since
