@@ -1,0 +1,218 @@
+{
+  "rows": [
+    {
+      "context": {
+        "actor_position": "BB",
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "history": [
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "river"
+          },
+          {
+            "action": "bet_pot",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": 10,
+            "street": "river"
+          }
+        ],
+        "legal_actions": [
+          {
+            "id": "fold",
+            "kind": "fold",
+            "size_bb": null
+          },
+          {
+            "id": "call",
+            "kind": "call",
+            "size_bb": null
+          },
+          {
+            "id": "raise_pot",
+            "kind": "raise",
+            "size_bb": 40
+          }
+        ],
+        "pot_bb": 10,
+        "rake_cap_bb": 0,
+        "rake_pct": 0,
+        "river": "3d",
+        "seats_in_hand": 2,
+        "size_convention": "chips_added_bb",
+        "stack_bb": 100,
+        "stakes_bb": 100,
+        "table_size": 2,
+        "texture": "four_diamond",
+        "turn": "2d",
+        "variant": "plo4"
+      },
+      "counts": {
+        "call": 15,
+        "fold": 80,
+        "raise_pot": 5
+      },
+      "decision_count": 200,
+      "facing_bet_count": 100,
+      "id": "texture-0",
+      "response_count": 100,
+      "uncertainty": {
+        "clusters": 20,
+        "fold_interval": [
+          0.7,
+          0.9
+        ],
+        "method": "cluster-bootstrap/v1"
+      },
+      "window": {
+        "end_utc": "2026-01-08T00:00:00Z",
+        "start_utc": "2026-01-01T00:00:00Z"
+      }
+    },
+    {
+      "context": {
+        "actor_position": "BB",
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "history": [
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "flop"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": null,
+            "street": "turn"
+          },
+          {
+            "action": "check",
+            "position": "BB",
+            "seat": 0,
+            "size_bb": null,
+            "street": "river"
+          },
+          {
+            "action": "bet_pot",
+            "position": "BTN",
+            "seat": 1,
+            "size_bb": 10,
+            "street": "river"
+          }
+        ],
+        "legal_actions": [
+          {
+            "id": "fold",
+            "kind": "fold",
+            "size_bb": null
+          },
+          {
+            "id": "call",
+            "kind": "call",
+            "size_bb": null
+          },
+          {
+            "id": "raise_pot",
+            "kind": "raise",
+            "size_bb": 40
+          }
+        ],
+        "pot_bb": 10,
+        "rake_cap_bb": 0,
+        "rake_pct": 0,
+        "river": "3s",
+        "seats_in_hand": 2,
+        "size_convention": "chips_added_bb",
+        "stack_bb": 100,
+        "stakes_bb": 100,
+        "table_size": 2,
+        "texture": "three_diamond",
+        "turn": "2d",
+        "variant": "plo4"
+      },
+      "counts": {
+        "call": 60,
+        "fold": 320,
+        "raise_pot": 20
+      },
+      "decision_count": 800,
+      "facing_bet_count": 400,
+      "id": "texture-1",
+      "response_count": 400,
+      "uncertainty": {
+        "clusters": 20,
+        "fold_interval": [
+          0.7,
+          0.9
+        ],
+        "method": "cluster-bootstrap/v1"
+      },
+      "window": {
+        "end_utc": "2026-01-08T00:00:00Z",
+        "start_utc": "2026-01-01T00:00:00Z"
+      }
+    }
+  ],
+  "schema": "pe-plo4-observation-producer/v1",
+  "sha256": "sha256:4a710639343d18f1b2226dc8bcaac25cde3005b42bd01a0a8153b7a8b61a8ed3",
+  "source": {
+    "id": "synthetic-hu-plo4-river/v1",
+    "kind": "synthetic"
+  }
+}
