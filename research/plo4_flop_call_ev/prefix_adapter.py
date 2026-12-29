@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 from fractions import Fraction
 from pathlib import Path
 
@@ -189,7 +189,8 @@ def command(p, model, evaluator):
     require(fraction <= 1, "invalid_rake")
     args = [str(evaluator), "--board", p["boards"][0], "--live", str(len(live)),
             "--actor", "0", "--folded", str(len(folded)), "--pot", cli_number(amount(p["pot"])),
-            "--contributions", ",".join(cli_number(street[s]) for s in live + folded),
+            "--contributions", ",".join(cli_number(amount(next(seat["total"] for seat in p["seats"]
+                if seat["seat"] == s))) for s in live + folded),
             "--legal-actions", "call,fold", "--conditioning", model["conditioning"],
             "--payoff", model["payoff"], "--further-action", "0", "--big-blind", "1",
             "--rake-fraction", cli_number(fraction), "--rake-cap", cli_number(cap)]
@@ -223,7 +224,8 @@ def replay(prefix, model, evaluator):
     try:
         args, binding = command(prefix, model, evaluator)
         trace["binding"] = binding
-        proc = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)
+        # The explicitly supplied evaluator receives validated arguments without a shell.
+        proc = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)  # nosec B603  # nosemgrep
         result = json.loads(proc.stdout)
         require(result.get("schema") == "pe-plo4-flop-call-ev/v1", "unexpected_evaluator_schema")
         if proc.returncode != 0 or result.get("status") != "ok":

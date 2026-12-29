@@ -37,6 +37,10 @@ class ClosingPrefixTests(unittest.TestCase):
         self.assertEqual((live, folded, price), (["s2", "s0"], ["s1"], Fraction("20.2")))
         self.assertEqual(street["s1"], Fraction("26.3"))
 
+    def test_evaluator_receives_total_contributions(self):
+        args, _ = command(self.prefix, self.model, "unused")
+        self.assertEqual([float(x) for x in args[args.index("--contributions") + 1].split(",")], [29.8, 50, 29.8])
+
     def test_projection_ignores_response_future_and_private_fields(self):
         for bb in ("fold", "call"):
             expected = project_prefix(synthetic_hand(bb), 5)
