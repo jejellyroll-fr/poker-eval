@@ -1543,7 +1543,12 @@ set_tests_properties(test_predictive_kuhn_oracle PROPERTIES
 add_poker_test(test_pe_batch)
 set_tests_properties(test_pe_batch PROPERTIES LABELS "solver;solver-v3;par01")
 add_poker_test(test_pe_compute_cpu_par)
-set_tests_properties(test_pe_compute_cpu_par PROPERTIES LABELS "solver;solver-v3;par03")
+set_tests_properties(test_pe_compute_cpu_par PROPERTIES LABELS "solver;solver-v3;par03" SKIP_RETURN_CODE 77)
+if(NOT OpenMP_FOUND)
+    add_test(NAME test_pe_compute_cpu_par_refusal
+        COMMAND test_pe_compute_cpu_par --refusal-only)
+    set_tests_properties(test_pe_compute_cpu_par_refusal PROPERTIES LABELS "solver;solver-v3;par03")
+endif()
 add_poker_test(test_compute_cpu_ref)
 set_tests_properties(test_compute_cpu_ref PROPERTIES LABELS "solver;solver-v3;gpu01")
 add_poker_test(test_pe_compute_simd)
@@ -1631,7 +1636,7 @@ set_tests_properties(test_outcome_mccfr PROPERTIES LABELS "solver;solver-v3;out0
 add_poker_test(test_evaluator_port)
 set_tests_properties(test_evaluator_port PROPERTIES LABELS "solver;solver-v3;gpu02")
 add_poker_test(test_backend_parity)
-set_tests_properties(test_backend_parity PROPERTIES LABELS "solver;solver-v3;par04")
+set_tests_properties(test_backend_parity PROPERTIES LABELS "solver;solver-v3;par04" SKIP_RETURN_CODE 77)
 add_poker_test(test_monker_tree)
 set_tests_properties(test_monker_tree PROPERTIES LABELS "solver;solver-v3;monker;mkr01")
 add_poker_test(test_monker_layout)
@@ -3153,16 +3158,10 @@ if(TARGET pe-preflop-solve)
         PASS_REGULAR_EXPRESSION "lane_b_br_guarantee=[0-9]+ .*br_estimator=one-rollout"
         TIMEOUT 60)
     add_test(NAME pe_preflop_solve_rejects_full_tree_preset
-        COMMAND pe-preflop-solve
-            --game holdem
-            --range0 AsAh
-            --range1 KcKd
-            --iterations 1
-            --samples 1
-            --algorithm dcfr)
+        COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:pe-preflop-solve>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_preflop_refusal.cmake)
     set_tests_properties(pe_preflop_solve_rejects_full_tree_preset PROPERTIES
         LABELS "product;solver;lane-b;validation"
-        WILL_FAIL TRUE
         TIMEOUT 60)
     add_test(NAME pe_preflop_solve_postflop_smoke
         COMMAND pe-preflop-solve

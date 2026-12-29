@@ -60,4 +60,4 @@ jobs:
       run: cmake --build build --target pe-plo4-certify --parallel 2
 
     - name: Check the guide's example against the tool
-      run: ctest --test-dir build --output-on-failure -R '^plo4_certify_docs_example$'
+      run: ctest --test-dir build --output-on-failure --no-tests=error -R '^plo4_certify_docs_example$'

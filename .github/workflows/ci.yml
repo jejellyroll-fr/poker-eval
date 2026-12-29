@@ -204,7 +204,7 @@ jobs:
           echo "expected 5 tests in build-cross, ctest lists '${found}'"
           exit 1
         fi
-        ctest --test-dir build-cross --output-on-failure -R "$pattern"
+        ctest --test-dir build-cross --output-on-failure --no-tests=error -R "$pattern"
 
     - name: ccache statistics
       if: always()

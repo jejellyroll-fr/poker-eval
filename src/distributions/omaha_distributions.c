@@ -116,11 +116,11 @@ static int ohr_char_to_rank(char r) {
 static int ohr_char_to_suit(char s) {
     s = (char)tolower(s);
     switch (s) {
-        case 'c': return 0; // StdDeck_Suit_CLUBS
-        case 'd': return 1; // StdDeck_Suit_DIAMONDS
-        case 'h': return 2; // StdDeck_Suit_HEARTS
-        case 's': return 3; // StdDeck_Suit_SPADES
-        default:  return -100; // Error
+        case 'c': return StdDeck_Suit_CLUBS;
+        case 'd': return StdDeck_Suit_DIAMONDS;
+        case 'h': return StdDeck_Suit_HEARTS;
+        case 's': return StdDeck_Suit_SPADES;
+        default:  return -100;
     }
 }
 
@@ -163,6 +163,21 @@ int OmahaHand_Parse(const char* handText, OmahaHandQuery* query) {
     for (int i = 0; i < num_suffixes; ++i) {
         int suffix_len = (int)strlen(suffixes[i]);
         if (len >= suffix_len && strcasecmp(hand_str_copy + len - suffix_len, suffixes[i]) == 0) {
+            /* A fifth concrete card such as Ts must not be interpreted
+             * as a suit suffix after four fully specified cards. */
+            if (suffix_len == 2 && len - suffix_len == 8 &&
+                ohr_char_to_rank(hand_str_copy[len - 2]) >= 0 &&
+                ohr_char_to_suit(hand_str_copy[len - 1]) >= 0) {
+                int concrete = 1;
+                for (int j = 0; j < 8; j += 2)
+                    if (ohr_char_to_rank(hand_str_copy[j]) < 0 ||
+                        ohr_char_to_suit(hand_str_copy[j+1]) < 0)
+                        concrete = 0;
+                if (concrete) {
+                    free(hand_str_copy);
+                    return 0;
+                }
+            }
             query->suit_property = props[i];
             hand_str_copy[len - suffix_len] = '\0'; // Remove suffix
             TRACE_OHD("OmahaHand_Parse: Found suit property: %s\n", suffixes[i]);

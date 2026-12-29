@@ -189,7 +189,7 @@ int main(void)
 {
 #ifndef _OPENMP
     puts("test_backend_parity: skipped (OpenMP unavailable)");
-    return 0;
+    return 77;
 #else
     test_thread_count_parity();
     if (failures != 0)

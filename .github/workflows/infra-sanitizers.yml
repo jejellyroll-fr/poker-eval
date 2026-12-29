@@ -99,7 +99,7 @@ jobs:
       - name: Smoke pass (core regression)
         run: |
           cd build-san
-          ctest --output-on-failure -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
+          ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
       - name: Full test suite under sanitizers
         run: |
