@@ -3,6 +3,8 @@
  */
 
 #include <poker_eval/solver/pe_plo4_river_tree.h>
+#include <poker_eval/solver/pe_river_preflight.h>
+#include <poker_eval/solver/pe_storage.h>
 
 #include <ctype.h>
 #include <float.h>
@@ -629,7 +631,7 @@ void pe_plo4_river_tree_config_default(
     out_config->short_all_in = 1u;
 }
 
-static int tree_config_valid(const pe_plo4_river_tree_config_t *config)
+static int tree_config_valid(const pe_plo4_river_tree_config_t *config, int allow_nolimit)
 {
     size_t i;
 
@@ -645,7 +647,7 @@ static int tree_config_valid(const pe_plo4_river_tree_config_t *config)
         config->rake_fraction > 1.0 ||
         !tree_finite_nonnegative(config->rake_cap) ||
         !tree_finite_positive(config->min_raise) ||
-        config->pot_limit != 1 ||
+        (config->pot_limit != 1 && !(allow_nolimit && config->pot_limit == 0)) ||
         !tree_finite_nonnegative(config->rounding_chip) ||
         (config->all_in_action != 0u && config->all_in_action != 1u) ||
         (config->short_all_in != 0u && config->short_all_in != 1u) ||
@@ -704,6 +706,7 @@ typedef struct
     pe_plo4_river_tree_config_t config;
     pe_betting_rules_t rules;
     size_t depth_limit;
+    size_t node_limit;
 } tree_builder_t;
 
 static size_t tree_format_size_id(char *out, size_t out_size, double fraction)
@@ -813,7 +816,7 @@ static int tree_build_node(tree_builder_t *builder, const pe_betting_state_t *st
     size_t i;
 
     if (depth > builder->depth_limit ||
-        builder->tree->node_count >= PE_PLO4_RIVER_TREE_MAX_NODES)
+        builder->tree->node_count >= builder->node_limit)
         return -1;
     id = (uint32_t)builder->tree->node_count;
     memset(&node, 0, sizeof(node));
@@ -821,8 +824,11 @@ static int tree_build_node(tree_builder_t *builder, const pe_betting_state_t *st
     node.player = -1;
     node.winner = -1;
     node.state = *state;
-    if (snprintf(node.path, sizeof(node.path), "%s", path) < 0)
-        return -1;
+    {
+        int written = snprintf(node.path, sizeof(node.path), "%s", path);
+        if (written < 0 || (size_t)written >= sizeof(node.path))
+            return -1;
+    }
     nodes = (pe_plo4_river_tree_node_t *)realloc(
         builder->tree->nodes,
         (builder->tree->node_count + 1u) * sizeof(*nodes));
@@ -1071,9 +1077,12 @@ static int tree_build_node(tree_builder_t *builder, const pe_betting_state_t *st
             if (fabs(actual + candidates[i].commitment) > 1e-7)
                 return -1;
         }
-        if (snprintf(child_path, sizeof(child_path), "%s/%s", path,
-                     candidates[i].id) < 0)
-            return -1;
+        {
+            int written = snprintf(child_path, sizeof(child_path), "%s/%s", path,
+                                   candidates[i].id);
+            if (written < 0 || (size_t)written >= sizeof(child_path))
+                return -1;
+        }
         if (tree_build_node(builder, &child, child_path, depth + 1u,
                             &child_id) != 0)
             return -1;
@@ -1103,7 +1112,8 @@ static void tree_hash_build(const pe_plo4_river_tree_t *tree, char out_hash[72])
     size_t i;
 
     memset(&text, 0, sizeof(text));
-    tree_text_append(&text, "pe-plo4-river-tree/v1|");
+    tree_text_append(&text, cfg->pot_limit ? "pe-plo4-river-tree/v1|" :
+                                           "pe-nlhe-river-tree/v1|");
     tree_text_append_u64(&text, cfg->version);
     tree_text_append(&text, "|pot:");
     tree_text_append_double(&text, cfg->pot);
@@ -1214,8 +1224,9 @@ void pe_plo4_river_tree_free(pe_plo4_river_tree_t *tree)
     memset(tree, 0, sizeof(*tree));
 }
 
-int pe_plo4_river_tree_build(const pe_plo4_river_tree_config_t *config,
-                             pe_plo4_river_tree_t *out_tree)
+static int tree_build_bounded(const pe_plo4_river_tree_config_t *config,
+                              int allow_nolimit, size_t node_limit,
+                              pe_plo4_river_tree_t *out_tree)
 {
     tree_builder_t builder;
     pe_betting_status_t status;
@@ -1224,12 +1235,14 @@ int pe_plo4_river_tree_build(const pe_plo4_river_tree_config_t *config,
     if (!config || !out_tree)
         return -1;
     memset(out_tree, 0, sizeof(*out_tree));
-    if (!tree_config_valid(config))
+    if (!tree_config_valid(config, allow_nolimit) || node_limit == 0u ||
+        node_limit > PE_PLO4_RIVER_TREE_MAX_NODES)
         return -1;
     memset(&builder, 0, sizeof(builder));
     builder.config = *config;
     builder.tree = out_tree;
     builder.depth_limit = PE_PLO4_RIVER_TREE_MAX_DEPTH;
+    builder.node_limit = node_limit;
     out_tree->version = config->version;
     out_tree->config = *config;
     pe_betting_rules_default(&builder.rules, 2u);
@@ -1252,6 +1265,169 @@ int pe_plo4_river_tree_build(const pe_plo4_river_tree_config_t *config,
         return -1;
     }
     tree_hash_build(out_tree, out_tree->hash);
+    if (!out_tree->hash[0])
+    {
+        pe_plo4_river_tree_free(out_tree);
+        return -1;
+    }
+    return 0;
+}
+
+int pe_plo4_river_tree_build(const pe_plo4_river_tree_config_t *config,
+                             pe_plo4_river_tree_t *out_tree)
+{
+    return tree_build_bounded(config, 0, PE_PLO4_RIVER_TREE_MAX_NODES, out_tree);
+}
+
+static int preflight_add(uint64_t *value, uint64_t addition)
+{
+    if (*value > UINT64_MAX - addition) return -1;
+    *value += addition;
+    return 0;
+}
+
+int pe_river_preflight(const pe_river_preflight_config_t *config,
+                       const pe_execution_plan_t *plan,
+                       pe_river_preflight_report_t *out)
+{
+    pe_plo4_river_tree_t tree;
+    pe_problem_config_t shape;
+    uint64_t total, reserved;
+    size_t i;
+    int gpu;
+
+    if (!config || !plan || !out) return -1;
+    memset(out, 0, sizeof(*out));
+    out->verdict = PE_PREFLIGHT_INDETERMINATE;
+    out->reason = "invalid model, plan, or dimensions";
+    if (!plan->valid || !config->combos[0] || !config->combos[1] ||
+        (config->model != PE_RIVER_NLHE && config->model != PE_RIVER_PLO4) ||
+        config->betting.pot_limit != (config->model == PE_RIVER_PLO4)) return 0;
+    if (config->combos[0] > (config->model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS) ||
+        config->combos[1] > (config->model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS)) return 0;
+    if (config->model == PE_RIVER_PLO4)
+    {
+        for (i = 0u; i < config->betting.bet_fraction_count && i < PE_PLO4_RIVER_TREE_MAX_SIZES; ++i)
+            if (config->betting.bet_fractions[i] > 1.0) return 0;
+        for (i = 0u; i < config->betting.raise_fraction_count && i < PE_PLO4_RIVER_TREE_MAX_SIZES; ++i)
+            if (config->betting.raise_fractions[i] > 1.0) return 0;
+    }
+    out->reason = "invalid betting configuration or tree exceeds node/depth limit";
+    if (tree_build_bounded(&config->betting, 1, config->max_nodes, &tree) != 0)
+        return 0;
+    /* A capped or rounded size can collapse onto another root action. Do not
+       silently certify a tree that omitted a requested opening size. */
+    for (i = 0u; i < config->betting.bet_fraction_count; ++i)
+    {
+        size_t a;
+        for (a = 0u; a < tree.nodes[0].action_count; ++a)
+            if (tree.nodes[0].actions[a].size_index == (int)i) break;
+        if (a == tree.nodes[0].action_count)
+        {
+            pe_plo4_river_tree_free(&tree);
+            out->reason = "requested opening sizes collapse or are illegal";
+            return 0;
+        }
+    }
+    out->nodes = tree.node_count;
+    out->decisions = tree.decision_count;
+    out->terminals = tree.terminal_count;
+    {
+        int written = snprintf(out->tree_hash, sizeof(out->tree_hash), "%.*s",
+                               (int)sizeof(tree.hash), tree.hash);
+        if (written < 0 || (size_t)written >= sizeof(out->tree_hash))
+        {
+            pe_plo4_river_tree_free(&tree);
+            out->reason = "tree hash exceeds report capacity";
+            return 0;
+        }
+    }
+    for (i = 0u; i < tree.node_count; ++i)
+    {
+        const pe_plo4_river_tree_node_t *node = &tree.nodes[i];
+        if (!node->terminal)
+        {
+            int player = node->player;
+            double outstanding = node->state.to_call - node->state.round_contrib[player];
+            if (outstanding > PLO4_TREE_EPSILON &&
+                node->state.stack[player] > outstanding + PLO4_TREE_EPSILON &&
+                (!config->betting.raise_cap ||
+                 node->state.raises_made < config->betting.raise_cap))
+            {
+                for (size_t r = 0; r < config->betting.raise_fraction_count; ++r)
+                {
+                    size_t a;
+                    for (a = 0; a < node->action_count; ++a)
+                        if (node->actions[a].size_index == (int)r) break;
+                    if (a == node->action_count)
+                    {
+                        pe_plo4_river_tree_free(&tree);
+                        out->reason = "requested raise sizes collapse or are illegal";
+                        return 0;
+                    }
+                }
+            }
+            out->actions += node->action_count;
+            out->slots += (uint64_t)node->action_count * config->combos[node->player];
+        }
+    }
+    shape.expected_infosets = tree.decision_count;
+    shape.expected_actions = tree.max_action_count;
+    shape.expected_combos = config->combos[0] > config->combos[1]
+                                ? config->combos[0] : config->combos[1];
+    pe_plo4_river_tree_free(&tree);
+    out->reason = "memory estimate overflow or empty tree";
+    if (pe_plan_estimate(plan, &shape, 0, &out->plan, NULL) != PE_VALID_OK) return 0;
+    out->reason = "storage capacity overflow or unsupported precision";
+    if (pe_storage_reserved_estimate(out->plan.infosets, out->plan.slots,
+                                     plan->precision, out->plan.value_arrays, &reserved)) return 0;
+    if (reserved > out->plan.storage_bytes)
+    {
+        if (preflight_add(&out->plan.host_bytes, reserved - out->plan.storage_bytes)) return 0;
+        out->plan.storage_bytes = reserved;
+    }
+    out->reason = "sampled tree growth is unknown";
+    if (plan->traversal != PE_TRAVERSAL_FULL_VECTOR &&
+        plan->traversal != PE_TRAVERSAL_FULL_SCALAR) return 0;
+    gpu = pe_compute_kind_is_gpu(plan->stages.traversal) ||
+          pe_compute_kind_is_gpu(plan->stages.update) ||
+          pe_compute_kind_is_gpu(plan->stages.terminal_eval);
+    out->reason = "requested device is unavailable";
+    if (gpu && !config->device_available) return 0;
+    out->reason = "additional allocations or shared memory are unknown";
+    if (config->thread_scratch_bytes == UINT64_MAX || config->locked_bytes == UINT64_MAX ||
+        config->terminal_bytes == UINT64_MAX || config->checkpoint_bytes == UINT64_MAX ||
+        config->device_extra_bytes == UINT64_MAX ||
+        config->shared_bytes == UINT64_MAX) return 0;
+    out->host_peak_bytes = out->plan.host_bytes;
+    out->device_peak_bytes = out->plan.device_bytes;
+    out->checkpoint_bytes = config->checkpoint_bytes;
+    out->thread_scratch_bytes = config->thread_scratch_bytes;
+    out->locked_bytes = config->locked_bytes;
+    out->terminal_bytes = config->terminal_bytes;
+    out->shared_bytes = config->shared_bytes;
+    out->reason = "memory estimate overflow or invalid shared allocation";
+    if (preflight_add(&out->host_peak_bytes, config->thread_scratch_bytes) ||
+        preflight_add(&out->host_peak_bytes, config->locked_bytes) ||
+        preflight_add(&out->host_peak_bytes, config->terminal_bytes) ||
+        preflight_add(&out->device_peak_bytes, config->device_extra_bytes) ||
+        (!config->unified_memory && out->shared_bytes != 0u) ||
+        out->shared_bytes > out->host_peak_bytes ||
+        out->shared_bytes > out->device_peak_bytes) return 0;
+    total = out->host_peak_bytes;
+    /* A unified budget covers the union of host and device allocations. */
+    if (config->unified_memory) {
+        total -= out->shared_bytes;
+        if (preflight_add(&total, out->device_peak_bytes)) return 0;
+    }
+    out->budgeted_host_bytes = total;
+    out->verdict = ((config->host_budget_bytes && total > config->host_budget_bytes) ||
+                    (config->device_budget_bytes &&
+                     out->device_peak_bytes > config->device_budget_bytes))
+                       ? PE_PREFLIGHT_EXCEEDS : PE_PREFLIGHT_FITS;
+    out->reason = out->verdict == PE_PREFLIGHT_FITS
+                      ? "estimated peak fits declared budgets"
+                      : "estimated peak exceeds a declared budget";
     return 0;
 }
 
