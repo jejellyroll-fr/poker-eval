@@ -26,6 +26,7 @@ def decision(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", help="JSON manifest path")
+    parser.add_argument("--texture-library", help="built poker-eval shared library for #149 texture IDs")
     args = parser.parse_args()
     try:
         with open(args.manifest, encoding="utf-8") as source:
@@ -45,6 +46,9 @@ def main():
             report = flop_jobs_report(targets, template, rows)
         else:
             raise ValueError("unsupported report mode")
+        if args.texture_library:
+            from .textures import NativeTextureIds, with_textures
+            report = with_textures(report, NativeTextureIds(args.texture_library))
         print(report_json(report))
     except (OSError, KeyError, TypeError, ValueError, OverflowError) as error:
         print(f"report failed: {error}", file=sys.stderr)

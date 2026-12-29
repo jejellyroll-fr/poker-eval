@@ -32,6 +32,13 @@ performed. A report remains descriptive even with complete target coverage.
 This offline interface does not yet import solver or batch manifests directly.
 It does not infer reach, reconstruct missing policies or certify a root solve.
 
+To attach native #149 texture IDs to each reported board, pass
+`--texture-library /path/to/libpoker_core.so` or the corresponding built
+`.dylib` or `.dll`. The report records the provider identity and leaves board
+identities and weights unchanged. Texture IDs use the LARGE filter and are
+comparable only under the same provider version. Native integration tests run
+when `POKER_TEXTURE_LIBRARY` names the built library.
+
 ## Paired river lock reports
 
 ```sh
