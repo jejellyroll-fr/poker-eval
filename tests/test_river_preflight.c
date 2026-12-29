@@ -97,6 +97,21 @@ static int compare_storage(const pe_river_preflight_report_t *report,
             );
     }
 #endif
+    printf(", estimated host peak=%llu bytes", (unsigned long long)report->host_peak_bytes);
+#if defined(__unix__) || defined(__APPLE__)
+    {
+        struct rusage measured;
+        if (getrusage(RUSAGE_SELF, &measured) == 0)
+        {
+#ifdef __APPLE__
+            double rss_bytes = (double)measured.ru_maxrss;
+#else
+            double rss_bytes = (double)measured.ru_maxrss * 1024.0;
+#endif
+            printf(", process RSS minus estimate=%.0f bytes", rss_bytes - (double)report->host_peak_bytes);
+        }
+    }
+#endif
     puts("");
     pe_storage_destroy(storage);
     return 0;
@@ -146,6 +161,17 @@ int main(void)
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     cfg.betting.bet_fraction_count = 1;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    cfg.thread_scratch_bytes = 12; cfg.locked_bytes = 34; cfg.terminal_bytes = 56;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.thread_scratch_bytes == 12 && report.locked_bytes == 34 && report.terminal_bytes == 56);
+    cfg.thread_scratch_bytes = cfg.locked_bytes = cfg.terminal_bytes = 0;
+    cfg.betting.stacks[0] = cfg.betting.stacks[1] = 30;
+    cfg.betting.raise_fraction_count = 2;
+    cfg.betting.raise_fractions[0] = 0.5; cfg.betting.raise_fractions[1] = 1.0;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
+    cfg.betting.raise_fraction_count = 0;
+    cfg.betting.stacks[0] = cfg.betting.stacks[1] = 80;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     cfg.host_budget_bytes = report.host_peak_bytes;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     --cfg.host_budget_bytes;
@@ -191,6 +217,8 @@ int main(void)
     plan.stages.update = PE_COMPUTE_CPU_REF;
     plan.precision = PE_PREC_F32;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    plan.precision = PE_PREC_MIXED;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     plan.precision = PE_PREC_ADAPTIVE;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     return 0;

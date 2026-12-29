@@ -12,14 +12,14 @@ temporary allocations within an iteration or measure process RSS.
 
 The tree is limited to 256 nodes and 32 levels. A smaller `max_nodes` can be
 specified. A tree that cannot be completed within the limit is indeterminate.
-Requested opening sizes that collapse onto the same action or are illegal also
+Requested opening and eligible raise sizes that collapse onto the same action or are illegal also
 produce an indeterminate result. Legal actions at later nodes follow the
 betting rules, stack limits and rounding configured for the tree.
 The hash identifies the betting tree and model. Actions and combo-weighted
 slots are exact for the constructed tree. `plan` contains the existing
 rectangular storage and scratch estimate, which can differ from actual storage
 capacity and process RSS. The preflight accounts for minimum storage capacity
-and hash-map sizing. Adaptive precision currently yields an indeterminate
+and hash-map sizing. Mixed and adaptive precision currently yield an indeterminate
 result. The estimate is not a certified upper bound. The additional
 thread scratch, locked strategy, terminal and device allocations are supplied
 by the caller in bytes. Use `UINT64_MAX` for an unknown allocation. Checkpoint
@@ -47,3 +47,10 @@ arguments. The tests independently count two small trees, compare estimated
 storage with storage counters and print process peak RSS separately. RSS is a
 process high-water mark and includes unrelated allocations. A deliberately
 underdeclared full-tree solve also verifies the runtime budget stop.
+
+## Blocking integration follow-up
+
+Studio does not yet invoke preflight. Before enabling large river solves in
+Studio, wire the same resolved plan and betting configuration into this API,
+display the report before allocation, and block execution for exceeds or
+indeterminate verdicts until the user selects a supported configuration.

@@ -84,6 +84,13 @@ int main(int argc, char **argv)
             else return usage(argv[0]);
         }
     }
+    if (!cfg.combos[0] || !cfg.max_nodes ||
+        cfg.combos[0] > (cfg.model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS))
+        return usage(argv[0]);
+    for (size_t j = 0; j < cfg.betting.bet_fraction_count; ++j)
+        if (cfg.betting.bet_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
+    for (size_t j = 0; j < cfg.betting.raise_fraction_count; ++j)
+        if (cfg.betting.raise_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
     if (pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR ||
         pe_river_preflight(&cfg, &plan, &report)) return 1;
     printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
@@ -99,8 +106,8 @@ int main(int argc, char **argv)
            (unsigned long long)report.actions, (unsigned long long)report.slots,
            report.plan.bytes_per_slot, report.plan.value_arrays,
            (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
-           (unsigned long long)cfg.thread_scratch_bytes, (unsigned long long)cfg.locked_bytes,
-           (unsigned long long)cfg.terminal_bytes, (unsigned long long)report.host_peak_bytes,
+           (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
+           (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
            (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes);
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }

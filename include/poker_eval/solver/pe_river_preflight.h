@@ -39,6 +39,7 @@ typedef struct {
     uint64_t actions, slots; /* exact for the bounded betting tree */
     pe_estimate_t plan; /* rectangular storage/scratch estimate, not an RSS bound */
     uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;
+    uint64_t thread_scratch_bytes, locked_bytes, terminal_bytes;
     uint64_t budgeted_host_bytes; /* union of allocations on unified memory */
 } pe_river_preflight_report_t;
 

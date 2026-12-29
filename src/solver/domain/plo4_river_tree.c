@@ -1347,6 +1347,26 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
         const pe_plo4_river_tree_node_t *node = &tree.nodes[i];
         if (!node->terminal)
         {
+            int player = node->player;
+            double outstanding = node->state.to_call - node->state.round_contrib[player];
+            if (outstanding > PLO4_TREE_EPSILON &&
+                node->state.stack[player] > outstanding + PLO4_TREE_EPSILON &&
+                (!config->betting.raise_cap ||
+                 node->state.raises_made < config->betting.raise_cap))
+            {
+                for (size_t r = 0; r < config->betting.raise_fraction_count; ++r)
+                {
+                    size_t a;
+                    for (a = 0; a < node->action_count; ++a)
+                        if (node->actions[a].size_index == (int)r) break;
+                    if (a == node->action_count)
+                    {
+                        pe_plo4_river_tree_free(&tree);
+                        out->reason = "requested raise sizes collapse or are illegal";
+                        return 0;
+                    }
+                }
+            }
             out->actions += node->action_count;
             out->slots += (uint64_t)node->action_count * config->combos[node->player];
         }
@@ -1382,6 +1402,9 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     out->host_peak_bytes = out->plan.host_bytes;
     out->device_peak_bytes = out->plan.device_bytes;
     out->checkpoint_bytes = config->checkpoint_bytes;
+    out->thread_scratch_bytes = config->thread_scratch_bytes;
+    out->locked_bytes = config->locked_bytes;
+    out->terminal_bytes = config->terminal_bytes;
     out->shared_bytes = config->shared_bytes;
     out->reason = "memory estimate overflow or invalid shared allocation";
     if (preflight_add(&out->host_peak_bytes, config->thread_scratch_bytes) ||
