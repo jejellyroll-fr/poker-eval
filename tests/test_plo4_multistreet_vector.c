@@ -304,6 +304,28 @@ done:
     if (restored) store->destroy(restored);
     remove(path);
 }
+static int solver_average_policy(const void *state,uint64_t k,uint16_t action,
+                                 pe_value_vec_t *out,void *user)
+{
+    pe_solver_t *solver=user;
+    const pe_storage_ops_t *store=pe_solver_get_storage(solver);
+    void *storage=pe_solver_get_storage_instance(solver);
+    pe_infoset_id_t id=store->find(storage,k);
+    const double *v=NULL;
+    if (id!=PE_INFOSET_ID_INVALID) {
+        uint8_t flags=0;
+        if (store->get_flags(storage,id,&flags)) return -1;
+        v=store->values_const(storage,id,(flags & PE_INFOSET_LOCKED)
+                              ? PE_VALUES_LOCKED : PE_VALUES_AVERAGE,NULL);
+    }
+    (void)state;
+    for (int i=0;i<2;++i) {
+        double sum=v ? v[i]+v[2+i] : 0;
+        out->v[i]=sum>0 ? v[action*2+i]/sum : .5;
+    }
+    return 0;
+}
+
 static void check_solver_lifecycle(pe_vector_game_t game)
 {
     const char *path="test_plo4_solver_lifecycle.bin";
@@ -381,6 +403,28 @@ static void check_solver_lifecycle(pe_vector_game_t game)
     }
     CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,after)==0 &&
           memcmp(before,after,sizeof(before))==0,"native baseline changed");
+    {
+        pe_solver_t *converged;
+        pe_exploitability_vector_result_t ev={0};
+        pe_best_response_vector_config_t br=pe_best_response_vector_config_default();
+        pe_vector_game_t evaluated=game;
+        cfg.max_iterations=4096u;
+        converged=pe_solver_create(&cfg,&deps);
+        CHECK(converged!=NULL,"create native convergence control");
+        if (converged) {
+            CHECK(set_locks(pe_solver_get_storage(converged),pe_solver_get_storage_instance(converged),
+                            .8,.2)==0,"native convergence lock");
+            CHECK(pe_solver_run(converged)==PE_SOLVER_OK,"native convergence solve");
+            evaluated.strategy=solver_average_policy;
+            evaluated.user=converged;
+            CHECK(pe_exploitability_vector(&evaluated,&br,&ev)==PE_SOLVER_OK,"native policy evaluation");
+            fprintf(stderr,"native locked policy value %.12f\n",ev.policy_value[0]);
+            /* Independent sequence-form B value is 5 BB. This checks policy
+             * value only, and does not certify the constrained deviation gap. */
+            CHECK(fabs(ev.policy_value[0]-5.0)<.02,"native locked value differs from sequence-form optimum");
+            pe_solver_destroy(converged);
+        }
+    }
 done:
     pe_solver_destroy(base); pe_solver_destroy(scenario);
     pe_solver_destroy(resumed); pe_solver_destroy(fresh); pe_solver_destroy(failed);
