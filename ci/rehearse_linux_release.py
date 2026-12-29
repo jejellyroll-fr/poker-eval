@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tarfile
 import tempfile
@@ -26,7 +26,9 @@ def release_step(root):
 def package(script, root, tag, env_file):
     env = os.environ.copy()
     env.update(RELEASE_TAG=tag, GITHUB_ENV=str(env_file))
-    return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=root,
+    # Execute the checked-in release workflow itself, as CI does. No user input
+    # is interpolated into the script and the negative control uses a private tree.
+    return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=root,  # nosec B602, B603, B607  # nosemgrep
                           env=env, text=True, capture_output=True, check=False)
 
 
@@ -34,7 +36,7 @@ def main():
     if sys.platform != "linux" or platform.machine() != "x86_64":
         raise SystemExit("Linux x86_64 is required for this evidence")
     root = Path.cwd()
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()  # nosec B603, B607  # nosemgrep
     tag = "candidate-" + sha
     archive = root / f"poker-eval-{tag}-linux-x86_64.tar.gz"
     if archive.exists() or (root / "release_pkg").exists():
@@ -45,7 +47,7 @@ def main():
         result = package(script, root, tag, tmp / "positive.env")
         if result.returncode:
             raise SystemExit(result.stdout + result.stderr)
-        subprocess.run([sys.executable, "ci/verify_release_native.py", str(archive)],
+        subprocess.run([sys.executable, "ci/verify_release_native.py", str(archive)],  # nosec B603  # nosemgrep
                        cwd=root, check=True)
         # A compiler probe must not make an otherwise empty bin/ pass.
         negative = tmp / "negative"
