@@ -1082,9 +1082,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0032469999860040843,
-              "median": 0.003060000017285347,
-              "min": 0.0027879999834112823
+              "max": 0.030567999987397343,
+              "median": 0.026328999985707924,
+              "min": 0.021610000025248155
             },
             "reached_checkpoint_seconds": {
               "max": 0.37490699999034405,
@@ -1098,7 +1098,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0027879999834112823,
+                "br_seconds": 0.026328999985707924,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1146,7 +1146,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.003060000017285347,
+                "br_seconds": 0.021610000025248155,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1194,7 +1194,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0032469999860040843,
+                "br_seconds": 0.030567999987397343,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1528,9 +1528,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0030660000047646463,
-              "median": 0.0029879999929107726,
-              "min": 0.0029860000067856163
+              "max": 0.028114000044297427,
+              "median": 0.02740099999937229,
+              "min": 0.023988000029930845
             },
             "reached_checkpoint_seconds": {
               "max": 0.339841000008164,
@@ -1544,7 +1544,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0030660000047646463,
+                "br_seconds": 0.02740099999937229,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1592,7 +1592,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0029860000067856163,
+                "br_seconds": 0.023988000029930845,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1640,7 +1640,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0029879999929107726,
+                "br_seconds": 0.028114000044297427,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1835,9 +1835,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0028870000096503645,
-              "median": 0.0028600000077858567,
-              "min": 0.0028159999928902835
+              "max": 0.030155000073136762,
+              "median": 0.02915500008384697,
+              "min": 0.02334099996369332
             },
             "reached_checkpoint_seconds": {
               "max": 0.37523100001271814,
@@ -1851,7 +1851,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0028870000096503645,
+                "br_seconds": 0.030155000073136762,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1899,7 +1899,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0028600000077858567,
+                "br_seconds": 0.02334099996369332,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -1947,7 +1947,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0028159999928902835,
+                "br_seconds": 0.02915500008384697,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -2001,9 +2001,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0028950000123586506,
-              "median": 0.0028560000064317137,
-              "min": 0.0027950000076089054
+              "max": 0.018430000025546178,
+              "median": 0.01774700006353669,
+              "min": 0.014302999974461272
             },
             "reached_checkpoint_seconds": {
               "max": 0.23144500001217239,
@@ -2017,7 +2017,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0028560000064317137,
+                "br_seconds": 0.018430000025546178,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -2065,7 +2065,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0027950000076089054,
+                "br_seconds": 0.014302999974461272,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -2113,7 +2113,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0028950000123586506,
+                "br_seconds": 0.01774700006353669,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -2868,9 +2868,9 @@
             "all_reached": false,
             "reached": 1,
             "reached_br_seconds": {
-              "max": 0.002714999980526045,
-              "median": 0.002714999980526045,
-              "min": 0.002714999980526045
+              "max": 0.02704799998900853,
+              "median": 0.02704799998900853,
+              "min": 0.02704799998900853
             },
             "reached_checkpoint_seconds": {
               "max": 0.3359549999877345,
@@ -2884,7 +2884,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.002714999980526045,
+                "br_seconds": 0.02704799998900853,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -3296,9 +3296,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0027049999916926026,
-              "median": 0.0026619999844115227,
-              "min": 0.0026450000004842877
+              "max": 0.01893499997095205,
+              "median": 0.01885800005402416,
+              "min": 0.01811999999335967
             },
             "reached_checkpoint_seconds": {
               "max": 0.23708399999304675,
@@ -3312,7 +3312,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0026450000004842877,
+                "br_seconds": 0.01885800005402416,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -3360,7 +3360,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0027049999916926026,
+                "br_seconds": 0.01893499997095205,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -3408,7 +3408,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0026619999844115227,
+                "br_seconds": 0.01811999999335967,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -4582,9 +4582,9 @@
             "all_reached": true,
             "reached": 3,
             "reached_br_seconds": {
-              "max": 0.0027249999984633178,
-              "median": 0.0026999999827239662,
-              "min": 0.0026790000265464187
+              "max": 0.019127999956253916,
+              "median": 0.019087000022409484,
+              "min": 0.018895999965025112
             },
             "reached_checkpoint_seconds": {
               "max": 0.23929500000667758,
@@ -4598,7 +4598,7 @@
             },
             "runs": [
               {
-                "br_seconds": 0.0027249999984633178,
+                "br_seconds": 0.019127999956253916,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -4646,7 +4646,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0026790000265464187,
+                "br_seconds": 0.019087000022409484,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {
@@ -4694,7 +4694,7 @@
                 "storage_bytes": 17456
               },
               {
-                "br_seconds": 0.0026999999827239662,
+                "br_seconds": 0.018895999965025112,
                 "bracket": {
                   "bracketed": true,
                   "first_below": {

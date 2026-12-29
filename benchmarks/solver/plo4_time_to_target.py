@@ -673,13 +673,25 @@ def pot_target_analysis(runs: list[dict[str, Any]], spots: list[str]) -> dict[st
                         continue
                     bracket = target_bracket(checkpoints, target)
                     first = bracket["first_below"]
+                    # Checkpoint BR durations are individual measurements, while
+                    # solve and elapsed times are cumulative.
+                    br_total = None
+                    if first:
+                        through_target = []
+                        for checkpoint in checkpoints:
+                            through_target.append(checkpoint.get("br_seconds"))
+                            if checkpoint["iteration"] == first["iteration"]:
+                                break
+                        if all(isinstance(t, (int, float)) and not isinstance(t, bool)
+                               and math.isfinite(t) and t >= 0 for t in through_target):
+                            br_total = math.fsum(through_target)
                     records.append({
                         "seed": run["seed"],
                         "status": "reached" if first else "censored",
                         "bracket": bracket,
                         "checkpoint_elapsed_seconds": first["elapsed_seconds"] if first else None,
                         "solve_seconds": first["solve_seconds"] if first else None,
-                        "br_seconds": first["br_seconds"] if first else None,
+                        "br_seconds": br_total,
                         "last_observed": bracket["last_above"],
                         "process_total_seconds": run.get("seconds"),
                         "peak_rss_bytes": run.get("peak_rss_bytes"),

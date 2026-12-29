@@ -1226,7 +1226,7 @@ class ExactTargetContractTests(unittest.TestCase):
                          ["reached", "censored", "unverified"])
         self.assertFalse(target["all_reached"])
         self.assertEqual(target["runs"][0]["bracket"]["last_above"]["iteration"], 5)
-        self.assertEqual(target["reached_br_seconds"]["median"], 0.8)
+        self.assertAlmostEqual(target["reached_br_seconds"]["median"], 1.2)
         self.assertEqual(result["spots"][SPOT]["cfr"]["0.01"]["reached"], 0)
 
 
