@@ -31,3 +31,27 @@ performed. A report remains descriptive even with complete target coverage.
 
 This offline interface does not yet import solver or batch manifests directly.
 It does not infer reach, reconstruct missing policies or certify a root solve.
+
+## Paired river lock reports
+
+```sh
+python3 -m research.runout_strategy_reports.paired research/runout_strategy_reports/paired-example.json
+python3 -m unittest discover -s tests -p test_runout_paired_reports.py -v
+```
+
+The `pe-paired-input/v1` example supplies immutable tree and generation
+identities, an explicit selection of river decisions, and separate baseline and
+scenario evidence. Keys retain the ordered action prefix, seat, ordered board
+and response actions including sizes. Both studies must share the same tree,
+game, utility and averaging convention. Chance weights must agree for paired
+decisions. An exact bet's exposure is the product of board chance, conditional
+reach before the bet and the conditional probability of that bet. Each study
+uses its own reach and bet probability.
+
+Mark attempted locks as `enforced` or `excluded`, with a reason for exclusions.
+Rows outside the selection are listed separately as excluded from the report.
+Missing pairs and policies are flagged. Zero exposure produces no pooled
+frequency. Conditional action EVs remain unavailable when required evidence is
+missing. Optional root EVs require an independent source and are never derived
+from conditional EVs. The example is synthetic and the report is descriptive.
+The interface consumes explicit evidence and does not infer solver lock status.
