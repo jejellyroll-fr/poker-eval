@@ -76,6 +76,10 @@ def main():
               ["AsKsJdTd{1}", "AdKc9h7s{2}"]]
     for game, omaha in (("omaha", True), ("holdem", False)):
         expected, counts = weighted_reference(omaha)
+        reference = (F(599, 2664), F(319, 592), F(1259, 5328)) if omaha else (
+            F(27, 301), F(1095, 1204), F(1, 1204))
+        if tuple(expected) != reference or counts != [666 if omaha else 903] * 3:
+            raise AssertionError(f"{game} independent reference changed")
         hands = ranges if omaha else [["QsQc"], ["AsAh{1}", "8d8s{2}"], ["AsKs{1}", "AdKc{2}"]]
         exact = api.calculate_multiway_equity(game, hands, [100.] * 3,
             board_card_strings=board, use_montecarlo=False)
@@ -119,6 +123,8 @@ def main():
             report["routes"][f"{game}/{n}"] = {"winners": winners, "eval_ev": observed,
                 "reference": list(map(str, expected)), "status": "evaluated"}
         except (RuntimeError, ValueError, TypeError) as error:
+            if game in ("omaha", "omaha8"):
+                raise
             report["routes"][f"{game}/{n}"] = {"status": "unsupported", "error": str(error),
                                               "reference": list(map(str, expected))}
     print(json.dumps(report, indent=2, sort_keys=True))
