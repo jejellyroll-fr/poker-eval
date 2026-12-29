@@ -57,3 +57,9 @@ OOP response. The CLI returns an unsuccessful status if the requested
 gap is not reached. Restricted tests compare the backward response and
 the iterative result with the LP, and the LP with the separate tree
 evaluator. Full chance retains the same bounded hands and betting rules.
+
+The full-chance command above enumerated 6,560 ordered deals and stopped
+after 300 iterations in each mode. The A and B legal gaps were approximately
+0.007896 and 0.007903 BB. B reached the locked decision with probability
+approximately 3.98e-9, so this run does not establish a material upstream
+effect. The reported difference in root values is below the gap tolerance.
