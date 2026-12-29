@@ -4,6 +4,7 @@ set(ECONOMICS_SOURCES
     rake.c
     icm.c
     pko.c
+    bounty.c
     pko_ranges.c
     pko_showdown.c
     hrc.c
