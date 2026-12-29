@@ -13,7 +13,7 @@ class LocalRegretBoundTests(unittest.TestCase):
         self.assertTrue(result["combined_bound_holds"])
 
     def test_adversarial_bounded_feedback(self):
-        rng = random.Random(355)
+        rng = random.Random(355)  # nosec B311  # nosemgrep
         for actions in (2, 3, 7):
             steps = []
             for _ in range(7):
