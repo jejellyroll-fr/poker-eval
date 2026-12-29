@@ -65,3 +65,31 @@ record the FPDB revision, platform, ABI and loaded module path. The local
 wheel above has not been tested inside FPDB. Hosted CI and the FPDB trial
 remain outstanding. Keep v1.3.6 pinned for rollback, and withhold unsupported
 named variants. Check #747 and #607 evidence before a publication decision.
+
+## Follow-up isolated FPDB trial
+
+The [trial record](release-candidate-1.3.7-fpdb-trial.json) binds a repaired
+macOS ARM64 CPython 3.13 wheel built from
+`7b0ff0e1bfe077c44562428989df794904940f31` to the unmodified FPDB equity
+module at `f994fa512a4af6fda0c33a08413096a0b6d0c197`. The trial replaces only
+FPDB's logging import. It checks exact NLHE, PLO4 and 2-7 routing and three
+seeded weighted PLO4 results against the independent reference. The installed
+wheel passed 38 tests across multiway, range, 2-7 routing, ranking and Short
+Deck profiles. The loaded extension is checked against the wheel bytes.
+
+To reproduce, build and repair the wheel from the candidate revision as
+described above, install it in a fresh environment outside the checkout, and
+extract the pinned FPDB source file from its repository. Run with that
+environment's interpreter.
+
+```sh
+git -C /path/to/fpdb-3 show \
+  f994fa512a4af6fda0c33a08413096a0b6d0c197:fpdb_3_legacy/equity.py > /tmp/fpdb-equity.py
+/path/to/venv/bin/python ci/fpdb_candidate_trial.py \
+  --fpdb-equity /tmp/fpdb-equity.py --wheel /path/to/repaired.whl \
+  --candidate-sha 7b0ff0e1bfe077c44562428989df794904940f31
+```
+
+This trial covers the equity adapter in isolation. It does not certify the
+FPDB GUI, packaged application, other operating systems, or the native archive
+at this revision. Hosted CI and release provenance gates remain outstanding.
