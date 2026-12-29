@@ -1,0 +1,14 @@
+{
+  "schema": "pe-multiboard-reference/v1",
+  "deck": ["2c", "3c", "4c", "5c", "6c", "7c", "8c", "9c", "Tc", "Jc"],
+  "private": [["2c", "3c"], ["4c", "5c"], ["6c", "7c"]],
+  "dead": ["8c"],
+  "boards": [["9c"], []],
+  "draw_counts": [1, 1],
+  "player_count": 3,
+  "button": 0,
+  "pots": [
+    {"amount": 11, "eligible": [0, 1, 2], "winners": [[0, 1], [2]]},
+    {"amount": 5, "eligible": [0, 2], "winners": [[0], [2]]}
+  ]
+}
