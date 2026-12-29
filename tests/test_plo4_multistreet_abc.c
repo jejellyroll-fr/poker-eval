@@ -4,8 +4,16 @@
  */
 #define PE_WAVE1_EMBEDDED_SOLVE
 #include "test_plo4_multistreet_solve.c"
+#include <poker_eval/solver/pe_persist.h>
 
 static double frozen[50000][2][2];
+static int cancel_terminal;
+
+static int cancellable_terminal(const void *s,const pe_reach_vec_t *reach,
+                                pe_value_vec_t *v,uint8_t players,void *user)
+{
+    return cancel_terminal?-1:terminal(s,reach,v,players,user);
+}
 
 static int fixed_abc(const node *n,int mode)
 {
@@ -110,6 +118,162 @@ done:
     return ok?0:1;
 }
 
+static int lock_target(const pe_storage_ops_t *store,void *storage)
+{
+    for (int i=0;i<used;++i) {
+        if (nodes[i].kind!=0 || !nodes[i].target) continue;
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)i+1,2,2,PE_STREET_UNKNOWN);
+        double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        if (!v) return -1;
+        v[0]=.8; v[1]=.2; v[2]=.2; v[3]=.8;
+        if (store->set_flags(storage,id,PE_INFOSET_LOCKED,0)) return -1;
+    }
+    return 0;
+}
+
+static int advance(const pe_storage_ops_t *store,void *storage,
+                   pe_traversal_ctx_t *ctx,uint64_t first,unsigned count)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_update_batch_t batch={0};
+    int rc=-1;
+    for (unsigned iter=0;iter<count;++iter) {
+        pe_update_batch_clear(&batch);
+        if (ops->begin_iteration(ctx,first+iter) || ops->run_iteration(ctx,&batch) ||
+            ops->end_iteration(ctx,first+iter)) goto done;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            double *reg=store->values(storage,group.infoset,PE_VALUES_REGRET,NULL);
+            double *avg=store->values(storage,group.infoset,PE_VALUES_AVERAGE,NULL);
+            if (!reg || !avg || group.actions!=2 || group.combos!=2) goto done;
+            for (int k=0;k<4;++k) {
+                reg[k]=fmax(0,reg[k]+batch.soa.deltas[group.offset+k]);
+                avg[k]+=batch.soa.average_deltas[group.offset+k];
+            }
+        }
+    }
+    rc=0;
+done:
+    pe_update_batch_destroy(&batch);
+    return rc;
+}
+
+static void compare_stores(const pe_storage_ops_t *store,void *a,void *b)
+{
+    for (int i=0;i<used;++i) {
+        if (nodes[i].kind!=0) continue;
+        pe_infoset_id_t x=store->find(a,(uint64_t)i+1), y=store->find(b,(uint64_t)i+1);
+        CHECK((x==PE_INFOSET_ID_INVALID)==(y==PE_INFOSET_ID_INVALID),"same infoset coverage");
+        if (x==PE_INFOSET_ID_INVALID || y==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            const double *u=store->values_const(a,x,(pe_value_array_t)kind,NULL);
+            const double *v=store->values_const(b,y,(pe_value_array_t)kind,NULL);
+            CHECK(u && v,"history arrays present");
+            if (u && v) for (int h=0;h<4;++h)
+                CHECK(fabs(u[h]-v[h])<1e-8,"identical history after restart");
+        }
+    }
+}
+
+static void lifecycle(pe_vector_game_t game,node *root)
+{
+    const pe_storage_ops_t *store=pe_storage_ram_ops();
+    const pe_persist_ops_t *persist=pe_persist_checkpoint_ops();
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    const char *path="test_plo4_multistreet_abc_checkpoint.bin";
+    pe_persist_target_t target={path,789u,2u,NULL,0u};
+    pe_persist_source_t source={path,789u,2u,NULL,0u,NULL};
+    pe_solver_config_t config=pe_solver_config_default();
+    pe_traversal_ctx_t base_ctx={0}, work_ctx={0}, fresh_ctx={0}, restored_ctx={0};
+    void *base=NULL,*work=NULL,*fresh=NULL,*restored=NULL;
+    uint64_t iteration=0;
+    game.strategy=NULL; game.terminal_values=cancellable_terminal;
+    CHECK(!store->create(&base,128) && !store->create(&work,128) &&
+          !store->create(&fresh,128) && !store->create(&restored,128),"create lifecycle stores");
+    if (!base || !work || !fresh || !restored) goto done;
+    CHECK(!pe_traversal_ctx_init(&base_ctx,&game) &&
+          !pe_traversal_ctx_set_storage(&base_ctx,store,base),"baseline context");
+    if (!base_ctx.initialized) goto done;
+    CHECK(!advance(store,base,&base_ctx,1,100),"baseline run");
+    CHECK(!persist->save(NULL,&target,&config,store,base,100) &&
+          !persist->load(NULL,&source,&config,store,work,&iteration) && iteration==100,
+          "clone baseline");
+    compare_stores(store,base,work);
+    CHECK(!lock_target(store,work),"lock cloned river");
+    CHECK(!pe_traversal_ctx_init(&work_ctx,&game) &&
+          !pe_traversal_ctx_set_storage(&work_ctx,store,work),"work context");
+    if (!work_ctx.initialized) goto done;
+    pe_infoset_id_t rid=store->find(work,key(root,NULL));
+    const double *before=store->values_const(work,rid,PE_VALUES_AVERAGE,NULL);
+    double saved[4]={0};
+    CHECK(before!=NULL,"root history");
+    if (before) memcpy(saved,before,sizeof(saved));
+    {
+        pe_vector_game_t river=game;
+        pe_traversal_ctx_t river_ctx={0};
+        for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+            river.root=&nodes[i]; break;
+        }
+        CHECK(river.root!=root,"river selected");
+        CHECK(!pe_traversal_ctx_init(&river_ctx,&river) &&
+              !pe_traversal_ctx_set_storage(&river_ctx,store,work),"river context");
+        if (river_ctx.initialized)
+            CHECK(!advance(store,work,&river_ctx,101,5),"river-only solve");
+        pe_traversal_ctx_destroy(&river_ctx);
+    }
+    before=store->values_const(work,rid,PE_VALUES_AVERAGE,NULL);
+    CHECK(before && !memcmp(saved,before,sizeof(saved)),"river cannot change ancestor");
+    /* Reset both accumulated arrays while preserving the explicit lock. */
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        pe_infoset_id_t id=store->find(work,(uint64_t)i+1);
+        if (id==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            double *v=store->values(work,id,(pe_value_array_t)kind,NULL);
+            CHECK(v!=NULL,"reset history");
+            if (v) memset(v,0,4*sizeof(*v));
+        }
+    }
+    CHECK(!lock_target(store,fresh),"fresh lock");
+    CHECK(!pe_traversal_ctx_init(&fresh_ctx,&game) &&
+          !pe_traversal_ctx_set_storage(&fresh_ctx,store,fresh),"fresh context");
+    if (!fresh_ctx.initialized) goto done;
+    CHECK(!advance(store,work,&work_ctx,1,100) &&
+          !advance(store,fresh,&fresh_ctx,1,100),"clean re-solves");
+    compare_stores(store,work,fresh);
+    CHECK(!persist->save(NULL,&target,&config,store,work,100) &&
+          !persist->load(NULL,&source,&config,store,restored,&iteration) && iteration==100,
+          "save and reload");
+    CHECK(!pe_traversal_ctx_init(&restored_ctx,&game) &&
+          !pe_traversal_ctx_set_storage(&restored_ctx,store,restored),"restored context");
+    if (!restored_ctx.initialized) goto done;
+    CHECK(!advance(store,work,&work_ctx,101,1) &&
+          !advance(store,restored,&restored_ctx,101,1),"resume");
+    compare_stores(store,work,restored);
+    /* Failed traversal produces no committed update. */
+    cancel_terminal=1;
+    {
+        pe_update_batch_t batch={0};
+        CHECK(!ops->begin_iteration(&restored_ctx,102),"cancel begin");
+        CHECK(ops->run_iteration(&restored_ctx,&batch)!=0,"cancel propagated");
+        pe_update_batch_destroy(&batch);
+    }
+    cancel_terminal=0;
+    compare_stores(store,work,restored);
+    {
+        const double *v=store->values_const(base,store->find(base,key(root,NULL)),PE_VALUES_AVERAGE,NULL);
+        CHECK(v && !memcmp(saved,v,sizeof(saved)),"baseline unchanged");
+    }
+done:
+    cancel_terminal=0;
+    pe_traversal_ctx_destroy(&base_ctx); pe_traversal_ctx_destroy(&work_ctx);
+    pe_traversal_ctx_destroy(&fresh_ctx); pe_traversal_ctx_destroy(&restored_ctx);
+    if (base) store->destroy(base);
+    if (work) store->destroy(work);
+    if (fresh) store->destroy(fresh);
+    if (restored) store->destroy(restored);
+    remove(path);
+}
+
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -140,5 +304,6 @@ int main(void)
     CHECK(fabs(ev[1]+7.5)<.051,"B vs LP");
     CHECK(fabs(ev[2]+5)<.051,"C vs LP");
     CHECK(ev[1]-ev[0]<-2.4,"lock propagates to root");
+    lifecycle(game,root);
     return failures?1:0;
 }

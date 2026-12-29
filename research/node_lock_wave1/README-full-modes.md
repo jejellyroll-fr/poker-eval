@@ -84,3 +84,7 @@ the B opponent at every decision and requires the OOP gain to be at most
 0.05 BB. The independent evaluator checks root values against the LP,
 the B path reach, unlocked root updates and the absence of locked regret
 updates. This test covers the restricted public cards and no-raise tree.
+It also clones a baseline checkpoint, runs a river-only solve without
+changing the ancestor, resets the accumulated history, compares a clean
+flop re-solve, saves and reloads the result, and checks cancellation without
+committing partial updates. The baseline remains unchanged.
