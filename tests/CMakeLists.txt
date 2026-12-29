@@ -1037,6 +1037,11 @@ set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysi
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_preflop_transfer_continuation_oracle
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_preflop_transfer_continuation.py)
+    set_tests_properties(pe_preflop_transfer_continuation_oracle PROPERTIES
+        LABELS "solver;analysis;preflop;issue459" TIMEOUT 30)
     add_test(NAME pe_solver_batch_orchestrator
         COMMAND Python3::Interpreter
             ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)

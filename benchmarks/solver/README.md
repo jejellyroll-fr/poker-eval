@@ -93,6 +93,23 @@ its `conditional_history_reach` now comes from exact range-and-policy
 enumeration, while the manifest estimate is preserved separately as a
 reference field.
 
+For small synthetic target trees, `preflop_transfer_continuation.py` provides
+an independent exact continuation evaluator. It takes weighted hidden deals,
+terminal focal-player utilities, information-set policies for the native target
+and frozen opponents, and explicit source-to-target action mappings at each
+focal information set. It evaluates both policies in the same target tree.
+Missing mappings on reachable focal continuations are rejected. The evaluator
+checks information-set consistency and perfect recall and enforces a node
+budget. Its rational results cover only the supplied finite tree. The active
+multiway campaign does not export the full continuation policies needed to run
+this oracle, so its local EV results remain local.
+
+Run the oracle fixtures with
+`python3 benchmarks/solver/test_preflop_transfer_continuation.py`.
+The hidden-deal fixture demonstrates that matching root actions can still
+produce different values after a later decision. This is a fixed-opponent
+comparison, without a best-response or population certificate.
+
 ## Splash sensitivity (#586)
 
 `pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
