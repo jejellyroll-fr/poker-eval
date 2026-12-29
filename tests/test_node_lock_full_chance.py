@@ -43,6 +43,13 @@ class FullChanceTests(unittest.TestCase):
         self.assertEqual(forward["target_turn_chance"], 1)
         self.assertEqual(reverse["target_turn_chance"], 0)
 
+    def test_fixture_identity_includes_streets_and_decimal_locks(self):
+        a = evaluate_full((0.8, 0.2), ("2d",), ("3d",))
+        b = evaluate_full((F(4, 5), F(1, 5)), ("2d",), ("3d",))
+        reverse = evaluate_full((0.8, 0.2), ("3d",), ("2d",))
+        self.assertEqual(a, b)
+        self.assertNotEqual(a["fixture_sha256"], reverse["fixture_sha256"])
+
     def test_invalid_inputs(self):
         for locks in ((0,), (0, 2), (-1, 0)):
             with self.assertRaises(ValueError):

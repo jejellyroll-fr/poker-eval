@@ -13,16 +13,28 @@ from .plo4 import DECK, FLOP, shares
 from .plo4_vector_control import HANDS
 
 
-def fixture_digest(locks):
-    specification = {"schema": "plo4-full-chance-control/v1", "flop": FLOP,
+POT_BB = F(10)
+SUNK_BB = F(5)
+STACK_BB = F(130)  # Effective chips behind, sufficient for three pot bets.
+OPEN_POLICY = (F(1, 4), F(3, 4))
+FACING_POLICY = (F(2, 5), F(3, 5))
+
+
+def fixture_digest(locks, turns=None, rivers=None):
+    specification = {"schema": "plo4-full-chance-control/v2", "flop": FLOP,
                      "hands": HANDS, "prior": "uniform_disjoint_pairs",
+                     "turns": turns if turns is not None else "full_deck",
+                     "rivers": rivers if rivers is not None else "full_deck",
                      "chance": "uniform_legal_ordered_turn_river",
                      "actions": "check_pot_fold_call_no_raise",
-                     "policy": "check=1/4,3/4;fold=2/5,3/5",
+                     "open_policy": tuple(map(str, OPEN_POLICY)),
+                     "facing_policy": tuple(map(str, FACING_POLICY)),
                      "lock": "oop:check-check/check-check/check-bet:turn=2d",
                      "fold_probabilities": tuple(map(str, locks)),
-                     "pot_bb": 10, "stacks": "unbounded_in_fixture", "rake": 0,
-                     "utility": "net_bb_after_equal_5bb_sunk_contributions"}
+                     "pot_bb": str(POT_BB), "sunk_bb": str(SUNK_BB),
+                     "stacks_behind_bb": [str(STACK_BB)] * 2, "rake": 0,
+                     "sizing": "pot_before_bet_capped_by_effective_stack",
+                     "utility": "net_bb_after_equal_sunk_contributions"}
     return hashlib.sha256(json.dumps(specification, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -30,21 +42,24 @@ def deal_value(i, j, share, target_turn, locks, forced=None):
     """Evaluate one deal. Policies depend on the public line and own hand."""
     def close(street, pot, spent, history):
         if street == 2:
-            return share * pot - spent[0] - 5
+            return share * pot - spent[0] - SUNK_BB
         return visit(street + 1, 0, 0, 0, pot, spent, history)
 
     def visit(street, actor, checks, owed, pot, spent, history):
         if owed:
-            fold = pot - spent[0] - 5 if actor == 1 else -spent[0] - 5
+            fold = pot - spent[0] - SUNK_BB if actor == 1 else -spent[0] - SUNK_BB
             paid = list(spent)
             paid[actor] += owed
             q = (fold, close(street, pot + owed, tuple(paid), history + ("call",)))
         else:
             paid = list(spent)
-            paid[actor] += pot
+            bet_size = min(pot, STACK_BB - spent[actor], STACK_BB - spent[1 - actor])
+            if bet_size <= 0:
+                return close(street, pot, spent, history)
+            paid[actor] += bet_size
             check = (close(street, pot, spent, history + ("check",)) if checks else
                      visit(street, 1 - actor, 1, 0, pot, spent, history + ("check",)))
-            bet = visit(street, 1 - actor, 0, pot, 2 * pot, tuple(paid), history + ("bet",))
+            bet = visit(street, 1 - actor, 0, bet_size, pot + bet_size, tuple(paid), history + ("bet",))
             q = (check, bet)
         if street == 0 and not history and forced is not None:
             return q[forced]
@@ -52,10 +67,10 @@ def deal_value(i, j, share, target_turn, locks, forced=None):
             probability = locks[i]
         else:
             combo = i if actor == 0 else j
-            probability = ((F(1, 4), F(3, 4)) if not owed else (F(2, 5), F(3, 5)))[combo]
+            probability = (OPEN_POLICY if not owed else FACING_POLICY)[combo]
         return probability * q[0] + (1 - probability) * q[1]
 
-    return visit(0, 0, 0, 0, F(10), (F(0), F(0)), ())
+    return visit(0, 0, 0, 0, POT_BB, (F(0), F(0)), ())
 
 
 def evaluate_full(locks=(F(4, 5), F(1, 5)), turns=None, rivers=None):
@@ -64,7 +79,7 @@ def evaluate_full(locks=(F(4, 5), F(1, 5)), turns=None, rivers=None):
     Optional card subsets reproduce the older restricted control. Each pair's
     outcome counts are grouped by target-turn flag and showdown share.
     """
-    locks = tuple(map(F, locks))
+    locks = tuple(F(str(value)) for value in locks)
     if len(locks) != 2 or any(p < 0 or p > 1 for p in locks):
         raise ValueError("two fold probabilities in [0, 1] required")
     for subset in (turns, rivers):
@@ -107,9 +122,26 @@ def evaluate_full(locks=(F(4, 5), F(1, 5)), turns=None, rivers=None):
     return {"root_oop_ev_bb": root, "root_action_values_by_oop_hand_bb": root_by_hand,
             "ordered_deals": deals, "turn_counts_by_pair": counts,
             "target_turn_chance": target_mass, "target_decision_reach": target_reach,
-            "fixture_sha256": fixture_digest(locks)}
+            "fixture_sha256": fixture_digest(locks, turns, rivers)}
 
 
 if __name__ == "__main__":
-    print(json.dumps({"scope": "fixed profile, full deck, restricted betting",
-                      "results": evaluate_full()}, default=str, indent=2))
+    import argparse
+    from pathlib import Path
+    import tempfile
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path)
+    args = parser.parse_args()
+    output = args.output_dir or Path(tempfile.mkdtemp(prefix="plo4-full-chance-"))
+    output.mkdir(parents=True, exist_ok=True)
+    artifact = output / "report.json"
+    if artifact.exists():
+        parser.error("report.json already exists")
+    try:
+        report = {"scope": "fixed profile, full deck, restricted betting",
+                  "status": "ok", "results": evaluate_full()}
+    except ValueError as error:
+        report = {"status": "refused", "reason": str(error)}
+    artifact.write_text(json.dumps(report, default=str, indent=2) + "\n")
+    print(artifact)
+    raise SystemExit(0 if report["status"] == "ok" else 2)
