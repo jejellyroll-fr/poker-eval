@@ -5,7 +5,9 @@ import hashlib
 import json
 import math
 import os
+import re
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from native_process import NativeProcessError, strict_json, verified_reference_lane
@@ -82,6 +84,8 @@ def _verify_projection(raw: bytes, manifest: dict) -> dict:
         if any(not isinstance(row[k], str) or not row[k] or chr(0) in row[k]
                for k in ("board", "range0", "range1")):
             raise ValueError("invalid board or ranges")
+        if any(row[k].startswith("@") for k in ("range0", "range1")):
+            raise ValueError("file-backed ranges are prohibited")
     if seen != DEVELOPMENT_IDS:
         raise ValueError("missing development identity")
     return document
@@ -124,10 +128,20 @@ def _validate_outputs(files: list[Path], row: dict) -> dict[str, str]:
         cards = value.replace(",", "")
         if "".join(sorted(cards[i:i + 2] for i in range(0, len(cards), 2))) != board:
             raise ValueError("native output board mismatch")
-    if (not tree.get("tree_hash") or tree["tree_hash"] != profile.get("tree_hash")
-            or not isinstance(tree.get("ranges"), list) or len(tree["ranges"]) != 2
-            or any(not isinstance(item, dict) for item in tree["ranges"])
-            or [r.get("hash") for r in tree["ranges"]] != profile.get("range_hashes")
+    tree_hash = tree.get("tree_hash")
+    range_hashes = ([r.get("hash") for r in tree["ranges"]]
+                    if isinstance(tree.get("ranges"), list)
+                    and all(isinstance(r, dict) for r in tree["ranges"]) else None)
+    def valid_hash(value):
+        return isinstance(value, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None
+
+    report_tree = report.get("tree")
+    if (not valid_hash(tree_hash) or not isinstance(report_tree, dict)
+            or report_tree.get("hash") != tree_hash
+            or not range_hashes or len(range_hashes) != 2 or not all(map(valid_hash, range_hashes))
+            or report.get("range_hashes") != range_hashes
+            or tree_hash != profile.get("tree_hash")
+            or range_hashes != profile.get("range_hashes")
             or report.get("seed") != row["seed"]
             or report.get("first_to_act") != row["first_to_act"]
             or any(report.get(k) != row[k] for k in ("pot", "stack", "big_blind"))
@@ -136,6 +150,26 @@ def _validate_outputs(files: list[Path], row: dict) -> dict[str, str]:
             or tree.get("first_to_act") != row["first_to_act"]):
         raise ValueError("inconsistent native output identities")
     return {path.name: digest(data) for path, data in zip(files, captured)}
+
+
+@contextmanager
+def _publication_lock(path: Path):
+    """Keep the lock inode stable across publishers; the OS releases it on exit."""
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        if os.name == "nt":
+            import msvcrt
+            if os.fstat(fd).st_size == 0:
+                os.write(fd, b"0")
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+    finally:
+        os.close(fd)
 
 
 def _run_reference(raw: bytes, manifest: dict, binary: bytes, destination: Path) -> dict:
@@ -164,13 +198,10 @@ def _run_reference(raw: bytes, manifest: dict, binary: bytes, destination: Path)
                   "candidate_economic_ev_permitted": False, "records": records}
         (stage / "manifest.json").write_text(json.dumps(report, sort_keys=True) + "\n",
                                              encoding="utf-8")
-        # An exclusive sibling lock prevents concurrent publishers using this API.
+        # The lock file persists so concurrent publishers always lock the same inode.
         lock = destination.with_name(destination.name + ".lock")
-        lock.mkdir(mode=0o700)
-        try:
+        with _publication_lock(lock):
             if destination.exists() or destination.is_symlink():
                 raise FileExistsError("reference destination already exists")
             os.rename(stage, destination)
-        finally:
-            lock.rmdir()
     return report

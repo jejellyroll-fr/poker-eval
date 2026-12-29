@@ -115,6 +115,45 @@ class ReferenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "source identity"):
                     runner.load_reference()
 
+    def test_isolated_worker_uses_captured_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sources = {
+                "native_process.py": b"VALUE = 'verified'\n",
+                "prospective_reference_r2.py": (
+                    b"from native_process import VALUE\n"
+                    b"def _run_reference(*args): return {'value': VALUE}\n"
+                ),
+            }
+            for name, source in sources.items():
+                (root / name).write_bytes(source)
+            pins = {name: r2.digest(source) for name, source in sources.items()}
+            projection = root / "projection.json"
+            binary = root / "binary"
+            projection.write_bytes(b"synthetic")
+            binary.write_bytes(b"synthetic")
+            destination = root / "output"
+            with (patch.object(runner, "ROOT", root),
+                  patch.object(runner, "PINNED_SOURCES", pins),
+                  patch.object(runner, "PRODUCTION_PROJECTION_SHA256", "a" * 64),
+                  patch.object(runner, "PROJECTION", projection),
+                  patch.object(runner, "OUTPUT", destination)):
+                captured = runner.load_reference()
+                (root / "native_process.py").write_text("raise RuntimeError('stale')", encoding="utf-8")
+                with patch.object(runner, "load_reference", return_value=captured):
+                    self.assertEqual(runner.run_reference_r2(projection, binary, destination),
+                                     {"value": "verified"})
+
+    def test_publication_lock_can_be_reacquired(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lock = Path(temp) / "output.lock"
+            with r2._publication_lock(lock):
+                with self.assertRaises(OSError):
+                    with r2._publication_lock(lock):
+                        self.fail("concurrent lock acquired")
+            with r2._publication_lock(lock):
+                self.assertTrue(lock.is_file())
+
     def test_pinned_bytes_and_single_decode(self):
         _, raw, manifest = fixture()
         self.assertEqual(len(r2._verify_projection(raw, manifest)["contexts"]), 4)
@@ -140,6 +179,8 @@ class ReferenceTests(unittest.TestCase):
             lambda d: d["contexts"][0].update(seed=float("nan")),
             lambda d: d["contexts"][0].update(seed=True),
             lambda d: d["contexts"][0].update(pot=-1),
+            lambda d: d["contexts"][0].update(range0="@/tmp/range.txt"),
+            lambda d: d["contexts"][0].update(range1="@relative.txt"),
             lambda d: d["contexts"][0]["solver"].update(iterations=0),
             lambda d: d["contexts"][0].update(invested=[0, 1]),
             lambda d: d["contexts"].__setitem__(0, copy.deepcopy(d["contexts"][1])),
@@ -208,12 +249,13 @@ class ReferenceTests(unittest.TestCase):
                 values = dict(zip(args[::2], args[1::2]))
                 board = values["--board"]
                 tree = {"schema": "pe-plo4-river-tree/v1", "board": board,
-                        "tree_hash": "synthetic-tree", "ranges": [{"hash": "a"}, {"hash": "b"}],
+                        "tree_hash": "sha256:" + "1" * 64, "ranges": [{"hash": "sha256:" + c * 64} for c in "ab"],
                         "pot": 2, "stacks": [10, 10], "big_blind": 1, "first_to_act": 0}
                 profile = {"schema": "pe-plo4-frozen-strategy/v1", "board": board,
-                           "tree_hash": "synthetic-tree", "range_hashes": ["a", "b"]}
+                           "tree_hash": "sha256:" + "1" * 64, "range_hashes": ["sha256:" + c * 64 for c in "ab"]}
                 report = {"schema": "pe-plo4-lane-a/v6", "board": board, "seed": int(values["--seed"]),
-                          "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0}
+                          "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0,
+                          "tree": {"hash": tree["tree_hash"]}, "range_hashes": profile["range_hashes"]}
                 for flag, document in zip(("--tree-manifest", "--frozen-strategy", "--output"),
                                           (tree, profile, report)):
                     Path(values[flag]).write_text(json.dumps(document), encoding="utf-8")
@@ -317,13 +359,15 @@ class ReferenceTests(unittest.TestCase):
         _, raw, manifest = fixture()
         row = r2._verify_projection(raw, manifest)["contexts"][0]
         documents = [
-            {"schema": "pe-plo4-river-tree/v1", "board": row["board"], "tree_hash": "t",
-             "ranges": [{"hash": "a"}, {"hash": "b"}], "pot": 2, "stacks": [10, 10],
+            {"schema": "pe-plo4-river-tree/v1", "board": row["board"], "tree_hash": "sha256:" + "1" * 64,
+             "ranges": [{"hash": "sha256:" + c * 64} for c in "ab"], "pot": 2, "stacks": [10, 10],
              "big_blind": 1, "first_to_act": 0},
-            {"schema": "pe-plo4-frozen-strategy/v1", "board": row["board"], "tree_hash": "t",
-             "range_hashes": ["a", "b"]},
+            {"schema": "pe-plo4-frozen-strategy/v1", "board": row["board"], "tree_hash": "sha256:" + "1" * 64,
+             "range_hashes": ["sha256:" + c * 64 for c in "ab"]},
             {"schema": "pe-plo4-lane-a/v6", "board": row["board"], "seed": row["seed"],
-             "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0},
+             "pot": 2, "stack": 10, "big_blind": 1, "first_to_act": 0,
+             "tree": {"hash": "sha256:" + "1" * 64},
+             "range_hashes": ["sha256:" + c * 64 for c in "ab"]},
         ]
         with tempfile.TemporaryDirectory() as temp:
             paths = [Path(temp) / str(i) for i in range(3)]
@@ -331,7 +375,11 @@ class ReferenceTests(unittest.TestCase):
                 path.write_text(json.dumps(doc))
             self.assertEqual(len(r2._validate_outputs(paths, row)), 3)
             for index, key, value in ((0, "schema", "wrong"), (2, "schema", "wrong"), (1, "tree_hash", "wrong"),
-                                      (2, "seed", -1), (2, "board", "2c3d4h5s7c")):
+                                      (2, "seed", -1), (2, "board", "2c3d4h5s7c"),
+                                      (2, "tree", {"hash": "sha256:" + "2" * 64}),
+                                      (2, "range_hashes", ["sha256:" + c * 64 for c in "ba"]),
+                                      (2, "tree", None), (2, "range_hashes", None),
+                                      (0, "tree_hash", "malformed")):
                 changed = copy.deepcopy(documents[index])
                 changed[key] = value
                 paths[index].write_text(json.dumps(changed))

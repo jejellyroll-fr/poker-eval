@@ -1,8 +1,11 @@
 """Load R2 only after an independent development projection is attested."""
 from __future__ import annotations
 
+import base64
 import hashlib
-import importlib
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,33 +24,64 @@ IDENTITIES = {
 PINNED_SOURCES = {
     "run_prospective_economic_v2_reference_generation.py": IDENTITIES["r1_runner_sha256"],
     "native_process.py": IDENTITIES["launcher_sha256"],
-    "prospective_reference_r2.py": "e53764c72e325a8de66e0ea08d4f578989f3b997e941e8323b29c7de729cac55",
+    "prospective_reference_r2.py": "8b48e9ad8a3a769e6bb5cf67b0241e5ae2418dfe3fa21a5475fad1828e4bd4cf",
 }
 # Set only after independent attestation of the development projection.
 PRODUCTION_PROJECTION_SHA256 = None
 
 
+# The worker executes the exact captured source bytes in a fresh interpreter.
+# Isolated mode and no site initialization prevent ambient module cache and
+# import-path state from substituting a different native_process implementation.
+_WORKER = """
+import base64, json, sys, types
+payload = json.load(sys.stdin)
+for name in ("native_process", "prospective_reference_r2"):
+    source = base64.b64decode(payload["sources"][name])
+    module = types.ModuleType(name)
+    module.__file__ = payload["root"] + "/" + name + ".py"
+    sys.modules[name] = module
+    exec(compile(source, module.__file__, "exec"), module.__dict__)
+from pathlib import Path
+result = sys.modules["prospective_reference_r2"]._run_reference(
+    base64.b64decode(payload["projection"]), payload["manifest"],
+    base64.b64decode(payload["binary"]), Path(payload["destination"]))
+json.dump(result, sys.stdout)
+"""
+
+
 def load_reference():
+    captured = {}
     for filename, expected in PINNED_SOURCES.items():
-        if hashlib.sha256((ROOT / filename).read_bytes()).hexdigest() != expected:
+        source = (ROOT / filename).read_bytes()
+        if hashlib.sha256(source).hexdigest() != expected:
             raise ValueError("R2 source identity mismatch")
+        captured[filename] = source
     if PRODUCTION_PROJECTION_SHA256 is None:
         raise ValueError("independent development projection attestation unavailable")
-    implementation = importlib.import_module("prospective_reference_r2")
-    if not implementation.__file__ or Path(implementation.__file__).resolve() != ROOT / "prospective_reference_r2.py":
-        raise ValueError("R2 implementation path mismatch")
     manifest = dict(IDENTITIES, production_projection_sha256=PRODUCTION_PROJECTION_SHA256,
                     execution_status="NOT EXECUTED", validation_or_final_contexts_permitted=False,
                     candidate_economic_ev_permitted=False)
-    return implementation, manifest
+    return captured, manifest
 
 
 def run_reference_r2(projection: Path, binary: Path, destination: Path):
-    implementation, manifest = load_reference()
+    sources, manifest = load_reference()
     if projection.absolute() != PROJECTION:
         raise ValueError("an independently attested development projection is required")
     if destination.absolute() != OUTPUT:
         raise ValueError("reference output must use the separate R2 destination")
     if projection.is_symlink() or binary.is_symlink():
         raise ValueError("redirected inputs are prohibited")
-    return implementation._run_reference(projection.read_bytes(), manifest, binary.read_bytes(), destination)
+    encode = lambda data: base64.b64encode(data).decode("ascii")
+    payload = {
+        "sources": {name: encode(sources[name + ".py"])
+                    for name in ("native_process", "prospective_reference_r2")},
+        "root": str(ROOT), "manifest": manifest, "destination": str(destination.absolute()),
+        "projection": encode(projection.read_bytes()), "binary": encode(binary.read_bytes()),
+    }
+    child = subprocess.run([sys.executable, "-I", "-S", "-c", _WORKER],
+                           input=json.dumps(payload), capture_output=True, text=True, check=False)
+    if child.returncode:
+        raise ValueError("isolated R2 reference failed: " + child.stderr[-2000:])
+    return json.loads(child.stdout)
