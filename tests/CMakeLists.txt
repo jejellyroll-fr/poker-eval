@@ -793,6 +793,10 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_multiboard_reference
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
+    set_tests_properties(pe_multiboard_reference PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
