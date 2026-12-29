@@ -45,6 +45,12 @@ class FullResponseTests(unittest.TestCase):
                              result["unrestricted_deviation_gain_bb"]["locked"][0] + TOL)
         self.assertFalse(result["equilibrium_certified"])
 
+    def test_restricted_chance_mass_and_card_removal(self):
+        deals = deals_for(TURNS, RIVERS)
+        self.assertAlmostEqual(sum(deal[5] for deal in deals), 1.0)
+        self.assertTrue(all(turn != river and weight > 0
+                            for _, _, turn, river, _, weight in deals))
+
     def test_unreachable_lock_and_invalid_inputs(self):
         deals = deals_for(("2s",), RIVERS)
         for player in (None, 0, 1):
