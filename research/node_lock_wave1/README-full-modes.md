@@ -40,6 +40,20 @@ bounded research reference and does not certify the production traversal,
 general PLO4, raise rights or a native full-deck solve.
 
 The initial full-deck run reached the HiGHS time limit and returned a
-refusal. The full-deck equilibrium remains unverified. The restricted tests
-exercise the same LP and compare fixed-profile values and legal responses
-against the separate tree evaluator.
+refusal. For full chance, use the iterative reference instead
+
+```sh
+python -m research.node_lock_wave1.plo4_full_cfr --full-deck --iterations 1000 --tolerance 0.01 --output-dir /tmp/plo4-cfr-full
+python -m unittest tests.test_plo4_full_cfr -v
+```
+
+CFR+ averages realization plans with linear iteration weights. Each
+best response is computed by backward traversal of own sequences, with
+hidden chance and opponent reach already aggregated in the payoff
+gradient. Locked rows use their declared probabilities and receive no
+regret updates. The A/B gap is the sum of legal unilateral gains, using
+the lock for B. C freezes the B opponent and computes an unrestricted
+OOP response. The CLI returns an unsuccessful status if the requested
+gap is not reached. Restricted tests compare the backward response and
+the iterative result with the LP, and the LP with the separate tree
+evaluator. Full chance retains the same bounded hands and betting rules.

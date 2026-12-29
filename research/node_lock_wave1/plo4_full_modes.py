@@ -93,6 +93,15 @@ class FullGame(Game):
             yield weight, build(self.tree)
 
 
+def specification(turns=None, rivers=None):
+    return {"flop": FLOP, "hands": HANDS, "turns": turns or "full_deck",
+            "rivers": rivers or "full_deck", "chance": "uniform disjoint pairs, then legal cards",
+            "actions": "check, pot, fold, call; no raises",
+            "pot_bb": str(POT_BB), "stack_bb": str(STACK_BB), "sunk_bb": str(SUNK_BB),
+            "rake": 0, "lock_history": HISTORY, "lock_turn": "2d",
+            "fold_by_oop_hand": [0.8, 0.2], "utility": "net bb after equal sunk contributions"}
+
+
 def solve(turns=None, rivers=None, details=False):
     import numpy as np
     import scipy
@@ -152,12 +161,7 @@ def solve(turns=None, rivers=None, details=False):
     c, ci = report(xc, yb, flows[0], None)
     if abs(c["root_oop_ev_bb"] - br) > TOL:
         raise ArithmeticError("frozen opponent response mismatch")
-    spec = {"flop": FLOP, "hands": HANDS, "turns": turns or "full_deck",
-            "rivers": rivers or "full_deck", "chance": "uniform disjoint pairs, then legal cards",
-            "actions": "check, pot, fold, call; no raises",
-            "pot_bb": str(POT_BB), "stack_bb": str(STACK_BB), "sunk_bb": str(SUNK_BB),
-            "rake": 0, "lock_history": HISTORY, "lock_turn": "2d",
-            "fold_by_oop_hand": [0.8, 0.2], "utility": "net bb after equal sunk contributions"}
+    spec = specification(turns, rivers)
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     result = {"schema": "plo4-full-modes/v1", "fixture_sha256": digest,
               "specification": spec, "scipy_version": scipy.__version__, "tolerance_bb": TOL,
