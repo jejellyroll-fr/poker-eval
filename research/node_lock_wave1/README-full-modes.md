@@ -76,3 +76,11 @@ and its OOP root value is about 2.50 BB lower than A. The test compares A/B/C
 against the independent sequence-form LP. The swapped ranges and restricted
 public cards define a different game. `--full-deck` can also be combined with
 `--swap-seats`, with its own convergence and reach checks.
+
+The native full-vector traversal also runs A/B/C on this swapped restricted
+fixture. Build and run `test_plo4_multistreet_abc` through CTest. A and B
+require both admissible unilateral gains to be at most 0.05 BB. C freezes
+the B opponent at every decision and requires the OOP gain to be at most
+0.05 BB. The independent evaluator checks root values against the LP,
+the B path reach, unlocked root updates and the absence of locked regret
+updates. This test covers the restricted public cards and no-raise tree.
