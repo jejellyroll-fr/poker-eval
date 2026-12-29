@@ -178,7 +178,9 @@ int main(void)
     }
     CHECK(pe_traversal_ctx_init(&ctx,&game)==0,"context init");
     CHECK(pe_traversal_ctx_set_storage(&ctx,store,storage)==0,"storage attach");
-    /* Third case fixes different probabilities for each private combo.
+    /* Root traversal deltas are scaled by the two equally weighted opponent
+     * combos, so their action differences are compared with 2 * qdiff.
+     * Third case fixes different probabilities for each private combo.
      * Exact independent values come from plo4_vector_control.evaluate. */
     const double folds[][2]={{.5,.5},{.8,.8},{.8,.2}};
     const double expected[]={15.83603515625,15.77451171875,15.8931640625};
