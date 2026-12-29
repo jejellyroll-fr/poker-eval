@@ -33,7 +33,7 @@ class Decision:
     ev: tuple | None = None  # action EVs in the identity's utility units
     textures: tuple = ()
     quality: tuple = ()
-    sampled: bool = False
+    sampled: bool | None = None  # None means coverage was not declared
 
 
 def _cards(cards):
@@ -122,10 +122,10 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
                       "frequencies": row.frequencies, "ev": row.ev,
                       "textures": row.textures, "quality": row.quality,
                       "sampled": row.sampled})
-    for key, (_, mass) in targets.items():
+    for key, (board, mass) in targets.items():
         if key not in seen:
             censored.append(mass)
-            missing_rows.append({"id": key, "board": board, "target_mass": mass})
+            missing_rows.append({"id": key, "board": board, "target_mass": mass, "reason": "missing_record"})
     exposure = fsum(row["exposure"] for row in local)
     local.sort(key=lambda row: row["id"])
     actions = semantics[5]
@@ -139,7 +139,9 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
     warnings = []
     if excluded or censored:
         warnings.append("incomplete_target_coverage")
-    if any(row["sampled"] for row in local):
+    if any(row["sampled"] is None for row in local):
+        warnings.append("unknown_policy_coverage")
+    if any(row["sampled"] is True for row in local):
         warnings.append("sampled_policy_coverage")
     if exposure and ev is None:
         warnings.append("missing_ev")
@@ -148,7 +150,8 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
     return {"schema": "pe-reach-report/v1", "weight_definition": "target_mass * conditional_reach",
             "expected_mass": expected, "completed_mass": fsum(completed),
             "excluded_mass": {k: fsum(v) for k, v in sorted(excluded.items())},
-            "censored_mass": fsum(censored), "exposure": exposure,
+            "censored_mass": fsum(censored), "censored_mass_by_reason": {"missing_record": fsum(censored)},
+            "exposure": exposure,
             "frequencies": frequencies, "ev": ev, "warnings": warnings,
             "certified": False, "rows": local,
             "excluded": sorted(rejected_rows, key=lambda row: row["id"]),

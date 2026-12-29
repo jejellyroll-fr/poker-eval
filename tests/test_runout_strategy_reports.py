@@ -87,6 +87,28 @@ class RunoutReports(unittest.TestCase):
         report = flop_jobs_report({"a": (a, 1)}, self.flop_identity, [("a", invalid)])
         self.assertEqual(report["excluded_mass"], {"invalid_policy": 1})
 
+    def test_missing_boards_and_unknown_coverage(self):
+        a, b = self.board, (0, 13, 27)
+        targets = {"a": (a, 1), "b": (b, 3)}
+        empty = flop_jobs_report(targets, self.flop_identity, [])
+        self.assertEqual([r["board"] for r in empty["censored"]], [a, b])
+        self.assertEqual(empty["censored_mass_by_reason"], {"missing_record": 4})
+        partial = flop_jobs_report(targets, self.flop_identity, [("a", self.row(a))])
+        self.assertEqual(partial["censored"][0]["board"], b)
+        self.assertIn("unknown_policy_coverage", partial["warnings"])
+
+    def test_ordered_turn_river_aggregation(self):
+        board = (0, 13, 27, 40)
+        template = replace(self.identity, board=board, street="river")
+        dead = tuple(range(1, 13))
+        legal = [c for c in range(52) if c not in board and c not in dead]
+        rows = [(c, self.row(board + (c,), freq=(i + 1) / 100, reach=0.5))
+                for i, c in enumerate(legal)]
+        report = next_card_report(board, dead, template, rows)
+        self.assertAlmostEqual(report["frequencies"][1], (len(legal) + 1) / 200)
+        self.assertAlmostEqual(report["exposure"], 0.5)
+        self.assertEqual(report["censored_mass"], 0)
+
     def test_serial_parallel_equivalence(self):
         targets = {str(i): ((i, 13 + i, 26 + i), i + 1) for i in range(8)}
         def produce(item):
