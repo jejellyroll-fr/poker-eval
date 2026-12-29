@@ -189,6 +189,12 @@ int enumExhaustive_eedc_omaha_opt(enum_game_t game, StdDeck_CardMask pockets[],
                                   StdDeck_CardMask board, StdDeck_CardMask dead,
                                   int npockets, int nboard, int orderflag,
                                   enum_result_t *result) {
+  /* A dense ordering histogram per worker can exhaust memory. The general
+   * EEDC path accumulates ordered results directly into the destination. */
+  if (orderflag)
+    return enumExhaustive_eedc(game, pockets, board, dead, npockets, nboard,
+                               orderflag, result);
+
   if (game != game_omaha && game != game_omaha8 && game != game_omaha5 &&
       game != game_omaha6 && game != game_omaha85 && game != game_omaha86) {
     // Fallback pour les autres jeux

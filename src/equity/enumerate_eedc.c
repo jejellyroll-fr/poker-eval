@@ -567,21 +567,6 @@ static void eedc_result_merge(enum_result_t *dst, const enum_result_t *src)
             }
         }
     }
-    if (dst->ordering && src->ordering && dst->ordering->mode == src->ordering->mode)
-    {
-        for (unsigned i = 0; i < dst->ordering->nentries; ++i)
-            dst->ordering->hist[i] += src->ordering->hist[i];
-    }
-}
-
-/* Preserve the worker's histogram allocation between board chunks. */
-static void eedc_result_reset(enum_result_t *res, enum_game_t game, int npockets)
-{
-    enum_ordering_t *ordering = res->ordering;
-    if (ordering)
-        memset(ordering->hist, 0, ordering->nentries * sizeof(*ordering->hist));
-    eedc_result_prepare(res, game, npockets);
-    res->ordering = ordering;
 }
 
 static void eedc_canonicalizer_init(eedc_canonicalizer_t *canon, int ndeck)
@@ -826,7 +811,7 @@ static void eedc_process_board_chunk(const StdDeck_CardMask *boards,
     for (int t = 0; t < worker_count; ++t)
     {
         eedc_result_merge(result, &thread_results[t]);
-        eedc_result_reset(&thread_results[t], result->game, result->nplayers);
+        eedc_result_prepare(&thread_results[t], result->game, result->nplayers);
     }
 }
 
@@ -848,20 +833,16 @@ static int eedc_enumerate_board_slices(int *deck,
     if (ndeck < n_needed)
         return 1;
 
-    int worker_count = eedc_resolve_worker_count(total_boards);
-    enum_result_t *thread_results = (enum_result_t *)calloc(worker_count, sizeof(enum_result_t));
-    if (!thread_results)
+    /* Ordering histograms can be several GiB. Evaluate directly into the
+       destination to avoid allocating and clearing one per worker per chunk. */
+    int worker_count = result->ordering ? 0 : eedc_resolve_worker_count(total_boards);
+    enum_result_t *thread_results = worker_count ? (enum_result_t *)calloc(worker_count, sizeof(enum_result_t)) : NULL;
+    if (worker_count && !thread_results)
         return 1;
     for (int t = 0; t < worker_count; ++t)
     {
         eedc_result_prepare(&thread_results[t], result->game, result->nplayers);
-        if (result->ordering && enumResultAlloc(&thread_results[t], result->nplayers,
-                                               result->ordering->mode))
-        {
-            for (int j = 0; j < t; ++j) enumResultFree(&thread_results[j]);
-            free(thread_results);
-            return 1;
-        }
+
     }
 
     int chunk_size = eedc_get_chunk_size();
@@ -894,6 +875,11 @@ static int eedc_enumerate_board_slices(int *deck,
         StdDeck_CardMask_OR(fullBoard, board, sharedCards);
         if (!eedc_canonicalizer_accept(&canon, fullBoard))
             continue;
+        if (result->ordering)
+        {
+            eval_fn(fullBoard, userdata, result);
+            continue;
+        }
         chunk_boards[chunk_count++] = fullBoard;
         if (chunk_count == chunk_size)
         {
