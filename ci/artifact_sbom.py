@@ -107,12 +107,23 @@ def archive_files(path):
     return sorted(result)
 
 
-def make_sbom(artifact, package_name=None, created=None, require_notices=False):
+def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None):
     artifact = Path(artifact)
     payload = artifact.read_bytes()
     package_name = package_name or artifact.name
     created = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = archive_files(artifact)
+    if notice_root is not None:
+        # Compare actual regular-file bytes with the declared reference set.
+        # Presence alone cannot detect empty, stale, or substituted notices.
+        for required in ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
+            matches = [(name, content, kind) for name, content, kind, _ in entries
+                       if PurePosixPath(name).name == required]
+            if len(matches) != 1 or matches[0][2] is not None:
+                raise ValueError(f"artifact must contain exactly one regular notice: {required}")
+            reference = (Path(notice_root) / required).read_bytes()
+            if not reference or matches[0][1] != reference:
+                raise ValueError(f"artifact notice differs from reference: {required}")
     if require_notices:
         present = {PurePosixPath(name).name for name, *_ in entries}
         missing = {"LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"} - present
@@ -188,8 +199,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="SPDX JSON output path")
     parser.add_argument("--name", help="package name in the SBOM (defaults to archive filename)")
     parser.add_argument("--require-notices", action="store_true", help="require both license texts and third-party notices in the archive")
+    parser.add_argument("--notice-root", type=Path, help="compare required notices with reference files in this directory")
     args = parser.parse_args()
-    sbom = make_sbom(args.artifact, args.name, require_notices=args.require_notices)
+    sbom = make_sbom(args.artifact, args.name, require_notices=args.require_notices,
+                     notice_root=args.notice_root)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote SPDX 2.3 SBOM for {args.artifact}: {len(sbom['files'])} archive files, licenses unresolved.")

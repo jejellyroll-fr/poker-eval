@@ -439,6 +439,28 @@ class LicensingInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing required license/notice files"):
                 make_sbom(artifact, require_notices=True)
 
+    def test_artifact_notice_bytes_match_reference(self):
+        names = ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in names:
+                (root / name).write_bytes(("reference " + name).encode())
+            artifact = root / "fixture.zip"
+            for changed in (None, "LICENCE", "THIRD_PARTY_NOTICES.md"):
+                with zipfile.ZipFile(artifact, "w") as archive:
+                    for name in names:
+                        content = b"" if name == changed else (root / name).read_bytes()
+                        archive.writestr("licenses/" + name, content)
+                if changed is None:
+                    self.assertEqual(len(make_sbom(artifact, notice_root=root)["files"]), 3)
+                else:
+                    with self.assertRaisesRegex(ValueError, "notice differs from reference: " + changed):
+                        make_sbom(artifact, notice_root=root)
+            with zipfile.ZipFile(artifact, "a") as archive:
+                archive.writestr("other/LICENSE", b"duplicate")
+            with self.assertRaisesRegex(ValueError, "exactly one regular notice: LICENSE"):
+                make_sbom(artifact, notice_root=root)
+
     def test_artifact_sbom_reads_debian_package_files(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.deb"
