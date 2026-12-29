@@ -3,6 +3,7 @@
  * Reference: research/node_lock_wave1/plo4_vector_control.py.
  */
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
 #include <stdio.h>
@@ -40,6 +41,7 @@ typedef struct node {
 static node nodes[50000];
 static int used;
 static double shares[2][2][2][2], lock_fold[2];
+static int fail_terminal;
 static node *alloc_node(void)
 {
     if (used >= (int)(sizeof(nodes)/sizeof(nodes[0]))) { fprintf(stderr,"node overflow\n"); exit(2); }
@@ -124,7 +126,7 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
                     uint8_t players,void *u)
 {
     const node *n=s; (void)u;
-    if (players!=2) return -1;
+    if (players!=2 || fail_terminal) return -1;
     for (int p=0;p<2;++p) for (int i=0;i<2;++i) {
         double mass=0,val=0;
         for (int j=0;j<2;++j) {
@@ -137,6 +139,158 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
         v[p].v[i]=mass>0?val/mass:0;
     }
     return 0;
+}
+
+static int set_locks(const pe_storage_ops_t *store, void *storage, double a, double b)
+{
+    lock_fold[0]=a; lock_fold[1]=b;
+    for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)i+1,2,2,PE_STREET_UNKNOWN);
+        double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        if (!v) return -1;
+        v[0]=a; v[1]=b; v[2]=1-a; v[3]=1-b;
+        if (store->set_flags(storage,id,PE_INFOSET_LOCKED,0)) return -1;
+    }
+    return 0;
+}
+
+static int iterate_game(pe_vector_game_t game, const pe_storage_ops_t *store,
+                        void *storage, unsigned iteration)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    int rc=-1;
+    if (pe_traversal_ctx_init(&ctx,&game) || pe_traversal_ctx_set_storage(&ctx,store,storage))
+        goto done;
+    if (ops->begin_iteration(&ctx,iteration) || ops->run_iteration(&ctx,&batch) ||
+        ops->end_iteration(&ctx,iteration)) goto done;
+    for (size_t j=0;j<batch.soa.group_count;++j) {
+        pe_update_group_t g=batch.soa.groups[j];
+        size_t count=(size_t)g.actions*g.combos;
+        double *v=store->values(storage,g.infoset,PE_VALUES_REGRET,NULL);
+        if (!v) goto done;
+        for (size_t k=0;k<count;++k) v[k]+=batch.soa.deltas[g.offset+k];
+        v=store->values(storage,g.infoset,PE_VALUES_AVERAGE,NULL);
+        if (!v) goto done;
+        for (size_t k=0;k<count;++k) v[k]+=batch.soa.average_deltas[g.offset+k];
+    }
+    rc=0;
+done:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    return rc;
+}
+
+static int snapshot(const pe_storage_ops_t *store, void *storage, uint64_t k, double out[8])
+{
+    pe_infoset_id_t id=store->find(storage,k);
+    if (id==PE_INFOSET_ID_INVALID) return -1;
+    const double *v=store->values_const(storage,id,PE_VALUES_REGRET,NULL);
+    if (!v) return -1;
+    memcpy(out,v,4*sizeof(double));
+    v=store->values_const(storage,id,PE_VALUES_AVERAGE,NULL);
+    if (!v) return -1;
+    memcpy(out+4,v,4*sizeof(double));
+    return 0;
+}
+
+static void reset_history(const pe_storage_ops_t *store, void *storage)
+{
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        pe_infoset_id_t id=store->find(storage,(uint64_t)i+1);
+        if (id==PE_INFOSET_ID_INVALID) continue;
+        double *v=store->values(storage,id,PE_VALUES_REGRET,NULL);
+        CHECK(v!=NULL,"reset regret");
+        if (v) memset(v,0,4*sizeof(double));
+        v=store->values(storage,id,PE_VALUES_AVERAGE,NULL);
+        CHECK(v!=NULL,"reset average");
+        if (v) memset(v,0,4*sizeof(double));
+    }
+}
+
+static void check_lifecycle(pe_vector_game_t game)
+{
+    const pe_storage_ops_t *store=pe_storage_ram_ops();
+    const pe_persist_ops_t *persist=pe_persist_checkpoint_ops();
+    const char *path="test_plo4_multistreet_vector_checkpoint.bin";
+    pe_persist_target_t target={path,789u,2u,NULL,0u};
+    pe_persist_source_t source={path,789u,2u,NULL,0u,NULL};
+    pe_solver_config_t config=pe_solver_config_default();
+    void *base=NULL,*scenario=NULL,*fresh=NULL,*restored=NULL;
+    double before[8]={0}, after[8]={0}, other[8]={0};
+    uint64_t root=key(game.root,NULL), river=0, iteration=0;
+    for (int i=0;i<used && !river;++i)
+        if (nodes[i].kind==0 && nodes[i].street==2) river=(uint64_t)i+1;
+    CHECK(river!=0,"river root");
+    if (store->create(&base,128) || store->create(&scenario,128) ||
+        store->create(&fresh,128) || store->create(&restored,128)) {
+        CHECK(0,"create lifecycle stores"); goto done;
+    }
+    CHECK(set_locks(store,base,.5,.5)==0,"baseline locks");
+    CHECK(iterate_game(game,store,base,1)==0,"baseline iteration");
+    CHECK(snapshot(store,base,root,before)==0,"baseline snapshot");
+    CHECK(persist->save(NULL,&target,&config,store,base,1)==0,"baseline save");
+    CHECK(persist->load(NULL,&source,&config,store,scenario,&iteration)==0 && iteration==1,
+          "isolated scenario load");
+    CHECK(set_locks(store,scenario,.8,.2)==0,"scenario locks");
+    CHECK(snapshot(store,scenario,root,after)==0,"ancestor snapshot");
+    {
+        pe_vector_game_t river_game=game;
+        river_game.root=&nodes[river-1];
+        CHECK(iterate_game(river_game,store,scenario,2)==0,"river-only iteration");
+        CHECK(snapshot(store,scenario,root,other)==0 &&
+              memcmp(after,other,sizeof(after))==0,"river-only changed root");
+    }
+    reset_history(store,scenario);
+    CHECK(set_locks(store,fresh,.8,.2)==0,"clean locks");
+    CHECK(iterate_game(game,store,scenario,1)==0 &&
+          iterate_game(game,store,fresh,1)==0,"flop re-solve and clean solve");
+    CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,fresh,root,other)==0 &&
+          memcmp(after,other,sizeof(after))==0,"clean rerun differs");
+    CHECK(fabs(after[0])+fabs(after[1])+fabs(after[2])+fabs(after[3])>1e-12,
+          "unlocked root did not update");
+    CHECK(snapshot(store,base,root,after)==0 && memcmp(before,after,sizeof(before))==0,
+          "baseline changed");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
+        CHECK(snapshot(store,scenario,(uint64_t)i+1,after)==0,"locked snapshot");
+        for (int k=0;k<4;++k) CHECK(fabs(after[k])<1e-12,"locked regret");
+    }
+    CHECK(persist->save(NULL,&target,&config,store,scenario,1)==0,"scenario save");
+    CHECK(persist->load(NULL,&source,&config,store,restored,&iteration)==0 && iteration==1,
+          "scenario reload");
+    CHECK(iterate_game(game,store,scenario,2)==0 &&
+          iterate_game(game,store,restored,2)==0,"resume iteration");
+    CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,restored,root,other)==0 &&
+          memcmp(after,other,sizeof(after))==0,"resumed root differs");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        uint64_t k=(uint64_t)i+1;
+        CHECK(snapshot(store,scenario,k,after)==0 && snapshot(store,restored,k,other)==0 &&
+              memcmp(after,other,sizeof(after))==0,"resumed information set differs");
+    }
+    {
+        pe_traversal_ctx_t ctx={0};
+        pe_update_batch_t batch={0};
+        const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+        CHECK(pe_traversal_ctx_init(&ctx,&game)==0,"cancel context");
+        if (ctx.initialized) {
+            CHECK(pe_traversal_ctx_set_storage(&ctx,store,restored)==0,"cancel storage");
+            fail_terminal=1;
+            CHECK(ops->begin_iteration(&ctx,3)==0 && ops->run_iteration(&ctx,&batch)!=0,
+                  "terminal failure ignored");
+            fail_terminal=0;
+            CHECK(snapshot(store,scenario,root,other)==0 && snapshot(store,restored,root,after)==0 &&
+                  memcmp(after,other,sizeof(after))==0,"partial updates applied");
+        }
+        pe_update_batch_destroy(&batch);
+        pe_traversal_ctx_destroy(&ctx);
+    }
+done:
+    if (base) store->destroy(base);
+    if (scenario) store->destroy(scenario);
+    if (fresh) store->destroy(fresh);
+    if (restored) store->destroy(restored);
+    remove(path);
 }
 #ifndef PE_WAVE1_EMBEDDED
 int main(void)
@@ -231,6 +385,7 @@ int main(void)
         CHECK(fabs(ev.br_value[1]+5409.0/1600)<1e-8,"independent IP best response");
         printf("lock %.1f/%.1f root %.12f\n",lock_fold[0],lock_fold[1],ev.policy_value[0]);
     }
+    check_lifecycle(game);
     pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx); store->destroy(storage);
     return failures?1:0;
 }
