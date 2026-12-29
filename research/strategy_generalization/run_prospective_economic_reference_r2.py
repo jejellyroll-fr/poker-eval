@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 from pathlib import Path
 
@@ -80,7 +80,8 @@ def run_reference_r2(projection: Path, binary: Path, destination: Path):
         "root": str(ROOT), "manifest": manifest, "destination": str(destination.absolute()),
         "projection": encode(projection.read_bytes()), "binary": encode(binary.read_bytes()),
     }
-    child = subprocess.run([sys.executable, "-I", "-S", "-c", _WORKER],
+    # Fixed interpreter and worker code; untrusted data is passed only on stdin.
+    child = subprocess.run([sys.executable, "-I", "-S", "-c", _WORKER],  # nosec B603  # nosemgrep
                            input=json.dumps(payload), capture_output=True, text=True, check=False)
     if child.returncode:
         raise ValueError("isolated R2 reference failed: " + child.stderr[-2000:])
