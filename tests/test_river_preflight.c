@@ -1,5 +1,7 @@
 #include <poker_eval/solver/pe_river_preflight.h>
 #include <poker_eval/solver/pe_storage.h>
+#include <poker_eval/solver/pe_ports.h>
+#include <poker_eval/solver/pe_traversal.h>
 #include <stdio.h>
 #include <string.h>
 #if defined(__unix__) || defined(__APPLE__)
@@ -8,8 +10,63 @@
 
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "failed line %d: %s\n", __LINE__, #c); return 1; } } while (0)
 
+/* A wide exact game deliberately larger than the declared shape. */
+typedef struct { unsigned kind, id; } wide_node;
+static wide_node wide_root={0,0}, wide_decisions[1024], wide_terminals[2]={{2,0},{2,1}};
+static int wide_chance(const void *s,void *u) { (void)u; return ((const wide_node *)s)->kind==0; }
+static uint16_t wide_count(const void *s,void *u) { (void)s;(void)u;return 1024; }
+static double wide_weight(const void *s,uint16_t a,void *u) { (void)s;(void)a;(void)u;return 1.; }
+static const void *wide_deal(const void *s,int a,void *u)
+{ (void)s;(void)u;return a>=0 && a<1024 ? &wide_decisions[a] : NULL; }
+static int wide_terminal(const void *s,void *u) { (void)u;return ((const wide_node *)s)->kind==2; }
+static int wide_actor(const void *s,void *u) { (void)s;(void)u;return 0; }
+static uint16_t wide_actions(const void *s,void *u) { (void)s;(void)u;return 2; }
+static uint64_t wide_key(const void *s,void *u) { (void)u;return ((const wide_node *)s)->id+1; }
+static const void *wide_step(const void *s,uint16_t a,void *u)
+{ (void)s;(void)u;return a<2 ? &wide_terminals[a] : NULL; }
+static int wide_values(const void *s,const pe_reach_vec_t *r,pe_value_vec_t *v,uint8_t n,void *u)
+{
+    (void)r;(void)u;
+    if (n!=2) return -1;
+    v[0].v[0]=((const wide_node *)s)->id ? 1. : -1.;
+    v[1].v[0]=-v[0].v[0];
+    return 0;
+}
+static int check_runtime_budget(void)
+{
+    pe_vector_game_t game={0};
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    pe_estimate_t estimate;
+    pe_progress_t progress={0};
+    pe_solver_t *solver;
+    for (unsigned i=0;i<1024;++i) { wide_decisions[i].kind=1; wide_decisions[i].id=i; }
+    game.root=&wide_root; game.player_count=2; game.combo_count=1;
+    game.is_chance=wide_chance; game.chance_outcome_count=wide_count;
+    game.chance_outcome_weight=wide_weight; game.apply_chance=wide_deal;
+    game.is_terminal=wide_terminal; game.acting_player=wide_actor;
+    game.action_count=wide_actions; game.infoset_key=wide_key;
+    game.apply_action=wide_step; game.terminal_values=wide_values;
+    deps.vector_game=&game;
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=1; cfg.problem.expected_actions=2;
+    cfg.problem.expected_combos=1; cfg.max_iterations=3;
+    solver=pe_solver_create(&cfg,&deps);
+    CHECK(solver && pe_solver_estimate(solver,&estimate)==PE_SOLVER_OK);
+    pe_solver_destroy(solver);
+    cfg.execution.max_ram_bytes=estimate.host_bytes;
+    solver=pe_solver_create(&cfg,&deps);
+    CHECK(solver && pe_solver_validate(solver,NULL)==PE_SOLVER_OK);
+    CHECK(pe_solver_run(solver)==PE_SOLVER_OK);
+    CHECK(pe_solver_progress(solver,&progress)==PE_SOLVER_OK && !progress.complete &&
+          progress.stop_cause==PE_STOP_MEMORY_BUDGET && progress.iteration==1 &&
+          progress.memory_bytes>cfg.execution.max_ram_bytes);
+    pe_solver_destroy(solver);
+    return 0;
+}
+
 static int compare_storage(const pe_river_preflight_report_t *report,
-                           const unsigned *actions, const unsigned *players)
+                           const uint16_t *actions, const unsigned *players)
 {
     pe_storage_t *storage = pe_storage_create(report->decisions);
     size_t i, bytes;
@@ -52,6 +109,7 @@ int main(void)
     pe_river_preflight_config_t cfg;
     pe_river_preflight_report_t report;
     char plo_hash[72];
+    CHECK(check_runtime_budget()==0);
     CHECK(pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) != PE_VALID_ERROR);
     memset(&cfg, 0, sizeof(cfg));
     pe_plo4_river_tree_config_default(&cfg.betting);
@@ -67,7 +125,7 @@ int main(void)
     CHECK(report.nodes == 9 && report.decisions == 4 && report.terminals == 5);
     CHECK(report.actions == 8 && report.slots == 20 && report.tree_hash[0]);
     {
-        const unsigned actions[] = {2, 2, 2, 2};
+        const uint16_t actions[] = {2, 2, 2, 2};
         const unsigned players[] = {0, 1, 0, 1};
         CHECK(compare_storage(&report, actions, players) == 0);
     }
@@ -78,7 +136,7 @@ int main(void)
     CHECK(report.nodes == 15 && report.decisions == 6 && report.terminals == 9);
     CHECK(report.actions == 14 && report.slots == 35 && strcmp(plo_hash, report.tree_hash) != 0);
     {
-        const unsigned actions[] = {3, 3, 2, 2, 2, 2};
+        const uint16_t actions[] = {3, 3, 2, 2, 2, 2};
         const unsigned players[] = {0, 1, 1, 1, 0, 0};
         CHECK(compare_storage(&report, actions, players) == 0);
     }

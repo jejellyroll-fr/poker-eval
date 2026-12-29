@@ -4,7 +4,11 @@
 spots. It never creates a solver, allocates value arrays or writes checkpoints.
 CLI and Studio callers can share the report and pass the same resolved plan,
 betting parameters and combo counts that they intend to use for the solve.
-The existing runtime memory guard remains in effect independently.
+Runtime memory enforcement remains independent of the estimate. Full-tree
+solves check held storage and reported adapter memory after each completed
+iteration and stop with `PE_STOP_MEMORY_BUDGET` when the budget is exceeded.
+The completed state remains available. This boundary check does not prevent
+temporary allocations within an iteration or measure process RSS.
 
 The tree is limited to 256 nodes and 32 levels. A smaller `max_nodes` can be
 specified. A tree that cannot be completed within the limit is indeterminate.
@@ -41,4 +45,5 @@ pe-river-preflight --model plo4 --host-bytes 1048576 --locked-bytes 4096
 The exit code is 0 for fits, 2 for exceeds, 3 for indeterminate and 1 for invalid
 arguments. The tests independently count two small trees, compare estimated
 storage with storage counters and print process peak RSS separately. RSS is a
-process high-water mark and includes unrelated allocations.
+process high-water mark and includes unrelated allocations. A deliberately
+underdeclared full-tree solve also verifies the runtime budget stop.
