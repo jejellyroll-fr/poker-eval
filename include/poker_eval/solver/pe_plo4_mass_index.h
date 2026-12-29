@@ -75,6 +75,10 @@ pe_solver_status_t pe_plo4_mass_index_create(
     size_t combo_count,
     mask_t dead);
 
+/* Resident allocation estimate, including a fixed table and allocation
+   headers. Does not allocate or inspect the hands. Returns -1 on overflow. */
+int pe_plo4_mass_index_estimate(size_t combo_count, uint64_t *out_bytes);
+
 /*
  * Compute the compatible opponent reach mass for every combo of `player`
  * (`0` or `1`) from `opponent_reach`.  `out_mass` has `combo_count` slots.

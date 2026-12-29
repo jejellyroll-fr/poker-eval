@@ -14,9 +14,14 @@
  */
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/solver/pe_batch.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_plo4_mass_index.h>
+#include <poker_eval/solver/pe_river_preflight.h>
+#include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_solver_plan.h>
 
 #include <float.h>
@@ -173,6 +178,9 @@ typedef struct
     uint32_t raise_cap;
     int all_in_action;
     int short_all_in;
+    int preflight_only;
+    uint64_t preflight_host_bytes;
+    int preflight_budget_set;
 } options_t;
 
 typedef struct
@@ -807,6 +815,9 @@ static void usage(const char *program)
             "  --no-short-all-in     drop capped raises below min_raise\n"
             "  --tree-version N      tree schema version (must be 1)\n"
             "  --tree-manifest PATH  write the canonical tree/range manifest\n"
+            "  --preflight-only      report bounded river memory without solving\n"
+            "  --preflight-host-bytes N  check the estimate before solving and\n"
+            "                        enforce the host budget at runtime\n"
             "  --frozen-strategy PATH  write the solved average profile bound to\n"
             "                        the tree and explicit range hashes\n"
             "  --turn-policy-export PATH  export native fixed-bet turn average rows\n"
@@ -1097,6 +1108,100 @@ static int write_report(const char *path, const options_t *options,
     return 0;
 }
 
+/* Estimate the same tree and rectangular width passed to the vector solver.
+   The cached blocker index has a separate, data-dependent allocation. */
+static int lane_preflight(const pe_plo4_river_tree_t *tree,
+                          const pe_omaha_range_t ranges[2],
+                          const pe_solver_config_t *solver,
+                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen,
+                          pe_river_preflight_report_t *report)
+{
+    pe_river_preflight_config_t cfg = {0};
+    pe_execution_plan_t plan;
+    size_t width = ranges[0].count > ranges[1].count
+                       ? ranges[0].count : ranges[1].count;
+    if (!tree || !width || width > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
+        pe_plan_resolve(solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR)
+        return -1;
+    cfg.model = PE_RIVER_PLO4;
+    cfg.betting = tree->config;
+    cfg.combos[0] = (uint32_t)ranges[0].count;
+    cfg.combos[1] = (uint32_t)ranges[1].count;
+    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+    cfg.host_budget_bytes = budget;
+    /* The vector batch retains every visited decision's action/combo spans.
+       Tree and range limits bound these products well below UINT64_MAX. */
+    {
+        uint64_t actions = 0u, values, value_capacity = 64u;
+        uint64_t groups = 16u, index_capacity = 32u;
+        uint64_t depth = PE_PLO4_RIVER_TREE_MAX_DEPTH + 1u;
+        uint64_t frame;
+        size_t i;
+        for (i = 0u; i < tree->node_count; ++i)
+            if (!tree->nodes[i].terminal)
+                actions += tree->nodes[i].action_count;
+        values = actions * (uint64_t)width;
+        while (value_capacity < values) value_capacity *= 2u;
+        while (groups < tree->decision_count) groups *= 2u;
+        while (index_capacity < 2u * tree->decision_count) index_capacity *= 2u;
+        cfg.thread_scratch_bytes =
+            2u * value_capacity * sizeof(double) +
+            groups * sizeof(pe_update_group_t) +
+            index_capacity * sizeof(uint32_t);
+        /* Bound live vector frames and allow for arena block growth and
+           per-node strategy/child allocations. The baseline is also kept. */
+        frame = ((uint64_t)tree->max_action_count * 2u + 1u) *
+                    (uint64_t)width * sizeof(double) +
+                ((uint64_t)tree->max_action_count * 2u + 3u) *
+                    2u * (uint64_t)width * sizeof(double) +
+                (uint64_t)tree->max_action_count * 2u * sizeof(pe_value_vec_t);
+        cfg.thread_scratch_bytes += depth * (4u * frame + 65536u);
+        if (frozen)
+            cfg.locked_bytes = (uint64_t)tree->decision_count *
+                                   sizeof(pe_plo4_tree_profile_row_t) +
+                               values * sizeof(double) +
+                               sizeof(pe_plo4_tree_profile_t);
+    }
+    /* River masks, strengths, priors, shares and compatible mass. */
+    cfg.terminal_bytes = (uint64_t)width *
+        (2u * (sizeof(mask_t) + sizeof(int64_t) + sizeof(double)) +
+         2u * sizeof(double));
+    if (mass_mode == PE_PLO4_BLOCKER_MASS_CACHED &&
+        width >= PE_SHOWDOWN_PLO4_MIN_OPPONENTS)
+    {
+        uint64_t index_bytes;
+        if (pe_plo4_mass_index_estimate(width, &index_bytes) != 0 ||
+            UINT64_MAX - cfg.terminal_bytes < index_bytes)
+            return -1;
+        cfg.terminal_bytes += index_bytes;
+    }
+    return pe_river_preflight(&cfg, &plan, report);
+}
+
+static void lane_preflight_print(const pe_river_preflight_report_t *r)
+{
+    printf("{\"schema\":\"pe-plo4-lane-a-preflight/v1\",\"model\":\"plo4\","
+           "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
+           "\"tree_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
+           "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
+           "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
+           "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
+           "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
+           r->verdict == PE_PREFLIGHT_FITS ? "fits" :
+           r->verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
+           r->reason, r->tree_hash, r->nodes, r->decisions,
+           (unsigned long long)r->actions, (unsigned long long)r->slots,
+           r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
+           (unsigned long long)r->plan.scratch_bytes,
+           (unsigned long long)r->thread_scratch_bytes,
+           (unsigned long long)r->locked_bytes,
+           (unsigned long long)r->terminal_bytes,
+           (unsigned long long)r->host_peak_bytes,
+           (unsigned long long)r->device_peak_bytes,
+           (unsigned long long)r->checkpoint_bytes);
+}
+
 int main(int argc, char **argv)
 {
     options_t options;
@@ -1188,6 +1293,12 @@ int main(int argc, char **argv)
         if (strcmp(name, "--all-in") == 0)
         {
             options.all_in_action = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--preflight-only") == 0)
+        {
+            options.preflight_only = 1;
             ++arg;
             continue;
         }
@@ -1322,6 +1433,13 @@ int main(int argc, char **argv)
             options.range_text[1] = value;
         else if (strcmp(name, "--tree-manifest") == 0 && value)
             options.manifest_output = value;
+        else if (strcmp(name, "--preflight-host-bytes") == 0 && value)
+        {
+            if (parse_u64(value, &options.preflight_host_bytes) != 0 ||
+                options.preflight_host_bytes == 0u)
+                return 2;
+            options.preflight_budget_set = 1;
+        }
         else if (strcmp(name, "--frozen-strategy") == 0 && value)
             options.frozen_output = value;
         else if (strcmp(name, "--bet-fractions") == 0 && value)
@@ -1445,6 +1563,17 @@ int main(int argc, char **argv)
     {
         fprintf(stderr,
                 "pe-plo4-lane-a: the multi-size tree requires a river board\n");
+        return 2;
+    }
+    if ((options.preflight_only || options.preflight_budget_set) && !options.tree_mode)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: preflight requires a versioned river tree\n");
+        return 2;
+    }
+    if (options.preflight_only && (options.output || options.manifest_output ||
+        options.turn_policy_export || options.reach_trace_output))
+    {
+        fprintf(stderr, "pe-plo4-lane-a: preflight-only cannot write solve artifacts\n");
         return 2;
     }
     if (options.turn_policy_export && mask_popcount(board) != 4)
@@ -1637,6 +1766,20 @@ int main(int argc, char **argv)
     spec.first_to_act = (uint8_t)options.first_to_act;
     spec.blocker_mass_mode = options.blocker_mass_mode;
 
+    config.algorithm.preset = options.algorithm;
+    config.algorithm.experimental_ablation = options.ablation;
+    config.algorithm.dcfr_schedule = options.schedule;
+    config.algorithm.dcfr_schedule_horizon = options.horizon;
+    config.max_iterations = options.iterations;
+    config.exploitability_interval = options.interval;
+    config.target_exploitability_mbb = options.target_mbb;
+    config.seed = options.seed;
+    config.execution.precision = options.precision;
+    config.execution.precision_error_budget = options.precision_error_budget;
+    config.execution.simd_kernel = options.simd_kernel;
+    if (options.preflight_budget_set)
+        config.execution.max_ram_bytes = options.preflight_host_bytes;
+
     if (options.tree_mode)
     {
         pe_plo4_river_tree_config_t tree_config;
@@ -1676,6 +1819,31 @@ int main(int argc, char **argv)
         }
         tree_built = 1;
         spec.tree = &tree;
+        if (options.preflight_only || options.preflight_budget_set)
+        {
+            pe_river_preflight_report_t report;
+            if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
+                               options.preflight_host_bytes, options.frozen_output != NULL, &report) != 0)
+            {
+                fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
+                exit_code = 3;
+                goto cleanup;
+            }
+            if (options.preflight_only)
+                lane_preflight_print(&report);
+            if (report.verdict != PE_PREFLIGHT_FITS)
+            {
+                if (!options.preflight_only)
+                    fprintf(stderr, "pe-plo4-lane-a: preflight refused: %s\n", report.reason);
+                exit_code = report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
+                goto cleanup;
+            }
+            if (options.preflight_only)
+            {
+                exit_code = 0;
+                goto cleanup;
+            }
+        }
     }
 
     if (options.manifest_output)
@@ -1700,18 +1868,6 @@ int main(int argc, char **argv)
             goto cleanup;
         }
     }
-
-    config.algorithm.preset = options.algorithm;
-    config.algorithm.experimental_ablation = options.ablation;
-    config.algorithm.dcfr_schedule = options.schedule;
-    config.algorithm.dcfr_schedule_horizon = options.horizon;
-    config.max_iterations = options.iterations;
-    config.exploitability_interval = options.interval;
-    config.target_exploitability_mbb = options.target_mbb;
-    config.seed = options.seed;
-    config.execution.precision = options.precision;
-    config.execution.precision_error_budget = options.precision_error_budget;
-    config.execution.simd_kernel = options.simd_kernel;
 
     history.schedule = options.schedule;
     history.horizon = options.horizon;
