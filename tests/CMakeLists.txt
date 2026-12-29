@@ -797,6 +797,7 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/pac_cfr/test_local_regret_bound.py)
     set_tests_properties(pe_pac_cfr_local_regret_bound PROPERTIES
         LABELS "solver;precision;issue355" TIMEOUT 30)
+
     add_test(NAME pe_multiboard_reference
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
     set_tests_properties(pe_multiboard_reference PROPERTIES
@@ -1121,6 +1122,13 @@ if(Python3_Interpreter_FOUND)
     if(TARGET poker_solver)
         get_target_property(wave2_solver_type poker_solver TYPE)
         if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            if(UNIX)
+                add_test(NAME pe_delta_sweep_rational_audit
+                    COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_delta_sweep_rational.py
+                        $<TARGET_FILE:poker_solver>)
+                set_tests_properties(pe_delta_sweep_rational_audit PROPERTIES
+                    LABELS "solver;showdown;issue354" TIMEOUT 60)
+            endif()
             get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             add_test(NAME pe_ordered_river_native
                 COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
@@ -1141,6 +1149,10 @@ if(Python3_Interpreter_FOUND)
                 endif()
                 set_property(TEST pe_ordered_river_native APPEND PROPERTY
                     ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                if(TEST pe_delta_sweep_rational_audit)
+                    set_property(TEST pe_delta_sweep_rational_audit APPEND PROPERTY
+                        ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                endif()
             endif()
         endif()
     endif()
