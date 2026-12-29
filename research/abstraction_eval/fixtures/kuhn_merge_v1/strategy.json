@@ -1,0 +1,71 @@
+{
+  "algorithm": "CFR",
+  "game": "research_kuhn_low_card",
+  "iterations": 200,
+  "policy": [
+    {
+      "actions": {
+        "0": 0.23402321288297623,
+        "1": 0.7659767871170237
+      },
+      "information_state": "H",
+      "player": 0
+    },
+    {
+      "actions": {
+        "0": 0.0053413504780188735,
+        "1": 0.9946586495219811
+      },
+      "information_state": "Hpb",
+      "player": 0
+    },
+    {
+      "actions": {
+        "0": 0.23677797703152284,
+        "1": 0.7632220229684772
+      },
+      "information_state": "L",
+      "player": 0
+    },
+    {
+      "actions": {
+        "0": 0.9894415856096821,
+        "1": 0.01055841439031794
+      },
+      "information_state": "Lpb",
+      "player": 0
+    },
+    {
+      "actions": {
+        "0": 0.0025,
+        "1": 0.9975
+      },
+      "information_state": "Hb",
+      "player": 1
+    },
+    {
+      "actions": {
+        "0": 0.0075,
+        "1": 0.9925
+      },
+      "information_state": "Hp",
+      "player": 1
+    },
+    {
+      "actions": {
+        "0": 0.5354333766677879,
+        "1": 0.46456662333221216
+      },
+      "information_state": "Lb",
+      "player": 1
+    },
+    {
+      "actions": {
+        "0": 0.5331977923762281,
+        "1": 0.4668022076237719
+      },
+      "information_state": "Lp",
+      "player": 1
+    }
+  ]
+}
