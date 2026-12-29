@@ -4,6 +4,8 @@ import unittest
 from research.node_lock_wave1.plo4_full_cfr import PlayerTree, train, solve
 from research.node_lock_wave1.plo4_full_modes import FullGame, maximize_response, maximin
 from research.node_lock_wave1.plo4_modes import TURNS, RIVERS, is_lock
+from research.node_lock_wave1.plo4_vector_control import HANDS
+from research.node_lock_wave1.plo4_full_modes import solve as solve_lp
 
 
 @unittest.skipUnless(importlib.util.find_spec("numpy") and importlib.util.find_spec("scipy"),
@@ -54,6 +56,17 @@ class FullCfrTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             train(payoff, trees, iterations=0)
         self.assertGreaterEqual(train(payoff, trees, 1e-12, 1)[3], 0.)
+
+    def test_swapped_ranges_propagate_lock_to_root(self):
+        report = solve(TURNS, RIVERS, .01, 500, swap_seats=True)
+        reference = solve_lp(TURNS, RIVERS, hands=(HANDS[1], HANDS[0]))
+        self.assertTrue(report["converged"])
+        self.assertEqual(report["specification"]["hands"][0], HANDS[1])
+        self.assertGreater(report["modes"]["B"]["target_path_probability"], .4)
+        self.assertLess(report["root_change_b_minus_a_bb"], -2)
+        for mode in ("A", "B", "C"):
+            self.assertAlmostEqual(report["modes"][mode]["root_oop_ev_bb"],
+                                   reference["modes"][mode]["root_oop_ev_bb"], delta=.01)
 
 
 if __name__ == "__main__":

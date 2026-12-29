@@ -11,7 +11,7 @@
     {
       "path": "tests/test_plo4_full_cfr.py",
       "owner": "standalone",
-      "allow_skips": 3,
+      "allow_skips": 4,
       "skip_match": ["scipy is optional"],
       "reason": "The full-chance numerical research tests require optional NumPy and SciPy."
     },

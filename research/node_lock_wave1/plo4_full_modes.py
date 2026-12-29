@@ -45,8 +45,9 @@ def maximin(payoff, flow0, flow1):
 class FullGame(Game):
     """Build sequences without retaining a separate tree for every deal."""
 
-    def __init__(self, turns=None, rivers=None):
-        self.deals = deals_for(turns, rivers)
+    def __init__(self, turns=None, rivers=None, hands=None):
+        self.hands = HANDS if hands is None else hands
+        self.deals = deals_for(turns, rivers, self.hands)
         self.tree = tree()
         self.infos = ({}, {})
         self.n = [1, 1]
@@ -60,7 +61,7 @@ class FullGame(Game):
                     entries[sequences] += weight * (scale * share + offset)
                     return
                 _, player, street, history, actions, children = node
-                hand = HANDS[player][(i, j)[player]]
+                hand = self.hands[player][(i, j)[player]]
                 key = (player, hand, history, turn if street >= 1 else "",
                        river if street >= 2 else "")
                 if key not in self.infos[player]:
@@ -87,14 +88,14 @@ class FullGame(Game):
                 if node[0] == "terminal":
                     return float(node[1] * share + node[2])
                 _, player, street, history, _, children = node
-                key = (player, HANDS[player][(i, j)[player]], history,
+                key = (player, self.hands[player][(i, j)[player]], history,
                        turn if street >= 1 else "", river if street >= 2 else "")
                 return key, tuple(build(child) for child in children)
             yield weight, build(self.tree)
 
 
-def specification(turns=None, rivers=None):
-    return {"flop": FLOP, "hands": HANDS, "turns": turns or "full_deck",
+def specification(turns=None, rivers=None, hands=None):
+    return {"flop": FLOP, "hands": HANDS if hands is None else hands, "turns": turns or "full_deck",
             "rivers": rivers or "full_deck", "chance": "uniform disjoint pairs, then legal cards",
             "actions": "check, pot, fold, call; no raises",
             "pot_bb": str(POT_BB), "stack_bb": str(STACK_BB), "sunk_bb": str(SUNK_BB),
@@ -102,16 +103,16 @@ def specification(turns=None, rivers=None):
             "fold_by_oop_hand": [0.8, 0.2], "utility": "net bb after equal sunk contributions"}
 
 
-def solve(turns=None, rivers=None, details=False):
+def solve(turns=None, rivers=None, details=False, hands=None):
     import numpy as np
     import scipy
 
-    game = FullGame(turns, rivers)
+    game = FullGame(turns, rivers, hands)
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
         if is_lock(key):
-            fold = (0.8, 0.2)[HANDS[0].index(key[1])]
+            fold = (0.8, 0.2)[game.hands[0].index(key[1])]
             locks[key] = tuple({"fold": fold, "call": 1 - fold}[a] for a in actions)
     if not locks:
         raise ValueError("no matching lock")
@@ -161,7 +162,7 @@ def solve(turns=None, rivers=None, details=False):
     c, ci = report(xc, yb, flows[0], None)
     if abs(c["root_oop_ev_bb"] - br) > TOL:
         raise ArithmeticError("frozen opponent response mismatch")
-    spec = specification(turns, rivers)
+    spec = specification(turns, rivers, game.hands)
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     result = {"schema": "plo4-full-modes/v1", "fixture_sha256": digest,
               "specification": spec, "scipy_version": scipy.__version__, "tolerance_bb": TOL,

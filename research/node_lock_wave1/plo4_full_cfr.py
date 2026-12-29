@@ -112,13 +112,14 @@ def train(payoff, trees, tolerance=.01, iterations=5000, check_every=100):
     return x, y, iteration, max(0., gap)
 
 
-def solve(turns=None, rivers=None, tolerance=.01, iterations=5000):
-    game = FullGame(turns, rivers)
+def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=False):
+    hands = (HANDS[1], HANDS[0]) if swap_seats else HANDS
+    game = FullGame(turns, rivers, hands)
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
         if is_lock(key):
-            fold = (.8, .2)[HANDS[0].index(key[1])]
+            fold = (.8, .2)[game.hands[0].index(key[1])]
             locks[key] = tuple({"fold": fold, "call": 1 - fold}[a] for a in actions)
     if not locks:
         raise ValueError("no matching lock")
@@ -159,12 +160,13 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000):
     c, ci = report(xc, yb, free, None)
     if abs(c["root_oop_ev_bb"] - br) > 1e-8:
         raise ArithmeticError("frozen response replay mismatch")
-    spec = specification(turns, rivers)
+    spec = specification(turns, rivers, game.hands)
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {"schema": "plo4-full-cfr/v1", "fixture_sha256": digest, "specification": spec,
             "ordered_deals": len(game.deals),
             "sequences": game.n, "iterations": {"A": na, "B": nb},
             "gap_tolerance_bb": tolerance, "converged": ga <= tolerance and gb <= tolerance,
+            "root_change_b_minus_a_bb": b["root_oop_ev_bb"] - a["root_oop_ev_bb"],
             "c_opponent": "B IP policy frozen at every decision",
             "scope": "two hands per seat; no raises; float64 finite tree",
             "modes": {"A": a, "B": b, "C": c},
@@ -175,6 +177,8 @@ if __name__ == "__main__":
     from .plo4_modes import TURNS, RIVERS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--full-deck", action="store_true")
+    parser.add_argument("--swap-seats", action="store_true",
+                        help="swap the two private ranges to test a different position")
     parser.add_argument("--iterations", type=int, default=5000)
     parser.add_argument("--tolerance", type=float, default=.01)
     parser.add_argument("--output-dir", type=Path)
@@ -186,7 +190,7 @@ if __name__ == "__main__":
         parser.error("report.json already exists")
     try:
         result = solve(None if args.full_deck else TURNS, None if args.full_deck else RIVERS,
-                       args.tolerance, args.iterations)
+                       args.tolerance, args.iterations, args.swap_seats)
         result["status"] = "ok" if result["converged"] else "unconverged"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}

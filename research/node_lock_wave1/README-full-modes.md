@@ -63,3 +63,16 @@ after 300 iterations in each mode. The A and B legal gaps were approximately
 0.007896 and 0.007903 BB. B reached the locked decision with probability
 approximately 3.98e-9, so this run does not establish a material upstream
 effect. The reported difference in root values is below the gap tolerance.
+
+To exercise a reachable lock, swap the two private ranges in the restricted
+turn/river fixture
+
+```sh
+python -m research.node_lock_wave1.plo4_full_cfr --swap-seats --iterations 500 --tolerance 0.01 --output-dir /tmp/plo4-cfr-swapped
+```
+
+In this fixture B reaches the locked decision with probability about 0.50
+and its OOP root value is about 2.50 BB lower than A. The test compares A/B/C
+against the independent sequence-form LP. The swapped ranges and restricted
+public cards define a different game. `--full-deck` can also be combined with
+`--swap-seats`, with its own convergence and reach checks.
