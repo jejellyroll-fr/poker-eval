@@ -74,3 +74,7 @@ response values against the oracle. For the three tested locks, the OOP
 response is 383/8 BB and the IP response is -5409/1600 BB. These values
 are unchanged across the tested locks. Fixed-profile values and ancestor
 action gaps also check lock propagation.
+An additional fixed IP policy exercises upstream sensitivity. With IP
+checking or folding on earlier streets and betting or folding on the river,
+the constrained OOP values are 15 BB for a call lock, 10 BB for a fold lock
+and 23/2 BB for the mixed lock. The unrestricted response is 15 BB.

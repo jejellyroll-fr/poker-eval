@@ -10,7 +10,7 @@ from .plo4_modes import TURNS, RIVERS
 from .plo4_vector_control import share
 
 
-def _solve(locks, hero, hand, opponent_weights, enforce_lock, fixed_profile=False):
+def _solve(locks, hero, hand, opponent_weights, enforce_lock, fixed_profile=False, ip_policy=None):
     """Return weighted utility and the root action values for one hero hand."""
     root_actions = []
 
@@ -53,6 +53,9 @@ def _solve(locks, hero, hand, opponent_weights, enforce_lock, fixed_profile=Fals
                   history == ("check",) * 5 + ("bet",))
         probabilities = locks if target else ((F(2, 5), F(3, 5)) if owed else
                                               (F(1, 4), F(3, 4)))
+        if ip_policy is not None and actor == 1:
+            p = ip_policy[2 * street + int(bool(owed))]
+            probabilities = (p, p)
         if actor == hero:
             values = tuple(child(weights) for child in children)
             if street == 0 and not history:
@@ -69,16 +72,23 @@ def _solve(locks, hero, hand, opponent_weights, enforce_lock, fixed_profile=Fals
     return value, tuple(root_actions)
 
 
-def best_response(locks=(F(4, 5), F(1, 5)), hero=0, enforce_lock=False):
+def best_response(locks=(F(4, 5), F(1, 5)), hero=0, enforce_lock=False, ip_policy=None):
     """Return net BB and per-hand root actions against the frozen opponent.
 
     enforce_lock restricts Hero to the specified policy at the OOP target.
-    Elsewhere Hero is free. The IP has no locked decisions.
+    Elsewhere Hero is free. The IP has no locked decisions. An optional
+    ip_policy specifies check/fold probabilities for open/facing-bet nodes
+    on flop, turn and river, respectively.
     """
     locks = tuple(map(F, locks))
     if hero not in (0, 1) or len(locks) != 2 or any(p < 0 or p > 1 for p in locks):
         raise ValueError("hero must be 0 or 1 and locks must be two probabilities")
-    results = [_solve(locks, hero, hand, (F(1, 2), F(1, 2)), enforce_lock)
+    if ip_policy is not None:
+        ip_policy = tuple(map(F, ip_policy))
+        if len(ip_policy) != 6 or any(p < 0 or p > 1 for p in ip_policy):
+            raise ValueError("IP policy must contain six probabilities")
+    results = [_solve(locks, hero, hand, (F(1, 2), F(1, 2)), enforce_lock,
+                      ip_policy=ip_policy)
                for hand in range(2)]
     return {"hero": hero, "enforce_lock": enforce_lock,
             "value_bb": sum(value for value, _ in results) / 2,

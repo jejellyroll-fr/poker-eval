@@ -40,6 +40,17 @@ class LegalBestResponseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 best_response(locks, hero)
 
+    def test_upstream_value_under_fixed_ip_pressure(self):
+        # IP checks or folds on earlier streets, then bets or folds on river.
+        ip = (1, 1, 1, 1, 0, 1)
+        free = best_response((F(1), F(1)), 0, ip_policy=ip)["value_bb"]
+        call = best_response((F(0), F(0)), 0, True, ip)["value_bb"]
+        fold = best_response((F(1), F(1)), 0, True, ip)["value_bb"]
+        mixed = best_response((F(4, 5), F(1, 5)), 0, True, ip)["value_bb"]
+        self.assertEqual((free, call, fold, mixed), (F(15), F(15), F(10), F(23, 2)))
+        with self.assertRaises(ValueError):
+            best_response(ip_policy=(1, 0))
+
 
 if __name__ == "__main__":
     unittest.main()
