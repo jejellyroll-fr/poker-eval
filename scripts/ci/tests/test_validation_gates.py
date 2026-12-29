@@ -134,7 +134,7 @@ class ReleasePackaging(unittest.TestCase):
     STEPS = (("build-native", "Package (Unix)"),
              ("build-linux-arm64", "Package Linux ARM64"))
 
-    def package(self, job, step, built):
+    def package(self, job, step, built, fail_copy=False):
         script = step_script("release.yml", job, step).replace(
             "${{ matrix.asset_suffix }}", "test.tar.gz")
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,8 +147,12 @@ class ReleasePackaging(unittest.TestCase):
             (root / "build").mkdir()
             for path, executable in built:
                 write(root / path, "x", executable)
-            result = bash(script, tmp, RELEASE_TAG="v0",
-                          GITHUB_ENV=str(root / "env"))
+            env = {"RELEASE_TAG": "v0", "GITHUB_ENV": str(root / "env")}
+            if fail_copy:
+                fake = root / "fake-bin" / "cp"
+                write(fake, '#!/bin/sh\ncase "$*" in *release_pkg/lib/*) for last do :; done; /bin/cp "$2" "$last"; exit 1;; esac\nexec /bin/cp "$@"\n', True)
+                env["PATH"] = str(fake.parent) + os.pathsep + os.environ["PATH"]
+            result = bash(script, tmp, **env)
             members = []
             for archive in root.glob("*.tar.gz"):
                 with tarfile.open(archive) as opened:
@@ -175,6 +179,15 @@ class ReleasePackaging(unittest.TestCase):
                     job, step, [probe, library, ("build/tools/pe_tool", True)])
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertNotIn("bin/a.out", members)
+
+    def test_partial_copy_failure_fails_packaging(self):
+        for job, step in self.STEPS:
+            with self.subTest(job=job):
+                result, members = self.package(job, step, [
+                    ("build/tools/pe_tool", True), ("build/lib/liba.a", False),
+                    ("build/lib/libb.a", False)], fail_copy=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(members, [])
 
     def test_missing_binaries_or_libraries_fail(self):
         for job, step in self.STEPS:
