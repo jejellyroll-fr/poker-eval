@@ -219,7 +219,7 @@ int main(void)
     plan.precision = PE_PREC_F32;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     plan.precision = PE_PREC_MIXED;
-    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     plan.precision = PE_PREC_ADAPTIVE;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     {

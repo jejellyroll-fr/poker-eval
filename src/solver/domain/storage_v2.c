@@ -1174,7 +1174,7 @@ int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
     uint64_t map = PE_STORAGE_MIN_SLOTS, capacity = 64u, target, total = sizeof(pe_storage_t);
     uint64_t width;
     if (!out_bytes || !infosets || !slots || !arrays || infosets > (UINT64_MAX - 7u) / 10u ||
-        precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
+        precision == PE_PREC_MIXED || precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
         return -1;
     width = (precision == PE_PREC_FIXED16 || precision == PE_PREC_ADAPTIVE)
                 ? 2u : precision == PE_PREC_F32 ? 4u : 8u;

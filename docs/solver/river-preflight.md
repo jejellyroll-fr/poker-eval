@@ -69,3 +69,5 @@ Studio currently launches the general sampled preflop solver. Its imported
 trees do not match the bounded full-vector river model. A matching preflight
 for that backend is still needed before Studio can display and enforce a
 reliable estimate for those solves.
+
+Mixed precision remains unsupported by the storage backend and produces an indeterminate verdict.
