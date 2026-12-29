@@ -791,6 +791,13 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    if(UNIX)
+        add_test(NAME pe_delta_sweep_rational_audit
+            COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_delta_sweep_rational.py
+                $<TARGET_FILE:poker_solver>)
+        set_tests_properties(pe_delta_sweep_rational_audit PROPERTIES
+            LABELS "solver;showdown;issue354" TIMEOUT 60)
+    endif()
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
