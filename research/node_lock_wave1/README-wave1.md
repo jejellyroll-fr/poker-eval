@@ -55,3 +55,17 @@ against those values. This fixture has disjoint private cards and a restricted
 two-turn, two-river chance law. It does not certify full-deck PLO4.
 Run `python3 -m unittest tests.test_node_lock_plo4_vector_reference` and
 the `test_plo4_multistreet_vector` CTest target to reproduce the checks.
+
+## Full-deck chance for the fixed-profile control
+
+Run `python3 -m research.node_lock_wave1.plo4_full_chance` to enumerate all
+41 × 40 legal ordered turn/river pairs for each of the four disjoint private
+hand pairs. The report includes exact rational root and root-action values,
+the target decision's joint reach and a digest of the declared fixture. The
+restricted card subsets are checked against the earlier independent control.
+The betting vocabulary remains check, pot bet, fold and call. This is a
+fixed-profile reference. Native traversal and equilibrium certification over
+the full deck remain open.
+
+Run `python3 -m unittest tests.test_node_lock_full_chance -v` for the pinned
+values, reversed street order and unreachable-lock checks.
