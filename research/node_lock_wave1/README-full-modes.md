@@ -38,3 +38,8 @@ interior point with a 180-second limit per solve. A failed or timed-out
 solve is refused. This is a
 bounded research reference and does not certify the production traversal,
 general PLO4, raise rights or a native full-deck solve.
+
+The initial full-deck run reached the HiGHS time limit and returned a
+refusal. The full-deck equilibrium remains unverified. The restricted tests
+exercise the same LP and compare fixed-profile values and legal responses
+against the separate tree evaluator.
