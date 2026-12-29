@@ -51,7 +51,7 @@ def verify_elf_archive(binary, libdir):
     available = {path.name for path in libraries}
     for path in [binary, *libraries]:
         # Fixed inspection command on files extracted into a private directory.
-        result = subprocess.run(["readelf", "-d", str(path)], capture_output=True,  # nosec B603,B607  # nosemgrep
+        result = subprocess.run(["readelf", "-d", str(path)], capture_output=True,  # nosec B603, B607  # nosemgrep
                                 text=True, timeout=30, check=True)
         for needed in re.findall(r"Shared library: \[(libpoker[^\]]+)\]", result.stdout):
             if needed not in available:
@@ -60,7 +60,7 @@ def verify_elf_archive(binary, libdir):
 
 def verify_linux_dependencies(binary, libdir, env):
     """Reject project libraries resolved outside the extracted archive."""
-    result = subprocess.run(["ldd", str(binary)], capture_output=True, text=True,  # nosec B603,B607  # nosemgrep
+    result = subprocess.run(["ldd", str(binary)], capture_output=True, text=True,  # nosec B603, B607  # nosemgrep
                             timeout=30, env=env, check=False)
     output = result.stdout + result.stderr
     if result.returncode:
@@ -97,7 +97,7 @@ def verify(archive, runner=()):
             if not runner:
                 verify_linux_dependencies(binary, root / "lib", env)
         # The release workflow supplies the optional emulator; no shell is used.
-        result = subprocess.run([*runner, str(binary), *ARGS], capture_output=True,  # nosec B603,B607  # nosemgrep
+        result = subprocess.run([*runner, str(binary), *ARGS], capture_output=True,  # nosec B603, B607  # nosemgrep
                                 text=True, timeout=30, check=True, env=env)
         if "Holdem Hi:" not in result.stdout or "1.000" not in result.stdout:
             raise ValueError(f"unexpected {name} output: {result.stdout!r}")
