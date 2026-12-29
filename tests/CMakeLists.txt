@@ -802,6 +802,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
     set_tests_properties(pe_multiboard_reference PROPERTIES
         LABELS "solver;multiboard;issue532" TIMEOUT 30)
+    add_test(NAME pe_multiboard_showdown
+        COMMAND Python3::Interpreter -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/research/multiboard -p test_*.py)
+    set_tests_properties(pe_multiboard_showdown PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py

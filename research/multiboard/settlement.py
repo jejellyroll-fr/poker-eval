@@ -83,7 +83,7 @@ def settle_pots(player_count: int, button: int, board_count: int,
     for pot in pots:
         if not isinstance(pot, dict) or set(pot) != {"amount", "eligible", "winners"}:
             raise ModelError("invalid pot fields")
-        amount = integer(pot["amount"], "amount", 1, 10**15)
+        amount = integer(pot["amount"], "amount", 1, 8 * 10**15)
         eligible, winners = pot["eligible"], pot["winners"]
         if not isinstance(eligible, list) or not eligible or not isinstance(winners, list) or len(winners) != board_count:
             raise ModelError("invalid eligibility or board allocations")
