@@ -1089,6 +1089,12 @@ checkpoint is exactly at the horizon. Use the per-iteration fields for a
 common-iteration comparison across methods; its wall times are not directly
 comparable with target-stopped runs that stop earlier.
 
+The v14 report also derives predeclared 0.1%, 0.05% and 0.01% initial-pot
+targets from fixed-horizon checkpoints. It retains censored runs and
+separates solve, BR and process times. See the bounded
+[issue #284 experiment](experiments/issue284_plo4_river_arm64_20261229.md)
+for the command, measured coverage and scope.
+
 `benchmarks/baseline/pe_plo4_time_to_target_spots.json` is one such
 fixed-horizon campaign across all five spots (Apple M5, 512 combos, 160
 iterations, interval 10, seeds 11,23,37) written with `--omit-checkpoints`, so
