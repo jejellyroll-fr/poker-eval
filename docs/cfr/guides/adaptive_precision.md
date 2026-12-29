@@ -35,3 +35,30 @@ controller-state persistence, an independent numerical oracle, thin-mass and
 saturation fixtures, held-out solve/BR comparisons, matched-resource
 measurements and a mathematical regret-trajectory bound remain open gates
 before production use. No performance or equilibrium-quality claim is made.
+
+## Local regret bound for vanilla regret matching
+
+Consider one information set with a fixed action set and unweighted updates.
+Let `v_t` be its true counterfactual action values and `w_t` the estimates,
+with `max_a |v_t(a) - w_t(a)| <= epsilon_t`. Use the same policy `p_t` for
+both values. The difference between the true and estimated regret increments
+is at most `2 epsilon_t` in each coordinate, by the triangle inequality and
+the fact that `p_t` is a probability distribution.
+
+Let `R_t` be the cumulative estimated regret, `d_t(a) = w_t(a) - p_t·w_t`,
+and choose `p_t` proportional to the positive part of `R_(t-1)`, using a
+uniform policy when that part is zero. Then `R_(t-1)^+ · d_t = 0`.
+The coordinate inequality `((x+y)^+)^2 <= (x^+)^2 + 2 x^+ y + y^2` gives
+`||R_T^+||_2^2 <= sum_t ||d_t||_2^2` from zero initial regret. Thus the
+positive part of the largest true cumulative regret is bounded by
+`sqrt(sum_t ||d_t||_2^2) + 2 sum_t epsilon_t`.
+
+This assumes exact regret matching and valid per-step action-value error
+bounds in the same counterfactual units. A storage-block bound alone does not
+establish those bounds after traversal. Discounting, clipping, approximate
+policy reconstruction and weighted averaging require separate analyses.
+No global exploitability claim follows from this local calculation.
+
+`research/pac_cfr/local_regret_bound.py` audits the inequalities with rational
+arithmetic on finite traces. Run `python3 research/pac_cfr/test_local_regret_bound.py`
+for exact, adversarial and understated-error fixtures.
