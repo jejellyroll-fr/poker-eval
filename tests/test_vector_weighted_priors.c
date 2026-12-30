@@ -2,6 +2,8 @@
 #include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <math.h>
+#include <float.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -25,6 +27,8 @@ static int prior(uint8_t p,pe_combo_id_t i,double *out,void *u)
         if (invalid==3) return -1;
     }
     if (invalid==4 && p==1) { *out=0;return 0; }
+    if (invalid==5 && p==1) { *out=DBL_MAX;return 0; }
+    if (invalid==6 && p==0) { *out=DBL_MAX/2;return 0; }
     *out=p==0?(i?2.:1.):(i?1.:9.);
     return 0;
 }
@@ -84,8 +88,8 @@ int main(void)
     pe_solver_t *unit=create(&g,1),*weighted=create(&g,1),*resume=create(&g,2);
     pe_solver_t *wrong=create(&g,2),*fresh=create(&g,2),*bad=create(&g,1);
     const char *path="test_vector_weighted_priors.bin";
-    pe_persist_target_t target={path,123,456,NULL,0};
-    pe_persist_source_t source={path,123,456,NULL,0,NULL};
+    pe_persist_target_t target={path,123,456,NULL,0,0};
+    pe_persist_source_t source={path,123,456,NULL,0,NULL,0};
     CHECK(unit && weighted && resume && wrong && fresh && bad,"create solvers");
     if (!unit || !weighted || !resume || !wrong || !fresh || !bad) goto done;
     CHECK(pe_solver_set_weighted_priors(weighted,1)==PE_SOLVER_OK,"enable weights");
@@ -96,6 +100,12 @@ int main(void)
           "cannot change running history");
     CHECK(pe_solver_save(weighted,&target)==PE_SOLVER_OK,"save weighted");
     CHECK(pe_solver_load(wrong,&source)!=PE_SOLVER_OK,"reject unit resume");
+    {
+        pe_persist_source_t collision=source;
+        collision.game_hash ^= UINT64_C(0x775052494f525331);
+        CHECK(pe_solver_load(wrong,&collision)!=PE_SOLVER_OK,
+              "distinct game hash cannot alias weighted mode");
+    }
     CHECK(pe_solver_set_weighted_priors(resume,1)==PE_SOLVER_OK &&
           pe_solver_load(resume,&source)==PE_SOLVER_OK,"weighted resume");
     CHECK(pe_solver_set_weighted_priors(resume,0)==PE_SOLVER_ERR_INVALID_STATE,
@@ -118,7 +128,7 @@ int main(void)
                       "resumed weighted state matches fresh");
             }
     }
-    for (invalid=1;invalid<=4;++invalid) {
+    for (invalid=1;invalid<=6;++invalid) {
         pe_traversal_ctx_t ctx={0};
         const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
         CHECK(pe_traversal_ctx_init(&ctx,&g)==0,"init context");
@@ -127,6 +137,45 @@ int main(void)
         for (int p=0;p<2;++p) for (int i=0;i<2;++i)
             CHECK(fabs(ctx.reach[p].v[i]-1.)<1e-10,"failed load is atomic");
         pe_traversal_ctx_destroy(&ctx);
+    }
+    {
+        const pe_persist_ops_t *v2=pe_persist_checkpoint_ops_versioned(2);
+        const pe_storage_ops_t *ops=pe_solver_get_storage(unit);
+        void *storage=pe_solver_get_storage_instance(unit);
+        pe_solver_t *old_unit=create(&g,2),*old_weighted=create(&g,2);
+        pe_solver_config_t cfg=pe_solver_config_default();
+        cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+        cfg.problem.expected_infosets=1;cfg.problem.expected_actions=2;
+        cfg.problem.expected_combos=2;cfg.max_iterations=1;
+        CHECK(v2 && v2->save(NULL,&(pe_persist_target_t){path,123,456,NULL,0,1},
+                              &cfg,ops,storage,1)!=0,
+              "old writer rejects weighted mode");
+        CHECK(v2 && v2->save(NULL,&target,&cfg,ops,storage,1)==0,
+              "write historical unit checkpoint");
+        CHECK(old_unit && pe_solver_load(old_unit,&source)==PE_SOLVER_OK,
+              "historical unit checkpoint loads");
+        CHECK(old_weighted && pe_solver_set_weighted_priors(old_weighted,1)==PE_SOLVER_OK &&
+              pe_solver_load(old_weighted,&source)!=PE_SOLVER_OK,
+              "historical checkpoint cannot become weighted");
+        {
+            FILE *f=fopen(path,"wb");
+            uint32_t version=1,reserved=0;
+            uint64_t capacity=1,count=0,iteration=0;
+            CHECK(f!=NULL,"open legacy fixture");
+            if (f) {
+                CHECK(fwrite("CFRCHKPT",1,8,f)==8 &&
+                      fwrite(&version,sizeof(version),1,f)==1 &&
+                      fwrite(&reserved,sizeof(reserved),1,f)==1 &&
+                      fwrite(&capacity,sizeof(capacity),1,f)==1 &&
+                      fwrite(&count,sizeof(count),1,f)==1 &&
+                      fwrite(&iteration,sizeof(iteration),1,f)==1,
+                      "write legacy fixture");
+                fclose(f);
+                CHECK(old_weighted && pe_solver_load(old_weighted,&source)!=PE_SOLVER_OK,
+                      "legacy checkpoint cannot become weighted");
+            }
+        }
+        pe_solver_destroy(old_unit);pe_solver_destroy(old_weighted);
     }
     invalid=2;
     CHECK(pe_solver_set_weighted_priors(bad,1)==PE_SOLVER_OK &&

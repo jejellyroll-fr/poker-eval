@@ -2690,9 +2690,7 @@ pe_solver_status_t pe_solver_save(const pe_solver_t *solver,
         /* Issue #256: carry the adaptive policy's learned state. */
         pe_persist_target_t with_state = *target;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
-        /* A unit-reach checkpoint must not resume as a weighted solve. */
-        if (solver->weighted_priors)
-            with_state.game_hash ^= UINT64_C(0x775052494f525331);
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         if (solver->adaptive_state_valid &&
             solver->config.algorithm.sampling_policy ==
                 PE_SAMPLING_ADAPTIVE_VARIANCE)
@@ -2728,8 +2726,7 @@ pe_solver_status_t pe_solver_load(pe_solver_t *solver,
         pe_persist_source_t with_state = *source;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
         size_t state_size = 0u;
-        if (solver->weighted_priors)
-            with_state.game_hash ^= UINT64_C(0x775052494f525331);
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         with_state.sampler_state = state_bytes;
         with_state.sampler_state_capacity = sizeof(state_bytes);
         with_state.sampler_state_size = &state_size;

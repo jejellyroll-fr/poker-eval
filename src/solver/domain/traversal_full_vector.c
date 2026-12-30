@@ -1160,6 +1160,12 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                         (action_values->v[combo] - out_values[player].v[combo]);
                 average_deltas[slot] += chance_reach * reach[player].v[combo] *
                     strategies[slot];
+                if (!pe_finite_double(deltas[slot]) ||
+                    !pe_finite_double(average_deltas[slot]))
+                {
+                    pe_vec_free(&opponent);
+                    goto invalid_update;
+                }
             }
         }
         pe_vec_free(&opponent);
@@ -1171,6 +1177,14 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     free(strategies);
     free(child_values);
     return 0;
+
+invalid_update:
+    for (uint16_t a = 0u; a < actions; ++a)
+        for (uint8_t q = 0u; q < game->player_count; ++q)
+            pe_vec_free(&child_values[(size_t)a * game->player_count + q]);
+    free(strategies);
+    free(child_values);
+    return -1;
 }
 
 static int vector_visit(pe_traversal_ctx_t *ctx, const void *state,
@@ -1206,6 +1220,7 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
 {
     const pe_vector_game_t *game;
     double *weights;
+    double joint_bound = 1.0;
     size_t count;
     if (!ctx || !ctx->initialized || !(game = ctx->game) || !game->combo_prior ||
         !game->combo_count || !game->player_count ||
@@ -1217,7 +1232,7 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
     if (!weights) return -1;
     for (uint8_t p = 0; p < game->player_count; ++p)
     {
-        int positive = 0;
+        double mass = 0.0;
         if (!ctx->reach[p].v) goto fail;
         for (pe_combo_id_t i = 0; i < game->combo_count; ++i)
         {
@@ -1226,9 +1241,17 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
             if (game->combo_prior(p, i, weight, game->user) ||
                 !pe_finite_double(*weight) || *weight < 0.0)
                 goto fail;
-            positive |= *weight > 0.0;
+            if (*weight > DBL_MAX - mass)
+                goto fail;
+            mass += *weight;
+            if (!pe_finite_double(mass))
+                goto fail;
         }
-        if (!positive) goto fail;
+        if (!(mass > 0.0) ||
+            joint_bound > DBL_MAX / (mass > 1.0 ? mass : 1.0))
+            goto fail;
+        joint_bound *= mass > 1.0 ? mass : 1.0;
+        if (!pe_finite_double(joint_bound)) goto fail;
     }
     for (uint8_t p = 0; p < game->player_count; ++p)
         memcpy(ctx->reach[p].v, weights + (size_t)p * game->combo_count,
