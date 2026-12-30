@@ -140,7 +140,9 @@ PyObject *py_sample_weighted_omaha(PyObject *self, PyObject *args)
             goto done;
         }
         size_t count = (size_t)seats[p].count;
-        if (count > SIZE_MAX / sizeof(StdDeck_CardMask) || count > SIZE_MAX / sizeof(double)) {
+        size_t element_size = sizeof(StdDeck_CardMask) > sizeof(double)
+            ? sizeof(StdDeck_CardMask) : sizeof(double);
+        if (count > SIZE_MAX / element_size) {
             PyErr_NoMemory();
             goto done;
         }
