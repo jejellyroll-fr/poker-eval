@@ -21,7 +21,8 @@ def fixture(size):
     base = [[hand for hand, _ in seat] for seat in selected]
     available = [c for c in DECK if c not in BOARD and
                  all(c not in hand for seat in base for hand in seat)]
-    random.Random(346).shuffle(available)
+    # Fixed-seed shuffle for a reproducible research fixture, never security.
+    random.Random(346).shuffle(available)  # nosec B311 # nosemgrep
     hands = []
     for seat in base:
         hands.append([tuple(hand) + tuple(available.pop() for _ in range(size - 4))
