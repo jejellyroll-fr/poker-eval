@@ -1,0 +1,48 @@
+# Numerical budgets for kernel experiments
+
+This reference propagates conservative rational intervals for declared
+operations under IEEE binary32 or binary64 round-to-nearest with gradual
+underflow. Inputs must be exact representations of the values entering the
+operation. Include an explicit rounding step when converting inputs. The
+reference does not cover flush-to-zero, approximate reciprocals, unknown
+reduction order or device-specific fast-math transformations.
+
+For precision `p` and minimum normal exponent `emin`, the absolute
+rounding error of a finite result `x` is bounded by
+`2^-p |x| + 2^(emin-p)`. The second term is half the smallest subnormal.
+Interval arithmetic uses exact rational endpoints, then expands by this bound.
+Potential overflow is rejected conservatively. This bound can be loose,
+especially for cancellation and long reductions.
+
+## Operation contracts
+
+* Sequential and balanced pairwise sums declare their actual reduction
+  order. A different parallel order needs its own bound.
+* Dot products distinguish separately rounded multiplication and addition
+  from a fused multiply-add with one rounding.
+* Clipping is applied to both interval endpoints. An action ordering is
+  established only when the relevant intervals do not overlap.
+* Normalization requires a proven positive denominator. Structural
+  impossibility must be supplied separately from numerical mass. A legal
+  zero or unresolved mass cannot be reclassified as impossible.
+* Compare the entire output interval with a predeclared absolute plus
+  relative budget around the reference. Record failures and any precision
+  escalation before timing or ranking a kernel.
+
+The included FP32 fixture uses an absolute and relative budget of 0.00001.
+The positive sum passes. The cancellation sum `[2^24, 1, -2^24]` produces
+zero under sequential FP32 rounding while its exact value is one, and fails
+the budget. These thresholds apply to the fixture only.
+
+```sh
+python3 -m research.pac_cfr.numerical_budget
+python3 -m unittest research.pac_cfr.test_numerical_budget
+```
+
+The tests also cover fused operations, clipping, thin legal mass, overflow,
+and budget boundaries. The reference supplies a method for #355 and #627
+experiments. Actual backend certification still requires the kernel's operation
+trace, its arithmetic mode, measured outputs and an independent FP64 or exact
+reference. No production default or backend capability is changed.
+
+Python float inputs are interpreted as their exact binary values. Decimal strings and Fraction inputs retain their exact declared rational values. Non-finite floats are rejected.
