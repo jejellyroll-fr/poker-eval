@@ -16,6 +16,17 @@ class NativeBlockerReferenceTests(unittest.TestCase):
                 self.assertAlmostEqual(result["root_oop_ev_bb"]["A"], -5, places=8)
                 self.assertAlmostEqual(result["root_oop_ev_bb"]["B"], -8, places=8)
 
+    def test_multi_size_all_street_reference(self):
+        from research.node_lock_wave1.plo4_native_blockers_reference import solve
+
+        result = solve(all_street_raises=True, include_half=True)
+        self.assertEqual(result["compatible_pairs"], 3)
+        self.assertEqual(result["ordered_deals"], 12)
+        self.assertEqual(result["raise_streets"], [0, 1, 2])
+        self.assertEqual(result["half_bet_streets"], [0, 1, 2])
+        self.assertAlmostEqual(result["root_oop_ev_bb"]["A"], -5, places=8)
+        self.assertAlmostEqual(result["root_oop_ev_bb"]["B"], -7, places=8)
+
 
 if __name__ == "__main__":
     unittest.main()

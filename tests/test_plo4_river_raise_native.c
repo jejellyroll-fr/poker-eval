@@ -26,6 +26,7 @@
 static int failures;
 static int blocked_fixture;
 static int all_street_raises;
+static int include_half;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -37,9 +38,10 @@ typedef struct node {
     double pot, spent[2];
     struct node *child[3];
 } node;
-static node nodes[50000];
+#define MAX_NODES 50000
+static node nodes[MAX_NODES];
 static int used;
-static double shares[2][2][2][2], profile[50000][2][3], frozen[50000][2][3];
+static double shares[2][2][2][2], profile[MAX_NODES][2][3], frozen[MAX_NODES][2][3];
 
 static int card(const char *s)
 {
@@ -103,13 +105,18 @@ static node *build(int street,int actor,int checks,double owed,double pot,double
             build(street,1-actor,1,0,pot,a,b,t,r,0,0);
         n->count=1;
         double left=fmin(100-a,100-b);
+        if (include_half && pot/2>=1 && pot/2<=left) {
+            double amount=pot/2;
+            n->child[n->count++]=build(street,1-actor,0,amount,pot+amount,
+                              a+(actor==0?amount:0),b+(actor==1?amount:0),
+                              t,r,0,0);
+        }
         if (pot<=left) {
             /* The target is reached only after five checks then a bet. */
             int target=street==2 && checks==1 && fabs(pot-10)<1e-12;
-            n->child[1]=build(street,1-actor,0,pot,2*pot,
+            n->child[n->count++]=build(street,1-actor,0,pot,2*pot,
                               a+(actor==0?pot:0),b+(actor==1?pot:0),
                               t,r,0,target);
-            n->count=2;
         }
     }
     return n;
@@ -210,6 +217,11 @@ static uint64_t fixture_digest(void)
         hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
     if (all_street_raises) {
         const char *extra=";one-pot-raise-per-street";
+        for (const char *p=extra;*p;++p)
+            hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    }
+    if (include_half) {
+        const char *extra=";half-pot-and-pot-bets";
         for (const char *p=extra;*p;++p)
             hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
     }
@@ -330,7 +342,8 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     /* The blocked A/B values are independently computed by
        research.node_lock_wave1.plo4_native_blockers_reference. */
     if (blocked_fixture && mode<2)
-        CHECK(fabs(ev-(mode==0?-5.:-8.))<=.021,"blocked root versus sequence-form reference");
+        CHECK(fabs(ev-(mode==0?-5.:(include_half?-7.:-8.)))<=.021,
+              "blocked root versus sequence-form reference");
     else if (!blocked_fixture)
         CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
     last_ev=ev;
@@ -355,7 +368,7 @@ static int solve(pe_vector_game_t game,node *root,int mode)
         prior[i][j]=compatible(root,0,i,1,j,NULL)>0 ? 1./total : 0.;
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
-    if (mode==1) CHECK(mass>.4,"locked path reached");
+    if (mode==1) CHECK(mass>(include_half?.1:.4),"locked path reached");
     printf("river raise mode %c EV %.9f gains %.9f %.9f\n",'A'+mode,ev,g0,g1);
     if (mode==1) memcpy(frozen,profile,sizeof(frozen));
     if (mode==2) for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].actor==1)
@@ -392,7 +405,7 @@ static void check_pot_raise_prices(const node *root)
            then call the remaining 30. The resulting pot is 90. */
         CHECK(street && street->kind==0 && street->street==s,"street start");
         if (!street || street->kind!=0) return;
-        const node *response=street->child[1];
+        const node *response=street->child[include_half?2:1];
         CHECK(response && response->count==3,"pot raise available");
         if (!response || response->count!=3) return;
         const node *call=response->child[2];
@@ -402,6 +415,18 @@ static void check_pot_raise_prices(const node *root)
         CHECK(closed && fabs(closed->pot-90.)<1e-12 &&
               fabs(closed->spent[0]-40.)<1e-12 &&
               fabs(closed->spent[1]-40.)<1e-12,"pot raise price");
+        if (include_half) {
+            const node *half=street->child[1];
+            CHECK(half && half->count==3,"half-pot raise available");
+            if (!half || half->count!=3) return;
+            const node *half_call=half->child[2];
+            CHECK(half_call && half_call->count==2,"call facing half-pot raise");
+            if (!half_call || half_call->count!=2) return;
+            const node *half_closed=half_call->child[1];
+            CHECK(half_closed && fabs(half_closed->pot-60.)<1e-12 &&
+                  fabs(half_closed->spent[0]-25.)<1e-12 &&
+                  fabs(half_closed->spent[1]-25.)<1e-12,"half-pot raise price");
+        }
         if (s<2) {
             const node *second=street->child[0];
             const node *chance=second->child[0];
@@ -467,5 +492,20 @@ int main(void)
            "\"raise_nodes\":[%d,%d,%d],\"ordered_deals\":12}\n",
            fixture_digest(),street_raises[0],street_raises[1],street_raises[2]);
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"all-street convergence");
+    include_half=1;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    int three_way_bets=0;
+    for (int i=0;i<used;++i)
+        if (nodes[i].kind==0 && nodes[i].count==3 && nodes[i].child[0]->kind!=2)
+            ++three_way_bets;
+    CHECK(three_way_bets>0,"missing half-pot and pot choices");
+    check_pot_raise_prices(root);
+    CHECK(fixture_digest()==UINT64_C(0xe026e947e2f17b29),"multi-size fixture digest");
+    printf("{\"multi_size_fixture_fnv1a64\":\"%016" PRIx64 "\","
+           "\"three_way_bet_nodes\":%d}\n",fixture_digest(),three_way_bets);
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"multi-size convergence");
     return failures?1:0;
 }
