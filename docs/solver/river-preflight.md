@@ -132,3 +132,35 @@ executed process. Missing RSS measurements fail the probe.
 On Linux, add `--verify-linux-rss-isolation` to compare the child's peak
 with and without a 96 MiB allocation in the launcher. This check is optional
 because it deliberately increases the launcher's memory use.
+
+## Measured bounded PLO4 river solves
+
+The lane A preflight reports the peak decoded span allowance separately from
+retained storage. The solve report exposes live staging and retained storage
+counters. Compare the sum of estimated storage and peak spans with the live
+storage counter, since the latter includes decoded staging. The estimate uses
+a rectangular shape and can exceed the actual allocation.
+
+Build the native driver in Release and run the isolated one-iteration probe.
+
+```sh
+cmake -S . -B /tmp/river-runtime-build -G Ninja -DBUILD_TESTS=OFF -DBUILD_BINDINGS=OFF
+cmake --build /tmp/river-runtime-build --target pe-plo4-lane-a
+python3 -m benchmarks.solver.river_runtime_memory \
+  --binary /tmp/river-runtime-build/tools/pe-plo4-lane-a \
+  --source-revision "$(git rev-parse HEAD)" --output /tmp/river-runtime-memory.json
+```
+
+The pinned macOS arm64 report is `benchmarks/solver/river_runtime_memory_macos_arm64.json`.
+It covers two trees, three range widths and four precisions. Each solve runs
+in a fresh process with one OpenMP thread. The report binds the binary and
+lane source hashes. Its source revision identifies the base before the
+reporting changes in this patch.
+
+The probe checks exact host-budget boundaries and verifies a solve with an insufficient
+budget refuses before writing artifacts. It records process peak RSS and the
+signed difference from the host estimate separately. RSS includes libraries,
+allocator behavior and other process memory. These measurements do not
+establish an RSS bound or validate GPU and sampled traversals. The native
+runtime guard for an underestimated tree is exercised by
+`test_river_preflight`.
