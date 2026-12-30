@@ -69,3 +69,57 @@ def audit_local_regret(steps):
         "combined_bound_holds": (max(Fraction(0), max_true - perturbation_budget) ** 2
                                  <= potential_budget),
     }
+
+
+def audit_stored_local_regret(steps):
+    """Audit vanilla regret matching with explicit post-update storage errors.
+
+    Each step additionally supplies the stored cumulative regret and a rational
+    upper bound on the L2 norm of its rounding error. Policies use the previous
+    stored values. The bound is sqrt(potential_budget) + perturbation_budget.
+    """
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("at least one step required")
+    stored = true_regret = None
+    potential_budget = perturbation_budget = Fraction(0)
+    policies = []
+    for step in steps:
+        if not isinstance(step, dict) or set(step) != {
+                "true", "estimated", "epsilon", "stored", "storage_l2_bound"}:
+            raise ValueError("invalid step")
+        true = [number(v) for v in step["true"]]
+        estimated = [number(v) for v in step["estimated"]]
+        next_stored = [number(v) for v in step["stored"]]
+        epsilon = number(step["epsilon"])
+        rho = number(step["storage_l2_bound"])
+        if not true or len(true) != len(estimated) or len(true) != len(next_stored) or epsilon < 0 or rho < 0:
+            raise ValueError("invalid action vectors or bounds")
+        if stored is None:
+            stored = [Fraction(0)] * len(true)
+            true_regret = [Fraction(0)] * len(true)
+        if len(true) != len(stored):
+            raise ValueError("action count changed")
+        if any(abs(a - b) > epsilon for a, b in zip(true, estimated)):
+            raise ValueError("feedback exceeds declared error")
+        positive = [max(Fraction(0), r) for r in stored]
+        total = sum(positive)
+        policy = ([r / total for r in positive] if total else
+                  [Fraction(1, len(true))] * len(true))
+        policies.append(policy)
+        estimated_value = sum(p * v for p, v in zip(policy, estimated))
+        true_value = sum(p * v for p, v in zip(policy, true))
+        delta = [v - estimated_value for v in estimated]
+        error = [n - r - d for n, r, d in zip(next_stored, stored, delta)]
+        if sum(e * e for e in error) > rho * rho:
+            raise ValueError("storage exceeds declared error")
+        potential_budget += sum(d * d for d in delta)
+        perturbation_budget += 2 * epsilon + rho + max(abs(e) for e in error)
+        true_regret = [r + v - true_value for r, v in zip(true_regret, true)]
+        stored = next_stored
+    max_true = max(Fraction(0), *true_regret)
+    return {
+        "policies": policies, "true_regret": true_regret, "stored_regret": stored,
+        "max_true_regret": max_true, "potential_budget": potential_budget,
+        "perturbation_budget": perturbation_budget,
+        "combined_bound_holds": max(Fraction(0), max_true - perturbation_budget) ** 2 <= potential_budget,
+    }
