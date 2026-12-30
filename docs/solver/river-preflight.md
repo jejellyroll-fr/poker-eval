@@ -129,3 +129,6 @@ measure a representative solve separately before setting a production limit.
 The isolated probe uses Linux `VmHWM` from `/proc/self/status` to exclude the
 launcher’s pre-exec high-water mark. On macOS it uses `getrusage` in the
 executed process. Missing RSS measurements fail the probe.
+On Linux, add `--verify-linux-rss-isolation` to compare the child's peak
+with and without a 96 MiB allocation in the launcher. This check is optional
+because it deliberately increases the launcher's memory use.
