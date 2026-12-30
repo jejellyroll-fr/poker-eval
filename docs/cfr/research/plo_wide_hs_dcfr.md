@@ -41,3 +41,27 @@ matrix allocation. The conservative matrix construction estimate is
 These are simultaneous matrix research solves on finite river games.
 The results do not establish native solver speed or full-range performance.
 HS-PCFR+ and predictive methods remain outside this experiment.
+
+## Extended 2,000-combo target run
+
+The [extended report](../../../benchmarks/baseline/plo_wide_extended_targets.json.gz)
+measures PLO5 and PLO6 on `Ks9d4c2hTs` at 2,000 combos per seat.
+It uses the same fixed and scheduled methods, with three timing repetitions
+and checkpoints at 256, 512, 1,024 and 2,048 iterations. Other boards retain
+their earlier 256-iteration evidence.
+
+At the final checkpoint, fixed / HS15 / HS30 exploitability is approximately
+0.00491 / 0.00411 / 0.00305 BB for PLO5 and 0.00440 / 0.00334 / 0.00236 BB
+for PLO6. All methods reach the 0.05% pot target on both fixtures.
+The 0.01% target remains censored. First observed hits are limited to
+the sampled checkpoints. The report includes solve and verification
+timings, repetitions, peak RSS and fixture hashes.
+
+Reproduce with the rank library built above
+
+```sh
+python3 -m benchmarks.solver.plo_wide_extended_targets \
+  --rank-library /path/to/rank-library --output /new/path/extended.json \
+  --boards Ks9d4c2hTs --widths 5 6 --checkpoints 256 512 1024 2048 --repeats 3
+python3 -m unittest benchmarks.solver.test_plo_wide_extended_targets
+```
