@@ -1,0 +1,4595 @@
+{
+  "schema": "issue-799-fpdb-bounded/v1",
+  "source_sha": "b9ba12e12048e3158b40b32e38504ec363a6e620",
+  "wheel_sha256": "b19ffb0ae2c1a3377b5590327fd754f4e6e048de6ff7e24baefbfee7d5e09942",
+  "extension_sha256": "825f7a8f8656eafb428cf65aa6a6f5da17985b3019107b558bfabedab898ea7b",
+  "fpdb_revision": "f994fa512a4af6fda0c33a08413096a0b6d0c197",
+  "fpdb_equity_sha256": "d88d7e86c50e50fa67846d920cbb7fdd4f6c079f00e6797b50483945eb130110",
+  "python": "3.13.13",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "budget": 20000,
+  "oracle_tolerance": 0.025,
+  "oracle_controls": {
+    "omaha": {
+      "ranges": [
+        [
+          [
+            [
+              "As",
+              "5s",
+              "9c",
+              "9d"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "Kc",
+              "Kh",
+              "Qc",
+              "Qh"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "5d",
+              "8c",
+              "8d"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "Ah",
+              "6h",
+              "Td",
+              "Jh"
+            ],
+            2
+          ],
+          [
+            [
+              "2d",
+              "2h",
+              "3c",
+              "3h"
+            ],
+            1
+          ]
+        ]
+      ],
+      "board": [
+        "2c",
+        "3d",
+        "4h",
+        "Ks"
+      ],
+      "oracle": [
+        "91/162",
+        "31/81",
+        "1/18"
+      ],
+      "assignments": [
+        {
+          "weight": "2",
+          "runouts": 36,
+          "shares": [
+            "13/18",
+            "5/18",
+            "0"
+          ]
+        },
+        {
+          "weight": "1",
+          "runouts": 36,
+          "shares": [
+            "5/6",
+            "1/9",
+            "1/18"
+          ]
+        },
+        {
+          "weight": "4",
+          "runouts": 36,
+          "shares": [
+            "1/2",
+            "1/2",
+            "0"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 36,
+          "shares": [
+            "7/18",
+            "7/18",
+            "2/9"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "seed": 89,
+          "fpdb": [
+            0.56122695,
+            0.3834452,
+            0.054439
+          ],
+          "bounded": [
+            0.560825,
+            0.382825,
+            0.05635
+          ]
+        },
+        {
+          "seed": 177,
+          "fpdb": [
+            0.5593383,
+            0.38255635,
+            0.0574387
+          ],
+          "bounded": [
+            0.56145,
+            0.38575,
+            0.0528
+          ]
+        },
+        {
+          "seed": 7351,
+          "fpdb": [
+            0.56267145,
+            0.3830006,
+            0.0535502
+          ],
+          "bounded": [
+            0.561325,
+            0.382075,
+            0.0566
+          ]
+        }
+      ]
+    },
+    "omaha5": {
+      "ranges": [
+        [
+          [
+            [
+              "As",
+              "5s",
+              "9c",
+              "9d",
+              "7c"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "Kc",
+              "Kh",
+              "Qc",
+              "Qh",
+              "Jc"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "5d",
+              "8c",
+              "8d",
+              "7h"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "Ah",
+              "6h",
+              "Td",
+              "Jh",
+              "8d"
+            ],
+            2
+          ],
+          [
+            [
+              "2d",
+              "2h",
+              "3c",
+              "3h",
+              "4d"
+            ],
+            1
+          ]
+        ]
+      ],
+      "board": [
+        "2c",
+        "3d",
+        "4h",
+        "Ks"
+      ],
+      "oracle": [
+        "20/33",
+        "49/165",
+        "16/165"
+      ],
+      "assignments": [
+        {
+          "weight": "2",
+          "runouts": 33,
+          "shares": [
+            "23/33",
+            "10/33",
+            "0"
+          ]
+        },
+        {
+          "weight": "1",
+          "runouts": 33,
+          "shares": [
+            "28/33",
+            "1/11",
+            "2/33"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 33,
+          "shares": [
+            "13/33",
+            "13/33",
+            "7/33"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "seed": 89,
+          "fpdb": [
+            0.6064,
+            0.2956,
+            0.0974
+          ],
+          "bounded": [
+            0.607625,
+            0.295375,
+            0.097
+          ]
+        },
+        {
+          "seed": 177,
+          "fpdb": [
+            0.6028,
+            0.299,
+            0.0968
+          ],
+          "bounded": [
+            0.60875,
+            0.2932,
+            0.09805
+          ]
+        },
+        {
+          "seed": 7351,
+          "fpdb": [
+            0.6082,
+            0.294,
+            0.0968
+          ],
+          "bounded": [
+            0.598925,
+            0.297775,
+            0.1033
+          ]
+        }
+      ]
+    },
+    "omaha6": {
+      "ranges": [
+        [
+          [
+            [
+              "As",
+              "5s",
+              "9c",
+              "9d",
+              "7c",
+              "6c"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "Kc",
+              "Kh",
+              "Qc",
+              "Qh",
+              "Jc",
+              "Jh"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "5d",
+              "8c",
+              "8d",
+              "7h",
+              "6h"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "Ah",
+              "6h",
+              "Td",
+              "Jh",
+              "8d",
+              "7s"
+            ],
+            2
+          ],
+          [
+            [
+              "2d",
+              "2h",
+              "3c",
+              "3h",
+              "4d",
+              "4s"
+            ],
+            1
+          ]
+        ]
+      ],
+      "board": [
+        "2c",
+        "3d",
+        "4h",
+        "Ks"
+      ],
+      "oracle": [
+        "5/9",
+        "5/18",
+        "1/6"
+      ],
+      "assignments": [
+        {
+          "weight": "1",
+          "runouts": 30,
+          "shares": [
+            "13/15",
+            "1/30",
+            "1/10"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 30,
+          "shares": [
+            "2/5",
+            "2/5",
+            "1/5"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "seed": 89,
+          "fpdb": [
+            0.55500775,
+            0.2773272,
+            0.1663317
+          ],
+          "bounded": [
+            0.552225,
+            0.276875,
+            0.1709
+          ]
+        },
+        {
+          "seed": 177,
+          "fpdb": [
+            0.55267435,
+            0.2783273,
+            0.1673317
+          ],
+          "bounded": [
+            0.55625,
+            0.27605,
+            0.1677
+          ]
+        },
+        {
+          "seed": 7351,
+          "fpdb": [
+            0.5546744,
+            0.27766055,
+            0.1659984
+          ],
+          "bounded": [
+            0.5558,
+            0.27985,
+            0.16435
+          ]
+        }
+      ]
+    },
+    "omaha85": {
+      "ranges": [
+        [
+          [
+            [
+              "As",
+              "5s",
+              "9c",
+              "9d",
+              "7c"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "Kc",
+              "Kh",
+              "Qc",
+              "Qh",
+              "Jc"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "5d",
+              "8c",
+              "8d",
+              "7h"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "Ah",
+              "6h",
+              "Td",
+              "Jh",
+              "8d"
+            ],
+            2
+          ],
+          [
+            [
+              "2d",
+              "2h",
+              "3c",
+              "3h",
+              "4d"
+            ],
+            1
+          ]
+        ]
+      ],
+      "board": [
+        "2c",
+        "3d",
+        "4h",
+        "Ks"
+      ],
+      "oracle": [
+        "116/165",
+        "41/165",
+        "8/165"
+      ],
+      "assignments": [
+        {
+          "weight": "2",
+          "runouts": 33,
+          "shares": [
+            "28/33",
+            "5/33",
+            "0"
+          ]
+        },
+        {
+          "weight": "1",
+          "runouts": 33,
+          "shares": [
+            "61/66",
+            "1/22",
+            "1/33"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 33,
+          "shares": [
+            "59/132",
+            "59/132",
+            "7/66"
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "seed": 89,
+          "fpdb": [
+            0.7032,
+            0.2478,
+            0.0484
+          ],
+          "bounded": [
+            0.7045625,
+            0.2469375,
+            0.0485
+          ]
+        },
+        {
+          "seed": 177,
+          "fpdb": [
+            0.7012,
+            0.249,
+            0.0484
+          ],
+          "bounded": [
+            0.70575,
+            0.245225,
+            0.049025
+          ]
+        },
+        {
+          "seed": 7351,
+          "fpdb": [
+            0.7036,
+            0.2468,
+            0.0482
+          ],
+          "bounded": [
+            0.6977125,
+            0.2506375,
+            0.05165
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "game": "omaha",
+      "size": 10,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7331052,
+              0.2658948
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 89,
+            "seconds": 0.007801583007676527
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.73126215,
+              0.26773785
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 177,
+            "seconds": 0.007785542024066672
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7346848,
+              0.2643152
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 7351,
+            "seconds": 0.007899708987679332
+          }
+        ],
+        "peak_rss_bytes": 27443200
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7363,
+              0.2637
+            ],
+            "stderr": [
+              0.0031158627906322355,
+              0.0031158627906322355
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.009638292016461492
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.73575,
+              0.26425
+            ],
+            "stderr": [
+              0.0031179453096787484,
+              0.003117945309678749
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.009242875006748363
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7368,
+              0.2632
+            ],
+            "stderr": [
+              0.003113964167848104,
+              0.003113964167848104
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.009262290986953303
+          }
+        ],
+        "peak_rss_bytes": 23707648
+      },
+      "max_seat_difference_by_seed": [
+        0.003194799999999942,
+        0.00448784999999996,
+        0.0021151999999999838
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 10,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.59569525,
+              0.19685695,
+              0.205935
+            ],
+            "samples": 20000,
+            "native_calls": 75,
+            "seed": 89,
+            "seconds": 0.0131494160159491
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.59476885,
+              0.1991141,
+              0.20458195
+            ],
+            "samples": 20000,
+            "native_calls": 75,
+            "seed": 177,
+            "seconds": 0.013056958006927744
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5960757,
+              0.1995709,
+              0.20285905
+            ],
+            "samples": 20000,
+            "native_calls": 75,
+            "seed": 7351,
+            "seconds": 0.012638665997656062
+          }
+        ],
+        "peak_rss_bytes": 27492352
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5982,
+              0.197925,
+              0.203875
+            ],
+            "stderr": [
+              0.0034667620226871785,
+              0.002809991907724304,
+              0.0028414834013497257
+            ],
+            "samples": 20000,
+            "attempts": 26752,
+            "rejected": 6752,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.01576666600885801
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.59905,
+              0.200075,
+              0.200875
+            ],
+            "stderr": [
+              0.0034655526799875496,
+              0.0028199330346421335,
+              0.002824178733371155
+            ],
+            "samples": 20000,
+            "attempts": 26784,
+            "rejected": 6784,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.015328833018429577
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.60015,
+              0.195625,
+              0.204225
+            ],
+            "stderr": [
+              0.0034639715400016638,
+              0.002797554161086825,
+              0.002843305591751334
+            ],
+            "samples": 20000,
+            "attempts": 26719,
+            "rejected": 6719,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.015313499985495582
+          }
+        ],
+        "peak_rss_bytes": 23986176
+      },
+      "max_seat_difference_by_seed": [
+        0.0025047499999999445,
+        0.004281149999999956,
+        0.004074299999999975
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 10,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "native_calls": 25,
+            "seed": 89,
+            "seconds": 0.010228958999505267
+          },
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "native_calls": 25,
+            "seed": 177,
+            "seconds": 0.010211584012722597
+          },
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "native_calls": 25,
+            "seed": 7351,
+            "seconds": 0.01023216699832119
+          }
+        ],
+        "peak_rss_bytes": 27131904
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "stderr": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "attempts": 119112,
+            "rejected": 99112,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.014762665989110246
+          },
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "stderr": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "attempts": 119160,
+            "rejected": 99160,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.01461079201544635
+          },
+          {
+            "status": "complete",
+            "equity": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "stderr": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "samples": 20000,
+            "attempts": 117894,
+            "rejected": 97894,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.014811000000918284
+          }
+        ],
+        "peak_rss_bytes": 24051712
+      },
+      "max_seat_difference_by_seed": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 100,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.74994965,
+              0.24921535
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 89,
+            "seconds": 0.009555374999763444
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7535926,
+              0.2455724
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 177,
+            "seconds": 0.009403834003023803
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.75217435,
+              0.24700575
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 7351,
+            "seconds": 0.009387208992848173
+          }
+        ],
+        "peak_rss_bytes": 27262976
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.75265,
+              0.24735
+            ],
+            "stderr": [
+              0.0030510431524670228,
+              0.003051043152467023
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.011052124988054857
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.75525,
+              0.24475
+            ],
+            "stderr": [
+              0.003040202956498272,
+              0.003040202956498272
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.01061383300111629
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.75575,
+              0.24425
+            ],
+            "stderr": [
+              0.0030381011138405018,
+              0.0030381011138405013
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.010714292002376169
+          }
+        ],
+        "peak_rss_bytes": 24084480
+      },
+      "max_seat_difference_by_seed": [
+        0.002700350000000018,
+        0.001657400000000031,
+        0.0035756500000000413
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 100,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.58711685,
+              0.2114059,
+              0.20104505
+            ],
+            "samples": 20000,
+            "native_calls": 6678,
+            "seed": 89,
+            "seconds": 0.08550104199093767
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5944664,
+              0.2075336,
+              0.1975802
+            ],
+            "samples": 20000,
+            "native_calls": 6678,
+            "seed": 177,
+            "seconds": 0.08529149999958463
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6009225,
+              0.20076115,
+              0.1979064
+            ],
+            "samples": 20000,
+            "native_calls": 6678,
+            "seed": 7351,
+            "seconds": 0.08650579102686606
+          }
+        ],
+        "peak_rss_bytes": 36896768
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.59605,
+              0.207575,
+              0.196375
+            ],
+            "stderr": [
+              0.0034697725921293537,
+              0.0028421664033344727,
+              0.002782823238010043
+            ],
+            "samples": 20000,
+            "attempts": 29737,
+            "rejected": 9737,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.01833362499019131
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.597,
+              0.203325,
+              0.199675
+            ],
+            "stderr": [
+              0.0034684508800868694,
+              0.002820499952091648,
+              0.0028011179967740727
+            ],
+            "samples": 20000,
+            "attempts": 30009,
+            "rejected": 10009,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.017878042010124773
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5974,
+              0.20315,
+              0.19945
+            ],
+            "stderr": [
+              0.0034678903260001834,
+              0.002817028693061694,
+              0.0027973426910742573
+            ],
+            "samples": 20000,
+            "attempts": 29840,
+            "rejected": 9840,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.01818408299004659
+          }
+        ],
+        "peak_rss_bytes": 24068096
+      },
+      "max_seat_difference_by_seed": [
+        0.008933149999999945,
+        0.004208600000000007,
+        0.003522499999999984
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 100,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.79695,
+              0.162325,
+              0.040725
+            ],
+            "samples": 20000,
+            "native_calls": 1167,
+            "seed": 89,
+            "seconds": 0.02584500002558343
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.79695,
+              0.162325,
+              0.040725
+            ],
+            "samples": 20000,
+            "native_calls": 1167,
+            "seed": 177,
+            "seconds": 0.025457208015723154
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.79695,
+              0.162325,
+              0.040725
+            ],
+            "samples": 20000,
+            "native_calls": 1167,
+            "seed": 7351,
+            "seconds": 0.025689041998703033
+          }
+        ],
+        "peak_rss_bytes": 29327360
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7965,
+              0.160875,
+              0.042625
+            ],
+            "stderr": [
+              0.002846891768163479,
+              0.002579616141933134,
+              0.0013945887252647757
+            ],
+            "samples": 20000,
+            "attempts": 181499,
+            "rejected": 161499,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.01853333300095983
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.794,
+              0.1644,
+              0.0416
+            ],
+            "stderr": [
+              0.0028598267308434133,
+              0.0026041257791346558,
+              0.0013806039632585328
+            ],
+            "samples": 20000,
+            "attempts": 182653,
+            "rejected": 162653,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.017992167006013915
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.79605,
+              0.162275,
+              0.041675
+            ],
+            "stderr": [
+              0.0028492324898626758,
+              0.0025892665822239494,
+              0.0013798115497217862
+            ],
+            "samples": 20000,
+            "attempts": 181161,
+            "rejected": 161161,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.018417457991745323
+          }
+        ],
+        "peak_rss_bytes": 23691264
+      },
+      "max_seat_difference_by_seed": [
+        0.0019000000000000059,
+        0.002950000000000008,
+        0.0009499999999999995
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 1000,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.78012235,
+              0.21953965
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 89,
+            "seconds": 0.019583415996748954
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.78233715,
+              0.21734435
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 177,
+            "seconds": 0.019313042022986338
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.78603685,
+              0.2136492
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 7351,
+            "seconds": 0.019221458991523832
+          }
+        ],
+        "peak_rss_bytes": 29573120
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.778325,
+              0.221675
+            ],
+            "stderr": [
+              0.0029371016405722755,
+              0.0029371016405722755
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.012948707997566089
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.77775,
+              0.22225
+            ],
+            "stderr": [
+              0.002939928406262931,
+              0.002939928406262931
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.012802833982277662
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.78385,
+              0.21615
+            ],
+            "stderr": [
+              0.0029106498362261738,
+              0.002910649836226174
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.012575792003190145
+          }
+        ],
+        "peak_rss_bytes": 24494080
+      },
+      "max_seat_difference_by_seed": [
+        0.002135350000000008,
+        0.004905650000000011,
+        0.0025007999999999975
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 1000,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.6378997,
+              0.18837495,
+              0.1737249
+            ],
+            "samples": 20000,
+            "native_calls": 19601,
+            "seed": 89,
+            "seconds": 0.9320922079787124
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.63954955,
+              0.1877498,
+              0.1726999
+            ],
+            "samples": 20000,
+            "native_calls": 19594,
+            "seed": 177,
+            "seconds": 0.9346803330117837
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.62884965,
+              0.18599975,
+              0.1851497
+            ],
+            "samples": 20000,
+            "native_calls": 19619,
+            "seed": 7351,
+            "seconds": 0.9415950420079753
+          }
+        ],
+        "peak_rss_bytes": 51396608
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.64325,
+              0.183425,
+              0.173325
+            ],
+            "stderr": [
+              0.003387409866296093,
+              0.002715926597243394,
+              0.002655447191856663
+            ],
+            "samples": 20000,
+            "attempts": 29932,
+            "rejected": 9932,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.02184512498206459
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.646425,
+              0.18315,
+              0.170425
+            ],
+            "stderr": [
+              0.003380337601906819,
+              0.002715358638122537,
+              0.002638652893657038
+            ],
+            "samples": 20000,
+            "attempts": 30059,
+            "rejected": 10059,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.02084599999943748
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.63755,
+              0.185,
+              0.17745
+            ],
+            "stderr": [
+              0.0033992024952744716,
+              0.0027231178396350066,
+              0.0026785599879749675
+            ],
+            "samples": 20000,
+            "attempts": 29900,
+            "rejected": 9900,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.020856416987953708
+          }
+        ],
+        "peak_rss_bytes": 24379392
+      },
+      "max_seat_difference_by_seed": [
+        0.00535030000000003,
+        0.006875450000000005,
+        0.008700349999999912
+      ]
+    },
+    {
+      "game": "omaha",
+      "size": 1000,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.8338,
+              0.086,
+              0.0802
+            ],
+            "samples": 20000,
+            "native_calls": 17804,
+            "seed": 89,
+            "seconds": 4.352486624993617
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.8337,
+              0.0852,
+              0.0811
+            ],
+            "samples": 20000,
+            "native_calls": 17860,
+            "seed": 177,
+            "seconds": 4.1913303330075
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.8296,
+              0.0893,
+              0.0811
+            ],
+            "samples": 20000,
+            "native_calls": 17930,
+            "seed": 7351,
+            "seconds": 4.388408124999842
+          }
+        ],
+        "peak_rss_bytes": 49528832
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.82915,
+              0.09175,
+              0.0791
+            ],
+            "stderr": [
+              0.0026614597579903724,
+              0.002034527915805534,
+              0.0019012733212276716
+            ],
+            "samples": 20000,
+            "attempts": 163100,
+            "rejected": 143100,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.021711166977183893
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.8293,
+              0.090725,
+              0.079975
+            ],
+            "stderr": [
+              0.0026605317929825744,
+              0.002025593461233895,
+              0.0019123958355010036
+            ],
+            "samples": 20000,
+            "attempts": 166262,
+            "rejected": 146262,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.020826124993618578
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.8334,
+              0.085,
+              0.0816
+            ],
+            "stderr": [
+              0.0026348755432574846,
+              0.0019628277139453,
+              0.0019263975577168693
+            ],
+            "samples": 20000,
+            "attempts": 164501,
+            "rejected": 144501,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.020873041008599102
+          }
+        ],
+        "peak_rss_bytes": 24739840
+      },
+      "max_seat_difference_by_seed": [
+        0.005750000000000005,
+        0.005525000000000002,
+        0.004299999999999998
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 10,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7663644,
+              0.2326356
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 89,
+            "seconds": 0.01205370799289085
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7579437,
+              0.2410563
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 177,
+            "seconds": 0.011828916991362348
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.75967895,
+              0.23932105
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 7351,
+            "seconds": 0.011802207998698577
+          }
+        ],
+        "peak_rss_bytes": 27099136
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.75575,
+              0.24425
+            ],
+            "stderr": [
+              0.003022838691145731,
+              0.003022838691145731
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.014924749993951991
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7632,
+              0.2368
+            ],
+            "stderr": [
+              0.0029925717659379054,
+              0.0029925717659379054
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.014447000023210421
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.75675,
+              0.24325
+            ],
+            "stderr": [
+              0.0030202529648025466,
+              0.0030202529648025458
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.01449379199766554
+          }
+        ],
+        "peak_rss_bytes": 23724032
+      },
+      "max_seat_difference_by_seed": [
+        0.011614399999999997,
+        0.0052562999999999915,
+        0.003928949999999987
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 10,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5832618,
+              0.19551165,
+              0.21968765
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 89,
+            "seconds": 0.019631375005701557
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.58830165,
+              0.1969732,
+              0.21319665
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 177,
+            "seconds": 0.018893708009272814
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.59025135,
+              0.1923943,
+              0.21590355
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 7351,
+            "seconds": 0.019060834019910544
+          }
+        ],
+        "peak_rss_bytes": 27131904
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.581525,
+              0.19925,
+              0.219225
+            ],
+            "stderr": [
+              0.0034729543315942793,
+              0.002794478901444155,
+              0.0029044047147543596
+            ],
+            "samples": 20000,
+            "attempts": 37391,
+            "rejected": 17391,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.023693916999036446
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.584075,
+              0.196575,
+              0.21935
+            ],
+            "stderr": [
+              0.003473333833818174,
+              0.002784811704148304,
+              0.0029085566626925125
+            ],
+            "samples": 20000,
+            "attempts": 37295,
+            "rejected": 17295,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.023110124981030822
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5867,
+              0.195475,
+              0.217825
+            ],
+            "stderr": [
+              0.0034700154971379475,
+              0.0027817239471514617,
+              0.0029023541568410608
+            ],
+            "samples": 20000,
+            "attempts": 37643,
+            "rejected": 17643,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.02312533400254324
+          }
+        ],
+        "peak_rss_bytes": 24018944
+      },
+      "max_seat_difference_by_seed": [
+        0.0037383500000000014,
+        0.006153350000000002,
+        0.003551349999999953
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 10,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 89,
+            "seconds": 0.00013699999544769526
+          },
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 177,
+            "seconds": 0.00010491698049008846
+          },
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 7351,
+            "seconds": 9.824999142438173e-05
+          }
+        ],
+        "peak_rss_bytes": 27181056
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.038912624993827194
+          },
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.03866862499853596
+          },
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.03872425001463853
+          }
+        ],
+        "peak_rss_bytes": 24100864
+      },
+      "max_seat_difference_by_seed": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 100,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.73395675,
+              0.26520825
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 89,
+            "seconds": 0.013803624984575436
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7309154,
+              0.2682496
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 177,
+            "seconds": 0.013256749982247129
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7310396,
+              0.2681254
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 7351,
+            "seconds": 0.01342270799796097
+          }
+        ],
+        "peak_rss_bytes": 27312128
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.735125,
+              0.264875
+            ],
+            "stderr": [
+              0.0031027275202075407,
+              0.0031027275202075402
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.01646283399895765
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.73225,
+              0.26775
+            ],
+            "stderr": [
+              0.00311383713030783,
+              0.0031138371303078304
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.01609229197492823
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.737025,
+              0.262975
+            ],
+            "stderr": [
+              0.0030938747666645443,
+              0.0030938747666645447
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.01595683299819939
+          }
+        ],
+        "peak_rss_bytes": 24068096
+      },
+      "max_seat_difference_by_seed": [
+        0.0011682499999999818,
+        0.0013345999999999636,
+        0.00598540000000003
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 100,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5691494,
+              0.21953915,
+              0.21062795
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 89,
+            "seconds": 0.07877749999170192
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.56769875,
+              0.219618,
+              0.21200015
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 177,
+            "seconds": 0.0774466669827234
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.56670015,
+              0.2216439,
+              0.21098315
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 7351,
+            "seconds": 0.07789020900963806
+          }
+        ],
+        "peak_rss_bytes": 35586048
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.57445,
+              0.22280000000000008,
+              0.20275000000000007
+            ],
+            "stderr": [
+              0.0034804404244689236,
+              0.0029008065661013487,
+              0.00280334885685686
+            ],
+            "samples": 20000,
+            "attempts": 39616,
+            "rejected": 19616,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.026785708003444597
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5704000000000001,
+              0.22054999999999997,
+              0.20905
+            ],
+            "stderr": [
+              0.003483336333880793,
+              0.0028855908476532743,
+              0.002830395513929387
+            ],
+            "samples": 20000,
+            "attempts": 39600,
+            "rejected": 19600,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.026686875004088506
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.565975,
+              0.22355,
+              0.210475
+            ],
+            "stderr": [
+              0.0034865595898591326,
+              0.002901368775602061,
+              0.0028422777214555045
+            ],
+            "samples": 20000,
+            "attempts": 39551,
+            "rejected": 19551,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.02638116601156071
+          }
+        ],
+        "peak_rss_bytes": 24068096
+      },
+      "max_seat_difference_by_seed": [
+        0.00787794999999994,
+        0.0029501499999999847,
+        0.001906099999999994
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 100,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7664,
+              0.125625,
+              0.107975
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 89,
+            "seconds": 0.02943404100369662
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7664,
+              0.125625,
+              0.107975
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 177,
+            "seconds": 0.028732959006447345
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7664,
+              0.125625,
+              0.107975
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 7351,
+            "seconds": 0.02930341599858366
+          }
+        ],
+        "peak_rss_bytes": 29097984
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7718,
+              0.11975,
+              0.10845
+            ],
+            "stderr": [
+              0.002967604814310136,
+              0.00228133888327776,
+              0.002183670830485858
+            ],
+            "samples": 20000,
+            "attempts": 233847,
+            "rejected": 213847,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.02646320901112631
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7675,
+              0.126125,
+              0.106375
+            ],
+            "stderr": [
+              0.00298707777462884,
+              0.0023324924961963416,
+              0.00216392631519765
+            ],
+            "samples": 20000,
+            "attempts": 236607,
+            "rejected": 216607,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.026596416981192306
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.77135,
+              0.120825,
+              0.107825
+            ],
+            "stderr": [
+              0.002969663250267781,
+              0.002290131700123422,
+              0.002177911989448079
+            ],
+            "samples": 20000,
+            "attempts": 236304,
+            "rejected": 216304,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.02569941699039191
+          }
+        ],
+        "peak_rss_bytes": 23642112
+      },
+      "max_seat_difference_by_seed": [
+        0.005874999999999991,
+        0.0016000000000000042,
+        0.00495000000000001
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 1000,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.74319035,
+              0.25648215
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 89,
+            "seconds": 0.024402458016993478
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.74555165,
+              0.25410135
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 177,
+            "seconds": 0.024027542007388547
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.74157275,
+              0.25808175
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 7351,
+            "seconds": 0.024086124991299585
+          }
+        ],
+        "peak_rss_bytes": 29655040
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.745375,
+              0.254625
+            ],
+            "stderr": [
+              0.00306400879180263,
+              0.00306400879180263
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.018451707990607247
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.74185,
+              0.25815
+            ],
+            "stderr": [
+              0.003081948051994024,
+              0.003081948051994024
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.018329332990106195
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7446,
+              0.2554
+            ],
+            "stderr": [
+              0.0030684300160078865,
+              0.0030684300160078865
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.017877458012662828
+          }
+        ],
+        "peak_rss_bytes": 24199168
+      },
+      "max_seat_difference_by_seed": [
+        0.00218465000000001,
+        0.004048649999999987,
+        0.003027250000000037
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 1000,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.57865775,
+              0.2113327,
+              0.21000795
+            ],
+            "samples": 20000,
+            "native_calls": 19485,
+            "seed": 89,
+            "seconds": 1.2101671249838546
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.58220765,
+              0.2065826,
+              0.2112077
+            ],
+            "samples": 20000,
+            "native_calls": 19489,
+            "seed": 177,
+            "seconds": 1.1999393330188468
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5839908,
+              0.2038411,
+              0.21216625
+            ],
+            "samples": 20000,
+            "native_calls": 19493,
+            "seed": 7351,
+            "seconds": 1.1850143329938874
+          }
+        ],
+        "peak_rss_bytes": 51347456
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5852916666666668,
+              0.2037416666666667,
+              0.2109666666666667
+            ],
+            "stderr": [
+              0.0034665453799350605,
+              0.0028052652132406404,
+              0.0028406134037881757
+            ],
+            "samples": 20000,
+            "attempts": 39098,
+            "rejected": 19098,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03114904198446311
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5818916666666668,
+              0.20726666666666674,
+              0.21084166666666673
+            ],
+            "stderr": [
+              0.003470762572396339,
+              0.0028210876417314075,
+              0.002839133446125502
+            ],
+            "samples": 20000,
+            "attempts": 38900,
+            "rejected": 18900,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.029785165999783203
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5810333333333334,
+              0.2074333333333334,
+              0.2115333333333334
+            ],
+            "stderr": [
+              0.0034714797121548797,
+              0.002825247824161637,
+              0.0028442736321642355
+            ],
+            "samples": 20000,
+            "attempts": 39053,
+            "rejected": 19053,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.0305746249796357
+          }
+        ],
+        "peak_rss_bytes": 24739840
+      },
+      "max_seat_difference_by_seed": [
+        0.0075910333333333024,
+        0.0006840666666667328,
+        0.003592233333333389
+      ]
+    },
+    {
+      "game": "omaha5",
+      "size": 1000,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7444,
+              0.16195,
+              0.09365
+            ],
+            "samples": 20000,
+            "native_calls": 17562,
+            "seed": 89,
+            "seconds": 5.041938292008126
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7425,
+              0.167825,
+              0.089675
+            ],
+            "samples": 20000,
+            "native_calls": 17561,
+            "seed": 177,
+            "seconds": 4.95952208401286
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.74155,
+              0.168625,
+              0.089825
+            ],
+            "samples": 20000,
+            "native_calls": 17611,
+            "seed": 7351,
+            "seconds": 4.988320417003706
+          }
+        ],
+        "peak_rss_bytes": 49364992
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7441,
+              0.169425,
+              0.086475
+            ],
+            "stderr": [
+              0.003085649941548472,
+              0.0026352382611036598,
+              0.001964222906732168
+            ],
+            "samples": 20000,
+            "attempts": 197402,
+            "rejected": 177402,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03044625002075918
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.73905,
+              0.16745,
+              0.0935
+            ],
+            "stderr": [
+              0.003105356185182602,
+              0.0026248084417663316,
+              0.002038834309664989
+            ],
+            "samples": 20000,
+            "attempts": 194414,
+            "rejected": 174414,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.029286458011483774
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7439,
+              0.16325,
+              0.09285
+            ],
+            "stderr": [
+              0.003086440637010583,
+              0.0025959697278553533,
+              0.002029876817689869
+            ],
+            "samples": 20000,
+            "attempts": 196899,
+            "rejected": 176899,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.030769625009270385
+          }
+        ],
+        "peak_rss_bytes": 24363008
+      },
+      "max_seat_difference_by_seed": [
+        0.007474999999999982,
+        0.003824999999999995,
+        0.005374999999999991
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 10,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7207864,
+              0.2782136
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 89,
+            "seconds": 0.01808295800583437
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.71625895,
+              0.28274105
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 177,
+            "seconds": 0.018124292022548616
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.71899615,
+              0.28000385
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 7351,
+            "seconds": 0.018309750012122095
+          }
+        ],
+        "peak_rss_bytes": 27508736
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.72505,
+              0.27495
+            ],
+            "stderr": [
+              0.003134384483962468,
+              0.003134384483962468
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.02197266698931344
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.72005,
+              0.27995
+            ],
+            "stderr": [
+              0.003150300953052699,
+              0.0031503009530526984
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.021132875001057982
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7221,
+              0.2779
+            ],
+            "stderr": [
+              0.0031440934728770883,
+              0.0031440934728770883
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.021561292000114918
+          }
+        ],
+        "peak_rss_bytes": 24051712
+      },
+      "max_seat_difference_by_seed": [
+        0.004263599999999923,
+        0.003791050000000018,
+        0.003103850000000019
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 10,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5100561,
+              0.214989,
+              0.27341525
+            ],
+            "samples": 20000,
+            "native_calls": 33,
+            "seed": 89,
+            "seconds": 0.02718375000404194
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5109801,
+              0.215755,
+              0.27189075
+            ],
+            "samples": 20000,
+            "native_calls": 33,
+            "seed": 177,
+            "seconds": 0.02667362499050796
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.51300355,
+              0.2180313,
+              0.26742555
+            ],
+            "samples": 20000,
+            "native_calls": 33,
+            "seed": 7351,
+            "seconds": 0.027013707993319258
+          }
+        ],
+        "peak_rss_bytes": 27508736
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5192999999999999,
+              0.20935000000000004,
+              0.27135
+            ],
+            "stderr": [
+              0.003510150741004994,
+              0.0027916276974064283,
+              0.0030827099598732133
+            ],
+            "samples": 20000,
+            "attempts": 52181,
+            "rejected": 32181,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.033845917001599446
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5072916666666665,
+              0.21254166666666674,
+              0.2801666666666666
+            ],
+            "stderr": [
+              0.0035107730346279303,
+              0.002804923912375035,
+              0.0031128514603869163
+            ],
+            "samples": 20000,
+            "attempts": 52072,
+            "rejected": 32072,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.032941792014753446
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5142083333333334,
+              0.20895833333333336,
+              0.27683333333333326
+            ],
+            "stderr": [
+              0.003512838888126815,
+              0.002793231356181187,
+              0.003103498416054737
+            ],
+            "samples": 20000,
+            "attempts": 52611,
+            "rejected": 32611,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.03293816701625474
+          }
+        ],
+        "peak_rss_bytes": 23691264
+      },
+      "max_seat_difference_by_seed": [
+        0.00924389999999986,
+        0.008275916666666605,
+        0.009407783333333253
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 10,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.7857,
+              0.0,
+              0.2143
+            ],
+            "samples": 20000,
+            "native_calls": 8,
+            "seed": 89,
+            "seconds": 0.022893291985383257
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7857,
+              0.0,
+              0.2143
+            ],
+            "samples": 20000,
+            "native_calls": 8,
+            "seed": 177,
+            "seconds": 0.022451416996773332
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.7857,
+              0.0,
+              0.2143
+            ],
+            "samples": 20000,
+            "native_calls": 8,
+            "seed": 7351,
+            "seconds": 0.02254891599295661
+          }
+        ],
+        "peak_rss_bytes": 27082752
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.785,
+              0.0,
+              0.215
+            ],
+            "stderr": [
+              0.0029050252939686995,
+              0.0,
+              0.0029050252939686995
+            ],
+            "samples": 20000,
+            "attempts": 171726,
+            "rejected": 151726,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03141374999540858
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.78195,
+              0.0,
+              0.21805
+            ],
+            "stderr": [
+              0.0029198692020033774,
+              0.0,
+              0.0029198692020033774
+            ],
+            "samples": 20000,
+            "attempts": 169319,
+            "rejected": 149319,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.030328875000122935
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.787,
+              0.0,
+              0.213
+            ],
+            "stderr": [
+              0.0028951630521362563,
+              0.0,
+              0.0028951630521362563
+            ],
+            "samples": 20000,
+            "attempts": 173626,
+            "rejected": 153626,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.030440834001637995
+          }
+        ],
+        "peak_rss_bytes": 23773184
+      },
+      "max_seat_difference_by_seed": [
+        0.0007000000000000062,
+        0.0037500000000000033,
+        0.0013000000000000789
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 100,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.64694565,
+              0.35221935
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 89,
+            "seconds": 0.019586415990488604
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6492716,
+              0.3498934
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 177,
+            "seconds": 0.019136166985845193
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.65269145,
+              0.34648865
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 7351,
+            "seconds": 0.019615416007582098
+          }
+        ],
+        "peak_rss_bytes": 27623424
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.651025,
+              0.348975
+            ],
+            "stderr": [
+              0.003353097020924325,
+              0.0033530970209243254
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.022908249986357987
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6557,
+              0.3443
+            ],
+            "stderr": [
+              0.0033432296300460666,
+              0.0033432296300460666
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.022619625000515953
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.652675,
+              0.347325
+            ],
+            "stderr": [
+              0.0033493586145568895,
+              0.003349358614556889
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.02265425000223331
+          }
+        ],
+        "peak_rss_bytes": 24084480
+      },
+      "max_seat_difference_by_seed": [
+        0.004079349999999926,
+        0.006428400000000001,
+        0.0008363499999999857
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 100,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.47046715,
+              0.2789156,
+              0.249628
+            ],
+            "samples": 20000,
+            "native_calls": 3528,
+            "seed": 89,
+            "seconds": 0.07387354201637208
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.47984595,
+              0.2684505,
+              0.25069735
+            ],
+            "samples": 20000,
+            "native_calls": 3528,
+            "seed": 177,
+            "seconds": 0.0729271250020247
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.470675,
+              0.27390555,
+              0.25443335
+            ],
+            "samples": 20000,
+            "native_calls": 3528,
+            "seed": 7351,
+            "seconds": 0.07299508299911395
+          }
+        ],
+        "peak_rss_bytes": 33112064
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4741333333333333,
+              0.2729583333333333,
+              0.2529083333333333
+            ],
+            "stderr": [
+              0.003509244990975553,
+              0.003089311438008162,
+              0.003011603026582824
+            ],
+            "samples": 20000,
+            "attempts": 57104,
+            "rejected": 37104,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03807479201350361
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4668833333333333,
+              0.27565833333333334,
+              0.25745833333333334
+            ],
+            "stderr": [
+              0.003505483936522146,
+              0.003098957065771447,
+              0.0030269454909804604
+            ],
+            "samples": 20000,
+            "attempts": 56615,
+            "rejected": 36615,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.03721154201775789
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.478225,
+              0.269475,
+              0.2523
+            ],
+            "stderr": [
+              0.003512304696771645,
+              0.0030771755993497466,
+              0.00300689833081842
+            ],
+            "samples": 20000,
+            "attempts": 57254,
+            "rejected": 37254,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.037377041997388005
+          }
+        ],
+        "peak_rss_bytes": 23773184
+      },
+      "max_seat_difference_by_seed": [
+        0.005957266666666683,
+        0.012962616666666704,
+        0.007550000000000001
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 100,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4167,
+              0.220625,
+              0.362675
+            ],
+            "samples": 20000,
+            "native_calls": 594,
+            "seed": 89,
+            "seconds": 0.033183167019160464
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4167,
+              0.220625,
+              0.362675
+            ],
+            "samples": 20000,
+            "native_calls": 594,
+            "seed": 177,
+            "seconds": 0.03327433401136659
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4167,
+              0.220625,
+              0.362675
+            ],
+            "samples": 20000,
+            "native_calls": 594,
+            "seed": 7351,
+            "seconds": 0.03303291701013222
+          }
+        ],
+        "peak_rss_bytes": 28803072
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4237,
+              0.220575,
+              0.355725
+            ],
+            "stderr": [
+              0.003494213212770339,
+              0.00287243294304682,
+              0.0033337916742196645
+            ],
+            "samples": 20000,
+            "attempts": 307021,
+            "rejected": 287021,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.0381532080064062
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.41625,
+              0.221375,
+              0.362375
+            ],
+            "stderr": [
+              0.0034856712940577904,
+              0.002872184350089152,
+              0.0033442715464445795
+            ],
+            "samples": 20000,
+            "attempts": 311403,
+            "rejected": 291403,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.03727008300484158
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4175,
+              0.218925,
+              0.363575
+            ],
+            "stderr": [
+              0.0034871615269120725,
+              0.0028667713786866373,
+              0.0033523272324824855
+            ],
+            "samples": 20000,
+            "attempts": 306783,
+            "rejected": 286783,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.03688374999910593
+          }
+        ],
+        "peak_rss_bytes": 24051712
+      },
+      "max_seat_difference_by_seed": [
+        0.007000000000000006,
+        0.0007500000000000007,
+        0.0016999999999999793
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 1000,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.66138305,
+              0.33829395
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 89,
+            "seconds": 0.03058741698623635
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.66816525,
+              0.33151775
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 177,
+            "seconds": 0.030639459000667557
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6703872,
+              0.3292988
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 7351,
+            "seconds": 0.0305767499958165
+          }
+        ],
+        "peak_rss_bytes": 29720576
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.6654,
+              0.3346
+            ],
+            "stderr": [
+              0.003317972641105161,
+              0.003317972641105161
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.025845500000286847
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.669675,
+              0.330325
+            ],
+            "stderr": [
+              0.003306121782513772,
+              0.003306121782513772
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.025200957985362038
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.673625,
+              0.326375
+            ],
+            "stderr": [
+              0.0032986947476391177,
+              0.0032986947476391177
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.024993583996547386
+          }
+        ],
+        "peak_rss_bytes": 24559616
+      },
+      "max_seat_difference_by_seed": [
+        0.004016950000000019,
+        0.0015097499999999764,
+        0.0032378000000000684
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 1000,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4828817,
+              0.258732,
+              0.2583823
+            ],
+            "samples": 20000,
+            "native_calls": 19273,
+            "seed": 89,
+            "seconds": 1.6047889590263367
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.47489005,
+              0.2614905,
+              0.2636155
+            ],
+            "samples": 20000,
+            "native_calls": 19318,
+            "seed": 177,
+            "seconds": 1.630492124997545
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4805236,
+              0.2598738,
+              0.2595989
+            ],
+            "samples": 20000,
+            "native_calls": 19229,
+            "seed": 7351,
+            "seconds": 1.6627480409806594
+          }
+        ],
+        "peak_rss_bytes": 51789824
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4803333333333333,
+              0.2568583333333333,
+              0.2628083333333333
+            ],
+            "stderr": [
+              0.003509534514475116,
+              0.0030202637553268298,
+              0.0030430082506806796
+            ],
+            "samples": 20000,
+            "attempts": 55312,
+            "rejected": 35312,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.04313012500642799
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4856333333333333,
+              0.25768333333333326,
+              0.25668333333333326
+            ],
+            "stderr": [
+              0.003511709285391556,
+              0.003026366658733042,
+              0.0030231792077699913
+            ],
+            "samples": 20000,
+            "attempts": 55680,
+            "rejected": 35680,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.04228504200000316
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4746833333333333,
+              0.26400833333333323,
+              0.26130833333333325
+            ],
+            "stderr": [
+              0.0035085549313383507,
+              0.003050676299343722,
+              0.0030417989626419753
+            ],
+            "samples": 20000,
+            "attempts": 55280,
+            "rejected": 35280,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.041701999987708405
+          }
+        ],
+        "peak_rss_bytes": 24870912
+      },
+      "max_seat_difference_by_seed": [
+        0.004426033333333301,
+        0.010743283333333298,
+        0.005840266666666705
+      ]
+    },
+    {
+      "game": "omaha6",
+      "size": 1000,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5543,
+              0.227425,
+              0.218275
+            ],
+            "samples": 20000,
+            "native_calls": 16667,
+            "seed": 89,
+            "seconds": 7.303573500015773
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5613,
+              0.2245,
+              0.2142
+            ],
+            "samples": 20000,
+            "native_calls": 16715,
+            "seed": 177,
+            "seconds": 7.919568832992809
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5587,
+              0.225525,
+              0.215775
+            ],
+            "samples": 20000,
+            "native_calls": 16769,
+            "seed": 7351,
+            "seconds": 7.245786291023251
+          }
+        ],
+        "peak_rss_bytes": 48709632
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.5644,
+              0.225325,
+              0.210275
+            ],
+            "stderr": [
+              0.0035061726515294594,
+              0.0029148296743294485,
+              0.0028410385062050264
+            ],
+            "samples": 20000,
+            "attempts": 279979,
+            "rejected": 259979,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.04173220801749267
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5631,
+              0.224075,
+              0.212825
+            ],
+            "stderr": [
+              0.003507354355740069,
+              0.0029123562298747872,
+              0.002857456775125581
+            ],
+            "samples": 20000,
+            "attempts": 277993,
+            "rejected": 257993,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.04042779200244695
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.56005,
+              0.2273,
+              0.21265
+            ],
+            "stderr": [
+              0.0035100307535397093,
+              0.0029224839684123646,
+              0.0028514304143307423
+            ],
+            "samples": 20000,
+            "attempts": 277832,
+            "rejected": 257832,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.040438750002067536
+          }
+        ],
+        "peak_rss_bytes": 24477696
+      },
+      "max_seat_difference_by_seed": [
+        0.010099999999999998,
+        0.0018000000000000238,
+        0.003124999999999989
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 10,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.60942485,
+              0.38957515
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 89,
+            "seconds": 0.01319658401189372
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6024248,
+              0.3965752
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 177,
+            "seconds": 0.013068458996713161
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.60147655,
+              0.39752345
+            ],
+            "samples": 20000,
+            "native_calls": 10,
+            "seed": 7351,
+            "seconds": 0.01290979198529385
+          }
+        ],
+        "peak_rss_bytes": 27131904
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.6025375,
+              0.3974625
+            ],
+            "stderr": [
+              0.002388918615460783,
+              0.002388918615460783
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.016350624995538965
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6026,
+              0.3974
+            ],
+            "stderr": [
+              0.0023740537707822307,
+              0.0023740537707822307
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.015601291990606114
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.6020625,
+              0.3979375
+            ],
+            "stderr": [
+              0.0023720850309500293,
+              0.0023720850309500293
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.015479041991056874
+          }
+        ],
+        "peak_rss_bytes": 23986176
+      },
+      "max_seat_difference_by_seed": [
+        0.007887350000000015,
+        0.0008247999999999589,
+        0.0005859499999999462
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 10,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.3415255,
+              0.29547265,
+              0.3615874
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 89,
+            "seconds": 0.02165420798701234
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.34412175,
+              0.29617995,
+              0.35813345
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 177,
+            "seconds": 0.02111858400166966
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.34647305,
+              0.2928443,
+              0.3591386
+            ],
+            "samples": 20000,
+            "native_calls": 53,
+            "seed": 7351,
+            "seconds": 0.020791082992218435
+          }
+        ],
+        "peak_rss_bytes": 27525120
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.3417958333333342,
+              0.2968333333333338,
+              0.3613708333333342
+            ],
+            "stderr": [
+              0.002009596692751992,
+              0.0021487901061996665,
+              0.0021224903573025195
+            ],
+            "samples": 20000,
+            "attempts": 37391,
+            "rejected": 17391,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.025184957979945466
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3413583333333339,
+              0.29698333333333365,
+              0.3616583333333339
+            ],
+            "stderr": [
+              0.002005704157338234,
+              0.002149014195002614,
+              0.0021364499748953362
+            ],
+            "samples": 20000,
+            "attempts": 37295,
+            "rejected": 17295,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.02485641700332053
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.34344166666666737,
+              0.2956916666666671,
+              0.3608666666666675
+            ],
+            "stderr": [
+              0.001989796580877463,
+              0.0021412959610563657,
+              0.0021198616756782727
+            ],
+            "samples": 20000,
+            "attempts": 37643,
+            "rejected": 17643,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.02483283297624439
+          }
+        ],
+        "peak_rss_bytes": 23724032
+      },
+      "max_seat_difference_by_seed": [
+        0.0013606833333337787,
+        0.0035248833333338947,
+        0.003031383333332638
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 10,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 89,
+            "seconds": 0.00013295799726620317
+          },
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 177,
+            "seconds": 0.0001025829988066107
+          },
+          {
+            "status": "refused",
+            "error": "The opponent ranges have no collision-free combination",
+            "equity": null,
+            "samples": 0,
+            "native_calls": 0,
+            "seed": 7351,
+            "seconds": 9.708298603072762e-05
+          }
+        ],
+        "peak_rss_bytes": 27213824
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03897945900098421
+          },
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.03857054200489074
+          },
+          {
+            "status": "attempt_limit",
+            "equity": [
+              null,
+              null,
+              null
+            ],
+            "stderr": [
+              null,
+              null,
+              null
+            ],
+            "samples": 0,
+            "attempts": 2000000,
+            "rejected": 2000000,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.038703666999936104
+          }
+        ],
+        "peak_rss_bytes": 23724032
+      },
+      "max_seat_difference_by_seed": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 100,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.50259615,
+              0.49652385
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 89,
+            "seconds": 0.015167541016126052
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.50151795,
+              0.49763215
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 177,
+            "seconds": 0.014927957992767915
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5009999,
+              0.4981351
+            ],
+            "samples": 20000,
+            "native_calls": 100,
+            "seed": 7351,
+            "seconds": 0.014651791978394613
+          }
+        ],
+        "peak_rss_bytes": 27410432
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.506075,
+              0.493925
+            ],
+            "stderr": [
+              0.002269011269111938,
+              0.002269011269111938
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.017571125004906207
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5051,
+              0.4949
+            ],
+            "stderr": [
+              0.0022740152939850393,
+              0.0022740152939850393
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.01679100000183098
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.5071375,
+              0.4928625
+            ],
+            "stderr": [
+              0.002264824060736022,
+              0.002264824060736022
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.016949792014202103
+          }
+        ],
+        "peak_rss_bytes": 24068096
+      },
+      "max_seat_difference_by_seed": [
+        0.0034788500000000333,
+        0.0035820500000000033,
+        0.006137599999999965
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 100,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.31225315,
+              0.31130675,
+              0.37564075
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 89,
+            "seconds": 0.08220008399803191
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3120577,
+              0.3110868,
+              0.3760552
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 177,
+            "seconds": 0.08126712500234134
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3108399,
+              0.3120144,
+              0.3763471
+            ],
+            "samples": 20000,
+            "native_calls": 5057,
+            "seed": 7351,
+            "seconds": 0.08151408299454488
+          }
+        ],
+        "peak_rss_bytes": 35225600
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.31502083333333336,
+              0.31732083333333344,
+              0.36765833333333364
+            ],
+            "stderr": [
+              0.0019257388514611817,
+              0.002199236361607413,
+              0.0021911461479072387
+            ],
+            "samples": 20000,
+            "attempts": 39616,
+            "rejected": 19616,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.028616333001991734
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3132291666666671,
+              0.31284166666666713,
+              0.3739291666666674
+            ],
+            "stderr": [
+              0.00193637407893796,
+              0.0021874660498247623,
+              0.0022139975106737733
+            ],
+            "samples": 20000,
+            "attempts": 39600,
+            "rejected": 19600,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.028078416013158858
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.30960416666666685,
+              0.31706666666666683,
+              0.3733291666666672
+            ],
+            "stderr": [
+              0.001927568855289791,
+              0.002199154934340092,
+              0.002202980686553377
+            ],
+            "samples": 20000,
+            "attempts": 39551,
+            "rejected": 19551,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.028122124989749864
+          }
+        ],
+        "peak_rss_bytes": 23658496
+      },
+      "max_seat_difference_by_seed": [
+        0.007982416666666381,
+        0.0021260333333325554,
+        0.005052266666666805
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 100,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.3915125,
+              0.2579,
+              0.3505875
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 89,
+            "seconds": 0.030641040997579694
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3915125,
+              0.2579,
+              0.3505875
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 177,
+            "seconds": 0.030550959025276825
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3915125,
+              0.2579,
+              0.3505875
+            ],
+            "samples": 20000,
+            "native_calls": 802,
+            "seed": 7351,
+            "seconds": 0.03017854198697023
+          }
+        ],
+        "peak_rss_bytes": 28639232
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.394225,
+              0.2537375,
+              0.3520375
+            ],
+            "stderr": [
+              0.001571649125218043,
+              0.002300279302374159,
+              0.0020927207538740528
+            ],
+            "samples": 20000,
+            "attempts": 233847,
+            "rejected": 213847,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.02821024999138899
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3919125,
+              0.2579,
+              0.3501875
+            ],
+            "stderr": [
+              0.0015777389930543043,
+              0.0023133357032873126,
+              0.002075540865818301
+            ],
+            "samples": 20000,
+            "attempts": 236607,
+            "rejected": 216607,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.027889457996934652
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3937625,
+              0.2538875,
+              0.35235
+            ],
+            "stderr": [
+              0.0015664517605861385,
+              0.002301760852551502,
+              0.0020881820802363025
+            ],
+            "samples": 20000,
+            "attempts": 236304,
+            "rejected": 216304,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.028024125000229105
+          }
+        ],
+        "peak_rss_bytes": 23789568
+      },
+      "max_seat_difference_by_seed": [
+        0.004162500000000013,
+        0.00040000000000001146,
+        0.00401250000000003
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 1000,
+      "players": 2,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4935397,
+              0.5060838
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 89,
+            "seconds": 0.02643437500228174
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.49590875,
+              0.50368225
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 177,
+            "seconds": 0.026179209002293646
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4932438,
+              0.5063452
+            ],
+            "samples": 20000,
+            "native_calls": 1000,
+            "seed": 7351,
+            "seconds": 0.02611608398729004
+          }
+        ],
+        "peak_rss_bytes": 29818880
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.4953,
+              0.5047
+            ],
+            "stderr": [
+              0.0022368550860602937,
+              0.0022368550860602937
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.019951374997617677
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4954,
+              0.5046
+            ],
+            "stderr": [
+              0.0022534298074923177,
+              0.0022534298074923177
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.019057749974308535
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.4934625,
+              0.5065375
+            ],
+            "stderr": [
+              0.0022387540967428255,
+              0.0022387540967428255
+            ],
+            "samples": 20000,
+            "attempts": 20000,
+            "rejected": 0,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.019192833016859367
+          }
+        ],
+        "peak_rss_bytes": 24199168
+      },
+      "max_seat_difference_by_seed": [
+        0.0017602999999999924,
+        0.0009177500000000505,
+        0.0002187000000000161
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 1000,
+      "players": 3,
+      "street": 3,
+      "overlap": "normal",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.3209558,
+              0.34800575,
+              0.33103085
+            ],
+            "samples": 20000,
+            "native_calls": 19485,
+            "seed": 89,
+            "seconds": 1.2901130829995964
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3226264,
+              0.34876415,
+              0.3286016
+            ],
+            "samples": 20000,
+            "native_calls": 19489,
+            "seed": 177,
+            "seconds": 1.2263452080078423
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.32451375,
+              0.3457392,
+              0.3297389
+            ],
+            "samples": 20000,
+            "native_calls": 19493,
+            "seed": 7351,
+            "seconds": 1.225588000001153
+          }
+        ],
+        "peak_rss_bytes": 51085312
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.324141666666667,
+              0.344166666666667,
+              0.331691666666667
+            ],
+            "stderr": [
+              0.001961999071721118,
+              0.002212378749442902,
+              0.002228798819833743
+            ],
+            "samples": 20000,
+            "attempts": 39098,
+            "rejected": 19098,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03310791600961238
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.32274583333333356,
+              0.34899583333333356,
+              0.3282583333333336
+            ],
+            "stderr": [
+              0.001966230973167682,
+              0.0022280596666814207,
+              0.0022276128350340076
+            ],
+            "samples": 20000,
+            "attempts": 38900,
+            "rejected": 18900,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.03185620901058428
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.323216666666667,
+              0.347066666666667,
+              0.329716666666667
+            ],
+            "stderr": [
+              0.0019736390314442505,
+              0.0022314869554306504,
+              0.002239182208025269
+            ],
+            "samples": 20000,
+            "attempts": 39053,
+            "rejected": 19053,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.031668542011175305
+          }
+        ],
+        "peak_rss_bytes": 24805376
+      },
+      "max_seat_difference_by_seed": [
+        0.0038390833333329932,
+        0.0003432666666663975,
+        0.0013274666666669988
+      ]
+    },
+    {
+      "game": "omaha85",
+      "size": 1000,
+      "players": 3,
+      "street": 5,
+      "overlap": "heavy",
+      "fpdb": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.3794874,
+              0.3283999,
+              0.2921124
+            ],
+            "samples": 20000,
+            "native_calls": 17562,
+            "seed": 89,
+            "seconds": 5.1042510839761235
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3778498,
+              0.3345373,
+              0.2876123
+            ],
+            "samples": 20000,
+            "native_calls": 17561,
+            "seed": 177,
+            "seconds": 5.0605671249795705
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3778166,
+              0.3362666,
+              0.2859166
+            ],
+            "samples": 20000,
+            "native_calls": 17611,
+            "seed": 7351,
+            "seconds": 5.4261551670206245
+          }
+        ],
+        "peak_rss_bytes": 49332224
+      },
+      "bounded": {
+        "trials": [
+          {
+            "status": "complete",
+            "equity": [
+              0.37849166666666667,
+              0.33725416666666663,
+              0.28425416666666664
+            ],
+            "stderr": [
+              0.001598068728163152,
+              0.0023037334231427644,
+              0.0021148476394012555
+            ],
+            "samples": 20000,
+            "attempts": 197402,
+            "rejected": 177402,
+            "native_calls": 1,
+            "seed": 89,
+            "seconds": 0.03441145899705589
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.3778333333333333,
+              0.3310833333333333,
+              0.2910833333333333
+            ],
+            "stderr": [
+              0.0016333150670117596,
+              0.0022964291722663804,
+              0.0021482725271633417
+            ],
+            "samples": 20000,
+            "attempts": 194414,
+            "rejected": 174414,
+            "native_calls": 1,
+            "seed": 177,
+            "seconds": 0.032485749979969114
+          },
+          {
+            "status": "complete",
+            "equity": [
+              0.37959583333333335,
+              0.3319958333333333,
+              0.2884083333333333
+            ],
+            "stderr": [
+              0.0016082071311718186,
+              0.0022935257516020434,
+              0.002147231350156703
+            ],
+            "samples": 20000,
+            "attempts": 196899,
+            "rejected": 176899,
+            "native_calls": 1,
+            "seed": 7351,
+            "seconds": 0.03333633398870006
+          }
+        ],
+        "peak_rss_bytes": 24657920
+      },
+      "max_seat_difference_by_seed": [
+        0.00885426666666661,
+        0.0034710333333333176,
+        0.004270766666666703
+      ]
+    }
+  ]
+}

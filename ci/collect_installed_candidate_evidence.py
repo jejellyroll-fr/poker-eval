@@ -59,7 +59,11 @@ def validate_trial(trial, probe, wheel):
                 "lowball27": [1., 0.], "27_triple_draw": [1., 0.]}
     if trial["exact"] != expected:
         raise ValueError("unexpected FPDB exact results")
-    if trial.get("refusals") != {"unsupported_game": "RuntimeError",
+    if "extended_exact" in trial and trial["extended_exact"] != {
+            "omaha5": [0., 1.], "omaha6": [0., 1.], "omaha5_8": [.5, .5]}:
+        raise ValueError("unexpected FPDB extended exact results")
+    unsupported = "ValueError" if "extended_exact" in trial else "RuntimeError"
+    if trial.get("refusals") != {"unsupported_game": unsupported,
                                   "unknown_game": "ValueError",
                                   "duplicate_card": "ValueError"}:
         raise ValueError("FPDB refusal checks missing or unexpected")

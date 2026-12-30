@@ -260,3 +260,33 @@ profile omits OpenMP, compressed snapshots and the SDL trainer GUI.
 These are local artifacts for the pinned source. Hosted CI and a decision on
 the distribution profile remain separate gates. No release was published and
 no FPDB dependency was changed.
+
+## Installed and native evidence for b9ba12e1
+
+The [installed evidence](release-candidate-1.3.7-b9ba12e1.json) pins
+`b9ba12e12048e3158b40b32e38504ec363a6e620` on macOS ARM64 with CPython
+3.13. The repaired wheel SHA-256 is
+`a77a5d385ed9189af8b80dcb940492d061c8426be07c5fd7847d044d88575a95`
+and the extension SHA-256 is
+`89e666258914ee88cf5613acb1a48ef7c972b0a8d6c18cc23952a9a6b936428d`.
+The isolated suite passed 47 cases and 1,716 subtests, with one optional
+external oracle skipped. The baseline verdicts are reused from the
+7d16ba0c evidence. Additional installed PLO5/6, bounded sampling and
+multiway oracle suites passed 9, 3 and 7 tests respectively.
+
+The FPDB trial checks concrete PLO5/6 high and PLO5 Hi/Lo. Its former
+unsupported-PLO5 check was updated after the named routes landed. Six-card
+Hi/Lo remains unsupported in the pinned FPDB consumer and is explicitly
+refused there. The native route has separate installed coverage.
+
+The [portable native archive evidence](release-candidate-1.3.7-b9ba12e1-native.json)
+records SHA-256 `7964f6eb3715d677969a72e93b102f64ca098116aa9f04e074c105cef4e2bf8f`.
+The extracted binary, notices and strict portability checks passed. Injecting
+a copy failure produced a nonzero exit and no archive. This local profile
+omits OpenMP, compressed snapshots and the SDL trainer GUI.
+
+Hosted CI for this SHA was still queued on 2026-12-30. Distribution-profile
+selection, hosted checks and publication remain pending. The wheel used for
+this evidence is the repaired artifact, so its hash differs from the raw
+wheel used in the performance trials. Rollback remains the verified 1.3.6
+procedure above.
