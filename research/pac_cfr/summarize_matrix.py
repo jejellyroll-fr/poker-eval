@@ -1,0 +1,81 @@
+"""Summarize matched precision cells from the #627 PLO4 matrix."""
+import argparse
+from collections import Counter, defaultdict
+import gzip
+import json
+import math
+from pathlib import Path
+import statistics
+
+
+def summarize(report):
+    if report.get("schema") != "pe-plo4-cross-backend-matrix/v1":
+        raise ValueError("unexpected matrix schema")
+    cells = {c["cell_id"]: c for c in report["cells"]}
+    if len(cells) != len(report["cells"]):
+        raise ValueError("duplicate cell id")
+    groups = defaultdict(list)
+    exclusions = Counter()
+    range_pairs = defaultdict(set)
+    for cell in cells.values():
+        range_pairs[cell["spot"]].add(tuple(cell["game"]["range_hashes"]))
+        precision = cell["precision"]
+        if precision == "f64":
+            continue
+        ref = cells.get(cell["reference_cell_id"])
+        if ref and (ref["precision"] != "f64" or any(
+                cell.get(key) != ref.get(key) for key in
+                ("group_id", "spot", "method", "target_mbb", "seed", "width",
+                 "backend", "simd_kernel", "threads", "traversal", "game"))):
+            raise ValueError("reference does not match candidate")
+        if (not cell["valid"] or not ref or not ref["valid"]
+                or not cell["target_reached"] or not ref["target_reached"]):
+            exclusions[precision] += 1
+            continue
+        if cell["axes_differing_from_reference"] != ["precision"]:
+            raise ValueError("comparison changes more than precision")
+        a, b = ref["metrics"], cell["metrics"]
+        def median(metrics, name):
+            value = metrics[name]["median"]
+            if not math.isfinite(value) or value <= 0:
+                raise ValueError("invalid positive metric: " + name)
+            return value
+        for metrics in (a, b):
+            rss = metrics["peak_rss_bytes"]["max"]
+            if not math.isfinite(rss) or rss <= 0:
+                raise ValueError("invalid peak RSS")
+        groups[(cell["spot"], cell["method"], cell["target_mbb"], precision)].append({
+            "seed": cell["seed"],
+            "range_hashes": tuple(cell["game"]["range_hashes"]),
+            "end_to_end_speedup": (median(a, "certified_end_to_end_seconds") /
+                                   median(b, "certified_end_to_end_seconds")),
+            "managed_storage_reduction": 1 - median(b, "storage_bytes") / median(a, "storage_bytes"),
+            "peak_rss_reduction": 1 - b["peak_rss_bytes"]["max"] / a["peak_rss_bytes"]["max"],
+        })
+    rows = []
+    for (spot, method, target, precision), pairs in sorted(groups.items()):
+        rows.append({"spot": spot, "method": method, "target_mbb": target,
+                     "precision": precision, "paired_solver_seeds": sorted(p["seed"] for p in pairs),
+                     "distinct_range_pairs": len({p["range_hashes"] for p in pairs}),
+                     **{metric: statistics.median(p[metric] for p in pairs)
+                        for metric in ("end_to_end_speedup", "managed_storage_reduction",
+                                       "peak_rss_reduction")}})
+    return {"schema": "pe-pac-cfr-matched-summary/v2", "groups": rows,
+            "distinct_range_pairs_by_spot": {spot: len(pairs)
+                                             for spot, pairs in sorted(range_pairs.items())},
+            "excluded_candidate_cells": dict(exclusions),
+            "scope": "valid paired solver seeds on fixed ranges; managed storage at final checkpoint, not peak",
+            "quality": "independent CPU FP64 BR and matrix parity gates"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("matrix", type=Path)
+    args = parser.parse_args()
+    opener = gzip.open if args.matrix.suffix == ".gz" else open
+    with opener(args.matrix, "rt", encoding="utf-8") as source:
+        print(json.dumps(summarize(json.load(source)), indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
