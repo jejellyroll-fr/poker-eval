@@ -47,7 +47,7 @@ class TurnQualityTests(unittest.TestCase):
         keys = sorted(keys)
         best = max(sum(row[-1] * replay(game.Node(), row, dict(zip(keys, choices))) for row in rows)
                    for choices in product((0., 1.), repeat=len(keys)))
-        self.assertAlmostEqual(game.evaluate(rows, {}, responder=0), best)
+        self.assertAlmostEqual(game.evaluate(rows, game.uniform_policy(rows), responder=0), best)
 
     def test_training_and_lift(self):
         for mode in game.MODES:

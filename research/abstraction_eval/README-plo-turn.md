@@ -16,8 +16,8 @@ Full-tree CFR produces reach-weighted average policies. Evaluation lifts each
 policy into the original fixture and computes each player’s best response using
 only that player’s private hand and public observations. NashConv is the sum
 of the two unilateral gains in BB. The response may use the removed bet.
-Unvisited policy entries default to equal action probabilities, subject to the
-opening-bet restriction.
+Zero-own-reach rows are explicitly assigned equal action probabilities, subject
+to the opening-bet restriction. Missing policy rows raise an error during replay.
 
 Run from the repository root
 
