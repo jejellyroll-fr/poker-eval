@@ -530,6 +530,40 @@ fail:
     return result;
 }
 
+int pe_traversal_set_lock_and_reset_checked(
+    pe_traversal_ctx_t *ctx, uint64_t key, const double *policy, size_t length,
+    pe_lock_action_legal_fn legal, void *user)
+{
+    const pe_storage_ops_t *store;
+    pe_infoset_id_t id;
+    pe_combo_count_t combos;
+    uint16_t actions;
+    if (!ctx || !ctx->initialized || !ctx->storage || !ctx->storage_self)
+        return -1;
+    if (!policy)
+        return length == 0u ? pe_traversal_set_lock_and_reset(ctx, key, NULL, 0u) : -1;
+    store = ctx->storage;
+    if (!ctx->game || !legal || !store->find || !store->shape)
+        return -1;
+    id = store->find(ctx->storage_self, key);
+    if (id == PE_INFOSET_ID_INVALID ||
+        store->shape(ctx->storage_self, id, &actions, &combos, NULL) ||
+        !actions || !combos || combos != ctx->game->combo_count ||
+        (size_t)actions > SIZE_MAX / (size_t)combos ||
+        length != (size_t)actions * combos)
+        return -1;
+    /* Check the complete proposal before the reset can mutate any state. */
+    for (uint16_t a = 0u; a < actions; ++a)
+        for (pe_combo_id_t c = 0u; c < combos; ++c)
+        {
+            double p = policy[(size_t)a * combos + c];
+            if (!pe_finite_double(p) || p < 0.0 || p > 1.0 ||
+                (p > 0.0 && legal(key, a, c, user) != 1))
+                return -1;
+        }
+    return pe_traversal_set_lock_and_reset(ctx, key, policy, length);
+}
+
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx)
 {
     unsigned p;
