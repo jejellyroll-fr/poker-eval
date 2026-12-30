@@ -1303,8 +1303,7 @@ def execute_cell(
             peak_rss_source = "windows_psapi"
         storage = _dict_number(metrics.get("storage_bytes"))
         sampled_peak = _dict_number(metrics.get("sampled_peak_storage_bytes"))
-        if sampled_peak is not None and (
-                storage is None or sampled_peak < storage or
+        if (sampled_peak is None or storage is None or sampled_peak < storage or
                 metrics.get("storage_peak_scope") != "exact_br_checkpoints_and_final"):
             invalid.append(f"invalid_sampled_storage_peak:{label}")
         budget_bytes = options.memory_budget_mib * 1024.0 * 1024.0
