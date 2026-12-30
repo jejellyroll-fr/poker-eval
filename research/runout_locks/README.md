@@ -42,3 +42,8 @@ The dry run reports additional rows, blocked rows and supplied mass per
 colliding bucket. Its `detached_native_preview` identifies shared infosets
 and missing combo slots that the native flag cannot isolate. A successful
 selection can therefore still be ineligible for native compilation.
+
+The compact audit retains the mass scope, per-bucket collision details and
+detached-native preview. An ineligible preview cannot be paired with a receipt
+claiming applied locks. Run the focused checks with
+`python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
