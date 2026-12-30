@@ -1,24 +1,21 @@
-# Stored lock legality during full-vector traversal
+# Native multi-size lock lifecycle
 
-An adapter can set `pe_vector_game_t.locked_action_legal` to validate each
-positive-probability action against the current state, actor and private combo.
-The full-vector training traversal rejects the lock if the callback returns
-anything other than 1. This also covers raw storage writes and restored locks
-when they are visited. Zero-probability actions do not require a legality
-decision. Adapters must explicitly account for unavailable combo placeholders.
+The restricted PLO4 fixture in `test_plo4_river_raise_native` also exercises
+the lock lifecycle with the swapped ranges and half-pot/pot action tree.
+Run the CTest target of the same name in a build with tests enabled.
 
-The checked setter remains available for validation before history is reset.
-The new callback is optional and does not change existing adapters. It does
-not certify legality for adapters that leave it unset, validate unvisited
-nodes, or replace checkpoint identity checks. Best-response traversal is
-outside this control.
+The test first accumulates history, runs a river-only traversal and checks
+that the saved flop average is unchanged. It then changes one river policy
+through the checked reset API, restarts at iteration one from the flop and
+compares every regret and average against a clean solve. A checkpoint is
+loaded into a separate store and its next iteration is compared against both
+controls.
 
-Run the synthetic two-combo regression with
+A separate solver control requests a graceful stop during terminal traversal.
+The completed iteration and stop reason are checked, and all regret and
+average arrays are compared with a one-iteration solve. A stop request can
+finish the current iteration before returning.
 
-```sh
-cmake --build BUILD_DIR --target test_multistreet_lock_vector
-ctest --test-dir BUILD_DIR -R '^test_multistreet_lock_vector$' --output-on-failure
-```
-
-The test exercises illegal and unknown actions, an allowed zero-probability
-action and a fully legal policy. This is a bounded traversal control for #789.
+These are deterministic tests of the full-vector RAM path on restricted
+runouts. They do not certify other backends, periodic relocking, aggregate
+constraints or full-deck native traversal.
