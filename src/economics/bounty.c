@@ -14,7 +14,8 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
         return -1;
     n = input->num_players;
     if (input->mode == PE_BOUNTY_FIXED) {
-        if (!pe_finite_double(input->cash_fraction) || input->cash_fraction != 1.0)
+        if (!pe_finite_double(input->cash_fraction) ||
+            input->cash_fraction < 1.0 || input->cash_fraction > 1.0)
             return -1;
         fraction = 1.0;
     } else if (input->mode == PE_BOUNTY_PROGRESSIVE) {
@@ -29,11 +30,11 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
         double a = input->stacks_before[p], b = input->stacks_after[p];
         double bounty = input->bounty_before[p];
         if (!pe_finite_double(a) || !pe_finite_double(b) || !pe_finite_double(bounty) ||
-            a < 0.0 || b < 0.0 || bounty < 0.0 || (a == 0.0 && (b != 0.0 || bounty != 0.0)))
+            a < 0.0 || b < 0.0 || bounty < 0.0 || (a <= 0.0 && (b > 0.0 || bounty > 0.0)))
             return -1;
         before += a;
         after += b;
-        next.eliminated[p] = a > 0.0 && b == 0.0;
+        next.eliminated[p] = a > 0.0 && b <= 0.0;
         next.bounty_after[p] = next.eliminated[p] ? 0.0 : bounty;
     }
     if (!pe_finite_double(before) || !pe_finite_double(after) || before <= 0.0 ||
@@ -50,7 +51,7 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
                 return -1;
             sum += share;
         }
-        if (next.eliminated[victim] ? fabs(sum - 1.0) > 1e-9 : sum != 0.0)
+        if (next.eliminated[victim] ? fabs(sum - 1.0) > 1e-9 : sum > 0.0)
             return -1;
         for (int recipient = 0; recipient < n; ++recipient) {
             double reward = input->bounty_before[victim] * input->knockout_share[victim][recipient];
