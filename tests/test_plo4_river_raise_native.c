@@ -370,7 +370,10 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
     if (mode==1 && !swapped_fixture) CHECK(mass>(include_half?.1:.4),"locked path reached");
-    if (mode==1 && swapped_fixture) CHECK(mass<.001,"opponent avoids locked path");
+    if (mode==1 && swapped_fixture) {
+        CHECK(mass>0 && mass<.001,"opponent avoids but can reach locked path");
+        CHECK(fabs(mass-.000101060)<.000001,"swapped lock reach regression");
+    }
     printf("river raise mode %c EV %.9f gains %.9f %.9f\n",'A'+mode,ev,g0,g1);
     if (mode==1) memcpy(frozen,profile,sizeof(frozen));
     if (mode==2) for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].actor==1)
