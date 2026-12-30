@@ -797,6 +797,10 @@ find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME pe_pac_cfr_local_regret_bound
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/pac_cfr/test_local_regret_bound.py)
+    add_test(NAME pe_pac_cfr_numerical_budget
+        COMMAND Python3::Interpreter -m unittest research.pac_cfr.test_numerical_budget)
+    set_tests_properties(pe_pac_cfr_numerical_budget PROPERTIES
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR} LABELS "solver;research;iss355")
     set_tests_properties(pe_pac_cfr_local_regret_bound PROPERTIES
         LABELS "solver;precision;issue355" TIMEOUT 30)
 

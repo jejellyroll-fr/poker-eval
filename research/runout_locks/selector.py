@@ -143,9 +143,20 @@ class NativeTextures:
 
 
 def projection_digest(flop: tuple[str, ...], decision: Decision) -> str:
-    """Bind the producer's concrete projection to its existing tree node."""
-    return canonical_digest({"schema": "pe-ordered-river-projection/v1",
-                             "flop": flop, "decision": asdict(decision)})
+    """Bind the stable tree projection, including holdings but excluding reach."""
+    structure = asdict(decision)
+    for combo in structure["combos"]:
+        del combo["weight"]
+    return canonical_digest({"schema": "pe-ordered-river-projection/v2",
+                             "flop": flop, "decision": structure})
+
+
+def exposure_digest(flop: tuple[str, ...], decision: Decision, definition: str) -> str:
+    """Bind study-specific weights to the structural projection."""
+    return canonical_digest({"schema": "pe-ordered-river-exposure/v1",
+                             "projection": projection_digest(flop, decision),
+                             "definition": definition,
+                             "weights": [(c.id, c.weight) for c in decision.combos]})
 
 
 def _port_action(action: Action) -> None:
@@ -228,6 +239,10 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
             raise ValueError("projection history differs from reachable port path")
         if node.get("ordered_river_projection_digest") != projection_digest(flop, decision):
             raise ValueError("projection is not bound to the port node")
+        if weight_definition is not None:
+            bindings = strategy.get("ordered_river_exposure_digests", {}) if isinstance(strategy, dict) else {}
+            if bindings.get(state) != exposure_digest(flop, decision, weight_definition):
+                raise ValueError("exposure is not bound to the strategy generation")
         if port.players[port.acting_player(state)] != decision.actor:
             raise ValueError("projection actor differs from port")
         if node["infoset"] != decision.infoset or port.infoset_key(state) != stable_infoset_key(decision.infoset):
