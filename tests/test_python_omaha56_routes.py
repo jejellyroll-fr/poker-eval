@@ -182,6 +182,57 @@ class Omaha56Routes(unittest.TestCase):
             for i, ev in enumerate(expected):
                 self.assertAlmostEqual(result["players"][i]["ev"], ev, places=7)
 
+    def test_joint_weighted_flop_matrix(self):
+        board = ("2c", "3d", "4h")
+        runouts = ("Ks", "Kd", "5c", "8s", "7d")
+        pockets = (
+            (("As", "5s", "9c", "9d", "7c", "6c"), ("Ah", "6h", "Td", "Jh", "8d", "7s")),
+            (("Kc", "Kh", "Qc", "Qh", "Jc", "Js"), ("As", "Ts", "9s", "8h", "6d", "5h")),
+            (("Ad", "5d", "8c", "8d", "7h", "6s"), ("Ac", "4c", "Tc", "Th", "Qd", "Jd")),
+            (("2d", "2h", "3c", "3h", "4d", "4s"),),
+        )
+        for game, n, hilo in (("omaha5", 5, False), ("omaha6", 6, False),
+                               ("omaha85", 5, True), ("omaha86", 6, True)):
+            for players in (3, 4):
+                with self.subTest(game=game, players=players):
+                    ranges = [[(h[:n], i + 1) for i, h in enumerate(seat)]
+                              for seat in pockets[:players]]
+                    used = set(board + runouts) | {c for seat in ranges for h, _ in seat for c in h}
+                    dead = sorted(set(DECK) - used)
+                    expected, mass = [0.] * players, 0
+                    for assignment in product(*ranges):
+                        hands = tuple(h for h, _ in assignment)
+                        if len(set(sum(hands, ()))) != n * players:
+                            continue
+                        weight = 1
+                        for _, w in assignment:
+                            weight *= w
+                        remaining = sorted(set(DECK) - set(board) - set(dead) - set(sum(hands, ())))
+                        boards = list(combinations(remaining, 2))
+                        for extra in boards:
+                            for i, share in enumerate(shares(hands, board + extra, hilo)):
+                                expected[i] += weight * share / len(boards)
+                        mass += weight
+                    expected = [v / mass for v in expected]
+                    definitions = [["".join(h) + "{" + str(w) + "}" for h, w in seat]
+                                   for seat in ranges]
+                    options = dict(board_card_strings=list(board), dead_card_strings=dead,
+                                   num_board_cards_to_deal=2)
+                    exact = self.pe.calculate_range_equity(game, definitions, **options)
+                    multi = self.pe.calculate_multiway_equity(game, definitions, [100.] * players, **options)
+                    for i, target in enumerate(expected):
+                        self.assertAlmostEqual(exact["eval"][i]["ev"], target, places=8)
+                        self.assertAlmostEqual(multi["players"][i]["equity"], target, places=8)
+                    for seed in (89, 177, 7351):
+                        sampled = self.pe.calculate_range_equity(
+                            game, definitions, **options, use_montecarlo=True, iterations=40000, seed=seed)
+                        sampled_multi = self.pe.calculate_multiway_equity(
+                            game, definitions, [100.] * players, **options,
+                            use_montecarlo=True, iterations=40000, seed=seed)
+                        for i, target in enumerate(expected):
+                            self.assertAlmostEqual(sampled["eval"][i]["ev"], target, delta=.025)
+                            self.assertAlmostEqual(sampled_multi["players"][i]["equity"], target, delta=.025)
+
     def test_invalid_sizes_duplicates_and_legacy(self):
         for game, n in (("omaha5", 5), ("omaha86", 6)):
             hand = list(DECK[:n])
