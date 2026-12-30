@@ -50,8 +50,19 @@ python3 research/multiboard/restricted_actions.py research/multiboard/five-playe
 python3 -m unittest discover -s research/multiboard -p 'test_*.py'
 ```
 
-These are bounded reference operations. Betting transitions, Hi/Lo, and
-integration with solver ports remain unsupported.
+These are bounded reference operations. Betting transitions and integration
+with solver ports remain unsupported.
+
+## PLO4 eight-or-better high/low
+
+Use `plo4_hilo8` as the showdown fixture variant. Each board independently
+evaluates high and the best qualifying ace-to-five low of five distinct ranks
+eight or below. Both use exactly two private and three board cards. A board
+without a qualifying low awards its entire share to high. Otherwise high gets
+the odd chip, with tied shares distributed clockwise from the button. Side
+pots use their own eligible seats. The tests cover split winners, quartering,
+no-low boards, odd chips and separate side-pot eligibility. This lane covers
+fully revealed showdowns, not Hi/Lo betting or solver integration.
 
 ## HU flop best-response oracle
 
