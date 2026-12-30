@@ -7,6 +7,7 @@
 
 #include <poker_eval/core/eval_context.h>
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/core/time_compat.h>
 #include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 #include <poker_eval/solver/pe_abstraction.h>
@@ -15,12 +16,52 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 
 #include <stdint.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <process.h>
+#define sweep_getpid _getpid
+#else
+#include <unistd.h>
+#define sweep_getpid getpid
+#endif
 
 #define RANGE_COMBOS 32u
 #define STRATEGY_ACTIONS PE_PLO4_CERT_ACTION_COUNT
+
+static int sweep_clock(uint64_t *value)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0 || now.tv_sec < 0 || now.tv_nsec < 0)
+        return -1;
+    *value = (uint64_t)now.tv_sec * UINT64_C(1000000000) + (uint64_t)now.tv_nsec;
+    return 0;
+}
+
+/* Reserve a private path before asking the model port to save to it. */
+static int reserve_sweep_path(char *path, size_t capacity)
+{
+    const char *directory = getenv("TMPDIR");
+    if (!directory || !*directory)
+        directory = ".";
+    for (unsigned int attempt = 0; attempt < 100; ++attempt)
+    {
+        int n = snprintf(path, capacity, "%s/pe-abstraction-%ld-%u.tmp",
+                         directory, (long)sweep_getpid(), attempt);
+        FILE *file;
+        if (n < 0 || (size_t)n >= capacity)
+            return -1;
+        file = fopen(path, "wx");
+        if (file)
+        {
+            fclose(file);
+            return 0;
+        }
+    }
+    return -1;
+}
 
 static int checked_size_multiply(size_t left, size_t right, size_t *product)
 {
@@ -146,6 +187,11 @@ static int evaluate_policy(const EvalContext *ctx,
     size_t sample_bytes;
     size_t row;
     size_t unused_rows = 0u;
+    uint64_t started = 0u, ended = 0u, solve_ns = 0u, load_ns = 0u;
+    double projection_error = 0.;
+    char temp_path[1024] = {0};
+    int reserved = 0;
+    pe_abstraction_model_t *loaded = NULL;
     int status = 1;
 
     if (pe_abstraction_train_with_policy(
@@ -220,6 +266,40 @@ static int evaluate_policy(const EvalContext *ctx,
         strategy[row * STRATEGY_ACTIONS + 1u] = action_one;
     }
 
+    if (weighted)
+    {
+        for (row = 0u; row < training_hand_count; ++row)
+        {
+            int bucket = ops->bucket_of(model, ctx, training_hands[row], board,
+                                        CFR_STREET_RIVER);
+            if (bucket < 0 || (uint32_t)bucket >= info.bucket_count)
+                goto cleanup;
+            for (size_t infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+            {
+                if (infoset / 2u != row / RANGE_COMBOS)
+                    continue;
+                size_t index = (infoset * info.bucket_count + (uint32_t)bucket) *
+                               STRATEGY_ACTIONS + 1u;
+                double error = fabs(strategy[index] -
+                    reference_action_probability(training_hands[row], infoset));
+                if (error > projection_error)
+                    projection_error = error;
+            }
+        }
+        if (reserve_sweep_path(temp_path, sizeof(temp_path)) != 0)
+            goto cleanup;
+        reserved = 1;
+        if (ops->save(model, temp_path) != 0 || sweep_clock(&started) != 0 ||
+            ops->load(&loaded, temp_path) != 0 || sweep_clock(&ended) != 0 ||
+            ended < started)
+            goto cleanup;
+        load_ns = ended - started;
+        for (row = 0u; row < training_hand_count; ++row)
+            if (ops->bucket_of(loaded, ctx, training_hands[row], board, CFR_STREET_RIVER) !=
+                ops->bucket_of(model, ctx, training_hands[row], board, CFR_STREET_RIVER))
+                goto cleanup;
+    }
+
     memset(&spec, 0, sizeof(spec));
     spec.board = board;
     spec.ranges = ranges;
@@ -231,10 +311,18 @@ static int evaluate_policy(const EvalContext *ctx,
     spec.bet_size = 50.0;
     spec.big_blind = 2.0;
 
+    if (weighted && sweep_clock(&started) != 0)
+        goto cleanup;
     if (pe_abstraction_plo4_river_certify(
             ctx, model, &spec, strategy, NULL, &br_config, &result) !=
             PE_SOLVER_OK || result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED)
         goto cleanup;
+    if (weighted)
+    {
+        if (sweep_clock(&ended) != 0 || ended < started)
+            goto cleanup;
+        solve_ns = ended - started;
+    }
 
     printf("{\"policy\":\"%s\",\"range_combos_per_player\":%u,"
            "\"bucket_count\":%u,\"model_resident_bytes\":%llu,"
@@ -266,6 +354,11 @@ static int evaluate_policy(const EvalContext *ctx,
         printf(",\"projection_weighting\":\"%s\",\"unused_seat_bucket_rows\":%llu",
                weighted ? "seat_combo_prior" : "uniform_rows",
                (unsigned long long)unused_rows);
+        if (weighted)
+            printf(",\"solve_nanoseconds\":%llu,\"load_nanoseconds\":%llu,"
+                   "\"projection_max_error\":%.17g,\"projection_lossless\":%s",
+                   (unsigned long long)solve_ns, (unsigned long long)load_ns,
+                   projection_error, projection_error <= 1e-12 ? "true" : "false");
         printf(",\"policy_id\":%u,\"lossy\":%s,\"fingerprint_fnv1a64\":\"%016llx\","
                "\"deck\":%u,\"rules\":%u,\"board_mask\":\"%016llx\","
                "\"street_mask\":%u,\"texture_filter\":%u,\"seed\":%u,"
@@ -291,6 +384,10 @@ static int evaluate_policy(const EvalContext *ctx,
     status = 0;
 
 cleanup:
+    if (loaded != NULL)
+        ops->destroy(loaded);
+    if (reserved)
+        remove(temp_path);
     free(strategy);
     free(probability_sums);
     free(row_samples);

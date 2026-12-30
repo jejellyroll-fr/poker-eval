@@ -20,12 +20,19 @@ class AbstractionPolicySweepTest(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertEqual([row["policy"] for row in rows[:2]],
                          ["none_identity", "lossless_suit"])
+        self.assertTrue(rows[0]["projection_lossless"])
+        self.assertLessEqual(rows[0]["projection_max_error"], 1e-12)
+        self.assertFalse(rows[1]["projection_lossless"])
+        self.assertGreater(rows[1]["projection_max_error"], 1e-12)
         for row in rows:
             self.assertEqual(row["projection_weighting"], "seat_combo_prior")
             self.assertTrue(math.isfinite(row["original_exploitability_chips_per_hand"]))
             self.assertGreater(row["joint_mass"], 0)
             self.assertEqual(sum(row["bucket_distribution"]), 64)
             self.assertGreaterEqual(row["unused_seat_bucket_rows"], 0)
+            self.assertGreater(row["solve_nanoseconds"], 0)
+            self.assertGreater(row["load_nanoseconds"], 0)
+            self.assertEqual(row["projection_lossless"], row["projection_max_error"] <= 1e-12)
             self.assertEqual(row["total_abstraction_bytes"],
                              row["model_resident_bytes"] + row["policy_table_bytes"])
 
