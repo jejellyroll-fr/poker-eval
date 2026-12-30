@@ -227,7 +227,7 @@ int main(int argc, char **argv)
     pe_execution_plan_t plan;
     pe_river_preflight_config_t cfg;
     pe_river_preflight_report_t report;
-    char plo_hash[72];
+    char plo_hash[72], estimate_hash[72];
     if (argc == 4 && !strcmp(argv[1], "--memory-probe"))
         return memory_probe(argv[2], argv[3]);
     if (argc != 1) return 1;
@@ -252,6 +252,20 @@ int main(int argc, char **argv)
         CHECK(compare_storage(&report, actions, players) == 0);
     }
     memcpy(plo_hash, report.tree_hash, sizeof(plo_hash));
+    memcpy(estimate_hash, report.estimate_hash, sizeof(estimate_hash));
+    CHECK(estimate_hash[0] != 0);
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          strcmp(estimate_hash, report.estimate_hash) == 0);
+    cfg.host_budget_bytes = 123;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          strcmp(plo_hash, report.tree_hash) == 0 &&
+          strcmp(estimate_hash, report.estimate_hash) != 0);
+    cfg.host_budget_bytes = 0;
+    plan.precision = PE_PREC_F32;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          strcmp(plo_hash, report.tree_hash) == 0 &&
+          strcmp(estimate_hash, report.estimate_hash) != 0);
+    plan.precision = PE_PREC_F64;
     cfg.betting.bet_fraction_count = 2;
     cfg.betting.bet_fractions[1] = 1.0;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);

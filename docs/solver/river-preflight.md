@@ -15,7 +15,13 @@ specified. A tree that cannot be completed within the limit is indeterminate.
 Requested opening and eligible raise sizes that collapse onto the same action or are illegal also
 produce an indeterminate result. Legal actions at later nodes follow the
 betting rules, stack limits and rounding configured for the tree.
-The hash identifies the betting tree and model. Actions and combo-weighted
+The tree hash identifies the betting tree and model. The separate
+`estimate_hash` identifies the versioned estimate inputs, including range
+widths, resolved execution axes, budgets and declared additional allocations.
+It changes when these inputs change, even if the betting tree stays the same.
+It identifies the estimate, not the contents of the private ranges or a
+complete solve configuration. An invalid or incomplete tree has no estimate
+hash. Actions and combo-weighted
 slots are exact for the constructed tree. `plan` contains the existing
 rectangular storage and scratch estimate, which can differ from actual storage
 capacity and process RSS. The preflight accounts for minimum storage capacity,

@@ -366,6 +366,77 @@ static int average_strategy(const void *state_ptr,uint64_t k,uint16_t a,
     }
     return 0;
 }
+/* A legal OOP response chooses one action per public history and own hand.
+ * Its counterfactual reach includes the frozen IP policy and public chance,
+ * and excludes OOP's own previous actions. */
+typedef unsigned char response_policy[512][50][50][4];
+
+static int response_visit(tree_node *n,int t,int r,full_solve_store *store,
+                          response_policy *policy,const double reach[4][4],
+                          double result[4][4])
+{
+    memset(result,0,16*sizeof(double));
+    if (n->kind==2) {
+        for (int i=0;i<4;++i) for (int j=0;j<4;++j) {
+            double share=n->winner>=0?(n->winner==0?1.:0.):shares[t][r][i][j];
+            result[i][j]=share*n->pot-n->spent[0]-5.;
+        }
+        return 0;
+    }
+    if (n->kind==1) {
+        double denom=n->street==0?41.:40.;
+        for (int c=0;c<49;++c) {
+            if (c==t) continue;
+            double next[4][4],child[4][4];
+            for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+                next[i][j]=(contains(0,i,cards[c]) || contains(1,j,cards[c]))?0.:reach[i][j]/denom;
+            if (response_visit(n->child[0],n->street==0?c:t,n->street==1?c:r,
+                               store,policy,next,child)) return -1;
+            for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+                if (!contains(0,i,cards[c]) && !contains(1,j,cards[c]))
+                    result[i][j]+=child[i][j]/denom;
+        }
+        return 0;
+    }
+    double probs[2][4]={{0}},q[2][4][4];
+    state st={n,t,r};
+    if (n->actor==1) for (int a=0;a<2;++a) {
+        pe_value_vec_t out={probs[a],4};
+        if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return -1;
+    }
+    for (int a=0;a<2;++a) {
+        double next[4][4];
+        for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+            next[i][j]=reach[i][j]*(n->actor==1?probs[a][j]:1.);
+        if (response_visit(n->child[a],t,r,store,policy,next,q[a])) return -1;
+    }
+    if (n->actor==0) {
+        for (int i=0;i<4;++i) {
+            double advantage=0;
+            for (int j=0;j<4;++j) advantage+=reach[i][j]*(q[1][i][j]-q[0][i][j]);
+            int a=advantage>0?1:0;
+            (*policy)[n-tree][t+1][r+1][i]=(unsigned char)a;
+            for (int j=0;j<4;++j) result[i][j]=q[a][i][j];
+        }
+    } else {
+        for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+            result[i][j]=probs[0][j]*q[0][i][j]+probs[1][j]*q[1][i][j];
+    }
+    return 0;
+}
+
+static double build_response(tree_node *root,full_solve_store *store,response_policy *policy)
+{
+    double reach[4][4]={{0}},result[4][4],value=0;
+    state st={root,-1,-1};
+    for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+        if (compatible(&st,0,i,1,j,NULL))
+            reach[i][j]=priors[0][i]*priors[1][j]/expected_full_br_mass;
+    if (response_visit(root,-1,-1,store,policy,reach,result)) return NAN;
+    for (int i=0;i<4;++i) for (int j=0;j<4;++j) value+=reach[i][j]*result[i][j];
+    return value;
+}
+
 typedef struct {
     double mass, value, action_mass[2], action_value[2];
 } street_stats;
@@ -377,7 +448,7 @@ typedef struct {
 /* Independent replay of the stored average policy, summing private pairs
  * before public chance. Record own-reach street values and target range. */
 static double replay_pair(tree_node *n,int t,int r,int i,int j,
-                          full_solve_store *store,replay_stats *stats,double reach)
+                          full_solve_store *store,replay_stats *stats,double reach,response_policy *response)
 {
     if (n->kind==2) {
         double share=n->winner>=0?(n->winner==0?1.:0.):shares[t][r][i][j];
@@ -388,19 +459,24 @@ static double replay_pair(tree_node *n,int t,int r,int i,int j,
         for (int c=0;c<49;++c) {
             if (c==t || contains(0,i,cards[c]) || contains(1,j,cards[c])) continue;
             value+=replay_pair(n->child[0],n->street==0?c:t,n->street==1?c:r,
-                               i,j,store,stats,reach/denom)/denom;
+                               i,j,store,stats,reach/denom,response)/denom;
         }
         return value;
     }
     state st={n,t,r};
     double probabilities[2][4],q[2],value=0;
     for (int a=0;a<2;++a) {
-        pe_value_vec_t out={probabilities[a],4};
-        if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return NAN;
+        if (response && n->actor==0) {
+            for (int h=0;h<4;++h)
+                probabilities[a][h]=(*response)[n-tree][t+1][r+1][h]==a?1.:0.;
+        } else {
+            pe_value_vec_t out={probabilities[a],4};
+            if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return NAN;
+        }
     }
     for (int a=0;a<2;++a) {
         double p=probabilities[a][n->actor?j:i];
-        q[a]=replay_pair(n->child[a],t,r,i,j,store,stats,reach*p);
+        q[a]=replay_pair(n->child[a],t,r,i,j,store,stats,reach*p,response);
         value+=p*q[a];
     }
     street_stats *row=&stats->street[n->actor][n->street];
@@ -417,7 +493,7 @@ static double replay_pair(tree_node *n,int t,int r,int i,int j,
     }
     return value;
 }
-static double replay_root(tree_node *root,full_solve_store *store,replay_stats *stats)
+static double replay_root(tree_node *root,full_solve_store *store,replay_stats *stats,response_policy *response)
 {
     state st={root,-1,-1};
     double value=0,mass=0;
@@ -427,10 +503,24 @@ static double replay_root(tree_node *root,full_solve_store *store,replay_stats *
     for (int i=0;i<4;++i) for (int j=0;j<4;++j)
         if (compatible(&st,0,i,1,j,NULL)) {
             double w=priors[0][i]*priors[1][j]/mass;
-            value+=w*replay_pair(root,-1,-1,i,j,store,stats,w);
+            value+=w*replay_pair(root,-1,-1,i,j,store,stats,w,response);
         }
     return value;
 }
+/* Cross-check the independently constructed C policy against the solver's
+ * unrestricted response value and a second, forward policy replay. */
+static int checked_response(tree_node *root,full_solve_store *store,double expected,
+                            replay_stats *stats,double *value)
+{
+    response_policy *response=calloc(1,sizeof(*response));
+    if (!response) return -1;
+    *value=build_response(root,store,response);
+    double replay=replay_root(root,store,stats,response);
+    free(response);
+    return !isfinite(*value) || !isfinite(replay) ||
+        fabs(*value-replay)>1e-8 || fabs(*value-expected)>1e-8 ? -1:0;
+}
+
 static void print_replay_stats(const replay_stats *stats)
 {
     for (int p=0;p<2;++p) for (int street=0;street<3;++street) {
@@ -517,7 +607,7 @@ static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned i
             }
             double scale=4./expected_full_br_mass;
             replay_stats stats={0};
-            double replay=replay_root(((const state *)game.root)->node,&store,&stats);
+            double replay=replay_root(((const state *)game.root)->node,&store,&stats,NULL);
             if (!isfinite(replay) || fabs(replay-ev.policy_value[0]*scale)>1e-8) {
                 result=1;goto done;
             }
@@ -530,6 +620,16 @@ static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned i
             printf("full native %s iter %u EV %.17g admissible gaps %.17g %.17g free OOP %.17g\n",
                    locked?"B":"A",iter,ev.policy_value[0]*scale,gap0,gap1,ev.br_gap[0]*scale);
             print_replay_stats(&stats);
+            if (locked) {
+                replay_stats response_stats={0};
+                double response_value=0;
+                tree_node *root=((const state *)game.root)->node;
+                if (checked_response(root,&store,ev.br_value[0]*scale,&response_stats,&response_value)) {
+                    result=1;goto done;
+                }
+                printf("response native C iter %u EV %.17g\n",iter,response_value);
+                print_replay_stats(&response_stats);
+            }
             fflush(stdout);
             if (gap0>=-1e-8 && gap1>=-1e-8 && gap0<=.05 && gap1<=.05) {
                 result=0;break;
@@ -539,6 +639,47 @@ static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned i
 done:
     pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);
     if (store.storage) store.ops->destroy(store.storage);
+    return result;
+}
+
+static int response_check(pe_vector_game_t game)
+{
+    const pe_storage_ops_t *ops=pe_storage_ram_ops();
+    full_solve_store store={ops,NULL};
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    pe_best_response_vector_result_t br={0};
+    pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
+    replay_stats stats={0};
+    double value=0,probs[4];
+    int result=1,nonuniform=0;
+    if (ops->create(&store.storage,128) || install_target(&store) ||
+        pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,ops,store.storage)) goto done;
+    for (unsigned iter=1;iter<=3;++iter)
+        if (advance_full(&ctx,&store,iter,&batch)) goto done;
+    /* Ensure this test exercises a learned, nonuniform frozen opponent. */
+    for (size_t i=0;i<ops->count(store.storage);++i) {
+        uint64_t k=0;
+        if (ops->key_at(store.storage,(pe_infoset_id_t)i,&k) || !k) goto done;
+        size_t index=(size_t)((k-1)/2500);
+        if (index>=(size_t)used || tree[index].kind!=0 || tree[index].actor!=1) continue;
+        pe_value_vec_t out={probs,4};
+        if (average_strategy(NULL,k,0,&out,&store)) goto done;
+        for (int h=0;h<4;++h) if (fabs(probs[h]-.5)>1e-6) nonuniform=1;
+    }
+    if (!nonuniform) goto done;
+    pe_vector_game_t policy=game;
+    policy.strategy=average_strategy;policy.user=&store;
+    if (pe_best_response_vector(&policy,0,&config,&br)!=PE_SOLVER_OK || !br.converged ||
+        checked_response(((const state *)game.root)->node,&store,
+                         br.value*4./expected_full_br_mass,&stats,&value)) goto done;
+    printf("weighted full native response: EV %.17g, target reach %.17g\n",value,stats.target_mass);
+    result=0;
+done:
+    pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);
+    if (store.storage) ops->destroy(store.storage);
+    if (result) fprintf(stderr,"weighted full native response check failed\n");
     return result;
 }
 
@@ -665,6 +806,27 @@ static int lifecycle(pe_vector_game_t game)
         !same_history(&work,&fresh)) goto done;
     root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
     if (!root_avg || !memcmp(root_avg,zero,sizeof(zero))) goto done;
+    /* Check emitted deltas as well as stored regrets. CFR+ clipping could
+       otherwise hide an erroneous negative update at a locked infoset. */
+    {
+        size_t locked_groups=0;
+        int root_updated=0;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            uint8_t flags=0;
+            if (ops->get_flags(fresh.storage,group.infoset,&flags) ||
+                group.actions!=2 || group.combos!=4) goto done;
+            if (flags & PE_INFOSET_LOCKED) {
+                ++locked_groups;
+                for (int i=0;i<8;++i)
+                    if (batch.soa.deltas[group.offset+i]!=0.) goto done;
+            } else if (group.infoset==ops->find(fresh.storage,key(game.root,NULL))) {
+                for (int i=0;i<8;++i)
+                    if (fabs(batch.soa.deltas[group.offset+i])>1e-12) root_updated=1;
+            }
+        }
+        if (!locked_groups || !root_updated) goto done;
+    }
     for (int k=0;k<used;++k) if (tree[k].target)
         for (int r=0;r<49;++r) if (r!=target_turn) {
             pe_infoset_id_t id=ops->find(work.storage,key(get(&tree[k],target_turn,r),NULL));
@@ -732,6 +894,7 @@ int main(int argc,char **argv)
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
     if (argc==2 && !strcmp(argv[1],"--lifecycle")) return lifecycle(game);
+    if (argc==2 && !strcmp(argv[1],"--response-check")) return response_check(game);
     if (argc>1) {
         if (argc!=5 || strcmp(argv[1],"--solve") ||
             (strcmp(argv[2],"A") && strcmp(argv[2],"B"))) {

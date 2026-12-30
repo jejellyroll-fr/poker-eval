@@ -23,8 +23,9 @@ whether same-variant multi-street and cross-variant mappings are supported.
 | `STRENGTH_EHS_EHS2` | Yes | Existing EHS/EHS2 strength buckets, with no texture component. |
 | `LOSSLESS_SUIT` | Yes | Exact suit-orbit buckets under permutations that leave the training board unchanged. It preserves the board context and is marked lossless. |
 
-Strength and lossless suit policies currently accept the standard deck with
-high-hand rules, two or four hole cards, and flop, turn, or river boards. The
+Strength policies accept the standard deck with high-hand rules and two or
+four hole cards. Lossless suit policies also accept five and six hole cards.
+Both support flop, turn, and river boards. The
 identity policy accepts valid card masks in a deck declared by the evaluation
 context, including larger private hands when that context permits them. All
 policies are trained for one exact postflop board. Lookup rejects a different
@@ -34,11 +35,10 @@ cross-variant lifting are not declared as supported by this adapter. Suit canoni
 permutations that preserve the exact training board, so it never merges hands
 across different board states.
 
-The identity policy also supports PLO5 and PLO6 hand masks. The street-plan
-test trains identity models on nested flop, turn and river boards and checks
-the per-hand crosswalk. It verifies that the suit and strength policies reject
-those widths. This test does not certify PLO5/6 strength clustering or
-strategy quality.
+The identity and suit policies support PLO5 and PLO6 hand masks. The
+street-plan test checks their per-hand crosswalks on nested flop, turn and
+river boards and verifies that strength policies reject those widths. This
+test does not certify PLO5/6 strength clustering or strategy quality.
 
 ## Per-hand multi-street mapping
 
@@ -189,7 +189,8 @@ original-game best-response evaluation. It does not train a CFR strategy.
 The EHS strength rows vary cards with exact actions, and the texture rows
 also vary the board mapping. Action-only abstraction is unsupported by
 the current port. The single board does not measure texture merging across
-boards. Turn, PLO5 and PLO6 measurements remain outstanding.
+boards. The PLO5/6 mapping-only measurement is described below. Turn and PLO5/6
+original-game certification remain outstanding.
 The results do not establish a general abstraction-error bound.
 
 ## PLO5 and PLO6 suit orbits
@@ -205,3 +206,20 @@ a lossless game abstraction also requires the joint ranges, chance model,
 payoffs, action tree and any locks to be invariant under the relevant suit
 permutations. Asymmetric inputs can break that condition. Validate the lifted
 strategy in the original game before relying on a game-level quality claim.
+
+## PLO5/6 mapping measurements
+
+Run `pe-abstraction-policy-tradeoff --wide-mapping` to measure identity
+and suit-orbit models on 32 weighted hands per seat for PLO5 and PLO6.
+The fixed river board contains clubs. The fixture pairs diamond/heart
+swaps and gives them asymmetric weights. Each row reports model size,
+fingerprint, preprocessing and load time, and cold/warm projection time.
+Projection error is the absolute change in a synthetic binary action
+probability, averaged with the seat hand weights. The maximum is reported
+separately. Times include projection work and are machine dependent.
+
+The [recorded output](../../../benchmarks/baseline/pe_abstraction_wide_mapping.jsonl)
+shows 64 identity buckets and 32 suit buckets for both widths. The synthetic
+policy is not suit invariant, so the projection changes it. Original-game
+BR is unavailable for these widths in this tool. The measurements do not
+establish equilibrium quality or a game-level lossless abstraction.

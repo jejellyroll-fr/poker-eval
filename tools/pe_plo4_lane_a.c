@@ -1259,7 +1259,7 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
         span_peak = r->plan.host_bytes - r->plan.storage_bytes - r->plan.scratch_bytes;
     printf("{\"schema\":\"pe-plo4-lane-a-preflight/v1\",\"model\":\"plo4\","
            "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
-           "\"tree_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
+           "\"tree_hash\":\"%s\",\"estimate_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
            "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
            "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
            "\"span_peak_bytes\":%llu,"
@@ -1268,7 +1268,7 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
            r->verdict == PE_PREFLIGHT_FITS ? "fits" :
            r->verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
-           r->reason, r->tree_hash, r->nodes, r->decisions,
+           r->reason, r->tree_hash, r->estimate_hash, r->nodes, r->decisions,
            (unsigned long long)r->actions, (unsigned long long)r->slots,
            r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
            (unsigned long long)r->plan.scratch_bytes,
