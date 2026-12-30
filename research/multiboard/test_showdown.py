@@ -42,6 +42,14 @@ class ShowdownTests(unittest.TestCase):
             with self.assertRaises(ModelError):
                 showdown(DECK, private, dead, boards, contributions, folded, 0, "nlhe")
 
+    def test_folded_threshold_does_not_repeat_odd_chip_splits(self):
+        result = showdown(DECK, [["As", "Ad"], ["Ks", "Kd"], ["Qs", "Qd"]], [],
+                          [["2c", "3d", "4h", "5s", "6c"],
+                           ["2d", "3h", "4s", "5c", "6d"]],
+                          [2, 2, 1], [2], 0, "nlhe")
+        self.assertEqual(result["awards"], [2, 3, 0])
+        self.assertEqual(len(result["pots"]), 1)
+
     def test_six_player_plo4_fixture(self):
         data = json.loads(Path(__file__).with_name("six-player-plo4-v1.json").read_text())
         self.assertEqual(data.pop("schema"), "pe-multiboard-showdown/v1")

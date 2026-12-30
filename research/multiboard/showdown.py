@@ -88,7 +88,12 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
         for score in scores:
             best = max(score[p] for p in eligible)
             winners.append([p for p in eligible if score[p] == best])
-        pots.append({"amount": amount, "eligible": eligible, "winners": winners})
+        # Folded contributions can introduce a threshold without changing
+        # eligibility. Settle that money as one pot to avoid repeated rounding.
+        if pots and pots[-1]["eligible"] == eligible:
+            pots[-1]["amount"] += amount
+        else:
+            pots.append({"amount": amount, "eligible": eligible, "winners": winners})
     awards = settle_pots(n, button, 2, pots) if pots else [0] * n
     awards = [a + r for a, r in zip(awards, refunds)]
     if sum(awards) != sum(contributions):
