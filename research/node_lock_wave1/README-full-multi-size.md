@@ -31,3 +31,9 @@ The restricted multi-size test compares CFR+ with the sequence-form LP
 and its independent state-tree evaluator. The full-deck runs use finite
 tree best responses in float64. They do not certify native full-deck
 traversal or unrestricted pot-limit play.
+
+The separate three-stage control for #789 runs through the native traversal
+in `test_multistreet_lock_vector`. It checks 55% and 80% folds, conditional
+river/turn/root values, ties, unchanged optima, unreachable and off-policy
+locks, and payoff/propagation mutations. Run it with
+`ctest --test-dir build -R '^test_multistreet_lock_vector$' --output-on-failure`.
