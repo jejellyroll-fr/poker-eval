@@ -1522,9 +1522,10 @@ def execute_cell(
         ),
         "peak_rss_bytes": stats([r.get("peak_rss_bytes") for r in lane_runs]),
         "storage_bytes": stats([r.get("storage_bytes") for r in lane_runs]),
-        "sampled_peak_storage_bytes": stats(
+        **({"sampled_peak_storage_bytes": stats(
             [r.get("sampled_peak_storage_bytes") for r in lane_runs]
-        ),
+        )} if any(r.get("sampled_peak_storage_bytes") is not None
+                  for r in lane_runs) else {}),
         "device_allocation_bytes": None,
         "transfer_bytes": 0,
         "synchronization_seconds": 0.0,

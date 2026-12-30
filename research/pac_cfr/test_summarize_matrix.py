@@ -53,6 +53,23 @@ class MatchedMatrixTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(report)
 
+    def test_empty_optional_peak_is_unavailable(self):
+        root = Path(__file__).resolve().parents[2]
+        with gzip.open(root / "benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz",
+                       "rt") as source:
+            report = json.load(source)
+        expected = summarize(report)
+        for cell in report["cells"]:
+            cell["metrics"]["sampled_peak_storage_bytes"] = {"count": 0, "median": None}
+        self.assertEqual(summarize(report), expected)
+        candidate = next(c for c in report["cells"]
+                         if c["precision"] == "adaptive" and c["valid"])
+        candidate["metrics"]["sampled_peak_storage_bytes"] = {
+            "count": 1, "median": candidate["metrics"]["storage_bytes"]["median"] + 100
+        }
+        with self.assertRaises(ValueError):
+            summarize(report)
+
     def test_rejects_mismatched_reference_and_invalid_metrics(self):
         root = Path(__file__).resolve().parents[2]
         with gzip.open(root / "benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz",

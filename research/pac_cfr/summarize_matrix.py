@@ -54,8 +54,14 @@ def summarize(report):
             "managed_storage_reduction": 1 - median(b, "storage_bytes") / median(a, "storage_bytes"),
             "peak_rss_reduction": 1 - b["peak_rss_bytes"]["max"] / a["peak_rss_bytes"]["max"],
         }
-        sampled_a = a.get("sampled_peak_storage_bytes")
-        sampled_b = b.get("sampled_peak_storage_bytes")
+        def sampled_stat(metrics):
+            stat = metrics.get("sampled_peak_storage_bytes")
+            # Older matrix writers can emit stats([]) for an unavailable metric.
+            if stat is None or (stat.get("count") == 0 and stat.get("median") is None):
+                return None
+            return stat
+        sampled_a = sampled_stat(a)
+        sampled_b = sampled_stat(b)
         if sampled_a is not None or sampled_b is not None:
             for metrics, sampled in ((a, sampled_a), (b, sampled_b)):
                 if (not sampled or not math.isfinite(sampled["median"]) or
