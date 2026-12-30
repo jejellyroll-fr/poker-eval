@@ -11,7 +11,7 @@ HANDS = ((("Ah", "Qc", "Jd", "Tc"), ("3c", "4h", "7s", "8h")),
          (("Kc", "Kh", "9c", "9h"), ("Ah", "As", "8d", "4c")))
 
 
-def solve(all_street_raises=False):
+def solve(all_street_raises=False, include_half=False):
     deals = []
     pairs = [(a, b) for a, b in product(*HANDS) if len(set((*FLOP, *a, *b))) == 11]
     if len(pairs) != 3:
@@ -26,11 +26,12 @@ def solve(all_street_raises=False):
                 share = shares(*pair, (*FLOP, t, r))
                 deals.append((HANDS[0].index(pair[0]), HANDS[1].index(pair[1]),
                               t, r, share, w))
-    if all_street_raises:
+    if all_street_raises or include_half:
         from .plo4_full_modes import FullGame
         from .plo4_river_raise import betting_tree
         game = FullGame(hands=HANDS, deals=deals,
-                        betting_tree=betting_tree(all_street_raises=True))
+                        betting_tree=betting_tree(all_street_raises=all_street_raises,
+                                                  include_half=include_half))
     else:
         game = Game.__new__(Game)
         game.infos, game.n, game.entries, game.roots = ({}, {}), [1, 1], [], []
@@ -55,16 +56,16 @@ def solve(all_street_raises=False):
         policies = (game.policy(0, x), game.policy(1, y))
         if label == "B":
             policies[0].update(locks)
-        root = evaluate(HANDS, TURNS, RIVERS, policies, all_street_raises=all_street_raises)
+        options = dict(all_street_raises=all_street_raises, include_half=include_half)
+        root = evaluate(HANDS, TURNS, RIVERS, policies, **options)
         legal = evaluate(HANDS, TURNS, RIVERS, policies, 0,
-                         locks if label == "B" else None, all_street_raises=all_street_raises)
-        opponent = evaluate(HANDS, TURNS, RIVERS, policies, 1,
-                            all_street_raises=all_street_raises)
+                         locks if label == "B" else None, **options)
+        opponent = evaluate(HANDS, TURNS, RIVERS, policies, 1, **options)
         if max(abs(root - lower), abs(legal - root), abs(opponent - root)) > 1e-8:
             raise ArithmeticError("independent state-tree mismatch")
         results[label] = root
     return {"compatible_pairs": len(pairs), "ordered_deals": len(deals),
-            "all_street_raises": all_street_raises,
+            "all_street_raises": all_street_raises, "include_half": include_half,
             "root_oop_ev_bb": results, "tolerance_bb": 1e-8}
 
 
