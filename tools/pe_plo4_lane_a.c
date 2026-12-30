@@ -912,11 +912,26 @@ static int resolve_params(const options_t *options, uint64_t iteration,
         iteration == 0u ? 1u : iteration, out);
 }
 
-/* Peak resident set size in bytes, or 0 when the platform does not expose one.
- * ru_maxrss is bytes on macOS and kilobytes on Linux. */
+/* Peak resident set size in bytes, or 0 when unavailable. Linux VmHWM
+ * excludes the launcher's pre-exec high-water mark. macOS ru_maxrss is bytes. */
 static uint64_t peak_rss_bytes(void)
 {
 #if defined(_WIN32)
+    return 0u;
+#elif defined(__linux__)
+    FILE *status = fopen("/proc/self/status", "r");
+    char line[256];
+    unsigned long long kib;
+    if (!status) return 0u;
+    while (fgets(line, sizeof(line), status))
+    {
+        if (sscanf(line, "VmHWM: %llu kB", &kib) == 1)
+        {
+            fclose(status);
+            return kib <= UINT64_MAX / 1024u ? (uint64_t)kib * 1024u : 0u;
+        }
+    }
+    fclose(status);
     return 0u;
 #else
     struct rusage usage;
@@ -1041,6 +1056,8 @@ static int write_report(const char *path, const options_t *options,
             "\"full_vector_update_passes\":%llu,"
             "\"full_vector_update_passes_available\":%s,"
             "\"storage_memory\":{\"metadata_bytes\":%llu,"
+            "\"staging_bytes\":%llu,\"retained_strategy_bytes\":%llu,"
+            "\"allocator_overhead_bytes\":%llu,"
             "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
             "\"f32\":%llu,\"f64\":%llu},"
             "\"adaptive_promotions\":%llu,\"adaptive_demotions\":%llu,"
@@ -1094,6 +1111,9 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->full_vector_update_passes,
             metrics->full_vector_update_passes_available ? "true" : "false",
             (unsigned long long)metrics->storage_memory.metadata_bytes,
+            (unsigned long long)metrics->storage_memory.staging_bytes,
+            (unsigned long long)metrics->storage_memory.retained_strategy_bytes,
+            (unsigned long long)metrics->storage_memory.allocator_overhead_bytes,
             (unsigned long long)metrics->storage_memory.adaptive_fixed16_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f32_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f64_blocks,
@@ -1221,11 +1241,16 @@ static int lane_preflight(const pe_plo4_river_tree_t *tree,
 
 static void lane_preflight_print(const pe_river_preflight_report_t *r)
 {
+    uint64_t span_peak = 0u;
+    if (r->plan.host_bytes >= r->plan.storage_bytes &&
+        r->plan.host_bytes - r->plan.storage_bytes >= r->plan.scratch_bytes)
+        span_peak = r->plan.host_bytes - r->plan.storage_bytes - r->plan.scratch_bytes;
     printf("{\"schema\":\"pe-plo4-lane-a-preflight/v1\",\"model\":\"plo4\","
            "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
            "\"tree_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
            "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
            "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"span_peak_bytes\":%llu,"
            "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
            "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
@@ -1235,6 +1260,7 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            (unsigned long long)r->actions, (unsigned long long)r->slots,
            r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
            (unsigned long long)r->plan.scratch_bytes,
+           (unsigned long long)span_peak,
            (unsigned long long)r->thread_scratch_bytes,
            (unsigned long long)r->locked_bytes,
            (unsigned long long)r->terminal_bytes,
