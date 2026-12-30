@@ -1,11 +1,18 @@
 import unittest
 
 from .plo4 import DECK, FLOP
-from .plo4_blocked_lock import HANDS, make_game, private_pairs, solve, weighted_deals
+from .plo4_blocked_lock import HANDS, betting_tree, make_game, private_pairs, solve, weighted_deals
 from .plo4_modes import is_lock
 
 
 class BlockedLockTests(unittest.TestCase):
+    def test_pot_bets_are_capped_by_effective_stack(self):
+        node = betting_tree()
+        for action in ("bet_pot", "call") * 3:
+            node = node[5][node[4].index(action)]
+        # 10 initial + two 100 BB stacks. The river bet is capped at 60.
+        self.assertEqual(node, ("terminal", 210, -105))
+
     def test_private_prior_excludes_collision(self):
         pairs = private_pairs()
         self.assertEqual([(i, j) for i, j, _ in pairs], [(0, 0), (1, 0), (1, 1)])

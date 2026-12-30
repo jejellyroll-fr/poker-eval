@@ -8,8 +8,10 @@ cards are uniform given the private pair. The Python Omaha high evaluator
 uses exactly two hole cards and three board cards.
 
 The game starts on Ks 9d 6d with a 10 BB pot, 5 BB sunk per seat,
-100 BB behind and no rake. OOP acts first on each street. Check, pot bet,
-fold and call are available when legal. Raises are excluded. Values are
+100 BB behind and no rake. OOP acts first on each street. Check, pot bet
+capped by the remaining effective stack, fold and call are available when
+legal. Raises are excluded. Three bet/call streets produce a 210 BB pot.
+Values are
 net BB from before the sunk contributions. The lock fixes OOP fold/call
 probabilities to 0.8/0.2 and 0.2/0.8 for the two hands after five checks
 and a pot bet. The turn is either 2d or any legal turn, depending on the run.

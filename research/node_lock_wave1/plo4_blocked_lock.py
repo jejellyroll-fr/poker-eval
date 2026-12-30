@@ -22,6 +22,34 @@ HANDS = ((("Kc", "Kh", "9c", "9h"), ("Kd", "Ad", "Qd", "Jc")),
 WEIGHTS = ((3, 2), (2, 1))
 FOLDS = (0.8, 0.2)
 TOL = 1e-8
+STACK_BB = 100
+
+
+def betting_tree(street=0, actor=0, checks=0, owed=0, pot=10,
+                 spent=(0, 0), history=()):
+    """No-raise tree with pot bets capped by the 100 BB effective stack."""
+    def close(next_pot, next_spent, next_history):
+        if street == 2:
+            return ("terminal", next_pot, -next_spent[0] - 5)
+        return betting_tree(street + 1, 0, 0, 0, next_pot, next_spent, next_history)
+
+    if owed:
+        fold = pot - spent[0] - 5 if actor == 1 else -spent[0] - 5
+        paid = list(spent)
+        paid[actor] += owed
+        return ("decision", actor, street, history, ("fold", "call"),
+                (("terminal", 0, fold),
+                 close(pot + owed, tuple(paid), history + ("call",))))
+    check = (close(pot, spent, history + ("check",)) if checks else
+             betting_tree(street, 1 - actor, 1, 0, pot, spent, history + ("check",)))
+    size = min(pot, STACK_BB - spent[0], STACK_BB - spent[1])
+    if size <= 0:
+        return check
+    paid = list(spent)
+    paid[actor] += size
+    bet = betting_tree(street, 1 - actor, 0, size, pot + size, tuple(paid),
+                       history + ("bet_pot",))
+    return ("decision", actor, street, history, ("check", "bet_pot"), (check, bet))
 
 
 def private_pairs(hands=HANDS, weights=WEIGHTS):
@@ -69,7 +97,8 @@ def weighted_deals(turns=None, rivers=None):
 
 
 def make_game(turns=None, rivers=None):
-    return FullGame(turns, rivers, HANDS, deals=weighted_deals(turns, rivers))
+    return FullGame(turns, rivers, HANDS, betting_tree=betting_tree(),
+                    deals=weighted_deals(turns, rivers))
 
 
 def solve(turns=None, rivers=None, tolerance=.02, iterations=5000, exact=False,
@@ -146,7 +175,7 @@ def solve(turns=None, rivers=None, tolerance=.02, iterations=5000, exact=False,
     spec = {"flop": FLOP, "hands": HANDS, "weights": WEIGHTS,
             "turns": turns or "full_deck", "rivers": rivers or "full_deck",
             "prior": "product conditioned on disjoint holdings",
-            "actions": "check, pot, fold, call; no raises",
+            "actions": "check, pot capped by effective stack, fold, call; no raises",
             "pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,
             "lock": "OOP after five checks then pot", "lock_turn": lock_turn,
             "fold_by_oop_hand": FOLDS}
