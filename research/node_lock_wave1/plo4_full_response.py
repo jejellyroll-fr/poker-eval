@@ -84,8 +84,15 @@ def choose(values, weights, keys, player):
 
 
 def response(deals, player=None, locked=True, lock=LOCK, include_policy=False,
-             frozen_policy=None, metrics=None):
-    if player not in (None, 0, 1) or len(lock) != 2 or any(not 0 <= p <= 1 for p in lock):
+             frozen_policy=None, metrics=None, uniform=False, stack_bb=STACK_BB):
+    """Evaluate the declared profile, optionally with a uniform non-lock policy.
+
+    The default retains the original two-hand control. In uniform mode the
+    opponent is uniform, and the locked OOP profile takes action 0 outside
+    the target river. At the target, combo 0 remains free and the other
+    combos follow the supplied mixed policy. This is the native BR control.
+    """
+    if player not in (None, 0, 1) or len(lock) != (4 if uniform else 2) or any(not 0 <= p <= 1 for p in lock):
         raise ValueError("invalid response specification")
     policy = {}
     root_weights = [d[5] for d in deals]
@@ -107,13 +114,18 @@ def response(deals, player=None, locked=True, lock=LOCK, include_policy=False,
         for d in deals:
             if locked and actor == 0 and street == 2 and history == HISTORY and d[2] == "2d":
                 p = float(lock[d[0]])
+            elif uniform and locked and actor == 0:
+                p = 1.0
             else:
-                p = ((0.4, 0.6) if actions[0] == "fold" else (0.25, 0.75))[d[actor]]
+                p = 0.5 if uniform else ((0.4, 0.6) if actions[0] == "fold" else (0.25, 0.75))[d[actor]]
             probs.append(p)
         if actor == player and frozen_policy is None:
             # Only fixed lock rows affect the responder's counterfactual reach.
-            forced = [locked and actor == 0 and street == 2 and history == HISTORY
-                      and d[2] == "2d" for d in deals]
+            forced = [locked and actor == 0 and
+                      ((uniform and not (street == 2 and history == HISTORY
+                                          and d[2] == "2d" and d[0] == 0)) or
+                       (not uniform and street == 2 and history == HISTORY and d[2] == "2d"))
+                      for d in deals]
             children_values = [
                 visit(child, [w * ((p if action == 0 else 1 - p) if force else 1)
                               for w, p, force in zip(weights, probs, forced)])
@@ -150,7 +162,7 @@ def response(deals, player=None, locked=True, lock=LOCK, include_policy=False,
                 policy[full_key] = probability
         return result
 
-    values = visit(tree(), root_weights)
+    values = visit(tree(stack_bb=stack_bb), root_weights)
     root = sum(w * v for w, v in zip(root_weights, values))
     return root, policy
 

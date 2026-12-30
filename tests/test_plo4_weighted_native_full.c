@@ -234,6 +234,104 @@ done:
     pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);store->destroy(storage);
 }
 #ifndef PE_WEIGHTED_NATIVE_EMBEDDED
+#include "plo4_weighted_full_br_expected.h"
+
+static int full_br_strategy(const void *ptr,uint64_t k,uint16_t a,
+                            pe_value_vec_t *out,void *user)
+{
+    const state *s=ptr;(void)k;(void)user;
+    for (int h=0;h<4;++h) {
+        double p=s->node->actor==0
+            ? (s->node->target && s->t==target_turn ? folds[h] : 1.) : .5;
+        out->v[h]=a==0?p:1-p;
+    }
+    return 0;
+}
+static int full_br_fixed(uint64_t k,uint8_t player,uint32_t hand,void *user)
+{
+    (void)user;
+    if (player!=0) return 0;
+    uint64_t slot=k-1;
+    size_t index=(size_t)(slot/2500);
+    int turn=(int)((slot%2500)/50)-1;
+    if (index>=(size_t)used || hand>=4) return -1;
+    /* All earlier OOP actions follow action 0. On the target river
+       combo 0 may optimise, and the other combos use the mixed lock. */
+    return !(tree[index].target && turn==target_turn && hand==0);
+}
+static double independent_full_br(tree_node *n,int t,int r,int hand,
+                                  const double weights[4],int fixed_mode)
+{
+    if (n->kind==2) {
+        double value=0;
+        for (int j=0;j<4;++j) if (weights[j]>0) {
+            double sh=n->winner>=0?(n->winner==0?1.:0.):shares[t][r][hand][j];
+            value+=weights[j]*(sh*n->pot-n->spent[0]-5.);
+        }
+        return value;
+    }
+    if (n->kind==1) {
+        double value=0;
+        for (int c=0;c<49;++c) {
+            if (c==t || contains(0,hand,cards[c])) continue;
+            double next[4];
+            for (int j=0;j<4;++j)
+                next[j]=contains(1,j,cards[c])?0:weights[j]/(n->street==0?41.:40.);
+            value+=independent_full_br(n->child[0],n->street==0?c:t,
+                                       n->street==1?c:r,hand,next,fixed_mode);
+        }
+        return value;
+    }
+    if (n->actor==0) {
+        double a=independent_full_br(n->child[0],t,r,hand,weights,fixed_mode);
+        double b=independent_full_br(n->child[1],t,r,hand,weights,fixed_mode);
+        if (fixed_mode && !(n->target && t==target_turn && hand==0)) {
+            if (n->target && t==target_turn)
+                return folds[hand]*a+(1-folds[hand])*b;
+            return a;
+        }
+        return fmax(a,b);
+    }
+    double next[4];
+    for (int j=0;j<4;++j) next[j]=weights[j]*.5;
+    return independent_full_br(n->child[0],t,r,hand,next,fixed_mode)+
+           independent_full_br(n->child[1],t,r,hand,next,fixed_mode);
+}
+static double independent_full_root(tree_node *root,int fixed_mode)
+{
+    state initial={root,-1,-1};
+    double value=0,total=0;
+    for (int h=0;h<4;++h) {
+        double w[4]={0};
+        for (int j=0;j<4;++j)
+            if (compatible(&initial,0,h,1,j,NULL)) {
+                w[j]=priors[1][j];
+                total+=priors[0][h]*w[j];
+            }
+        value+=priors[0][h]*independent_full_br(root,-1,-1,h,w,fixed_mode);
+    }
+    return value/total;
+}
+static void check_full_br(pe_vector_game_t game,tree_node *root)
+{
+    pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
+    pe_best_response_vector_result_t result={0};
+    game.strategy=full_br_strategy;
+    for (int mode=0;mode<2;++mode) {
+        pe_solver_status_t status=mode
+            ? pe_best_response_vector_fixed(&game,0,&config,full_br_fixed,NULL,&result)
+            : pe_best_response_vector(&game,0,&config,&result);
+        CHECK(status==PE_SOLVER_OK);
+        if (status!=PE_SOLVER_OK) continue;
+        double normalized=result.value*4/expected_full_br_mass;
+        double independent=independent_full_root(root,mode);
+        CHECK(fabs(independent-expected_full_br[mode])<1e-8);
+        CHECK(result.converged && fabs(normalized-expected_full_br[mode])<1e-8);
+        printf("full-chance response %s %.12f expected %.12f iterations %u\n",
+               mode?"fixed":"free",normalized,expected_full_br[mode],result.iterations);
+    }
+}
+
 int main(void)
 {
     init_cards();
@@ -251,6 +349,7 @@ int main(void)
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
     check_run(game,0);check_run(game,1);
+    check_full_br(game,root);
     printf("weighted full public chance: 19680 legal deals, %d betting nodes, failures=%d\n",
            used,failures);
     return failures?1:0;
