@@ -120,7 +120,7 @@ def main():
                             record = json.loads(subprocess.check_output(cmd, text=True))
                             record["repeat"] = repeat
                             trials.append(record)
-    print(json.dumps({"schema": "bounded-omaha-comparison/v1", "source_sha": args.source_sha,
+    report = {"schema": "bounded-omaha-comparison/v1", "source_sha": args.source_sha,
                       "wheel_sha256": hashlib.sha256(args.wheel.read_bytes()).hexdigest() if args.wheel else None,
                       "extension_sha256": hashlib.sha256(Path(pypokereval.__file__).read_bytes()).hexdigest(),
                       "python": platform.python_version(), "platform": platform.platform(),
@@ -128,7 +128,17 @@ def main():
                                 "Concrete calls return integer thousandths. Both routes use the same synthetic ranges.",
                                 "Repeated seeds measure timing variability. Sampling streams differ between routes.",
                                 "Optional native profiling uses process CPU clock and runs separately from wall timing."],
-                      "trials": trials}, separators=(",", ":"), allow_nan=False))
+                      "trials": trials}
+    print_report(report)
+
+
+def print_report(report):
+    """Keep one trial per line for readable evidence diffs."""
+    header = {k: v for k, v in report.items() if k != "trials"}
+    print(json.dumps(header, indent=2, allow_nan=False)[:-2] + ',\n  "trials": [')
+    print(",\n".join("    " + json.dumps(t, separators=(",", ":"), allow_nan=False)
+                     for t in report["trials"]))
+    print("  ]\n}")
 
 
 if __name__ == "__main__":
