@@ -1,5 +1,14 @@
 # Wave 1 verification
 
+The independent `exhaustive_control` enumerates all eight pure Hero policies
+at each street and fold probability. The native test exports forced-action
+values and traversal regret gaps for comparison. Ties are retained in the
+reference. Run `ctest --test-dir build -R test_multistreet_exhaustive_control
+--output-on-failure` after building `test_multistreet_lock_vector`. For a JSON
+report, run `python3 -m research.node_lock_wave1.exhaustive_control --native
+/path/to/test_multistreet_lock_vector`. Values are incremental BB, tolerance
+1e-8. Missing cases, duplicate cases and divergent values fail verification.
+
 The shared inputs and tolerances are recorded in \`common-contract-v1.json\`.
 The analytical control exercises the RAM full-vector traversal through
 \`tests/test_multistreet_lock_vector.c\`. Run the registered CTest target
@@ -116,3 +125,5 @@ Use `--vector-control` to solve A/B/C on the same restricted 2x2 hand and
 no raises and uses the per-hand 0.8/0.2 fold lock. The fixed-profile
 valuation and root action gaps are checked against the independent rational
 control. The equilibrium may avoid the locked path entirely.
+
+The exhaustive control JSON includes SHA-256 digests of the shared contract and native executable. Native negative controls perturb the river payoff and skip river propagation. The resume test also checks stale average detection and reset.

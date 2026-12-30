@@ -202,8 +202,8 @@ struct cfr_game_t {
      * cfr_game_t::utility.utility_fn is configured: terminal payoffs are then
      * computed generically via utility_fn(final_stacks, ...) with the stack
      * vector derived once per terminal node (memoized) instead of once per
-     * player.  May be NULL: when NULL, terminal evaluation falls back to
-     * get_utility. */
+     * player. When a custom utility is configured, missing or failed stack
+     * retrieval is a terminal utility error. */
     int (*get_final_stacks)(
         cfr_game_t* game,
         uint64_t state_key,

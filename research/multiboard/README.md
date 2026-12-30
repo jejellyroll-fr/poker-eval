@@ -50,8 +50,22 @@ python3 research/multiboard/restricted_actions.py research/multiboard/five-playe
 python3 -m unittest discover -s research/multiboard -p 'test_*.py'
 ```
 
-These are bounded reference operations. Betting transitions and integration
-with solver ports remain unsupported.
+These are bounded reference operations.
+
+## Bounded betting transitions
+
+`betting.py` advances a bomb pot from the flop through the river using an
+explicit check/jam, fold/call action abstraction. Only an opening all-in is
+available as aggression on each street. Pot-limit and fixed-limit caps are
+enforced for that opening action. Calls may be short and unmatched chips are
+refunded at street close. The state reports an uncontested result, showdown or
+runout when betting ends. The caller supplies public deals through the shared
+deck port. General bet sizing, re-raises and reopening rules remain outside
+this abstraction.
+
+```sh
+python3 research/multiboard/betting.py research/multiboard/bomb-betting-v1.json
+```
 
 ## PLO4 eight-or-better high/low
 
@@ -81,3 +95,34 @@ The synthetic fixture has four compatible private pairs and 6,720 ordered
 joint deals. The default budget is 10,000 deals. This is an exact oracle for
 the declared finite game only. It does not certify a production solver.
 No equilibrium or full bomb-pot game-tree claim is made.
+
+## Native HU solver port
+
+`pe_multiboard_hu_init` exposes the same flop-only check/jam game through the
+existing external traversal port. Supply compatible private-type pairs, integer
+joint weights, conditional checked/called net chip values and declared NL, PL
+or FL rules with equal starting stacks and antes. The port validates payoff
+bounds and offers a jam only when the declared limit permits it. The native
+test uses a fixture generated from the independent board showdown oracle by
+`native_hu_fixture.py`. The adapter does not generate boards or infer blockers.
+Its information sets contain only the actor's type and public action history.
+The context must remain at its original address while the game is in use.
+
+`test_multiboard_hu_port` compares native exact best responses for both seats
+with independent pure-policy enumeration and exercises sampled traversal.
+This port covers the bounded HU flop game. General multiway and multi-street
+solver integration remain open.
+
+## Multiway smoke
+
+```sh
+python3 research/multiboard/multiway_smoke.py research/multiboard/multiway-smoke-v1.json
+```
+
+The smoke evaluates a uniform check/jam, fold/call profile on the supplied
+joint deals. It enumerates each player's pure deviations while keeping other
+players' policies fixed. Information sets use the acting seat's private cards
+and public action history. Results are net chips and per-player unilateral
+gains. The fixture fixes the future boards as hidden chance outcomes and
+forces check-through after the flop. The work is capped by policy and node
+budgets. This finite smoke gives no full-game equilibrium guarantee.
