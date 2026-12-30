@@ -327,6 +327,33 @@ static int game_combo_compatible(const void *state, uint8_t player,
         adapter->base->user);
 }
 
+static int game_combo_mass(const void *state, const pe_reach_vec_t *reach,
+                           uint8_t player, pe_value_vec_t *mass, void *user)
+{
+    pe_monker_strategy_game_t *a = strategy_game(user);
+    return a->base->combo_mass(state, reach, player, mass, a->base->user);
+}
+
+static int game_combo_prior(uint8_t player, pe_combo_id_t combo, double *weight,
+                            void *user)
+{
+    pe_monker_strategy_game_t *a = strategy_game(user);
+    return a->base->combo_prior(player, combo, weight, a->base->user);
+}
+
+static int game_combo_available(const void *state, uint8_t player,
+                                pe_combo_id_t combo, void *user)
+{
+    pe_monker_strategy_game_t *a = strategy_game(user);
+    return a->base->combo_available(state, player, combo, a->base->user);
+}
+
+static double game_chance_denominator(const void *state, void *user)
+{
+    pe_monker_strategy_game_t *a = strategy_game(user);
+    return a->base->chance_weight_denominator(state, a->base->user);
+}
+
 static int game_strategy_impl(const void *state, uint64_t infoset_key,
                               uint16_t action, pe_value_vec_t *out,
                               void *user, int require_specified)
@@ -413,6 +440,11 @@ static pe_monker_status_t strategy_vector_game_init(
     adapter->game.terminal_values = game_terminal_values;
     adapter->game.combo_compatible = base->combo_compatible
         ? game_combo_compatible : NULL;
+    adapter->game.combo_mass = base->combo_mass ? game_combo_mass : NULL;
+    adapter->game.combo_prior = base->combo_prior ? game_combo_prior : NULL;
+    adapter->game.combo_available = base->combo_available ? game_combo_available : NULL;
+    adapter->game.chance_weight_denominator = base->chance_weight_denominator
+        ? game_chance_denominator : NULL;
     if (base->is_chance)
     {
         adapter->game.is_chance = game_is_chance;

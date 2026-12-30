@@ -872,6 +872,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     int rc;
 
     if (solver->deps.vector_game == NULL ||
+        (solver->deps.vector_game->combo_available &&
+         (target_enabled || solver->config.exploitability_interval > 0u)) ||
         (plan->traversal != PE_TRAVERSAL_FULL_VECTOR &&
          plan->traversal != PE_TRAVERSAL_FULL_SCALAR) ||
         ((plan->regret == PE_REGRET_PREDICTIVE_PLUS ||
