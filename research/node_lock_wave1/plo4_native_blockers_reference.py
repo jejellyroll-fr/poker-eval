@@ -11,9 +11,10 @@ HANDS = ((("Ah", "Qc", "Jd", "Tc"), ("3c", "4h", "7s", "8h")),
          (("Kc", "Kh", "9c", "9h"), ("Ah", "As", "8d", "4c")))
 
 
-def solve(all_street_raises=False, include_half=False):
+def solve(all_street_raises=False, include_half=False, swap_seats=False):
+    hands = HANDS[::-1] if swap_seats else HANDS
     deals = []
-    pairs = [(a, b) for a, b in product(*HANDS) if len(set((*FLOP, *a, *b))) == 11]
+    pairs = [(a, b) for a, b in product(*hands) if len(set((*FLOP, *a, *b))) == 11]
     if len(pairs) != 3:
         raise ArithmeticError("unexpected private support")
     for pair in pairs:
@@ -24,25 +25,25 @@ def solve(all_street_raises=False, include_half=False):
             for r in rivers:
                 w = 1 / len(pairs) / len(turns) / len(rivers)
                 share = shares(*pair, (*FLOP, t, r))
-                deals.append((HANDS[0].index(pair[0]), HANDS[1].index(pair[1]),
+                deals.append((hands[0].index(pair[0]), hands[1].index(pair[1]),
                               t, r, share, w))
     if all_street_raises or include_half:
         from .plo4_full_modes import FullGame
         from .plo4_river_raise import betting_tree
-        game = FullGame(hands=HANDS, deals=deals,
+        game = FullGame(hands=hands, deals=deals,
                         betting_tree=betting_tree(all_street_raises=all_street_raises,
                                                   include_half=include_half))
     else:
         game = Game.__new__(Game)
         game.infos, game.n, game.entries, game.roots = ({}, {}), [1, 1], [], []
         for i, j, t, r, share, w in deals:
-            game.roots.append((w, game._build(Betting(), (HANDS[0][i], HANDS[1][j]),
+            game.roots.append((w, game._build(Betting(), (hands[0][i], hands[1][j]),
                                                (t, r), share, (), (0, 0), w)))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
         if is_lock(key):
-            fold = (0.8, 0.2)[HANDS[0].index(key[1])]
+            fold = (0.8, 0.2)[hands[0].index(key[1])]
             locks[key] = tuple({"fold": fold, "call": 1 - fold,
                                 "raise_pot": 0.}[a] for a in actions)
     if not locks:
@@ -57,10 +58,10 @@ def solve(all_street_raises=False, include_half=False):
         if label == "B":
             policies[0].update(locks)
         options = dict(all_street_raises=all_street_raises, include_half=include_half)
-        root = evaluate(HANDS, TURNS, RIVERS, policies, **options)
-        legal = evaluate(HANDS, TURNS, RIVERS, policies, 0,
+        root = evaluate(hands, TURNS, RIVERS, policies, **options)
+        legal = evaluate(hands, TURNS, RIVERS, policies, 0,
                          locks if label == "B" else None, **options)
-        opponent = evaluate(HANDS, TURNS, RIVERS, policies, 1, **options)
+        opponent = evaluate(hands, TURNS, RIVERS, policies, 1, **options)
         if max(abs(root - lower), abs(legal - root), abs(opponent - root)) > 1e-8:
             raise ArithmeticError("independent state-tree mismatch")
         results[label] = root
