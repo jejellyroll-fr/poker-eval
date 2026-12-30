@@ -25,6 +25,13 @@ class NumericalBudgetTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 Interval.point(value)
 
+    def test_binary64_subnormal_input_is_exact(self):
+        smallest = float.fromhex("0x0.0000000000001p-1022")
+        point = Interval.point(smallest)
+        self.assertEqual(point.low, power_of_two(-1074))
+        self.assertEqual(point.high, point.low)
+        self.assertTrue(point.rounded(F64).contains(smallest))
+
     def test_predeclared_budgets_and_cancellation(self):
         positive, cancellation = fixture_report()["cases"]
         self.assertTrue(positive["observation_in_bound"])
