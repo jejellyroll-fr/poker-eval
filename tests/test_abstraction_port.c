@@ -173,6 +173,40 @@ static int test_plo56_identity_streets(void)
     boards[0] = card(8, 0) | card(9, 1) | card(10, 2);
     boards[1] = boards[0] | card(11, 3);
     boards[2] = boards[1] | card(12, 3);
+    /* Positive controls use the same street trainer and policy settings as
+       the width refusals below, with valid four-card hands. */
+    {
+        mask_t control_hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
+                                  hand4(4, 0, 5, 1, 6, 2, 7, 3)};
+        const pe_abstraction_card_policy_t policies[] = {
+            PE_ABSTRACTION_CARDS_SUIT_ORBITS, PE_ABSTRACTION_CARDS_EHS_EHS2};
+        const pe_abstraction_policy_id_t ids[] = {
+            PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2};
+        pe_abstraction_street_spec_t control[3] = {0};
+        control[0].board = boards[0];
+        control[0].hands = control_hands;
+        control[0].hand_count = 2;
+        control[0].plan.version = PE_ABSTRACTION_PLAN_VERSION;
+        control[0].plan.board = PE_ABSTRACTION_BOARD_EXACT;
+        control[0].plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+        control[0].strength.n_buckets = 2;
+        control[0].strength.hole_cards = 4;
+        control[0].strength.max_samples = 2;
+        control[0].strength.opp_samples = 4;
+        control[0].strength.max_iterations = 4;
+        control[0].strength.seed = 349;
+        for (size_t i = 0; i < 2; ++i)
+        {
+            pe_abstraction_model_info_t info;
+            control[0].plan.cards = policies[i];
+            if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                            control, models) ||
+                !models[0] || pe_abstraction_model_info(models[0], &info) ||
+                info.policy_id != ids[i])
+                goto cleanup;
+            ops->destroy(models[0]); models[0] = NULL;
+        }
+    }
     for (int cards = 5; cards <= 6; ++cards)
     {
         hands[0] = hand4(0, 0, 1, 1, 2, 2, 3, 3) | card(12, 0);
