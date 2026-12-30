@@ -76,3 +76,22 @@ bound recursive work.
 
 Satellite qualification rejects more than 21 paid seats unless every player qualifies.
 Conditional rows for the same event must agree on eligibility.
+
+### State-keyed settlements
+
+When two terminal states have identical stacks but different bounty
+attribution, create a snapshot with
+`pe_cfr_tournament_context_create_indexed` and install it with
+`pe_cfr_set_tournament_indexed_utility`. Supply one unique stable CFR
+terminal state key per settlement. The game must preserve that key through
+the solve and policy evaluation. The snapshot copies the settlements and
+their keys. Keep it alive until the game no longer uses the utility.
+
+The indexed lookup never falls back to stacks. Missing keys yield non-finite
+utility and cause the solve or evaluation to fail. The stack-indexed API
+continues to reject duplicate stacks. Indexed snapshots cannot be installed
+with the stack-indexed setter. The generic state-keyed callback is installed
+through `pe_cfr_set_terminal_utility_function`; a subsequent legacy utility
+setter replaces it. Do not copy its internal utility configuration between
+games. The snapshot still values only the declared immediate bounty cash
+and static prize EV.
