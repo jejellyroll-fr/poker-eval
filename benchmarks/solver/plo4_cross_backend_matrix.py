@@ -1148,6 +1148,14 @@ def _certificate_metrics(certificate: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def valid_sampled_storage(metrics: dict[str, Any]) -> bool:
+    storage = _dict_number(metrics.get("storage_bytes"))
+    peak = _dict_number(metrics.get("sampled_peak_storage_bytes"))
+    return (storage is not None and storage > 0 and peak is not None and
+            peak >= storage and
+            metrics.get("storage_peak_scope") == "exact_br_checkpoints_and_final")
+
+
 def execute_cell(
     cell: dict[str, Any],
     spot: dict[str, Any],
@@ -1302,12 +1310,20 @@ def execute_cell(
             peak_rss = float(process_peak_rss)
             peak_rss_source = "windows_psapi"
         storage = _dict_number(metrics.get("storage_bytes"))
+        sampled_peak = _dict_number(metrics.get("sampled_peak_storage_bytes"))
+        if not valid_sampled_storage(metrics):
+            invalid.append(f"invalid_sampled_storage_peak:{label}")
         budget_bytes = options.memory_budget_mib * 1024.0 * 1024.0
         if peak_rss is None:
             invalid.append(f"missing_peak_rss:{label}")
         elif peak_rss > budget_bytes:
             invalid.append(
                 f"memory_budget_exceeded:peak_rss={peak_rss:.0f},"
+                f"budget={budget_bytes:.0f}:{label}"
+            )
+        if sampled_peak is not None and sampled_peak > budget_bytes:
+            invalid.append(
+                f"memory_budget_exceeded:sampled_storage={sampled_peak:.0f},"
                 f"budget={budget_bytes:.0f}:{label}"
             )
         if storage is not None and storage > budget_bytes:
@@ -1348,6 +1364,8 @@ def execute_cell(
             "precision": report.get("precision"),
             "infosets": metrics.get("infosets"),
             "storage_bytes": storage,
+            "sampled_peak_storage_bytes": sampled_peak,
+            "storage_peak_scope": metrics.get("storage_peak_scope"),
             "storage_memory": metrics.get("storage_memory"),
             "adaptive_usage": (metrics.get("storage_memory") or {}).get("adaptive_usage"),
             "peak_rss_bytes": peak_rss,
@@ -1511,6 +1529,10 @@ def execute_cell(
         ),
         "peak_rss_bytes": stats([r.get("peak_rss_bytes") for r in lane_runs]),
         "storage_bytes": stats([r.get("storage_bytes") for r in lane_runs]),
+        **({"sampled_peak_storage_bytes": stats(
+            [r.get("sampled_peak_storage_bytes") for r in lane_runs]
+        )} if any(r.get("sampled_peak_storage_bytes") is not None
+                  for r in lane_runs) else {}),
         "adaptive_controller_bytes": stats([
             (r.get("adaptive_usage") or {}).get("controller_bytes") for r in lane_runs
         ]),

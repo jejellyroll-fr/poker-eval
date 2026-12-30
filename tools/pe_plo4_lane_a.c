@@ -65,6 +65,10 @@ typedef struct
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
     uint64_t terminal_showdown_batches;
+    size_t storage_bytes;
+    uint64_t adaptive_fixed16_blocks;
+    uint64_t adaptive_f32_blocks;
+    uint64_t adaptive_f64_blocks;
 } lane_checkpoint_t;
 
 typedef struct
@@ -133,6 +137,14 @@ static void lane_history_add(const pe_plo4_cert_checkpoint_t *checkpoint,
         checkpoint->terminal_value_slots;
     history->items[history->count].terminal_showdown_batches =
         checkpoint->terminal_showdown_batches;
+    history->items[history->count].storage_bytes =
+        checkpoint->metrics.storage_memory.storage_bytes;
+    history->items[history->count].adaptive_fixed16_blocks =
+        checkpoint->metrics.storage_memory.adaptive_fixed16_blocks;
+    history->items[history->count].adaptive_f32_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f32_blocks;
+    history->items[history->count].adaptive_f64_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f64_blocks;
     ++history->count;
 }
 
@@ -867,6 +879,8 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 "\"terminal_value_batches\":%llu,"
                 "\"terminal_value_slots\":%llu,"
                 "\"terminal_showdown_batches\":%llu,"
+                "\"storage_bytes\":%llu,"
+                "\"adaptive_tier_blocks\":{\"fixed16\":%llu,\"f32\":%llu,\"f64\":%llu},"
                 "\"br_gap\":[%.17g,%.17g]}",
                 (unsigned long long)checkpoint->iteration,
                 checkpoint->elapsed_seconds, checkpoint->solve_seconds,
@@ -877,6 +891,10 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 (unsigned long long)checkpoint->terminal_value_batches,
                 (unsigned long long)checkpoint->terminal_value_slots,
                 (unsigned long long)checkpoint->terminal_showdown_batches,
+                (unsigned long long)checkpoint->storage_bytes,
+                (unsigned long long)checkpoint->adaptive_fixed16_blocks,
+                (unsigned long long)checkpoint->adaptive_f32_blocks,
+                (unsigned long long)checkpoint->adaptive_f64_blocks,
                 checkpoint->br_gap[0] * scale,
                 checkpoint->br_gap[1] * scale);
     }
@@ -930,6 +948,7 @@ static int write_report(const char *path, const options_t *options,
     char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
+    size_t sampled_peak_storage = metrics->storage_memory.storage_bytes;
     char peak_rss_text[32];
     char usage_text[320];
     mask_t report_board = MASK_EMPTY;
@@ -955,6 +974,9 @@ static int write_report(const char *path, const options_t *options,
         snprintf(usage_text, sizeof(usage_text), "null");
     turn_board = parse_cards(board_text, &report_board) == 0 &&
                  mask_popcount(report_board) == 4;
+    for (index = 0u; index < history->count; ++index)
+        if (history->items[index].storage_bytes > sampled_peak_storage)
+            sampled_peak_storage = history->items[index].storage_bytes;
     if (history->count > 0u)
         params_iteration = history->items[history->count - 1u].iteration;
     else if (result->iterations > 0u)
@@ -1014,6 +1036,8 @@ static int write_report(const char *path, const options_t *options,
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
             "\"bytes_per_infoset\":%.17g,"
+            "\"sampled_peak_storage_bytes\":%llu,"
+            "\"storage_peak_scope\":\"exact_br_checkpoints_and_final\","
             "\"full_vector_update_passes\":%llu,"
             "\"full_vector_update_passes_available\":%s,"
             "\"storage_memory\":{\"metadata_bytes\":%llu,"
@@ -1066,6 +1090,7 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
             metrics->storage_memory.bytes_per_infoset,
+            (unsigned long long)sampled_peak_storage,
             (unsigned long long)metrics->full_vector_update_passes,
             metrics->full_vector_update_passes_available ? "true" : "false",
             (unsigned long long)metrics->storage_memory.metadata_bytes,

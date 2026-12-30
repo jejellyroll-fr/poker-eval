@@ -1241,10 +1241,25 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                                          run_start_seconds;
                 br_seconds_total += br_seconds;
                 if (solver->deps.on_measurement)
+                {
+                    pe_metrics_t checkpoint_metrics;
+
+                    /* The running metrics contain BR results, while storage
+                       attribution is normally filled only by this query.
+                       Snapshot it while the storage is still live. */
+                    if (pe_solver_metrics(solver, &checkpoint_metrics) != PE_SOLVER_OK)
+                    {
+                        pe_update_batch_destroy(&batch);
+                        pe_traversal_ctx_destroy(&traversal);
+                        compute_ops->destroy(compute_self);
+                        pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
+                        return PE_SOLVER_ERR_EXECUTION;
+                    }
                     solver->deps.on_measurement(
                         iteration, elapsed_seconds,
                         elapsed_seconds - br_seconds_total, br_seconds,
-                        &solver->metrics, solver->deps.measurement_user);
+                        &checkpoint_metrics, solver->deps.measurement_user);
+                }
             }
         }
         /* Full-tree traversal can spend substantial time between BR checks.

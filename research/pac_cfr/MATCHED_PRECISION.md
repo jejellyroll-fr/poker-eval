@@ -1,5 +1,8 @@
 # Matched-quality CPU experiment
 
+The later [checkpoint-sampled storage experiment](SAMPLED_STORAGE.md)
+adds a sampled high-water measurement with its limitations.
+
 The [matrix](../../benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz)
 compares F64, fixed16 and adaptive storage on three PLO4 river boards,
 two algorithms, three solver seed labels and targets of 500 and 250 mbb/game.
