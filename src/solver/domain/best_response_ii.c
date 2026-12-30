@@ -452,6 +452,10 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
         any_fixed |= fixed;
     }
     if (!any_fixed) { entry->fixed_bound = 1; return 0; }
+    /* Without combo callbacks the native response chooses one shared action.
+       A per-combo fixed policy cannot be represented by that action. */
+    if (!ctx->game->combo_compatible && !ctx->game->combo_available)
+        return -1;
     if (pe_vec_alloc(&strategy, ctx->combo_count) != PE_SOLVER_OK) return -1;
     double *sums = (double *)calloc(ctx->combo_count, sizeof(double));
     if (!sums) { pe_vec_free(&strategy); return -1; }
@@ -1227,7 +1231,7 @@ static pe_solver_status_t br_run(
                     return PE_SOLVER_ERR_OUT_OF_MEMORY;
                 }
             }
-            else if (!fixed && !game->combo_compatible && !game->combo_available)
+            else if (!game->combo_compatible && !game->combo_available)
             {
                 uint16_t best = 0u;
                 uint16_t action;

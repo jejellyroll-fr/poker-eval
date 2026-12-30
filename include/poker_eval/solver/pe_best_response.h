@@ -68,7 +68,9 @@ typedef int (*pe_br_fixed_combo_fn)(uint64_t infoset_key, uint8_t player,
 /* Best response with selected private-combo policies fixed. The game must
  * provide a strategy callback. Other players always follow that strategy.
  * This reports a constrained response value, not unrestricted exploitability.
- * Response grouping is currently unsupported with fixed combos. */
+ * Response grouping is currently unsupported with fixed combos. Without
+ * combo compatibility/availability callbacks, the shared-action response
+ * is preserved and any request to fix a combo is rejected. */
 pe_solver_status_t pe_best_response_vector_fixed(
     const struct pe_vector_game_t *game, uint8_t br_player,
     const pe_best_response_vector_config_t *config,
