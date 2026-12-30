@@ -543,12 +543,13 @@ int pe_traversal_set_lock_and_reset_checked(
     if (!policy)
         return length == 0u ? pe_traversal_set_lock_and_reset(ctx, key, NULL, 0u) : -1;
     store = ctx->storage;
-    if (!legal || !store->find || !store->shape)
+    if (!ctx->game || !legal || !store->find || !store->shape)
         return -1;
     id = store->find(ctx->storage_self, key);
     if (id == PE_INFOSET_ID_INVALID ||
         store->shape(ctx->storage_self, id, &actions, &combos, NULL) ||
-        !actions || !combos || (size_t)actions > SIZE_MAX / (size_t)combos ||
+        !actions || !combos || combos != ctx->game->combo_count ||
+        (size_t)actions > SIZE_MAX / (size_t)combos ||
         length != (size_t)actions * combos)
         return -1;
     /* Check the complete proposal before the reset can mutate any state. */

@@ -525,6 +525,13 @@ static int combo_action_legal(uint64_t key, uint16_t action,
     return !(action == 1u && combo == 1u);
 }
 
+static int allow_lock_action(uint64_t key, uint16_t action,
+                             pe_combo_id_t combo, void *user)
+{
+    (void)key; (void)action; (void)combo; (void)user;
+    return 1;
+}
+
 static void check_combo_reset(pe_precision_mode_t precision)
 {
     const pe_storage_ops_t *store = pe_storage_ram_ops();
@@ -560,9 +567,16 @@ static void check_combo_reset(pe_precision_mode_t precision)
         const double policy[] = {0.8, 0.2, 0.2, 0.8};
         const double invalid[] = {0.8, 0.2, 0.2, 0.7};
         const double legal_policy[] = {0.8, 1.0, 0.2, 0.0};
+        const double wrong_shape[] = {0.5, 0.5};
         const double *history = store->values_const(storage, first, PE_VALUES_REGRET, NULL);
         double saved_history = history ? history[0] : 0.0;
         CHECK(history && saved_history > 0.9, "seeded history");
+        CHECK(store->resolve(storage, 303u, 2u, 1u, PE_STREET_UNKNOWN) !=
+              PE_INFOSET_ID_INVALID, "mismatched infoset");
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 303u, wrong_shape, 2u,
+                  allow_lock_action, NULL) != 0, "mismatched live combo count accepted");
+        history = store->values_const(storage, first, PE_VALUES_REGRET, NULL);
+        CHECK(history && history[0] == saved_history, "shape rejection reset history");
         CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, policy, 4u,
                   combo_action_legal, NULL) != 0, "illegal combo action accepted");
         CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, legal_policy, 4u,
