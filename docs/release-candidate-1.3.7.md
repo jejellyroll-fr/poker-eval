@@ -111,3 +111,17 @@ Hosted CI and release provenance gates remain outstanding.
 ```sh
 python3 ci/verify_release_native.py /path/to/candidate.tar.gz --require-portable-macos
 ```
+
+An alternate local build disabled OpenMP and zstd and set
+`PE_SDL2_LIBRARY=OFF` to omit the SDL trainer GUI. With
+`COPYFILE_DISABLE=1` during tar creation, the strict check passed for all
+packaged Mach-O binaries and libraries, and the extracted `pokenum` ran.
+The archive SHA-256 was
+`72c9650295ed1a631bbfb390103e7239f58ca896e7364529d0a8858a938ad953`.
+The 476-file archive also passed the notice-byte check.
+
+The alternate configuration uses the release flags plus
+`-DENABLE_OPENMP=OFF -DENABLE_ZSTD=OFF -DPE_SDL2_LIBRARY=OFF`. It omits
+parallel OpenMP execution, compressed solver snapshots and the SDL trainer
+GUI. The release workflow is unchanged. Choose and review a distribution
+profile or dependency bundling approach before publication.

@@ -13,7 +13,7 @@ import zipfile
 ARGS = ["-h", "As", "Ah", "-", "Kc", "Kd", "--", "2c", "4d", "7h", "9s", "Jc"]
 
 
-def read_members(archive):
+def read_members(archive, include_binaries=False):
     binary_name = "bin/pokenum.exe" if archive.suffix == ".zip" else "bin/pokenum"
     files = {}
 
@@ -24,7 +24,7 @@ def read_members(archive):
 
     def wanted(name):
         path = PurePosixPath(name)
-        return str(path) == binary_name or (
+        return (include_binaries and len(path.parts) == 2 and path.parts[0] == "bin") or str(path) == binary_name or (
             len(path.parts) == 2 and path.parts[0] == "lib" and
             (path.name.endswith((".dll", ".dylib")) or ".so" in path.name)
         )
@@ -101,7 +101,7 @@ def macos_dependency_issues(output, image, binary, libdir):
 def verify(archive, runner=(), require_portable_macos=False):
     if require_portable_macos and sys.platform != "darwin":
         raise ValueError("portable macOS verification requires macOS and otool")
-    name, files = read_members(archive)
+    name, files = read_members(archive, include_binaries=require_portable_macos)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for relative, data in files.items():
@@ -117,7 +117,16 @@ def verify(archive, runner=(), require_portable_macos=False):
             env.pop(key, None)
         if require_portable_macos:
             problems = []
-            for image in [binary, *sorted((root / "lib").glob("*.dylib"))]:
+            images = [root / name for name in sorted(files)]
+            for image in images:
+                with image.open("rb") as stream:
+                    magic = stream.read(4)
+                if magic not in (
+                    b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
+                    b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
+                    b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca",
+                ):
+                    raise ValueError(f"unrecognized Mach-O image: {image.name}")
                 result = subprocess.run(["otool", "-L", str(image)], capture_output=True,  # nosec B603, B607  # nosemgrep
                                         text=True, timeout=30, check=True)
                 problems.extend(f"{image.name}: {dep}" for dep in
