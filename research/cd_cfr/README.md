@@ -42,3 +42,39 @@ short and include exhaustive certification. The experiment establishes no
 general convergence or PLO speed guarantee. A production decision still
 requires real traversal savings, additional ablations and independent
 original-game measurements.
+
+## Scheduling ablations
+
+The ablation runner varies certification frequency, minimum visits, maximum
+wait, priority estimates and evidence freshness. The inverted priority
+deliberately favors low estimated gains. Each frozen policy is checked with
+the independent exhaustive response oracle. Target summaries retain censored
+runs and omit a median hit time unless every repetition reached the target.
+
+```sh
+python3 -m research.cd_cfr.kuhn_ablations \
+  --library /path/to/libpoker_solver.dylib \
+  --rounds 80 --repeats 3 --output /tmp/kuhn-ablations.json
+```
+
+The checked-in `results/kuhn_ablations.json` records three repetitions and
+the source and library hashes. The median best NashConv and total wall time
+on that host were approximately as follows.
+
+| Variant | NashConv | Seconds |
+| --- | ---: | ---: |
+| Uniform | 0.05747 | 0.160 |
+| Scheduled | 0.04664 | 0.165 |
+| Certify every round | 0.04200 | 1.387 |
+| Certify every 50 rounds | 0.04664 | 0.100 |
+| Relaxed wait | 0.04707 | 0.174 |
+| Three minimum visits | 0.04485 | 0.215 |
+| Flat priority | 0.26745 | 0.157 |
+| Inverted priority | 0.51823 | 0.144 |
+| Stale evidence with refresh | 0.04664 | 0.186 |
+
+Certification frequency changes which snapshots can be selected as best.
+Times include full traversal and certification and are short, so these
+measurements do not establish the proposed PLO speed gate. Peak RSS is for
+the entire process, not an isolated per-variant measurement. No convergence
+guarantee is asserted for selective updates.
