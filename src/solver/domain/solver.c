@@ -107,6 +107,7 @@ struct pe_solver_t {
     int runtime_probed;
     int state;
     int checkpoint_loaded;
+    int weighted_priors;
     /* Issue #256: what the adaptive-variance policy has learned, kept current
        after every sampled iteration and restored when a run starts, so a
        checkpoint can carry it across a resume. */
@@ -1007,6 +1008,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                 pe_solver_uses_alternating_predictive_updates(plan)
                 ? (int)update_pass : -1;
             rc = ops->begin_iteration(&traversal, iteration);
+            if (rc == 0 && solver->weighted_priors)
+                rc = pe_traversal_set_root_priors(&traversal);
             if (rc == 0)
                 rc = ops->run_iteration(&traversal, &batch);
             if (rc == 0)
@@ -2276,6 +2279,27 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
  * Execution
  * ------------------------------------------------------------------ */
 
+pe_solver_status_t pe_solver_set_weighted_priors(pe_solver_t *solver, int enabled)
+{
+    pe_execution_plan_t plan;
+    if (!solver) return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (enabled != 0 && enabled != 1) return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (enabled && (!solver->deps.vector_game || !solver->deps.vector_game->combo_prior ||
+        pe_solver_plan(solver, &plan) != PE_SOLVER_OK ||
+        plan.traversal != PE_TRAVERSAL_FULL_VECTOR))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    pthread_mutex_lock(&solver->lifecycle_lock);
+    if (solver->state != PE_SOLVER_STATE_CREATED || solver->runner_active ||
+        solver->checkpoint_loaded)
+    {
+        pthread_mutex_unlock(&solver->lifecycle_lock);
+        return PE_SOLVER_ERR_INVALID_STATE;
+    }
+    solver->weighted_priors = enabled;
+    pthread_mutex_unlock(&solver->lifecycle_lock);
+    return PE_SOLVER_OK;
+}
+
 pe_solver_status_t pe_solver_run(pe_solver_t *solver)
 {
     pe_solver_status_t validation;
@@ -2677,6 +2701,7 @@ pe_solver_status_t pe_solver_save(const pe_solver_t *solver,
         /* Issue #256: carry the adaptive policy's learned state. */
         pe_persist_target_t with_state = *target;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         if (solver->adaptive_state_valid &&
             solver->config.algorithm.sampling_policy ==
                 PE_SAMPLING_ADAPTIVE_VARIANCE)
@@ -2712,6 +2737,7 @@ pe_solver_status_t pe_solver_load(pe_solver_t *solver,
         pe_persist_source_t with_state = *source;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
         size_t state_size = 0u;
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         with_state.sampler_state = state_bytes;
         with_state.sampler_state_capacity = sizeof(state_bytes);
         with_state.sampler_state_size = &state_size;

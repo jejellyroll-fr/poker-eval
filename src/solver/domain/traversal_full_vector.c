@@ -590,6 +590,7 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     uint8_t p;
     uint8_t infoset_flags = 0u;
     int strategy_locked = 0;
+    int update_result = 0;
 
     if (!state || !out_values)
         return -1;
@@ -1194,17 +1195,27 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                         (action_values->v[combo] - out_values[player].v[combo]);
                 average_deltas[slot] += chance_reach * reach[player].v[combo] *
                     strategies[slot];
+                if (!pe_finite_double(deltas[slot]) ||
+                    !pe_finite_double(average_deltas[slot]))
+                {
+                    pe_vec_free(&opponent);
+                    goto invalid_update;
+                }
             }
         }
         pe_vec_free(&opponent);
     }
 
+    goto cleanup_update;
+invalid_update:
+    update_result = -1;
+cleanup_update:
     for (uint16_t action = 0u; action < actions; ++action)
         for (uint8_t q = 0u; q < game->player_count; ++q)
             pe_vec_free(&child_values[(size_t)action * game->player_count + q]);
     free(strategies);
     free(child_values);
-    return 0;
+    return update_result;
 }
 
 static int vector_visit(pe_traversal_ctx_t *ctx, const void *state,
@@ -1234,6 +1245,55 @@ static int vector_begin(pe_traversal_ctx_t *ctx, uint64_t iteration)
     for (p = 0; p < ctx->game->player_count; ++p)
         pe_vec_fill(&ctx->reach[p], 1.0);
     return 0;
+}
+
+int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
+{
+    const pe_vector_game_t *game;
+    double *weights;
+    double joint_bound = 1.0;
+    int result = 0;
+    size_t count;
+    if (!ctx || !ctx->initialized || !(game = ctx->game) || !game->combo_prior ||
+        !game->combo_count || !game->player_count ||
+        game->player_count > PE_TRAVERSAL_MAX_PLAYERS ||
+        (size_t)game->combo_count > SIZE_MAX / sizeof(double) / game->player_count)
+        return -1;
+    count = (size_t)game->combo_count * game->player_count;
+    weights = (double *)malloc(count * sizeof(*weights));
+    if (!weights) return -1;
+    for (uint8_t p = 0; p < game->player_count; ++p)
+    {
+        double mass = 0.0;
+        if (!ctx->reach[p].v) goto fail;
+        for (pe_combo_id_t i = 0; i < game->combo_count; ++i)
+        {
+            double *weight = &weights[(size_t)p * game->combo_count + i];
+            *weight = -1.0;
+            if (game->combo_prior(p, i, weight, game->user) ||
+                !pe_finite_double(*weight) || *weight < 0.0)
+                goto fail;
+            if (*weight > DBL_MAX - mass)
+                goto fail;
+            mass += *weight;
+            if (!pe_finite_double(mass))
+                goto fail;
+        }
+        if (!(mass > 0.0) ||
+            joint_bound > DBL_MAX / (mass > 1.0 ? mass : 1.0))
+            goto fail;
+        joint_bound *= mass > 1.0 ? mass : 1.0;
+        if (!pe_finite_double(joint_bound)) goto fail;
+    }
+    for (uint8_t p = 0; p < game->player_count; ++p)
+        for (pe_combo_id_t i = 0; i < game->combo_count; ++i)
+            ctx->reach[p].v[i] = weights[(size_t)p * game->combo_count + i];
+    goto cleanup_weights;
+fail:
+    result = -1;
+cleanup_weights:
+    free(weights);
+    return result;
 }
 
 static int vector_run_impl(pe_traversal_ctx_t *ctx,
