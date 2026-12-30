@@ -2623,6 +2623,17 @@ pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
     return PE_SOLVER_OK;
 }
 
+pe_solver_status_t pe_solver_adaptive_usage(
+    const pe_solver_t *solver, pe_storage_adaptive_usage_t *out)
+{
+    if (!solver || !out)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (solver->storage != pe_storage_ram_ops())
+        return PE_SOLVER_ERR_NOT_IMPLEMENTED;
+    return pe_storage_adaptive_usage((const pe_storage_t *)solver->storage_self, out) == 0
+        ? PE_SOLVER_OK : PE_SOLVER_ERR_INVALID_CONFIG;
+}
+
 /* Issue #235 (phase 6): drop the derived decoded state a solver pass just
  * applied, at the one point that guarantees no caller anywhere holds a span
  * pointer: the iteration boundary, between the batch apply and the next
