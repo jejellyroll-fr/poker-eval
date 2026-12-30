@@ -1,0 +1,55 @@
+{
+  "schema": "pe-multiboard-native-payoffs/v1",
+  "variant": "nlhe",
+  "ante": 1,
+  "stack": 6,
+  "button": 0,
+  "types": [
+    [
+      [
+        "As",
+        "Ad"
+      ],
+      [
+        "Qc",
+        "Qd"
+      ]
+    ],
+    [
+      [
+        "Jh",
+        "Jd"
+      ],
+      [
+        "8s",
+        "8h"
+      ]
+    ]
+  ],
+  "boards": [
+    [
+      "2c",
+      "3d",
+      "4h",
+      "5s",
+      "6c"
+    ],
+    [
+      "Ks",
+      "9d",
+      "6h",
+      "Jc",
+      "Qh"
+    ]
+  ],
+  "weights": [
+    [
+      1,
+      2
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}
