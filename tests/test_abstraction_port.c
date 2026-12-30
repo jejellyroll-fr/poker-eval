@@ -43,6 +43,220 @@ static mask_t hand4(int r0, int s0, int r1, int s1,
     return mask_set(result, MODERN_MAKE_CARD(r3, s3));
 }
 
+static int test_street_plans(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    pe_abstraction_street_spec_t specs[3] = {0};
+    pe_abstraction_model_t *models[3] = {NULL, NULL, NULL};
+    pe_abstraction_model_t *repeat[3] = {NULL, NULL, NULL};
+    pe_abstraction_model_t *loaded = NULL;
+    char path[512] = {0};
+    mask_t hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
+                      hand4(4, 0, 5, 1, 6, 2, 7, 3)};
+    mask_t bad_hand = hand4(0, 0, 1, 1, 2, 2, 8, 0);
+    mask_t mixed_hands[] = {hands[0], card(0, 0)};
+    mask_t duplicate_hands[] = {hands[0], hands[0]};
+    mask_t board = card(8, 0) | card(9, 1) | card(10, 2);
+    const pe_abstraction_card_policy_t cards[] = {
+        PE_ABSTRACTION_CARDS_IDENTITY, PE_ABSTRACTION_CARDS_SUIT_ORBITS,
+        PE_ABSTRACTION_CARDS_EHS_EHS2};
+    const pe_abstraction_policy_id_t ids[] = {
+        PE_ABSTRACTION_POLICY_NONE, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
+        PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2};
+    int status = 1;
+    if (!ops || !ctx || test_tmp_path(path, sizeof(path), "poker_eval_street_plans.pe_abs"))
+        goto cleanup;
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        specs[i].board = board;
+        specs[i].hands = hands;
+        specs[i].hand_count = 2u;
+        specs[i].plan.version = PE_ABSTRACTION_PLAN_VERSION;
+        specs[i].plan.cards = cards[i];
+        specs[i].plan.board = PE_ABSTRACTION_BOARD_EXACT;
+        specs[i].plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+        specs[i].plan.texture_filter = PE_TEXTURE_FILTER_NONE;
+        specs[i].strength.n_buckets = 2;
+        specs[i].strength.hole_cards = 4;
+        specs[i].strength.max_samples = 2;
+        specs[i].strength.opp_samples = 4;
+        specs[i].strength.max_iterations = 4;
+        specs[i].strength.seed = 349u;
+        if (i < 2u) board |= card(11 + (int)i, 3);
+    }
+    if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                       specs, models) ||
+        pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                       specs, repeat))
+        goto cleanup;
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        pe_abstraction_model_info_t a, b, c;
+        if (pe_abstraction_model_info(models[i], &a) ||
+            pe_abstraction_model_info(repeat[i], &b) ||
+            a.policy_id != ids[i] || a.street_mask != (1u << i) ||
+            a.fingerprint_fnv1a64 != b.fingerprint_fnv1a64 ||
+            ops->bucket_of(models[i], ctx, hands[0], specs[i].board, (int)i + CFR_STREET_FLOP) < 0 ||
+            ops->bucket_of(models[i], ctx, hands[0], specs[i].board, (int)i + CFR_STREET_FLOP) !=
+            ops->bucket_of(repeat[i], ctx, hands[0], specs[i].board, (int)i + CFR_STREET_FLOP) ||
+            ops->save(models[i], path) || ops->load(&loaded, path) ||
+            pe_abstraction_model_info(loaded, &c) ||
+            c.fingerprint_fnv1a64 != a.fingerprint_fnv1a64 ||
+            ops->bucket_of(loaded, ctx, hands[0], specs[i].board, (int)i + CFR_STREET_FLOP) !=
+            ops->bucket_of(models[i], ctx, hands[0], specs[i].board, (int)i + CFR_STREET_FLOP))
+            goto cleanup;
+        ops->destroy(loaded); loaded = NULL;
+    }
+    for (size_t i = 0u; i < 3u; ++i) {
+        ops->destroy(models[i]); models[i] = NULL;
+        ops->destroy(repeat[i]); repeat[i] = NULL;
+    }
+    if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_TURN, specs, models) ||
+        models[0] || !models[1] || models[2])
+        goto cleanup;
+    ops->destroy(models[1]); models[1] = NULL;
+    /* Reject a nonnested board before training. */
+    specs[1].board = card(0, 0) | card(9, 1) | card(10, 2) | card(11, 3);
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
+    specs[1].board = specs[0].board | card(11, 3);
+    /* Check every hand before training, including later rows of a range. */
+    specs[2].hands = mixed_hands;
+    specs[2].hand_count = 2u;
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
+    specs[2].hands = &bad_hand;
+    specs[2].hand_count = 1u;
+    specs[2].plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
+    /* Duplicate identity rows fail in the underlying trainer after earlier
+       street models have been created. */
+    specs[2].hands = duplicate_hands;
+    specs[2].hand_count = 2u;
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
+    status = 0;
+cleanup:
+    if (ops) {
+        ops->destroy(loaded);
+        for (size_t i = 0u; i < 3u; ++i) {
+            ops->destroy(models[i]); ops->destroy(repeat[i]);
+        }
+    }
+    if (path[0]) remove(path);
+    eval_context_destroy(ctx);
+    return status;
+}
+
+static int test_plo56_identity_streets(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    pe_abstraction_model_t *models[3] = {NULL, NULL, NULL};
+    pe_abstraction_street_spec_t specs[3] = {0};
+    mask_t hands[2], boards[3];
+    uint32_t source[2], target[2];
+    int status = 1;
+    if (!ops || !ctx) goto cleanup;
+    boards[0] = card(8, 0) | card(9, 1) | card(10, 2);
+    boards[1] = boards[0] | card(11, 3);
+    boards[2] = boards[1] | card(12, 3);
+    /* Positive controls use the same street trainer and policy settings as
+       the width refusals below, with valid four-card hands. */
+    {
+        mask_t control_hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
+                                  hand4(4, 0, 5, 1, 6, 2, 7, 3)};
+        const pe_abstraction_card_policy_t policies[] = {
+            PE_ABSTRACTION_CARDS_SUIT_ORBITS, PE_ABSTRACTION_CARDS_EHS_EHS2};
+        const pe_abstraction_policy_id_t ids[] = {
+            PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2};
+        pe_abstraction_street_spec_t control[3] = {0};
+        control[0].board = boards[0];
+        control[0].hands = control_hands;
+        control[0].hand_count = 2;
+        control[0].plan.version = PE_ABSTRACTION_PLAN_VERSION;
+        control[0].plan.board = PE_ABSTRACTION_BOARD_EXACT;
+        control[0].plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+        control[0].strength.n_buckets = 2;
+        control[0].strength.hole_cards = 4;
+        control[0].strength.max_samples = 2;
+        control[0].strength.opp_samples = 4;
+        control[0].strength.max_iterations = 4;
+        control[0].strength.seed = 349;
+        for (size_t i = 0; i < 2; ++i)
+        {
+            pe_abstraction_model_info_t info;
+            control[0].plan.cards = policies[i];
+            if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                            control, models) ||
+                !models[0] || pe_abstraction_model_info(models[0], &info) ||
+                info.policy_id != ids[i])
+                goto cleanup;
+            ops->destroy(models[0]); models[0] = NULL;
+        }
+    }
+    for (int cards = 5; cards <= 6; ++cards)
+    {
+        hands[0] = hand4(0, 0, 1, 1, 2, 2, 3, 3) | card(12, 0);
+        hands[1] = hand4(4, 0, 5, 1, 6, 2, 7, 3) | card(12, 1);
+        if (cards == 6) {
+            hands[0] |= card(12, 2);
+            hands[1] |= card(11, 2);
+        }
+        for (size_t i = 0; i < 3; ++i)
+        {
+            specs[i].board = boards[i];
+            specs[i].hands = hands;
+            specs[i].hand_count = 2;
+            specs[i].plan.version = PE_ABSTRACTION_PLAN_VERSION;
+            specs[i].plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+            specs[i].plan.board = PE_ABSTRACTION_BOARD_EXACT;
+            specs[i].plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+        }
+        if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                         specs, models) ||
+            pe_abstraction_lift_hands(models[0], models[2], ctx, hands, 2,
+                CFR_STREET_FLOP, CFR_STREET_RIVER, source, 2, target, 2))
+            goto cleanup;
+        for (size_t i = 0; i < 2; ++i)
+            if ((int)source[i] != ops->bucket_of(models[0], ctx, hands[i],
+                    boards[0], CFR_STREET_FLOP) ||
+                (int)target[i] != ops->bucket_of(models[2], ctx, hands[i],
+                    boards[2], CFR_STREET_RIVER))
+                goto cleanup;
+        for (size_t i = 0; i < 3; ++i) {
+            ops->destroy(models[i]); models[i] = NULL;
+        }
+        /* Suit and strength policies currently support only 2/4 cards. */
+        specs[0].plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+        if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                         specs, models) || models[0])
+            goto cleanup;
+        specs[0].plan.cards = PE_ABSTRACTION_CARDS_EHS_EHS2;
+        specs[0].strength.hole_cards = cards;
+        if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                         specs, models) || models[0])
+            goto cleanup;
+    }
+    status = 0;
+cleanup:
+    if (ops) for (size_t i = 0; i < 3; ++i) ops->destroy(models[i]);
+    eval_context_destroy(ctx);
+    return status;
+}
+
 static int test_policy_plans(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -279,6 +493,72 @@ cleanup:
     return result;
 }
 
+static int test_plo56_suit_orbits(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    const pe_abstraction_policy_descriptor_t *descriptor =
+        pe_abstraction_policy_descriptor(PE_ABSTRACTION_POLICY_LOSSLESS_SUIT);
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    char path[512] = {0};
+    int result = 1;
+
+    if (!ops || !descriptor || !ctx ||
+        test_tmp_path(path, sizeof(path), "poker_eval_abs_plo56_suit.pe_sbk") != 0)
+        goto cleanup;
+    if ((descriptor->hole_cards_mask & (PE_ABSTRACTION_HOLE_CARDS_BIT(5) |
+                                       PE_ABSTRACTION_HOLE_CARDS_BIT(6))) !=
+        (PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6)))
+        goto cleanup;
+
+    for (int cards = 5; cards <= 6; ++cards)
+        for (int street = CFR_STREET_FLOP; street <= CFR_STREET_RIVER; ++street)
+        {
+            int board_count = street == CFR_STREET_FLOP ? 3 :
+                              street == CFR_STREET_TURN ? 4 : 5;
+            mask_t board = MASK_EMPTY, hands[3] = {MASK_EMPTY, MASK_EMPTY, MASK_EMPTY};
+            pe_abstraction_model_t *model = NULL, *loaded = NULL;
+            pe_abstraction_model_info_t info, loaded_info;
+            int a, b, c;
+            for (int i = 0; i < board_count; ++i)
+                board = mask_set(board, MODERN_MAKE_CARD(8 + i, 0));
+            for (int i = 0; i < cards; ++i)
+            {
+                int suit = i < 2 ? 1 : i == 2 ? 3 : 0;
+                int swapped = suit == 1 ? 2 : suit == 2 ? 1 : suit;
+                hands[0] = mask_set(hands[0], MODERN_MAKE_CARD(i, suit));
+                hands[1] = mask_set(hands[1], MODERN_MAKE_CARD(i, swapped));
+                hands[2] = mask_set(hands[2], MODERN_MAKE_CARD(i == 3 ? 6 : i, suit));
+            }
+            if (pe_abstraction_train_with_policy(&model, ctx, board, hands, 3u, NULL,
+                                                 PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) != 0)
+                goto cleanup;
+            a = ops->bucket_of(model, ctx, hands[0], board, street);
+            b = ops->bucket_of(model, ctx, hands[1], board, street);
+            c = ops->bucket_of(model, ctx, hands[2], board, street);
+            if (a < 0 || a != b || c < 0 || c == a ||
+                pe_abstraction_model_info(model, &info) != 0 || info.bucket_count != 2u ||
+                ops->save(model, path) != 0 || ops->load(&loaded, path) != 0 ||
+                pe_abstraction_model_info(loaded, &loaded_info) != 0 ||
+                info.fingerprint_fnv1a64 != loaded_info.fingerprint_fnv1a64 ||
+                ops->bucket_of(loaded, ctx, hands[1], board, street) != a ||
+                ops->bucket_of(loaded, ctx, hands[2], board, street) != c)
+            {
+                ops->destroy(model);
+                ops->destroy(loaded);
+                goto cleanup;
+            }
+            ops->destroy(model);
+            ops->destroy(loaded);
+        }
+    result = 0;
+cleanup:
+    eval_context_destroy(ctx);
+    if (path[0])
+        remove(path);
+    return result;
+}
+
 int main(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -313,8 +593,23 @@ int main(void)
         eval_context_destroy(ctx);
         return 1;
     }
+    if (test_plo56_suit_orbits() != 0) {
+        fprintf(stderr, "PLO5/6 suit orbit mapping or round trip failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
     if (test_policy_plans() != 0) {
         fprintf(stderr, "versioned abstraction policy plan failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_street_plans() != 0) {
+        fprintf(stderr, "per-street abstraction plans failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_plo56_identity_streets() != 0) {
+        fprintf(stderr, "PLO5/6 identity street mappings failed\n");
         eval_context_destroy(ctx);
         return 1;
     }

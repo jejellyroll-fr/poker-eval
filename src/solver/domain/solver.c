@@ -1264,7 +1264,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
             pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
             return PE_SOLVER_ERR_EXECUTION;
         }
-        /* Preserve a recorded budget stop and expose caller-requested stops. */
+        /* Preserve a budget stop already recorded at the iteration boundary.
+           A caller-requested stop must also be visible in progress reports. */
         pthread_mutex_lock(&solver->lifecycle_lock);
         if (solver->stop_cause == PE_STOP_NONE)
             solver->stop_cause = solver->state == PE_SOLVER_STATE_PAUSED
@@ -2710,6 +2711,17 @@ pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
     if (!solver->metrics_available)
         return PE_SOLVER_ERR_INVALID_STATE;
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_solver_adaptive_usage(
+    const pe_solver_t *solver, pe_storage_adaptive_usage_t *out)
+{
+    if (!solver || !out)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (solver->storage != pe_storage_ram_ops())
+        return PE_SOLVER_ERR_NOT_IMPLEMENTED;
+    return pe_storage_adaptive_usage((const pe_storage_t *)solver->storage_self, out) == 0
+        ? PE_SOLVER_OK : PE_SOLVER_ERR_INVALID_CONFIG;
 }
 
 /* Issue #235 (phase 6): drop the derived decoded state a solver pass just

@@ -38,12 +38,13 @@ def betting_tree(state=Betting(), history=(), all_street_raises=False, include_h
     return ("decision", state.actor, state.street, history, actions, children)
 
 
-def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
+def solve(details=False, folds=(0.8, 0.2), all_street_raises=False, include_half=False):
     import numpy as np
 
     if len(folds) != len(SEAT_HANDS[0]) or any(not 0 <= f <= 1 for f in folds):
         raise ValueError("invalid fold probabilities")
-    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree(all_street_raises=all_street_raises))
+    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree(
+        all_street_raises=all_street_raises, include_half=include_half))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
@@ -81,14 +82,15 @@ def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
         _, legal0 = maximize_response(payoff, flow, y)
         _, negative_free1 = maximize_response(-payoff.T, flows[1], x)
         independent_root = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies,
-                                                all_street_raises=all_street_raises)
+                                                all_street_raises=all_street_raises, include_half=include_half)
         independent_free0 = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies, 0,
-                                                 all_street_raises=all_street_raises)
+                                                 all_street_raises=all_street_raises, include_half=include_half)
         independent_legal0 = independent_evaluate(
             SEAT_HANDS, TURNS, RIVERS, policies, 0, locks if flow is constrained else None,
-            all_street_raises=all_street_raises)
+            all_street_raises=all_street_raises, include_half=include_half)
         independent_negative_free1 = -independent_evaluate(
-            SEAT_HANDS, TURNS, RIVERS, policies, 1, all_street_raises=all_street_raises)
+            SEAT_HANDS, TURNS, RIVERS, policies, 1, all_street_raises=all_street_raises,
+            include_half=include_half)
         if max(abs(independent_root - root), abs(independent_free0 - free0),
                abs(independent_legal0 - legal0),
                abs(independent_negative_free1 - negative_free1)) > TOL:
@@ -118,6 +120,8 @@ def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
             "fold_by_oop_hand": list(folds), "raise_probability_when_locked": 0}
     if all_street_raises:
         spec["actions"] = "check, pot, fold, call; one legal pot raise per street"
+    if include_half:
+        spec["actions"] = spec["actions"].replace("check, pot", "check, half-pot, pot")
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     result = {"schema": "plo4-all-street-raises/v1" if all_street_raises else "plo4-river-raise/v1",
               "fixture_sha256": digest,
@@ -140,13 +144,14 @@ def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
             result["conditional_turn_after_checks"][name] = {
                 turn: independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies,
                                            prefix=("check", "check"), turn=turn,
-                                           all_street_raises=all_street_raises)
+                                           all_street_raises=all_street_raises, include_half=include_half)
                 for turn in TURNS}
             result["conditional_turn_best_responses"][name] = {
                 turn: [independent_evaluate(
                     SEAT_HANDS, TURNS, RIVERS, policies, player,
                     locks if flow is constrained and player == 0 else None,
-                    prefix=("check", "check"), turn=turn, all_street_raises=all_street_raises)
+                    prefix=("check", "check"), turn=turn, all_street_raises=all_street_raises,
+                    include_half=include_half)
                     for player in (0, 1)]
                 for turn in TURNS}
     return result

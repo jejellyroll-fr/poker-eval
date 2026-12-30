@@ -2,7 +2,8 @@
  * The independent evaluator aggregates hidden hands before choosing actions.
  * PLO4 high, zero rake, 10 BB pot with 5 BB sunk per seat and 100 BB
  * remaining stacks. Checks, pot bets, calls, folds and one river pot raise
- * are offered when legal. The two turn and two river cards are restricted
+ * are offered when legal. The blocked fixture also tests one pot raise on
+ * each street. The two turn and two river cards are restricted
  * ordered runouts, uniform conditional on the fixed private ranges. A second
  * fixture excludes one overlapping private pair and renormalizes the prior
  * over the three legal pairs.
@@ -13,6 +14,7 @@
  * fixture's certification scope.
  */
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
@@ -24,6 +26,11 @@
 
 static int failures;
 static int blocked_fixture;
+static int all_street_raises;
+static int include_half;
+static int swapped_fixture;
+static pe_solver_t *stop_solver;
+static pe_solver_status_t stop_status;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -35,9 +42,10 @@ typedef struct node {
     double pot, spent[2];
     struct node *child[3];
 } node;
-static node nodes[50000];
+#define MAX_NODES 50000
+static node nodes[MAX_NODES];
 static int used;
-static double shares[2][2][2][2], profile[50000][2][3], frozen[50000][2][3];
+static double shares[2][2][2][2], profile[MAX_NODES][2][3], frozen[MAX_NODES][2][3];
 
 static int card(const char *s)
 {
@@ -62,6 +70,7 @@ static node *close_street(int street,double pot,double a,double b,int t,int r)
 {
     node *n=alloc_node();
     n->street=street; n->t=t; n->r=r;
+    n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     if (street==2) {
         n->kind=2; n->winner=-1; n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     } else {
@@ -88,7 +97,8 @@ static node *build(int street,int actor,int checks,double owed,double pot,double
         /* Pot raise costs call + pot after call. A pot bet is always a
          * full raise in this abstraction. Both stacks start at 100 BB. */
         double amount=pot+2*owed, left=100-(actor==0?a:b);
-        if (street==2 && !raised && amount<=left && amount-owed>=owed) {
+        if ((street==2 || all_street_raises) && !raised &&
+            amount<=left && amount-owed>=owed) {
             n->child[2]=build(street,1-actor,0,amount-owed,pot+amount,
                               a+(actor==0?amount:0),b+(actor==1?amount:0),
                               t,r,1,0);
@@ -99,13 +109,18 @@ static node *build(int street,int actor,int checks,double owed,double pot,double
             build(street,1-actor,1,0,pot,a,b,t,r,0,0);
         n->count=1;
         double left=fmin(100-a,100-b);
+        if (include_half && pot/2>=1 && pot/2<=left) {
+            double amount=pot/2;
+            n->child[n->count++]=build(street,1-actor,0,amount,pot+amount,
+                              a+(actor==0?amount:0),b+(actor==1?amount:0),
+                              t,r,0,0);
+        }
         if (pot<=left) {
             /* The target is reached only after five checks then a bet. */
             int target=street==2 && checks==1 && fabs(pot-10)<1e-12;
-            n->child[1]=build(street,1-actor,0,pot,2*pot,
+            n->child[n->count++]=build(street,1-actor,0,pot,2*pot,
                               a+(actor==0?pot:0),b+(actor==1?pot:0),
                               t,r,0,target);
-            n->count=2;
         }
     }
     return n;
@@ -133,6 +148,11 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
                     uint8_t players,void *u)
 {
     const node *n=s; (void)u;
+    if (stop_solver) {
+        pe_solver_t *solver=stop_solver;
+        stop_solver=NULL;
+        stop_status=pe_solver_stop(solver);
+    }
     if (players!=2) return -1;
     for (int p=0;p<2;++p) for (int i=0;i<2;++i) {
         double mass=0,val=0;
@@ -204,6 +224,16 @@ static uint64_t fixture_digest(void)
     uint64_t hash=UINT64_C(14695981039346656037);
     for (const char *p=description;*p;++p)
         hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    if (all_street_raises) {
+        const char *extra=";one-pot-raise-per-street";
+        for (const char *p=extra;*p;++p)
+            hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    }
+    if (include_half) {
+        const char *extra=";half-pot-and-pot-bets";
+        for (const char *p=extra;*p;++p)
+            hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    }
     for (int p=0;p<2;++p) for (int h=0;h<2;++h) for (int c=0;c<4;++c)
         for (const char *s=hands[p][h][c];*s;++s)
             hash=(hash^(unsigned char)*s)*UINT64_C(1099511628211);
@@ -321,7 +351,8 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     /* The blocked A/B values are independently computed by
        research.node_lock_wave1.plo4_native_blockers_reference. */
     if (blocked_fixture && mode<2)
-        CHECK(fabs(ev-(mode==0?-5.:-8.))<=.021,"blocked root versus sequence-form reference");
+        CHECK(fabs(ev-(swapped_fixture?5.:(mode==0?-5.:(include_half?-7.:-8.))))<=.021,
+              "blocked root versus sequence-form reference");
     else if (!blocked_fixture)
         CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
     last_ev=ev;
@@ -346,7 +377,11 @@ static int solve(pe_vector_game_t game,node *root,int mode)
         prior[i][j]=compatible(root,0,i,1,j,NULL)>0 ? 1./total : 0.;
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
-    if (mode==1) CHECK(mass>.4,"locked path reached");
+    if (mode==1 && !swapped_fixture) CHECK(mass>(include_half?.1:.4),"locked path reached");
+    if (mode==1 && swapped_fixture) {
+        CHECK(mass>0 && mass<.001,"opponent avoids but can reach locked path");
+        CHECK(fabs(mass-.000101060)<.000001,"swapped lock reach regression");
+    }
     printf("river raise mode %c EV %.9f gains %.9f %.9f\n",'A'+mode,ev,g0,g1);
     if (mode==1) memcpy(frozen,profile,sizeof(frozen));
     if (mode==2) for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].actor==1)
@@ -373,6 +408,238 @@ static int init_shares(void)
         }
     }
     return 0;
+}
+
+static void check_pot_raise_prices(const node *root)
+{
+    const node *street=root;
+    for (int s=0;s<3;++s) {
+        /* Starting from a 10 BB pot, bet 10, raise by adding 40,
+           then call the remaining 30. The resulting pot is 90. */
+        CHECK(street && street->kind==0 && street->street==s,"street start");
+        if (!street || street->kind!=0) return;
+        const node *response=street->child[include_half?2:1];
+        CHECK(response && response->count==3,"pot raise available");
+        if (!response || response->count!=3) return;
+        const node *call=response->child[2];
+        CHECK(call && call->count==2,"call facing raise");
+        if (!call || call->count!=2) return;
+        const node *closed=call->child[1];
+        CHECK(closed && fabs(closed->pot-90.)<1e-12 &&
+              fabs(closed->spent[0]-40.)<1e-12 &&
+              fabs(closed->spent[1]-40.)<1e-12,"pot raise price");
+        if (include_half) {
+            const node *half=street->child[1];
+            CHECK(half && half->count==3,"half-pot raise available");
+            if (!half || half->count!=3) return;
+            const node *half_call=half->child[2];
+            CHECK(half_call && half_call->count==2,"call facing half-pot raise");
+            if (!half_call || half_call->count!=2) return;
+            const node *half_closed=half_call->child[1];
+            CHECK(half_closed && fabs(half_closed->pot-60.)<1e-12 &&
+                  fabs(half_closed->spent[0]-25.)<1e-12 &&
+                  fabs(half_closed->spent[1]-25.)<1e-12,"half-pot raise price");
+        }
+        if (s<2) {
+            const node *second=street->child[0];
+            const node *chance=second->child[0];
+            CHECK(chance && chance->kind==1,"check-through chance");
+            if (!chance || chance->kind!=1) return;
+            street=chance->child[0];
+        }
+    }
+}
+
+/* Advance a real vector traversal, committing its complete batch only after
+   traversal succeeds. The game may start at a river node for the control. */
+static int advance_game(pe_vector_game_t game,const pe_storage_ops_t *store,
+                        void *storage,unsigned iteration)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    int rc=-1;
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store,storage) ||
+        ops->begin_iteration(&ctx,iteration) || ops->run_iteration(&ctx,&batch) ||
+        ops->end_iteration(&ctx,iteration)) goto done;
+    for (size_t j=0;j<batch.soa.group_count;++j) {
+        pe_update_group_t g=batch.soa.groups[j];
+        size_t count=(size_t)g.actions*g.combos;
+        double *reg=store->values(storage,g.infoset,PE_VALUES_REGRET,NULL);
+        double *avg=store->values(storage,g.infoset,PE_VALUES_AVERAGE,NULL);
+        if (!reg || !avg) goto done;
+        for (size_t k=0;k<count;++k) {
+            reg[k]=fmax(0,reg[k]+batch.soa.deltas[g.offset+k]);
+            avg[k]+=batch.soa.average_deltas[g.offset+k];
+        }
+    }
+    rc=0;
+done:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    return rc;
+}
+
+static void check_lock_lifecycle(pe_vector_game_t game)
+{
+    const pe_storage_ops_t *store=pe_storage_ram_ops();
+    const pe_persist_ops_t *persist=pe_persist_checkpoint_ops();
+    const char *path="test_plo4_multi_size_lock_lifecycle.bin";
+    pe_persist_target_t target={path,789u,3u,NULL,0u};
+    pe_persist_source_t source={path,789u,3u,NULL,0u,NULL};
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_traversal_ctx_t ctx={0};
+    void *scenario=NULL,*fresh=NULL,*restored=NULL;
+    uint64_t target_key=0,iteration=0,root_key=key(game.root,NULL);
+    double before[6]={0},after[6]={0};
+    for (int i=0;i<used && !target_key;++i)
+        if (nodes[i].kind==0 && nodes[i].target) target_key=(uint64_t)i+1;
+    CHECK(target_key!=0,"lifecycle target");
+    if (!target_key || store->create(&scenario,128) || store->create(&fresh,128) ||
+        store->create(&restored,128)) { CHECK(0,"lifecycle stores"); goto done; }
+    CHECK(advance_game(game,store,scenario,1)==0 &&
+          advance_game(game,store,scenario,2)==0,"baseline history");
+    pe_infoset_id_t root_id=store->find(scenario,root_key);
+    CHECK(root_id!=PE_INFOSET_ID_INVALID,"root exists");
+    if (root_id==PE_INFOSET_ID_INVALID) goto done;
+    const double *v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v!=NULL,"root average");
+    if (!v) goto done;
+    size_t root_count=(size_t)((const node *)game.root)->count*2;
+    memcpy(before,v,root_count*sizeof(double));
+    pe_vector_game_t river=game;
+    river.root=&nodes[target_key-1];
+    CHECK(advance_game(river,store,scenario,3)==0,"river-only traversal");
+    v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v && !memcmp(before,v,root_count*sizeof(double)),"river-only changed root");
+    CHECK(pe_traversal_ctx_init(&ctx,&game)==0 &&
+          pe_traversal_ctx_set_storage(&ctx,store,scenario)==0,"reset context");
+    /* Target faces a bet and offers fold, call and a pot raise. */
+    int actions=nodes[target_key-1].count;
+    double policy[6]={.8,.2,.2,.8,0,0};
+    CHECK(actions==3,"target action count");
+    if (actions!=3) goto done;
+    CHECK(pe_traversal_set_lock_and_reset(&ctx,target_key,policy,6)==0,
+          "checked lock resets history");
+    v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v!=NULL,"root average after reset");
+    if (v) memcpy(after,v,root_count*sizeof(double));
+    const double zero[6]={0};
+    CHECK(!memcmp(after,zero,root_count*sizeof(double)),"root history cleared");
+    pe_traversal_ctx_destroy(&ctx);
+    pe_infoset_id_t id=store->resolve(fresh,target_key,3,2,PE_STREET_UNKNOWN);
+    double *locked=store->values(fresh,id,PE_VALUES_LOCKED,NULL);
+    CHECK(locked!=NULL,"fresh lock storage");
+    if (!locked) goto done;
+    memcpy(locked,policy,sizeof(policy));
+    CHECK(store->set_flags(fresh,id,PE_INFOSET_LOCKED,0)==0,"fresh lock flag");
+    CHECK(advance_game(game,store,scenario,1)==0 && advance_game(game,store,fresh,1)==0,
+          "clean root restarts");
+    CHECK(persist->save(NULL,&target,&cfg,store,scenario,1)==0,"save locked scenario");
+    CHECK(persist->load(NULL,&source,&cfg,store,restored,&iteration)==0 && iteration==1,
+          "load locked scenario");
+    CHECK(advance_game(game,store,scenario,2)==0 &&
+          advance_game(game,store,restored,2)==0 &&
+          advance_game(game,store,fresh,2)==0,"continue locked scenarios");
+    pe_infoset_id_t locked_id=store->find(scenario,target_key);
+    CHECK(locked_id!=PE_INFOSET_ID_INVALID,"locked infoset exists");
+    if (locked_id!=PE_INFOSET_ID_INVALID) {
+        const double *reg=store->values_const(scenario,locked_id,PE_VALUES_REGRET,NULL);
+        const double *lock=store->values_const(scenario,locked_id,PE_VALUES_LOCKED,NULL);
+        CHECK(reg && !memcmp(reg,zero,sizeof(policy)),"locked regrets remain zero");
+        CHECK(lock && !memcmp(lock,policy,sizeof(policy)),"locked policy preserved");
+    }
+    const double *root_reg=store->values_const(scenario,root_id,PE_VALUES_REGRET,NULL);
+    double root_magnitude=0;
+    if (root_reg) for (size_t k=0;k<root_count;++k) root_magnitude+=fabs(root_reg[k]);
+    CHECK(root_reg && root_magnitude>1e-10,"unlocked ancestor receives regret updates");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        uint64_t k=(uint64_t)i+1;
+        pe_infoset_id_t a=store->find(scenario,k),b=store->find(restored,k),c=store->find(fresh,k);
+        CHECK(a!=PE_INFOSET_ID_INVALID && b!=PE_INFOSET_ID_INVALID && c!=PE_INFOSET_ID_INVALID,
+              "matching infosets");
+        if (a==PE_INFOSET_ID_INVALID || b==PE_INFOSET_ID_INVALID || c==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            size_t na=0,nb=0,nc=0;
+            const double *x=store->values_const(scenario,a,(pe_value_array_t)kind,&na);
+            const double *y=store->values_const(restored,b,(pe_value_array_t)kind,&nb);
+            const double *z=store->values_const(fresh,c,(pe_value_array_t)kind,&nc);
+            CHECK(x && y && z && na==nb && na==nc &&
+                  !memcmp(x,y,na*sizeof(double)) && !memcmp(x,z,na*sizeof(double)),
+                  "resumed or clean history differs");
+        }
+    }
+done:
+    pe_traversal_ctx_destroy(&ctx);
+    if (scenario) store->destroy(scenario);
+    if (fresh) store->destroy(fresh);
+    if (restored) store->destroy(restored);
+    remove(path);
+}
+
+static void check_graceful_stop(pe_vector_game_t game)
+{
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    pe_solver_t *stopped=NULL,*single=NULL;
+    uint64_t target_key=0;
+    double policy[6]={.8,.2,.2,.8,0,0};
+    for (int i=0;i<used && !target_key;++i)
+        if (nodes[i].kind==0 && nodes[i].target) target_key=(uint64_t)i+1;
+    CHECK(target_key!=0,"stop target");
+    game.strategy=NULL;
+    deps.vector_game=&game;
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=(unsigned)used;
+    cfg.problem.expected_actions=3u;
+    cfg.problem.expected_combos=2u;
+    cfg.max_iterations=3u;
+    stopped=pe_solver_create(&cfg,&deps);
+    cfg.max_iterations=1u;
+    single=pe_solver_create(&cfg,&deps);
+    CHECK(stopped && single,"create stop controls");
+    if (!stopped || !single || !target_key) goto done;
+    pe_solver_t *solvers[2]={stopped,single};
+    for (int i=0;i<2;++i) {
+        const pe_storage_ops_t *store=pe_solver_get_storage(solvers[i]);
+        void *storage=pe_solver_get_storage_instance(solvers[i]);
+        pe_infoset_id_t id=store->resolve(storage,target_key,3,2,PE_STREET_UNKNOWN);
+        double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        CHECK(v!=NULL,"stop lock storage");
+        if (!v) goto done;
+        memcpy(v,policy,sizeof(policy));
+        CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0,"stop lock flag");
+    }
+    stop_status=PE_SOLVER_ERR_INVALID_STATE;
+    stop_solver=stopped;
+    CHECK(pe_solver_run(stopped)==PE_SOLVER_OK,"graceful stop run");
+    CHECK(!stop_solver && stop_status==PE_SOLVER_OK,"stop requested in traversal");
+    stop_solver=NULL;
+    pe_progress_t progress={0};
+    CHECK(pe_solver_progress(stopped,&progress)==PE_SOLVER_OK &&
+          progress.iteration==1 && progress.stop_cause==PE_STOP_REQUESTED,
+          "stop at completed iteration");
+    CHECK(pe_solver_run(single)==PE_SOLVER_OK,"one-iteration control");
+    const pe_storage_ops_t *a=pe_solver_get_storage(stopped);
+    const pe_storage_ops_t *b=pe_solver_get_storage(single);
+    void *sa=pe_solver_get_storage_instance(stopped),*sb=pe_solver_get_storage_instance(single);
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        pe_infoset_id_t ia=a->find(sa,(uint64_t)i+1),ib=b->find(sb,(uint64_t)i+1);
+        CHECK(ia!=PE_INFOSET_ID_INVALID && ib!=PE_INFOSET_ID_INVALID,"stop infosets");
+        if (ia==PE_INFOSET_ID_INVALID || ib==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            size_t na=0,nb=0;
+            const double *x=a->values_const(sa,ia,(pe_value_array_t)kind,&na);
+            const double *y=b->values_const(sb,ib,(pe_value_array_t)kind,&nb);
+            CHECK(x && y && na==nb && !memcmp(x,y,na*sizeof(double)),
+                  "stop differs from completed-iteration control");
+        }
+    }
+done:
+    stop_solver=NULL;
+    pe_solver_destroy(stopped);
+    pe_solver_destroy(single);
 }
 int main(void)
 {
@@ -410,5 +677,66 @@ int main(void)
     printf("{\"blocked_fixture_fnv1a64\":\"%016" PRIx64 "\","
            "\"compatible_pairs\":3,\"ordered_deals\":12}\n",fixture_digest());
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"blocked native convergence");
+    /* Expand the blocked fixture to one legal pot raise on every street.
+       The independent sequence-form and state-tree reference uses the same
+       declared action set, with the original restricted chance support. */
+    all_street_raises=1;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    int street_raises[3]={0,0,0};
+    for (int i=0;i<used;++i)
+        if (nodes[i].kind==0 && nodes[i].count==3)
+            ++street_raises[nodes[i].street];
+    CHECK(street_raises[0]>0 && street_raises[1]>0 && street_raises[2]>0,
+          "missing legal raise on a street");
+    check_pot_raise_prices(root);
+    CHECK(fixture_digest()==UINT64_C(0x34a6cab12d375cde),"all-street fixture digest");
+    printf("{\"all_street_fixture_fnv1a64\":\"%016" PRIx64 "\","
+           "\"raise_nodes\":[%d,%d,%d],\"ordered_deals\":12}\n",
+           fixture_digest(),street_raises[0],street_raises[1],street_raises[2]);
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"all-street convergence");
+    include_half=1;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    int three_way_bets=0;
+    for (int i=0;i<used;++i)
+        if (nodes[i].kind==0 && nodes[i].count==3 && nodes[i].child[0]->kind!=2)
+            ++three_way_bets;
+    CHECK(three_way_bets>0,"missing half-pot and pot choices");
+    check_pot_raise_prices(root);
+    CHECK(fixture_digest()==UINT64_C(0xe026e947e2f17b29),"multi-size fixture digest");
+    printf("{\"multi_size_fixture_fnv1a64\":\"%016" PRIx64 "\","
+           "\"three_way_bet_nodes\":%d}\n",fixture_digest(),three_way_bets);
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"multi-size convergence");
+    /* Reverse the private ranges while preserving positions and the lock.
+       The same public tree now has a different information-set game. */
+    swapped_fixture=1;
+    for (int h=0;h<2;++h) for (int c=0;c<4;++c) {
+        const char *tmp=hands[0][h][c];
+        hands[0][h][c]=hands[1][h][c];
+        hands[1][h][c]=tmp;
+    }
+    /* Rebuild the public tree and discard all policy snapshots. Each solve
+       separately creates and destroys its own traversal and storage. */
+    int original_nodes=used;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    memset(profile,0,sizeof(profile));
+    memset(frozen,0,sizeof(frozen));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    CHECK(used==original_nodes,"swapped public tree size");
+    check_pot_raise_prices(root);
+    if (init_shares()) return 1;
+    CHECK(!compatible(NULL,0,1,1,0,NULL),"swapped private collision");
+    CHECK(fixture_digest()==UINT64_C(0x92098952bf8c6441),"swapped fixture digest");
+    printf("{\"swapped_fixture_fnv1a64\":\"%016" PRIx64 "\"}\n",fixture_digest());
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"swapped convergence");
+    check_lock_lifecycle(game);
+    check_graceful_stop(game);
     return failures?1:0;
 }

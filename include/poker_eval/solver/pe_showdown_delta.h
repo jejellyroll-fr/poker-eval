@@ -71,6 +71,12 @@ pe_solver_status_t pe_showdown_delta_update(
     pe_showdown_delta_t *state,
     const double *new_opponent_reach);
 
+/* Recompute outputs from the current reach using the wide sweep, even when
+ * no reaches changed. This resets accumulated incremental error to the sweep
+ * bound and provides a canonical restart boundary. Counts as an update and
+ * a rebuild. Failure leaves the previous state intact. */
+pe_solver_status_t pe_showdown_delta_rebuild(pe_showdown_delta_t *state);
+
 /* Copy gross showdown shares and compatible masses into caller-sized output
  * arrays. These have the same semantics as pe_showdown_wide_mass(). The
  * mutable state is single-threaded; callers synchronize concurrent access. */

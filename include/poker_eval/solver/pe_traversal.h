@@ -231,6 +231,20 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx);
  */
 int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
                                      const double *policy, size_t length);
+
+/* Return 1 for a legal action on this private combo, 0 for illegal, and a
+ * negative value when legality cannot be established. The caller supplies
+ * the same action ordering as the stored infoset. */
+typedef int (*pe_lock_action_legal_fn)(uint64_t key, uint16_t action,
+                                       pe_combo_id_t combo, void *user);
+
+/* Validate every positive-probability action before changing any history.
+ * A non-NULL policy requires a validator. Unlocking accepts a NULL validator.
+ * This checks the proposed lock at write time. Callers must preserve the
+ * game/action mapping across checkpoint reloads. */
+int pe_traversal_set_lock_and_reset_checked(
+    pe_traversal_ctx_t *ctx, uint64_t key, const double *policy, size_t length,
+    pe_lock_action_legal_fn legal, void *user);
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx);
 
 const pe_traversal_ops_t *pe_traversal_full_vector_ops(void);
