@@ -515,6 +515,16 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
     pe_plo4_tree_profile_t *out_profile,
     pe_plo4_cert_solve_result_t *out_result);
 
+/** As the observed tree-profile solve, with RAM adaptive usage diagnostics.
+ * The requested precision must be ADAPTIVE. Counters are read before
+ * destruction without flushing pending spans. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2], mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result, pe_storage_adaptive_usage_t *usage);
+
 /*
  * Freeze and stream all four information sets of a fixed strategy, then
  * evaluate that same immutable snapshot with the independent exact

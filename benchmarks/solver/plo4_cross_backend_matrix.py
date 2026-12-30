@@ -1349,6 +1349,7 @@ def execute_cell(
             "infosets": metrics.get("infosets"),
             "storage_bytes": storage,
             "storage_memory": metrics.get("storage_memory"),
+            "adaptive_usage": (metrics.get("storage_memory") or {}).get("adaptive_usage"),
             "peak_rss_bytes": peak_rss,
             "peak_rss_source": peak_rss_source,
             "terminal_value_batches": metrics.get("terminal_value_batches"),
@@ -1510,6 +1511,17 @@ def execute_cell(
         ),
         "peak_rss_bytes": stats([r.get("peak_rss_bytes") for r in lane_runs]),
         "storage_bytes": stats([r.get("storage_bytes") for r in lane_runs]),
+        "adaptive_controller_bytes": stats([
+            (r.get("adaptive_usage") or {}).get("controller_bytes") for r in lane_runs
+        ]),
+        "adaptive_f64_fallbacks": stats([
+            (r.get("adaptive_usage") or {}).get("f64_fallbacks") for r in lane_runs
+        ]),
+        "adaptive_f64_commit_fraction": stats([
+            (u["f64_commits"] / total if total else None)
+            for r in lane_runs if (u := r.get("adaptive_usage"))
+            for total in [u["fixed16_commits"] + u["f32_commits"] + u["f64_commits"]]
+        ]),
         "device_allocation_bytes": None,
         "transfer_bytes": 0,
         "synchronization_seconds": 0.0,
