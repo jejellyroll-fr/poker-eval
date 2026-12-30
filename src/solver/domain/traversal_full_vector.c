@@ -943,7 +943,10 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                 size_t slot = (size_t)action * game->combo_count + combo;
                 double probability = locked[slot];
                 if (!pe_finite_double(probability) || probability < 0.0 ||
-                    probability > 1.0)
+                    probability > 1.0 ||
+                    (probability > 0.0 && game->locked_action_legal &&
+                     game->locked_action_legal(state, (uint8_t)player, action,
+                                               combo, game->user) != 1))
                 {
                     free(column_sums);
                     free(strategies);
