@@ -17,6 +17,24 @@ from plo4_delta_cfr_trace_probe import (DeltaMetrics, F64, I64, MASKS, REACH, ST
                                        load_trace)
 
 
+def prefix_error_bound(reach, width, pot):
+    """Conservative absolute roundoff estimate for finite, normal arithmetic.
+
+    The prefix contains at most R = len(reach)*2**width additions and
+    has absolute magnitude at most B = 2**width*sum(reach). Each query
+    combines at most four prefixes. The final reduction has at most
+    8*2**width additional operations along any dependency path.
+    """
+    q = 1 << width
+    u = sys.float_info.epsilon
+    steps = len(reach)*q + 8*q + 16
+    if steps*u >= 1:
+        raise ValueError("roundoff estimate unavailable")
+    gamma = steps*u / (1-steps*u)
+    mass = 4*q*q*math.fsum(reach)*gamma
+    return mass*pot, mass
+
+
 def bind_static(path):
     lib = C.CDLL(str(path))
     lib.static_cache_create.argtypes = [MASKS, STRENGTH, C.c_size_t, MASKS, STRENGTH,
@@ -116,14 +134,18 @@ def campaign(native, static, path, repeats):
             outputs[m], timing = run(m)
             timings[m].append(timing)
         for m in ("static", "delta"):
-            for reference, candidate in zip(outputs["full"], outputs[m]):
-                for ref_pair, cand_pair in zip(reference, candidate):
+            for eidx, (reference, candidate) in enumerate(zip(outputs["full"], outputs[m])):
+                for hero, (ref_pair, cand_pair) in enumerate(zip(reference, candidate)):
+                    bound = prefix_error_bound(events[eidx]["reach"][1-hero], 4,
+                                               float(events[eidx]["pot"]))
                     for axis, (a, b) in enumerate(zip(ref_pair, cand_pair)):
                         for x, y in zip(a, b):
                             error = abs(x-y)
                             max_error[axis] = max(max_error[axis], error)
                             if not math.isfinite(error) or error > 1e-8 * (1 + abs(x)):
                                 raise ArithmeticError(f"{m} disagrees with full sweep")
+                            if m == "static" and error > bound[axis] + 1e-8 * (1 + abs(x)):
+                                raise ArithmeticError("static error exceeds roundoff estimate")
     return {"trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "algorithm": meta["algorithm"], "schedule": meta["dcfr_schedule"],
             "board": meta["board"], "combos": meta["combos"], "seed": meta["seed"],

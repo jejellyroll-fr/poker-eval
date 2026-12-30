@@ -72,8 +72,8 @@ void *static_cache_create(const uint64_t *hero,const int64_t *hr,size_t hn,
     c->prefix=malloc((rows+1)*sizeof(*c->prefix));
     if (!c->rows || !c->queries || !c->prefix) goto fail;
     for (size_t i=0;i<on;++i) {
-        if ((opp[i]>>52) || bits(opp[i])!=width) goto fail;
         if (opp[i]&dead) continue;
+        if ((opp[i]>>52) || bits(opp[i])!=width) goto fail;
         uint64_t sub=opp[i];
         for (;;) {
             c->rows[k++]=(record){sub,orr[i],i};
@@ -84,8 +84,8 @@ void *static_cache_create(const uint64_t *hero,const int64_t *hr,size_t hn,
     c->records=k;
     qsort(c->rows,k,sizeof(*c->rows),compare);
     for (size_t i=0;i<hn;++i) {
-        if ((hero[i]>>52) || bits(hero[i])!=width) goto fail;
         if (hero[i]&dead) continue;
+        if ((hero[i]>>52) || bits(hero[i])!=width) goto fail;
         uint64_t sub=hero[i]; size_t j=0;
         for (;;) {
             query *q=&c->queries[i*subsets+j++];
@@ -108,7 +108,7 @@ size_t static_cache_bytes(const void *ptr) { return ptr?((const cache *)ptr)->by
 int static_cache_update(void *ptr,const double *reach,double pot,double *share,double *mass)
 {
     cache *c=ptr;
-    if (!c || !reach || !share || !mass || !isfinite(pot) || pot<=0) return -1;
+    if (!c || !reach || !share || !mass || !isfinite(pot) || pot<0) return -1;
     for (size_t i=0;i<c->opponents;++i)
         if (!isfinite(reach[i]) || reach[i]<0) return -1;
     c->prefix[0]=0;
