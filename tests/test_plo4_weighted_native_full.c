@@ -806,6 +806,27 @@ static int lifecycle(pe_vector_game_t game)
         !same_history(&work,&fresh)) goto done;
     root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
     if (!root_avg || !memcmp(root_avg,zero,sizeof(zero))) goto done;
+    /* Check emitted deltas as well as stored regrets. CFR+ clipping could
+       otherwise hide an erroneous negative update at a locked infoset. */
+    {
+        size_t locked_groups=0;
+        int root_updated=0;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            uint8_t flags=0;
+            if (ops->get_flags(fresh.storage,group.infoset,&flags) ||
+                group.actions!=2 || group.combos!=4) goto done;
+            if (flags & PE_INFOSET_LOCKED) {
+                ++locked_groups;
+                for (int i=0;i<8;++i)
+                    if (batch.soa.deltas[group.offset+i]!=0.) goto done;
+            } else if (group.infoset==ops->find(fresh.storage,key(game.root,NULL))) {
+                for (int i=0;i<8;++i)
+                    if (fabs(batch.soa.deltas[group.offset+i])>1e-12) root_updated=1;
+            }
+        }
+        if (!locked_groups || !root_updated) goto done;
+    }
     for (int k=0;k<used;++k) if (tree[k].target)
         for (int r=0;r<49;++r) if (r!=target_turn) {
             pe_infoset_id_t id=ops->find(work.storage,key(get(&tree[k],target_turn,r),NULL));
