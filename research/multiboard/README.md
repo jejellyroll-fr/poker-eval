@@ -30,6 +30,16 @@ refusals occur before any callback. The native limit is 1,000,000 deals.
 Run `ctest --test-dir build -R '^test_multiboard_joint$' --output-on-failure`
 after building the test target.
 
+`pe_mb_settle` builds side pots from integer contributions and a folded-seat
+mask, using caller-supplied high ranks and optional qualifying low ranks per
+board. It pays uncalled refunds, merges pot layers with identical eligibility,
+and applies board order, high/low and clockwise odd-chip rules. The result
+includes refunds in awards and reports them separately. Invalid input leaves
+the result unchanged. Check the 80 seeded high-only and HiLo oracle cases with
+`ctest --test-dir build -R '^test_multiboard_settlement$' --output-on-failure`.
+Regenerate or verify their table with
+`python3 research/multiboard/native_settlement_fixture.py [--check]`.
+
 The fixture's winner sets are supplied explicitly. Its output verifies
 allocation arithmetic and joint deal counts, with no poker hand-strength or
 equilibrium claim. Simultaneous boards share the deck and remain distinct
