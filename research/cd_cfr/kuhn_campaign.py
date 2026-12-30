@@ -41,6 +41,11 @@ class Work(C.Structure):
                 ("heuristic_priority", C.c_double), ("waited_epochs", C.c_uint64)]
 
 
+class ScheduleConfig(C.Structure):
+    _fields_ = [("cost_epsilon", C.c_double), ("minimum_visits", C.c_uint64),
+                ("max_wait_epochs", C.c_uint64)]
+
+
 class Best(C.Structure):
     _fields_ = [("initialized", C.c_int), ("snapshot", Snapshot), ("certificate", Certificate)]
 
@@ -133,11 +138,17 @@ def global_gap(policy):
     return sum(gains)
 
 
-def run(lib, mode, rounds=200, batch=4, interval=10, time_budget=None):
+def run(lib, mode, rounds=200, batch=4, interval=10, time_budget=None, *,
+        priority_model="local", minimum_visits=1, max_wait_epochs=32):
     if mode not in ("uniform", "scheduled", "stale") or not 1 <= batch <= len(KEYS):
         raise ValueError("invalid mode or batch")
     if rounds < 1 or interval < 1:
         raise ValueError("positive rounds and interval required")
+    if priority_model not in ("local", "flat", "inverted"):
+        raise ValueError("invalid priority model")
+    if not (1 <= minimum_visits < 2**64 and 1 <= max_wait_epochs < 2**64):
+        raise ValueError("invalid coverage configuration")
+    config = ScheduleConfig(1e-12, minimum_visits, max_wait_epochs)
     if time_budget is not None and (not math.isfinite(time_budget) or time_budget <= 0):
         raise ValueError("time budget must be positive and finite")
     regrets = [[0., 0.] for _ in KEYS]
@@ -172,12 +183,17 @@ def run(lib, mode, rounds=200, batch=4, interval=10, time_budget=None):
             evidence = previous if mode == "stale" and previous is not None else fresh
 
             def schedule(certs):
+                scores = [float(local[i]) for i in range(len(KEYS))]
+                if priority_model == "flat":
+                    scores = [1.] * len(KEYS)
+                elif priority_model == "inverted":
+                    scores = [1. / (score + 1e-12) for score in scores]
                 candidates = (Candidate * len(KEYS))(*[
-                    Candidate(i + 1, certs[i], float(local[i]), 1., visits[i], last[i])
+                    Candidate(i + 1, certs[i], scores[i], 1., visits[i], last[i])
                     for i in range(len(KEYS))])
                 work = (Work * len(KEYS))()
                 count = lib.pe_cd_cfr_schedule(candidates, len(KEYS), C.byref(snapshot),
-                                               iteration, None, work, len(KEYS), None)
+                                               iteration, C.byref(config), work, len(KEYS), None)
                 if count != len(KEYS):
                     raise RuntimeError("native scheduler rejected candidates")
                 return list(work)
@@ -227,6 +243,8 @@ def run(lib, mode, rounds=200, batch=4, interval=10, time_budget=None):
         hit = next((p for p in checkpoints if F(p["nashconv"]) <= target), None)
         targets[str(target)] = {"first_checkpoint": hit, "censored": hit is None}
     return {"mode": mode, "rounds": rounds, "batch": batch, "updates": updates,
+            "interval": interval, "priority_model": priority_model,
+            "minimum_visits": minimum_visits, "max_wait_epochs": max_wait_epochs,
             "iterations_completed": iteration,
             "termination": "time_budget" if timed_out else "iteration_budget",
             "visits": visits, "recertifications": recertifications, "seconds": times,

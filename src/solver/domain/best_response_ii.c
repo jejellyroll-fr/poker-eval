@@ -169,6 +169,29 @@ static void br_free_reach(pe_reach_vec_t *reach, uint8_t player_count)
         pe_vec_free(&reach[player]);
 }
 
+static int br_public_mask(const pe_vector_game_t *game, const void *state,
+                          pe_reach_vec_t *reach)
+{
+    if (!game->combo_available) return 0;
+    for (uint8_t p = 0; p < game->player_count; ++p)
+        for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+        {
+            int available = game->combo_available(state, p, c, game->user);
+            if (available < 0) return -1;
+            if (!available) reach[p].v[c] = 0.0;
+        }
+    return 0;
+}
+
+static int br_public_valid(const pe_vector_game_t *game)
+{
+    return (!!game->combo_available == !!game->chance_weight_denominator) &&
+           (!game->combo_available ||
+            (game->player_count == 2 && game->is_chance &&
+             game->chance_outcome_count && game->chance_outcome_weight &&
+             game->apply_chance));
+}
+
 /* Root reach: the caller's private-combo priors when the game declares them,
  * and one per combo otherwise. Seeding the reach is what lets a weighted
  * range be measured without teaching the strategy callback about chance. */
@@ -203,6 +226,11 @@ static pe_solver_status_t br_seed_root_reach(const pe_vector_game_t *game,
             }
             reach[player].v[combo] = weight;
         }
+    }
+    if (br_public_mask(game, game->root, reach))
+    {
+        br_free_reach(reach, game->player_count);
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     }
     return PE_SOLVER_OK;
 }
@@ -339,10 +367,33 @@ static int br_compatible_mass(const pe_vector_game_t *game, const void *state,
     return 0;
 }
 
+/* An overweight outcome is harmless only when no compatible pair can reach
+   it. Check counterfactual mass as well as the public availability mask. */
+static int br_public_excess(const pe_vector_game_t *game, const void *state,
+                            const pe_reach_vec_t *reach)
+{
+    pe_vec_t mass = {0};
+    int result = 1;
+    if (pe_vec_alloc(&mass, game->combo_count) != PE_SOLVER_OK) return -1;
+    for (uint8_t p = 0; p < 2; ++p)
+    {
+        if (br_compatible_mass(game, state, reach, p, &mass)) { result = -1; break; }
+        for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+        {
+            int available = game->combo_available(state, p, c, game->user);
+            if (available < 0 || !pe_finite_double(mass.v[c]) ||
+                (available && mass.v[c] > 0.0)) { result = -1; break; }
+        }
+        if (result < 0) break;
+    }
+    pe_vec_free(&mass);
+    return result;
+}
+
 static int br_validate(const pe_vector_game_t *game, uint8_t br_player,
                        const pe_best_response_vector_config_t *config)
 {
-    return game && game->root && game->player_count > 0 &&
+    return game && br_public_valid(game) && game->root && game->player_count > 0 &&
            game->player_count <= PE_TRAVERSAL_MAX_PLAYERS &&
            br_player < game->player_count && game->combo_count > 0 &&
            game->combo_count <= PE_COMBO_COUNT_MAX &&
@@ -440,7 +491,7 @@ static int policy_value(pe_policy_ctx_t *ctx, const void *state,
         for (p = 0u; p < game->player_count; ++p)
         {
             pe_combo_id_t combo;
-            if (game->combo_mass || game->combo_compatible)
+            if (game->combo_mass || game->combo_compatible || game->combo_available)
             {
                 pe_vec_t mass = {0};
                 if (pe_vec_alloc(&mass, ctx->combo_count) != PE_SOLVER_OK ||
@@ -482,18 +533,42 @@ static int policy_value(pe_policy_ctx_t *ctx, const void *state,
     {
         for (outcome = 0u; outcome < outcomes; ++outcome)
         {
-            const void *child = game->apply_chance(
-                state, (int)outcome, game->user);
+            const void *child;
+            if (!(br_chance_weight(game, state, outcome) > 0.0)) continue;
+            child = game->apply_chance(state, (int)outcome, game->user);
             double child_values[PE_TRAVERSAL_MAX_PLAYERS];
             double weight = br_chance_weight(game, state, outcome) /
                             total_weight;
-            if (!child || policy_value(ctx, child, reach, child_values) != 0)
+            pe_reach_vec_t masked[PE_TRAVERSAL_MAX_PLAYERS] = {{0}};
+            const pe_reach_vec_t *child_reach = reach;
+            if (game->combo_available && child)
             {
+                if (br_copy_reach(reach, masked, game->player_count, ctx->combo_count) ||
+                    br_public_mask(game, child, masked))
+                {
+                    br_free_reach(masked, game->player_count);
+                    br_release_child(game, child);
+                    return -1;
+                }
+                child_reach = masked;
+                if (weight > 1.0)
+                {
+                    int excess = br_public_excess(game, child, child_reach);
+                    br_free_reach(masked, game->player_count);
+                    br_release_child(game, child);
+                    if (excess < 0) return -1;
+                    continue;
+                }
+            }
+            if (!child || policy_value(ctx, child, child_reach, child_values) != 0)
+            {
+                br_free_reach(masked, game->player_count);
                 br_release_child(game, child);
                 return -1;
             }
             for (p = 0u; p < game->player_count; ++p)
                 out_values[p] += weight * child_values[p];
+            br_free_reach(masked, game->player_count);
             br_release_child(game, child);
         }
         return 0;
@@ -567,6 +642,19 @@ static int br_chance_node(const pe_vector_game_t *game, const void *state,
     *outcomes = game->chance_outcome_count(state, game->user);
     if (*outcomes == 0)
         return -1;
+    if (game->chance_weight_denominator)
+    {
+        *total_weight = game->chance_weight_denominator(state, game->user);
+        if (!pe_finite_double(*total_weight) || *total_weight <= 0.0)
+            return -1;
+        for (outcome = 0; outcome < *outcomes; ++outcome)
+        {
+            double w = game->chance_outcome_weight(state, outcome, game->user);
+            if (!pe_finite_double(w) || w < 0.0)
+                return -1;
+        }
+        return 1;
+    }
     *total_weight = 0.0;
     for (outcome = 0; outcome < *outcomes; ++outcome)
         *total_weight += br_chance_weight(game, state, outcome);
@@ -606,7 +694,7 @@ static int br_value(pe_br_ctx_t *ctx, const void *state,
             pe_vec_free(out);
             return -1;
         }
-        if (game->combo_mass || game->combo_compatible)
+        if (game->combo_mass || game->combo_compatible || game->combo_available)
         {
             pe_vec_t mass = {0};
             if (pe_vec_alloc(&mass, ctx->combo_count) != PE_SOLVER_OK ||
@@ -656,11 +744,35 @@ static int br_value(pe_br_ctx_t *ctx, const void *state,
             pe_vec_fill(out, 0.0);
             for (action_count = 0; action_count < outcomes; ++action_count)
             {
-                const void *child = game->apply_chance(
-                    state, (int)action_count, game->user);
+                const void *child;
+                if (!(br_chance_weight(game, state, action_count) > 0.0)) continue;
+                child = game->apply_chance(state, (int)action_count, game->user);
                 pe_value_vec_t child_value = {0};
-                if (!child || br_value(ctx, child, reach, &child_value) != 0)
+                pe_reach_vec_t masked[PE_TRAVERSAL_MAX_PLAYERS] = {{0}};
+                const pe_reach_vec_t *child_reach = reach;
+                if (game->combo_available && child)
                 {
+                    if (br_copy_reach(reach, masked, game->player_count, ctx->combo_count) ||
+                        br_public_mask(game, child, masked))
+                    {
+                        br_free_reach(masked, game->player_count);
+                        br_release_child(game, child);
+                        pe_vec_free(out);
+                        return -1;
+                    }
+                    child_reach = masked;
+                    if (br_chance_weight(game, state, action_count) / total_weight > 1.0)
+                    {
+                        int excess = br_public_excess(game, child, child_reach);
+                        br_free_reach(masked, game->player_count);
+                        br_release_child(game, child);
+                        if (excess < 0) { pe_vec_free(out); return -1; }
+                        continue;
+                    }
+                }
+                if (!child || br_value(ctx, child, child_reach, &child_value) != 0)
+                {
+                    br_free_reach(masked, game->player_count);
                     br_release_child(game, child);
                     pe_vec_free(out);
                     pe_vec_free(&child_value);
@@ -668,6 +780,7 @@ static int br_value(pe_br_ctx_t *ctx, const void *state,
                 }
                 pe_vec_axpy(out, br_chance_weight(game, state, action_count) /
                                   total_weight, &child_value);
+                br_free_reach(masked, game->player_count);
                 pe_vec_free(&child_value);
                 br_release_child(game, child);
             }
@@ -785,16 +898,40 @@ static int br_collect(pe_br_ctx_t *ctx, const void *state,
         {
             for (outcome = 0; outcome < outcomes; ++outcome)
             {
-                const void *child = game->apply_chance(
-                    state, (int)outcome, game->user);
+                const void *child;
+                if (!(br_chance_weight(game, state, outcome) > 0.0)) continue;
+                child = game->apply_chance(state, (int)outcome, game->user);
                 double weight = br_chance_weight(game, state, outcome) /
                                 total_weight;
-                if (!child || br_collect(ctx, child, reach,
+                pe_reach_vec_t masked[PE_TRAVERSAL_MAX_PLAYERS] = {{0}};
+                const pe_reach_vec_t *child_reach = reach;
+                if (game->combo_available && child)
+                {
+                    if (br_copy_reach(reach, masked, game->player_count, ctx->combo_count) ||
+                        br_public_mask(game, child, masked))
+                    {
+                        br_free_reach(masked, game->player_count);
+                        br_release_child(game, child);
+                        return -1;
+                    }
+                    child_reach = masked;
+                    if (weight > 1.0)
+                    {
+                        int excess = br_public_excess(game, child, child_reach);
+                        br_free_reach(masked, game->player_count);
+                        br_release_child(game, child);
+                        if (excess < 0) return -1;
+                        continue;
+                    }
+                }
+                if (!child || br_collect(ctx, child, child_reach,
                                          chance_reach * weight) != 0)
                 {
+                    br_free_reach(masked, game->player_count);
                     br_release_child(game, child);
                     return -1;
                 }
+                br_free_reach(masked, game->player_count);
                 br_release_child(game, child);
             }
             return 0;
@@ -1011,7 +1148,7 @@ pe_solver_status_t pe_best_response_vector(
                     return PE_SOLVER_ERR_OUT_OF_MEMORY;
                 }
             }
-            else if (!game->combo_compatible)
+            else if (!game->combo_compatible && !game->combo_available)
             {
                 uint16_t best = 0u;
                 uint16_t action;
@@ -1105,7 +1242,7 @@ pe_solver_status_t pe_exploitability_vector(
 
     if (!out_result || !game || !config)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
-    if (game->player_count == 0u ||
+    if (!br_public_valid(game) || game->player_count == 0u ||
         game->player_count > PE_SOLVER_MAX_PLAYERS)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     memset(&policy, 0, sizeof(policy));

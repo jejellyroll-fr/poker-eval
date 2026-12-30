@@ -1907,6 +1907,10 @@ set_tests_properties(test_range_ppt PROPERTIES LABELS "solver;solver-v3;monker;m
 add_poker_test(test_pe_storage_ids)
 add_poker_test(test_pe_traversal_vector)
 add_poker_test(test_multistreet_lock_vector)
+add_poker_test(test_vector_weighted_priors)
+add_poker_test(test_vector_public_card_reaches)
+add_poker_test(test_plo4_public_card_reaches)
+add_poker_test(test_plo4_blocked_flop_lock)
 add_poker_test(test_plo4_multistreet_vector)
 add_poker_test(test_plo4_multistreet_solve)
 add_poker_test(test_plo4_multistreet_abc)
@@ -2056,6 +2060,10 @@ if(Python3_Interpreter_FOUND AND TARGET pe-omaha-turn-bench)
 endif()
 set_tests_properties(test_pe_traversal_vector PROPERTIES LABELS "solver;solver-v3;vec02")
 set_tests_properties(test_multistreet_lock_vector PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_vector_weighted_priors PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_vector_public_card_reaches PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_plo4_public_card_reaches PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
+set_tests_properties(test_plo4_blocked_flop_lock PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
@@ -3138,6 +3146,13 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;lane-b;preflop"
         PASS_REGULAR_EXPRESSION "STRATEGY REPORT;HAND TABLE;frequencies"
         TIMEOUT 60)
+    add_test(NAME pe_preflop_solve_memory_options
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_memory_options.cmake)
+    set_tests_properties(pe_preflop_solve_memory_options PROPERTIES
+        LABELS "product;solver;lane-b;memory"
+        TIMEOUT 30)
     add_test(NAME pe_preflop_solve_ev_jsonl_export
         COMMAND ${CMAKE_COMMAND}
             -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>

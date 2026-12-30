@@ -121,8 +121,9 @@ typedef struct pe_vector_game_t
        exploitability entry points seed their root reach with it instead of
        starting every combo at 1. It must be finite and non-negative; a
        non-zero return fails the measurement. Unset means uniform, so every
-       existing adapter is unaffected. The CFR traversal still starts from
-       unit reach; the callback is an evaluation contract, not a solver one. */
+       existing adapter is unaffected. Full-vector training uses these weights
+       only after opting in through pe_solver_set_weighted_priors or calling
+       pe_traversal_set_root_priors after begin_iteration. */
     int (*combo_prior)(uint8_t player, pe_combo_id_t combo,
                        double *out_weight, void *user);
     /* Optional response grouping. Unset preserves the game's native BR
@@ -130,6 +131,19 @@ typedef struct pe_vector_game_t
        returned per-combo group key. */
     pe_vector_response_group_fn response_group;
     void *response_group_user;
+    /* Optional heads-up public-card enumeration. A combo is available when it
+       contains no public card in state. Return a negative value on error.
+       Supply both callbacks together. The denominator is the sum of outcome
+       weights legal for EACH compatible private pair, before any restriction
+       to a subset of outcomes. Thus a restricted tree can carry less than
+       unit chance mass. Existing chance games retain per-state normalization.
+       Terminal values must be conditional on the compatible opponent reach,
+       as for ordinary vector traversal. Best-response and exploitability
+       measurement use the same public-card masks and denominator. Sampled
+       vector traversal rejects this mode. */
+    int (*combo_available)(const void *state, uint8_t player,
+                           pe_combo_id_t combo, void *user);
+    double (*chance_weight_denominator)(const void *state, void *user);
 } pe_vector_game_t;
 
 struct pe_traversal_ctx_t
@@ -195,6 +209,12 @@ int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
                                  const pe_storage_ops_t *storage,
                                  void *storage_self);
 
+/* After begin_iteration, replace unit root reaches with the game's declared
+ * combo priors. All weights must be finite and nonnegative, with positive
+ * mass for each player. Failure leaves the existing reaches unchanged.
+ * Call once per iteration when using weighted full-vector solving. */
+int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx);
+
 /* Change an existing infoset's lock at an iteration boundary and invalidate
  * the entire stored solve history, including ancestors, current strategies,
  * predictions and algorithm state. A NULL policy with
@@ -211,6 +231,20 @@ int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
  */
 int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
                                      const double *policy, size_t length);
+
+/* Return 1 for a legal action on this private combo, 0 for illegal, and a
+ * negative value when legality cannot be established. The caller supplies
+ * the same action ordering as the stored infoset. */
+typedef int (*pe_lock_action_legal_fn)(uint64_t key, uint16_t action,
+                                       pe_combo_id_t combo, void *user);
+
+/* Validate every positive-probability action before changing any history.
+ * A non-NULL policy requires a validator. Unlocking accepts a NULL validator.
+ * This checks the proposed lock at write time. Callers must preserve the
+ * game/action mapping across checkpoint reloads. */
+int pe_traversal_set_lock_and_reset_checked(
+    pe_traversal_ctx_t *ctx, uint64_t key, const double *policy, size_t length,
+    pe_lock_action_legal_fn legal, void *user);
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx);
 
 const pe_traversal_ops_t *pe_traversal_full_vector_ops(void);

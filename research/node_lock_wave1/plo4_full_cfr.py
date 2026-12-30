@@ -117,12 +117,14 @@ def train(payoff, trees, tolerance=.01, iterations=5000, check_every=100):
 
 
 def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=False,
-          raises="none", lock_turn="2d"):
+          raises="none", lock_turn="2d", include_half=False):
     hands = (HANDS[1], HANDS[0]) if swap_seats else HANDS
     if raises not in ("none", "river", "all"):
         raise ValueError("unknown raise abstraction")
     if lock_turn not in ("2d", "any"):
         raise ValueError("unknown lock turn")
+    if include_half and raises == "none":
+        raise ValueError("half-pot experiment requires a raise abstraction")
 
     def matches_lock(key):
         return is_lock(key) if lock_turn == "2d" else (
@@ -131,7 +133,8 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
         game = FullGame(turns, rivers, hands)
     else:
         from .plo4_river_raise import betting_tree
-        game = FullGame(turns, rivers, hands, betting_tree(all_street_raises=raises == "all"))
+        game = FullGame(turns, rivers, hands, betting_tree(
+            all_street_raises=raises == "all", include_half=include_half))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
@@ -187,6 +190,8 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
                            "check, pot, fold, call; one legal pot raise per street")
         spec["stack_bb"] = "100"
         spec["raise_probability_when_locked"] = 0
+    if include_half:
+        spec["actions"] = spec["actions"].replace("check, pot", "check, half-pot, pot")
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {"schema": "plo4-full-cfr/v1", "fixture_sha256": digest, "specification": spec,
             "ordered_deals": len(game.deals),
@@ -194,7 +199,8 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
             "gap_tolerance_bb": tolerance, "converged": ga <= tolerance and gb <= tolerance,
             "root_change_b_minus_a_bb": b["root_oop_ev_bb"] - a["root_oop_ev_bb"],
             "c_opponent": "B IP policy frozen at every decision",
-            "scope": f"two hands per seat; raises={raises}; float64 finite tree",
+            "scope": (f"two hands per seat; raises={raises}; "
+                      + ("half_pot=True; " if include_half else "") + "float64 finite tree"),
             "modes": {"A": a, "B": b, "C": c},
             "range_drift_a_b": _drift(ai, bi), "range_drift_b_c": _drift(bi, ci)}
 
@@ -206,6 +212,8 @@ if __name__ == "__main__":
     parser.add_argument("--swap-seats", action="store_true",
                         help="swap the two private ranges to test a different position")
     parser.add_argument("--raises", choices=("none", "river", "all"), default="none")
+    parser.add_argument("--half-pot", action="store_true",
+                        help="include half-pot opening bets alongside pot bets")
     parser.add_argument("--lock-turn", choices=("2d", "any"), default="2d")
     parser.add_argument("--iterations", type=int, default=5000)
     parser.add_argument("--tolerance", type=float, default=.01)
@@ -219,7 +227,7 @@ if __name__ == "__main__":
     try:
         result = solve(None if args.full_deck else TURNS, None if args.full_deck else RIVERS,
                        args.tolerance, args.iterations, args.swap_seats, args.raises,
-                       args.lock_turn)
+                       args.lock_turn, args.half_pot)
         result["status"] = "ok" if result["converged"] else "unconverged"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}
