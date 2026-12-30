@@ -152,3 +152,48 @@ This evidence covers the isolated equity adapter on this host. Hosted
 native CI, release archive portability for this revision, notices and
 publication approval remain separate gates. No wheel has been published
 and no consumer dependency has been changed.
+
+## Installed and native evidence for de502670
+
+The [installed evidence](release-candidate-1.3.7-de502670.json) covers
+source `de502670bee9dab4a176afc2b0ab38db9558e68a` on macOS ARM64,
+CPython 3.13.13. The repaired wheel SHA-256 is
+`4735132dc1b9d751a866a5143eb32dfd6f452f720583388f383bc5281ab0ff5e`.
+The installed extension SHA-256 is
+`c323c316c5f7fb4800fb69c706fdf9e10188477a2a46537b95cccd05dd9cd4f7`.
+The loaded wrapper and extension came from a fresh virtual environment
+outside the checkout. The FPDB trial used the pinned equity adapter at
+`f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+
+The copied installed tests passed 47 cases and 1,716 subtests. One external
+oracle comparison was skipped because `POKEREVAL_ORACLE` was unset.
+The independent ranking, range, multiway, 2-7 routing and Short Deck tests
+ran. Named five/six-card Omaha routes remain unsupported as recorded in the
+probe. The FPDB trial covered its isolated equity adapter and logging shim.
+
+The macOS native release-profile archive SHA-256 was
+`f31b628e7a74ae0c9d27c211f751098037d2010f82f0799d194e462959f67346`.
+Its 514 members included 131 under `bin/` and 42 under `lib/`.
+The extracted binary and notice checks passed on this host. An injected
+copy failure returned a nonzero status. Strict portability failed because
+the release-profile binaries refer to Homebrew libraries.
+
+An alternate build with `-DENABLE_OPENMP=OFF -DENABLE_ZSTD=OFF
+-DPE_SDL2_LIBRARY=OFF` produced archive SHA-256
+`e9c7464c647fcb6b943a2c9ad047f2e7c45e36ba4c5437c403479ed8c58e8754`.
+Its 506 members included 123 under `bin/` and 42 under `lib/`.
+The binary, notices and strict portability checks passed. This profile
+omits OpenMP, compressed snapshots and the SDL trainer GUI. The release
+workflow still uses its existing profile.
+
+To reproduce the installed evidence, build and repair the wheel as above,
+install it in a fresh environment and run the copied test modules
+`test_explicit_ranking_oracles`, `test_multiway_equity`,
+`test_python_draw_oracles`, `test_python_low27_routing`,
+`test_python_shortdeck_profiles` and `test_range_equity` with
+`tests/fixtures/wave1-ranking-v1.json` alongside them. Save pytest's
+`--junitxml` output and the probe and FPDB trial JSON files. Combine them
+with `ci/collect_installed_candidate_evidence.py`.
+
+Hosted CI, distribution-profile selection and publication remain open.
+No release or consumer dependency was changed.
