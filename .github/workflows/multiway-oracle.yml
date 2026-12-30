@@ -8,6 +8,8 @@ on:
       - "include/**"
       - "tests/**"
       - "scripts/benchmarks/report_multiway_oracle.py"
+      - "scripts/benchmarks/report_multiway_extended.py"
+      - "scripts/benchmarks/trial_fpdb_multiway_extended.py"
       - "pyproject.toml"
       - "CMakeLists.txt"
       - ".github/workflows/multiway-oracle.yml"

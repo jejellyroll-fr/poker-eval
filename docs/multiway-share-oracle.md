@@ -35,11 +35,34 @@ per assignment. PLO4 shares are 599/2664, 319/592 and 1259/5328 across
 The sampling checks use three fixed seeds, 40,000 requested iterations and
 a predeclared absolute tolerance of 0.025 per seat. Requested iterations are
 not a claim of independent effective samples. Raw counts and native intervals
-are retained in the report. The FPDB trial and its distinct integer EV scale
-are recorded in issue #798 and were not rerun for this report.
+are retained in the report. The earlier FPDB trial and its distinct integer
+EV scale are recorded in issue #798.
 
 Additional checks cover four seats, all seat permutations, positive weight
 rescaling, blocked hands, dead cards, no joint support, high/low quartering
-and decisive fifth/sixth cards in the reference. Native PLO5/6 route evidence
-is tracked in #797 and still needs integration with this weighted matrix
-after those routes land. This report does not certify those native routes.
+and decisive fifth/sixth cards in the reference.
+
+The extended installed-wheel matrix in `issue-798-extended-installed.json`
+covers PLO5/6 high and eight-or-better with two, three and four seats. It
+compares both native APIs with exact rational shares and checks three seeded
+samples against the same 0.025 bound. The flop fixture restricts the available
+deck with explicit dead cards. These results cover the recorded fixtures and
+platform.
+
+The FPDB trial in `issue-798-fpdb-extended.json` exercises the pinned FPDB
+weighted-range consumer with a fixed hero for PLO5 high/low and PLO6 high.
+That FPDB revision has no six-card high/low route. Its native calls return
+integer EV on a 0–1000 scale, so the trial includes quantization in the
+tolerance. It uses a logging shim to load the standalone FPDB equity module.
+
+## Reproduce the extended trial
+
+```sh
+python scripts/benchmarks/report_multiway_extended.py --source-sha SOURCE_SHA --wheel WHEEL_PATH
+python scripts/benchmarks/trial_fpdb_multiway_extended.py --fpdb-equity FPDB_EQUITY_PATH --source-sha SOURCE_SHA --wheel WHEEL_PATH
+```
+
+The FPDB script requires the local equity module at revision
+`f994fa512a4af6fda0c33a08413096a0b6d0c197` and verifies its SHA-256.
+The checked-in reports record the wheel and extension hashes and source
+revision. No FPDB source is bundled.
