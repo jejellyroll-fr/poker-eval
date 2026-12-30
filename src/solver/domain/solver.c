@@ -693,14 +693,53 @@ static int pe_solver_vector_strategy_from_storage(
 
     if (!adapter->storage || !adapter->storage->find ||
         !adapter->storage->shape || !adapter->storage->values_const)
-        return 0;
+        return adapter->game->strategy
+            ? adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user) : 0;
     id = adapter->storage->find(adapter->storage_self, infoset_key);
     if (id == PE_INFOSET_ID_INVALID)
-        return 0;
+        return adapter->game->strategy
+            ? adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user) : 0;
     if (adapter->storage->shape(adapter->storage_self, id, &action_count,
                                 &combo_count, NULL) != 0 ||
         action >= action_count || combo_count != out->n)
         return -1;
+    if (pe_storage_serves(adapter->storage, PE_VALUES_LOCKED) &&
+        adapter->storage->get_flags)
+    {
+        uint8_t flags = 0u;
+        if (adapter->storage->get_flags(adapter->storage_self, id, &flags))
+            return -1;
+        if (flags & PE_INFOSET_LOCKED)
+        {
+            const double *locked = adapter->storage->values_const(
+                adapter->storage_self, id, PE_VALUES_LOCKED, &length);
+            if (!locked || length != (size_t)action_count * combo_count)
+                return -1;
+            for (combo = 0u; combo < combo_count; ++combo)
+            {
+                double total = 0.0;
+                for (uint16_t a = 0u; a < action_count; ++a)
+                {
+                    double p = locked[pe_storage_slot_at(
+                        combo_count, a, (pe_combo_id_t)combo)];
+                    if (!finite_double(p) || p < 0.0 || p > 1.0)
+                        return -1;
+                    total += p;
+                }
+                if (!finite_double(total) || total <= 0.0 ||
+                    fabs(total - 1.0) > fmin(1e-3, 1e-9 + action_count * 2e-5))
+                    return -1;
+                out->v[combo] = locked[pe_storage_slot_at(
+                    combo_count, action, (pe_combo_id_t)combo)] / total;
+            }
+            return 0;
+        }
+    }
+    if (adapter->game->strategy)
+        return adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user);
     average = adapter->storage->values_const(
         adapter->storage_self, id, PE_VALUES_AVERAGE, &length);
     if (!average || length < (size_t)action_count * combo_count)
@@ -850,6 +889,22 @@ static int pe_solver_vector_measure_combo_prior(
                                       adapter->game->user);
 }
 
+static int pe_solver_vector_measure_combo_available(
+    const void *state, uint8_t player, pe_combo_id_t combo, void *user)
+{
+    pe_solver_vector_strategy_adapter_t *adapter =
+        (pe_solver_vector_strategy_adapter_t *)user;
+    return adapter->game->combo_available(state, player, combo, adapter->game->user);
+}
+
+static double pe_solver_vector_measure_chance_denominator(
+    const void *state, void *user)
+{
+    pe_solver_vector_strategy_adapter_t *adapter =
+        (pe_solver_vector_strategy_adapter_t *)user;
+    return adapter->game->chance_weight_denominator(state, adapter->game->user);
+}
+
 static void pe_solver_drop_recomputable(const pe_solver_t *solver);
 
 static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
@@ -872,8 +927,6 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
     int rc;
 
     if (solver->deps.vector_game == NULL ||
-        (solver->deps.vector_game->combo_available &&
-         (target_enabled || solver->config.exploitability_interval > 0u)) ||
         (plan->traversal != PE_TRAVERSAL_FULL_VECTOR &&
          plan->traversal != PE_TRAVERSAL_FULL_SCALAR) ||
         ((plan->regret == PE_REGRET_PREDICTIVE_PLUS ||
@@ -1104,7 +1157,6 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                 pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
                 return PE_SOLVER_ERR_EXECUTION;
             }
-            if (!measured_game.strategy)
             {
                 strategy_adapter.game = solver->deps.vector_game;
                 strategy_adapter.storage = solver->storage;
@@ -1142,6 +1194,11 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                     ? pe_solver_vector_measure_combo_mass : NULL;
                 measured_game.combo_prior = measured_game.combo_prior
                     ? pe_solver_vector_measure_combo_prior : NULL;
+                measured_game.combo_available = measured_game.combo_available
+                    ? pe_solver_vector_measure_combo_available : NULL;
+                measured_game.chance_weight_denominator =
+                    measured_game.chance_weight_denominator
+                    ? pe_solver_vector_measure_chance_denominator : NULL;
                 measured_game.user = &strategy_adapter;
             }
             if (pe_exploitability_vector(&measured_game,

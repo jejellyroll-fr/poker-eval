@@ -139,8 +139,8 @@ typedef struct pe_vector_game_t
        unit chance mass. Existing chance games retain per-state normalization.
        Terminal values must be conditional on the compatible opponent reach,
        as for ordinary vector traversal. Best-response and exploitability
-       measurement are unavailable for this mode and reject it explicitly.
-       Sampled vector traversal also rejects this mode. */
+       measurement use the same public-card masks and denominator. Sampled
+       vector traversal rejects this mode. */
     int (*combo_available)(const void *state, uint8_t player,
                            pe_combo_id_t combo, void *user);
     double (*chance_weight_denominator)(const void *state, void *user);
