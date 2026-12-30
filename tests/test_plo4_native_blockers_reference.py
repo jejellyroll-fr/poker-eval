@@ -12,6 +12,7 @@ class NativeBlockerReferenceTests(unittest.TestCase):
                 result = solve(all_street_raises=all_street)
                 self.assertEqual(result["compatible_pairs"], 3)
                 self.assertEqual(result["ordered_deals"], 12)
+                self.assertEqual(result["raise_streets"], [0, 1, 2] if all_street else [2])
                 self.assertAlmostEqual(result["root_oop_ev_bb"]["A"], -5, places=8)
                 self.assertAlmostEqual(result["root_oop_ev_bb"]["B"], -8, places=8)
 

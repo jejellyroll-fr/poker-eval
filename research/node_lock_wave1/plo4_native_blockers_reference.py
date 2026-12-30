@@ -63,8 +63,12 @@ def solve(all_street_raises=False):
         if max(abs(root - lower), abs(legal - root), abs(opponent - root)) > 1e-8:
             raise ArithmeticError("independent state-tree mismatch")
         results[label] = root
+    raise_streets = sorted({2 if key[4] else 1 if key[3] else 0
+                            for infos in game.infos for key, (_, actions, _) in infos.items()
+                            if "raise_pot" in actions})
     return {"compatible_pairs": len(pairs), "ordered_deals": len(deals),
             "all_street_raises": all_street_raises,
+            "raise_streets": raise_streets,
             "root_oop_ev_bb": results, "tolerance_bb": 1e-8}
 
 
