@@ -1,12 +1,13 @@
 """Independent pure-policy enumeration for the three-street lock control."""
 
 import argparse
+import hashlib
 from fractions import Fraction
 from itertools import product
 import json
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 
 
 FOLDS = (0, 40, 49, 50, 51, 55, 59, 60, 61, 64, 65, 66, 70, 80, 90, 100)
@@ -72,18 +73,31 @@ def run(native):
     env = os.environ.copy()
     env["PE_789_CONTROL_EMIT"] = "1"
     command = [str(Path(native).resolve())]
-    # The caller supplies the trusted test executable.
-    proc = subprocess.run(command, env=env, capture_output=True, text=True, timeout=180, check=True)  # nosec B603
+    # The CLI explicitly accepts a trusted native test executable, without a shell.
+    proc = subprocess.run(command, env=env, capture_output=True, text=True, timeout=180, check=True)  # nosec B603  # nosemgrep
     rows = [json.loads(line.removeprefix("CONTROL ")) for line in proc.stdout.splitlines()
             if line.startswith("CONTROL ")]
     return verify(rows)
+
+
+def file_digest(path):
+    """Hash the exact input file used by the report."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native", required=True, help="trusted test_multistreet_lock_vector executable")
     args = parser.parse_args()
-    print(json.dumps({"units": "incremental BB", "tolerance": TOLERANCE, "cases": run(args.native)}, indent=2))
+    fixture = Path(__file__).with_name("common-contract-v1.json")
+    print(json.dumps({"units": "incremental BB", "tolerance": TOLERANCE,
+                      "fixture_sha256": file_digest(fixture),
+                      "native_sha256": file_digest(args.native),
+                      "cases": run(args.native)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -125,3 +125,5 @@ Use `--vector-control` to solve A/B/C on the same restricted 2x2 hand and
 no raises and uses the per-hand 0.8/0.2 fold lock. The fixed-profile
 valuation and root action gaps are checked against the independent rational
 control. The equilibrium may avoid the locked path entirely.
+
+The exhaustive control JSON includes SHA-256 digests of the shared contract and native executable. Native negative controls perturb the river payoff and skip river propagation. The resume test also checks stale average detection and reset.

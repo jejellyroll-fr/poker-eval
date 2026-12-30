@@ -23,6 +23,8 @@ static const int states[] = {FLOP, TURN, RIVER, RESPONSE, TAKE3, TAKE2,
 typedef struct {
     double fold;
     int fail_terminal;
+    int mutate_payoff;
+    int skip_river;
     int force_continue;
     int force_action_enabled;
     int force_street;
@@ -48,8 +50,9 @@ static uint64_t key(const void *s, void *u)
 { (void)u; return (uint64_t)(100 + state_id(s)); }
 static const void *step(const void *s, uint16_t a, void *u)
 {
-    (void)u;
+    fixture_t *f = u;
     if (state_id(s) >= TAKE3 || a > 1u) return NULL;
+    if (f->skip_river && state_id(s) == TURN && a == 1u) return &states[CHECK0];
     return &states[next[state_id(s)][a]];
 }
 static int terminal_values(const void *s, const pe_reach_vec_t *r,
@@ -59,6 +62,7 @@ static int terminal_values(const void *s, const pe_reach_vec_t *r,
     (void)r;
     if (n != 2u || f->fail_terminal || state_id(s) < TAKE3) return -1;
     v[0].v[0] = payoff[state_id(s)];
+    if (f->mutate_payoff && state_id(s) == CALL10) v[0].v[0] += 5.0;
     v[1].v[0] = -v[0].v[0];
     return 0;
 }
@@ -89,6 +93,24 @@ static int reference_policy(const void *s, uint64_t k, uint16_t a,
     return 0;
 }
 static pe_vector_game_t game_for(fixture_t *f);
+static void check_mutated_propagation(void)
+{
+    fixture_t f = {.fold = 0.8};
+    pe_vector_game_t game = game_for(&f);
+    pe_best_response_vector_config_t cfg = pe_best_response_vector_config_default();
+    pe_exploitability_vector_result_t ev = {0};
+    game.strategy = reference_policy;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          NEAR(ev.policy_value[0], 6.0), "baseline propagation");
+    f.mutate_payoff = 1;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          !NEAR(ev.policy_value[0], 6.0), "river payoff mutation escaped");
+    f.mutate_payoff = 0;
+    f.skip_river = 1;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          !NEAR(ev.policy_value[0], 6.0), "skipped propagation escaped");
+}
+
 /* A fixed profile can avoid the locked path at the root. Forcing the
  * earlier continuation makes the same river lock relevant. */
 static int off_path_policy(const void *s, uint64_t k, uint16_t a,
@@ -489,6 +511,7 @@ int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
     for (size_t i = 0; i < sizeof(folds) / sizeof(folds[0]); ++i) check_reference(folds[i]);
+    check_mutated_propagation();
     check_unreachable_lock();
     check_resume();
     if (failures) { fprintf(stderr, "%d failures\n", failures); return 1; }
