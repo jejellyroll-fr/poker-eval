@@ -3144,6 +3144,13 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;lane-b;preflop"
         PASS_REGULAR_EXPRESSION "STRATEGY REPORT;HAND TABLE;frequencies"
         TIMEOUT 60)
+    add_test(NAME pe_preflop_solve_memory_options
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_memory_options.cmake)
+    set_tests_properties(pe_preflop_solve_memory_options PROPERTIES
+        LABELS "product;solver;lane-b;memory"
+        TIMEOUT 30)
     add_test(NAME pe_preflop_solve_ev_jsonl_export
         COMMAND ${CMAKE_COMMAND}
             -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
