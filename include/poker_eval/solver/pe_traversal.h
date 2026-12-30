@@ -121,8 +121,9 @@ typedef struct pe_vector_game_t
        exploitability entry points seed their root reach with it instead of
        starting every combo at 1. It must be finite and non-negative; a
        non-zero return fails the measurement. Unset means uniform, so every
-       existing adapter is unaffected. The CFR traversal still starts from
-       unit reach; the callback is an evaluation contract, not a solver one. */
+       existing adapter is unaffected. Full-vector training uses these weights
+       only after opting in through pe_solver_set_weighted_priors or calling
+       pe_traversal_set_root_priors after begin_iteration. */
     int (*combo_prior)(uint8_t player, pe_combo_id_t combo,
                        double *out_weight, void *user);
     /* Optional response grouping. Unset preserves the game's native BR
@@ -194,6 +195,12 @@ int pe_traversal_ctx_init(pe_traversal_ctx_t *ctx,
 int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
                                  const pe_storage_ops_t *storage,
                                  void *storage_self);
+
+/* After begin_iteration, replace unit root reaches with the game's declared
+ * combo priors. All weights must be finite and nonnegative, with positive
+ * mass for each player. Failure leaves the existing reaches unchanged.
+ * Call once per iteration when using weighted full-vector solving. */
+int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx);
 
 /* Change an existing infoset's lock at an iteration boundary and invalidate
  * the entire stored solve history, including ancestors, current strategies,

@@ -1202,6 +1202,44 @@ static int vector_begin(pe_traversal_ctx_t *ctx, uint64_t iteration)
     return 0;
 }
 
+int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
+{
+    const pe_vector_game_t *game;
+    double *weights;
+    size_t count;
+    if (!ctx || !ctx->initialized || !(game = ctx->game) || !game->combo_prior ||
+        !game->combo_count || !game->player_count ||
+        game->player_count > PE_TRAVERSAL_MAX_PLAYERS ||
+        (size_t)game->combo_count > SIZE_MAX / sizeof(double) / game->player_count)
+        return -1;
+    count = (size_t)game->combo_count * game->player_count;
+    weights = (double *)malloc(count * sizeof(*weights));
+    if (!weights) return -1;
+    for (uint8_t p = 0; p < game->player_count; ++p)
+    {
+        int positive = 0;
+        if (!ctx->reach[p].v) goto fail;
+        for (pe_combo_id_t i = 0; i < game->combo_count; ++i)
+        {
+            double *weight = &weights[(size_t)p * game->combo_count + i];
+            *weight = -1.0;
+            if (game->combo_prior(p, i, weight, game->user) ||
+                !pe_finite_double(*weight) || *weight < 0.0)
+                goto fail;
+            positive |= *weight > 0.0;
+        }
+        if (!positive) goto fail;
+    }
+    for (uint8_t p = 0; p < game->player_count; ++p)
+        memcpy(ctx->reach[p].v, weights + (size_t)p * game->combo_count,
+               (size_t)game->combo_count * sizeof(*weights));
+    free(weights);
+    return 0;
+fail:
+    free(weights);
+    return -1;
+}
+
 static int vector_run_impl(pe_traversal_ctx_t *ctx,
                            pe_update_batch_t *out_batch)
 {
