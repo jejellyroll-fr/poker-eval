@@ -1,0 +1,208 @@
+#include <poker_eval/economics/fgs_future.h>
+#include <poker_eval/economics/icm.h>
+#include "../solver/domain/finite_double.h"
+#include <math.h>
+#include <string.h>
+
+typedef struct {
+    double stack[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
+    double prize_paid[PE_FUTURE_MAX_PLAYERS], cash[PE_FUTURE_MAX_PLAYERS];
+    int button;
+} future_state;
+
+static int active_count(const future_state *s,int n)
+{
+    int count=0;
+    for (int p=0;p<n;++p) if (s->stack[p]>0) ++count;
+    return count;
+}
+
+static int next_active(const future_state *s,int n,int from)
+{
+    for (int k=1;k<=n;++k) if (s->stack[(from+k)%n]>0) return (from+k)%n;
+    return -1;
+}
+
+static int valid(const pe_future_config_t *c)
+{
+    if (!c || c->players<2 || c->players>PE_FUTURE_MAX_PLAYERS ||
+        c->payouts<1 || c->payouts>c->players || c->hands<0 ||
+        c->hands>PE_FUTURE_MAX_HANDS || c->button<0 || c->button>=c->players)
+        return 0;
+    if (c->bounty_mode!=0 && c->bounty_mode!=PE_BOUNTY_FIXED &&
+        c->bounty_mode!=PE_BOUNTY_PROGRESSIVE) return 0;
+    if (!pe_finite_double(c->cash_fraction) || c->cash_fraction<0 || c->cash_fraction>1 ||
+        (c->bounty_mode==PE_BOUNTY_FIXED && c->cash_fraction<1) ||
+        (c->bounty_mode==0 && c->cash_fraction>0)) return 0;
+    double total=0, weights=0;
+    for (int p=0;p<c->players;++p) {
+        if (!pe_finite_double(c->stacks[p]) || c->stacks[p]<=0 ||
+            !pe_finite_double(c->bounty[p]) || c->bounty[p]<0 ||
+            (!c->bounty_mode && c->bounty[p]>0) ||
+            !pe_finite_double(c->winner_weight[p]) || c->winner_weight[p]<=0) return 0;
+        total+=c->stacks[p]; weights+=c->winner_weight[p];
+    }
+    if (!pe_finite_double(total) || !pe_finite_double(weights)) return 0;
+    for (int p=0;p<c->payouts;++p)
+        if (!pe_finite_double(c->prize[p]) || c->prize[p]<0 ||
+            (p && c->prize[p]>c->prize[p-1])) return 0;
+    for (int h=0;h<c->hands;++h)
+        if (!pe_finite_double(c->small_blind[h]) || !pe_finite_double(c->big_blind[h]) ||
+            !pe_finite_double(c->ante[h]) || c->small_blind[h]<0 ||
+            c->big_blind[h]<=0 || c->small_blind[h]>c->big_blind[h] ||
+            c->ante[h]<0 || !pe_finite_double(c->big_blind[h]+c->ante[h])) return 0;
+    return 1;
+}
+
+/* Relative positions skip empty seats, starting with the button. */
+static double probabilities(const pe_future_config_t *c,const future_state *s,
+                            double *prob)
+{
+    int p=s->button, count=active_count(s,c->players);
+    double total=0;
+    for (int k=0;k<count;++k) {
+        prob[p]=c->winner_weight[k]; total+=prob[p];
+        p=next_active(s,c->players,p);
+    }
+    for (p=0;p<c->players;++p) prob[p]=s->stack[p]>0?prob[p]/total:0;
+    return total;
+}
+
+static int transition(const pe_future_config_t *c,const future_state *s,int hand,
+                      int winner,future_state *next)
+{
+    /* The sampled path may update its state in place. */
+    future_state previous=*s;
+    s=&previous;
+    int n=c->players, before=active_count(s,n);
+    double stake=c->big_blind[hand]+c->ante[hand];
+    for (int p=0;p<n;++p)
+        if (s->stack[p]>0 && s->stack[p]<stake) stake=s->stack[p];
+    *next=*s;
+    for (int p=0;p<n;++p) if (s->stack[p]>0) next->stack[p]-=stake;
+    next->stack[winner]+=(double)before*stake;
+    if (!pe_finite_double(next->stack[winner])) return -1;
+    int after=active_count(next,n);
+    /* Players eliminated together split the places occupied by this group. */
+    double award=0;
+    for (int rank=after;rank<before && rank<c->payouts;++rank) award+=c->prize[rank];
+    for (int p=0;p<n;++p)
+        if (s->stack[p]>0 && next->stack[p]<=0) next->prize_paid[p]+=award/(before-after);
+    if (c->bounty_mode && after<before) {
+        pe_bounty_input_t in={0};
+        pe_bounty_result_t out;
+        in.num_players=n; in.mode=(pe_bounty_mode_t)c->bounty_mode;
+        in.cash_fraction=c->cash_fraction;
+        for (int p=0;p<n;++p) {
+            in.stacks_before[p]=s->stack[p]; in.stacks_after[p]=next->stack[p];
+            in.bounty_before[p]=s->bounty[p];
+            if (s->stack[p]>0 && next->stack[p]<=0) in.knockout_share[p][winner]=1;
+        }
+        if (pe_bounty_apply(&in,&out)) return -1;
+        for (int p=0;p<n;++p) {
+            next->bounty[p]=out.bounty_after[p]; next->cash[p]+=out.cash_reward[p];
+        }
+    }
+    next->button=next_active(next,n,s->button);
+    return next->button<0?-1:0;
+}
+
+static int terminal(const pe_future_config_t *c,const future_state *s,
+                    double *prize,double *bounty)
+{
+    icm_input_t in={0};
+    icm_result_t out;
+    int map[PE_FUTURE_MAX_PLAYERS], count=0;
+    for (int p=0;p<c->players;++p) {
+        prize[p]=s->prize_paid[p]; bounty[p]=s->cash[p];
+        if (s->stack[p]>0) { map[count]=p; in.stacks[count++]=s->stack[p]; }
+    }
+    if (count==1) { prize[map[0]]+=c->prize[0]; return 0; }
+    if (!count) return -1;
+    in.num_players=count; in.num_payouts=c->payouts<count?c->payouts:count;
+    for (int p=0;p<in.num_payouts;++p) in.payouts[p]=c->prize[p];
+    if (pe_icm_calculate(&in,&out)) return -1;
+    for (int p=0;p<count;++p) prize[map[p]]+=out.icm_ev[p];
+    return 0;
+}
+
+static int exact(const pe_future_config_t *c,const future_state *s,int hand,double mass,
+                 uint64_t limit,pe_future_result_t *r)
+{
+    double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
+    if (r->nodes>=limit) return -1;
+    ++r->nodes;
+    if (hand==c->hands || active_count(s,c->players)==1) {
+        if (terminal(c,s,prize,bounty)) return -1;
+        for (int p=0;p<c->players;++p) {
+            r->prize_ev[p]+=mass*prize[p]; r->bounty_ev[p]+=mass*bounty[p];
+        }
+        return 0;
+    }
+    double prob[PE_FUTURE_MAX_PLAYERS]={0};
+    probabilities(c,s,prob);
+    for (int p=0;p<c->players;++p) if (prob[p]>0) {
+        future_state next;
+        if (transition(c,s,hand,p,&next) || exact(c,&next,hand+1,mass*prob[p],limit,r)) return -1;
+    }
+    return 0;
+}
+
+static double uniform(uint64_t *state)
+{
+    uint64_t z=(*state+=UINT64_C(0x9e3779b97f4a7c15));
+    z=(z^(z>>30))*UINT64_C(0xbf58476d1ce4e5b9);
+    z=(z^(z>>27))*UINT64_C(0x94d049bb133111eb);
+    return (double)((z^(z>>31))>>11)*0x1.0p-53;
+}
+
+int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
+                       uint64_t max_nodes,pe_future_result_t *result)
+{
+    pe_future_result_t r={0};
+    future_state initial={0};
+    if (!result || !valid(c) || !max_nodes || samples==1) return -1;
+    initial.button=c->button;
+    for (int p=0;p<c->players;++p) {
+        initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
+    }
+    if (!samples) {
+        if (exact(c,&initial,0,1,max_nodes,&r)) return -1;
+    } else {
+        uint64_t rng=seed;
+        double mean[PE_FUTURE_MAX_PLAYERS]={0}, m2[PE_FUTURE_MAX_PLAYERS]={0};
+        r.seed=seed; r.samples=samples;
+        for (uint64_t sample=0;sample<samples;++sample) {
+            future_state s=initial;
+            double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
+            for (int hand=0;;++hand) {
+                if (r.nodes>=max_nodes) return -1;
+                ++r.nodes;
+                if (hand==c->hands || active_count(&s,c->players)==1) break;
+                double prob[PE_FUTURE_MAX_PLAYERS]={0}, u=uniform(&rng);
+                probabilities(c,&s,prob);
+                int winner=-1;
+                for (int p=0;p<c->players;++p) if (prob[p]>0) {
+                    winner=p; u-=prob[p]; if (u<0) break;
+                }
+                if (winner<0 || transition(c,&s,hand,winner,&s)) return -1;
+            }
+            if (terminal(c,&s,prize,bounty)) return -1;
+            for (int p=0;p<c->players;++p) {
+                double x=prize[p]+bounty[p], delta=x-mean[p];
+                mean[p]+=delta/(double)(sample+1);
+                m2[p]+=delta*(x-mean[p]);
+                r.prize_ev[p]+=(prize[p]-r.prize_ev[p])/(double)(sample+1);
+                r.bounty_ev[p]+=(bounty[p]-r.bounty_ev[p])/(double)(sample+1);
+            }
+        }
+        for (int p=0;p<c->players;++p)
+            r.standard_error[p]=sqrt(fmax(0,m2[p])/((double)samples*(double)(samples-1)));
+    }
+    for (int p=0;p<c->players;++p) {
+        r.total_ev[p]=r.prize_ev[p]+r.bounty_ev[p];
+        if (!pe_finite_double(r.total_ev[p]) || !pe_finite_double(r.standard_error[p])) return -1;
+    }
+    *result=r;
+    return 0;
+}

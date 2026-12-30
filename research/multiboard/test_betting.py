@@ -2,11 +2,13 @@ import json
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
-import subprocess
+import contextlib
+import io
+from unittest.mock import patch
 import sys
 import unittest
 
-from betting import actions, start_betting, step
+from betting import actions, main, start_betting, step
 from hu_oracle import evaluate
 from settlement import ModelError
 
@@ -71,9 +73,10 @@ class BettingTests(unittest.TestCase):
 
     def test_cli_fixture(self):
         here = Path(__file__).parent
-        output = subprocess.check_output([sys.executable, str(here / "betting.py"),
-                                          str(here / "bomb-betting-v1.json")], text=True)
-        result = json.loads(output)
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["betting", str(here / "bomb-betting-v1.json")]), contextlib.redirect_stdout(output):
+            main()
+        result = json.loads(output.getvalue())
         self.assertEqual(result["schema"], "pe-bomb-betting-result/v1")
         self.assertEqual(result["state"]["contributions"], [10, 20, 20])
         self.assertEqual(result["state"]["status"], "runout")

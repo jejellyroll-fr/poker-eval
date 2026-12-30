@@ -1,11 +1,11 @@
-"""Bounded high-only shared-board showdown reference for NLHE and PLO4."""
+"""Bounded shared-board showdown reference for NLHE and PLO4."""
 
 import argparse
 import itertools
 import json
 from pathlib import Path
 
-from settlement import ModelError, integer, joint_boards, settle_pots
+from settlement import ModelError, integer, joint_boards, settle_hilo_pots, settle_pots
 
 RANK = {rank: value for value, rank in enumerate("23456789TJQKA", 2)}
 
@@ -45,10 +45,21 @@ def hand_score(private, board, variant):
                for public in itertools.combinations(board, 3))
 
 
+def plo8_low_score(private, board):
+    """Lowest ace-to-five eight-or-better score, or None if unqualified."""
+    scores = []
+    for hole in itertools.combinations(private, 2):
+        for public in itertools.combinations(board, 3):
+            ranks = [1 if c[0] == "A" else RANK[c[0]] for c in hole + public]
+            if len(set(ranks)) == 5 and max(ranks) <= 8:
+                scores.append(tuple(sorted(ranks, reverse=True)))
+    return min(scores) if scores else None
+
+
 def showdown(deck, private, dead, boards, contributions, folded, button, variant):
     """Settle a fully revealed hand. Contributions include any uncalled chips."""
-    if variant not in ("nlhe", "plo4"):
-        raise ModelError("only nlhe and plo4 high-only are supported")
+    if variant not in ("nlhe", "plo4", "plo4_hilo8"):
+        raise ModelError("only nlhe, plo4 and plo4_hilo8 are supported")
     if not isinstance(private, list) or not 2 <= len(private) <= 8:
         raise ModelError("two to eight dealt seats required")
     n = len(private)
@@ -70,6 +81,9 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
         raise ModelError("invalid folded seats")
     scores = [[hand_score(p, b, variant) if seat not in folded else None
                for seat, p in enumerate(private)] for b in boards]
+    lows = ([[plo8_low_score(p, b) if seat not in folded else None
+              for seat, p in enumerate(private)] for b in boards]
+            if variant == "plo4_hilo8" else None)
     pots, refunds = [], [0] * n
     previous = 0
     for level in sorted(set(contributions) - {0}):
@@ -88,13 +102,21 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
         for score in scores:
             best = max(score[p] for p in eligible)
             winners.append([p for p in eligible if score[p] == best])
-        # Folded contributions can introduce a threshold without changing
-        # eligibility. Settle that money as one pot to avoid repeated rounding.
+        pot = {"amount": amount, "eligible": eligible, "winners": winners}
+        if lows is not None:
+            low_winners = []
+            for score in lows:
+                qualified = [p for p in eligible if score[p] is not None]
+                best = min((score[p] for p in qualified), default=None)
+                low_winners.append([p for p in qualified if score[p] == best])
+            pot["low_winners"] = low_winners
+        # Folded contribution thresholds do not create a new contested pot.
         if pots and pots[-1]["eligible"] == eligible:
             pots[-1]["amount"] += amount
         else:
-            pots.append({"amount": amount, "eligible": eligible, "winners": winners})
-    awards = settle_pots(n, button, 2, pots) if pots else [0] * n
+            pots.append(pot)
+    settle = settle_hilo_pots if lows is not None else settle_pots
+    awards = settle(n, button, 2, pots) if pots else [0] * n
     awards = [a + r for a, r in zip(awards, refunds)]
     if sum(awards) != sum(contributions):
         raise ModelError("pot conservation failed")
