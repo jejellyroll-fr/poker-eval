@@ -1728,6 +1728,13 @@ if(TARGET pe-plo4-lane-a)
         TIMEOUT 120)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_plo4_lane_a_preflight
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/tests/test_plo4_lane_preflight.py
+                $<TARGET_FILE:pe-plo4-lane-a>)
+        set_tests_properties(pe_plo4_lane_a_preflight PROPERTIES
+            LABELS "solver;cli;plo4;river;preflight;iss784"
+            TIMEOUT 120)
         # Issue #284: fixed and hs30 must produce different measurements.
         add_test(NAME pe_plo4_lane_a_schedules
             COMMAND Python3::Interpreter
@@ -1881,6 +1888,7 @@ add_poker_test(test_pe_traversal_vector)
 add_poker_test(test_multistreet_lock_vector)
 add_poker_test(test_plo4_multistreet_vector)
 add_poker_test(test_plo4_multistreet_solve)
+add_poker_test(test_plo4_multistreet_abc)
 add_poker_test(test_vector_combo_wide)
 add_poker_test(test_pe_vector_cfr)
 add_poker_test(test_pe_storage_port)
@@ -2017,6 +2025,7 @@ set_tests_properties(test_pe_traversal_vector PROPERTIES LABELS "solver;solver-v
 set_tests_properties(test_multistreet_lock_vector PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_vector_combo_wide PROPERTIES LABELS "solver;solver-v3;vec02;combo-width" TIMEOUT 120)
 set_tests_properties(test_pe_vector_cfr PROPERTIES LABELS "solver;solver-v3;vec03;vec08")
 

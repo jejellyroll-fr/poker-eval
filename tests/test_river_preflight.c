@@ -1,5 +1,6 @@
 #include <poker_eval/solver/pe_river_preflight.h>
 #include <poker_eval/solver/pe_storage.h>
+#include <poker_eval/solver/pe_plo4_mass_index.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_traversal.h>
 #include <stdio.h>
@@ -220,6 +221,16 @@ int main(void)
     plan.precision = PE_PREC_MIXED;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     plan.precision = PE_PREC_ADAPTIVE;
-    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    {
+        uint64_t small, large;
+        CHECK(pe_storage_reserved_estimate(8, 32, PE_PREC_F64, 2, &small) == 0);
+        CHECK(pe_storage_reserved_estimate(8, 32, PE_PREC_ADAPTIVE, 2, &large) == 0 && large > small);
+        CHECK(pe_storage_reserved_estimate(UINT64_MAX, 32, PE_PREC_ADAPTIVE, 2, &large) != 0);
+        CHECK(pe_plo4_mass_index_estimate(1, &small) == 0);
+        CHECK(pe_plo4_mass_index_estimate(32, &large) == 0 && large > small);
+        CHECK(pe_plo4_mass_index_estimate(SIZE_MAX, &large) != 0);
+        CHECK(pe_plo4_mass_index_estimate(0, &large) != 0);
+    }
     return 0;
 }

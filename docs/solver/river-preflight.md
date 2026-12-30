@@ -18,9 +18,9 @@ betting rules, stack limits and rounding configured for the tree.
 The hash identifies the betting tree and model. Actions and combo-weighted
 slots are exact for the constructed tree. `plan` contains the existing
 rectangular storage and scratch estimate, which can differ from actual storage
-capacity and process RSS. The preflight accounts for minimum storage capacity
-and hash-map sizing. Mixed and adaptive precision currently yield an indeterminate
-result. The estimate is not a certified upper bound. The additional
+capacity and process RSS. The preflight accounts for minimum storage capacity,
+hash-map sizing and conservative adaptive promotion storage. The estimate is
+not a certified upper bound. The additional
 thread scratch, locked strategy, terminal and device allocations are supplied
 by the caller in bytes. Use `UINT64_MAX` for an unknown allocation. Checkpoint
 disk bytes are reported separately and are not charged to RAM. An absent
@@ -48,9 +48,38 @@ storage with storage counters and print process peak RSS separately. RSS is a
 process high-water mark and includes unrelated allocations. A deliberately
 underdeclared full-tree solve also verifies the runtime budget stop.
 
-## Blocking integration follow-up
+## PLO4 lane A
 
-Studio does not yet invoke preflight. Before enabling large river solves in
-Studio, wire the same resolved plan and betting configuration into this API,
-display the report before allocation, and block execution for exceeds or
-indeterminate verdicts until the user selects a supported configuration.
+The versioned river tree in the lane A driver supports a dry run and an
+optional budget gate using the same tree and range widths as the solve.
+The estimate includes the cached blocker index when selected, the full-tree
+update batch and a conservative allowance for traversal workspace. Passing
+`--frozen-strategy PATH` also charges the resident profile. With
+`--preflight-only`, the profile path is used only to declare that allocation.
+The budget
+also enables the solver's iteration-boundary memory guard.
+
+```sh
+pe-plo4-lane-a --bet-fractions 0.5 --raise-fractions none --combos 32 --preflight-only
+pe-plo4-lane-a --bet-fractions 0.5 --raise-fractions none --combos 32 --preflight-host-bytes 100000000
+```
+
+Dry runs emit a JSON report. A refused solve exits before writing the tree
+manifest or creating the solver. Estimates exclude unrelated process memory.
+
+## Studio integration follow-up
+
+Studio offers a bounded river fixture preview in Solver Setup. Select Hold'em
+or PLO4, enter the combo count per seat, host budget in bytes and comma-separated
+bet and raise fractions, then select **Preview river fixture**. The report uses
+the selected precision and the fixture's pot of 20, stacks of 80 and blind
+of 2. Additional allocations default to zero. A zero budget is unlimited.
+The detailed report appears in the status view. Preview never starts a solve.
+
+Studio currently launches the general sampled preflop solver. Its imported
+trees do not match the bounded full-vector river model. A matching preflight
+for that backend is still needed before Studio can display and enforce a
+reliable estimate for those solves. The fixture preview must not be used as
+a budget for an imported sampled solve.
+
+Mixed precision remains unsupported by the storage backend and produces an indeterminate verdict.

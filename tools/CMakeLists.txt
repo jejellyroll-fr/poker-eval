@@ -264,6 +264,7 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
         elseif(APPLE)
             target_link_libraries(poker-eval-studio PRIVATE
                 "-framework Cocoa"
+                "-framework WebKit"
                 "-framework UniformTypeIdentifiers")
         elseif(UNIX)
             find_package(Threads REQUIRED)

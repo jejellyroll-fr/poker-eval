@@ -44,14 +44,17 @@ def tree(street=0, actor=0, checks=0, owed=0, pot=10, spent=(0, 0), history=()):
     return ("decision", actor, street, history, ("check", "bet_pot"), (check, bet))
 
 
-def deals_for(turns=None, rivers=None):
+def deals_for(turns=None, rivers=None, hands=None):
+    hands = HANDS if hands is None else hands
+    if len(hands) != 2 or any(len(seat) != 2 for seat in hands):
+        raise ValueError("two hands per seat required")
     for subset in (turns, rivers):
         if subset is not None and (not subset or len(set(subset)) != len(subset)
                                    or any(c not in DECK for c in subset)):
             raise ValueError("invalid public card subset")
     deals = []
     for i, j in product(range(2), repeat=2):
-        dead = set((*FLOP, *HANDS[0][i], *HANDS[1][j]))
+        dead = set((*FLOP, *hands[0][i], *hands[1][j]))
         if len(dead) != 11:
             raise ValueError("overlapping private cards")
         ts = [c for c in (turns or DECK) if c not in dead]
@@ -63,7 +66,7 @@ def deals_for(turns=None, rivers=None):
                 raise ValueError("no legal river")
             weight = 1 / (4 * len(ts) * len(rs))
             for r in rs:
-                deals.append((i, j, t, r, float(shares(HANDS[0][i], HANDS[1][j],
+                deals.append((i, j, t, r, float(shares(hands[0][i], hands[1][j],
                                                         (*FLOP, t, r))), weight))
     return deals
 

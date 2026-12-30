@@ -219,7 +219,8 @@ uint64_t pe_storage_slot_count(const pe_storage_t *storage);
 size_t pe_storage_bytes(const pe_storage_t *storage);
 
 /* Estimate reserved dense storage capacity without allocating value arrays.
-   Returns -1 on overflow or unsupported adaptive precision. Decoded spans are
+   Returns -1 on overflow or invalid arguments. Adaptive promotion is bounded
+   conservatively. Decoded spans are
    accounted separately by the execution plan. */
 int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
                                  pe_precision_mode_t precision, uint32_t arrays,
