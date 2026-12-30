@@ -3,7 +3,9 @@
  * PLO4 high, zero rake, 10 BB pot with 5 BB sunk per seat and 100 BB
  * remaining stacks. Checks, pot bets, calls, folds and one river pot raise
  * are offered when legal. The two turn and two river cards are restricted
- * ordered runouts, uniform conditional on the fixed private ranges.
+ * ordered runouts, uniform conditional on the fixed private ranges. A second
+ * fixture excludes one overlapping private pair and renormalizes the prior
+ * over the three legal pairs.
  * Values are net BB from the initial contribution baseline.
  *
  * This test creates fresh storage for each flop solve. Persistent checkpoint
@@ -21,6 +23,7 @@
 #include <string.h>
 
 static int failures;
+static int blocked_fixture;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -118,7 +121,14 @@ static const void *chance_step(const void *s,int a,void *u)
 static int actor(const void *s,void *u) { (void)u;return ((const node*)s)->actor; }
 static uint64_t key(const void *s,void *u) { (void)u;return (uint64_t)(((const node*)s)-nodes)+1; }
 static int compatible(const void *s,uint8_t p,pe_combo_id_t i,uint8_t q,pe_combo_id_t j,void *u)
-{ (void)s;(void)p;(void)i;(void)q;(void)j;(void)u;return 1; }
+{
+    (void)s;(void)u;
+    if (p==q) return i==j;
+    if (i>=2 || j>=2) return -1;
+    for (int a=0;a<4;++a) for (int b=0;b<4;++b)
+        if (!strcmp(hands[p][i][a],hands[q][j][b])) return 0;
+    return 1;
+}
 static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
                     uint8_t players,void *u)
 {
@@ -127,6 +137,7 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
     for (int p=0;p<2;++p) for (int i=0;i<2;++i) {
         double mass=0,val=0;
         for (int j=0;j<2;++j) {
+            if (!compatible(s,p,i,1-p,j,NULL)) continue;
             double w=reach[1-p].v[j];
             double sh=n->winner>=0?(n->winner==0?1:0):
                 shares[n->t][n->r][p==0?i:j][p==0?j:i];
@@ -174,8 +185,16 @@ static double value(const node *n,int hero,int hand,const double w[2],int respon
 }
 static double measure(const node *root,int hero,int response,int mode)
 {
-    const double w[2]={.5,.5};
-    return .5*(value(root,hero,0,w,response,mode)+value(root,hero,1,w,response,mode));
+    double v=0, total=0;
+    for (int i=0;i<2;++i) for (int j=0;j<2;++j)
+        total+=compatible(root,hero,i,1-hero,j,NULL)>0;
+    for (int i=0;i<2;++i) {
+        double w[2];
+        for (int j=0;j<2;++j)
+            w[j]=compatible(root,hero,i,1-hero,j,NULL)>0 ? 1./total : 0.;
+        v+=value(root,hero,i,w,response,mode);
+    }
+    return v;
 }
 static uint64_t fixture_digest(void)
 {
@@ -299,9 +318,14 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     }
     CHECK(root_updated,"unlocked ancestor updated");
     const double expected[3]={-5,-7.5,-5};
-    CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
+    /* The blocked A/B values are independently computed by
+       research.node_lock_wave1.plo4_native_blockers_reference. */
+    if (blocked_fixture && mode<2)
+        CHECK(fabs(ev-(mode==0?-5.:-8.))<=.021,"blocked root versus sequence-form reference");
+    else if (!blocked_fixture)
+        CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
     last_ev=ev;
-    if (mode<2) {
+    if (mode<2 && !blocked_fixture) {
         const node *turn_chance=root->child[0]->child[0];
         CHECK(turn_chance->kind==1,"turn chance after flop checks");
         for (int t=0;t<2;++t) {
@@ -315,7 +339,11 @@ static int solve(pe_vector_game_t game,node *root,int mode)
             printf("mode %c turn %s after checks EV %.9f BB\n",'A'+mode,board[3+t],turn_ev);
         }
     }
-    const double prior[2][2]={{.25,.25},{.25,.25}};
+    double prior[2][2], total=0;
+    for (int i=0;i<2;++i) for (int j=0;j<2;++j)
+        total+=compatible(root,0,i,1,j,NULL)>0;
+    for (int i=0;i<2;++i) for (int j=0;j<2;++j)
+        prior[i][j]=compatible(root,0,i,1,j,NULL)>0 ? 1./total : 0.;
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
     if (mode==1) CHECK(mass>.4,"locked path reached");
@@ -330,19 +358,26 @@ done:
     store->destroy(storage);
     return !ok;
 }
-int main(void)
+static int init_shares(void)
 {
-    pe_vector_game_t game={0};
+    memset(shares,0,sizeof(shares));
     for (int t=0;t<2;++t) for (int r=0;r<2;++r) {
         const char *b[]={board[0],board[1],board[2],board[3+t],board[5+r]};
         StdDeck_CardMask bm=mask(b,5);
         for (int i=0;i<2;++i) for (int j=0;j<2;++j) {
             HandVal x,y;
+            if (!compatible(NULL,0,i,1,j,NULL)) continue;
             if (StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x) ||
                 StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y)) return 1;
             shares[t][r][i][j]=x>y?1:x<y?0:.5;
         }
     }
+    return 0;
+}
+int main(void)
+{
+    pe_vector_game_t game={0};
+    if (init_shares()) return 1;
     node *root=build(0,0,0,0,10,0,0,0,0,0,0);
     int targets=0, raises=0;
     for (int i=0;i<used;++i) {
@@ -363,5 +398,17 @@ int main(void)
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"native convergence");
     CHECK(!solve(game,root,0),"fresh baseline rerun");
     CHECK(fabs(last_ev+5)<=.021,"baseline remains unchanged after locked solves");
+    /* A second fixture excludes the Ah collision in one of four pairs.
+       Both seats retain two private hands, with uniform mass per legal pair. */
+    blocked_fixture=1;
+    hands[1][1][0]="Ah"; hands[1][1][1]="As";
+    hands[1][1][2]="8d"; hands[1][1][3]="4c";
+    CHECK(!compatible(NULL,0,0,1,1,NULL) && compatible(NULL,0,1,1,1,NULL),
+          "blocked fixture collision");
+    if (init_shares()) return 1;
+    CHECK(fixture_digest()==UINT64_C(0x08ab395e54d2ec6e),"blocked fixture digest");
+    printf("{\"blocked_fixture_fnv1a64\":\"%016" PRIx64 "\","
+           "\"compatible_pairs\":3,\"ordered_deals\":12}\n",fixture_digest());
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"blocked native convergence");
     return failures?1:0;
 }
