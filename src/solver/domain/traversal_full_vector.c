@@ -430,6 +430,104 @@ int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
     return 0;
 }
 
+int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
+                                     const double *policy, size_t length)
+{
+    const pe_storage_ops_t *store;
+    pe_infoset_id_t target;
+    pe_combo_count_t combos;
+    uint16_t actions;
+    double *copy = NULL, *locked = NULL;
+    size_t slots, count;
+    /* A lock changes the value of every ancestor. Without a dependency
+       graph, restarting all stored history is the conservative boundary. */
+    const pe_value_array_t history[] = {
+        PE_VALUES_REGRET, PE_VALUES_AVERAGE, PE_VALUES_CURRENT,
+        PE_VALUES_PREDICTION, PE_VALUES_ALGORITHM_STATE
+    };
+    if (!ctx || !ctx->initialized || !ctx->storage || !ctx->storage_self)
+        return -1;
+    store = ctx->storage;
+    if (!store->find || !store->shape || !store->count || !store->values ||
+        !store->values_const || !store->set_flags || !store->get_flags ||
+        !pe_storage_serves(store, PE_VALUES_LOCKED))
+        return -1;
+    target = store->find(ctx->storage_self, key);
+    if (target == PE_INFOSET_ID_INVALID ||
+        store->shape(ctx->storage_self, target, &actions, &combos, NULL) ||
+        !actions || !combos || (size_t)actions > SIZE_MAX / (size_t)combos)
+        return -1;
+    slots = (size_t)actions * combos;
+    if ((!policy && length) || (policy && length != slots) ||
+        slots > SIZE_MAX / sizeof(double))
+        return -1;
+    if (policy)
+    {
+        for (pe_combo_id_t c = 0; c < combos; ++c)
+        {
+            double sum = 0.0;
+            for (uint16_t a = 0; a < actions; ++a)
+            {
+                double p = policy[(size_t)a * combos + c];
+                if (!pe_finite_double(p) || p < 0.0 || p > 1.0)
+                    return -1;
+                sum += p;
+            }
+            if (fabs(sum - 1.0) > 1e-9)
+                return -1;
+        }
+        /* The caller may have supplied a span from this storage. */
+        copy = (double *)malloc(slots * sizeof(*copy));
+        if (!copy)
+            return -1;
+        memcpy(copy, policy, slots * sizeof(*copy));
+        {
+            size_t actual = 0;
+            locked = store->values(ctx->storage_self, target, PE_VALUES_LOCKED, &actual);
+            if (!locked || actual != slots)
+                goto fail;
+        }
+    }
+
+    count = store->count(ctx->storage_self);
+    if (count > UINT32_MAX)
+        goto fail;
+    /* Materialize and validate all existing spans before changing history.
+       No resolve calls occur, so port spans remain valid. */
+    for (size_t i = 0; i < count; ++i)
+        for (size_t j = 0; j < sizeof(history) / sizeof(history[0]); ++j)
+        {
+            size_t n = 0;
+            if (pe_storage_serves(store, history[j]) &&
+                store->values_const(ctx->storage_self, (pe_infoset_id_t)i, history[j], &n) &&
+                !store->values(ctx->storage_self, (pe_infoset_id_t)i, history[j], &n))
+                goto fail;
+        }
+    if (store->set_flags(ctx->storage_self, target,
+                         policy ? PE_INFOSET_LOCKED : 0u,
+                         policy ? 0u : PE_INFOSET_LOCKED))
+        goto fail;
+    if (copy)
+        memcpy(locked, copy, slots * sizeof(*copy));
+    for (size_t i = 0; i < count; ++i)
+        for (size_t j = 0; j < sizeof(history) / sizeof(history[0]); ++j)
+        {
+            size_t n = 0;
+            if (pe_storage_serves(store, history[j]) &&
+                store->values_const(ctx->storage_self, (pe_infoset_id_t)i, history[j], &n))
+            {
+                double *span = store->values(ctx->storage_self, (pe_infoset_id_t)i, history[j], &n);
+                memset(span, 0, n * sizeof(*span));
+            }
+        }
+    ctx->iteration = 0;
+    free(copy);
+    return 0;
+fail:
+    free(copy);
+    return -1;
+}
+
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx)
 {
     unsigned p;
@@ -671,14 +769,22 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                 column_sums[combo] += probability;
             }
         for (pe_combo_id_t combo = 0u; combo < game->combo_count; ++combo)
-            if (!pe_finite_double(column_sums[combo]) ||
-                fabs(column_sums[combo] - 1.0) > 1e-9)
+        {
+            /* Compact storage can round each probability independently.
+               Accept only a bounded quantization residual, then normalize
+               the working policy so reach remains a probability. */
+            double tolerance = fmin(1e-3, 1e-9 + (double)actions * 2e-5);
+            if (!pe_finite_double(column_sums[combo]) || column_sums[combo] <= 0.0 ||
+                fabs(column_sums[combo] - 1.0) > tolerance)
             {
                 free(column_sums);
                 free(strategies);
                 free(child_values);
                 return -1;
             }
+            for (uint16_t action = 0u; action < actions; ++action)
+                strategies[(size_t)action * game->combo_count + combo] /= column_sums[combo];
+        }
         free(column_sums);
     }
 

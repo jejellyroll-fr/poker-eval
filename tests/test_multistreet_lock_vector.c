@@ -357,17 +357,6 @@ static int iterate(pe_traversal_ctx_t *ctx, const pe_storage_ops_t *store,
     pe_update_batch_destroy(&batch);
     return rc;
 }
-static void clear_profile_history(const pe_storage_ops_t *store, void *storage)
-{
-    for (int s = FLOP; s <= RESPONSE; ++s) {
-        pe_infoset_id_t id = store->find(storage, (uint64_t)(100 + s));
-        if (id == PE_INFOSET_ID_INVALID) continue;
-        double *r = store->values(storage, id, PE_VALUES_REGRET, NULL);
-        double *a = store->values(storage, id, PE_VALUES_AVERAGE, NULL);
-        if (r) r[0] = r[1] = 0.0;
-        if (a) a[0] = a[1] = 0.0;
-    }
-}
 static void check_resume(void)
 {
     const pe_storage_ops_t *store = pe_storage_ram_ops();
@@ -423,7 +412,28 @@ static void check_resume(void)
               fabs(history[0] / (history[0] + history[1]) - f.fold) > 0.1,
               "fixture failed to expose historical lock average");
     }
-    clear_profile_history(store, storage);
+    {
+        const double invalid[2] = {0.8, 0.8};
+        const double policy[2] = {0.8, 0.2};
+        const double *before = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
+        double saved = before ? before[0] : 0.0;
+        CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, invalid, 2u) != 0,
+              "invalid policy accepted");
+        CHECK(pe_traversal_set_lock_and_reset(&ctx, 999u, policy, 2u) != 0,
+              "missing infoset accepted");
+        before = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
+        CHECK(before && NEAR(before[0], saved), "invalid change altered history");
+        CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, policy, 2u) == 0,
+              "lock and invalidate history");
+        CHECK(ctx.iteration == 0u, "context iteration was not reset");
+        for (int s = FLOP; s <= RESPONSE; ++s) {
+            pe_infoset_id_t id = store->find(storage, (uint64_t)(100 + s));
+            const double *r = store->values_const(storage, id, PE_VALUES_REGRET, NULL);
+            const double *a = store->values_const(storage, id, PE_VALUES_AVERAGE, NULL);
+            CHECK(r && a && r[0] == 0 && r[1] == 0 && a[0] == 0 && a[1] == 0,
+                  "history survived at street %d", s);
+        }
+    }
     const double *cleared = store->values_const(storage, flop, PE_VALUES_AVERAGE, NULL);
     CHECK(cleared && cleared[0] == 0.0 && cleared[1] == 0.0, "stale average survived reset");
     CHECK(iterate(&ctx, store, storage, 1u, 1000u) == 0, "re-solve from flop");
@@ -484,9 +494,9 @@ static void check_resume(void)
             CHECK(x && y && NEAR(x[0], y[0]) && NEAR(x[1], y[1]), "resume differs street %d", s);
         }
     }
-    CHECK(store->set_flags(restored, store->find(restored, 103u), 0u, PE_INFOSET_LOCKED) == 0,
-          "unlock");
-    CHECK(iterate(&restored_ctx, store, restored, 1002u, 1u) == 0, "unlocked iteration");
+    CHECK(pe_traversal_set_lock_and_reset(&restored_ctx, 103u, NULL, 0u) == 0,
+          "unlock and reset");
+    CHECK(iterate(&restored_ctx, store, restored, 1u, 1u) == 0, "unlocked iteration");
     rr = store->values_const(restored, store->find(restored, 103u), PE_VALUES_REGRET, NULL);
     CHECK(rr && (fabs(rr[0]) > 1e-9 || fabs(rr[1]) > 1e-9), "unlock did not resume regret");
     {
@@ -507,6 +517,73 @@ done:
     if (restored) store->destroy(restored);
     remove(path);
 }
+
+static void check_combo_reset(pe_precision_mode_t precision)
+{
+    const pe_storage_ops_t *store = pe_storage_ram_ops();
+    fixture_t f = {0};
+    pe_vector_game_t game = game_for(&f);
+    pe_traversal_ctx_t ctx = {0};
+    void *storage = NULL;
+    game.combo_count = 2;
+    CHECK(store->create_configured &&
+          store->create_configured(&storage, 2u, precision, 1e-6) == 0,
+          "combo storage");
+    if (!storage) return;
+    pe_infoset_id_t first = store->resolve(storage, 103u, 2u, 2u, PE_STREET_UNKNOWN);
+    pe_infoset_id_t other = store->resolve(storage, 202u, 2u, 2u, PE_STREET_UNKNOWN);
+    CHECK(first != PE_INFOSET_ID_INVALID && other != PE_INFOSET_ID_INVALID, "combo ids");
+    if (first == PE_INFOSET_ID_INVALID || other == PE_INFOSET_ID_INVALID) goto done;
+    {
+        double *v = store->values(storage, other, PE_VALUES_LOCKED, NULL);
+        CHECK(v != NULL, "other lock span");
+        if (!v) goto done;
+        v[0] = 0.1; v[1] = 0.3; v[2] = 0.9; v[3] = 0.7;
+        CHECK(store->set_flags(storage, other, PE_INFOSET_LOCKED, 0u) == 0, "other lock");
+        for (int which = PE_VALUES_REGRET; which <= PE_VALUES_AVERAGE; ++which) {
+            double *h = store->values(storage, first, (pe_value_array_t)which, NULL);
+            CHECK(h != NULL, "history span");
+            if (h) for (int i = 0; i < 4; ++i) h[i] = i + 1.0;
+        }
+    }
+    CHECK(pe_traversal_ctx_init(&ctx, &game) == 0, "combo context");
+    if (!ctx.initialized) goto done;
+    CHECK(pe_traversal_ctx_set_storage(&ctx, store, storage) == 0, "combo attach");
+    {
+        const double policy[] = {0.8, 0.2, 0.2, 0.8};
+        const double invalid[] = {0.8, 0.2, 0.2, 0.7};
+        CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, invalid, 4u) != 0,
+              "invalid combo row accepted");
+        CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, policy, 4u) == 0,
+              "combo lock reset");
+        if (store->drop_recomputable)
+            CHECK(store->drop_recomputable(storage, -1) == 0, "flush compact storage");
+        const double *v = store->values_const(storage, first, PE_VALUES_LOCKED, NULL);
+        const double *w = store->values_const(storage, other, PE_VALUES_LOCKED, NULL);
+        CHECK(v && fabs(v[0] - 0.8) < 1e-3 && fabs(v[1] - 0.2) < 1e-3 &&
+              fabs(v[2] - 0.2) < 1e-3 && fabs(v[3] - 0.8) < 1e-3, "combo policy");
+        CHECK(w && fabs(w[0] - 0.1) < 1e-3 && fabs(w[1] - 0.3) < 1e-3 &&
+              fabs(w[2] - 0.9) < 1e-3 && fabs(w[3] - 0.7) < 1e-3, "other policy changed");
+        CHECK(v && fabs(v[0] + v[2] - 1) <= 1e-3 &&
+              fabs(v[1] + v[3] - 1) <= 1e-3, "flushed lock exceeds precision bound");
+        for (int which = PE_VALUES_REGRET; which <= PE_VALUES_AVERAGE; ++which) {
+            const double *h = store->values_const(storage, first, (pe_value_array_t)which, NULL);
+            CHECK(h && h[0] == 0 && h[1] == 0 && h[2] == 0 && h[3] == 0,
+                  "combo history survived");
+        }
+        {
+            const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+            pe_update_batch_t batch = {0};
+            CHECK(ops->begin_iteration(&ctx, 1u) == 0 &&
+                  ops->run_iteration(&ctx, &batch) == 0 &&
+                  ops->end_iteration(&ctx, 1u) == 0, "flushed lock traversal");
+            pe_update_batch_destroy(&batch);
+        }
+    }
+done:
+    pe_traversal_ctx_destroy(&ctx);
+    store->destroy(storage);
+}
 int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
@@ -514,6 +591,10 @@ int main(void)
     check_mutated_propagation();
     check_unreachable_lock();
     check_resume();
+    check_combo_reset(PE_PREC_F64);
+    check_combo_reset(PE_PREC_F32);
+    check_combo_reset(PE_PREC_FIXED16);
+    check_combo_reset(PE_PREC_ADAPTIVE);
     if (failures) { fprintf(stderr, "%d failures\n", failures); return 1; }
     puts("multistreet lock vector: thresholds, reach, regrets and resume passed");
     return 0;
