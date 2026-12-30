@@ -1381,12 +1381,6 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
             return 0;
         }
     }
-    if (preflight_identity(config, plan, out->tree_hash, out->estimate_hash))
-    {
-        pe_plo4_river_tree_free(&tree);
-        out->reason = "cannot allocate estimate identity";
-        return 0;
-    }
     for (i = 0u; i < tree.node_count; ++i)
     {
         const pe_plo4_river_tree_node_t *node = &tree.nodes[i];
@@ -1466,6 +1460,11 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
         if (preflight_add(&total, out->device_peak_bytes)) return 0;
     }
     out->budgeted_host_bytes = total;
+    if (preflight_identity(config, plan, out->tree_hash, out->estimate_hash))
+    {
+        out->reason = "cannot allocate estimate identity";
+        return 0;
+    }
     out->verdict = ((config->host_budget_bytes && total > config->host_budget_bytes) ||
                     (config->device_budget_bytes &&
                      out->device_peak_bytes > config->device_budget_bytes))

@@ -50,6 +50,7 @@ class RiverPreflightCliTests(unittest.TestCase):
                 result, report = self.run_cli(*args)
                 self.assertEqual(result.returncode, 3, result.stderr)
                 self.assertEqual(report["verdict"], "indeterminate")
+                self.assertEqual(report["estimate_hash"], "")
 
     def test_unified_memory_counts_shared_allocation_once(self):
         args = ("--device", "metal", "--device-available", 1, "--unified", 1,
@@ -89,6 +90,7 @@ class RiverPreflightCliTests(unittest.TestCase):
         result, collapsed = self.run_cli(*args, "--raise", 1)
         self.assertEqual(result.returncode, 3)
         self.assertEqual(collapsed["verdict"], "indeterminate")
+        self.assertEqual(collapsed["estimate_hash"], "")
 
     def test_adaptive_gpu_rejected_by_plan_validation(self):
         result, report = self.run_cli("--precision", "adaptive", "--device", "metal",
