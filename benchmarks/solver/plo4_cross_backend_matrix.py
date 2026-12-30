@@ -1302,12 +1302,22 @@ def execute_cell(
             peak_rss = float(process_peak_rss)
             peak_rss_source = "windows_psapi"
         storage = _dict_number(metrics.get("storage_bytes"))
+        sampled_peak = _dict_number(metrics.get("sampled_peak_storage_bytes"))
+        if sampled_peak is not None and (
+                storage is None or sampled_peak < storage or
+                metrics.get("storage_peak_scope") != "exact_br_checkpoints_and_final"):
+            invalid.append(f"invalid_sampled_storage_peak:{label}")
         budget_bytes = options.memory_budget_mib * 1024.0 * 1024.0
         if peak_rss is None:
             invalid.append(f"missing_peak_rss:{label}")
         elif peak_rss > budget_bytes:
             invalid.append(
                 f"memory_budget_exceeded:peak_rss={peak_rss:.0f},"
+                f"budget={budget_bytes:.0f}:{label}"
+            )
+        if sampled_peak is not None and sampled_peak > budget_bytes:
+            invalid.append(
+                f"memory_budget_exceeded:sampled_storage={sampled_peak:.0f},"
                 f"budget={budget_bytes:.0f}:{label}"
             )
         if storage is not None and storage > budget_bytes:
@@ -1348,6 +1358,8 @@ def execute_cell(
             "precision": report.get("precision"),
             "infosets": metrics.get("infosets"),
             "storage_bytes": storage,
+            "sampled_peak_storage_bytes": sampled_peak,
+            "storage_peak_scope": metrics.get("storage_peak_scope"),
             "storage_memory": metrics.get("storage_memory"),
             "peak_rss_bytes": peak_rss,
             "peak_rss_source": peak_rss_source,
@@ -1510,6 +1522,9 @@ def execute_cell(
         ),
         "peak_rss_bytes": stats([r.get("peak_rss_bytes") for r in lane_runs]),
         "storage_bytes": stats([r.get("storage_bytes") for r in lane_runs]),
+        "sampled_peak_storage_bytes": stats(
+            [r.get("sampled_peak_storage_bytes") for r in lane_runs]
+        ),
         "device_allocation_bytes": None,
         "transfer_bytes": 0,
         "synchronization_seconds": 0.0,
