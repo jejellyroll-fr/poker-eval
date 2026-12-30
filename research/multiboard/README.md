@@ -99,3 +99,17 @@ The context must remain at its original address while the game is in use.
 with independent pure-policy enumeration and exercises sampled traversal.
 This port covers the bounded HU flop game. General multiway and multi-street
 solver integration remain open.
+
+## Multiway smoke
+
+```sh
+python3 research/multiboard/multiway_smoke.py research/multiboard/multiway-smoke-v1.json
+```
+
+The smoke evaluates a uniform check/jam, fold/call profile on the supplied
+joint deals. It enumerates each player's pure deviations while keeping other
+players' policies fixed. Information sets use the acting seat's private cards
+and public action history. Results are net chips and per-player unilateral
+gains. The fixture fixes the future boards as hidden chance outcomes and
+forces check-through after the flop. The work is capped by policy and node
+budgets. This finite smoke gives no full-game equilibrium guarantee.
