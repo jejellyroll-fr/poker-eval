@@ -66,6 +66,7 @@ static node *close_street(int street,double pot,double a,double b,int t,int r)
 {
     node *n=alloc_node();
     n->street=street; n->t=t; n->r=r;
+    n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     if (street==2) {
         n->kind=2; n->winner=-1; n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     } else {
@@ -395,6 +396,46 @@ static int init_shares(void)
     }
     return 0;
 }
+
+static void check_pot_raise_prices(const node *root)
+{
+    const node *street=root;
+    for (int s=0;s<3;++s) {
+        /* Starting from a 10 BB pot, bet 10, raise by adding 40,
+           then call the remaining 30. The resulting pot is 90. */
+        CHECK(street && street->kind==0 && street->street==s,"street start");
+        if (!street || street->kind!=0) return;
+        const node *response=street->child[include_half?2:1];
+        CHECK(response && response->count==3,"pot raise available");
+        if (!response || response->count!=3) return;
+        const node *call=response->child[2];
+        CHECK(call && call->count==2,"call facing raise");
+        if (!call || call->count!=2) return;
+        const node *closed=call->child[1];
+        CHECK(closed && fabs(closed->pot-90.)<1e-12 &&
+              fabs(closed->spent[0]-40.)<1e-12 &&
+              fabs(closed->spent[1]-40.)<1e-12,"pot raise price");
+        if (include_half) {
+            const node *half=street->child[1];
+            CHECK(half && half->count==3,"half-pot raise available");
+            if (!half || half->count!=3) return;
+            const node *half_call=half->child[2];
+            CHECK(half_call && half_call->count==2,"call facing half-pot raise");
+            if (!half_call || half_call->count!=2) return;
+            const node *half_closed=half_call->child[1];
+            CHECK(half_closed && fabs(half_closed->pot-60.)<1e-12 &&
+                  fabs(half_closed->spent[0]-25.)<1e-12 &&
+                  fabs(half_closed->spent[1]-25.)<1e-12,"half-pot raise price");
+        }
+        if (s<2) {
+            const node *second=street->child[0];
+            const node *chance=second->child[0];
+            CHECK(chance && chance->kind==1,"check-through chance");
+            if (!chance || chance->kind!=1) return;
+            street=chance->child[0];
+        }
+    }
+}
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -445,6 +486,7 @@ int main(void)
             ++street_raises[nodes[i].street];
     CHECK(street_raises[0]>0 && street_raises[1]>0 && street_raises[2]>0,
           "missing legal raise on a street");
+    check_pot_raise_prices(root);
     CHECK(fixture_digest()==UINT64_C(0x34a6cab12d375cde),"all-street fixture digest");
     printf("{\"all_street_fixture_fnv1a64\":\"%016" PRIx64 "\","
            "\"raise_nodes\":[%d,%d,%d],\"ordered_deals\":12}\n",
@@ -460,6 +502,7 @@ int main(void)
         if (nodes[i].kind==0 && nodes[i].count==3 && nodes[i].child[0]->kind!=2)
             ++three_way_bets;
     CHECK(three_way_bets>0,"missing half-pot and pot choices");
+    check_pot_raise_prices(root);
     CHECK(fixture_digest()==UINT64_C(0xe026e947e2f17b29),"multi-size fixture digest");
     printf("{\"multi_size_fixture_fnv1a64\":\"%016" PRIx64 "\","
            "\"three_way_bet_nodes\":%d}\n",fixture_digest(),three_way_bets);
