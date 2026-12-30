@@ -7,6 +7,7 @@ This is a finite research game, not a certificate for the native backend.
 import argparse
 import hashlib
 import json
+import math
 from itertools import product
 from pathlib import Path
 
@@ -39,8 +40,8 @@ def private_pairs(hands=HANDS, weights=WEIGHTS):
              if not set(hands[0][i]).intersection(hands[1][j])
              and weights[0][i] * weights[1][j] > 0]
     total = sum(w for _, _, w in pairs)
-    if not total:
-        raise ValueError("no compatible private pairs")
+    if not total or not math.isfinite(total):
+        raise ValueError("no finite compatible private mass")
     return [(i, j, w / total) for i, j, w in pairs]
 
 
@@ -75,6 +76,8 @@ def solve(turns=None, rivers=None, tolerance=.02, iterations=5000, exact=False,
           lock_turn="2d"):
     import numpy as np
 
+    if not math.isfinite(tolerance) or tolerance <= 0 or iterations < 1:
+        raise ValueError("positive finite tolerance and iteration limit required")
     if lock_turn not in ("2d", "any"):
         raise ValueError("invalid lock turn")
 
@@ -171,6 +174,8 @@ if __name__ == "__main__":
     turns, rivers = (("2d", "2s", "Kc"), ("3d", "3s", "As")) if args.restricted else (None, None)
     result = solve(turns, rivers, iterations=args.iterations, exact=args.exact,
                    lock_turn=args.lock_turn)
+    result["status"] = "ok" if result["converged"] else "unconverged"
     with args.output.open("x") as out:
         json.dump(result, out, sort_keys=True, indent=2)
         out.write("\n")
+    raise SystemExit(0 if result["converged"] else 2)

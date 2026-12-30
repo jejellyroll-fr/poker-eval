@@ -15,7 +15,15 @@ class BlockedLockTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             private_pairs(weights=((float("nan"), 1), (1, 1)))
         with self.assertRaises(ValueError):
+            private_pairs(weights=((1e308, 1), (1e308, 1)))
+        with self.assertRaises(ValueError):
             weighted_deals(turns=("2d", "2d"))
+
+    def test_invalid_solve_limits_rejected(self):
+        for tolerance, iterations in ((float("nan"), 1), (float("inf"), 1), (0., 1), (.02, 0)):
+            with self.subTest(tolerance=tolerance, iterations=iterations):
+                with self.assertRaises(ValueError):
+                    solve(tolerance=tolerance, iterations=iterations)
 
     def test_full_public_support_and_conditional_weights(self):
         deals = weighted_deals()
