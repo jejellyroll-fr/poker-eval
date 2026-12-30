@@ -14,29 +14,28 @@ the two combo weights and conditioned on card compatibility. The independent
 certifier checks the tree, ranges, strategy identity and joint mass.
 
 Each checkpoint is a fresh solve from zero at 100, 250, 500 or 1,000
-iterations. HS-DCFR(30) uses a fixed horizon of 1,000. The end-to-end time
-includes the solver process, its internal BR measurements, artifact export
-and the separate certification process. The matched-wall table selects the
-latest measured checkpoint fitting each budget, without interpolation.
+iterations. HS-DCFR(30) uses a fixed horizon of 1,000. Matched-wall budgets
+select the latest checkpoint whose solve process fits the budget. This time
+includes internal BR and artifact export. Independent certification time is
+reported separately. The summary records native solve and BR seconds,
+process times, peak RSS, range sizes and legal joint mass per checkpoint.
 Unavailable checkpoints and unreached targets remain explicit. Times are
 host-specific. The summary records the host, source revision and binary hashes.
 
 ## Results
 
 All 108 frozen profiles were independently certified. No run reached 0.1%,
-0.01% or 0.005% of the initial pot by 1,000 iterations. Median certified
-exploitability at 1,000 iterations, as a percentage of the initial pot,
-was as follows.
+0.01% or 0.005% of the initial pot by 1,000 iterations. The table gives
+median certified exploitability in percent of the initial pot, followed by
+the minimum and maximum across the three seeded range samples.
 
 | Board | CFR | DCFR | HS-DCFR(30) |
 | --- | ---: | ---: | ---: |
-| K9 | 3.788 | 3.231 | 3.321 |
-| A7 | 5.344 | 5.360 | 5.370 |
-| QJ | 3.618 | 3.056 | 3.129 |
+| K9 | 3.788 [2.902, 5.878] | 3.231 [2.658, 5.704] | 3.321 [2.616, 5.865] |
+| A7 | 5.344 [4.797, 5.390] | 5.360 [5.263, 5.531] | 5.370 [5.316, 5.573] |
+| QJ | 3.618 [2.261, 3.708] | 3.056 [2.668, 3.696] | 3.129 [2.758, 3.786] |
 
-These are medians over three different range samples. The native lane
-reported peak RSS between 8.31 and 8.50 MiB. The archive retains solve and
-BR time, certification process time, and the complete quality measurements.
+Per-seed quality values and checkpoint costs are in `summary.json`.
 The results certify each declared finite game only. They do not establish
 full-range quality or equivalence to an external solver.
 

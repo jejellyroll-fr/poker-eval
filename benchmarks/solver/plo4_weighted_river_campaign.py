@@ -1,5 +1,7 @@
 """Run and independently certify a finite weighted multi-size PLO4 river campaign."""
 import argparse
+from collections import defaultdict
+import math
 import gzip
 import hashlib
 import json
@@ -47,18 +49,46 @@ def ranges_for(board, width, seed):
                      for i, hand in enumerate(seats[s])) for s in (0, 1)]
 
 
-def compatible_weight(ranges):
-    def parse(text):
-        result = []
-        for entry in text.split(","):
-            cards, weight = entry.split(":")
-            mask = sum(1 << CARDS.index(cards[i:i + 2]) for i in range(0, 8, 2))
-            result.append((mask, float(weight)))
-        return result
+def parse_range(text):
+    """Parse distinct four-card combinations with finite nonnegative weights."""
+    seen, result = set(), []
+    for entry in text.split(","):
+        try:
+            cards, raw_weight = entry.split(":")
+            if len(cards) != 8:
+                raise ValueError("invalid hand length")
+            indices = [CARDS.index(cards[i:i + 2]) for i in range(0, 8, 2)]
+            mask = sum(1 << i for i in set(indices))
+            weight = float(raw_weight)
+            if len(set(indices)) != 4 or mask in seen or not math.isfinite(weight) or weight < 0:
+                raise ValueError("invalid or duplicate weighted hand")
+        except (ValueError, OverflowError) as error:
+            raise ValueError("invalid weighted range entry") from error
+        seen.add(mask)
+        result.append((mask, weight))
+    return result
 
-    first, second = map(parse, ranges)
-    return sum(a_weight * b_weight for a, a_weight in first
-               for b, b_weight in second if not a & b)
+
+def compatible_weight(ranges):
+    """Sum compatible weighted pairs by inclusion-exclusion over card subsets."""
+    if len(ranges) != 2:
+        raise ValueError("two seat ranges required")
+    first, second = map(parse_range, ranges)
+    subsets = defaultdict(float)
+    for mask, weight in first:
+        subset = mask
+        while subset:
+            subsets[subset] += weight
+            subset = (subset - 1) & mask
+        subsets[0] += weight
+    def compatible(mask):
+        terms = [subsets[0]]
+        subset = mask
+        while subset:
+            terms.append((-1 if subset.bit_count() % 2 else 1) * subsets[subset])
+            subset = (subset - 1) & mask
+        return math.fsum(terms)
+    return math.fsum(weight * compatible(mask) for mask, weight in second)
 
 
 def environment(lane, certify):
@@ -88,6 +118,73 @@ def invoke(command):
     return elapsed, result.stdout
 
 
+def summarize(records):
+    summary = {}
+    matched_wall = {}
+    quality_summary = {}
+    costs = {}
+    for spot, *_ in BOARDS:
+        for method in METHODS:
+            group = [r for r in records if r["spot"] == spot and r["method"] == method]
+            targets = {}
+            for target in TARGETS:
+                hits = []
+                for seed in SEEDS:
+                    points = sorted((r for r in group if r["seed"] == seed),
+                                    key=lambda r: r["iteration"])
+                    hit = next((r for r in points if r["certificate"]["exploitability"]
+                                ["percent_of_reference_pot"] <= target), None)
+                    hits.append({"seed": seed, "iteration": hit["iteration"] if hit else None,
+                                 "seconds": hit["solve_process_seconds"] if hit else None,
+                                 "certification_seconds": hit["certification_process_seconds"] if hit else None,
+                                 "end_to_end_seconds": hit["end_to_end_seconds"] if hit else None,
+                                 "censored": hit is None})
+                seconds = [h["seconds"] for h in hits if not h["censored"]]
+                targets[str(target)] = {
+                    "runs": hits, "reached": len(seconds),
+                    "median_seconds": statistics.median(seconds) if seconds else None,
+                }
+            summary[f"{spot}/{method}"] = targets
+            budgets = {}
+            for budget in WALL_BUDGETS:
+                samples = []
+                for seed in SEEDS:
+                    available = [r for r in group if r["seed"] == seed and
+                                 r["solve_process_seconds"] <= budget]
+                    point = max(available, key=lambda r: r["iteration"]) if available else None
+                    samples.append({
+                        "seed": seed,
+                        "iteration": point["iteration"] if point else None,
+                        "quality_pct": point["certificate"]["exploitability"]
+                        ["percent_of_reference_pot"] if point else None,
+                        "solve_process_seconds": point["solve_process_seconds"] if point else None,
+                        "certification_process_seconds": point["certification_process_seconds"] if point else None,
+                        "end_to_end_seconds": point["end_to_end_seconds"] if point else None,
+                    })
+                budgets[str(budget)] = samples
+            matched_wall[f"{spot}/{method}"] = budgets
+            final = [r for r in group if r["iteration"] == 1000]
+            quality = [r["certificate"]["exploitability"]["percent_of_reference_pot"] for r in final]
+            quality_summary[f"{spot}/{method}"] = {
+                "percent_min_median_max": [min(quality), statistics.median(quality), max(quality)],
+                "per_seed": {str(r["seed"]): r["certificate"]["exploitability"]["percent_of_reference_pot"]
+                             for r in final},
+            }
+            costs[f"{spot}/{method}"] = [{
+                "seed": r["seed"], "iteration": r["iteration"],
+                "range_sizes": [len(parse_range(text)) for text in r["ranges"]],
+                "ordered_compatible_weight": r["ordered_compatible_weight"],
+                "solve_process_seconds": r["solve_process_seconds"],
+                "native_solve_seconds": r["lane"]["timing"]["solve_seconds"],
+                "native_br_seconds": r["lane"]["timing"]["br_seconds"],
+                "certification_process_seconds": r["certification_process_seconds"],
+                "end_to_end_seconds": r["end_to_end_seconds"],
+                "peak_rss_bytes": r["lane"]["peak_rss_bytes"],
+            } for r in group]
+    return {"summary": summary, "matched_wall_seconds": matched_wall,
+            "quality_at_1000": quality_summary, "checkpoint_costs": costs}
+
+
 def run_campaign(lane, certify, output, width=32):
     output.mkdir(parents=True, exist_ok=True)
     records = []
@@ -98,6 +195,7 @@ def run_campaign(lane, certify, output, width=32):
         for name, board, pot, stack in BOARDS:
             for seed in SEEDS:
                 ranges = ranges_for(board, width, seed)
+                joint_mass = compatible_weight(ranges)
                 range_args = ranges
                 if width > 512:
                     paths = [tmp / f"range{seat}.txt" for seat in (0, 1)]
@@ -136,7 +234,7 @@ def run_campaign(lane, certify, output, width=32):
                             certificate["tree_hash"] != identity[0] or
                             tuple(certificate["range_hashes"]) != identity[1] or
                             certificate["strategy_hash"] != profile["strategy_hash"] or
-                            certificate["combos"]["joint_mass"] != compatible_weight(ranges) or
+                            certificate["combos"]["joint_mass"] != joint_mass or
                             certificate["averaging"] != "average_policy"):
                             raise ValueError("independent certificate identity or status failed")
                         if abs(certificate["nashconv"]["chips"] -
@@ -144,7 +242,7 @@ def run_campaign(lane, certify, output, width=32):
                             raise ValueError("independent NashConv differs from lane")
                         records.append({
                             "spot": name, "board": board, "seed": seed, "method": method,
-                            "ordered_compatible_weight": compatible_weight(ranges),
+                            "ordered_compatible_weight": joint_mass,
                             "iteration": iteration, "ranges": ranges,
                             "solve_process_seconds": solve_wall,
                             "certification_process_seconds": verify_wall,
@@ -152,55 +250,16 @@ def run_campaign(lane, certify, output, width=32):
                             "tree": tree, "profile": profile, "lane": lane_report,
                             "certificate": certificate,
                         })
-    summary = {}
-    matched_wall = {}
-    for spot, *_ in BOARDS:
-        for method in METHODS:
-            group = [r for r in records if r["spot"] == spot and r["method"] == method]
-            targets = {}
-            for target in TARGETS:
-                hits = []
-                for seed in SEEDS:
-                    points = sorted((r for r in group if r["seed"] == seed),
-                                    key=lambda r: r["iteration"])
-                    hit = next((r for r in points if r["certificate"]["exploitability"]
-                                ["percent_of_reference_pot"] <= target), None)
-                    hits.append({"seed": seed, "iteration": hit["iteration"] if hit else None,
-                                 "seconds": hit["end_to_end_seconds"] if hit else None,
-                                 "censored": hit is None})
-                seconds = [h["seconds"] for h in hits if not h["censored"]]
-                targets[str(target)] = {
-                    "runs": hits, "reached": len(seconds),
-                    "median_seconds": statistics.median(seconds) if seconds else None,
-                }
-            summary[f"{spot}/{method}"] = targets
-            budgets = {}
-            for budget in WALL_BUDGETS:
-                samples = []
-                for seed in SEEDS:
-                    available = [r for r in group if r["seed"] == seed and
-                                 r["end_to_end_seconds"] <= budget]
-                    point = max(available, key=lambda r: r["iteration"]) if available else None
-                    samples.append({
-                        "seed": seed,
-                        "iteration": point["iteration"] if point else None,
-                        "quality_pct": point["certificate"]["exploitability"]
-                        ["percent_of_reference_pot"] if point else None,
-                        "measured_seconds": point["end_to_end_seconds"] if point else None,
-                    })
-                budgets[str(budget)] = samples
-            matched_wall[f"{spot}/{method}"] = budgets
     with (output / "profiles.json.gz").open("wb") as raw:
         with gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
             for record in records:
                 compressed.write(json.dumps(record, separators=(",", ":")).encode() + b"\n")
     report = {
-        "schema": "issue284-weighted-multisize/v1", "width": width,
+        "schema": "issue284-weighted-multisize/v2", "width": width,
         "environment": environment(lane, certify),
         "scope": "exact BR for declared weighted finite river games",
-        "timing": "fresh solve process plus independent certification process per checkpoint",
-        "checkpoints": CHECKPOINTS, "seeds": SEEDS, "summary": summary,
-        "matched_wall_seconds": matched_wall,
+        "timing": "matched budgets use solve process time including internal BR and export; independent certification is separate",
+        "checkpoints": CHECKPOINTS, "seeds": SEEDS, **summarize(records),
     }
     (output / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
 
