@@ -30,6 +30,18 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(report["verdict"], "exceeds")
 
+    def test_estimate_identity_tracks_inputs(self):
+        _, base = self.run_cli("--combos", 8)
+        _, repeat = self.run_cli("--combos", 8)
+        _, width = self.run_cli("--combos", 9)
+        _, precision = self.run_cli("--combos", 8, "--precision", "f32")
+        _, budget = self.run_cli("--combos", 8, "--host-bytes", 1234567)
+        self.assertEqual(len(base["estimate_hash"]), 71)
+        self.assertEqual(base["estimate_hash"], repeat["estimate_hash"])
+        for changed in (width, precision, budget):
+            self.assertEqual(base["tree_hash"], changed["tree_hash"])
+            self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
+
     def test_unknown_and_unavailable_are_indeterminate(self):
         for args in (("--traversal", "sampled"), ("--precision", "mixed"),
                      ("--device", "metal"), ("--locked-bytes", 2**64 - 1),

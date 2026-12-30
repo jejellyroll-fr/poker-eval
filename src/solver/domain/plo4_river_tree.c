@@ -1286,6 +1286,45 @@ static int preflight_add(uint64_t *value, uint64_t addition)
     return 0;
 }
 
+/* Hash values explicitly instead of hashing C structs with padding or
+   platform-dependent enum representations. Tree identity covers betting rules. */
+static int preflight_identity(const pe_river_preflight_config_t *cfg,
+                              const pe_execution_plan_t *plan,
+                              const char *tree_hash, char out[72])
+{
+    tree_text_t text;
+    memset(&text, 0, sizeof(text));
+    tree_text_append(&text, "pe-river-preflight/v1|");
+    tree_text_append(&text, tree_hash);
+#define ADD_INTEGER(value) do { tree_text_append(&text, "|"); \
+    tree_text_append_u64(&text, (uint64_t)(value)); } while (0)
+#define ADD_DOUBLE(value) do { tree_text_append(&text, "|"); \
+    tree_text_append_double(&text, (value)); } while (0)
+    ADD_INTEGER(cfg->model);
+    ADD_INTEGER(cfg->combos[0]); ADD_INTEGER(cfg->combos[1]); ADD_INTEGER(cfg->max_nodes);
+    ADD_INTEGER(cfg->host_budget_bytes); ADD_INTEGER(cfg->device_budget_bytes);
+    ADD_INTEGER(cfg->thread_scratch_bytes); ADD_INTEGER(cfg->locked_bytes);
+    ADD_INTEGER(cfg->terminal_bytes); ADD_INTEGER(cfg->checkpoint_bytes);
+    ADD_INTEGER(cfg->device_extra_bytes); ADD_INTEGER(cfg->shared_bytes);
+    ADD_INTEGER(cfg->device_available); ADD_INTEGER(cfg->unified_memory);
+    ADD_INTEGER(plan->traversal); ADD_INTEGER(plan->regret); ADD_INTEGER(plan->policy);
+    ADD_INTEGER(plan->averaging); ADD_INTEGER(plan->pruning);
+    ADD_INTEGER(plan->stages.traversal); ADD_INTEGER(plan->stages.update);
+    ADD_INTEGER(plan->stages.terminal_eval); ADD_INTEGER(plan->precision);
+    ADD_INTEGER(plan->storage_policy); ADD_INTEGER(plan->cpu_threads);
+    ADD_INTEGER(plan->deterministic); ADD_INTEGER(plan->simd_kernel);
+    ADD_INTEGER(plan->pcfr_schedule); ADD_INTEGER(plan->pcfr_schedule_horizon);
+    ADD_INTEGER(plan->wop_warmup_iterations); ADD_INTEGER(plan->vad_warmup_iterations);
+    ADD_INTEGER(plan->experimental_ablation);
+    ADD_DOUBLE(plan->precision_error_budget);
+    ADD_DOUBLE(plan->pdcfr_alpha); ADD_DOUBLE(plan->pdcfr_gamma);
+#undef ADD_INTEGER
+#undef ADD_DOUBLE
+    if (text.failed) { free(text.data); return -1; }
+    tree_text_finish_hash(&text, out);
+    return 0;
+}
+
 int pe_river_preflight(const pe_river_preflight_config_t *config,
                        const pe_execution_plan_t *plan,
                        pe_river_preflight_report_t *out)
@@ -1341,6 +1380,12 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
             out->reason = "tree hash exceeds report capacity";
             return 0;
         }
+    }
+    if (preflight_identity(config, plan, out->tree_hash, out->estimate_hash))
+    {
+        pe_plo4_river_tree_free(&tree);
+        out->reason = "cannot allocate estimate identity";
+        return 0;
     }
     for (i = 0u; i < tree.node_count; ++i)
     {
