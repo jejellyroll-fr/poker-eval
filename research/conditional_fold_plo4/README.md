@@ -66,3 +66,22 @@ folds 16/17 of facing mass and therefore fails the original 4/5 target.
 The separate shifted solve in the comparison restores feasibility.
 The native test is skipped when the executable is not supplied. No observed
 population counts or two-player equilibrium are inferred.
+
+## Unequal-equity control
+
+Run `python3 -m research.conditional_fold_plo4.weighted` for the
+versioned fixture and exact witnesses. Run
+`python3 -m unittest tests.test_conditional_fold_weighted` for the
+independent bounds.
+
+The second fixture uses two weighted hands per player. One private pair is
+blocked by Tc. The three compatible pair weights are 9, 6 and 4 on each
+board. The first OOP hand has equity 3/5 on 2d–3d and 1 on 2d–2c.
+The second OOP hand loses on both boards. The opponent calls raises.
+The supplied board exposure is 1:4. At a fold target of 4/5, the pooled
+maximum is 5 BB and the per-board maximum is 89/25 BB. The tests verify
+both witnesses with independent upper bounds using fold bonuses of 50 BB
+for the pooled problem and 14 and 50 BB for the individual boards.
+
+These are restricted fixed-opponent values. The control does not certify
+upstream sensitivity or a two-player equilibrium.
