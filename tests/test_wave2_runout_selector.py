@@ -307,3 +307,37 @@ def test_bound_port_reconciles_different_exposures():
                               complete_keys=[key])
     assert result["decisions"][0]["baseline"]["projected_exposure"] == .1
     assert result["decisions"][0]["scenario"]["projected_exposure"] == .05
+
+
+def test_batched_port_history_matches_individual_bindings(monkeypatch):
+    from research.runout_locks import selector
+
+    port, first, game = _port_example()
+    second = replace(first, turn="Kh", river="As", infoset="river-b")
+    game["nodes"]["other"] = {
+        **game["nodes"]["node"], "infoset": second.infoset,
+        "ordered_board": [*FLOP, second.turn, second.river],
+        "ordered_river_projection_digest": projection_digest(FLOP, second),
+    }
+    game["nodes"]["runouts"] = {"kind": "chance", "outcomes": [
+        {"probability": .5, "child": "node"}, {"probability": .5, "child": "other"}]}
+    game["nodes"]["step5"]["actions"][0]["child"] = "runouts"
+    port = CampaignSolverV3Port({"game": game, "optimizer": {}})
+    original = selector._port_history_targets
+    calls = []
+
+    def counted(p, history):
+        calls.append(history)
+        return original(p, history)
+
+    monkeypatch.setattr(selector, "_port_history_targets", counted)
+    batch = snapshot_from_port(port, FLOP, {"node": first, "other": second}, {}, {}, 4)
+    assert calls == [HISTORY]
+    calls.clear()
+    singles = [snapshot_from_port(port, FLOP, {name: decision}, {}, {}, 4)
+               for name, decision in (("node", first), ("other", second))]
+    assert set(batch.decisions) == {s.decisions[0] for s in singles}
+    assert calls == [HISTORY, HISTORY]
+    assert original(port, HISTORY[:4]) == frozenset({"step4"})
+    with pytest.raises(ValueError, match="history"):
+        snapshot_from_port(port, FLOP, {"other": replace(second, history=HISTORY[:4])}, {}, {}, 4)
