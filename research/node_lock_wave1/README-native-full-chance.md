@@ -51,3 +51,25 @@ with a fresh locked store across all reached regret and average arrays.
 The test checks that locked regrets stay zero and unlocked root regrets
 update. Checkpoint and cancellation controls remain in the multi-size
 lifecycle test. This control does not cover full-deck convergence.
+
+## Full-public-chance best responses
+
+The same native full-chance test compares unrestricted and constrained
+OOP responses against a uniform opponent. In the constrained control OOP
+takes action 0 outside the target river, and target combo 0 remains free.
+The other target combos follow the declared mixed fold/call policy.
+The native values are checked against both a direct recursive evaluator
+and an independent Python Omaha enumeration over 19,680 legal deals.
+
+The expected responses are 15.5361003325942 and -4.30554323725055 BB.
+The native API divides by combo count. The test converts to the common
+44-unit compatible joint mass before comparing values.
+
+```sh
+python3 tests/plo4_weighted_full_br_oracle.py --check tests/plo4_weighted_full_br_expected.h
+cmake --build BUILD_DIR --target test_plo4_weighted_native_full
+ctest --test-dir BUILD_DIR -R '^test_plo4_weighted_native_full$' --output-on-failure
+```
+
+This certifies response values for the declared fixed opponent and
+restricted betting menu. It does not certify full-deck CFR convergence.
