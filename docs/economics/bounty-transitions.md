@@ -41,3 +41,21 @@ Run the bounded hand-computed examples with
 building `test_bounty_transition`. The bounded policy simulation is documented
 in [future-game evaluation](future-game.md). Integration with the utility port
 remains separate work under #533.
+
+### CFR tournament utilities
+
+Create an immutable snapshot with `pe_cfr_tournament_context_create` and
+install it with `pe_cfr_set_tournament_utility`. Keep the context alive until
+all games using it have finished, then destroy it. The snapshot copies the
+blind and ante schedule, currency code, payout schedule and terminal data.
+Each terminal records its blind level, eligible seats, progressive bounty
+balances, cash rewards and finishing positions. All monetary values must use
+the same currency units. Cash rewards enter utility immediately. Bounty
+balances are retained as metadata and are not independently valued.
+
+Terminal lookup uses the final stack vector. Distinct outcomes with the same
+stacks and different rewards cannot be represented in one snapshot and are
+rejected at creation. Unknown stacks and failed stack retrieval cause the
+solver and policy evaluation to fail. The adapter supports at most the CFR
+player limit. Exact ICM evaluation is limited to eight surviving stacks to
+bound recursive work.

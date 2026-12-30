@@ -24,7 +24,8 @@ int pe_tournament_terminal_evaluate(const pe_tournament_terminal_t *terminal,
             active[count++] = p;
         }
     }
-    if (!count) return -1;
+    /* Factorial ICM is bounded before invoking the recursive calculator. */
+    if (!count || count > 8) return -1;
     for (int p = 0; p < n; ++p) {
         int place = terminal->finish_position[p];
         if (!terminal->stacks[p]) {

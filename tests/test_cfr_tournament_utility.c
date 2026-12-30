@@ -8,11 +8,21 @@
 static int near(double a, double b) { return fabs(a - b) < 1e-8; }
 static int final_stacks(cfr_game_t *game, uint64_t key, int32_t *out, void *user)
 {
-    const pe_tournament_terminal_t *terminals = user;
+    const pe_tournament_terminal_t *terminals = game->game_data;
+    (void)user;
     if (key >= 2 || !terminals || !out) return -1;
     memcpy(out, terminals[key].stacks, (size_t)game->num_players * sizeof(*out));
     return 0;
 }
+
+static int terminal_state(cfr_game_t *game, uint64_t key, void *user)
+{ (void)game; (void)key; (void)user; return 1; }
+static int terminal_player(cfr_game_t *game, uint64_t key, void *user)
+{ (void)game; (void)key; (void)user; return 0; }
+static int failed_stacks(cfr_game_t *game, uint64_t key, int32_t *out, void *user)
+{ (void)game; (void)key; (void)out; (void)user; return -1; }
+static double legacy_value(cfr_game_t *game, uint64_t key, int player, void *user)
+{ (void)game; (void)key; (void)player; (void)user; return 999; }
 
 int main(void)
 {
@@ -21,7 +31,8 @@ int main(void)
     pe_bounty_result_t reward;
     pe_tournament_terminal_t terminal[2] = {0};
     pe_tournament_utility_t result, unchanged;
-    pe_cfr_tournament_context_t context;
+    pe_cfr_tournament_context_t *context;
+    pe_tournament_conditions_t conditions = {1, {{1, 2, 1}}, "USD"};
     cfr_game_t game = {0};
     bounty.num_players = 4;
     bounty.mode = PE_BOUNTY_PROGRESSIVE;
@@ -49,20 +60,22 @@ int main(void)
     CHECK(pe_tournament_terminal_evaluate(&terminal[1], payouts, 3, &result) != 0);
     CHECK(memcmp(&result, &unchanged, sizeof(result)) == 0);
     terminal[1] = terminal[0];
-    CHECK(pe_cfr_tournament_context_init(&context, terminal, 2, payouts, 3) != 0);
+    CHECK(pe_cfr_tournament_context_create(terminal, 2, payouts, 3, &conditions) == NULL);
     terminal[1].stacks[0] = 200; terminal[1].stacks[1] = 80;
-    CHECK(pe_cfr_tournament_context_init(&context, terminal, 2, payouts, 3) == 0);
-    CHECK(pe_cfr_set_tournament_utility(&game, &context) != 0);
+    terminal[0].eligible_mask = terminal[1].eligible_mask = 3;
+    context = pe_cfr_tournament_context_create(terminal, 2, payouts, 3, &conditions);
+    CHECK(context != NULL);
+    CHECK(pe_cfr_set_tournament_utility(&game, context) != 0);
     game.num_players = 4;
     game.get_final_stacks = final_stacks;
-    CHECK(pe_cfr_set_tournament_utility(&game, &context) == 0);
+    CHECK(pe_cfr_set_tournament_utility(&game, context) == 0);
     CHECK(game.utility.is_non_linear && game.utility.utility_fn);
     CHECK(near(game.utility.utility_fn(terminal[0].stacks, 4, 0, game.utility.user_data),
                345.0 / 7.0 + 27.5));
-    CHECK(pe_cfr_tournament_lookup(&context, terminal[1].stacks, 4) != NULL);
+    CHECK(pe_cfr_tournament_lookup(context, terminal[1].stacks, 4) != NULL);
     {
         const int32_t unknown[] = {70, 70, 70, 70};
-        CHECK(pe_cfr_tournament_lookup(&context, unknown, 4) == NULL);
+        CHECK(pe_cfr_tournament_lookup(context, unknown, 4) == NULL);
     }
     {
         pe_tournament_terminal_t no_bounty = {0};
@@ -81,6 +94,39 @@ int main(void)
             CHECK(near(result.bounty_ev[p], 0) && near(result.total[p], reference.icm_ev[p]));
         }
     }
+    {
+        cfr_storage_t *storage = cfr_storage_create();
+        cfr_config_t config = {0};
+        cfr_policy_value_result_t values;
+        CHECK(storage != NULL);
+        game.is_terminal = terminal_state;
+        game.current_player = terminal_player;
+        game.get_utility = legacy_value;
+        game.game_data = terminal;
+        config.max_iterations = 1;
+        CHECK(cfr_solve(&game, storage, &config, NULL) >= 0);
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, terminal, &values) == 0);
+        CHECK(near(values.ev[0], 345.0 / 7.0 + 27.5));
+        game.get_final_stacks = failed_stacks;
+        CHECK(cfr_solve(&game, storage, &config, NULL) < 0);
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) != 0);
+        CHECK(isnan(cfr_best_response_value_multiway(&game, storage, 0, NULL)));
+        game.get_final_stacks = final_stacks;
+        terminal[0].stacks[0] = 179;
+        CHECK(cfr_solve(&game, storage, &config, NULL) < 0);
+        CHECK(isnan(cfr_best_response_value_multiway(&game, storage, 0, NULL)));
+        cfr_storage_destroy(storage);
+        game.num_players = CFR_MAX_PLAYERS + 1;
+        CHECK(pe_cfr_set_tournament_utility(&game, context) != 0);
+    }
+    {
+        pe_tournament_terminal_t large = {0};
+        large.num_players = CFR_MAX_PLAYERS + 1;
+        for (int p = 0; p < large.num_players; ++p) large.stacks[p] = 1;
+        CHECK(pe_cfr_tournament_context_create(&large, 1, payouts, 3, &conditions) == NULL);
+        CHECK(pe_tournament_terminal_evaluate(&large, payouts, 3, &result) != 0);
+    }
+    pe_cfr_tournament_context_destroy(context);
     puts("Tournament terminal utility tests passed");
     return 0;
 }

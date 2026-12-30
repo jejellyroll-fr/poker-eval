@@ -52,6 +52,7 @@ typedef struct
        best-response walks it triggers share it, so a runaway tree is reported
        once per iteration rather than once per walk. */
     int depth_exceeded;
+    int utility_failed;
     long node_count;
     int use_flow_focus;
     double flow_pow;
