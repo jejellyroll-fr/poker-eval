@@ -132,7 +132,7 @@ int pe_multiboard_hu_init(pe_multiboard_hu_t *ctx, const pe_multiboard_hu_deal_t
             if (deals[i].type[0] == deals[j].type[0] && deals[i].type[1] == deals[j].type[1]) return -1;
         total += deals[i].weight;
     }
-    memcpy(saved, deals, count * sizeof(*deals));
+    for (size_t i = 0; i < count; ++i) saved[i] = deals[i];
     memset(ctx, 0, sizeof(*ctx));
     deals = saved;
     ctx->root.stage = CHANCE;
