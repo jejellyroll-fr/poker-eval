@@ -91,3 +91,21 @@ uses regret bounds to skip branches. The present score uses local evidence
 as a heuristic and a separate global certificate for quality. It does not
 inherit either method's convergence proof. A useful next experiment would
 avoid full traversals and compare against those methods under matched costs.
+
+## Replay saved certificates
+
+Verify the frozen best policies in the recorded campaign without loading
+the native scheduler or rerunning training.
+
+```sh
+python3 -m research.cd_cfr.replay_plo_certificates \
+  benchmarks/baseline/pe_cd_cfr_plo_rivers.json.gz
+python3 -m unittest research.cd_cfr.test_replay_plo_certificates
+```
+
+The replay reconstructs each weighted game from the pinned spot file,
+checks game and policy identities, and recomputes rational best-response
+gains for the saved policy. It checks that the saved certificate matches
+a best recorded checkpoint. Historical checkpoints have no saved policies
+and cannot be independently replayed. Timing and the provisional speed gate
+are outside this verification.
