@@ -262,6 +262,95 @@ done:
     if (scenario) store->destroy(scenario);
     if (fresh) store->destroy(fresh);
 }
+/* Independent fixed-opponent response oracle. The opponent is uniform.
+ * OOP follows action 0 outside the target river; combo 1 is also frozen
+ * at the target. Other target combos remain free. */
+static uint64_t fixed_keys[2];
+static int fixed_native_policy(const void *ptr,uint64_t k,uint16_t a,
+                               pe_value_vec_t *out,void *user)
+{
+    const state *s=ptr;(void)k;(void)user;
+    for (int h=0;h<4;++h) {
+        double p=s->node->actor==0
+            ? (fixed(s->node,s->t)?folds[h]:1.) : .5;
+        out->v[h]=a==0?p:1-p;
+    }
+    return 0;
+}
+static int fixed_native_mask(uint64_t k,uint8_t p,uint32_t h,void *user)
+{
+    (void)user;
+    return p==0 && ((k!=fixed_keys[0] && k!=fixed_keys[1]) || h==1);
+}
+static double fixed_evaluate(tree_node *n,int t,int r,int hand,
+                             const double w[4],int constrain)
+{
+    if (n->kind==2) {
+        double v=0;
+        for (int j=0;j<4;++j) if (w[j]>0) {
+            double sh=n->winner>=0?(n->winner==0?1.:0.):shares[t][r][hand][j];
+            v+=w[j]*(sh*n->pot-n->spent[0]-5.);
+        }
+        return v;
+    }
+    if (n->kind==1) {
+        double v=0;
+        for (int k=0;k<2;++k)
+            v+=.5*fixed_evaluate(n->child[0],n->street==0?turns[k]:t,
+                                 n->street==1?rivers[k]:r,hand,w,constrain);
+        return v;
+    }
+    if (n->actor==0) {
+        double a=fixed_evaluate(n->child[0],t,r,hand,w,constrain);
+        double b=fixed_evaluate(n->child[1],t,r,hand,w,constrain);
+        if (constrain && !fixed(n,t)) return a;
+        if (constrain && hand==1)
+            return folds[hand]*a+(1-folds[hand])*b;
+        return fmax(a,b);
+    }
+    double v=0, next[4];
+    for (int j=0;j<4;++j) next[j]=.5*w[j];
+    for (int a=0;a<2;++a)
+        v+=fixed_evaluate(n->child[a],t,r,hand,next,constrain);
+    return v;
+}
+static void check_fixed_native_response(pe_vector_game_t game,tree_node *root)
+{
+    pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
+    pe_best_response_vector_result_t free_br={0}, fixed_br={0};
+    state initial={root,-1,-1};
+    double total=0, expected[2]={0};
+    for (int k=0;k<used;++k) if (tree[k].target) {
+        for (int r=0;r<2;++r) fixed_keys[r]=key(get(&tree[k],turns[0],rivers[r]),NULL);
+        break;
+    }
+    CHECK(fixed_keys[0] && fixed_keys[1] && fixed_keys[0]!=fixed_keys[1]);
+    lock_enabled=1;
+    game.strategy=fixed_native_policy;
+    for (int h=0;h<4;++h) {
+        double w[4]={0};
+        for (int j=0;j<4;++j)
+            if (compatible(&initial,0,(pe_combo_id_t)h,1,(pe_combo_id_t)j,NULL)) {
+                w[j]=priors[1][j];
+                total+=priors[0][h]*w[j];
+            }
+        for (int mode=0;mode<2;++mode)
+            expected[mode]+=priors[0][h]*fixed_evaluate(root,-1,-1,h,w,mode);
+    }
+    CHECK(total>0);
+    CHECK(pe_best_response_vector(&game,0,&config,&free_br)==PE_SOLVER_OK);
+    CHECK(pe_best_response_vector_fixed(&game,0,&config,fixed_native_mask,NULL,&fixed_br)==PE_SOLVER_OK);
+    CHECK(free_br.converged && fixed_br.converged);
+    /* Native values divide by combo_count; the independent oracle uses
+       compatible joint mass as its denominator. */
+    CHECK(fabs(free_br.value*4-expected[0])<1e-8);
+    CHECK(fabs(fixed_br.value*4-expected[1])<1e-8);
+    CHECK(free_br.value>fixed_br.value+1e-4);
+    printf("weighted fixed-opponent BR free %.9f constrained %.9f mass %.0f\n",
+           free_br.value*4/total,fixed_br.value*4/total,total);
+    lock_enabled=0;
+}
+
 int main(void)
 {
     init_cards();
@@ -285,5 +374,6 @@ int main(void)
     game.combo_prior=prior;
     int a=solve_native(game,root,0),b=solve_native(game,root,1);
     check_weighted_lifecycle(game);
+    check_fixed_native_response(game,root);
     return a||b||failures;
 }

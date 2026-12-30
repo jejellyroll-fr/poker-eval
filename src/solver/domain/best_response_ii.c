@@ -30,6 +30,9 @@ typedef struct
     pe_combo_id_t *selected;
     uint64_t *response_groups;
     double *action_values;
+    double *fixed_policy;
+    int8_t *fixed;
+    int fixed_bound;
     int used;
 } pe_br_info_t;
 
@@ -43,6 +46,8 @@ typedef struct
     size_t count;
     size_t visited_nodes;
     int failed;
+    pe_br_fixed_combo_fn fixed;
+    void *fixed_user;
 } pe_br_ctx_t;
 
 static size_t br_hash(uint64_t key, size_t capacity)
@@ -83,9 +88,13 @@ static void br_info_free(pe_br_info_t *entry)
     free(entry->selected);
     free(entry->response_groups);
     free(entry->action_values);
+    free(entry->fixed_policy);
+    free(entry->fixed);
     entry->selected = NULL;
     entry->response_groups = NULL;
     entry->action_values = NULL;
+    entry->fixed_policy = NULL;
+    entry->fixed = NULL;
 }
 
 static void br_table_free(pe_br_ctx_t *ctx)
@@ -136,7 +145,14 @@ static pe_br_info_t *br_find_info(pe_br_ctx_t *ctx, uint64_t key,
             values_count = (size_t)action_count * ctx->combo_count;
             entry->action_values = (double *)calloc(
                 values_count, sizeof(*entry->action_values));
+            if (ctx->fixed)
+            {
+                entry->fixed = (int8_t *)malloc(ctx->combo_count);
+                entry->fixed_policy = (double *)calloc(values_count, sizeof(double));
+                if (entry->fixed) memset(entry->fixed, -1, ctx->combo_count);
+            }
             if (!entry->selected ||
+                (ctx->fixed && (!entry->fixed || !entry->fixed_policy)) ||
                 (ctx->game->response_group && !entry->response_groups) ||
                 !entry->action_values)
             {
@@ -334,8 +350,8 @@ static int br_aggregate_opponent_reach(const pe_vector_game_t *game,
                                        uint8_t acting, pe_combo_id_t own_combo,
                                        double *out)
 {
-    uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS];
-    pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS];
+    uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS] = {0};
+    pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS] = {0};
     uint8_t opponent_count = 0u;
     uint8_t player;
 
@@ -415,6 +431,61 @@ static int br_strategy(const pe_br_ctx_t *ctx, const void *state,
         return game->strategy(state, key, action, out, game->user);
     pe_vec_fill(out, 1.0 / (double)action_count);
     return 0;
+}
+
+/* Bind the fixed policy to the infoset. Repeated occurrences must agree
+ * about both the fixed mask and its probabilities. */
+static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
+                         const void *state, uint8_t player)
+{
+    pe_vec_t strategy = {0};
+    int any_fixed = 0;
+    int result = -1;
+    if (!ctx->fixed) return 0;
+    for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
+    {
+        int fixed = ctx->fixed(entry->key, player, c, ctx->fixed_user);
+        if (fixed < 0 || fixed > 1 ||
+            (entry->fixed[c] != -1 && entry->fixed[c] != fixed))
+            return -1;
+        entry->fixed[c] = (int8_t)fixed;
+        any_fixed |= fixed;
+    }
+    if (!any_fixed) { entry->fixed_bound = 1; return 0; }
+    /* Without combo callbacks the native response chooses one shared action.
+       A per-combo fixed policy cannot be represented by that action. */
+    if (!ctx->game->combo_compatible && !ctx->game->combo_available)
+        return -1;
+    if (pe_vec_alloc(&strategy, ctx->combo_count) != PE_SOLVER_OK) return -1;
+    double *sums = (double *)calloc(ctx->combo_count, sizeof(double));
+    if (!sums) { pe_vec_free(&strategy); return -1; }
+    for (uint16_t a = 0; a < entry->action_count; ++a)
+    {
+        /* A callback that fails to fill a fixed combo must not reuse the
+           preceding action's probabilities. */
+        pe_vec_fill(&strategy, NAN);
+        if (br_strategy(ctx, state, entry->key, a, &strategy)) goto done;
+        for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
+        {
+            if (!entry->fixed[c]) continue;
+            double p = strategy.v[c];
+            size_t slot = (size_t)a * ctx->combo_count + c;
+            /* A repeated key must describe the same fixed distribution. */
+            if (!pe_finite_double(p) || p < 0.0 || p > 1.0 ||
+                (entry->fixed_bound && fabs(entry->fixed_policy[slot] - p) > 1e-9))
+                goto done;
+            entry->fixed_policy[slot] = p;
+            sums[c] += p;
+        }
+    }
+    for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
+        if (entry->fixed[c] && fabs(sums[c] - 1.0) > 1e-9) goto done;
+    entry->fixed_bound = 1;
+    result = 0;
+done:
+    free(sums);
+    pe_vec_free(&strategy);
+    return result;
 }
 
 static double br_chance_weight(const pe_vector_game_t *game,
@@ -802,7 +873,8 @@ static int br_value(pe_br_ctx_t *ctx, const void *state,
         pe_br_info_t *entry = player == (int)ctx->br_player
             ? br_find_info(ctx, key, action_count, 1) : NULL;
         uint16_t action;
-        if (player == (int)ctx->br_player && !entry)
+        if (player == (int)ctx->br_player &&
+            (!entry || br_bind_fixed(ctx, entry, state, (uint8_t)player)))
         {
             pe_vec_free(out);
             return -1;
@@ -862,7 +934,10 @@ static int br_value(pe_br_ctx_t *ctx, const void *state,
             {
                 pe_combo_id_t combo;
                 for (combo = 0u; combo < ctx->combo_count; ++combo)
-                    if (entry->selected[combo] == action)
+                    if (ctx->fixed && entry->fixed[combo])
+                        out->v[combo] += entry->fixed_policy[
+                            (size_t)action * ctx->combo_count + combo] * child_value.v[combo];
+                    else if (entry->selected[combo] == action)
                         out->v[combo] += child_value.v[combo];
             }
             else
@@ -944,6 +1019,11 @@ static int br_collect(pe_br_ctx_t *ctx, const void *state,
         action_count == 0 || action_count > PE_BR_MAX_ACTIONS)
         return -1;
     key = game->infoset_key(state, game->user);
+    if (player == (int)ctx->br_player && ctx->fixed)
+    {
+        pe_br_info_t *entry = br_find_info(ctx, key, action_count, 1);
+        if (!entry || br_bind_fixed(ctx, entry, state, (uint8_t)player)) return -1;
+    }
 
     for (action = 0; action < action_count; ++action)
     {
@@ -1090,10 +1170,10 @@ pe_best_response_vector_config_t pe_best_response_vector_config_default(void)
     return config;
 }
 
-pe_solver_status_t pe_best_response_vector(
-    const pe_vector_game_t *game,
-    uint8_t br_player,
+static pe_solver_status_t br_run(
+    const pe_vector_game_t *game, uint8_t br_player,
     const pe_best_response_vector_config_t *config,
+    pe_br_fixed_combo_fn fixed, void *user,
     pe_best_response_vector_result_t *out_result)
 {
     pe_br_ctx_t ctx;
@@ -1106,13 +1186,16 @@ pe_solver_status_t pe_best_response_vector(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     if (!game || !config)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
-    if (!br_validate(game, br_player, config))
+    if (!br_validate(game, br_player, config) ||
+        (fixed && (!game->strategy || game->response_group)))
         return PE_SOLVER_ERR_INVALID_CONFIG;
     memset(out_result, 0, sizeof(*out_result));
     memset(&ctx, 0, sizeof(ctx));
     ctx.game = game;
     ctx.br_player = br_player;
     ctx.combo_count = game->combo_count;
+    ctx.fixed = fixed;
+    ctx.fixed_user = user;
     seed_status = br_seed_root_reach(game, root_reach);
     if (seed_status != PE_SOLVER_OK)
         return seed_status;
@@ -1184,6 +1267,7 @@ pe_solver_status_t pe_best_response_vector(
                 pe_combo_id_t combo;
                 for (combo = 0u; combo < ctx.combo_count; ++combo)
                 {
+                    if (fixed && entry->fixed[combo]) continue;
                     uint16_t best = 0u;
                     uint16_t action;
                     double best_value = entry->action_values[combo];
@@ -1226,6 +1310,24 @@ pe_solver_status_t pe_best_response_vector(
     br_free_reach(root_reach, game->player_count);
     br_table_free(&ctx);
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_best_response_vector(
+    const pe_vector_game_t *game, uint8_t br_player,
+    const pe_best_response_vector_config_t *config,
+    pe_best_response_vector_result_t *out_result)
+{
+    return br_run(game, br_player, config, NULL, NULL, out_result);
+}
+
+pe_solver_status_t pe_best_response_vector_fixed(
+    const pe_vector_game_t *game, uint8_t br_player,
+    const pe_best_response_vector_config_t *config,
+    pe_br_fixed_combo_fn fixed, void *user,
+    pe_best_response_vector_result_t *out_result)
+{
+    if (!fixed) return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return br_run(game, br_player, config, fixed, user, out_result);
 }
 
 pe_solver_status_t pe_exploitability_vector(

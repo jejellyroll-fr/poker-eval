@@ -687,6 +687,60 @@ done:
     store->destroy(storage);
 }
 
+static int fixed_test_strategy(const void *state, uint64_t key_id, uint16_t action,
+                               pe_value_vec_t *out, void *user)
+{
+    fixture_t *f = user;
+    (void)key_id;
+    double first = state_id(state) == RESPONSE ? f->fold : 0.0;
+    for (size_t c = 0; c < out->n; ++c)
+        out->v[c] = action == 0u ? first : 1.0 - first;
+    return 0;
+}
+
+static int fixed_test_combo(uint64_t key_id, uint8_t player_id,
+                            uint32_t combo, void *user)
+{
+    fixture_t *f = user;
+    if (f->fail_terminal) return -1;
+    return key_id == 103u && player_id == 1u && combo == 1u;
+}
+
+static void check_fixed_best_response(void)
+{
+    fixture_t f = {.fold = 0.8};
+    pe_vector_game_t game = game_for(&f);
+    pe_best_response_vector_config_t config = pe_best_response_vector_config_default();
+    pe_best_response_vector_result_t free_br = {0}, fixed_br = {0};
+    game.combo_count = 2u;
+    game.strategy = fixed_test_strategy;
+    CHECK(pe_best_response_vector(&game, 1u, &config, &free_br) == PE_SOLVER_OK,
+          "unrestricted response");
+    CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
+                                        &fixed_br) == PE_SOLVER_OK, "fixed response");
+    /* P0 always continues. P1 calls with combo 0 and follows the 80/20
+       fold/call policy with combo 1. Values are +10 and -6 respectively. */
+    CHECK(free_br.converged && fixed_br.converged &&
+          NEAR(free_br.value, 10.0) && NEAR(fixed_br.value, 2.0),
+          "fixed response values %.9g %.9g", free_br.value, fixed_br.value);
+    CHECK(pe_best_response_vector_fixed(&game, 0u, &config, fixed_test_combo, &f,
+                                        &fixed_br) == PE_SOLVER_OK &&
+          NEAR(fixed_br.value, 6.0), "opponent policy not frozen");
+    f.fail_terminal = 1;
+    CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
+                                        &fixed_br) != PE_SOLVER_OK,
+          "unknown fixed mask accepted");
+    f.fail_terminal = 0;
+    f.fold = 1.1;
+    CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
+                                        &fixed_br) != PE_SOLVER_OK,
+          "invalid fixed distribution accepted");
+    game.strategy = NULL;
+    CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
+                                        &fixed_br) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "missing fixed strategy accepted");
+}
+
 int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
@@ -695,6 +749,7 @@ int main(void)
     check_unreachable_lock();
     check_resume();
     check_live_lock_legality();
+    check_fixed_best_response();
     check_combo_reset(PE_PREC_F64);
     check_combo_reset(PE_PREC_F32);
     check_combo_reset(PE_PREC_FIXED16);
