@@ -77,6 +77,18 @@ def run(fpdb_path, wheel, candidate_sha):
         if observed != [1, 0]:
             raise AssertionError(f"{game} routing result {observed}")
         exact[game] = observed
+    refusals = {}
+    for label, game, holes, board in (
+        ("unsupported_game", "omaha5", ["AsAd2c3d4c", "KsKhQcJd5c"], "Ac7c8d9hTs"),
+        ("unknown_game", "unknown", ["AsAd", "KsKh"], "2c4d7h9sJc"),
+        ("duplicate_card", "holdem", ["AsAd", "AsKh"], "2c4d7h9sJc"),
+    ):
+        try:
+            engine.evaluate_exact(game, list(map(cards, holes)), cards(board))
+        except (ValueError, RuntimeError) as exc:
+            refusals[label] = type(exc).__name__
+        else:
+            raise AssertionError(f"FPDB accepted unsupported case {label}")
     ranges = [[fpdb.WeightedPocket(cards("AsAh7h5h"), Decimal(1)),
                fpdb.WeightedPocket(cards("8d8s2c2s"), Decimal(2))],
               [fpdb.WeightedPocket(cards("AsKsJdTd"), Decimal(1)),
@@ -97,7 +109,8 @@ def run(fpdb_path, wheel, candidate_sha):
             "wrapper_path": pokereval.__file__, "extension_path": str(extension),
             "extension_sha256": sha256(extension.read_bytes()),
             "fpdb_revision": FPDB_REVISION, "fpdb_equity_sha256": FPDB_EQUITY_SHA256,
-            "exact": exact, "weighted_reference": expected, "weighted_samples": sampled,
+            "exact": exact, "refusals": refusals,
+            "weighted_reference": expected, "weighted_samples": sampled,
             "sample_iterations": 40000, "sample_absolute_tolerance": .015,
             "scope": "isolated FPDB equity module with logging shim"}
 

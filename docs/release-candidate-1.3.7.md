@@ -187,7 +187,8 @@ An alternate build with `-DENABLE_OPENMP=OFF -DENABLE_ZSTD=OFF
 Its 506 members included 123 under `bin/` and 42 under `lib/`.
 The binary, notices and strict portability checks passed. This profile
 omits OpenMP, compressed snapshots and the SDL trainer GUI. The release
-workflow still uses its existing profile.
+workflow now requires strict portability on macOS and blocks asset retention
+when this profile fails. Publication remains blocked until dependencies are bundled.
 
 To reproduce the installed evidence, build and repair the wheel as above,
 install it in a fresh environment and run the copied test modules
@@ -200,3 +201,33 @@ with `ci/collect_installed_candidate_evidence.py`.
 
 Hosted CI, distribution-profile selection and publication remain open.
 No release or consumer dependency was changed.
+
+## Baseline comparison and rollback
+
+The [v1.3.6 baseline](release-candidate-1.3.6-e2ac55be.json) was rebuilt
+from `e2ac55be773486728185649839ade7d296b48d24` on macOS ARM64,
+CPython 3.13 (`cpython-313-darwin`). Its repaired wheel
+`pypoker_eval-1.3.6-cp313-cp313-macosx_27_0_arm64.whl` has SHA-256
+`003c33b47d6b90a7b926d7e923dd0c9c82e7c1139ee1a33f31807cc3d0d91c93`.
+The baseline JSON records the loaded paths and extension hash. Each baseline
+case ran in a separate process to preserve results if the extension crashed.
+Of 48 cases, 20 passed, 22 failed, 5 crashed and 1 skipped. The candidate
+passed 47 and skipped the same external oracle case. The baseline probe
+failed with an empty player range, and the FPDB trial failed its lowball27
+routing check. The candidate passed both. The evidence JSON lists per-case
+verdicts and binds the candidate JUnit to the loaded wheel and extension.
+
+The isolated FPDB trial also confirms refusal of an unsupported Omaha5
+game, an unknown game and duplicate cards. To roll back, restore the pinned
+FPDB equity revision `f994fa512a4af6fda0c33a08413096a0b6d0c197` and
+install the verified 1.3.6 wheel named above in the consumer environment.
+Verify its SHA-256 against the retained baseline artifact before installing
+and rerun the probe and trial. The local rebuilt wheel hash identifies the
+tested artifact. A separately built wheel needs its own verification.
+
+Run `ci/run_installed_candidate_tests.py` with the installed environment's
+Python, `--wheel`, `--revision`, `--tests` pointing outside the checkout,
+`--junit` and `--output` to bind candidate tests. For the baseline use
+`--baseline` with `--probe-script`, `--trial-script` and `--fpdb-equity`.
+Pass the resulting binding and baseline files to the evidence collector with
+`--binding` and `--baseline`.

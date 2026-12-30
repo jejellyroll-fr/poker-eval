@@ -1,37 +1,83 @@
+import copy
 import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from ci.collect_installed_candidate_evidence import collect
+from ci.collect_installed_candidate_evidence import BASELINE_SHA, REQUIRED_MODULES, collect
 
 
 class CandidateEvidenceTests(unittest.TestCase):
-    def test_hash_paths_and_failures_are_checked(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            wheel = root / "candidate.whl"
-            wheel.write_bytes(b"wheel")
-            trial = dict(candidate_sha="abc", wheel_sha256=hashlib.sha256(b"wheel").hexdigest(),
-                         wrapper_path="/venv/wrapper", extension_path="/venv/extension")
-            probe = dict(wrapper="/venv/wrapper", extension="/venv/extension")
-            t, p, j = (root / name for name in ("trial.json", "probe.json", "junit.xml"))
-            t.write_text(json.dumps(trial))
-            p.write_text(json.dumps(probe))
-            j.write_text('<testsuite tests="1" failures="0" errors="0"><testcase name="ok"/></testsuite>')
-            self.assertEqual(collect(t, p, j, wheel)["candidate_sha"], "abc")
-            wheel.write_bytes(b"different")
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.wheel, self.ext = root / "candidate.whl", root / "pypokereval.so"
+        self.wheel.write_bytes(b"wheel")
+        self.ext.write_bytes(b"extension")
+        digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+        self.trial = dict(candidate_sha="a" * 40, wheel_sha256=digest(self.wheel),
+                          extension_sha256=digest(self.ext), extension_path=str(self.ext),
+                          wrapper_path="wrapper", exact={"holdem": [1., 0.], "omaha": [0., 1.],
+                          "lowball27": [1., 0.], "27_triple_draw": [1., 0.]},
+                          weighted_reference=[599/2664, 319/592, 1259/5328],
+                          sample_absolute_tolerance=.015,
+                          refusals={"unsupported_game": "RuntimeError", "unknown_game": "ValueError",
+                                    "duplicate_card": "ValueError"})
+        self.trial["weighted_samples"] = {s: self.trial["weighted_reference"][:]
+                                          for s in ("89", "190", "291")}
+        self.probe = dict(wrapper="wrapper", extension=str(self.ext))
+        self.paths = [root / n for n in ("trial.json", "probe.json", "junit.xml",
+                                          "binding.json", "baseline.json")]
+        cases = [{"class": m + ".Test", "name": "test_" + str(i), "verdict": "passed"}
+                 for m in REQUIRED_MODULES for i in range(8)]
+        self.baseline = {"schema": "pe-installed-baseline/v1", "candidate_sha": BASELINE_SHA,
+                         "identity": {"candidate_sha": BASELINE_SHA}, "cases": cases,
+                         "probe": {}, "fpdb": {}}
+        xml = '<testsuite tests="48" failures="0" errors="0">' + "".join(
+            '<testcase classname="%s" name="%s"/>' % (c["class"], c["name"]) for c in cases
+        ) + "</testsuite>"
+        self.paths[2].write_text(xml)
+        self.binding = {k: self.trial[k] for k in ("candidate_sha", "wheel_sha256",
+                        "extension_sha256", "extension_path", "wrapper_path")}
+        self.binding.update(junit_sha256=digest(self.paths[2]), pytest_exit_code=0)
+
+    def collect(self):
+        t, p, j, b, base = self.paths
+        for path, data in ((t, self.trial), (p, self.probe), (b, self.binding), (base, self.baseline)):
+            path.write_text(json.dumps(data))
+        return collect(t, p, j, self.wheel, b, base)
+
+    def test_complete_evidence(self):
+        self.assertEqual(len(self.collect()["baseline_comparison"]["cases"]), 48)
+
+    def test_binding_and_extension_are_verified(self):
+        self.binding["candidate_sha"] = "b" * 40
+        with self.assertRaises(ValueError):
+            self.collect()
+        self.binding["candidate_sha"] = self.trial["candidate_sha"]
+        self.ext.write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            self.collect()
+
+    def test_samples_and_refusals_are_verified(self):
+        original = copy.deepcopy(self.trial)
+        for sample in ([.2, .5, .2], [.4, .4, .2], [float("nan"), 0, 1]):
+            self.trial["weighted_samples"]["89"] = sample
             with self.assertRaises(ValueError):
-                collect(t, p, j, wheel)
-            wheel.write_bytes(b"wheel")
-            p.write_text(json.dumps(dict(probe, extension="/other")))
+                self.collect()
+        self.trial = original
+        del self.trial["refusals"]
+        with self.assertRaises(ValueError):
+            self.collect()
+
+    def test_partial_and_entity_junit_rejected(self):
+        for xml in ('<testsuite tests="1"><testcase classname="other" name="x"/></testsuite>',
+                    '<!DOCTYPE x [<!ENTITY x "x">]><testsuite/>'):
+            self.paths[2].write_text(xml)
             with self.assertRaises(ValueError):
-                collect(t, p, j, wheel)
-            p.write_text(json.dumps(probe))
-            j.write_text('<testsuite tests="1" failures="1" errors="0"/>')
-            with self.assertRaises(ValueError):
-                collect(t, p, j, wheel)
+                self.collect()
 
 
 if __name__ == "__main__":

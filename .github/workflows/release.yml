@@ -101,6 +101,10 @@ jobs:
         if: runner.os == 'Windows'
         run: python ci/verify_release_native.py "$env:ASSET_NAME"
 
+      - name: Require portable macOS release archive
+        if: runner.os == 'macOS'
+        run: python3 ci/verify_release_native.py "${ASSET_NAME}" --require-portable-macos
+
       - name: Retain release asset for validation
         uses: actions/upload-artifact@v4
         with:
