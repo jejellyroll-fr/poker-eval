@@ -27,7 +27,8 @@ def fixture(spot, hands=8):
     """Reproducible weighted private ranges, conditioned on card compatibility."""
     board = tuple(spot["board"][i:i + 2] for i in range(0, 10, 2))
     deck = [card for card in DECK if card not in board]
-    rng = random.Random(284 + int.from_bytes(hashlib.sha256(spot["id"].encode()).digest()[:4], "big"))
+    # Deterministic research sampling, not security-sensitive randomness.
+    rng = random.Random(284 + int.from_bytes(hashlib.sha256(spot["id"].encode()).digest()[:4], "big"))  # nosec B311 # nosemgrep
     ranges = []
     for _ in range(2):
         seen = set()
