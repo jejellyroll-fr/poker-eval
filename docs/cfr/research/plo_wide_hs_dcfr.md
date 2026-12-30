@@ -34,6 +34,9 @@ cases are 0.00861–0.01078 BB for fixed DCFR, 0.00677–0.00895 for HS15,
 and 0.00464–0.00668 for HS30. The 0.1% pot target was observed in four,
 six and six cases respectively. At 2,000 combos and 256 iterations none
 reached that target. Peak process RSS was at most about 162.1 MiB.
+The 10,000, 25,000 and 40,000-combo cases are recorded as refused before
+matrix allocation. The conservative matrix construction estimate is
+`40 * combos²` bytes against a 512 MiB budget.
 
 These are simultaneous matrix research solves on finite river games.
 The results do not establish native solver speed or full-range performance.

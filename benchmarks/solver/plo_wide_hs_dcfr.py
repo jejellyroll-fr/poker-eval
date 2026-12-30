@@ -16,6 +16,13 @@ METHODS = ("dcfr", "hs-dcfr-15", "hs-dcfr-30")
 HORIZON = 1000
 
 
+def feasibility(combos):
+    estimate = 40 * combos * combos
+    return {"estimated_peak_matrix_bytes": estimate,
+            "status": ("unsupported_memory_budget" if estimate > wide.MEMORY_BUDGET
+                       else "measured")}
+
+
 def parameters(method, iteration, horizon=HORIZON):
     if method not in METHODS or iteration < 1 or horizon < 1:
         raise ValueError("invalid DCFR schedule")
@@ -125,13 +132,17 @@ def main():
     for width in (5, 6):
         for board in wide.BOARDS:
             data = wide.fixture(board, width, 2000)
-            for n in (512, 2000):
+            for n in wide.SIZES:
+                gate = feasibility(n)
+                if gate["status"] != "measured":
+                    cases.append({"hole_cards": width, "board": board, "combos": n, **gate})
+                    continue
                 checkpoints = (8, 32, 128, 256, 512, 1024) if n == 512 else (8, 32, 128, 256)
                 results = {method: isolated(args.rank_library.resolve(), data, n, method,
                                             checkpoints, args.repeats) for method in METHODS}
                 fixture_hash = hashlib.sha256(json.dumps(
                     data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-                cases.append({"hole_cards": width, "board": board, "combos": n,
+                cases.append({"hole_cards": width, "board": board, "combos": n, **gate,
                               "fixture_sha256": fixture_hash,
                               "methods": results, "summaries": {
                                   method: wide.summarize(result["runs"])
@@ -140,6 +151,7 @@ def main():
               "python": platform.python_version(), "numpy": np.__version__,
               "rank_library_sha256": hashlib.sha256(args.rank_library.read_bytes()).hexdigest(),
               "horizon": HORIZON, "repeats": args.repeats,
+              "memory_budget_bytes": wide.MEMORY_BUDGET,
               "schedule": "progress=min(t/horizon,1); alpha=1+3p; beta=-1-2p; gamma=15 or 30 minus 5p",
               "update": "discount old regrets by sign then add advantage; average delta weighted (t/(t+1))^gamma",
               "scope": "bounded simultaneous research traversal; exact legal BR; RSS per case and method",

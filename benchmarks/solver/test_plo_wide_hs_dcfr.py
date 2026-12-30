@@ -68,8 +68,14 @@ class WideScheduledTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         with gzip.open(root / "benchmarks/baseline/plo_wide_hs_dcfr.json.gz", "rt") as source:
             report = json.load(source)
-        self.assertEqual(len(report["cases"]), 12)
+        self.assertEqual(len(report["cases"]), 30)
         for case in report["cases"]:
+            gate = hs.feasibility(case["combos"])
+            self.assertEqual(case["status"], gate["status"])
+            self.assertEqual(case["estimated_peak_matrix_bytes"], gate["estimated_peak_matrix_bytes"])
+            if case["status"] != "measured":
+                self.assertNotIn("methods", case)
+                continue
             self.assertEqual(set(case["methods"]), set(hs.METHODS))
             for method, result in case["methods"].items():
                 self.assertGreater(result["peak_rss_bytes"], 0)
