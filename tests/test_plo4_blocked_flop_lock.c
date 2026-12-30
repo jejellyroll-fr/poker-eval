@@ -35,6 +35,9 @@ static const char *river[]={"Kh","Ad","Qc","4h"};
 static double share[4][4][2][2];
 static double learned[100000][2][2];
 static double root_check[2][2];
+static double (*locked_history)[2][4];
+static pe_solver_t *stop_solver;
+static pe_solver_status_t stop_status;
 typedef struct node {
     int kind,street,actor,t,r,winner,target,target_terminal,checks,facing;
     double pot,spent[2];
@@ -170,6 +173,10 @@ static int values(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *out,
                   uint8_t players,void *u)
 {
     const node *n=s;(void)u;if (players!=2) return -1;
+    if (stop_solver) {
+        pe_solver_t *solver=stop_solver;
+        stop_solver=NULL;stop_status=pe_solver_stop(solver);
+    }
     for (uint8_t p=0;p<2;++p) for (pe_combo_id_t c=0;c<2;++c) {
         double mass=0,v=0;
         for (pe_combo_id_t d=0;d<2;++d) if (compatible(s,p,c,1-p,d,NULL)) {
@@ -655,6 +662,14 @@ static double solve_profile(const node *root,pe_vector_game_t game,int locked)
         const double *fixed=locked && nodes[k].target && id!=PE_INFOSET_ID_INVALID?
             store->values_const(storage,id,PE_VALUES_LOCKED,NULL):NULL;
         CHECK(avg!=NULL);
+        if (locked && locked_history && avg) {
+            const double *reg=store->values_const(storage,id,PE_VALUES_REGRET,NULL);
+            CHECK(reg!=NULL);
+            if (reg) {
+                memcpy(locked_history[k][0],reg,4*sizeof(double));
+                memcpy(locked_history[k][1],avg,4*sizeof(double));
+            }
+        }
         for (int h=0;h<2;++h) {
             double total=avg?avg[h]+avg[2+h]:0;
             for (int a=0;a<2;++a)
@@ -712,6 +727,68 @@ static double solve_profile(const node *root,pe_vector_game_t game,int locked)
     pe_solver_destroy(solver);
     return policy;
 }
+static void check_stop_resume(pe_vector_game_t game)
+{
+    char path[1024];
+    if (checkpoint_path(path,sizeof(path))) {
+        CHECK(0 && "cannot reserve resume checkpoint path");
+        return;
+    }
+    pe_persist_target_t target={path,fixture_digest(),UINT64_C(0x789),NULL,0,0};
+    pe_persist_source_t source={path,fixture_digest(),UINT64_C(0x789),NULL,0,NULL,0};
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=(uint64_t)used;
+    cfg.problem.expected_actions=2;cfg.problem.expected_combos=2;
+    cfg.max_iterations=250;cfg.exploitability_interval=0;
+    deps.vector_game=&game;deps.persist=pe_persist_checkpoint_ops();
+    pe_solver_t *stopped=pe_solver_create(&cfg,&deps),*resumed=NULL;
+    CHECK(stopped!=NULL);
+    if (!stopped) { remove(path);return; }
+    const pe_storage_ops_t *store=pe_solver_get_storage(stopped);
+    void *storage=pe_solver_get_storage_instance(stopped);
+    for (int k=0;k<used;++k) if (nodes[k].target) {
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)k+1,2,2,PE_STREET_UNKNOWN);
+        double *p=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        CHECK(p!=NULL);
+        if (!p) goto done;
+        p[0]=p[1]=1;p[2]=p[3]=0;
+        CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0);
+    }
+    stop_status=PE_SOLVER_ERR_INVALID_STATE;stop_solver=stopped;
+    CHECK(pe_solver_run(stopped)==PE_SOLVER_OK);
+    CHECK(!stop_solver && stop_status==PE_SOLVER_OK);
+    stop_solver=NULL;
+    {
+        pe_progress_t progress={0};
+        CHECK(pe_solver_progress(stopped,&progress)==PE_SOLVER_OK &&
+              progress.iteration==1 && progress.stop_cause==PE_STOP_REQUESTED);
+    }
+    CHECK(pe_solver_save(stopped,&target)==PE_SOLVER_OK);
+    resumed=pe_solver_create(&cfg,&deps);
+    CHECK(resumed!=NULL);
+    if (!resumed) goto done;
+    CHECK(pe_solver_load(resumed,&source)==PE_SOLVER_OK);
+    CHECK(pe_solver_run(resumed)==PE_SOLVER_OK);
+    store=pe_solver_get_storage(resumed);
+    storage=pe_solver_get_storage_instance(resumed);
+    for (int k=0;k<used;++k) if (nodes[k].kind==0) {
+        pe_infoset_id_t id=store->find(storage,(uint64_t)k+1);
+        CHECK(id!=PE_INFOSET_ID_INVALID);
+        if (id==PE_INFOSET_ID_INVALID) continue;
+        for (int a=0;a<2;++a) {
+            const double *v=store->values_const(storage,id,
+                a?PE_VALUES_AVERAGE:PE_VALUES_REGRET,NULL);
+            CHECK(v!=NULL);
+            if (v) for (int slot=0;slot<4;++slot)
+                CHECK(fabs(v[slot]-locked_history[k][a][slot])<1e-10);
+        }
+    }
+done:
+    stop_solver=NULL;
+    pe_solver_destroy(stopped);pe_solver_destroy(resumed);remove(path);
+}
 int main(int argc,char **argv)
 {
     pe_vector_game_t game={0};
@@ -746,9 +823,14 @@ int main(int argc,char **argv)
     printf("fixture=%016" PRIx64 " nodes=%d targets=%d legal_pair_runouts=%d "
            "solver_values_use_combo_count_normalization\n",fixture_digest(),used,targets,legal);
     if (argc>1 && !strcmp(argv[1],"--solve")) {
+        locked_history=calloc((size_t)used,sizeof(*locked_history));
+        CHECK(locked_history!=NULL);
+        if (!locked_history) return 1;
         double a=solve_profile(root,game,0),b=solve_profile(root,game,1);
         CHECK(isfinite(a) && isfinite(b));
         CHECK(fabs(root_check[0][0]-root_check[1][0])>.1);
+        check_stop_resume(game);
+        free(locked_history);locked_history=NULL;
         return failures?1:0;
     }
     CHECK(fabs(path_mass(game,0)-4.0/64)<1e-10);
