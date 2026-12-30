@@ -53,8 +53,10 @@ static int make_capacity(size_t max_insertions, size_t *out_capacity)
             return -1;
         capacity *= 2u;
     }
-    if (capacity > SIZE_MAX / sizeof(uint64_t) ||
-        capacity > SIZE_MAX / sizeof(long double))
+    size_t element_size = sizeof(uint64_t);
+    if (sizeof(long double) > element_size)
+        element_size = sizeof(long double);
+    if (capacity > SIZE_MAX / element_size)
         return -1;
     *out_capacity = capacity;
     return 0;
