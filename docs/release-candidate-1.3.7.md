@@ -240,8 +240,8 @@ The [installed evidence](release-candidate-1.3.7-7d16ba0c.json) pins
 `136ba868be87e7602e5d6ac98d2ae330a7de9691d3a859ed94fa326d2c3095c3`.
 The installed extension SHA-256 is
 `cac3d9f37c31f1bc8a1003af2af7d0619b1153abdde16b50f3a45b20b21e44d2`.
-The isolated tests passed 48 cases and 1,716 subtests, with one optional
-external oracle skipped. The pinned FPDB equity trial passed.
+The isolated tests passed 47 cases and 1,716 subtests. One optional external
+oracle case was skipped. The pinned FPDB equity trial passed.
 
 Local native archives were assembled with the release workflow's file selection
 and checked with the native and notice verifiers. The default profile archive
