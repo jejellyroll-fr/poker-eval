@@ -2,7 +2,8 @@
  * The independent evaluator aggregates hidden hands before choosing actions.
  * PLO4 high, zero rake, 10 BB pot with 5 BB sunk per seat and 100 BB
  * remaining stacks. Checks, pot bets, calls, folds and one river pot raise
- * are offered when legal. The two turn and two river cards are restricted
+ * are offered when legal. The blocked fixture also tests one pot raise on
+ * each street. The two turn and two river cards are restricted
  * ordered runouts, uniform conditional on the fixed private ranges. A second
  * fixture excludes one overlapping private pair and renormalizes the prior
  * over the three legal pairs.
@@ -24,6 +25,7 @@
 
 static int failures;
 static int blocked_fixture;
+static int all_street_raises;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -62,6 +64,7 @@ static node *close_street(int street,double pot,double a,double b,int t,int r)
 {
     node *n=alloc_node();
     n->street=street; n->t=t; n->r=r;
+    n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     if (street==2) {
         n->kind=2; n->winner=-1; n->pot=pot; n->spent[0]=a; n->spent[1]=b;
     } else {
@@ -88,7 +91,8 @@ static node *build(int street,int actor,int checks,double owed,double pot,double
         /* Pot raise costs call + pot after call. A pot bet is always a
          * full raise in this abstraction. Both stacks start at 100 BB. */
         double amount=pot+2*owed, left=100-(actor==0?a:b);
-        if (street==2 && !raised && amount<=left && amount-owed>=owed) {
+        if ((street==2 || all_street_raises) && !raised &&
+            amount<=left && amount-owed>=owed) {
             n->child[2]=build(street,1-actor,0,amount-owed,pot+amount,
                               a+(actor==0?amount:0),b+(actor==1?amount:0),
                               t,r,1,0);
@@ -204,6 +208,11 @@ static uint64_t fixture_digest(void)
     uint64_t hash=UINT64_C(14695981039346656037);
     for (const char *p=description;*p;++p)
         hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    if (all_street_raises) {
+        const char *extra=";one-pot-raise-per-street";
+        for (const char *p=extra;*p;++p)
+            hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    }
     for (int p=0;p<2;++p) for (int h=0;h<2;++h) for (int c=0;c<4;++c)
         for (const char *s=hands[p][h][c];*s;++s)
             hash=(hash^(unsigned char)*s)*UINT64_C(1099511628211);
@@ -374,6 +383,34 @@ static int init_shares(void)
     }
     return 0;
 }
+
+static void check_pot_raise_prices(const node *root)
+{
+    const node *street=root;
+    for (int s=0;s<3;++s) {
+        /* Starting from a 10 BB pot, bet 10, raise by adding 40,
+           then call the remaining 30. The resulting pot is 90. */
+        CHECK(street && street->kind==0 && street->street==s,"street start");
+        if (!street || street->kind!=0) return;
+        const node *response=street->child[1];
+        CHECK(response && response->count==3,"pot raise available");
+        if (!response || response->count!=3) return;
+        const node *call=response->child[2];
+        CHECK(call && call->count==2,"call facing raise");
+        if (!call || call->count!=2) return;
+        const node *closed=call->child[1];
+        CHECK(closed && fabs(closed->pot-90.)<1e-12 &&
+              fabs(closed->spent[0]-40.)<1e-12 &&
+              fabs(closed->spent[1]-40.)<1e-12,"pot raise price");
+        if (s<2) {
+            const node *second=street->child[0];
+            const node *chance=second->child[0];
+            CHECK(chance && chance->kind==1,"check-through chance");
+            if (!chance || chance->kind!=1) return;
+            street=chance->child[0];
+        }
+    }
+}
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -410,5 +447,25 @@ int main(void)
     printf("{\"blocked_fixture_fnv1a64\":\"%016" PRIx64 "\","
            "\"compatible_pairs\":3,\"ordered_deals\":12}\n",fixture_digest());
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"blocked native convergence");
+    /* Expand the blocked fixture to one legal pot raise on every street.
+       The independent sequence-form and state-tree reference uses the same
+       declared action set, with the original restricted chance support. */
+    all_street_raises=1;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    int street_raises[3]={0,0,0};
+    for (int i=0;i<used;++i)
+        if (nodes[i].kind==0 && nodes[i].count==3)
+            ++street_raises[nodes[i].street];
+    CHECK(street_raises[0]>0 && street_raises[1]>0 && street_raises[2]>0,
+          "missing legal raise on a street");
+    check_pot_raise_prices(root);
+    CHECK(fixture_digest()==UINT64_C(0x34a6cab12d375cde),"all-street fixture digest");
+    printf("{\"all_street_fixture_fnv1a64\":\"%016" PRIx64 "\","
+           "\"raise_nodes\":[%d,%d,%d],\"ordered_deals\":12}\n",
+           fixture_digest(),street_raises[0],street_raises[1],street_raises[2]);
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"all-street convergence");
     return failures?1:0;
 }
