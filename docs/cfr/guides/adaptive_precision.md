@@ -87,3 +87,32 @@ arithmetic and squared comparisons. It does not infer a storage bound from a
 bit width or certify that a production traversal meets the assumptions.
 Clipping, discounting, approximate policy reconstruction and weighted updates
 remain outside this bound.
+
+## From local to global regret in vanilla CFR
+
+For a finite perfect-recall game, use true counterfactual action values with
+chance and opponent reach included, and exact regret matching on the stored
+local regrets. The standard CFR decomposition bounds a player's cumulative
+external regret by the sum of the positive maximum cumulative counterfactual
+regrets over that player's information sets. Apply the local storage and
+feedback bound above to each term. Do not sum values computed under different
+reach conventions or treat a sampled estimate as a deterministic bound.
+
+For two-player zero-sum games, with unweighted iterations and own-reach
+averaging of realization plans, NashConv of the average strategy is the sum
+of the players' external regrets divided by the number of iterations. Thus
+the sum of the local upper bounds divided by that number bounds NashConv.
+This statement assumes exact traversal of the declared game and valid local
+error bounds throughout. It does not cover discounted CFR, pruning, weighted
+averaging or imperfect recall.
+
+Run the finite Kuhn audit from the repository root.
+
+```sh
+python3 -m research.pac_cfr.kuhn_regret_certificate --rounds 20
+python3 -m unittest research.pac_cfr.test_kuhn_regret_certificate
+```
+
+The audit perturbs counterfactual feedback and rounds stored regrets, then
+checks each player's bound against independently enumerated pure responses.
+The reported bound can be loose. It provides no production PLO certificate.
