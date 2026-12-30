@@ -30,6 +30,18 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(report["verdict"], "exceeds")
 
+    def test_estimate_identity_tracks_inputs(self):
+        _, base = self.run_cli("--combos", 8)
+        _, repeat = self.run_cli("--combos", 8)
+        _, width = self.run_cli("--combos", 9)
+        _, precision = self.run_cli("--combos", 8, "--precision", "f32")
+        _, budget = self.run_cli("--combos", 8, "--host-bytes", 1234567)
+        self.assertEqual(len(base["estimate_hash"]), 71)
+        self.assertEqual(base["estimate_hash"], repeat["estimate_hash"])
+        for changed in (width, precision, budget):
+            self.assertEqual(base["tree_hash"], changed["tree_hash"])
+            self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
+
     def test_unknown_and_unavailable_are_indeterminate(self):
         for args in (("--traversal", "sampled"), ("--precision", "mixed"),
                      ("--device", "metal"), ("--locked-bytes", 2**64 - 1),
@@ -38,6 +50,7 @@ class RiverPreflightCliTests(unittest.TestCase):
                 result, report = self.run_cli(*args)
                 self.assertEqual(result.returncode, 3, result.stderr)
                 self.assertEqual(report["verdict"], "indeterminate")
+                self.assertEqual(report["estimate_hash"], "")
 
     def test_unified_memory_counts_shared_allocation_once(self):
         args = ("--device", "metal", "--device-available", 1, "--unified", 1,
@@ -77,6 +90,7 @@ class RiverPreflightCliTests(unittest.TestCase):
         result, collapsed = self.run_cli(*args, "--raise", 1)
         self.assertEqual(result.returncode, 3)
         self.assertEqual(collapsed["verdict"], "indeterminate")
+        self.assertEqual(collapsed["estimate_hash"], "")
 
     def test_adaptive_gpu_rejected_by_plan_validation(self):
         result, report = self.run_cli("--precision", "adaptive", "--device", "metal",

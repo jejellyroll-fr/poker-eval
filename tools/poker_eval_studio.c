@@ -8606,12 +8606,12 @@ static void i_on_river_preview(App *app, Event *event)
              report.reason,(unsigned long long)report.host_peak_bytes);
     label_text(app->river_preview_result,summary);
     status(app,"BOUNDED RIVER FIXTURE PREVIEW\n%s\n"
-           "Model %s | tree %s\nNodes %zu | decisions %zu | actions %llu | slots %llu\n"
+           "Model %s | tree %s\nEstimate %s\nNodes %zu | decisions %zu | actions %llu | slots %llu\n"
            "Bytes per slot %u | storage %llu | scratch %llu\n"
            "Host %llu | device %llu | checkpoint disk %llu bytes\n"
            "Fixture pot 20, stacks 80, blinds 2. Additional allocations assumed zero.\n"
            "This preview does not describe the imported sampled solve.",
-           summary,cfg.model==PE_RIVER_NLHE?"NLHE":"PLO4",report.tree_hash,
+           summary,cfg.model==PE_RIVER_NLHE?"NLHE":"PLO4",report.tree_hash,report.estimate_hash,
            report.nodes,report.decisions,(unsigned long long)report.actions,
            (unsigned long long)report.slots,report.plan.bytes_per_slot,
            (unsigned long long)report.plan.storage_bytes,(unsigned long long)report.plan.scratch_bytes,

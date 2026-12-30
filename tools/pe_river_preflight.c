@@ -153,6 +153,7 @@ int main(int argc, char **argv)
     if (pe_river_preflight(&cfg, &plan, &report)) return 1;
     printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
+           "\"estimate_hash\":\"%s\","
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
            "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
            "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
@@ -162,7 +163,7 @@ int main(int argc, char **argv)
            "\"checkpoint_bytes\":%llu}\n",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
-           report.reason, report.tree_hash, precision_name, traversal_name, device_name,
+           report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
            cfg.combos[0], cfg.combos[1], cfg.unified_memory,
            (unsigned long long)report.shared_bytes, (unsigned long long)report.budgeted_host_bytes,
            report.nodes, report.decisions, report.terminals,
