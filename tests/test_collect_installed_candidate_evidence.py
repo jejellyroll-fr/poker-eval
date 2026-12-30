@@ -72,6 +72,15 @@ class CandidateEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.collect()
 
+    def test_extended_fpdb_routes_and_refusal(self):
+        self.trial["extended_exact"] = {"omaha5": [0., 1.], "omaha6": [0., 1.],
+                                        "omaha5_8": [.5, .5]}
+        self.trial["refusals"]["unsupported_game"] = "ValueError"
+        self.collect()
+        self.trial["extended_exact"]["omaha5_8"] = [0., 1.]
+        with self.assertRaises(ValueError):
+            self.collect()
+
     def test_partial_and_entity_junit_rejected(self):
         for xml in ('<testsuite tests="1"><testcase classname="other" name="x"/></testsuite>',
                     '<!DOCTYPE x [<!ENTITY x "x">]><testsuite/>'):
