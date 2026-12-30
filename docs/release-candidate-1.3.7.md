@@ -11,6 +11,9 @@ The host ran macOS 27.0.1 and CPython 3.13.13 with ABI
 scikit-build-core 1.2.1, then repaired with delocate 0.13.0 to bundle libomp.
 The wheel is tagged `macosx_27_0_arm64` and does not establish support for
 older macOS versions or other architectures.
+This artifact is intended for the local macOS 27 ARM64 trial only. It cannot
+be installed by pip on earlier macOS versions. Broader release support requires
+a separately built and tested wheel with an agreed deployment target.
 
 | Artifact | SHA-256 |
 |---|---|
