@@ -56,6 +56,8 @@ static int test_street_plans(void)
     mask_t hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
                       hand4(4, 0, 5, 1, 6, 2, 7, 3)};
     mask_t bad_hand = hand4(0, 0, 1, 1, 2, 2, 8, 0);
+    mask_t mixed_hands[] = {hands[0], card(0, 0)};
+    mask_t duplicate_hands[] = {hands[0], hands[0]};
     mask_t board = card(8, 0) | card(9, 1) | card(10, 2);
     const pe_abstraction_card_policy_t cards[] = {
         PE_ABSTRACTION_CARDS_IDENTITY, PE_ABSTRACTION_CARDS_SUIT_ORBITS,
@@ -122,10 +124,24 @@ static int test_street_plans(void)
         models[0] || models[1] || models[2])
         goto cleanup;
     specs[1].board = specs[0].board | card(11, 3);
-    /* A late invalid hand must destroy the earlier successfully trained models. */
+    /* Check every hand before training, including later rows of a range. */
+    specs[2].hands = mixed_hands;
+    specs[2].hand_count = 2u;
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
     specs[2].hands = &bad_hand;
     specs[2].hand_count = 1u;
     specs[2].plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+    if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                      specs, models) ||
+        models[0] || models[1] || models[2])
+        goto cleanup;
+    /* Duplicate identity rows fail in the underlying trainer after earlier
+       street models have been created. */
+    specs[2].hands = duplicate_hands;
+    specs[2].hand_count = 2u;
     if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
                                       specs, models) ||
         models[0] || models[1] || models[2])

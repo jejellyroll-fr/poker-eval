@@ -684,8 +684,12 @@ int pe_abstraction_train_streets(
             return -1;
         if (hole_cards == 0)
             hole_cards = mask_popcount(spec->hands[0]);
-        if (hole_cards <= 0 || mask_popcount(spec->hands[0]) != hole_cards)
+        if (hole_cards <= 0)
             return -1;
+        for (size_t hand = 0u; hand < spec->hand_count; ++hand)
+            if (mask_popcount(spec->hands[hand]) != hole_cards ||
+                !abstraction_cards_valid(ctx, spec->hands[hand], spec->board))
+                return -1;
         previous_board = spec->board;
     }
     for (size_t i = 0u; i < 3u; ++i)
