@@ -652,6 +652,60 @@ int pe_abstraction_train_plan(pe_abstraction_model_t **out,
                                             &config, id);
 }
 
+int pe_abstraction_train_streets(
+    const EvalContext *ctx, uint32_t selected_streets,
+    const pe_abstraction_street_spec_t specs[3],
+    pe_abstraction_model_t *out_models[3])
+{
+    pe_abstraction_model_t *models[3] = {NULL, NULL, NULL};
+    mask_t previous_board = MASK_EMPTY;
+    int hole_cards = 0;
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    if (out_models == NULL)
+        return -1;
+    for (size_t i = 0u; i < 3u; ++i)
+        out_models[i] = NULL;
+    if (ctx == NULL || specs == NULL || ops == NULL ||
+        selected_streets == 0u ||
+        (selected_streets & ~(uint32_t)PE_ABSTRACTION_STREET_POSTFLOP) != 0u)
+        return -1;
+
+    /* Validate the sequence before starting any potentially costly training. */
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        pe_abstraction_policy_id_t id;
+        const pe_abstraction_street_spec_t *spec = &specs[i];
+        if ((selected_streets & (1u << i)) == 0u)
+            continue;
+        if (mask_popcount(spec->board) != (int)i + 3 ||
+            !mask_is_subset(previous_board, spec->board) ||
+            spec->hands == NULL || spec->hand_count == 0u ||
+            pe_abstraction_resolve_plan(&spec->plan, &id) != 0)
+            return -1;
+        if (hole_cards == 0)
+            hole_cards = mask_popcount(spec->hands[0]);
+        if (hole_cards <= 0 || mask_popcount(spec->hands[0]) != hole_cards)
+            return -1;
+        previous_board = spec->board;
+    }
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        const pe_abstraction_street_spec_t *spec = &specs[i];
+        if ((selected_streets & (1u << i)) != 0u &&
+            pe_abstraction_train_plan(&models[i], ctx, spec->board, spec->hands,
+                                      spec->hand_count, &spec->strength,
+                                      &spec->plan) != 0)
+        {
+            for (size_t j = 0u; j < 3u; ++j)
+                ops->destroy(models[j]);
+            return -1;
+        }
+    }
+    for (size_t i = 0u; i < 3u; ++i)
+        out_models[i] = models[i];
+    return 0;
+}
+
 static int abstraction_train(pe_abstraction_model_t **out,
                              const EvalContext *ctx,
                              mask_t board,

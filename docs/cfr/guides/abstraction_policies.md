@@ -139,10 +139,25 @@ inconsistent policy metadata. Existing raw
 `.pe_sbk` files remain loadable as legacy strength-only models; their missing
 deck/rules/training provenance is reported as unavailable.
 
-The current port does not estimate peak training memory, implement cross-
-variant lifting, aggregate strategy values across split buckets, or provide
-configurable card/board/action abstractions. Those lanes remain unsupported
-and are rejected or absent from the capability descriptors.
+The port does not estimate peak training memory or implement arbitrary
+card/board/action combinations. Unsupported combinations are rejected by
+the plan resolver. Cross-variant mapping and strategy lifting remain subject
+to the restrictions documented by their respective APIs.
+
+## Independent plans by street
+
+Use `pe_abstraction_train_streets()` to train selected flop, turn and river
+models with independent existing plans and strength parameters. Supply
+three specs indexed by street and a mask of the selected streets. Boards
+must be nested and the private-card count must agree. Each selected model
+can be saved, loaded and inspected through the existing abstraction port.
+The caller owns successful outputs and destroys them through that port.
+On failure the function destroys partial results and returns empty slots.
+
+This helper preserves the game and exact action tree. It supports the
+existing identity, suit-orbit and strength/texture plan combinations.
+It does not train a joint model or make policies equivalent across streets.
+Use the existing hand and strategy lifting APIs when comparing mappings.
 
 ## Seat-weighted policy sweep
 
