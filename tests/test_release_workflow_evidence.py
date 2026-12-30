@@ -1,0 +1,61 @@
+"""Release workflow evidence must never promote missing or cancelled checks."""
+import json
+from pathlib import Path
+import unittest
+
+from ci.release_workflow_evidence import summarize
+
+SHA = "a" * 40
+TIME = "2026-12-30T12:00:00Z"
+
+
+def run(id=1, name="macOS arm64", status="completed", conclusion="success", **extra):
+    return dict(id=id, name=name, head_sha=SHA, run_attempt=1, created_at=TIME,
+                updated_at=TIME, status=status, conclusion=conclusion,
+                html_url="https://github.com/example/actions/runs/" + str(id), **extra)
+
+
+def report(runs, required=("macOS arm64",)):
+    return summarize(dict(total_count=len(runs), workflow_runs=runs), SHA, required, TIME)
+
+
+class WorkflowEvidence(unittest.TestCase):
+    def test_only_completed_success_passes(self):
+        self.assertTrue(report([run()])["workflow_gate_passed"])
+        for status, conclusion in (("queued", None), ("completed", "cancelled"),
+                                   ("completed", "skipped"), ("completed", "failure")):
+            with self.subTest(status=status, conclusion=conclusion):
+                self.assertFalse(report([run(status=status, conclusion=conclusion)])["workflow_gate_passed"])
+        self.assertEqual(report([])["required_workflows"]["macOS arm64"]["verdict"], "missing")
+
+    def test_rejects_mixed_incomplete_and_duplicate_evidence(self):
+        wrong = run()
+        wrong["head_sha"] = "b" * 40
+        for rows in ([wrong], [run(), run()]):
+            with self.assertRaises(ValueError):
+                report(rows)
+        with self.assertRaises(ValueError):
+            summarize(dict(total_count=2, workflow_runs=[run()]), SHA, ("macOS arm64",), TIME)
+        with self.assertRaises(ValueError):
+            summarize(dict(total_count=0, workflow_runs=[]), SHA, (), TIME)
+
+    def test_pinned_snapshot_replays(self):
+        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.7-b9ba12e1-workflows.json"
+        snapshot = json.loads(path.read_text())
+        runs = snapshot["runs"]
+        replay = summarize(dict(total_count=len(runs), workflow_runs=runs), snapshot["revision"],
+                           list(snapshot["required_workflows"]), snapshot["observed_at"])
+        self.assertEqual(replay, snapshot)
+        self.assertFalse(replay["workflow_gate_passed"])
+
+    def test_newer_attempt_and_ambiguity(self):
+        older, newer = run(), run(id=2, conclusion="cancelled")
+        newer["created_at"] = "2026-12-30T13:00:00Z"
+        self.assertFalse(report([newer, older])["workflow_gate_passed"])
+        newer["created_at"] = TIME
+        self.assertEqual(report([older, newer])["required_workflows"]["macOS arm64"]["verdict"],
+                         "ambiguous")
+
+
+if __name__ == "__main__":
+    unittest.main()

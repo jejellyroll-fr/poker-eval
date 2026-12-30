@@ -4,7 +4,7 @@ import struct
 import unittest
 
 from .numerical_budget import (
-    F32, F64, Interval, dot_budget, fixture_report, normalized_mass,
+    F16, F32, F64, Interval, choose_dot_precision, dot_budget, fixture_report, normalized_mass,
     power_of_two, sum_budget, within_tolerance,
 )
 
@@ -14,6 +14,32 @@ def f32(value):
 
 
 class NumericalBudgetTests(unittest.TestCase):
+    def test_precision_escalation_and_refusal(self):
+        result = choose_dot_precision([2048, 1, -2048], [1, 1, 1],
+                                      absolute="0.001", relative=0)
+        self.assertEqual(result["selected_precision"], "f32")
+        self.assertFalse(result["attempts"][0]["passed"])
+        self.assertFalse(result["backend_verified"])
+        refused = choose_dot_precision([65536], [1], absolute=0, relative=0,
+                                       formats=("f16",))
+        self.assertIsNone(refused["selected_precision"])
+        self.assertIn("reason", refused["attempts"][0])
+        with self.assertRaises(ValueError):
+            choose_dot_precision([1], [], absolute=1, relative=0)
+        with self.assertRaises(ValueError):
+            choose_dot_precision([1], [1], absolute=1, relative=0, formats=("unknown",))
+
+    def test_binary16_subnormal_and_fused_bounds(self):
+        smallest = power_of_two(-24)
+        self.assertTrue(Interval.point(smallest).rounded(F16).contains(smallest))
+        with self.assertRaises(ValueError):
+            Interval.point(power_of_two(16)).rounded(F16)
+        # Exact representable FP16 inputs with a cancellation after multiplication.
+        a, b = 1 + power_of_two(-10), 1 - power_of_two(-10)
+        bound = dot_budget([Interval.point(-1), Interval.point(a)],
+                           [Interval.point(1), Interval.point(b)], F16, fused=True)
+        self.assertTrue(bound.contains(-power_of_two(-20)))
+
     def test_float_inputs_preserve_binary_values(self):
         a, b = 0.1, -0.10000000000000002
         self.assertEqual(Interval.point(a).low, Fraction.from_float(a))

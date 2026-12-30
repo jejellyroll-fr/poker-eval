@@ -1,0 +1,832 @@
+{
+  "schema": "plo-multicard-turn-quality/v1",
+  "scope": "finite weighted hands and public cards, one pot bet per street",
+  "timing": "elapsed includes earlier evaluations; peak RSS uses platform units",
+  "runs": [
+    {
+      "specification": {
+        "hole_cards": 4,
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "2c",
+              "3h",
+              "5s",
+              "7c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "turns": [
+          "Kc",
+          "Kd",
+          "Ah",
+          "3c"
+        ],
+        "rivers": [
+          "Kh",
+          "Ad",
+          "Qc",
+          "4h"
+        ],
+        "weights": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "pot_bb": 10,
+        "contribution_bb": 5,
+        "bet": "pot",
+        "raises": false,
+        "rake": 0
+      },
+      "fixture_sha256": "bf49cfa0db675302e20b14cc924bbb827d65f68bb4b604ae5c93eefc915328d8",
+      "legal_deals": 26,
+      "preprocessing_seconds": 0.005060166004113853,
+      "process_peak_rss": 22642688,
+      "runs": {
+        "identity": [
+          {
+            "iteration": 10,
+            "value_bb": 7.388706589509925,
+            "original_deviation_gains_bb": [
+              4.541958631805447,
+              4.669958160058995
+            ],
+            "original_nashconv_bb": 9.211916791864443,
+            "elapsed_seconds": 0.013075666007352993,
+            "abstract_nashconv_bb": 9.211916791864443,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 4.596531734725973,
+            "original_deviation_gains_bb": [
+              0.32038116482771883,
+              0.8585756877744113
+            ],
+            "original_nashconv_bb": 1.1789568526021301,
+            "elapsed_seconds": 0.1883547909965273,
+            "abstract_nashconv_bb": 1.1789568526021301,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 4.040057305845814,
+            "original_deviation_gains_bb": [
+              0.05443638517603855,
+              0.18135498534438943
+            ],
+            "original_nashconv_bb": 0.23579137052042798,
+            "elapsed_seconds": 1.8288135830080137,
+            "abstract_nashconv_bb": 0.23579137052042798,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "card": [
+          {
+            "iteration": 10,
+            "value_bb": 5.48245753917249,
+            "original_deviation_gains_bb": [
+              5.291810113754957,
+              3.7863300499726416
+            ],
+            "original_nashconv_bb": 9.0781401637276,
+            "elapsed_seconds": 0.02828970900736749,
+            "abstract_nashconv_bb": 5.582804244691921,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.7355763324365685,
+            "original_deviation_gains_bb": [
+              0.8418504328561736,
+              0.1288972716777934
+            ],
+            "original_nashconv_bb": 0.970747704533967,
+            "elapsed_seconds": 0.41213958399021067,
+            "abstract_nashconv_bb": 0.35859871701900214,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.848559164765558,
+            "original_deviation_gains_bb": [
+              0.1780372994041053,
+              0.01611224150269308
+            ],
+            "original_nashconv_bb": 0.19414954090679837,
+            "elapsed_seconds": 1.7296411249844823,
+            "abstract_nashconv_bb": 0.07171974340380238,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ],
+        "action": [
+          {
+            "iteration": 10,
+            "value_bb": 5.921643216030344,
+            "original_deviation_gains_bb": [
+              4.9208240271105135,
+              3.89458982496382
+            ],
+            "original_nashconv_bb": 8.815413852074332,
+            "elapsed_seconds": 0.061062916996888816,
+            "abstract_nashconv_bb": 5.555104127783186,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.663546580617183,
+            "original_deviation_gains_bb": [
+              7.885388720452237,
+              0.48172807146810515
+            ],
+            "original_nashconv_bb": 8.367116791920342,
+            "elapsed_seconds": 0.533976958016865,
+            "abstract_nashconv_bb": 0.5884566165716283,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.3284805799096353,
+            "original_deviation_gains_bb": [
+              8.351676850674618,
+              0.09952428548722736
+            ],
+            "original_nashconv_bb": 8.451201136161846,
+            "elapsed_seconds": 2.2454289580055047,
+            "abstract_nashconv_bb": 0.11769132331432841,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "combined": [
+          {
+            "iteration": 10,
+            "value_bb": 4.54218511883441,
+            "original_deviation_gains_bb": [
+              7.01101945292485,
+              2.5629232829252846
+            ],
+            "original_nashconv_bb": 9.573942735850135,
+            "elapsed_seconds": 0.07705437499680556,
+            "abstract_nashconv_bb": 3.6888154210353212,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.3372355521146693,
+            "original_deviation_gains_bb": [
+              8.359751571727923,
+              0.22513066169771623
+            ],
+            "original_nashconv_bb": 8.584882233425638,
+            "elapsed_seconds": 0.41058979101944715,
+            "abstract_nashconv_bb": 0.37136950194415697,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.2594466593513043,
+            "original_deviation_gains_bb": [
+              8.450321135787584,
+              0.04443308867532103
+            ],
+            "original_nashconv_bb": 8.494754224462906,
+            "elapsed_seconds": 1.5726622079964727,
+            "abstract_nashconv_bb": 0.07427390038883308,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ]
+      },
+      "first_observed_original_targets": {
+        "identity": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "card": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "action": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        },
+        "combined": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        }
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 5,
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "8d"
+            ],
+            [
+              "2c",
+              "3h",
+              "5s",
+              "7c",
+              "4d"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "9s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "8c"
+            ]
+          ]
+        ],
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "turns": [
+          "Kc",
+          "Kd",
+          "Ah",
+          "3c"
+        ],
+        "rivers": [
+          "Kh",
+          "Ad",
+          "Qc",
+          "4h"
+        ],
+        "weights": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "pot_bb": 10,
+        "contribution_bb": 5,
+        "bet": "pot",
+        "raises": false,
+        "rake": 0
+      },
+      "fixture_sha256": "b66241b402ff48877d1aed0a0d20a7ef00f7bff25582db1b929590a43c34dca8",
+      "legal_deals": 26,
+      "preprocessing_seconds": 0.020284041995182633,
+      "process_peak_rss": 22642688,
+      "runs": {
+        "identity": [
+          {
+            "iteration": 10,
+            "value_bb": 7.344938259665496,
+            "original_deviation_gains_bb": [
+              4.500569267506147,
+              4.835680570955306
+            ],
+            "original_nashconv_bb": 9.336249838461452,
+            "elapsed_seconds": 0.021915042016189545,
+            "abstract_nashconv_bb": 9.336249838461452,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 4.61375034560024,
+            "original_deviation_gains_bb": [
+              0.32096994220689545,
+              0.876604483833864
+            ],
+            "original_nashconv_bb": 1.1975744260407595,
+            "elapsed_seconds": 0.299610499991104,
+            "abstract_nashconv_bb": 1.1975744260407595,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 4.043787324882357,
+            "original_deviation_gains_bb": [
+              0.05426784379018379,
+              0.18524704141796988
+            ],
+            "original_nashconv_bb": 0.23951488520815367,
+            "elapsed_seconds": 1.6213395000086166,
+            "abstract_nashconv_bb": 0.23951488520815367,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "card": [
+          {
+            "iteration": 10,
+            "value_bb": 5.428391762123768,
+            "original_deviation_gains_bb": [
+              5.358693676456234,
+              3.7568861204424033
+            ],
+            "original_nashconv_bb": 9.115579796898636,
+            "elapsed_seconds": 0.05857233301503584,
+            "abstract_nashconv_bb": 5.53946338228585,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.728464311504918,
+            "original_deviation_gains_bb": [
+              0.8502442323530794,
+              0.12377033406581273
+            ],
+            "original_nashconv_bb": 0.9740145664188922,
+            "elapsed_seconds": 0.3597015409904998,
+            "abstract_nashconv_bb": 0.3473893558942276,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.8471118310726755,
+            "original_deviation_gains_bb": [
+              0.17974098881003897,
+              0.015061924473744437
+            ],
+            "original_nashconv_bb": 0.1948029132837834,
+            "elapsed_seconds": 2.279952290991787,
+            "abstract_nashconv_bb": 0.0694778711788473,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ],
+        "action": [
+          {
+            "iteration": 10,
+            "value_bb": 5.786313354919233,
+            "original_deviation_gains_bb": [
+              4.847820554888292,
+              3.868634963852709
+            ],
+            "original_nashconv_bb": 8.716455518741,
+            "elapsed_seconds": 0.03882166699622758,
+            "abstract_nashconv_bb": 5.544108757412816,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.5662036986727386,
+            "original_deviation_gains_bb": [
+              7.774398269063347,
+              0.47865602285699405
+            ],
+            "original_nashconv_bb": 8.253054291920341,
+            "elapsed_seconds": 0.54234191699652,
+            "abstract_nashconv_bb": 0.5873570795345913,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.2349294572244505,
+            "original_deviation_gains_bb": [
+              8.23689464002647,
+              0.09890140354278287
+            ],
+            "original_nashconv_bb": 8.335796043569253,
+            "elapsed_seconds": 2.0016263339784928,
+            "abstract_nashconv_bb": 0.11747141590692056,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "combined": [
+          {
+            "iteration": 10,
+            "value_bb": 4.409980257723299,
+            "original_deviation_gains_bb": [
+              6.934890980702627,
+              2.5400934218141735
+            ],
+            "original_nashconv_bb": 9.4749844025168,
+            "elapsed_seconds": 0.030836582998745143,
+            "abstract_nashconv_bb": 3.677820050664951,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.2402364201702247,
+            "original_deviation_gains_bb": [
+              8.248417370339034,
+              0.222402363086605
+            ],
+            "original_nashconv_bb": 8.470819733425639,
+            "elapsed_seconds": 0.39615779198356904,
+            "abstract_nashconv_bb": 0.37026996490711994,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.165964842221675,
+            "original_deviation_gains_bb": [
+              8.33546961958388,
+              0.04387951228643239
+            ],
+            "original_nashconv_bb": 8.379349131870313,
+            "elapsed_seconds": 3.1848135000036564,
+            "abstract_nashconv_bb": 0.07405399298142568,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ]
+      },
+      "first_observed_original_targets": {
+        "identity": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "card": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "action": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        },
+        "combined": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        }
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 6,
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "8d",
+              "4d"
+            ],
+            [
+              "2c",
+              "3h",
+              "5s",
+              "7c",
+              "9s",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "3d",
+              "As"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "5h",
+              "Qh"
+            ]
+          ]
+        ],
+        "flop": [
+          "Ks",
+          "9d",
+          "6d"
+        ],
+        "turns": [
+          "Kc",
+          "Kd",
+          "Ah",
+          "3c"
+        ],
+        "rivers": [
+          "Kh",
+          "Ad",
+          "Qc",
+          "4h"
+        ],
+        "weights": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "pot_bb": 10,
+        "contribution_bb": 5,
+        "bet": "pot",
+        "raises": false,
+        "rake": 0
+      },
+      "fixture_sha256": "7acc914c8a7f5dcff05ed5b91d4df014f785396ceddf11a227405dc8e6d4fb7e",
+      "legal_deals": 26,
+      "preprocessing_seconds": 0.06916708400240168,
+      "process_peak_rss": 22642688,
+      "runs": {
+        "identity": [
+          {
+            "iteration": 10,
+            "value_bb": 4.773294304163519,
+            "original_deviation_gains_bb": [
+              2.188393285137722,
+              3.2231599171539385
+            ],
+            "original_nashconv_bb": 5.41155320229166,
+            "elapsed_seconds": 0.017497708002338186,
+            "abstract_nashconv_bb": 5.41155320229166,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.520343014294732,
+            "original_deviation_gains_bb": [
+              0.17463697537398026,
+              0.454813267015282
+            ],
+            "original_nashconv_bb": 0.6294502423892623,
+            "elapsed_seconds": 0.3283857079804875,
+            "abstract_nashconv_bb": 0.6294502423892623,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.262958198057053,
+            "original_deviation_gains_bb": [
+              0.03068028154581004,
+              0.09049031470306534
+            ],
+            "original_nashconv_bb": 0.12117059624887538,
+            "elapsed_seconds": 1.758281332993647,
+            "abstract_nashconv_bb": 0.12117059624887538,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "card": [
+          {
+            "iteration": 10,
+            "value_bb": 5.353917353399527,
+            "original_deviation_gains_bb": [
+              3.5915744180067017,
+              3.7771541030257723
+            ],
+            "original_nashconv_bb": 7.368728521032474,
+            "elapsed_seconds": 0.0187367920007091,
+            "abstract_nashconv_bb": 5.755685191630191,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 3.2004115832439166,
+            "original_deviation_gains_bb": [
+              0.5622596208620729,
+              0.3234713962930238
+            ],
+            "original_nashconv_bb": 0.8857310171550967,
+            "elapsed_seconds": 0.3495102919987403,
+            "abstract_nashconv_bb": 0.4107740609402706,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 3.185096418209583,
+            "original_deviation_gains_bb": [
+              0.12299337816717326,
+              0.12822689933792386
+            ],
+            "original_nashconv_bb": 0.2512202775050971,
+            "elapsed_seconds": 1.7691225830058102,
+            "abstract_nashconv_bb": 0.08215481218805554,
+            "zero_reach_rows_uniform": 0,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ],
+        "action": [
+          {
+            "iteration": 10,
+            "value_bb": 4.047755818835276,
+            "original_deviation_gains_bb": [
+              7.723077514498058,
+              2.0010427460388804
+            ],
+            "original_nashconv_bb": 9.724120260536939,
+            "elapsed_seconds": 0.030153250001603737,
+            "abstract_nashconv_bb": 3.6395270444413503,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 100,
+            "value_bb": 2.9902623224147282,
+            "original_deviation_gains_bb": [
+              8.842692920034366,
+              0.2572030024145353
+            ],
+            "original_nashconv_bb": 9.099895922448901,
+            "elapsed_seconds": 0.29770420800196007,
+            "abstract_nashconv_bb": 0.3657932517337752,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          },
+          {
+            "iteration": 500,
+            "value_bb": 2.857797916517071,
+            "original_deviation_gains_bb": [
+              9.018052391232008,
+              0.05192679325777272
+            ],
+            "original_nashconv_bb": 9.06997918448978,
+            "elapsed_seconds": 1.6725722499832045,
+            "abstract_nashconv_bb": 0.07315865034675584,
+            "zero_reach_rows_uniform": 42,
+            "missing_policy_rows": 0,
+            "policy_rows": 260
+          }
+        ],
+        "combined": [
+          {
+            "iteration": 10,
+            "value_bb": 4.377382052914771,
+            "original_deviation_gains_bb": [
+              7.5209559823861545,
+              2.6787395001830268
+            ],
+            "original_nashconv_bb": 10.199695482569181,
+            "elapsed_seconds": 0.024172916979296133,
+            "abstract_nashconv_bb": 4.072702180700546,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 100,
+            "value_bb": 2.951114029205511,
+            "original_deviation_gains_bb": [
+              8.936636440991247,
+              0.3486424443858658
+            ],
+            "original_nashconv_bb": 9.285278885377114,
+            "elapsed_seconds": 0.30682779199560173,
+            "abstract_nashconv_bb": 0.39232743252242575,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          },
+          {
+            "iteration": 500,
+            "value_bb": 2.8474192880615936,
+            "original_deviation_gains_bb": [
+              9.039390065237018,
+              0.14173978591247938
+            ],
+            "original_nashconv_bb": 9.181129851149498,
+            "elapsed_seconds": 1.7512890829821117,
+            "abstract_nashconv_bb": 0.07846548650448604,
+            "zero_reach_rows_uniform": 28,
+            "missing_policy_rows": 0,
+            "policy_rows": 184
+          }
+        ]
+      },
+      "first_observed_original_targets": {
+        "identity": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "card": {
+          "0.5": 500,
+          "0.1": null,
+          "0.02": null
+        },
+        "action": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        },
+        "combined": {
+          "0.5": null,
+          "0.1": null,
+          "0.02": null
+        }
+      }
+    }
+  ]
+}
