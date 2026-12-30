@@ -729,7 +729,11 @@ static double solve_profile(const node *root,pe_vector_game_t game,int locked)
 }
 static void check_stop_resume(pe_vector_game_t game)
 {
-    const char *path="test_plo4_blocked_flop_resume.bin";
+    char path[1024];
+    if (checkpoint_path(path,sizeof(path))) {
+        CHECK(0 && "cannot reserve resume checkpoint path");
+        return;
+    }
     pe_persist_target_t target={path,fixture_digest(),UINT64_C(0x789),NULL,0,0};
     pe_persist_source_t source={path,fixture_digest(),UINT64_C(0x789),NULL,0,NULL,0};
     pe_solver_config_t cfg=pe_solver_config_default();
@@ -741,7 +745,7 @@ static void check_stop_resume(pe_vector_game_t game)
     deps.vector_game=&game;deps.persist=pe_persist_checkpoint_ops();
     pe_solver_t *stopped=pe_solver_create(&cfg,&deps),*resumed=NULL;
     CHECK(stopped!=NULL);
-    if (!stopped) return;
+    if (!stopped) { remove(path);return; }
     const pe_storage_ops_t *store=pe_solver_get_storage(stopped);
     void *storage=pe_solver_get_storage_instance(stopped);
     for (int k=0;k<used;++k) if (nodes[k].target) {
