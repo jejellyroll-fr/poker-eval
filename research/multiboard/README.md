@@ -103,8 +103,11 @@ existing external traversal port. Supply compatible private-type pairs, integer
 joint weights, conditional checked/called net chip values and declared NL, PL
 or FL rules with equal starting stacks and antes. The port validates payoff
 bounds and offers a jam only when the declared limit permits it. The native
-test uses a fixture generated from the independent board showdown oracle by
-`native_hu_fixture.py`. The adapter does not generate boards or infer blockers.
+test uses NLHE and PLO4 HiLo8 fixtures generated from the independent board
+showdown oracle by `native_hu_fixture.py`. The HiLo payoffs are also checked
+against the separate chip-by-chip oracle. Regenerate or check the HiLo header
+with `python3 research/multiboard/native_hu_fixture.py --hilo [--check]`.
+The adapter does not generate boards or infer blockers.
 Its information sets contain only the actor's type and public action history.
 The context must remain at its original address while the game is in use.
 
