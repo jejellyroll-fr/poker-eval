@@ -1,7 +1,6 @@
 #include <poker_eval/solver/pe_multiboard_multiway.h>
 #include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include "../domain/finite_double.h"
 
 #define MAX_NODES PE_MB_MULTI_MAX_NODES
@@ -213,7 +212,8 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     c->rules = *r; c->count = count; c->outcome_count = total;
-    memcpy(c->deals, deals, count * sizeof(*deals));
+    for (size_t d = 0; d < count && d < PE_MB_MULTI_MAX_DEALS; ++d)
+        c->deals[d] = deals[d];
     if (build(c, initial, settle, settle_user, policy, policy_user) != 0) { free(c); return NULL; }
     uint32_t k = 0;
     for (size_t d = 0; d < count; ++d) {
