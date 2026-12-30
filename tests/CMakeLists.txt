@@ -1910,6 +1910,7 @@ add_poker_test(test_multistreet_lock_vector)
 add_poker_test(test_plo4_multistreet_vector)
 add_poker_test(test_plo4_multistreet_solve)
 add_poker_test(test_plo4_multistreet_abc)
+add_poker_test(test_plo4_river_raise_native)
 add_poker_test(test_vector_combo_wide)
 add_poker_test(test_pe_vector_cfr)
 add_poker_test(test_pe_storage_port)
@@ -2058,6 +2059,7 @@ set_tests_properties(test_multistreet_lock_vector PROPERTIES LABELS "solver;solv
 set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_river_raise_native PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 if(Python3_Interpreter_FOUND)
     add_test(NAME test_multistreet_exhaustive_control
         COMMAND ${CMAKE_COMMAND} -E env
