@@ -1,10 +1,21 @@
 /* Bounded #789 native vector traversal with one legal river pot raise.
  * The independent evaluator aggregates hidden hands before choosing actions.
+ * PLO4 high, zero rake, 10 BB pot with 5 BB sunk per seat and 100 BB
+ * remaining stacks. Checks, pot bets, calls, folds and one river pot raise
+ * are offered when legal. The two turn and two river cards are restricted
+ * ordered runouts, uniform conditional on the fixed private ranges.
+ * Values are net BB from the initial contribution baseline.
+ *
+ * This test creates fresh storage for each flop solve. Persistent checkpoint
+ * formats, cancellation and river-only native re-solving are outside this
+ * fixture's certification scope.
  */
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
+#include <stdint.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -87,7 +98,7 @@ static node *build(int street,int actor,int checks,double owed,double pot,double
         double left=fmin(100-a,100-b);
         if (pot<=left) {
             /* The target is reached only after five checks then a bet. */
-            int target=street==2 && checks==1 && pot==10;
+            int target=street==2 && checks==1 && fabs(pot-10)<1e-12;
             n->child[1]=build(street,1-actor,0,pot,2*pot,
                               a+(actor==0?pot:0),b+(actor==1?pot:0),
                               t,r,0,target);
@@ -166,6 +177,24 @@ static double measure(const node *root,int hero,int response,int mode)
     const double w[2]={.5,.5};
     return .5*(value(root,hero,0,w,response,mode)+value(root,hero,1,w,response,mode));
 }
+static uint64_t fixture_digest(void)
+{
+    /* FNV-1a over the canonical fixture description and the showdown table. */
+    const char *description="PLO4;pot=10;stack=100;sunk=5;rake=0;"
+        "check,pot,fold,call,river-pot-raise;fold=0.8,0.2";
+    uint64_t hash=UINT64_C(14695981039346656037);
+    for (const char *p=description;*p;++p)
+        hash=(hash^(unsigned char)*p)*UINT64_C(1099511628211);
+    for (int p=0;p<2;++p) for (int h=0;h<2;++h) for (int c=0;c<4;++c)
+        for (const char *s=hands[p][h][c];*s;++s)
+            hash=(hash^(unsigned char)*s)*UINT64_C(1099511628211);
+    for (int c=0;c<7;++c) for (const char *s=board[c];*s;++s)
+        hash=(hash^(unsigned char)*s)*UINT64_C(1099511628211);
+    for (int t=0;t<2;++t) for (int r=0;r<2;++r)
+        for (int i=0;i<2;++i) for (int j=0;j<2;++j)
+            hash=(hash^(unsigned char)(2*shares[t][r][i][j]))*UINT64_C(1099511628211);
+    return hash;
+}
 static double target_mass(const node *n,const double reach[2][2])
 {
     if (n->kind==2) return 0;
@@ -188,20 +217,21 @@ static void snapshot(const pe_storage_ops_t *store,void *storage,int mode)
         pe_infoset_id_t id=store->find(storage,(uint64_t)i+1);
         const double *avg=id!=PE_INFOSET_ID_INVALID?
             store->values_const(storage,id,PE_VALUES_AVERAGE,NULL):NULL;
+        const double *locked=id!=PE_INFOSET_ID_INVALID && fixed(n,mode)?
+            store->values_const(storage,id,PE_VALUES_LOCKED,NULL):NULL;
+        if (fixed(n,mode)) CHECK(locked!=NULL,"fixed policy stored");
         for (int h=0;h<2;++h) {
             double sum=0;
             for (int a=0;a<n->count;++a) sum+=avg?avg[2*a+h]:0;
             for (int a=0;a<3;++a) {
                 double p=a<n->count?(sum>0?avg[2*a+h]/sum:1./n->count):0;
-                if (fixed(n,mode)) {
-                    if (mode==1) p=a==0?(h==0?.8:.2):a==1?(h==0?.2:.8):0;
-                    else p=frozen[i][h][a];
-                }
+                if (fixed(n,mode)) p=a<n->count && locked?locked[2*a+h]:0;
                 profile[i][h][a]=p;
             }
         }
     }
 }
+static double last_ev;
 static int solve(pe_vector_game_t game,node *root,int mode)
 {
     const pe_storage_ops_t *store=pe_storage_ram_ops();
@@ -214,7 +244,7 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     if (store->create(&storage,128) || !storage) return 1;
     for (int i=0;i<used;++i) if (fixed(&nodes[i],mode)) {
         int actions=nodes[i].count;
-        pe_infoset_id_t id=store->resolve(storage,(uint64_t)i+1,actions,2,PE_STREET_UNKNOWN);
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)i+1,(uint16_t)actions,2,PE_STREET_UNKNOWN);
         double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
         if (!v) goto done;
         for (int h=0;h<2;++h) for (int a=0;a<actions;++a)
@@ -234,6 +264,22 @@ static int solve(pe_vector_game_t game,node *root,int mode)
             uint64_t k=0;
             if (!reg || !avg || group.combos!=2 || group.actions>3 ||
                 store->key_at(storage,group.infoset,&k)) goto done;
+            if (k && k<=(uint64_t)used && fixed(&nodes[k-1],mode)) {
+                const double *locked=store->values_const(storage,group.infoset,PE_VALUES_LOCKED,NULL);
+                if (!locked) goto done;
+                for (int h=0;h<2;++h) {
+                    double total=0;
+                    for (int a=0;a<group.actions;++a)
+                        total+=batch.soa.average_deltas[group.offset+2*a+h];
+                    for (int a=0;a<group.actions;++a) {
+                        double observed=batch.soa.average_deltas[group.offset+2*a+h];
+                        /* Verify the traversal's emitted average, before any
+                         * policy is read back for independent evaluation. */
+                        if (total>1e-12 && fabs(observed-total*locked[2*a+h])>1e-9)
+                            goto done;
+                    }
+                }
+            }
             for (int j=0;j<group.actions*2;++j) {
                 double delta=batch.soa.deltas[group.offset+j];
                 if (k==key(root,NULL) && fabs(delta)>1e-10) root_updated=1;
@@ -254,6 +300,21 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     CHECK(root_updated,"unlocked ancestor updated");
     const double expected[3]={-5,-7.5,-5};
     CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
+    last_ev=ev;
+    if (mode<2) {
+        const node *turn_chance=root->child[0]->child[0];
+        CHECK(turn_chance->kind==1,"turn chance after flop checks");
+        for (int t=0;t<2;++t) {
+            double turn_ev=measure(turn_chance->child[t],0,0,mode);
+            double expected_turn=mode==1 && t==0?-10:-5;
+            double best0=measure(turn_chance->child[t],0,1,mode);
+            double best1=-measure(turn_chance->child[t],1,1,mode);
+            CHECK(fabs(turn_ev-expected_turn)<=.06,"conditional turn value");
+            CHECK(best0-turn_ev<=.06 && turn_ev-best1<=.06,
+                  "conditional turn admissible responses");
+            printf("mode %c turn %s after checks EV %.9f BB\n",'A'+mode,board[3+t],turn_ev);
+        }
+    }
     const double prior[2][2]={{.25,.25},{.25,.25}};
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
@@ -289,6 +350,10 @@ int main(void)
         raises+=nodes[i].kind==0 && nodes[i].count==3;
     }
     CHECK(targets>0 && raises>0,"target and legal raises present");
+    CHECK(fixture_digest()==UINT64_C(0xa0b1487115285546),"fixture digest");
+    printf("{\"fixture_fnv1a64\":\"%016" PRIx64 "\",\"ordered_deals\":16,"
+           "\"value_unit\":\"BB\",\"tolerance_bb\":0.021,"
+           "\"scope\":\"restricted ordered runouts; native flop solves\"}\n",fixture_digest());
     game.root=root; game.player_count=2; game.combo_count=2;
     game.is_chance=ischance; game.chance_outcome_count=count;
     game.chance_outcome_weight=weight; game.apply_chance=chance_step;
@@ -296,5 +361,7 @@ int main(void)
     game.infoset_key=key; game.apply_action=step; game.terminal_values=terminal;
     game.combo_compatible=compatible;
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"native convergence");
+    CHECK(!solve(game,root,0),"fresh baseline rerun");
+    CHECK(fabs(last_ev+5)<=.021,"baseline remains unchanged after locked solves");
     return failures?1:0;
 }
