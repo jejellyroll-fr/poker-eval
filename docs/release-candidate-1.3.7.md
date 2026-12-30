@@ -231,3 +231,32 @@ Python, `--wheel`, `--revision`, `--tests` pointing outside the checkout,
 `--baseline` with `--probe-script`, `--trial-script` and `--fpdb-equity`.
 Pass the resulting binding and baseline files to the evidence collector with
 `--binding` and `--baseline`.
+
+## Installed and native evidence for 7d16ba0c
+
+The [installed evidence](release-candidate-1.3.7-7d16ba0c.json) pins
+`7d16ba0cb61858de5018208b90f2d757782ec9a0` on macOS ARM64 with CPython
+3.13. The repaired wheel SHA-256 is
+`136ba868be87e7602e5d6ac98d2ae330a7de9691d3a859ed94fa326d2c3095c3`.
+The installed extension SHA-256 is
+`cac3d9f37c31f1bc8a1003af2af7d0619b1153abdde16b50f3a45b20b21e44d2`.
+The isolated tests passed 47 cases and 1,716 subtests. One optional external
+oracle case was skipped. The pinned FPDB equity trial passed.
+
+Local native archives were assembled with the release workflow's file selection
+and checked with the native and notice verifiers. The default profile archive
+has SHA-256 `82e7638eee10e779120061995f3e7b2a5259c901137cbb8f021a07ccec475da3`.
+It contains 514 members, including 131 binaries and 42 library entries.
+The extracted binary and notice checks passed. Strict portability failed on
+Homebrew OpenMP, zstd and SDL dependencies.
+
+The alternate `-DENABLE_OPENMP=OFF -DENABLE_ZSTD=OFF -DPE_SDL2_LIBRARY=OFF`
+archive has SHA-256
+`33498b86e08b75a4ef037e91dc43983064a7a9a38f0a6c6e58159bc02a568892`.
+It contains 506 members, including 123 binaries and 42 library entries.
+The extracted binary, notices and strict portability checks passed. This
+profile omits OpenMP, compressed snapshots and the SDL trainer GUI.
+
+These are local artifacts for the pinned source. Hosted CI and a decision on
+the distribution profile remain separate gates. No release was published and
+no FPDB dependency was changed.
