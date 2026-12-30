@@ -439,6 +439,7 @@ int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
     uint16_t actions;
     double *copy = NULL, *locked = NULL;
     size_t slots, count;
+    int result = -1;
     /* A lock changes the value of every ancestor. Without a dependency
        graph, restarting all stored history is the conservative boundary. */
     const pe_value_array_t history[] = {
@@ -480,7 +481,8 @@ int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
         copy = (double *)malloc(slots * sizeof(*copy));
         if (!copy)
             return -1;
-        memcpy(copy, policy, slots * sizeof(*copy));
+        for (size_t i = 0; i < slots; ++i)
+            copy[i] = policy[i];
         {
             size_t actual = 0;
             locked = store->values(ctx->storage_self, target, PE_VALUES_LOCKED, &actual);
@@ -504,11 +506,12 @@ int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
                 goto fail;
         }
     if (store->set_flags(ctx->storage_self, target,
-                         policy ? PE_INFOSET_LOCKED : 0u,
-                         policy ? 0u : PE_INFOSET_LOCKED))
+                         (uint8_t)(policy ? PE_INFOSET_LOCKED : 0u),
+                         (uint8_t)(policy ? 0u : PE_INFOSET_LOCKED)))
         goto fail;
     if (copy)
-        memcpy(locked, copy, slots * sizeof(*copy));
+        for (size_t i = 0; i < slots; ++i)
+            locked[i] = copy[i];
     for (size_t i = 0; i < count; ++i)
         for (size_t j = 0; j < sizeof(history) / sizeof(history[0]); ++j)
         {
@@ -521,11 +524,10 @@ int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
             }
         }
     ctx->iteration = 0;
-    free(copy);
-    return 0;
+    result = 0;
 fail:
     free(copy);
-    return -1;
+    return result;
 }
 
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx)
