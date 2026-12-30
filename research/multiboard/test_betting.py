@@ -29,6 +29,11 @@ class BettingTests(unittest.TestCase):
         with self.assertRaises(ModelError):
             step(state, "call")
 
+    def test_aggregate_pot_above_seat_limit(self):
+        state = start_betting([10**15, 10**15], 0, 500000000000001, "nl")
+        self.assertIn("check", actions(state))
+        self.assertEqual(step(state, "check").status, "betting")
+
     def test_check_through_all_streets(self):
         state = start_betting([100, 100, 100], 1, 10, "pl")
         for street in range(3):
@@ -58,6 +63,11 @@ class BettingTests(unittest.TestCase):
         self.assertEqual(state.contributions, (5, 10, 10))
         with self.assertRaises(ModelError):
             step(start_betting([100, 100], 0, 10, "pl"), "all-in")
+
+    def test_aggregate_pot_can_exceed_one_stack_limit(self):
+        state = start_betting([10**15, 10**15], 0, 500000000000001, "nl")
+        self.assertEqual(actions(state), ("check", "all-in"))
+        self.assertEqual(step(state, "check").status, "betting")
 
     def test_cli_fixture(self):
         here = Path(__file__).parent
