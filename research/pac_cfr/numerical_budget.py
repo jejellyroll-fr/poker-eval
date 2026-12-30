@@ -36,6 +36,7 @@ class BinaryFormat:
         return (2 - power_of_two(1 - self.precision)) * power_of_two(self.max_exponent)
 
 
+F16 = BinaryFormat(11, -14, 15)
 F32 = BinaryFormat(24, -126, 127)
 F64 = BinaryFormat(53, -1022, 1023)
 
@@ -140,6 +141,43 @@ def within_tolerance(interval, reference, *, absolute, relative):
         raise ValueError("negative tolerance")
     tolerance = absolute + relative * abs(reference)
     return max(abs(interval.low - reference), abs(interval.high - reference)) <= tolerance
+
+
+def choose_dot_precision(left, right, *, absolute, relative, formats=("f16", "f32", "f64"),
+                         fused=False):
+    """Assess declared sequential dot products, including input conversion.
+
+    This is an analytical budget under gradual underflow. It does not check
+    the arithmetic mode or output of a backend.
+    """
+    supported = {"f16": F16, "f32": F32, "f64": F64}
+    left, right = list(map(exact_number, left)), list(map(exact_number, right))
+    if (len(left) != len(right) or not formats or len(set(formats)) != len(formats)
+            or any(name not in supported for name in formats)):
+        raise ValueError("invalid dot product or precision sequence")
+    absolute, relative = map(exact_number, (absolute, relative))
+    if absolute < 0 or relative < 0:
+        raise ValueError("negative tolerance")
+    reference = sum((a * b for a, b in zip(left, right)), Fraction(0))
+    attempts = []
+    selected = None
+    for name in formats:
+        fmt = supported[name]
+        try:
+            a = [Interval.point(v).rounded(fmt) for v in left]
+            b = [Interval.point(v).rounded(fmt) for v in right]
+            bound = dot_budget(a, b, fmt, fused=fused)
+            passed = within_tolerance(bound, reference, absolute=absolute, relative=relative)
+            attempts.append({"precision": name, "passed": passed,
+                             "interval": [str(bound.low), str(bound.high)]})
+        except ValueError as exc:
+            passed = False
+            attempts.append({"precision": name, "passed": False, "reason": str(exc)})
+        if passed:
+            selected = name
+            break
+    return {"reference": str(reference), "selected_precision": selected,
+            "attempts": attempts, "backend_verified": False}
 
 
 def normalized_mass(weight, mass, *, legal, fmt):

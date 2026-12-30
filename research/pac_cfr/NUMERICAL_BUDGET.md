@@ -46,3 +46,13 @@ trace, its arithmetic mode, measured outputs and an independent FP64 or exact
 reference. No production default or backend capability is changed.
 
 Python float inputs are interpreted as their exact binary values. Decimal strings and Fraction inputs retain their exact declared rational values. Non-finite floats are rejected.
+
+## Precision escalation for declared dot products
+
+`choose_dot_precision` evaluates binary16, binary32 and binary64 in the
+specified order. It includes input conversion and each declared arithmetic
+rounding, and selects the first interval inside the absolute/relative budget.
+It reports failure when no format passes. Fused and separate operations are
+distinct contracts. The result is an analytical budget under gradual
+underflow, with `backend_verified` set to false. A real kernel still needs
+its arithmetic mode and observed output checked against the contract.
