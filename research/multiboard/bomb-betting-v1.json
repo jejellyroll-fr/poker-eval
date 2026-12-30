@@ -1,0 +1,8 @@
+{
+  "schema": "pe-bomb-betting/v1",
+  "stacks": [100, 40, 20],
+  "button": 0,
+  "ante": 10,
+  "limit": "nl",
+  "actions": ["all-in", "call", "fold"]
+}
