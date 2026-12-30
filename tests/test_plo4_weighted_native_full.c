@@ -4,6 +4,8 @@
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include "plo4_weighted_native_expected.h"
 
@@ -332,7 +334,208 @@ static void check_full_br(pe_vector_game_t game,tree_node *root)
     }
 }
 
-int main(void)
+typedef struct {
+    const pe_storage_ops_t *ops;
+    void *storage;
+} full_solve_store;
+
+static int average_strategy(const void *state_ptr,uint64_t k,uint16_t a,
+                            pe_value_vec_t *out,void *user)
+{
+    full_solve_store *s=user;(void)state_ptr;
+    pe_infoset_id_t id=s->ops->find(s->storage,k);
+    uint8_t flags=0;
+    const double *v=NULL;
+    if (id!=PE_INFOSET_ID_INVALID) {
+        if (s->ops->get_flags(s->storage,id,&flags)) return -1;
+        v=s->ops->values_const(s->storage,id,
+            (flags&PE_INFOSET_LOCKED)?PE_VALUES_LOCKED:PE_VALUES_AVERAGE,NULL);
+        if (!v && (flags&PE_INFOSET_LOCKED)) return -1;
+    }
+    for (int h=0;h<4;++h) {
+        double mass=v?v[h]+v[4+h]:0.;
+        if (!isfinite(mass) || mass<0) return -1;
+        out->v[h]=mass>0?v[a*4+h]/mass:.5;
+        if (!isfinite(out->v[h]) || out->v[h]<0 || out->v[h]>1) return -1;
+    }
+    return 0;
+}
+typedef struct {
+    double mass, value, action_mass[2], action_value[2];
+} street_stats;
+typedef struct {
+    street_stats street[2][3];
+    double target_mass, target_hands[2][4];
+} replay_stats;
+
+/* Independent replay of the stored average policy, summing private pairs
+ * before public chance. Record own-reach street values and target range. */
+static double replay_pair(tree_node *n,int t,int r,int i,int j,
+                          full_solve_store *store,replay_stats *stats,double reach)
+{
+    if (n->kind==2) {
+        double share=n->winner>=0?(n->winner==0?1.:0.):shares[t][r][i][j];
+        return share*n->pot-n->spent[0]-5.;
+    }
+    if (n->kind==1) {
+        double value=0,denom=n->street==0?41.:40.;
+        for (int c=0;c<49;++c) {
+            if (c==t || contains(0,i,cards[c]) || contains(1,j,cards[c])) continue;
+            value+=replay_pair(n->child[0],n->street==0?c:t,n->street==1?c:r,
+                               i,j,store,stats,reach/denom)/denom;
+        }
+        return value;
+    }
+    state st={n,t,r};
+    double probabilities[2][4],q[2],value=0;
+    for (int a=0;a<2;++a) {
+        pe_value_vec_t out={probabilities[a],4};
+        if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return NAN;
+    }
+    for (int a=0;a<2;++a) {
+        double p=probabilities[a][n->actor?j:i];
+        q[a]=replay_pair(n->child[a],t,r,i,j,store,stats,reach*p);
+        value+=p*q[a];
+    }
+    street_stats *row=&stats->street[n->actor][n->street];
+    double sign=n->actor?-1.:1.;
+    row->mass+=reach;row->value+=reach*sign*value;
+    for (int a=0;a<2;++a) {
+        row->action_mass[a]+=reach*probabilities[a][n->actor?j:i];
+        row->action_value[a]+=reach*sign*q[a];
+    }
+    if (n->target && t==target_turn) {
+        stats->target_mass+=reach;
+        stats->target_hands[0][i]+=reach;
+        stats->target_hands[1][j]+=reach;
+    }
+    return value;
+}
+static double replay_root(tree_node *root,full_solve_store *store,replay_stats *stats)
+{
+    state st={root,-1,-1};
+    double value=0,mass=0;
+    for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+        if (compatible(&st,0,i,1,j,NULL)) mass+=priors[0][i]*priors[1][j];
+    if (fabs(mass-expected_full_br_mass)>1e-9) return NAN;
+    for (int i=0;i<4;++i) for (int j=0;j<4;++j)
+        if (compatible(&st,0,i,1,j,NULL)) {
+            double w=priors[0][i]*priors[1][j]/mass;
+            value+=w*replay_pair(root,-1,-1,i,j,store,stats,w);
+        }
+    return value;
+}
+static void print_replay_stats(const replay_stats *stats)
+{
+    for (int p=0;p<2;++p) for (int street=0;street<3;++street) {
+        const street_stats *row=&stats->street[p][street];
+        if (row->mass<=0) continue;
+        printf("street player=%d street=%d reach=%.17g EV=%.17g action0=%.17g Q0=%.17g Q1=%.17g\n",
+               p,street,row->mass,row->value/row->mass,row->action_mass[0]/row->mass,
+               row->action_value[0]/row->mass,row->action_value[1]/row->mass);
+    }
+    printf("target reach %.17g",stats->target_mass);
+    for (int p=0;p<2;++p) {
+        printf(" player%d",p);
+        for (int h=0;h<4;++h)
+            printf(" %.17g",stats->target_mass>0?stats->target_hands[p][h]/stats->target_mass:0.);
+    }
+    puts("");
+}
+static int target_fixed(uint64_t k,uint8_t player,uint32_t hand,void *user)
+{
+    (void)hand;(void)user;
+    if (player!=0 || !k) return 0;
+    uint64_t slot=k-1;
+    size_t index=(size_t)(slot/2500);
+    int turn=(int)((slot%2500)/50)-1;
+    if (index>=(size_t)used) return -1;
+    return tree[index].target && turn==target_turn;
+}
+
+/* Opt-in long solve. A finite iteration budget never implies convergence. */
+static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned interval)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    full_solve_store store={pe_storage_ram_ops(),NULL};
+    pe_traversal_ctx_t ctx={0};pe_update_batch_t batch={0};
+    pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
+    int result=2;
+    if (!limit || !interval || store.ops->create(&store.storage,128)) return 1;
+    if (locked) for (int k=0;k<used;++k) if (tree[k].target)
+        for (int r=0;r<49;++r) if (r!=target_turn) {
+            const state *st=get(&tree[k],target_turn,r);
+            pe_infoset_id_t id=store.ops->resolve(store.storage,key(st,NULL),2,4,PE_STREET_UNKNOWN);
+            double *v=id==PE_INFOSET_ID_INVALID?NULL:
+                store.ops->values(store.storage,id,PE_VALUES_LOCKED,NULL);
+            if (!v) { result=1;goto done; }
+            for (int h=0;h<4;++h) { v[h]=folds[h];v[4+h]=1-folds[h]; }
+            if (store.ops->set_flags(store.storage,id,PE_INFOSET_LOCKED,0)) { result=1;goto done; }
+        }
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store.ops,store.storage)) { result=1;goto done; }
+    for (unsigned iter=1;iter<=limit;++iter) {
+        pe_update_batch_clear(&batch);
+        if (ops->begin_iteration(&ctx,iter) || pe_traversal_set_root_priors(&ctx) ||
+            ops->run_iteration(&ctx,&batch) || ops->end_iteration(&ctx,iter)) {
+            result=1;goto done;
+        }
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            double *reg=store.ops->values(store.storage,group.infoset,PE_VALUES_REGRET,NULL);
+            double *avg=store.ops->values(store.storage,group.infoset,PE_VALUES_AVERAGE,NULL);
+            if (!reg || !avg || group.actions!=2 || group.combos!=4) { result=1;goto done; }
+            for (int k=0;k<8;++k) {
+                reg[k]=fmax(0.,reg[k]+batch.soa.deltas[group.offset+k]);
+                avg[k]+=batch.soa.average_deltas[group.offset+k];
+            }
+        }
+        if (iter%interval==0 || iter==limit) {
+            pe_exploitability_vector_result_t ev={0};
+            pe_best_response_vector_result_t fixed_br={0};
+            pe_vector_game_t policy=game;
+            policy.strategy=average_strategy;policy.user=&store;
+            if (pe_exploitability_vector(&policy,&config,&ev)!=PE_SOLVER_OK || !ev.converged) {
+                result=1;goto done;
+            }
+            double scale=4./expected_full_br_mass;
+            replay_stats stats={0};
+            double replay=replay_root(((const state *)game.root)->node,&store,&stats);
+            if (!isfinite(replay) || fabs(replay-ev.policy_value[0]*scale)>1e-8) {
+                result=1;goto done;
+            }
+            double gap0=ev.br_gap[0]*scale, gap1=ev.br_gap[1]*scale;
+            if (locked) {
+                if (pe_best_response_vector_fixed(&policy,0,&config,target_fixed,NULL,&fixed_br)!=PE_SOLVER_OK ||
+                    !fixed_br.converged) { result=1;goto done; }
+                gap0=(fixed_br.value-ev.policy_value[0])*scale;
+            }
+            printf("full native %s iter %u EV %.17g admissible gaps %.17g %.17g free OOP %.17g\n",
+                   locked?"B":"A",iter,ev.policy_value[0]*scale,gap0,gap1,ev.br_gap[0]*scale);
+            print_replay_stats(&stats);
+            fflush(stdout);
+            if (gap0>=-1e-8 && gap1>=-1e-8 && gap0<=.05 && gap1<=.05) {
+                result=0;break;
+            }
+        }
+    }
+done:
+    pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);
+    if (store.storage) store.ops->destroy(store.storage);
+    return result;
+}
+
+static int parse_budget(const char *text,unsigned *out)
+{
+    char *end=NULL;
+    errno=0;
+    unsigned long value=strtoul(text,&end,10);
+    if (errno || !*text || *end || !value || value>100000ul) return -1;
+    *out=(unsigned)value;
+    return 0;
+}
+
+int main(int argc,char **argv)
 {
     init_cards();
     for (int h=0;h<4;++h)
@@ -348,6 +551,19 @@ int main(void)
     game.apply_chance=deal;game.terminal_values=values;game.combo_compatible=compatible;
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
+    if (argc>1) {
+        if (argc!=5 || strcmp(argv[1],"--solve") ||
+            (strcmp(argv[2],"A") && strcmp(argv[2],"B"))) {
+            fprintf(stderr,"usage: %s --solve A|B max_iterations measure_interval\n",argv[0]);
+            return 1;
+        }
+        unsigned limit,interval;
+        if (parse_budget(argv[3],&limit) || parse_budget(argv[4],&interval)) {
+            fprintf(stderr,"budgets must be integers from 1 to 100000\n");
+            return 1;
+        }
+        return full_solve(game,!strcmp(argv[2],"B"),limit,interval);
+    }
     check_run(game,0);check_run(game,1);
     check_full_br(game,root);
     printf("weighted full public chance: 19680 legal deals, %d betting nodes, failures=%d\n",
