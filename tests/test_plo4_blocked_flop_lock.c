@@ -20,6 +20,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 static const char *hands[2][2][4]={
     {{"Kc","Kh","9c","9h"},{"Kd","Ad","Qd","Jc"}},
@@ -562,6 +567,24 @@ static void collect_learned(const node *n,int i,int j,double reach,learned_stats
         collect_learned(n->child[a],i,j,
                         reach*learned[n-nodes][n->actor?j:i][a],stats);
 }
+/* Reserve a unique file so concurrent tests cannot overwrite each other. */
+static int checkpoint_path(char *path,size_t capacity)
+{
+#ifdef _WIN32
+    char dir[MAX_PATH];
+    if (capacity<MAX_PATH || !GetTempPathA(MAX_PATH,dir)) return -1;
+    return GetTempFileNameA(dir,"p4l",0,path)?0:-1;
+#else
+    const char *dir=getenv("TMPDIR");
+    if (!dir || !*dir) dir="/tmp";
+    int n=snprintf(path,capacity,"%s/plo4_lock_XXXXXX",dir);
+    if (n<0 || (size_t)n>=capacity) return -1;
+    int fd=mkstemp(path);
+    if (fd<0) return -1;
+    close(fd);
+    return 0;
+#endif
+}
 static double solve_profile(const node *root,pe_vector_game_t game,int locked)
 {
     pe_solver_config_t cfg=pe_solver_config_default();
@@ -586,7 +609,11 @@ static double solve_profile(const node *root,pe_vector_game_t game,int locked)
     }
     CHECK(pe_solver_run(solver)==PE_SOLVER_OK);
     {
-        const char *path="test_plo4_blocked_flop_checkpoint.bin";
+        char path[1024];
+        if (checkpoint_path(path,sizeof(path))) {
+            CHECK(0 && "cannot reserve checkpoint path");
+            pe_solver_destroy(solver);return NAN;
+        }
         pe_persist_target_t target={path,fixture_digest(),UINT64_C(0x789),NULL,0,0};
         pe_persist_source_t source={path,fixture_digest(),UINT64_C(0x789),NULL,0,NULL,0};
         pe_solver_t *restored=pe_solver_create(&cfg,&deps);
