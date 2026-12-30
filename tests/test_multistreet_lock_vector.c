@@ -61,9 +61,11 @@ static int terminal_values(const void *s, const pe_reach_vec_t *r,
     fixture_t *f = u;
     (void)r;
     if (n != 2u || f->fail_terminal || state_id(s) < TAKE3) return -1;
-    v[0].v[0] = payoff[state_id(s)];
-    if (f->mutate_payoff && state_id(s) == CALL10) v[0].v[0] += 5.0;
-    v[1].v[0] = -v[0].v[0];
+    for (size_t c = 0; c < v[0].n; ++c) {
+        v[0].v[c] = payoff[state_id(s)];
+        if (f->mutate_payoff && state_id(s) == CALL10) v[0].v[c] += 5.0;
+        v[1].v[c] = -v[0].v[c];
+    }
     return 0;
 }
 /* Separate elementary reference; ties retain both actions. */
@@ -627,6 +629,64 @@ done:
     pe_traversal_ctx_destroy(&ctx);
     store->destroy(storage);
 }
+/* Revalidate policies read from storage even if they bypassed the checked
+ * setter or came from a checkpoint with a different action mapping. */
+static int live_lock_legal(const void *state, uint8_t actor_id,
+                           uint16_t action, pe_combo_id_t combo, void *user)
+{
+    fixture_t *f = user;
+    if (actor_id == 1u && state_id(state) == RESPONSE && action == 1u && combo == 1u)
+        return f->force_action;
+    return 1;
+}
+
+static void check_live_lock_legality(void)
+{
+    const pe_storage_ops_t *store = pe_storage_ram_ops();
+    fixture_t f = {.fold = 0.8};
+    pe_vector_game_t game = game_for(&f);
+    pe_traversal_ctx_t ctx = {0};
+    pe_update_batch_t batch = {0};
+    const pe_traversal_ops_t *ops = pe_traversal_full_vector_ops();
+    void *storage = NULL;
+    game.combo_count = 2u;
+    game.locked_action_legal = live_lock_legal;
+    CHECK(store->create(&storage, 4u) == 0, "live legality store");
+    if (!storage) return;
+    pe_infoset_id_t id = store->resolve(storage, 103u, 2u, 2u, PE_STREET_UNKNOWN);
+    double *policy = id == PE_INFOSET_ID_INVALID ? NULL :
+        store->values(storage, id, PE_VALUES_LOCKED, NULL);
+    CHECK(policy != NULL, "raw lock span");
+    if (!policy) goto done;
+    policy[0] = 0.8; policy[1] = 0.8;
+    policy[2] = 0.2; policy[3] = 0.2;
+    CHECK(store->set_flags(storage, id, PE_INFOSET_LOCKED, 0u) == 0, "raw lock");
+    CHECK(pe_traversal_ctx_init(&ctx, &game) == 0, "live legality context");
+    if (!ctx.initialized) goto done;
+    CHECK(pe_traversal_ctx_set_storage(&ctx, store, storage) == 0, "live legality attach");
+    CHECK(ops->begin_iteration(&ctx, 1u) == 0, "live legality begin");
+    CHECK(ops->run_iteration(&ctx, &batch) != 0, "illegal stored action accepted");
+    pe_update_batch_clear(&batch);
+    f.force_action = -1;
+    CHECK(ops->run_iteration(&ctx, &batch) != 0, "unknown stored legality accepted");
+    pe_update_batch_clear(&batch);
+    policy = store->values(storage, id, PE_VALUES_LOCKED, NULL);
+    if (!policy) { CHECK(0, "lock span"); goto done; }
+    policy[1] = 1.0; policy[3] = 0.0;
+    CHECK(ops->run_iteration(&ctx, &batch) == 0, "zero probability rejected");
+    pe_update_batch_clear(&batch);
+    f.force_action = 1;
+    policy = store->values(storage, id, PE_VALUES_LOCKED, NULL);
+    if (!policy) { CHECK(0, "lock span"); goto done; }
+    policy[1] = 0.8; policy[3] = 0.2;
+    CHECK(ops->run_iteration(&ctx, &batch) == 0, "legal stored action rejected");
+    CHECK(ops->end_iteration(&ctx, 1u) == 0, "live legality end");
+done:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    store->destroy(storage);
+}
+
 int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
@@ -634,6 +694,7 @@ int main(void)
     check_mutated_propagation();
     check_unreachable_lock();
     check_resume();
+    check_live_lock_legality();
     check_combo_reset(PE_PREC_F64);
     check_combo_reset(PE_PREC_F32);
     check_combo_reset(PE_PREC_FIXED16);

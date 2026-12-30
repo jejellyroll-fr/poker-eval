@@ -144,6 +144,14 @@ typedef struct pe_vector_game_t
     int (*combo_available)(const void *state, uint8_t player,
                            pe_combo_id_t combo, void *user);
     double (*chance_weight_denominator)(const void *state, void *user);
+    /* Optional validation of stored locks on every full-vector visit, including
+     * after checkpoint reload or a low-level storage write. Return 1 only
+     * when the action is legal for this actor and private combo at this state.
+     * Zero and negative results reject any positive probability. The callback
+     * must handle unavailable combos explicitly if the game stores placeholders.
+     * Unset preserves the existing unrestricted lock contract. */
+    int (*locked_action_legal)(const void *state, uint8_t player,
+                               uint16_t action, pe_combo_id_t combo, void *user);
 } pe_vector_game_t;
 
 struct pe_traversal_ctx_t
