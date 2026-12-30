@@ -32,5 +32,18 @@ class CompareReports(unittest.TestCase):
                 compare.read_report(path, "A")
 
 
+    def test_response_and_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.log"
+            path.write_text("response native C iter 3 EV 4\n"
+                            "target reach 0.2 player0 0 1 0 0 player1 0 1 0 0\n")
+            c = compare.read_response(path, 3)
+            b = dict(target_reach=0.1, ranges=[[1, 0, 0, 0], [0, 1, 0, 0]])
+            self.assertEqual(compare.range_drift(b, c), [1., 0.])
+            self.assertIsNone(compare.range_drift(dict(target_reach=0), c))
+            with self.assertRaises(ValueError):
+                compare.read_response(path, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

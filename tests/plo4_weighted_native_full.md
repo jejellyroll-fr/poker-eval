@@ -33,11 +33,12 @@ Each measurement independently replays the average policy and checks
 root EV. Street rows show decision visit mass, conditional EV, action-0
 frequency and the two action values in the acting player's units. Target
 rows show path probability and conditional private-hand distributions.
-The comparison reports their total variation between A and B. The B
-unrestricted OOP gain yields C's root value, while the constrained gain
-measures admissible deviations. The native response API does not expose
-C's policy or its street and range statistics. The independent Python
-reference supplies those separately.
+The comparison reports their total variation between A and B and between
+B and C. C is constructed by backward induction with one action per OOP
+hand and public history, using IP's frozen B policy. Its root value is
+checked against both forward replay and the native unrestricted response
+value. The constrained gain measures admissible deviations. The
+`--response-check` regression exercises a learned nonuniform IP policy.
 
 The `--lifecycle` test clones the baseline, checks that a river-only solve
 leaves the ancestor unchanged, resets history on locking, compares a clean
