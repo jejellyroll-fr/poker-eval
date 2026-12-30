@@ -35,8 +35,9 @@ the caller before using it.
 
 Run the bounded hand-computed examples with
 `ctest --test-dir build -R test_bounty_transition --output-on-failure` after
-building `test_bounty_transition`. Future-game policy simulation and integration
-with the utility port remain separate work under #533.
+building `test_bounty_transition`. The bounded policy simulation is documented
+in [future-game evaluation](future-game.md). Integration with the utility port
+remains separate work under #533.
 
 Satellite qualification rejects more than 21 paid seats unless every player qualifies.
 Conditional rows for the same event must agree on eligibility.

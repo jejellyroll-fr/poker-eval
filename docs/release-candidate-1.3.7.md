@@ -65,3 +65,63 @@ record the FPDB revision, platform, ABI and loaded module path. The local
 wheel above has not been tested inside FPDB. Hosted CI and the FPDB trial
 remain outstanding. Keep v1.3.6 pinned for rollback, and withhold unsupported
 named variants. Check #747 and #607 evidence before a publication decision.
+
+## Follow-up isolated FPDB trial
+
+The [trial record](release-candidate-1.3.7-fpdb-trial.json) binds a repaired
+macOS ARM64 CPython 3.13 wheel built from
+`7b0ff0e1bfe077c44562428989df794904940f31` to the unmodified FPDB equity
+module at `f994fa512a4af6fda0c33a08413096a0b6d0c197`. The trial replaces only
+FPDB's logging import. It checks exact NLHE, PLO4 and 2-7 routing and three
+seeded weighted PLO4 results against the independent reference. The installed
+wheel passed 38 tests across multiway, range, 2-7 routing, ranking and Short
+Deck profiles. The loaded extension is checked against the wheel bytes.
+
+To reproduce, build and repair the wheel from the candidate revision as
+described above, install it in a fresh environment outside the checkout, and
+extract the pinned FPDB source file from its repository. Run with that
+environment's interpreter.
+
+```sh
+git -C /path/to/fpdb-3 show \
+  f994fa512a4af6fda0c33a08413096a0b6d0c197:fpdb_3_legacy/equity.py > /tmp/fpdb-equity.py
+/path/to/venv/bin/python ci/fpdb_candidate_trial.py \
+  --fpdb-equity /tmp/fpdb-equity.py --wheel /path/to/repaired.whl \
+  --candidate-sha 7b0ff0e1bfe077c44562428989df794904940f31
+```
+
+This trial covers the equity adapter in isolation. It does not certify the
+FPDB GUI, packaged application or other operating systems.
+
+## Native archive follow-up
+
+The Unix release packaging commands were run on macOS ARM64 from the same
+source revision. The archive SHA-256 was
+`cbd9b1a355894e933355788b5df5f126a690290091273b8fc267ffa086bd47b3`.
+The 993 archived files passed the reference notice-byte check. The extracted
+`pokenum` returned the expected result on this host. An injected copy failure
+made the packaging command fail as required.
+
+The optional portable-macOS check **failed**. The archive references
+Homebrew's `libomp` and `libzstd` by absolute path. The local execution
+therefore does not establish a standalone distribution. Bundle and relocate
+these dependencies or review an explicit build configuration before shipping.
+Hosted CI and release provenance gates remain outstanding.
+
+```sh
+python3 ci/verify_release_native.py /path/to/candidate.tar.gz --require-portable-macos
+```
+
+An alternate local build disabled OpenMP and zstd and set
+`PE_SDL2_LIBRARY=OFF` to omit the SDL trainer GUI. With
+`COPYFILE_DISABLE=1` during tar creation, the strict check passed for all
+packaged Mach-O binaries and libraries, and the extracted `pokenum` ran.
+The archive SHA-256 was
+`72c9650295ed1a631bbfb390103e7239f58ca896e7364529d0a8858a938ad953`.
+The 476-file archive also passed the notice-byte check.
+
+The alternate configuration uses the release flags plus
+`-DENABLE_OPENMP=OFF -DENABLE_ZSTD=OFF -DPE_SDL2_LIBRARY=OFF`. It omits
+parallel OpenMP execution, compressed solver snapshots and the SDL trainer
+GUI. The release workflow is unchanged. Choose and review a distribution
+profile or dependency bundling approach before publication.
