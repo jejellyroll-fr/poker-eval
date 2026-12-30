@@ -45,10 +45,10 @@ def maximin(payoff, flow0, flow1):
 class FullGame(Game):
     """Build sequences without retaining a separate tree for every deal."""
 
-    def __init__(self, turns=None, rivers=None, hands=None):
+    def __init__(self, turns=None, rivers=None, hands=None, betting_tree=None):
         self.hands = HANDS if hands is None else hands
         self.deals = deals_for(turns, rivers, self.hands)
-        self.tree = tree()
+        self.tree = tree() if betting_tree is None else betting_tree
         self.infos = ({}, {})
         self.n = [1, 1]
         entries = defaultdict(float)
