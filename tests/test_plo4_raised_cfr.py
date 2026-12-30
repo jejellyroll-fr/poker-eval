@@ -1,6 +1,7 @@
 import unittest
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 from research.node_lock_wave1.plo4_full_cfr import solve
@@ -32,11 +33,33 @@ class RaisedCfrTest(unittest.TestCase):
         result = solve(TURNS, RIVERS, tolerance=.02, iterations=5000,
                        swap_seats=True, raises="all", include_half=True)
         self.assertTrue(result["converged"])
+        self.assertEqual(result["ordered_deals"], 16)
+        self.assertEqual(result["sequences"], [2535, 2535])
         self.assertIn("half-pot", result["specification"]["actions"])
         for mode in ("A", "B"):
             self.assertLessEqual(abs(result["modes"][mode]["root_oop_ev_bb"] -
                                      reference["modes"][mode]["root_oop_ev_bb"]), .02)
         self.assertGreater(result["modes"]["B"]["target_path_probability"], .1)
+
+    def test_multi_size_tree_legal_action_counts(self):
+        from research.node_lock_wave1.plo4 import Betting
+        from research.node_lock_wave1.plo4_river_raise import betting_tree
+
+        counts = Counter()
+        def visit(node, state):
+            if node[0] == "terminal":
+                self.assertTrue(state.terminal)
+                return
+            self.assertEqual(node[2], state.street)
+            self.assertEqual(node[4], tuple(state.actions()))
+            counts.update((state.street, action) for action in node[4])
+            for action, child in zip(node[4], node[5]):
+                visit(child, state.apply(action))
+
+        visit(betting_tree(all_street_raises=True, include_half=True), Betting())
+        self.assertEqual([counts[s, "bet_half"] for s in range(3)], [2, 18, 66])
+        self.assertEqual([counts[s, "bet_pot"] for s in range(3)], [2, 14, 50])
+        self.assertEqual([counts[s, "raise_pot"] for s in range(3)], [4, 16, 28])
 
     def test_lock_on_every_turn(self):
         result = solve(TURNS, RIVERS, tolerance=.02, iterations=5000,
@@ -51,7 +74,7 @@ class RaisedCfrTest(unittest.TestCase):
         self.assertEqual(result["specification"]["lock_turn"], "any")
         self.assertIn("half-pot", result["specification"]["actions"])
 
-    def test_recorded_full_deck_multi_size_reports(self):
+    def test_full_deck_report_artifact_integrity(self):
         root = Path(__file__).resolve().parents[1] / "research/node_lock_wave1"
         for name in ("full_multi_size_single_turn.json", "full_multi_size_any_turn.json"):
             with self.subTest(name=name):
