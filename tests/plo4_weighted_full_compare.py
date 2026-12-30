@@ -26,6 +26,27 @@ def fixture_digest():
 
 
 
+def read_target(lines, index, path):
+    target = None
+    for following in lines[index + 1:]:
+        if following.startswith(("full native ", "response native ")):
+            break
+        if following.startswith("target reach "):
+            target = following.split()
+            break
+    if not target or len(target) != 13 or target[3] != "player0" or target[8] != "player1":
+        raise ValueError(f"{path}: missing or malformed target range")
+    reach = float(target[2])
+    ranges = [list(map(float, target[4:8])), list(map(float, target[9:13]))]
+    if not all(math.isfinite(x) for x in [reach, *ranges[0], *ranges[1]]):
+        raise ValueError(f"{path}: nonfinite target")
+    if reach < 0 or any(x < 0 for row in ranges for x in row):
+        raise ValueError(f"{path}: negative reach or range")
+    if reach > 0 and any(abs(sum(row) - 1) > 1e-7 for row in ranges):
+        raise ValueError(f"{path}: unnormalized target range")
+    return reach, ranges
+
+
 def read_report(path, expected):
     lines = path.read_text().splitlines()
     reports = []
@@ -36,29 +57,35 @@ def read_report(path, expected):
         mode, iteration, *numbers = match.groups()
         if mode != expected:
             raise ValueError(f"{path}: unexpected mode {mode}")
-        target = None
-        for following in lines[index + 1:]:
-            if following.startswith("full native "):
-                break
-            if following.startswith("target reach "):
-                target = following.split()
-                break
-        if not target or len(target) != 13 or target[3] != "player0" or target[8] != "player1":
-            raise ValueError(f"{path}: missing or malformed target range")
         ev, gap0, gap1, free = map(float, numbers)
-        reach = float(target[2])
-        ranges = [list(map(float, target[4:8])), list(map(float, target[9:13]))]
-        if not all(math.isfinite(x) for x in [ev, gap0, gap1, free, reach, *ranges[0], *ranges[1]]):
+        if not all(math.isfinite(x) for x in (ev, gap0, gap1, free)):
             raise ValueError(f"{path}: nonfinite report")
-        if reach < 0 or any(x < 0 for row in ranges for x in row):
-            raise ValueError(f"{path}: negative reach or range")
-        if reach > 0 and any(abs(sum(row) - 1) > 1e-7 for row in ranges):
-            raise ValueError(f"{path}: unnormalized target range")
+        reach, ranges = read_target(lines, index, path)
         reports.append(dict(iteration=int(iteration), ev=ev, gaps=[gap0, gap1],
                             free_oop_gap=free, target_reach=reach, ranges=ranges))
     if not reports:
         raise ValueError(f"{path}: no complete report")
     return reports[-1]
+
+
+def read_response(path, iteration):
+    lines = path.read_text().splitlines()
+    for index in range(len(lines) - 1, -1, -1):
+        match = re.fullmatch(r"response native C iter (\d+) EV (\S+)", lines[index])
+        if match and int(match[1]) == iteration:
+            ev = float(match[2])
+            if not math.isfinite(ev):
+                raise ValueError(f"{path}: nonfinite response")
+            reach, ranges = read_target(lines, index, path)
+            return dict(iteration=iteration, ev=ev, target_reach=reach, ranges=ranges)
+    raise ValueError(f"{path}: missing response for iteration {iteration}")
+
+
+def range_drift(left, right):
+    if not left["target_reach"] or not right["target_reach"]:
+        return None
+    return [0.5 * sum(abs(x - y) for x, y in zip(a, b))
+            for a, b in zip(left["ranges"], right["ranges"])]
 
 
 def main():
@@ -68,15 +95,14 @@ def main():
     args = parser.parse_args()
     try:
         a, b = read_report(args.a, "A"), read_report(args.b, "B")
-        drift = None if not a["target_reach"] or not b["target_reach"] else [
-            0.5 * sum(abs(x - y) for x, y in zip(left, right))
-            for left, right in zip(a["ranges"], b["ranges"])
-        ]
+        c = read_response(args.b, b["iteration"])
+        if abs(c["ev"] - b["ev"] - b["free_oop_gap"]) > 1e-7:
+            raise ValueError("C does not match the unrestricted response value")
         within_tolerance = all(-1e-8 <= gap <= 0.05 for report in (a, b) for gap in report["gaps"])
         print(json.dumps(dict(fixture_sha256=fixture_digest(), units="BB", residuals_within_tolerance=within_tolerance,
-                              A=a, B=b, root_ev_delta=b["ev"] - a["ev"],
-                              target_range_total_variation=drift,
-                              C_oop_best_response_ev=b["ev"] + b["free_oop_gap"]),
+                              A=a, B=b, C=c, root_ev_delta=b["ev"] - a["ev"],
+                              target_range_tv_a_b=range_drift(a, b),
+                              target_range_tv_b_c=range_drift(b, c)),
                          indent=2, allow_nan=False))
         return 0 if within_tolerance else 2
     except (OSError, ValueError) as error:

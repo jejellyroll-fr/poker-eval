@@ -1917,6 +1917,9 @@ set_tests_properties(test_plo4_weighted_native_solve PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_weighted_native_full PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+add_test(NAME test_plo4_weighted_native_response COMMAND test_plo4_weighted_native_full --response-check)
+set_tests_properties(test_plo4_weighted_native_response PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 add_test(NAME test_plo4_weighted_native_lifecycle COMMAND test_plo4_weighted_native_full --lifecycle)
 set_tests_properties(test_plo4_weighted_native_lifecycle PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
