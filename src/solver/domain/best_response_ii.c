@@ -350,8 +350,8 @@ static int br_aggregate_opponent_reach(const pe_vector_game_t *game,
                                        uint8_t acting, pe_combo_id_t own_combo,
                                        double *out)
 {
-    uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS];
-    pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS];
+    uint8_t opponents[PE_TRAVERSAL_MAX_PLAYERS] = {0};
+    pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS] = {0};
     uint8_t opponent_count = 0u;
     uint8_t player;
 
@@ -440,6 +440,7 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
 {
     pe_vec_t strategy = {0};
     int any_fixed = 0;
+    int result = -1;
     if (!ctx->fixed) return 0;
     for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
     {
@@ -459,7 +460,7 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
         /* A callback that fails to fill a fixed combo must not reuse the
            preceding action's probabilities. */
         pe_vec_fill(&strategy, NAN);
-        if (br_strategy(ctx, state, entry->key, a, &strategy)) goto fail;
+        if (br_strategy(ctx, state, entry->key, a, &strategy)) goto done;
         for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
         {
             if (!entry->fixed[c]) continue;
@@ -468,21 +469,19 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
             /* A repeated key must describe the same fixed distribution. */
             if (!pe_finite_double(p) || p < 0.0 || p > 1.0 ||
                 (entry->fixed_bound && fabs(entry->fixed_policy[slot] - p) > 1e-9))
-                goto fail;
+                goto done;
             entry->fixed_policy[slot] = p;
             sums[c] += p;
         }
     }
     for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
-        if (entry->fixed[c] && fabs(sums[c] - 1.0) > 1e-9) goto fail;
+        if (entry->fixed[c] && fabs(sums[c] - 1.0) > 1e-9) goto done;
     entry->fixed_bound = 1;
+    result = 0;
+done:
     free(sums);
     pe_vec_free(&strategy);
-    return 0;
-fail:
-    free(sums);
-    pe_vec_free(&strategy);
-    return -1;
+    return result;
 }
 
 static double br_chance_weight(const pe_vector_game_t *game,
