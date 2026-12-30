@@ -33,7 +33,8 @@ static int is_omaha_game(enum_game_t game)
          game == game_omaha5 ||
          game == game_omaha6 ||
          game == game_omaha8 ||
-         game == game_omaha85;
+         game == game_omaha85 ||
+         game == game_omaha86;
 }
 
 static int is_draw_game(enum_game_t game)
