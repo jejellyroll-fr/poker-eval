@@ -127,7 +127,7 @@ static int evaluate_policy(const EvalContext *ctx,
                            const mask_t *training_hands,
                            size_t training_hand_count,
                            const pe_abstraction_config_t *config,
-                           int extended)
+                           int extended, int weighted)
 {
     pe_abstraction_model_t *model = NULL;
     pe_abstraction_model_info_t info;
@@ -137,6 +137,7 @@ static int evaluate_policy(const EvalContext *ctx,
     pe_plo4_cert_result_t result;
     double *strategy = NULL;
     double *probability_sums = NULL;
+    double *row_weights = NULL;
     uint32_t *row_samples = NULL;
     size_t row_count;
     size_t strategy_count;
@@ -144,6 +145,7 @@ static int evaluate_policy(const EvalContext *ctx,
     size_t auxiliary_bytes;
     size_t sample_bytes;
     size_t row;
+    size_t unused_rows = 0u;
     int status = 1;
 
     if (pe_abstraction_train_with_policy(
@@ -166,7 +168,9 @@ static int evaluate_policy(const EvalContext *ctx,
     strategy = (double *)malloc(strategy_bytes);
     probability_sums = (double *)malloc(auxiliary_bytes);
     row_samples = (uint32_t *)malloc(sample_bytes);
-    if (strategy == NULL || probability_sums == NULL || row_samples == NULL)
+    row_weights = (double *)calloc(row_count, sizeof(*row_weights));
+    if (strategy == NULL || probability_sums == NULL || row_samples == NULL ||
+        row_weights == NULL)
         goto cleanup;
     memset(probability_sums, 0, auxiliary_bytes);
     memset(row_samples, 0, sample_bytes);
@@ -184,19 +188,34 @@ static int evaluate_policy(const EvalContext *ctx,
             goto cleanup;
         for (infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
         {
+            if (weighted && infoset / 2u != row / RANGE_COMBOS)
+                continue;
+            double weight = weighted
+                ? ranges[row / RANGE_COMBOS].combos[row % RANGE_COMBOS].weight
+                : 1.0;
             size_t strategy_row = infoset * info.bucket_count +
                                   (uint32_t)bucket;
             probability_sums[strategy_row] +=
-                reference_action_probability(training_hands[row], infoset);
+                weight * reference_action_probability(training_hands[row], infoset);
+            row_weights[strategy_row] += weight;
             ++row_samples[strategy_row];
         }
     }
     for (row = 0u; row < row_count; ++row)
     {
         double action_one;
-        if (row_samples[row] == 0u)
+        if (weighted && row_samples[row] == 0u)
+        {
+            /* This bucket has no combo in the seat's declared range.
+             * The certificate adapter never requests this row. */
+            strategy[row * STRATEGY_ACTIONS] = 0.5;
+            strategy[row * STRATEGY_ACTIONS + 1u] = 0.5;
+            ++unused_rows;
+            continue;
+        }
+        if (row_samples[row] == 0u || row_weights[row] <= 0.0)
             goto cleanup;
-        action_one = probability_sums[row] / (double)row_samples[row];
+        action_one = probability_sums[row] / row_weights[row];
         strategy[row * STRATEGY_ACTIONS] = 1.0 - action_one;
         strategy[row * STRATEGY_ACTIONS + 1u] = action_one;
     }
@@ -244,6 +263,9 @@ static int evaluate_policy(const EvalContext *ctx,
             pe_abstraction_bucket_distribution(model, distribution,
                                                 PE_SBK_MAX_BUCKETS, &required) != 0)
             goto cleanup;
+        printf(",\"projection_weighting\":\"%s\",\"unused_seat_bucket_rows\":%llu",
+               weighted ? "seat_combo_prior" : "uniform_rows",
+               (unsigned long long)unused_rows);
         printf(",\"policy_id\":%u,\"lossy\":%s,\"fingerprint_fnv1a64\":\"%016llx\","
                "\"deck\":%u,\"rules\":%u,\"board_mask\":\"%016llx\","
                "\"street_mask\":%u,\"texture_filter\":%u,\"seed\":%u,"
@@ -272,6 +294,7 @@ cleanup:
     free(strategy);
     free(probability_sums);
     free(row_samples);
+    free(row_weights);
     if (model != NULL)
         ops->destroy(model);
     return status;
@@ -288,7 +311,8 @@ int main(int argc, char **argv)
     mask_t board = MASK_EMPTY;
     size_t index;
     int result = 1;
-    int extended = argc == 2 && strcmp(argv[1], "--lossy") == 0;
+    int sweep = argc == 2 && strcmp(argv[1], "--sweep") == 0;
+    int extended = sweep || (argc == 2 && strcmp(argv[1], "--lossy") == 0);
     pe_abstraction_config_t config = {0};
 
     if ((argc != 1 && !extended) || ops == NULL || ctx == NULL)
@@ -310,7 +334,14 @@ int main(int argc, char **argv)
         training_hands[RANGE_COMBOS + index] = combos[1][index].cards;
     }
 
-    puts(extended ? "{\"schema\":\"pe-abstraction-policy-tradeoff/v2\","
+    if (sweep)
+        puts("{\"schema\":\"pe-abstraction-policy-tradeoff/v3\","
+             "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+             "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+             "\"quality\":\"exact original-game best-response exploitability\","
+             "\"projection\":\"seat-specific combo-prior average of synthetic hand policies\","
+             "\"texture_scope\":\"one fixed board\"}");
+    else puts(extended ? "{\"schema\":\"pe-abstraction-policy-tradeoff/v2\","
          "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
          "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
          "\"quality\":\"exact original-game best-response exploitability\","
@@ -321,12 +352,38 @@ int main(int argc, char **argv)
          "\"quality\":\"exact original-game best-response exploitability\"}");
     if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_NONE,
                         "none_identity", board, ranges, training_hands,
-                        2u * RANGE_COMBOS, NULL, extended) != 0 ||
+                        2u * RANGE_COMBOS, NULL, extended, sweep) != 0 ||
         evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
                         "lossless_suit", board, ranges, training_hands,
-                        2u * RANGE_COMBOS, NULL, extended) != 0)
+                        2u * RANGE_COMBOS, NULL, extended, sweep) != 0)
         goto cleanup;
-    if (extended)
+    if (sweep)
+    {
+        const int buckets[] = {2, 4, 8, 16};
+        const uint32_t seeds[] = {0x3492026u, 0x3492027u, 0x3492028u};
+        size_t b, s;
+        config.strength.hole_cards = 4;
+        config.strength.max_samples = 64;
+        config.strength.opp_samples = 16;
+        config.strength.max_iterations = 20;
+        for (b = 0u; b < sizeof(buckets) / sizeof(buckets[0]); ++b)
+            for (s = 0u; s < sizeof(seeds) / sizeof(seeds[0]); ++s)
+            {
+                config.strength.n_buckets = buckets[b];
+                config.strength.seed = seeds[s];
+                config.texture_filter = 0;
+                if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                    "strength_ehs_ehs2", board, ranges, training_hands,
+                                    2u * RANGE_COMBOS, &config, 1, 1) != 0)
+                    goto cleanup;
+                config.texture_filter = PE_TEXTURE_FILTER_MEDIUM;
+                if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE,
+                                    "strength_texture_medium", board, ranges, training_hands,
+                                    2u * RANGE_COMBOS, &config, 1, 1) != 0)
+                    goto cleanup;
+            }
+    }
+    else if (extended)
     {
         config.strength.n_buckets = 8;
         config.strength.hole_cards = 4;
@@ -336,12 +393,12 @@ int main(int argc, char **argv)
         config.strength.seed = 0x3492026u;
         if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
                             "strength_ehs_ehs2", board, ranges, training_hands,
-                            2u * RANGE_COMBOS, &config, extended) != 0)
+                            2u * RANGE_COMBOS, &config, extended, 0) != 0)
             goto cleanup;
         config.texture_filter = PE_TEXTURE_FILTER_MEDIUM;
         if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE,
                             "strength_texture_medium", board, ranges, training_hands,
-                            2u * RANGE_COMBOS, &config, extended) != 0)
+                            2u * RANGE_COMBOS, &config, extended, 0) != 0)
             goto cleanup;
     }
     result = 0;
