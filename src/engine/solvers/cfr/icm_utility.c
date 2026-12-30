@@ -17,6 +17,16 @@ int pe_cfr_icm_context_init(pe_cfr_icm_context_t *context,
     return 0;
 }
 
+int pe_cfr_satellite_context_init(pe_cfr_icm_context_t *context, int seats)
+{
+    double payouts[ICM_MAX_PLAYERS];
+    if (seats < 1 || seats > ICM_MAX_PLAYERS)
+        return -1;
+    for (int i = 0; i < seats; ++i)
+        payouts[i] = 1.0;
+    return pe_cfr_icm_context_init(context, payouts, seats);
+}
+
 double pe_cfr_icm_utility(const int32_t *final_stacks,
                           int num_players,
                           int player_id,
@@ -55,18 +65,18 @@ double pe_cfr_icm_utility(const int32_t *final_stacks,
                 busted_indices[busted_count++] = i;
         }
         memset(context->cache_values, 0, sizeof(context->cache_values));
-        if (active_count > 0 && active_count <= context->num_payouts)
+        if (active_count > 0)
         {
             icm_input_t input;
             memset(&input, 0, sizeof(input));
             input.num_players = active_count;
-            input.num_payouts = active_count;
+            input.num_payouts = active_count < context->num_payouts ? active_count : context->num_payouts;
             for (int i = 0; i < active_count; ++i)
             {
                 int original = active_indices[i];
                 input.stacks[i] = (double)final_stacks[original];
             }
-            for (int i = 0; i < active_count; ++i)
+            for (int i = 0; i < input.num_payouts; ++i)
                 input.payouts[i] = context->payouts[i];
 
             icm_result_t result;
