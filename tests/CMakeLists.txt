@@ -1911,10 +1911,20 @@ add_poker_test(test_vector_weighted_priors)
 add_poker_test(test_vector_public_card_reaches)
 add_poker_test(test_plo4_public_card_reaches)
 add_poker_test(test_plo4_blocked_flop_lock)
+add_poker_test(test_plo4_weighted_native_full)
+add_poker_test(test_plo4_weighted_native_solve)
+set_tests_properties(test_plo4_weighted_native_solve PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_weighted_native_full PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 add_test(NAME test_plo4_blocked_flop_solve COMMAND test_plo4_blocked_flop_lock --solve)
 set_tests_properties(test_plo4_blocked_flop_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME test_plo4_weighted_native_oracle
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/plo4_weighted_native_oracle.py"
+                --check "${CMAKE_CURRENT_SOURCE_DIR}/plo4_weighted_native_expected.h")
+    set_tests_properties(test_plo4_weighted_native_oracle PROPERTIES LABELS "solver;plo4;iss789")
     add_test(NAME test_plo4_blocked_oracle
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/plo4_blocked_oracle.py"
                 --check "${CMAKE_CURRENT_SOURCE_DIR}/plo4_blocked_oracle_values.h")
