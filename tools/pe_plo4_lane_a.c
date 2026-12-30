@@ -925,7 +925,7 @@ static uint64_t peak_rss_bytes(void)
     if (!status) return 0u;
     while (fgets(line, sizeof(line), status))
     {
-        if (sscanf(line, "VmHWM: %llu kB", &kib) == 1)
+        if (sscanf(line, "VmHWM: %20llu kB", &kib) == 1)
         {
             fclose(status);
             return kib <= UINT64_MAX / 1024u ? (uint64_t)kib * 1024u : 0u;
