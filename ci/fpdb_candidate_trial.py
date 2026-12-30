@@ -71,6 +71,17 @@ def run(fpdb_path, wheel, candidate_sha):
         if observed != expected or not result.exhaustive:
             raise AssertionError(f"{game} exact result {observed}")
         exact[game] = observed
+    extended_exact = {}
+    for game, hero, villain, expected in (
+        ("omaha5", "As5s9c9d7c", "KcKhQcQhJc", [0, 1]),
+        ("omaha6", "As5s9c9d7c6c", "KcKhQcQhJcJh", [0, 1]),
+        ("omaha5_8", "As5s9c9d7c", "KcKhQcQhJc", [.5, .5]),
+    ):
+        result = engine.evaluate_exact(game, list(map(cards, (hero, villain))), cards("2c3d4hKsKd"))
+        observed = [float(p.equity) for p in result.players]
+        if observed != expected or not result.exhaustive:
+            raise AssertionError(f"{game} exact result {observed}")
+        extended_exact[game] = observed
     for game in ("lowball27", "27_triple_draw"):
         result = fpdb.calculate_equity(game, [list(cards("As2d3c4h5s")), list(cards("KcKd3h4c6s"))])
         observed = [float(p.equity) for p in result.players]
@@ -79,7 +90,7 @@ def run(fpdb_path, wheel, candidate_sha):
         exact[game] = observed
     refusals = {}
     for label, game, holes, board in (
-        ("unsupported_game", "omaha5", ["AsAd2c3d4c", "KsKhQcJd5c"], "Ac7c8d9hTs"),
+        ("unsupported_game", "omaha86", ["AsAd2c3d4c5c", "KsKhQcJd5d6d"], "Ac7c8d9hTs"),
         ("unknown_game", "unknown", ["AsAd", "KsKh"], "2c4d7h9sJc"),
         ("duplicate_card", "holdem", ["AsAd", "AsKh"], "2c4d7h9sJc"),
     ):
@@ -109,7 +120,7 @@ def run(fpdb_path, wheel, candidate_sha):
             "wrapper_path": pokereval.__file__, "extension_path": str(extension),
             "extension_sha256": sha256(extension.read_bytes()),
             "fpdb_revision": FPDB_REVISION, "fpdb_equity_sha256": FPDB_EQUITY_SHA256,
-            "exact": exact, "refusals": refusals,
+            "exact": exact, "extended_exact": extended_exact, "refusals": refusals,
             "weighted_reference": expected, "weighted_samples": sampled,
             "sample_iterations": 40000, "sample_absolute_tolerance": .015,
             "scope": "isolated FPDB equity module with logging shim"}
