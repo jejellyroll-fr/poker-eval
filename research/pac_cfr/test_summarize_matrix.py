@@ -16,7 +16,10 @@ class MatchedMatrixTest(unittest.TestCase):
         expected = json.loads((root / "research/pac_cfr/matched_summary.json").read_text())
         self.assertEqual(actual, expected)
         self.assertEqual(len(actual["groups"]), 8)
-        self.assertTrue(all(g["paired_seeds"] == [11, 23, 37] for g in actual["groups"]))
+        self.assertTrue(all(g["paired_solver_seeds"] == [11, 23, 37] and
+                            g["distinct_range_pairs"] == 1 for g in actual["groups"]))
+        self.assertEqual(actual["distinct_range_pairs_by_spot"],
+                         {"a7_dry": 1, "k9_certified": 1, "qj_wet": 1})
         self.assertEqual(actual["excluded_candidate_cells"]["fixed16"], 36)
 
     def test_unknown_schema(self):

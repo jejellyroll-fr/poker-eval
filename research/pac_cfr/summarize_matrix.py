@@ -16,7 +16,9 @@ def summarize(report):
         raise ValueError("duplicate cell id")
     groups = defaultdict(list)
     exclusions = Counter()
+    range_pairs = defaultdict(set)
     for cell in cells.values():
+        range_pairs[cell["spot"]].add(tuple(cell["game"]["range_hashes"]))
         precision = cell["precision"]
         if precision == "f64":
             continue
@@ -44,6 +46,7 @@ def summarize(report):
                 raise ValueError("invalid peak RSS")
         groups[(cell["spot"], cell["method"], cell["target_mbb"], precision)].append({
             "seed": cell["seed"],
+            "range_hashes": tuple(cell["game"]["range_hashes"]),
             "end_to_end_speedup": (median(a, "certified_end_to_end_seconds") /
                                    median(b, "certified_end_to_end_seconds")),
             "managed_storage_reduction": 1 - median(b, "storage_bytes") / median(a, "storage_bytes"),
@@ -52,13 +55,16 @@ def summarize(report):
     rows = []
     for (spot, method, target, precision), pairs in sorted(groups.items()):
         rows.append({"spot": spot, "method": method, "target_mbb": target,
-                     "precision": precision, "paired_seeds": sorted(p["seed"] for p in pairs),
+                     "precision": precision, "paired_solver_seeds": sorted(p["seed"] for p in pairs),
+                     "distinct_range_pairs": len({p["range_hashes"] for p in pairs}),
                      **{metric: statistics.median(p[metric] for p in pairs)
                         for metric in ("end_to_end_speedup", "managed_storage_reduction",
                                        "peak_rss_reduction")}})
-    return {"schema": "pe-pac-cfr-matched-summary/v1", "groups": rows,
+    return {"schema": "pe-pac-cfr-matched-summary/v2", "groups": rows,
+            "distinct_range_pairs_by_spot": {spot: len(pairs)
+                                             for spot, pairs in sorted(range_pairs.items())},
             "excluded_candidate_cells": dict(exclusions),
-            "scope": "valid paired seeds only; managed storage at final checkpoint, not peak",
+            "scope": "valid paired solver seeds on fixed ranges; managed storage at final checkpoint, not peak",
             "quality": "independent CPU FP64 BR and matrix parity gates"}
 
 

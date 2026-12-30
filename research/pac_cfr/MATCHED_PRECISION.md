@@ -2,7 +2,10 @@
 
 The [matrix](../../benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz)
 compares F64, fixed16 and adaptive storage on three PLO4 river boards,
-two algorithms, three range seeds and targets of 500 and 250 mbb/game.
+two algorithms, three solver seed labels and targets of 500 and 250 mbb/game.
+The range generator uses one fixed range pair per board. Seeds 11, 23 and
+37 therefore repeat the same game and do not provide independent range
+samples. Full-vector solves may also be deterministic across those labels.
 The [summary](matched_summary.json) includes only valid paired cells.
 The independent CPU FP64 best response and the matrix parity gate
 exclude failed or unreached targets from ranking.
@@ -15,8 +18,8 @@ improvement target was not demonstrated. Managed storage is measured
 at the final checkpoint and does not establish peak managed memory.
 Fixed16 had no valid paired cells under the declared parity tolerance
 or target horizon. Its raw results and rejection reasons remain in the
-matrix. Each cell has one timing repetition, so timing spread is
-unmeasured.
+matrix. Each cell has one timing repetition. The solver seed labels provide
+repeated timings on fixed ranges, with no independent range coverage.
 
 ```sh
 python3 benchmarks/solver/plo4_time_to_target.py --matrix \
