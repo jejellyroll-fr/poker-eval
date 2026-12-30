@@ -34,6 +34,12 @@ cross-variant lifting are not declared as supported by this adapter. Suit canoni
 permutations that preserve the exact training board, so it never merges hands
 across different board states.
 
+The identity policy also supports PLO5 and PLO6 hand masks. The street-plan
+test trains identity models on nested flop, turn and river boards and checks
+the per-hand crosswalk. It verifies that the suit and strength policies reject
+those widths. This test does not certify PLO5/6 strength clustering or
+strategy quality.
+
 ## Per-hand multi-street mapping
 
 `pe_abstraction_lift_hands()` pairs each supplied private hand's source bucket

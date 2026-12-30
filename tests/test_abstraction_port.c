@@ -159,6 +159,70 @@ cleanup:
     return status;
 }
 
+static int test_plo56_identity_streets(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    pe_abstraction_model_t *models[3] = {NULL, NULL, NULL};
+    pe_abstraction_street_spec_t specs[3] = {0};
+    mask_t hands[2], boards[3];
+    uint32_t source[2], target[2];
+    int status = 1;
+    if (!ops || !ctx) goto cleanup;
+    boards[0] = card(8, 0) | card(9, 1) | card(10, 2);
+    boards[1] = boards[0] | card(11, 3);
+    boards[2] = boards[1] | card(12, 3);
+    for (int cards = 5; cards <= 6; ++cards)
+    {
+        hands[0] = hand4(0, 0, 1, 1, 2, 2, 3, 3) | card(12, 0);
+        hands[1] = hand4(4, 0, 5, 1, 6, 2, 7, 3) | card(12, 1);
+        if (cards == 6) {
+            hands[0] |= card(12, 2);
+            hands[1] |= card(11, 2);
+        }
+        for (size_t i = 0; i < 3; ++i)
+        {
+            specs[i].board = boards[i];
+            specs[i].hands = hands;
+            specs[i].hand_count = 2;
+            specs[i].plan.version = PE_ABSTRACTION_PLAN_VERSION;
+            specs[i].plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+            specs[i].plan.board = PE_ABSTRACTION_BOARD_EXACT;
+            specs[i].plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+        }
+        if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                         specs, models) ||
+            pe_abstraction_lift_hands(models[0], models[2], ctx, hands, 2,
+                CFR_STREET_FLOP, CFR_STREET_RIVER, source, 2, target, 2))
+            goto cleanup;
+        for (size_t i = 0; i < 2; ++i)
+            if ((int)source[i] != ops->bucket_of(models[0], ctx, hands[i],
+                    boards[0], CFR_STREET_FLOP) ||
+                (int)target[i] != ops->bucket_of(models[2], ctx, hands[i],
+                    boards[2], CFR_STREET_RIVER))
+                goto cleanup;
+        for (size_t i = 0; i < 3; ++i) {
+            ops->destroy(models[i]); models[i] = NULL;
+        }
+        /* Suit and strength policies currently support only 2/4 cards. */
+        specs[0].plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+        if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                         specs, models) || models[0])
+            goto cleanup;
+        specs[0].plan.cards = PE_ABSTRACTION_CARDS_EHS_EHS2;
+        specs[0].strength.hole_cards = cards;
+        if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
+                                         specs, models) || models[0])
+            goto cleanup;
+    }
+    status = 0;
+cleanup:
+    if (ops) for (size_t i = 0; i < 3; ++i) ops->destroy(models[i]);
+    eval_context_destroy(ctx);
+    return status;
+}
+
 static int test_policy_plans(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -436,6 +500,11 @@ int main(void)
     }
     if (test_street_plans() != 0) {
         fprintf(stderr, "per-street abstraction plans failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_plo56_identity_streets() != 0) {
+        fprintf(stderr, "PLO5/6 identity street mappings failed\n");
         eval_context_destroy(ctx);
         return 1;
     }
