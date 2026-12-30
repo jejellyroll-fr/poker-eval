@@ -1,0 +1,123 @@
+{
+  "schema": "pe-pac-cfr-matched-summary/v1",
+  "groups": [
+    {
+      "spot": "a7_dry",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.8778441587953747,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.024759284731774356
+    },
+    {
+      "spot": "a7_dry",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.8444079689187495,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.04027777777777786
+    },
+    {
+      "spot": "a7_dry",
+      "method": "dcfr",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.9047385455467869,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.026206896551724146
+    },
+    {
+      "spot": "k9_certified",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.8951434814106561,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.026352288488210807
+    },
+    {
+      "spot": "k9_certified",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.902856008578966,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.019444444444444375
+    },
+    {
+      "spot": "k9_certified",
+      "method": "dcfr",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.9372421143256799,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.020804438280166426
+    },
+    {
+      "spot": "qj_wet",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.9312241022825037,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.02046384720327432
+    },
+    {
+      "spot": "qj_wet",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_seeds": [
+        11,
+        23,
+        37
+      ],
+      "end_to_end_speedup": 0.8190089472070153,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.0315934065934067
+    }
+  ],
+  "excluded_candidate_cells": {
+    "fixed16": 36,
+    "adaptive": 12
+  },
+  "scope": "valid paired seeds only; managed storage at final checkpoint, not peak",
+  "quality": "independent CPU FP64 BR and matrix parity gates"
+}
