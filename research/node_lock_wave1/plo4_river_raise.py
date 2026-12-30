@@ -118,7 +118,8 @@ def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
     if all_street_raises:
         spec["actions"] = "check, pot, fold, call; one legal pot raise per street"
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    result = {"schema": "plo4-all-street-raises/v1" if all_street_raises else "plo4-river-raise/v1", "fixture_sha256": digest,
+    result = {"schema": "plo4-all-street-raises/v1" if all_street_raises else "plo4-river-raise/v1",
+              "fixture_sha256": digest,
               "specification": spec, "tolerance_bb": TOL,
               "ordered_deals": len(game.deals), "sequences": game.n,
               "c_opponent": "B IP policy frozen at every decision",
@@ -144,8 +145,7 @@ def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
                 turn: [independent_evaluate(
                     SEAT_HANDS, TURNS, RIVERS, policies, player,
                     locks if flow is constrained and player == 0 else None,
-                    prefix=("check", "check"), turn=turn,
-                    all_street_raises=all_street_raises)
+                    prefix=("check", "check"), turn=turn, all_street_raises=all_street_raises)
                     for player in (0, 1)]
                 for turn in TURNS}
     return result
