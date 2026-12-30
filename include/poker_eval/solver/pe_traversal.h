@@ -194,6 +194,23 @@ int pe_traversal_ctx_init(pe_traversal_ctx_t *ctx,
 int pe_traversal_ctx_set_storage(pe_traversal_ctx_t *ctx,
                                  const pe_storage_ops_t *storage,
                                  void *storage_self);
+
+/* Change an existing infoset's lock at an iteration boundary and invalidate
+ * the entire stored solve history, including ancestors, current strategies,
+ * predictions and algorithm state. A NULL policy with
+ * length zero unlocks the infoset. Otherwise policy is a complete
+ * [action][combo] distribution. Other locked policies are preserved.
+ *
+ * Discard pending update batches before calling. On success the caller must
+ * restart its iteration schedule at one and solve from the original root.
+ * Compact storage may round a saved policy. The traversal normalizes small
+ * quantization residuals when reading it. Raw storage flag and value writes
+ * remain low-level operations and do not
+ * perform this invalidation. Returns -1 for an invalid policy, missing
+ * infoset or unsupported storage adapter.
+ */
+int pe_traversal_set_lock_and_reset(pe_traversal_ctx_t *ctx, uint64_t key,
+                                     const double *policy, size_t length);
 void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx);
 
 const pe_traversal_ops_t *pe_traversal_full_vector_ops(void);
