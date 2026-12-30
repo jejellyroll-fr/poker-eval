@@ -111,6 +111,10 @@ target_include_directories(pe-abstraction-policy-tradeoff PRIVATE
     ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-abstraction-policy-tradeoff PRIVATE
     poker_eval_modular m)
+if(BUILD_TESTS)
+    add_test(NAME test_abstraction_wide_mapping
+        COMMAND pe-abstraction-policy-tradeoff --wide-mapping)
+endif()
 
 add_executable(pe-plo4-lane-a pe_plo4_lane_a.c)
 target_include_directories(pe-plo4-lane-a PRIVATE ${TOOLS_COMMON_INCLUDES})

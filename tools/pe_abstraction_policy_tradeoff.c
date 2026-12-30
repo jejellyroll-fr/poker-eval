@@ -120,7 +120,7 @@ static mask_t swap_diamond_heart(mask_t cards)
     return result;
 }
 
-static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
+static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole_cards)
 {
     size_t count = 0u;
     uint32_t state = seed;
@@ -129,7 +129,7 @@ static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
         mask_t hand = MASK_EMPTY;
         unsigned int cards = 0u;
         mask_t suit_equivalent;
-        while (cards < 4u)
+        while (cards < hole_cards)
         {
             unsigned int rank = next_random(&state) % 13u;
             unsigned int suit = 1u + next_random(&state) % 2u;
@@ -411,6 +411,98 @@ cleanup:
     return status;
 }
 
+/* Mapping-only measurement for widths without an original-game BR lane.
+ * The synthetic reference policy is projected using each seat's hand prior.
+ * This measures representation error, not equilibrium quality. */
+static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    pe_omaha_combo_t combos[2][RANGE_COMBOS];
+    mask_t hands[2u * RANGE_COMBOS];
+    const pe_abstraction_policy_id_t policies[] = {
+        PE_ABSTRACTION_POLICY_NONE, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT
+    };
+    const char *names[] = {"none_identity", "lossless_suit"};
+    size_t i, p, k;
+    fill_range(combos[0], 0x349a2026u, width);
+    fill_range(combos[1], 0x349b2026u, width);
+    for (p = 0u; p < 2u; ++p)
+        for (i = 0u; i < RANGE_COMBOS; ++i)
+            hands[p * RANGE_COMBOS + i] = combos[p][i].cards;
+    for (k = 0u; k < 2u; ++k)
+    {
+        pe_abstraction_model_t *model = NULL, *loaded = NULL;
+        pe_abstraction_model_info_t info;
+        double sums[2u * RANGE_COMBOS] = {0}, weights[2u * RANGE_COMBOS] = {0};
+        double error = 0., mass = 0., max_error = 0.;
+        uint64_t start = 0u, end = 0u, cold = 0u, warm = 0u, load = 0u;
+        char directory[1024] = {0}, path[1024] = {0};
+        int reserved = 0, status = 1;
+        if (!ops || pe_abstraction_train_with_policy(&model, ctx, board, hands,
+                2u * RANGE_COMBOS, NULL, policies[k]) ||
+            pe_abstraction_model_info(model, &info) ||
+            info.bucket_count > 2u * RANGE_COMBOS)
+            goto cleanup_mapping;
+        if (sweep_clock(&start)) goto cleanup_mapping;
+        for (p = 0u; p < 2u; ++p)
+            for (i = 0u; i < RANGE_COMBOS; ++i)
+            {
+                int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
+                double w = combos[p][i].weight;
+                if (b < 0 || (uint32_t)b >= info.bucket_count) goto cleanup_mapping;
+                sums[b] += w * reference_action_probability(combos[p][i].cards, 0u);
+                weights[b] += w;
+            }
+        if (sweep_clock(&end)) goto cleanup_mapping;
+        cold = end - start;
+        if (sweep_clock(&start)) goto cleanup_mapping;
+        for (p = 0u; p < 2u; ++p)
+            for (i = 0u; i < RANGE_COMBOS; ++i)
+            {
+                int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
+                double diff;
+                if (b < 0 || (uint32_t)b >= info.bucket_count || weights[b] <= 0.) goto cleanup_mapping;
+                diff = fabs(sums[b] / weights[b] - reference_action_probability(combos[p][i].cards, 0u));
+                error += combos[p][i].weight * diff;
+                mass += combos[p][i].weight;
+                if (diff > max_error) max_error = diff;
+            }
+        if (sweep_clock(&end)) goto cleanup_mapping;
+        warm = end - start;
+        if (reserve_sweep_path(directory, sizeof(directory), path, sizeof(path))) goto cleanup_mapping;
+        reserved = 1;
+        if (ops->save(model, path) || sweep_clock(&start) ||
+            ops->load(&loaded, path) || sweep_clock(&end)) goto cleanup_mapping;
+        load = end - start;
+        for (i = 0u; i < 2u * RANGE_COMBOS; ++i)
+            if (ops->bucket_of(model, ctx, hands[i], board, CFR_STREET_RIVER) !=
+                ops->bucket_of(loaded, ctx, hands[i], board, CFR_STREET_RIVER))
+                goto cleanup_mapping;
+        if (pe_abstraction_model_info(model, &info)) goto cleanup_mapping;
+        printf("{\"hole_cards\":%u,\"policy\":\"%s\",\"training_hands\":%u,"
+               "\"buckets\":%u,\"fingerprint\":\"%016llx\","
+               "\"model_bytes\":%llu,\"serialized_bytes\":%llu,"
+               "\"preprocessing_ns\":%llu,\"cold_projection_ns\":%llu,"
+               "\"warm_projection_ns\":%llu,\"load_ns\":%llu,"
+               "\"weighted_projection_error\":%.17g,\"max_projection_error\":%.17g,"
+               "\"original_game_br\":\"unavailable\"}\n",
+               width, names[k], 2u * RANGE_COMBOS, info.bucket_count,
+               (unsigned long long)info.fingerprint_fnv1a64,
+               (unsigned long long)info.resident_model_bytes,
+               (unsigned long long)info.serialized_model_bytes,
+               (unsigned long long)info.preprocessing_nanoseconds,
+               (unsigned long long)cold, (unsigned long long)warm, (unsigned long long)load,
+               error / mass, max_error);
+        status = 0;
+cleanup_mapping:
+        if (loaded) ops->destroy(loaded);
+        if (reserved) { remove(path); sweep_rmdir(directory); }
+        if (model) ops->destroy(model);
+        if (status) return status;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -426,15 +518,22 @@ int main(int argc, char **argv)
     int extended = sweep || (argc == 2 && strcmp(argv[1], "--lossy") == 0);
     pe_abstraction_config_t config = {0};
 
-    if ((argc != 1 && !extended) || ops == NULL || ctx == NULL)
+    if (ops == NULL || ctx == NULL)
         goto cleanup;
     board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
-    fill_range(combos[0], 0x349a2026u);
-    fill_range(combos[1], 0x349b2026u);
+    if (argc == 2 && strcmp(argv[1], "--wide-mapping") == 0)
+    {
+        puts("{\"schema\":\"pe-abstraction-wide-mapping/v1\",\"scope\":\"mapping only\"}");
+        result = wide_mapping(ctx, board, 5u) || wide_mapping(ctx, board, 6u);
+        goto cleanup;
+    }
+    if (argc != 1 && !extended) goto cleanup;
+    fill_range(combos[0], 0x349a2026u, 4u);
+    fill_range(combos[1], 0x349b2026u, 4u);
     ranges[0].combos = combos[0];
     ranges[0].count = RANGE_COMBOS;
     ranges[1].combos = combos[1];

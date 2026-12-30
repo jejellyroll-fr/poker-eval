@@ -173,8 +173,7 @@ static int test_plo56_identity_streets(void)
     boards[0] = card(8, 0) | card(9, 1) | card(10, 2);
     boards[1] = boards[0] | card(11, 3);
     boards[2] = boards[1] | card(12, 3);
-    /* Positive controls use the same street trainer and policy settings as
-       the width refusals below, with valid four-card hands. */
+    /* Positive controls use the same street trainer with four-card hands. */
     {
         mask_t control_hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
                                   hand4(4, 0, 5, 1, 6, 2, 7, 3)};
@@ -239,11 +238,24 @@ static int test_plo56_identity_streets(void)
         for (size_t i = 0; i < 3; ++i) {
             ops->destroy(models[i]); models[i] = NULL;
         }
-        /* Suit and strength policies currently support only 2/4 cards. */
-        specs[0].plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
-        if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
-                                         specs, models) || models[0])
+        /* Suit orbits support these widths on every street. */
+        for (size_t i = 0; i < 3; ++i)
+            specs[i].plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+        if (pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_POSTFLOP,
+                                         specs, models) ||
+            pe_abstraction_lift_hands(models[0], models[2], ctx, hands, 2,
+                CFR_STREET_FLOP, CFR_STREET_RIVER, source, 2, target, 2))
             goto cleanup;
+        for (size_t i = 0; i < 2; ++i)
+            if ((int)source[i] != ops->bucket_of(models[0], ctx, hands[i],
+                    boards[0], CFR_STREET_FLOP) ||
+                (int)target[i] != ops->bucket_of(models[2], ctx, hands[i],
+                    boards[2], CFR_STREET_RIVER))
+                goto cleanup;
+        for (size_t i = 0; i < 3; ++i) {
+            ops->destroy(models[i]); models[i] = NULL;
+        }
+        /* Strength clustering remains limited to two or four cards. */
         specs[0].plan.cards = PE_ABSTRACTION_CARDS_EHS_EHS2;
         specs[0].strength.hole_cards = cards;
         if (!pe_abstraction_train_streets(ctx, PE_ABSTRACTION_STREET_FLOP,
