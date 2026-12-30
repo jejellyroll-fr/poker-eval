@@ -5,6 +5,7 @@
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_solver_config.h>
+#include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
 #include <stdio.h>
@@ -33,8 +34,12 @@ static StdDeck_CardMask mask(const char **cards,int n)
     return m;
 }
 static int terminal(const void *s,void *u)
-{ (void)u;for (int r=0;r<4;++r) for (int a=0;a<2;++a)
-    if (s==&leaves[r][a]) return 1;return 0; }
+{
+    (void)u;
+    for (int r=0;r<4;++r) for (int a=0;a<2;++a)
+        if (s==&leaves[r][a]) return 1;
+    return 0;
+}
 static int chance(const void *s,void *u) { (void)u;return s==&root; }
 static int actor(const void *s,void *u) { (void)s;(void)u;return 0; }
 static uint16_t actions(const void *s,void *u) { (void)s;(void)u;return 2; }
@@ -82,8 +87,9 @@ static int terminal_values(const void *s,const pe_reach_vec_t *reach,
     (void)u;if (r<0 || players!=2) return -1;
     for (int p=0;p<2;++p) for (int c=0;c<2;++c) {
         double mass=0,v=0;
-        if (available(s,p,c,NULL))
-            for (int d=0;d<2;++d) if (compatible(s,p,c,1-p,d,NULL)) {
+        if (available(s,(uint8_t)p,(pe_combo_id_t)c,NULL))
+            for (int d=0;d<2;++d) if (compatible(s,(uint8_t)p,(pe_combo_id_t)c,
+                                                 (uint8_t)(1-p),(pe_combo_id_t)d,NULL)) {
                 double w=reach[1-p].v[d],x=call?call_value[r][p?d:c][p?c:d]:-5;
                 mass+=w;v+=w*(p?-x:x);
             }
@@ -104,10 +110,10 @@ int main(void)
             HandVal x,y;
             if (!available(&decisions[r],0,i,NULL) ||
                 !available(&decisions[r],1,j,NULL)) continue;
-            int rc_x=StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x);
-            int rc_y=StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y);
-            CHECK(rc_x==0 && rc_y==0);
-            if (rc_x!=0 || rc_y!=0) return 1;
+            int x_status=StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x);
+            int y_status=StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y);
+            CHECK(x_status==0 && y_status==0);
+            if (x_status || y_status) return 1;
             call_value[r][i][j]=x>y?15:x<y?-15:0;
         }
     }
@@ -118,6 +124,27 @@ int main(void)
     game.apply_chance=deal;game.terminal_values=terminal_values;
     game.combo_compatible=compatible;game.combo_available=available;
     game.chance_weight_denominator=denominator;
+    {
+        pe_best_response_vector_config_t br=pe_best_response_vector_config_default();
+        pe_exploitability_vector_result_t metrics={0};
+        double policy=0,best=0;
+        for (int r=0;r<4;++r) for (int i=0;i<2;++i) {
+            double fold=0,call=0;
+            if (!available(&decisions[r],0,i,NULL)) continue;
+            for (int j=0;j<2;++j) if (compatible(&decisions[r],0,i,1,j,NULL)) {
+                fold-=5;
+                call+=call_value[r][i][j];
+            }
+            policy+=(fold+call)/8;
+            best+=fmax(fold,call)/4;
+        }
+        CHECK(pe_exploitability_vector(&game,&br,&metrics)==PE_SOLVER_OK);
+        CHECK(metrics.converged);
+        CHECK(fabs(metrics.policy_value[0]-policy)<1e-10);
+        CHECK(fabs(metrics.policy_value[1]+policy)<1e-10);
+        CHECK(fabs(metrics.br_value[0]-best)<1e-10);
+        CHECK(fabs(metrics.br_value[1]+policy)<1e-10);
+    }
     cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
     cfg.problem.expected_infosets=4;cfg.problem.expected_actions=2;
     cfg.problem.expected_combos=2;cfg.max_iterations=1;
