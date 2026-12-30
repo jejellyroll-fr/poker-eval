@@ -693,6 +693,7 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     uint8_t p;
     uint8_t infoset_flags = 0u;
     int strategy_locked = 0;
+    int update_result = 0;
 
     if (!state || !out_values)
         return -1;
@@ -1330,20 +1331,16 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         pe_vec_free(&opponent);
     }
 
+    goto cleanup_update;
+invalid_update:
+    update_result = -1;
+cleanup_update:
     for (uint16_t action = 0u; action < actions; ++action)
         for (uint8_t q = 0u; q < game->player_count; ++q)
             pe_vec_free(&child_values[(size_t)action * game->player_count + q]);
     free(strategies);
     free(child_values);
-    return 0;
-
-invalid_update:
-    for (uint16_t a = 0u; a < actions; ++a)
-        for (uint8_t q = 0u; q < game->player_count; ++q)
-            pe_vec_free(&child_values[(size_t)a * game->player_count + q]);
-    free(strategies);
-    free(child_values);
-    return -1;
+    return update_result;
 }
 
 static int vector_visit(pe_traversal_ctx_t *ctx, const void *state,
@@ -1380,6 +1377,7 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
     const pe_vector_game_t *game;
     double *weights;
     double joint_bound = 1.0;
+    int result = 0;
     size_t count;
     if (!ctx || !ctx->initialized || !(game = ctx->game) || !game->combo_prior ||
         !game->combo_count || !game->player_count ||
@@ -1413,13 +1411,14 @@ int pe_traversal_set_root_priors(pe_traversal_ctx_t *ctx)
         if (!pe_finite_double(joint_bound)) goto fail;
     }
     for (uint8_t p = 0; p < game->player_count; ++p)
-        memcpy(ctx->reach[p].v, weights + (size_t)p * game->combo_count,
-               (size_t)game->combo_count * sizeof(*weights));
-    free(weights);
-    return 0;
+        for (pe_combo_id_t i = 0; i < game->combo_count; ++i)
+            ctx->reach[p].v[i] = weights[(size_t)p * game->combo_count + i];
+    goto cleanup_weights;
 fail:
+    result = -1;
+cleanup_weights:
     free(weights);
-    return -1;
+    return result;
 }
 
 static int vector_run_impl(pe_traversal_ctx_t *ctx,
