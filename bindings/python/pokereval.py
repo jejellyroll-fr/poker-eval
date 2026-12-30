@@ -334,6 +334,10 @@ Examples:
         """
         game = game_name.lower()
         omaha = "omaha" in game
+        extended = {"omaha5": 5, "o5": 5, "omaha85": 5, "o85": 5,
+                    "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
+                    "o86": 6, "omaha68": 6}.get(
+                        re.sub(r"[-_\s]", "", game))
         stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
         blocked = {c.lower() for c in board_card_strings + dead_card_strings}
         suits = "hdcs"
@@ -353,7 +357,11 @@ Examples:
                 weight = float(weight_text) / (100 if percent else 1) if weight_text else 1.0
                 if not math.isfinite(weight) or weight < 0:
                     raise ValueError(f"Invalid weight in {definition!r}")
-                if omaha:
+                if extended:
+                    if not re.fullmatch(rf"(?:[2-9TJQKA][hdcs]){{{extended}}}", expression, re.I):
+                        raise ValueError(f"{game_name} requires an explicit {extended}-card pocket")
+                    generated = [[expression[i:i+2] for i in range(0, 2 * extended, 2)]]
+                elif omaha:
                     generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
                 elif stud:
                     if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", expression, re.I) and game in ("soko", "sökö"):
