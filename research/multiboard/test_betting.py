@@ -1,10 +1,13 @@
 import json
+from fractions import Fraction as F
+from itertools import product
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
 from betting import actions, start_betting, step
+from hu_oracle import evaluate
 from settlement import ModelError
 
 
@@ -64,6 +67,31 @@ class BettingTests(unittest.TestCase):
         self.assertEqual(result["schema"], "pe-bomb-betting-result/v1")
         self.assertEqual(result["state"]["contributions"], [10, 20, 20])
         self.assertEqual(result["state"]["status"], "runout")
+
+    def test_flop_transitions_match_independent_hu_oracle(self):
+        # Compare every pure policy with the independently implemented flop
+        # payoff formula. Seat zero acts first, and equal stacks make a call
+        # to a jam end betting immediately.
+        for opening, facing0, after_check, facing1 in product((0, 1), repeat=4):
+            state = start_betting([10, 10], 1, 1, "nl")
+            while state.status == "betting" and state.street == 0:
+                actor = state.pending[0]
+                if state.target:
+                    call = facing0 if actor == 0 else facing1
+                    action = "call" if call else "fold"
+                else:
+                    jam = opening if actor == 0 else after_check
+                    action = "all-in" if jam else "check"
+                state = step(state, action)
+            if state.status == "uncontested":
+                value = -1 if 0 in state.folded else 1
+            elif state.status == "runout":
+                value = 6
+            else:
+                self.assertEqual(state.street, 1)
+                value = 2
+            policies = [[(F(opening), F(facing0))], [(F(after_check), F(facing1))]]
+            self.assertEqual(value, evaluate([(0, 0, F(1), F(2), F(6))], policies, 1))
 
 
 if __name__ == "__main__":
