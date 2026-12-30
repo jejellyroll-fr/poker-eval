@@ -28,8 +28,11 @@ For example, a 30-unit bounty split equally between two survivors in a
 progressive event with a 50% cash fraction pays each 7.5 units immediately and
 adds 7.5 units to each survivor's bounty. Fixed mode requires a cash fraction
 of one and pays the full amount immediately. These are explicit supported
-rules. Events with self-bounties or eliminated recipients need a different
-settlement model and are rejected by this API.
+rules. The default API rejects self-bounties and eliminated recipients.
+For a tournament that pays a self-attributed share to the eliminated player,
+`pe_bounty_apply_with_rule` accepts `PE_BOUNTY_SELF_CASH`. That share is paid
+entirely in cash even in progressive mode, leaving no balance for the eliminated
+player. Shares attributed to other eliminated players remain invalid.
 
 `pe_bounty_mystery_moments` takes the distribution conditional on one eligible
 knockout and returns its mean and variance. It does not infer eligibility,
