@@ -189,17 +189,18 @@ def _port_action(action: Action) -> None:
             raise ValueError("projection raise amount differs from port descriptor")
 
 
-def _matches_port_history(port, target: str, history: tuple[Action, ...]) -> bool:
-    """Follow actual port edges, consuming every public decision in order."""
+def _port_history_targets(port, history: tuple[Action, ...]) -> frozenset[str]:
+    """Resolve all nodes reachable after the same ordered public history."""
     pending = [(port.root, 0)]
     seen = set()
+    targets = set()
     while pending:
         state, index = pending.pop()
         if (state, index) in seen:
             continue
         seen.add((state, index))
-        if state == target and index == len(history):
-            return True
+        if index == len(history):
+            targets.add(state)
         node = port.nodes[state]
         if node["kind"] in ("chance", "forced"):
             pending.extend((port.apply_chance(state, i), index) for i in range(port.chance_outcome_count(state)))
@@ -211,7 +212,7 @@ def _matches_port_history(port, target: str, history: tuple[Action, ...]) -> boo
                 if edge["id"] == action.id:
                     _port_action(action)
                     pending.append((port.apply_action(state, i), index + 1))
-    return False
+    return frozenset(targets)
 
 
 def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decision],
@@ -229,13 +230,18 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
     if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
     decisions = []
+    # Ordered histories are shared by many runouts. Walk the port once per
+    # distinct history, keeping the cache local to this immutable binding pass.
+    history_targets = {}
     for state, decision in sorted(projections.items()):
         node = port.nodes.get(state)
         if not node or node["kind"] != "decision":
             raise ValueError("projection does not identify a decision node")
         if node.get("street") != "river" or node.get("ordered_board") != list(flop + (decision.turn, decision.river)):
             raise ValueError("projection board or street differs from port node")
-        if not _matches_port_history(port, state, decision.history):
+        if decision.history not in history_targets:
+            history_targets[decision.history] = _port_history_targets(port, decision.history)
+        if state not in history_targets[decision.history]:
             raise ValueError("projection history differs from reachable port path")
         if node.get("ordered_river_projection_digest") != projection_digest(flop, decision):
             raise ValueError("projection is not bound to the port node")

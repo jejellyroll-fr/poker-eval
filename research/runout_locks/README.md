@@ -47,3 +47,8 @@ The compact audit retains the mass scope, per-bucket collision details and
 detached-native preview. An ineligible preview cannot be paired with a receipt
 claiming applied locks. Run the focused checks with
 `python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
+
+Port binding resolves the reachable states once per distinct ordered history
+within a snapshot build. Multiple runout projections sharing that history reuse
+the result. The cache is discarded after the build. The focused selector test
+compares batched and individual bindings through a chance branch.
