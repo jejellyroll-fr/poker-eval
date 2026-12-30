@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "multiboard_hu_fixture.h"
+#include "multiboard_hu_hilo_fixture.h"
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "check failed at %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
@@ -23,9 +24,8 @@ static double evaluate(const pe_multiboard_hu_deal_t *deals, int count,
     return sum / weight;
 }
 
-int main(void)
+static int test_fixture(const pe_multiboard_hu_deal_t *deals)
 {
-    const pe_multiboard_hu_deal_t *deals = oracle_deals;
     double policy[2][2][2] = {{{0.2, 0.8}, {0.6, 0.3}}, {{0.7, 0.4}, {0.1, 0.9}}};
     pe_multiboard_hu_t ctx;
     pe_multiboard_hu_rules_t rules = {PE_MB_HU_NL, 1, 6, 0};
@@ -75,7 +75,7 @@ int main(void)
         pe_storage_destroy(storage);
     }
     CHECK(pe_multiboard_hu_init(&ctx, ctx.deals, 4, &ctx.rules) == 0);
-    CHECK(ctx.deals[1].type[1] == 1 && ctx.deals[1].called == oracle_deals[1].called);
+    CHECK(ctx.deals[1].type[1] == 1 && ctx.deals[1].called == deals[1].called);
     rules.limit = PE_MB_HU_PL;
     CHECK(pe_multiboard_hu_init(&ctx, deals, 4, &rules) == 0);
     CHECK(ctx.game.action_count(&ctx.nodes[0][0], &ctx) == 1u);
@@ -91,6 +91,13 @@ int main(void)
     CHECK(ctx.game.action_count(&ctx.nodes[0][1], &ctx) == 1u);
     CHECK(pe_multiboard_hu_set_probability(&ctx, 0, 0, 0, NAN) != 0);
     CHECK(pe_multiboard_hu_init(&ctx, deals, 0, &rules) != 0);
+    return 0;
+}
+
+int main(void)
+{
+    CHECK(test_fixture(oracle_deals) == 0);
+    CHECK(test_fixture(hilo_oracle_deals) == 0);
     puts("Multi-board HU solver port passed");
     return 0;
 }
