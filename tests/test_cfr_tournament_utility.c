@@ -65,6 +65,19 @@ int main(void)
     terminal[0].eligible_mask = terminal[1].eligible_mask = 3;
     context = pe_cfr_tournament_context_create(terminal, 2, payouts, 3, &conditions);
     CHECK(context != NULL);
+    {
+        const pe_tournament_utility_t *snapshot = pe_cfr_tournament_lookup(context, terminal[0].stacks, 4);
+        double original = terminal[0].cash_reward[0];
+        terminal[0].cash_reward[0] += 100.0;
+        CHECK(snapshot && near(snapshot->total[0], 345.0 / 7.0 + 27.5));
+        terminal[0].cash_reward[0] = original;
+        conditions.currency[0] = 'u';
+        CHECK(pe_cfr_tournament_context_create(terminal, 2, payouts, 3, &conditions) == NULL);
+        conditions.currency[0] = 'U';
+        conditions.levels[0].big_blind = 0;
+        CHECK(pe_cfr_tournament_context_create(terminal, 2, payouts, 3, &conditions) == NULL);
+        conditions.levels[0].big_blind = 2;
+    }
     CHECK(pe_cfr_set_tournament_utility(&game, context) != 0);
     game.num_players = 4;
     game.get_final_stacks = final_stacks;
@@ -121,6 +134,11 @@ int main(void)
     }
     {
         pe_tournament_terminal_t large = {0};
+        const double flat[8] = {1, 1, 1, 1, 1, 1, 1, 1};
+        large.num_players = 8;
+        for (int p = 0; p < 8; ++p) large.stacks[p] = 1;
+        CHECK(pe_tournament_terminal_evaluate(&large, flat, 8, &result) == 0);
+        for (int p = 0; p < 8; ++p) CHECK(near(result.total[p], 1));
         large.num_players = CFR_MAX_PLAYERS + 1;
         for (int p = 0; p < large.num_players; ++p) large.stacks[p] = 1;
         CHECK(pe_cfr_tournament_context_create(&large, 1, payouts, 3, &conditions) == NULL);
