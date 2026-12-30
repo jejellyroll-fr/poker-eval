@@ -62,7 +62,7 @@ static tree_node *decision(int street,int actor,int checks,double owed,double po
         snprintf(h,sizeof(h),"%sC",hist);
         n->child[0]=checks?close_street(street,pot,a,b,h):
             decision(street,1-actor,1,0,pot,a,b,h);
-        double bet=fmin(pot,fmin(130-a,130-b));
+        double bet=fmin(pot,fmin(100-a,100-b));
         if (!(bet>0)) return NULL;
         snprintf(h,sizeof(h),"%sB",hist);
         n->child[1]=decision(street,1-actor,0,bet,pot+bet,

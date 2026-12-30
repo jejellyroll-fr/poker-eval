@@ -10,7 +10,7 @@ from research.node_lock_wave1.plo4_full_response import HISTORY, tree
 
 
 def main():
-    root = tree()
+    root = tree(stack_bb=100)
     folds = tuple(map(Fraction, (".8", ".2", ".6", ".4")))
 
     def value(node, share, hand, locked, target_turn):

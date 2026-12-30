@@ -10,7 +10,7 @@ The test compares each OOP hand's root action regret before and after a
 per-hand river lock on turn 2d with a separately generated Python reference.
 The reference uses the independent five-card evaluator and the same fixed
 uniform policy outside the lock. The locked fold probabilities are 0.8, 0.2,
-0.6 and 0.4. The test uses a 10 BB pot, 5 BB sunk per seat, 130 BB behind,
+0.6 and 0.4. The test uses a 10 BB pot, 5 BB sunk per seat, 100 BB behind,
 zero rake, and check/pot/fold/call actions. Pot bets are capped by the
 effective stack. No raises or additional bet sizes are offered.
 
