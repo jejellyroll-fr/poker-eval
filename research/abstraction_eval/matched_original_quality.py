@@ -1,7 +1,9 @@
 """Compare bounded PLO river abstractions at observed original-game quality."""
 import argparse
 import hashlib
+import inspect
 import json
+from pathlib import Path
 import time
 
 from research.abstraction_eval import plo_river_lift as river
@@ -44,7 +46,12 @@ def run(size, mode, checkpoints=CHECKPOINTS, targets=TARGETS):
             buckets[p] = [int(i == strongest) for i in original[p]]
     restrict = mode in ("action", "combined")
     specification = {"hole_cards": size, "board": river.BOARD, "hands": hands,
-                     "weights": weights, "buckets": buckets, "abstraction": mode,
+                     "weights": weights, "ranks": ranks, "buckets": buckets, "abstraction": mode,
+                     "evaluator": {
+                         "omaha_rank_sha256": hashlib.sha256(
+                             inspect.getsource(river.omaha_rank).encode()).hexdigest(),
+                         "rank5_module_sha256": hashlib.sha256(
+                             Path(inspect.getsourcefile(inspect.unwrap(river.rank5))).read_bytes()).hexdigest()},
                      "pot_bb": 10, "bet_bb": 10, "sunk_bb": 5, "rake": 0}
     fingerprint = hashlib.sha256(json.dumps(specification, sort_keys=True).encode()).hexdigest()
     pure = river.plans(buckets, restrict)

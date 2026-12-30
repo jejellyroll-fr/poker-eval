@@ -72,6 +72,57 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -85,12 +136,16 @@
           ]
         ],
         "abstraction": "identity",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "28f7f8bc21e983de2e578466d76799e54886de6e11e97176f57ba9c4d2cc3e98",
+      "fixture_sha256": "4a1f1f37e7fba674c765ff0cba6c38c842559dcc26c031ee046f083620245f0e",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -102,7 +157,7 @@
       ],
       "matrix_bytes": 32768,
       "regret_and_average_bytes": 2048,
-      "preprocessing_seconds": 0.015602500003296882,
+      "preprocessing_seconds": 0.01604612500523217,
       "checkpoints": [
         {
           "iteration": 10,
@@ -118,8 +173,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 6.86249986756593e-05,
-          "evaluation_seconds": 0.0012020000140182674
+          "solve_seconds": 0.00011316698510199785,
+          "evaluation_seconds": 0.0012037499982398003
         },
         {
           "iteration": 100,
@@ -135,8 +190,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0005484170105773956,
-          "evaluation_seconds": 0.00117666699225083
+          "solve_seconds": 0.0005626249767374247,
+          "evaluation_seconds": 0.0012095420097466558
         },
         {
           "iteration": 1000,
@@ -152,8 +207,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.005004167003789917,
-          "evaluation_seconds": 0.0012032089871354401
+          "solve_seconds": 0.005000958975870162,
+          "evaluation_seconds": 0.0011418750218581408
         },
         {
           "iteration": 5000,
@@ -169,8 +224,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.024622500000987202,
-          "evaluation_seconds": 0.0011286670051049441
+          "solve_seconds": 0.024847833963576704,
+          "evaluation_seconds": 0.0012354170030448586
         },
         {
           "iteration": 20000,
@@ -186,8 +241,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0979345419909805,
-          "evaluation_seconds": 0.0012175000156275928
+          "solve_seconds": 0.09986825098167174,
+          "evaluation_seconds": 0.0011895829811692238
         }
       ],
       "targets": [
@@ -207,8 +262,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.0005484170105773956,
-            "evaluation_seconds": 0.00117666699225083
+            "solve_seconds": 0.0005626249767374247,
+            "evaluation_seconds": 0.0012095420097466558
           }
         },
         {
@@ -227,8 +282,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.005004167003789917,
-            "evaluation_seconds": 0.0012032089871354401
+            "solve_seconds": 0.005000958975870162,
+            "evaluation_seconds": 0.0011418750218581408
           }
         },
         {
@@ -247,8 +302,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.0979345419909805,
-            "evaluation_seconds": 0.0012175000156275928
+            "solve_seconds": 0.09986825098167174,
+            "evaluation_seconds": 0.0011895829811692238
           }
         }
       ]
@@ -319,6 +374,57 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -332,12 +438,16 @@
           ]
         ],
         "abstraction": "card",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "8f80be2f11d7a39c9b38f8d6a01e41b79c46bee070ddcecd9f353df53dd97186",
+      "fixture_sha256": "ab4f292f88ef381a7ee98cb195367a1b9b89f05a35c942c352179ad1c4f7d1b0",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -349,7 +459,7 @@
       ],
       "matrix_bytes": 2048,
       "regret_and_average_bytes": 512,
-      "preprocessing_seconds": 0.001105000003008172,
+      "preprocessing_seconds": 0.0012028340133838356,
       "checkpoints": [
         {
           "iteration": 10,
@@ -365,8 +475,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.241600981913507e-05,
-          "evaluation_seconds": 0.0011327500105835497
+          "solve_seconds": 5.1499984692782164e-05,
+          "evaluation_seconds": 0.0011738750035874546
         },
         {
           "iteration": 100,
@@ -382,8 +492,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.000369207002222538,
-          "evaluation_seconds": 0.0010671660129446536
+          "solve_seconds": 0.0003903339966200292,
+          "evaluation_seconds": 0.0010872080165427178
         },
         {
           "iteration": 1000,
@@ -399,8 +509,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003600664989789948,
-          "evaluation_seconds": 0.001125000009778887
+          "solve_seconds": 0.0037594999885186553,
+          "evaluation_seconds": 0.0011494579957798123
         },
         {
           "iteration": 5000,
@@ -416,8 +526,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.01789783197455108,
-          "evaluation_seconds": 0.0010650840122252703
+          "solve_seconds": 0.018724707973888144,
+          "evaluation_seconds": 0.0010762080200947821
         },
         {
           "iteration": 20000,
@@ -433,8 +543,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07135508197825402,
-          "evaluation_seconds": 0.001707415998680517
+          "solve_seconds": 0.07454108298406936,
+          "evaluation_seconds": 0.001782250008545816
         }
       ],
       "targets": [
@@ -518,6 +628,57 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -531,12 +692,16 @@
           ]
         ],
         "abstraction": "action",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "dd60cb18fc47fabe1f34d76cd2ca2fd6948d4a062bcffb55aab86d986ad9b136",
+      "fixture_sha256": "407a2ea1946a69e4edbc1727bed4d3a1a0d94cfb1a0bf41c8da0a83fc26dbcd3",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -548,7 +713,7 @@
       ],
       "matrix_bytes": 4096,
       "regret_and_average_bytes": 1152,
-      "preprocessing_seconds": 0.0019242500129621476,
+      "preprocessing_seconds": 0.0019092080183327198,
       "checkpoints": [
         {
           "iteration": 10,
@@ -564,8 +729,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.516699118539691e-05,
-          "evaluation_seconds": 0.0010947919799946249
+          "solve_seconds": 4.829201498068869e-05,
+          "evaluation_seconds": 0.0011085000005550683
         },
         {
           "iteration": 100,
@@ -581,8 +746,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0003859589924104512,
-          "evaluation_seconds": 0.0011704580101650208
+          "solve_seconds": 0.0003969999961555004,
+          "evaluation_seconds": 0.0011771249992307276
         },
         {
           "iteration": 1000,
@@ -598,8 +763,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0037664589763153344,
-          "evaluation_seconds": 0.001087416021618992
+          "solve_seconds": 0.0038423750083893538,
+          "evaluation_seconds": 0.0011724169889930636
         },
         {
           "iteration": 5000,
@@ -615,8 +780,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.01868937598192133,
-          "evaluation_seconds": 0.0011682500189635903
+          "solve_seconds": 0.01907683300669305,
+          "evaluation_seconds": 0.0011045420251321048
         },
         {
           "iteration": 20000,
@@ -632,8 +797,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07381545897806063,
-          "evaluation_seconds": 0.0010807499929796904
+          "solve_seconds": 0.07660962402587757,
+          "evaluation_seconds": 0.0011816250043921173
         }
       ],
       "targets": [
@@ -717,6 +882,57 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -730,12 +946,16 @@
           ]
         ],
         "abstraction": "combined",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "db5289ac3329d75d2470bc2a5cf376b2fc2a3e0365261eb5b5603c1cd8a04237",
+      "fixture_sha256": "efb371a1b05c6ba249905bccba38d151177e27c7f3b4f8ab23b717d2d81d37e9",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -747,7 +967,7 @@
       ],
       "matrix_bytes": 512,
       "regret_and_average_bytes": 320,
-      "preprocessing_seconds": 0.00039687499520368874,
+      "preprocessing_seconds": 0.0004650419868994504,
       "checkpoints": [
         {
           "iteration": 10,
@@ -763,8 +983,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.149999585933983e-05,
-          "evaluation_seconds": 0.001130749995354563
+          "solve_seconds": 4.499999340623617e-05,
+          "evaluation_seconds": 0.0010669160110410303
         },
         {
           "iteration": 100,
@@ -780,8 +1000,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0003694589831866324,
-          "evaluation_seconds": 0.0010519580100663006
+          "solve_seconds": 0.0003792500065173954,
+          "evaluation_seconds": 0.0011392090236768126
         },
         {
           "iteration": 1000,
@@ -797,8 +1017,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003602042968850583,
-          "evaluation_seconds": 0.0011077919916715473
+          "solve_seconds": 0.0036775840271729976,
+          "evaluation_seconds": 0.0010652500204741955
         },
         {
           "iteration": 5000,
@@ -814,8 +1034,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.017598375969100744,
-          "evaluation_seconds": 0.0010670000046957284
+          "solve_seconds": 0.018387626012554392,
+          "evaluation_seconds": 0.0011345419916324317
         },
         {
           "iteration": 20000,
@@ -831,8 +1051,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07127112595480867,
-          "evaluation_seconds": 0.001113000005716458
+          "solve_seconds": 0.07340741701773368,
+          "evaluation_seconds": 0.001099290995625779
         }
       ],
       "targets": [
@@ -922,6 +1142,56 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -935,12 +1205,16 @@
           ]
         ],
         "abstraction": "identity",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "4cccc272fc584b23c60efca0380dacf4beaaac9750fc68c68d488d9406fb619e",
+      "fixture_sha256": "296625d81ae4750463d5dcf8b3bfa7e223a89f77984b2a576187d4f420a89dbe",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -952,7 +1226,7 @@
       ],
       "matrix_bytes": 32768,
       "regret_and_average_bytes": 2048,
-      "preprocessing_seconds": 0.015217249980196357,
+      "preprocessing_seconds": 0.018808000022545457,
       "checkpoints": [
         {
           "iteration": 10,
@@ -968,8 +1242,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 6.600000779144466e-05,
-          "evaluation_seconds": 0.0012109579984098673
+          "solve_seconds": 6.304102134890854e-05,
+          "evaluation_seconds": 0.0014509999891743064
         },
         {
           "iteration": 100,
@@ -985,8 +1259,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0005187079950701445,
-          "evaluation_seconds": 0.0011526250164024532
+          "solve_seconds": 0.0005395820189733058,
+          "evaluation_seconds": 0.0014557919930666685
         },
         {
           "iteration": 1000,
@@ -1002,8 +1276,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.005005207989597693,
-          "evaluation_seconds": 0.0012142499908804893
+          "solve_seconds": 0.005144832015503198,
+          "evaluation_seconds": 0.0012247080157976598
         },
         {
           "iteration": 5000,
@@ -1019,8 +1293,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.024450666998745874,
-          "evaluation_seconds": 0.001148459006799385
+          "solve_seconds": 0.025152707006782293,
+          "evaluation_seconds": 0.0012510420056059957
         },
         {
           "iteration": 20000,
@@ -1036,8 +1310,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.09725633298512548,
-          "evaluation_seconds": 0.0012152499984949827
+          "solve_seconds": 0.0975992490130011,
+          "evaluation_seconds": 0.0011793750163633376
         }
       ],
       "targets": [
@@ -1057,8 +1331,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.0005187079950701445,
-            "evaluation_seconds": 0.0011526250164024532
+            "solve_seconds": 0.0005395820189733058,
+            "evaluation_seconds": 0.0014557919930666685
           }
         },
         {
@@ -1077,8 +1351,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.005005207989597693,
-            "evaluation_seconds": 0.0012142499908804893
+            "solve_seconds": 0.005144832015503198,
+            "evaluation_seconds": 0.0012247080157976598
           }
         },
         {
@@ -1097,8 +1371,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.09725633298512548,
-            "evaluation_seconds": 0.0012152499984949827
+            "solve_seconds": 0.0975992490130011,
+            "evaluation_seconds": 0.0011793750163633376
           }
         }
       ]
@@ -1175,6 +1449,56 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -1188,12 +1512,16 @@
           ]
         ],
         "abstraction": "card",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "5c45a124fb1c29ad8de255374516d5ff1de438bcee8ee67e2357cc860c670bdb",
+      "fixture_sha256": "e6b1f5c662c9b18a39c0b9fa451f40d8ddc8181b87d7269d9490f4a675a4e7ca",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -1205,7 +1533,7 @@
       ],
       "matrix_bytes": 2048,
       "regret_and_average_bytes": 512,
-      "preprocessing_seconds": 0.001145999995060265,
+      "preprocessing_seconds": 0.0012222499935887754,
       "checkpoints": [
         {
           "iteration": 10,
@@ -1221,8 +1549,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.2208004742860794e-05,
-          "evaluation_seconds": 0.0010579170193523169
+          "solve_seconds": 4.6833010856062174e-05,
+          "evaluation_seconds": 0.0011524169822223485
         },
         {
           "iteration": 100,
@@ -1238,8 +1566,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0003747910086531192,
-          "evaluation_seconds": 0.0011464160052128136
+          "solve_seconds": 0.0003859990101773292,
+          "evaluation_seconds": 0.0010587909782771021
         },
         {
           "iteration": 1000,
@@ -1255,8 +1583,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003679332003230229,
-          "evaluation_seconds": 0.001052250008797273
+          "solve_seconds": 0.003686457028379664,
+          "evaluation_seconds": 0.0011287499801255763
         },
         {
           "iteration": 5000,
@@ -1272,8 +1600,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.018028165999567136,
-          "evaluation_seconds": 0.0011309580004308373
+          "solve_seconds": 0.0182151650369633,
+          "evaluation_seconds": 0.0010800000163726509
         },
         {
           "iteration": 20000,
@@ -1289,8 +1617,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07202470698393881,
-          "evaluation_seconds": 0.0011038330267183483
+          "solve_seconds": 0.0727343320613727,
+          "evaluation_seconds": 0.0011775409802794456
         }
       ],
       "targets": [
@@ -1380,6 +1708,56 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -1393,12 +1771,16 @@
           ]
         ],
         "abstraction": "action",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "941e7af17dabc93dc050763e505a9c21b202a310f7a7e34b04ed8bcf56be03ea",
+      "fixture_sha256": "0cb4feb7d39693c56f75fe6ad2538a61e97dfd52d772aa27b0cc59f490db6ac1",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -1410,7 +1792,7 @@
       ],
       "matrix_bytes": 4096,
       "regret_and_average_bytes": 1152,
-      "preprocessing_seconds": 0.0021817919914610684,
+      "preprocessing_seconds": 0.002019999985350296,
       "checkpoints": [
         {
           "iteration": 10,
@@ -1426,8 +1808,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 5.7083991123363376e-05,
-          "evaluation_seconds": 0.0010758749849628657
+          "solve_seconds": 4.6208995627239347e-05,
+          "evaluation_seconds": 0.0012309169978834689
         },
         {
           "iteration": 100,
@@ -1443,8 +1825,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.00040287498268298805,
-          "evaluation_seconds": 0.001179250015411526
+          "solve_seconds": 0.0003841680008918047,
+          "evaluation_seconds": 0.0012792920169886202
         },
         {
           "iteration": 1000,
@@ -1460,8 +1842,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003898666996974498,
-          "evaluation_seconds": 0.0013737919798586518
+          "solve_seconds": 0.0036881680134683847,
+          "evaluation_seconds": 0.001111874997150153
         },
         {
           "iteration": 5000,
@@ -1477,8 +1859,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.019024709006771445,
-          "evaluation_seconds": 0.0012247919803485274
+          "solve_seconds": 0.01855762701597996,
+          "evaluation_seconds": 0.001167707989225164
         },
         {
           "iteration": 20000,
@@ -1494,8 +1876,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07457604299997911,
-          "evaluation_seconds": 0.001090542005840689
+          "solve_seconds": 0.07496521002030931,
+          "evaluation_seconds": 0.0010823339980561286
         }
       ],
       "targets": [
@@ -1585,6 +1967,56 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -1598,12 +2030,16 @@
           ]
         ],
         "abstraction": "combined",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "f5d4e80491711132cfa8276f412f5278f3b21dee3aa1db86b114489c2c707561",
+      "fixture_sha256": "5e77e3117374873dee9b1d25ea0554168d444b218f5cb49c5040a21724a71b22",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -1615,7 +2051,7 @@
       ],
       "matrix_bytes": 512,
       "regret_and_average_bytes": 320,
-      "preprocessing_seconds": 0.0004887919931206852,
+      "preprocessing_seconds": 0.000613874988630414,
       "checkpoints": [
         {
           "iteration": 10,
@@ -1631,8 +2067,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.658399848267436e-05,
-          "evaluation_seconds": 0.0011270419927313924
+          "solve_seconds": 4.3208012357354164e-05,
+          "evaluation_seconds": 0.001042374991811812
         },
         {
           "iteration": 100,
@@ -1648,8 +2084,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.00037008398794569075,
-          "evaluation_seconds": 0.0010355830017942935
+          "solve_seconds": 0.00036483301664702594,
+          "evaluation_seconds": 0.0011185419862158597
         },
         {
           "iteration": 1000,
@@ -1665,8 +2101,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003571459004888311,
-          "evaluation_seconds": 0.001113375008571893
+          "solve_seconds": 0.004046958027174696,
+          "evaluation_seconds": 0.0010392090189270675
         },
         {
           "iteration": 5000,
@@ -1682,8 +2118,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0177902499854099,
-          "evaluation_seconds": 0.001046875026077032
+          "solve_seconds": 0.018918250018032268,
+          "evaluation_seconds": 0.0011780839995481074
         },
         {
           "iteration": 20000,
@@ -1699,8 +2135,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07111870899097994,
-          "evaluation_seconds": 0.0011208340001758188
+          "solve_seconds": 0.07741791600710712,
+          "evaluation_seconds": 0.0011472080077510327
         }
       ],
       "targets": [
@@ -1796,6 +2232,54 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -1809,12 +2293,16 @@
           ]
         ],
         "abstraction": "identity",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "8ce6e55026817259bcbba1695423d565e096dbd0d7f1c1483e7c9b5b23ec44b7",
+      "fixture_sha256": "01a0783eeeb9cba81aa9eccbecf356eeb0208db4ae67af6a268f835a5a12d05b",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -1826,7 +2314,7 @@
       ],
       "matrix_bytes": 32768,
       "regret_and_average_bytes": 2048,
-      "preprocessing_seconds": 0.016059999994467944,
+      "preprocessing_seconds": 0.016997667000396177,
       "checkpoints": [
         {
           "iteration": 10,
@@ -1842,8 +2330,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 5.687499651685357e-05,
-          "evaluation_seconds": 0.0011749169789254665
+          "solve_seconds": 6.37090124655515e-05,
+          "evaluation_seconds": 0.0012545830104500055
         },
         {
           "iteration": 100,
@@ -1859,8 +2347,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0005020410171709955,
-          "evaluation_seconds": 0.0012022919836454093
+          "solve_seconds": 0.000542209018021822,
+          "evaluation_seconds": 0.0012937909923493862
         },
         {
           "iteration": 1000,
@@ -1876,8 +2364,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.004935583012411371,
-          "evaluation_seconds": 0.0011294160212855786
+          "solve_seconds": 0.005235626013018191,
+          "evaluation_seconds": 0.0013095000176690519
         },
         {
           "iteration": 5000,
@@ -1893,8 +2381,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.02447820801171474,
-          "evaluation_seconds": 0.0012272919993847609
+          "solve_seconds": 0.025118126010056585,
+          "evaluation_seconds": 0.001200208003865555
         },
         {
           "iteration": 20000,
@@ -1910,8 +2398,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.09794879201217555,
-          "evaluation_seconds": 0.001148583018220961
+          "solve_seconds": 0.0976200430013705,
+          "evaluation_seconds": 0.0012502500030677766
         }
       ],
       "targets": [
@@ -1931,8 +2419,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.0005020410171709955,
-            "evaluation_seconds": 0.0012022919836454093
+            "solve_seconds": 0.000542209018021822,
+            "evaluation_seconds": 0.0012937909923493862
           }
         },
         {
@@ -1951,8 +2439,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.004935583012411371,
-            "evaluation_seconds": 0.0011294160212855786
+            "solve_seconds": 0.005235626013018191,
+            "evaluation_seconds": 0.0013095000176690519
           }
         },
         {
@@ -1971,8 +2459,8 @@
               0
             ],
             "missing_original_rows": 0,
-            "solve_seconds": 0.09794879201217555,
-            "evaluation_seconds": 0.001148583018220961
+            "solve_seconds": 0.0976200430013705,
+            "evaluation_seconds": 0.0012502500030677766
           }
         }
       ]
@@ -2055,6 +2543,54 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -2068,12 +2604,16 @@
           ]
         ],
         "abstraction": "card",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "45f7fc454505f581eab8ea59998c4ef6800983aed6159fa295e32adc2728d9dc",
+      "fixture_sha256": "682fc83fe910342e5a5348ed5f19999818b2a32c3189b523b0e842bf6929d3c6",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -2085,7 +2625,7 @@
       ],
       "matrix_bytes": 2048,
       "regret_and_average_bytes": 512,
-      "preprocessing_seconds": 0.0012057920102961361,
+      "preprocessing_seconds": 0.0012624170049093664,
       "checkpoints": [
         {
           "iteration": 10,
@@ -2101,8 +2641,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.5042019337415695e-05,
-          "evaluation_seconds": 0.0011433330073487014
+          "solve_seconds": 4.387501394376159e-05,
+          "evaluation_seconds": 0.0010886660020332783
         },
         {
           "iteration": 100,
@@ -2118,8 +2658,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0003841670404653996,
-          "evaluation_seconds": 0.0010445420048199594
+          "solve_seconds": 0.0003828330081887543,
+          "evaluation_seconds": 0.001162959000794217
         },
         {
           "iteration": 1000,
@@ -2135,8 +2675,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0037835420516785234,
-          "evaluation_seconds": 0.0011367079860065132
+          "solve_seconds": 0.003636875015217811,
+          "evaluation_seconds": 0.0010719999845605344
         },
         {
           "iteration": 5000,
@@ -2152,8 +2692,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.018239542056107894,
-          "evaluation_seconds": 0.0010594170016702265
+          "solve_seconds": 0.018398708023596555,
+          "evaluation_seconds": 0.0011512089986354113
         },
         {
           "iteration": 20000,
@@ -2169,8 +2709,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0726163340441417,
-          "evaluation_seconds": 0.0011636250128503889
+          "solve_seconds": 0.07300883301650174,
+          "evaluation_seconds": 0.0010755420080386102
         }
       ],
       "targets": [
@@ -2266,6 +2806,54 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -2279,12 +2867,16 @@
           ]
         ],
         "abstraction": "action",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "966ea4d94b41bd957ac8294e5c65412924377944b52dc9b2de60be6b7bf0e261",
+      "fixture_sha256": "5f7d9ff792c17a1faa7e055f6f1276beaa583d3b2448f49d19441876cc9e7207",
       "legal_pairs": 7,
       "bucket_counts": [
         3,
@@ -2296,7 +2888,7 @@
       ],
       "matrix_bytes": 4096,
       "regret_and_average_bytes": 1152,
-      "preprocessing_seconds": 0.00202341700787656,
+      "preprocessing_seconds": 0.0020238749857526273,
       "checkpoints": [
         {
           "iteration": 10,
@@ -2312,8 +2904,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.387501394376159e-05,
-          "evaluation_seconds": 0.0010737080010585487
+          "solve_seconds": 4.42500167991966e-05,
+          "evaluation_seconds": 0.0011828340066131204
         },
         {
           "iteration": 100,
@@ -2329,8 +2921,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0003854169917758554,
-          "evaluation_seconds": 0.001162208995083347
+          "solve_seconds": 0.0003887500206474215,
+          "evaluation_seconds": 0.0010965419933199883
         },
         {
           "iteration": 1000,
@@ -2346,8 +2938,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003680416994029656,
-          "evaluation_seconds": 0.0010798750154208392
+          "solve_seconds": 0.003786792018217966,
+          "evaluation_seconds": 0.001194749987917021
         },
         {
           "iteration": 5000,
@@ -2363,8 +2955,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.0186288760160096,
-          "evaluation_seconds": 0.0011710000107996166
+          "solve_seconds": 0.018804209015797824,
+          "evaluation_seconds": 0.0011007499997504056
         },
         {
           "iteration": 20000,
@@ -2380,8 +2972,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07506733402260579,
-          "evaluation_seconds": 0.0010890830017160624
+          "solve_seconds": 0.07845741702476516,
+          "evaluation_seconds": 0.0012691250012721866
         }
       ],
       "targets": [
@@ -2477,6 +3069,54 @@
             1
           ]
         ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
         "buckets": [
           [
             0,
@@ -2490,12 +3130,16 @@
           ]
         ],
         "abstraction": "combined",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
         "pot_bb": 10,
         "bet_bb": 10,
         "sunk_bb": 5,
         "rake": 0
       },
-      "fixture_sha256": "06d289850e032acb5548d646b87744635db558f4fba820249a0f275e30c24045",
+      "fixture_sha256": "638bd39fd016974afd00f1b5ba2e64b915dbe3927ebacbec527cc2cb00e1bec4",
       "legal_pairs": 7,
       "bucket_counts": [
         2,
@@ -2507,7 +3151,7 @@
       ],
       "matrix_bytes": 512,
       "regret_and_average_bytes": 320,
-      "preprocessing_seconds": 0.0005082910065539181,
+      "preprocessing_seconds": 0.0006295420171227306,
       "checkpoints": [
         {
           "iteration": 10,
@@ -2523,8 +3167,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 4.0749990148469806e-05,
-          "evaluation_seconds": 0.0011326669773552567
+          "solve_seconds": 4.787501529790461e-05,
+          "evaluation_seconds": 0.0011437500070314854
         },
         {
           "iteration": 100,
@@ -2540,8 +3184,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.00036100001307204366,
-          "evaluation_seconds": 0.0010537079942878336
+          "solve_seconds": 0.0004088749992661178,
+          "evaluation_seconds": 0.0012231669970788062
         },
         {
           "iteration": 1000,
@@ -2557,8 +3201,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.003661124996142462,
-          "evaluation_seconds": 0.0011174580140504986
+          "solve_seconds": 0.0040390829963143915,
+          "evaluation_seconds": 0.001125000009778887
         },
         {
           "iteration": 5000,
@@ -2574,8 +3218,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.01791550000780262,
-          "evaluation_seconds": 0.0010420000180602074
+          "solve_seconds": 0.019946041982620955,
+          "evaluation_seconds": 0.0011948749888688326
         },
         {
           "iteration": 20000,
@@ -2591,8 +3235,8 @@
             0
           ],
           "missing_original_rows": 0,
-          "solve_seconds": 0.07197912500123493,
-          "evaluation_seconds": 0.0011190829973202199
+          "solve_seconds": 0.07783154200296849,
+          "evaluation_seconds": 0.0010809999948833138
         }
       ],
       "targets": [
