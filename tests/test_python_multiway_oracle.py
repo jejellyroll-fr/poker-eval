@@ -4,7 +4,8 @@ from itertools import permutations, product
 import unittest
 
 from pokereval import PokerEval
-from multiway_share_oracle import DECK, enumerate_shares, pot_units
+from multiway_share_oracle import enumerate_shares, pot_units
+from multiway_extended_fixture import BOARD as EXTENDED_BOARD, extended_fixture
 
 BOARD = ("3h", "6d", "8c")
 POCKETS = (
@@ -94,6 +95,15 @@ class MultiwayOracle(unittest.TestCase):
             actual, _ = self.compare_native("omaha", permuted, board, ("6h",))
             self.assertEqual(actual, [expected[i] for i in order])
         self.compare_native("omaha", list(reversed(ranges)), board, ("6h",))
+
+    def test_extended_weighted_matrix(self):
+        for game, size in (("omaha5", 5), ("omaha6", 6), ("omaha85", 5), ("omaha86", 6)):
+            for players in (2, 3, 4):
+                with self.subTest(game=game, players=players):
+                    ranges, dead = extended_fixture(size, players)
+                    expected, evidence = self.compare_native(game, ranges, EXTENDED_BOARD, dead)
+                    self.assertEqual(sum(expected), 1)
+                    self.assertTrue(all(item["runouts"] > 0 for item in evidence))
 
     def test_no_joint_support_and_invalid_inputs(self):
         hand = ("As", "Ks", "Qd", "Jc")
