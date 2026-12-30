@@ -19,12 +19,13 @@ HISTORY = ("check",) * 5 + ("bet_pot",)
 TOL = 1e-8
 
 
-def tree(street=0, actor=0, checks=0, owed=0, pot=10, spent=(0, 0), history=()):
+def tree(street=0, actor=0, checks=0, owed=0, pot=10, spent=(0, 0), history=(),
+         stack_bb=STACK_BB):
     """Compile the same no-raise betting tree as the native vector control."""
     def close(next_pot, next_spent, next_history):
         if street == 2:
             return ("terminal", next_pot, -next_spent[0] - SUNK_BB)
-        return tree(street + 1, 0, 0, 0, next_pot, next_spent, next_history)
+        return tree(street + 1, 0, 0, 0, next_pot, next_spent, next_history, stack_bb)
 
     if owed:
         fold = pot - spent[0] - SUNK_BB if actor == 1 else -spent[0] - SUNK_BB
@@ -34,13 +35,13 @@ def tree(street=0, actor=0, checks=0, owed=0, pot=10, spent=(0, 0), history=()):
                 (("terminal", 0, fold),
                  close(pot + owed, tuple(paid), history + ("call",))))
     check = (close(pot, spent, history + ("check",)) if checks else
-             tree(street, 1 - actor, 1, 0, pot, spent, history + ("check",)))
-    size = min(pot, STACK_BB - spent[actor], STACK_BB - spent[1 - actor])
+             tree(street, 1 - actor, 1, 0, pot, spent, history + ("check",), stack_bb))
+    size = min(pot, stack_bb - spent[actor], stack_bb - spent[1 - actor])
     if size <= 0:
         return check
     paid = list(spent)
     paid[actor] += size
-    bet = tree(street, 1 - actor, 0, size, pot + size, tuple(paid), history + ("bet_pot",))
+    bet = tree(street, 1 - actor, 0, size, pot + size, tuple(paid), history + ("bet_pot",), stack_bb)
     return ("decision", actor, street, history, ("check", "bet_pot"), (check, bet))
 
 
