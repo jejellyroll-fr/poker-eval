@@ -1,0 +1,2976 @@
+{
+  "schema": "pe-plo-matched-original-quality/v1",
+  "scope": "fixed weighted river, single pot bet, exhaustive original BR",
+  "method": "simultaneous regret matching over abstract pure plans",
+  "memory_scope": "NumPy matrix and persistent regret/average arrays only; excludes Python and peak RSS",
+  "timing_scope": "wall seconds; solve excludes preprocessing and checkpoint evaluation",
+  "checkpoint_semantics": "first observed checkpoint, not exact first crossing",
+  "runs": [
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "28f7f8bc21e983de2e578466d76799e54886de6e11e97176f57ba9c4d2cc3e98",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.015602500003296882,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 2.004514432428904,
+          "original_value_bb": 0.5168756373588085,
+          "original_deviation_gains_bb": [
+            0.7231738149337047,
+            1.2813406174951987
+          ],
+          "original_nashconv_bb": 2.0045144324289033,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 6.86249986756593e-05,
+          "evaluation_seconds": 0.0012020000140182674
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.3067890146314123,
+          "original_value_bb": 0.7765540577243994,
+          "original_deviation_gains_bb": [
+            0.26496957840067226,
+            0.04181943623073958
+          ],
+          "original_nashconv_bb": 0.30678901463141184,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0005484170105773956,
+          "evaluation_seconds": 0.00117666699225083
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.07221024344600468,
+          "original_value_bb": 0.9222836816205426,
+          "original_deviation_gains_bb": [
+            0.05445156895108649,
+            0.017758674494917193
+          ],
+          "original_nashconv_bb": 0.07221024344600369,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.005004167003789917,
+          "evaluation_seconds": 0.0012032089871354401
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02863680545685976,
+          "original_value_bb": 0.9282544591173658,
+          "original_deviation_gains_bb": [
+            0.015012448012310387,
+            0.013624357444548596
+          ],
+          "original_nashconv_bb": 0.028636805456858982,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.024622500000987202,
+          "evaluation_seconds": 0.0011286670051049441
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013163998817381395,
+          "original_value_bb": 0.933978144422162,
+          "original_deviation_gains_bb": [
+            0.01117607361363171,
+            0.001987925203748686
+          ],
+          "original_nashconv_bb": 0.013163998817380396,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0979345419909805,
+          "evaluation_seconds": 0.0012175000156275928
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.3067890146314123,
+            "original_value_bb": 0.7765540577243994,
+            "original_deviation_gains_bb": [
+              0.26496957840067226,
+              0.04181943623073958
+            ],
+            "original_nashconv_bb": 0.30678901463141184,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0005484170105773956,
+            "evaluation_seconds": 0.00117666699225083
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.07221024344600468,
+            "original_value_bb": 0.9222836816205426,
+            "original_deviation_gains_bb": [
+              0.05445156895108649,
+              0.017758674494917193
+            ],
+            "original_nashconv_bb": 0.07221024344600369,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.005004167003789917,
+            "evaluation_seconds": 0.0012032089871354401
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.013163998817381395,
+            "original_value_bb": 0.933978144422162,
+            "original_deviation_gains_bb": [
+              0.01117607361363171,
+              0.001987925203748686
+            ],
+            "original_nashconv_bb": 0.013163998817380396,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0979345419909805,
+            "evaluation_seconds": 0.0012175000156275928
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "8f80be2f11d7a39c9b38f8d6a01e41b79c46bee070ddcecd9f353df53dd97186",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.001105000003008172,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.62497453454756,
+          "original_value_bb": 0.03202191707080182,
+          "original_deviation_gains_bb": [
+            0.9924233380680625,
+            0.6325511964794972
+          ],
+          "original_nashconv_bb": 1.6249745345475597,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.241600981913507e-05,
+          "evaluation_seconds": 0.0011327500105835497
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.32949959594403616,
+          "original_value_bb": 0.5591515720156489,
+          "original_deviation_gains_bb": [
+            1.0978888056689815,
+            0.14368801243323714
+          ],
+          "original_nashconv_bb": 1.2415768181022186,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.000369207002222538,
+          "evaluation_seconds": 0.0010671660129446536
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08165447893683653,
+          "original_value_bb": 0.6698106729499564,
+          "original_deviation_gains_bb": [
+            1.564409998453623,
+            0.11938932609404684
+          ],
+          "original_nashconv_bb": 1.68379932454767,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003600664989789948,
+          "evaluation_seconds": 0.001125000009778887
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.034408857769296475,
+          "original_value_bb": 0.6768323866116643,
+          "original_deviation_gains_bb": [
+            1.4402164510115532,
+            0.09071982028191194
+          ],
+          "original_nashconv_bb": 1.530936271293465,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01789783197455108,
+          "evaluation_seconds": 0.0010650840122252703
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01597923141442359,
+          "original_value_bb": 0.6812462388899905,
+          "original_deviation_gains_bb": [
+            1.5414713557211799,
+            0.09091953306560985
+          ],
+          "original_nashconv_bb": 1.6323908887867897,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07135508197825402,
+          "evaluation_seconds": 0.001707415998680517
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "dd60cb18fc47fabe1f34d76cd2ca2fd6948d4a062bcffb55aab86d986ad9b136",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.0019242500129621476,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.013541708382667,
+          "original_value_bb": 0.4402884111034675,
+          "original_deviation_gains_bb": [
+            3.9347115888965325,
+            0.35982838373541515
+          ],
+          "original_nashconv_bb": 4.294539972631948,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.516699118539691e-05,
+          "evaluation_seconds": 0.0010947919799946249
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.17923599636439957,
+          "original_value_bb": 0.9047633542012256,
+          "original_deviation_gains_bb": [
+            3.4702366457987743,
+            0.014267544888793116
+          ],
+          "original_nashconv_bb": 3.4845041906875673,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003859589924104512,
+          "evaluation_seconds": 0.0011704580101650208
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.05651057270743187,
+          "original_value_bb": 0.9350820566431133,
+          "original_deviation_gains_bb": [
+            3.4399179433568876,
+            0.015647425790684455
+          ],
+          "original_nashconv_bb": 3.455565369147572,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0037664589763153344,
+          "evaluation_seconds": 0.001087416021618992
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02421114425426718,
+          "original_value_bb": 0.9368743397614097,
+          "original_deviation_gains_bb": [
+            3.4381256602385912,
+            0.002319837943123293
+          ],
+          "original_nashconv_bb": 3.4404454981817145,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01868937598192133,
+          "evaluation_seconds": 0.0011682500189635903
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01251216543641942,
+          "original_value_bb": 0.9373263235619838,
+          "original_deviation_gains_bb": [
+            3.437673676438016,
+            0.0016881138633875192
+          ],
+          "original_nashconv_bb": 3.4393617903014038,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07381545897806063,
+          "evaluation_seconds": 0.0010807499929796904
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "db5289ac3329d75d2470bc2a5cf376b2fc2a3e0365261eb5b5603c1cd8a04237",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.00039687499520368874,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7973247474681449,
+          "original_value_bb": 0.423144078792554,
+          "original_deviation_gains_bb": [
+            3.951855921207446,
+            0.10903892727344089
+          ],
+          "original_nashconv_bb": 4.060894848480887,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.149999585933983e-05,
+          "evaluation_seconds": 0.001130749995354563
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.2367891535233178,
+          "original_value_bb": 0.6694757872857807,
+          "original_deviation_gains_bb": [
+            3.705524212714219,
+            0.2132762270401649
+          ],
+          "original_nashconv_bb": 3.918800439754384,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003694589831866324,
+          "evaluation_seconds": 0.0010519580100663006
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.06874949166433753,
+          "original_value_bb": 0.6789722227740389,
+          "original_deviation_gains_bb": [
+            3.696027777225961,
+            0.10361807055337446
+          ],
+          "original_nashconv_bb": 3.7996458477793356,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003602042968850583,
+          "evaluation_seconds": 0.0011077919916715473
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02936193814750898,
+          "original_value_bb": 0.6818999583085503,
+          "original_deviation_gains_bb": [
+            3.6931000416914497,
+            0.07516168004502088
+          ],
+          "original_nashconv_bb": 3.7682617217364704,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.017598375969100744,
+          "evaluation_seconds": 0.0010670000046957284
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013399549829337443,
+          "original_value_bb": 0.6817791106926774,
+          "original_deviation_gains_bb": [
+            3.6932208893073226,
+            0.08568432060829734
+          ],
+          "original_nashconv_bb": 3.77890520991562,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07127112595480867,
+          "evaluation_seconds": 0.001113000005716458
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "4cccc272fc584b23c60efca0380dacf4beaaac9750fc68c68d488d9406fb619e",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.015217249980196357,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.7691578798383398,
+          "original_value_bb": -1.2831350390957363,
+          "original_deviation_gains_bb": [
+            0.7782119275052836,
+            0.9909459523330575
+          ],
+          "original_nashconv_bb": 1.7691578798383412,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 6.600000779144466e-05,
+          "evaluation_seconds": 0.0012109579984098673
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.30680066934832584,
+          "original_value_bb": -1.7532874398351757,
+          "original_deviation_gains_bb": [
+            0.14740091812713785,
+            0.15939975122119
+          ],
+          "original_nashconv_bb": 0.30680066934832784,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0005187079950701445,
+          "evaluation_seconds": 0.0011526250164024532
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08960577762408417,
+          "original_value_bb": -1.8652291568913182,
+          "original_deviation_gains_bb": [
+            0.05745522346484466,
+            0.0321505541592364
+          ],
+          "original_nashconv_bb": 0.08960577762408106,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.005005207989597693,
+          "evaluation_seconds": 0.0012142499908804893
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.03721067622835106,
+          "original_value_bb": -1.8713719191956617,
+          "original_deviation_gains_bb": [
+            0.028477614728793732,
+            0.00873306149955333
+          ],
+          "original_nashconv_bb": 0.03721067622834706,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.024450666998745874,
+          "evaluation_seconds": 0.001148459006799385
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01757088770873727,
+          "original_value_bb": -1.8745081300410493,
+          "original_deviation_gains_bb": [
+            0.007111548985954119,
+            0.010459338722791367
+          ],
+          "original_nashconv_bb": 0.017570887708745486,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.09725633298512548,
+          "evaluation_seconds": 0.0012152499984949827
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.30680066934832584,
+            "original_value_bb": -1.7532874398351757,
+            "original_deviation_gains_bb": [
+              0.14740091812713785,
+              0.15939975122119
+            ],
+            "original_nashconv_bb": 0.30680066934832784,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0005187079950701445,
+            "evaluation_seconds": 0.0011526250164024532
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.08960577762408417,
+            "original_value_bb": -1.8652291568913182,
+            "original_deviation_gains_bb": [
+              0.05745522346484466,
+              0.0321505541592364
+            ],
+            "original_nashconv_bb": 0.08960577762408106,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.005005207989597693,
+            "evaluation_seconds": 0.0012142499908804893
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.01757088770873727,
+            "original_value_bb": -1.8745081300410493,
+            "original_deviation_gains_bb": [
+              0.007111548985954119,
+              0.010459338722791367
+            ],
+            "original_nashconv_bb": 0.017570887708745486,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.09725633298512548,
+            "evaluation_seconds": 0.0012152499984949827
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "5c45a124fb1c29ad8de255374516d5ff1de438bcee8ee67e2357cc860c670bdb",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.001145999995060265,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.3761761549832365,
+          "original_value_bb": -0.9400453168249705,
+          "original_deviation_gains_bb": [
+            0.7372119699285109,
+            1.126988427062073
+          ],
+          "original_nashconv_bb": 1.8642003969905838,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.2208004742860794e-05,
+          "evaluation_seconds": 0.0010579170193523169
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.21900187932455983,
+          "original_value_bb": -0.8165835526228072,
+          "original_deviation_gains_bb": [
+            0.5703635849358853,
+            1.1183292491762429
+          ],
+          "original_nashconv_bb": 1.6886928341121283,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003747910086531192,
+          "evaluation_seconds": 0.0011464160052128136
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.021900187932456405,
+          "original_value_bb": -0.9209397286521177,
+          "original_deviation_gains_bb": [
+            0.8963177318834252,
+            0.9600515515277868
+          ],
+          "original_nashconv_bb": 1.856369283411212,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003679332003230229,
+          "evaluation_seconds": 0.001052250008797273
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.004380037586476759,
+          "original_value_bb": -0.9341085034795762,
+          "original_deviation_gains_bb": [
+            0.9291841041258376,
+            0.9420897525564051
+          ],
+          "original_nashconv_bb": 1.8712738566822429,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018028165999567136,
+          "evaluation_seconds": 0.0011309580004308373
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.0010950093965753638,
+          "original_value_bb": -0.936648402014385,
+          "original_deviation_gains_bb": [
+            0.9354173021759503,
+            0.9386511619946103
+          ],
+          "original_nashconv_bb": 1.8740684641705605,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07202470698393881,
+          "evaluation_seconds": 0.0011038330267183483
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "941e7af17dabc93dc050763e505a9c21b202a310f7a7e34b04ed8bcf56be03ea",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.0021817919914610684,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7911744615492005,
+          "original_value_bb": -1.420021014651491,
+          "original_deviation_gains_bb": [
+            2.513771014651491,
+            0.5174789853485089
+          ],
+          "original_nashconv_bb": 3.03125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 5.7083991123363376e-05,
+          "evaluation_seconds": 0.0010758749849628657
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.07911744615492089,
+          "original_value_bb": -1.8130242031313257,
+          "original_deviation_gains_bb": [
+            2.906774203131323,
+            0.06822579686867414
+          ],
+          "original_nashconv_bb": 2.974999999999997,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00040287498268298805,
+          "evaluation_seconds": 0.001179250015411526
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.007911744615524352,
+          "original_value_bb": -1.8686376413297952,
+          "original_deviation_gains_bb": [
+            2.9623876413297907,
+            0.006987358670205168
+          ],
+          "original_nashconv_bb": 2.969374999999996,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003898666996974498,
+          "evaluation_seconds": 0.0013737919798586518
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.0015823489231161503,
+          "original_value_bb": -1.87372459886181,
+          "original_deviation_gains_bb": [
+            2.96747459886181,
+            0.001400401138190066
+          ],
+          "original_nashconv_bb": 2.968875,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.019024709006771445,
+          "evaluation_seconds": 0.0012247919803485274
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.0003955872307741526,
+          "original_value_bb": -1.8746810123996327,
+          "original_deviation_gains_bb": [
+            2.9684310123996327,
+            0.0003502376003672314
+          ],
+          "original_nashconv_bb": 2.96878125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07457604299997911,
+          "evaluation_seconds": 0.001090542005840689
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "f5d4e80491711132cfa8276f412f5278f3b21dee3aa1db86b114489c2c707561",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.0004887919931206852,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.47069468867306385,
+          "original_value_bb": -0.9645205489163367,
+          "original_deviation_gains_bb": [
+            2.058270548916337,
+            0.9729794510836633
+          ],
+          "original_nashconv_bb": 3.0312500000000004,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.658399848267436e-05,
+          "evaluation_seconds": 0.0011270419927313924
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.04706946886730645,
+          "original_value_bb": -0.9358373710085872,
+          "original_deviation_gains_bb": [
+            2.029587371008587,
+            0.9454126289914127
+          ],
+          "original_nashconv_bb": 2.9749999999999996,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00037008398794569075,
+          "evaluation_seconds": 0.0010355830017942935
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.0047069468867307895,
+          "original_value_bb": -0.9372900902620283,
+          "original_deviation_gains_bb": [
+            2.031040090262027,
+            0.9383349097379716
+          ],
+          "original_nashconv_bb": 2.9693749999999985,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003571459004888311,
+          "evaluation_seconds": 0.001113375008571893
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.0009413893773461135,
+          "original_value_bb": -0.9374572421086041,
+          "original_deviation_gains_bb": [
+            2.031207242108604,
+            0.9376677578913958
+          ],
+          "original_nashconv_bb": 2.9688749999999997,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0177902499854099,
+          "evaluation_seconds": 0.001046875026077032
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.00023534734433650062,
+          "original_value_bb": -0.9374892741547853,
+          "original_deviation_gains_bb": [
+            2.0312392741547853,
+            0.9375419758452146
+          ],
+          "original_nashconv_bb": 2.96878125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07111870899097994,
+          "evaluation_seconds": 0.0011208340001758188
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "8ce6e55026817259bcbba1695423d565e096dbd0d7f1c1483e7c9b5b23ec44b7",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.016059999994467944,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 2.004514432428904,
+          "original_value_bb": 0.5168756373588085,
+          "original_deviation_gains_bb": [
+            0.7231738149337047,
+            1.2813406174951987
+          ],
+          "original_nashconv_bb": 2.0045144324289033,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 5.687499651685357e-05,
+          "evaluation_seconds": 0.0011749169789254665
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.3067890146314123,
+          "original_value_bb": 0.7765540577243994,
+          "original_deviation_gains_bb": [
+            0.26496957840067226,
+            0.04181943623073958
+          ],
+          "original_nashconv_bb": 0.30678901463141184,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0005020410171709955,
+          "evaluation_seconds": 0.0012022919836454093
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.07221024344600468,
+          "original_value_bb": 0.9222836816205426,
+          "original_deviation_gains_bb": [
+            0.05445156895108649,
+            0.017758674494917193
+          ],
+          "original_nashconv_bb": 0.07221024344600369,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.004935583012411371,
+          "evaluation_seconds": 0.0011294160212855786
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02863680545685976,
+          "original_value_bb": 0.9282544591173658,
+          "original_deviation_gains_bb": [
+            0.015012448012310387,
+            0.013624357444548596
+          ],
+          "original_nashconv_bb": 0.028636805456858982,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.02447820801171474,
+          "evaluation_seconds": 0.0012272919993847609
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013163998817381395,
+          "original_value_bb": 0.933978144422162,
+          "original_deviation_gains_bb": [
+            0.01117607361363171,
+            0.001987925203748686
+          ],
+          "original_nashconv_bb": 0.013163998817380396,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.09794879201217555,
+          "evaluation_seconds": 0.001148583018220961
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.3067890146314123,
+            "original_value_bb": 0.7765540577243994,
+            "original_deviation_gains_bb": [
+              0.26496957840067226,
+              0.04181943623073958
+            ],
+            "original_nashconv_bb": 0.30678901463141184,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0005020410171709955,
+            "evaluation_seconds": 0.0012022919836454093
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.07221024344600468,
+            "original_value_bb": 0.9222836816205426,
+            "original_deviation_gains_bb": [
+              0.05445156895108649,
+              0.017758674494917193
+            ],
+            "original_nashconv_bb": 0.07221024344600369,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.004935583012411371,
+            "evaluation_seconds": 0.0011294160212855786
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.013163998817381395,
+            "original_value_bb": 0.933978144422162,
+            "original_deviation_gains_bb": [
+              0.01117607361363171,
+              0.001987925203748686
+            ],
+            "original_nashconv_bb": 0.013163998817380396,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.09794879201217555,
+            "evaluation_seconds": 0.001148583018220961
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "45f7fc454505f581eab8ea59998c4ef6800983aed6159fa295e32adc2728d9dc",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.0012057920102961361,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.62497453454756,
+          "original_value_bb": 0.03202191707080182,
+          "original_deviation_gains_bb": [
+            0.9924233380680625,
+            0.6325511964794972
+          ],
+          "original_nashconv_bb": 1.6249745345475597,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.5042019337415695e-05,
+          "evaluation_seconds": 0.0011433330073487014
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.32949959594403616,
+          "original_value_bb": 0.5591515720156489,
+          "original_deviation_gains_bb": [
+            1.0978888056689815,
+            0.14368801243323714
+          ],
+          "original_nashconv_bb": 1.2415768181022186,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003841670404653996,
+          "evaluation_seconds": 0.0010445420048199594
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08165447893683653,
+          "original_value_bb": 0.6698106729499564,
+          "original_deviation_gains_bb": [
+            1.564409998453623,
+            0.11938932609404684
+          ],
+          "original_nashconv_bb": 1.68379932454767,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0037835420516785234,
+          "evaluation_seconds": 0.0011367079860065132
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.034408857769296475,
+          "original_value_bb": 0.6768323866116643,
+          "original_deviation_gains_bb": [
+            1.4402164510115532,
+            0.09071982028191194
+          ],
+          "original_nashconv_bb": 1.530936271293465,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018239542056107894,
+          "evaluation_seconds": 0.0010594170016702265
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01597923141442359,
+          "original_value_bb": 0.6812462388899905,
+          "original_deviation_gains_bb": [
+            1.5414713557211799,
+            0.09091953306560985
+          ],
+          "original_nashconv_bb": 1.6323908887867897,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0726163340441417,
+          "evaluation_seconds": 0.0011636250128503889
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "966ea4d94b41bd957ac8294e5c65412924377944b52dc9b2de60be6b7bf0e261",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.00202341700787656,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.013541708382667,
+          "original_value_bb": 0.4402884111034675,
+          "original_deviation_gains_bb": [
+            3.9347115888965325,
+            0.35982838373541515
+          ],
+          "original_nashconv_bb": 4.294539972631948,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.387501394376159e-05,
+          "evaluation_seconds": 0.0010737080010585487
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.17923599636439957,
+          "original_value_bb": 0.9047633542012256,
+          "original_deviation_gains_bb": [
+            3.4702366457987743,
+            0.014267544888793116
+          ],
+          "original_nashconv_bb": 3.4845041906875673,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003854169917758554,
+          "evaluation_seconds": 0.001162208995083347
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.05651057270743187,
+          "original_value_bb": 0.9350820566431133,
+          "original_deviation_gains_bb": [
+            3.4399179433568876,
+            0.015647425790684455
+          ],
+          "original_nashconv_bb": 3.455565369147572,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003680416994029656,
+          "evaluation_seconds": 0.0010798750154208392
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02421114425426718,
+          "original_value_bb": 0.9368743397614097,
+          "original_deviation_gains_bb": [
+            3.4381256602385912,
+            0.002319837943123293
+          ],
+          "original_nashconv_bb": 3.4404454981817145,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0186288760160096,
+          "evaluation_seconds": 0.0011710000107996166
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01251216543641942,
+          "original_value_bb": 0.9373263235619838,
+          "original_deviation_gains_bb": [
+            3.437673676438016,
+            0.0016881138633875192
+          ],
+          "original_nashconv_bb": 3.4393617903014038,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07506733402260579,
+          "evaluation_seconds": 0.0010890830017160624
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "06d289850e032acb5548d646b87744635db558f4fba820249a0f275e30c24045",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.0005082910065539181,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7973247474681449,
+          "original_value_bb": 0.423144078792554,
+          "original_deviation_gains_bb": [
+            3.951855921207446,
+            0.10903892727344089
+          ],
+          "original_nashconv_bb": 4.060894848480887,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.0749990148469806e-05,
+          "evaluation_seconds": 0.0011326669773552567
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.2367891535233178,
+          "original_value_bb": 0.6694757872857807,
+          "original_deviation_gains_bb": [
+            3.705524212714219,
+            0.2132762270401649
+          ],
+          "original_nashconv_bb": 3.918800439754384,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00036100001307204366,
+          "evaluation_seconds": 0.0010537079942878336
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.06874949166433753,
+          "original_value_bb": 0.6789722227740389,
+          "original_deviation_gains_bb": [
+            3.696027777225961,
+            0.10361807055337446
+          ],
+          "original_nashconv_bb": 3.7996458477793356,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003661124996142462,
+          "evaluation_seconds": 0.0011174580140504986
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02936193814750898,
+          "original_value_bb": 0.6818999583085503,
+          "original_deviation_gains_bb": [
+            3.6931000416914497,
+            0.07516168004502088
+          ],
+          "original_nashconv_bb": 3.7682617217364704,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01791550000780262,
+          "evaluation_seconds": 0.0010420000180602074
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013399549829337443,
+          "original_value_bb": 0.6817791106926774,
+          "original_deviation_gains_bb": [
+            3.6932208893073226,
+            0.08568432060829734
+          ],
+          "original_nashconv_bb": 3.77890520991562,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07197912500123493,
+          "evaluation_seconds": 0.0011190829973202199
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    }
+  ],
+  "matched_comparisons": [
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    }
+  ]
+}
