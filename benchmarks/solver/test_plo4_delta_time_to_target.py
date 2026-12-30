@@ -1,5 +1,8 @@
 import sys
 import unittest
+import json
+import math
+import statistics
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -10,16 +13,53 @@ def fake_runner(solver, preset, combos, iterations, delta):
     return {"elapsed_seconds": iterations * (0.008 if delta else 0.01),
             "report": {"iterations": iterations, "complete": True, "board": "Ks9d4c2hTs",
                        "exploitability_measurement": "exact_post_solve_best_response",
+                       "solve_seconds": iterations * (0.008 if delta else 0.01),
+                       "best_response_seconds": .001, "peak_rss_bytes": 1000,
+                       "seed": None, "precision": "float64", "public_infosets": 4,
+                       "terminal_value_batches": 10, "terminal_showdown_batches": 5,
+                       "stopping_reason": "iteration_limit",
+                       "delta_sweep": [{"updates": 2}] if delta else None,
                        "exploitability_mbb_per_game": (120 if delta else 100) / iterations}}
 
 
 class DeltaTargetTest(unittest.TestCase):
+    def test_archived_report(self):
+        path = (Path(__file__).resolve().parents[1] /
+                "baseline/pe_plo4_delta_time_to_target.json")
+        report = json.loads(path.read_text())
+        self.assertEqual(report["schema"], "pe-plo4-delta-time-target/v2")
+        self.assertEqual(len(report["cases"]), 6)
+        for case in report["cases"]:
+            for target in case["targets"]:
+                self.assertFalse(target["certified"])
+                self.assertEqual(target["evaluator"], "solver_internal_br")
+                for lane in ("exact", "delta"):
+                    hits = target[lane]["hits"]
+                    self.assertEqual(target[lane]["reached"], sum(h is not None for h in hits))
+                    if all(hits):
+                        for field in ("solve_seconds", "best_response_seconds", "process_seconds"):
+                            values = [h[field] for h in hits]
+                            timing = target[lane]["timing"][field]
+                            self.assertAlmostEqual(timing["median"], statistics.median(values))
+                            self.assertAlmostEqual(timing["spread"], max(values) - min(values))
+                        self.assertTrue(all(h["peak_rss_bytes"] > 0 for h in hits))
+                if target["median_speedup"] is not None:
+                    a, b = (target[lane]["timing"]["solve_seconds"]["median"]
+                            for lane in ("exact", "delta"))
+                    self.assertTrue(math.isclose(target["median_speedup"], a / b))
+
     def test_measured_crossings_and_censoring(self):
         report = campaign(None, ["cfr+"], [512], [1, 2, 4], [65, 20], 3, fake_runner)
         reached, censored = report["cases"][0]["targets"]
         self.assertEqual(reached["exact"]["hits"][0]["iterations"], 2)
         self.assertEqual(reached["delta"]["hits"][0]["iterations"], 2)
         self.assertAlmostEqual(reached["median_speedup"], 1.25)
+        self.assertEqual(reached["evaluator"], "solver_internal_br")
+        self.assertFalse(reached["certified"])
+        hit = reached["delta"]["hits"][0]
+        self.assertEqual(hit["peak_rss_bytes"], 1000)
+        self.assertEqual(hit["delta_sweep"][0]["updates"], 2)
+        self.assertEqual(reached["delta"]["timing"]["solve_seconds"]["spread"], 0)
         self.assertEqual(censored["exact"]["reached"], 0)
         self.assertIsNone(censored["median_speedup"])
 

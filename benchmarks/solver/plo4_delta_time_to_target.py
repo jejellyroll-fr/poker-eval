@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compare exact and experimental Delta-Sweep at measured quality checkpoints.
 
-Each checkpoint is a fresh solve from iteration zero. Times include process
-startup and the exact post-solve best response. No crossing is interpolated.
+Each checkpoint is a fresh solve from iteration zero. Solve, best-response
+and process wall times are reported separately. No crossing is interpolated.
 """
 import argparse
 import hashlib
@@ -26,26 +26,41 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
         for count in combos:
             samples = []
             identity = None
+            for delta in (False, True):
+                runner(solver, preset, count, 1, delta)
             for repeat in range(repeats):
                 by_lane = {"exact": [], "delta": []}
-                for iterations in checkpoints:
-                    for delta in ((False, True) if repeat % 2 == 0 else (True, False)):
+                for checkpoint_index, iterations in enumerate(checkpoints):
+                    for delta in ((False, True) if (repeat + checkpoint_index) % 2 == 0
+                                  else (True, False)):
                         run = runner(solver, preset, count, iterations, delta)
                         report = run["report"]
                         quality = float(report["exploitability_mbb_per_game"])
                         elapsed = float(run["elapsed_seconds"])
+                        solve = float(report["solve_seconds"])
+                        br = float(report["best_response_seconds"])
                         if (report.get("iterations") != iterations or not report.get("complete")
                                 or report.get("exploitability_measurement") != "exact_post_solve_best_response"
                                 or not math.isfinite(quality) or quality < 0
-                                or not math.isfinite(elapsed) or elapsed <= 0):
+                                or not math.isfinite(elapsed) or elapsed <= 0
+                                or not math.isfinite(solve) or solve <= 0
+                                or not math.isfinite(br) or br < 0):
                             raise ValueError("invalid or incomplete checkpoint")
                         board = report.get("board")
                         if not board or (identity is not None and board != identity):
                             raise ValueError("checkpoint board changed")
                         identity = board
                         by_lane["delta" if delta else "exact"].append(
-                            {"iterations": iterations, "seconds": elapsed,
-                             "exploitability_mbb_per_game": quality})
+                            {"iterations": iterations, "solve_seconds": solve,
+                             "best_response_seconds": br, "process_seconds": elapsed,
+                             "exploitability_mbb_per_game": quality,
+                             "peak_rss_bytes": report.get("peak_rss_bytes"),
+                             "seed": report.get("seed"), "precision": report.get("precision"),
+                             "public_infosets": report.get("public_infosets"),
+                             "terminal_value_batches": report.get("terminal_value_batches"),
+                             "terminal_showdown_batches": report.get("terminal_showdown_batches"),
+                             "stopping_reason": report.get("stopping_reason"),
+                             "delta_sweep": report.get("delta_sweep")})
                 samples.append(by_lane)
             results = []
             for target in targets:
@@ -54,18 +69,27 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                     hits = [next((r for r in sample[lane]
                                   if r["exploitability_mbb_per_game"] <= target), None)
                             for sample in samples]
+                    timing = {}
+                    for field in ("solve_seconds", "best_response_seconds", "process_seconds"):
+                        values = [h[field] for h in hits if h is not None]
+                        timing[field] = ({"median": statistics.median(values), "min": min(values),
+                                          "max": max(values), "spread": max(values) - min(values)}
+                                         if len(values) == repeats else None)
                     lanes[lane] = {"hits": hits, "reached": sum(h is not None for h in hits),
-                                   "median_seconds": statistics.median(h["seconds"] for h in hits)
-                                   if all(h is not None for h in hits) else None}
-                a, b = lanes["exact"]["median_seconds"], lanes["delta"]["median_seconds"]
-                results.append({"target_mbb_per_game": target, **lanes,
-                                "median_speedup": a / b if a is not None and b is not None else None})
+                                   "timing": timing}
+                def ratio(field):
+                    a, b = (lanes[lane]["timing"][field] for lane in ("exact", "delta"))
+                    return a["median"] / b["median"] if a and b and b["median"] > 0 else None
+                results.append({"target_mbb_per_game": target,
+                                "evaluator": "solver_internal_br", "certified": False, **lanes,
+                                "median_speedup": ratio("solve_seconds"),
+                                "process_median_speedup": ratio("process_seconds")})
             cases.append({"preset": preset, "combos": count, "board": identity,
                           "samples": samples, "targets": results})
-    return {"schema": "pe-plo4-delta-time-target/v1", "issue": 354,
+    return {"schema": "pe-plo4-delta-time-target/v2", "issue": 354,
             "environment": {"platform": platform.platform(), "python": platform.python_version()},
             "checkpoints": checkpoints, "repeats": repeats,
-            "timing": "fresh process wall time including exact post-solve BR",
+            "timing": "solve-only speedup; separate BR and fresh process wall times",
             "certification": "experimental delta training; no independent game certificate",
             "cases": cases}
 

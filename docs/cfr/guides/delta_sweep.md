@@ -216,12 +216,13 @@ plus independent best-response checks under #284/#348 remain outstanding.
 
 ## Measured full-solve checkpoints
 
-The target probe runs fresh exact and delta solves at each iteration budget.
-The recorded time is the process wall time, including the exact post-solve
-best response. Each target uses the first measured checkpoint at or below
-the requested mbb/game. The probe does not interpolate crossings or sum
-the cost of the checkpoint search. It reports a speed ratio only when
-both paths reach the target in every repetition.
+The target probe warms both paths, then runs fresh exact and delta solves
+at each iteration budget. Each target uses the first measured checkpoint
+at or below the requested mbb/game. Solve-only speedups exclude measured
+best-response work. The report also records best-response time and process
+wall time, including startup and game construction. Checkpoint search cost
+is excluded. A ratio is reported only when both paths reach the target in
+every repetition.
 
 ```sh
 python3 benchmarks/solver/plo4_delta_time_to_target.py \
@@ -232,11 +233,15 @@ python3 benchmarks/solver/plo4_delta_time_to_target.py \
 
 The report at `benchmarks/baseline/pe_plo4_delta_time_to_target.json`
 uses the K9 river, CFR+, DCFR and HS-PCFR+(30), with three paired
-repetitions. All targets were reached at both range sizes. Median speed
-ratios ranged from 0.901x to 1.165x, below the provisional 1.5x target.
+repetitions. All targets were reached at both range sizes. Solve-only median
+speed ratios ranged from 0.848x to 1.122x, below the provisional 1.5x target.
 The exact and delta paths reached the same measured iteration checkpoint
-in every case. The solver was built in Release mode from commit
-`12b83a6c`. The report records the solver binary hash and platform.
+in every case. The report records the Release solver binary hash and platform.
+Each checkpoint includes peak RSS, precision, stopping reason, public infoset
+count, terminal work and delta telemetry where available. The fixture uses
+deterministic enumeration and has no random seed. Timing summaries include
+the minimum, maximum and spread across repetitions. Target entries label the
+evaluator as the solver's internal BR and set `certified` to false.
 The post-solve BR is the solver's exact BR, and is not an independent
 implementation of the game. This experiment does not authorize a default
 change or establish an independent Nash certificate.

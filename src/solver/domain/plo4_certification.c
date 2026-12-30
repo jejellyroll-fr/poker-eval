@@ -21,6 +21,7 @@
 #include <poker_eval/solver/pe_storage_port.h>
 
 #include <poker_eval/deck/deck_std.h>
+#include <poker_eval/core/time_compat.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <poker_eval/solver/pe_betting_vector.h>
 #include <poker_eval/solver/pe_plo4_mass_index.h>
@@ -2186,7 +2187,16 @@ typedef struct
 {
     const pe_plo4_cert_observer_t *observer;
     plo4_cert_ctx_t *ctx;
+    pe_plo4_cert_solve_timing_t *timing;
 } pe_plo4_cert_observer_context_t;
+
+static double cert_now_seconds(void)
+{
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+        return 0.;
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1000000000.;
+}
 
 static void pe_plo4_cert_forward_checkpoint(
     uint64_t iteration, double elapsed_seconds, double solve_seconds,
@@ -2198,6 +2208,8 @@ static void pe_plo4_cert_forward_checkpoint(
         observer_context ? observer_context->observer : NULL;
     pe_plo4_cert_checkpoint_t checkpoint;
 
+    if (observer_context && observer_context->timing)
+        observer_context->timing->best_response_seconds += br_seconds;
     if (!observer || !observer->on_checkpoint || !metrics)
         return;
     checkpoint.iteration = iteration;
@@ -2257,7 +2269,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     pe_plo4_cert_delta_metrics_t out_delta_sweep[PE_PLO4_CERT_PLAYERS],
     const pe_plo4_weighted_range_t *profile_ranges, mask_t profile_board,
     pe_plo4_tree_profile_t *out_profile,
-    pe_plo4_cert_average_strategy_fn strategy_callback, void *strategy_user)
+    pe_plo4_cert_average_strategy_fn strategy_callback, void *strategy_user,
+    pe_plo4_cert_solve_timing_t *timing)
 {
     plo4_cert_ctx_t ctx;
     pe_betting_rules_t rules;
@@ -2352,16 +2365,17 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
 
     deps = pe_solver_deps_default();
     deps.vector_game = &game.vector;
-    if (observer && (observer->on_checkpoint || observer->on_showdown_reach))
+    if (timing || (observer && (observer->on_checkpoint || observer->on_showdown_reach)))
     {
         observer_context.observer = observer;
         observer_context.ctx = &ctx;
-        if (observer->on_checkpoint)
+        observer_context.timing = timing;
+        if (timing || observer->on_checkpoint)
         {
             deps.on_measurement = pe_plo4_cert_forward_checkpoint;
             deps.measurement_user = &observer_context;
         }
-        if (observer->on_showdown_reach)
+        if (observer && observer->on_showdown_reach)
         {
             deps.on_terminal_reach = pe_plo4_cert_forward_showdown_reach;
             deps.terminal_reach_user = &observer_context;
@@ -2376,7 +2390,13 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         free_ctx(&ctx);
         return PE_SOLVER_ERR_INVALID_CONFIG;
     }
-    status = pe_solver_run(solver);
+    {
+        double started = timing ? cert_now_seconds() : 0.;
+        status = pe_solver_run(solver);
+        if (timing)
+            timing->solve_seconds = fmax(0., cert_now_seconds() - started -
+                                             timing->best_response_seconds);
+    }
     if (status == PE_SOLVER_OK)
         status = pe_solver_progress(solver, &progress);
     if (status == PE_SOLVER_OK)
@@ -2441,8 +2461,13 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         ctx.average_solver = solver;
         game.vector.strategy = plo4_solver_average_strategy;
         final_br_config = pe_best_response_vector_config_default();
-        status = pe_exploitability_vector(&game.vector, &final_br_config,
-                                          &final_measurement);
+        {
+            double started = timing ? cert_now_seconds() : 0.;
+            status = pe_exploitability_vector(&game.vector, &final_br_config,
+                                              &final_measurement);
+            if (timing)
+                timing->best_response_seconds += fmax(0., cert_now_seconds() - started);
+        }
         if (status != PE_SOLVER_OK)
         {
             if (out_profile)
@@ -2500,7 +2525,7 @@ pe_solver_status_t pe_plo4_cert_solve(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, NULL, 0u, NULL, NULL, NULL);
+                                   NULL, NULL, 0u, NULL, NULL, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed(
@@ -2509,7 +2534,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL);
+                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
@@ -2522,7 +2547,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     return pe_plo4_cert_solve_impl(
         spec, config, observer, 0, out_result, NULL, NULL, NULL, 0u, NULL,
-        on_average_strategy_row, average_strategy_user);
+        on_average_strategy_row, average_strategy_user, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_tree_profile(
@@ -2535,7 +2560,7 @@ pe_solver_status_t pe_plo4_cert_solve_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, ranges, board, out_profile, NULL, NULL);
+                                   NULL, ranges, board, out_profile, NULL, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
@@ -2549,7 +2574,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, ranges, board, out_profile, NULL, NULL);
+                                   NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
@@ -2562,7 +2587,22 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, 1, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, NULL, NULL);
+        NULL, 0u, NULL, NULL, NULL, NULL);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_timed(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing)
+{
+    if (!out_result || !timing)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    memset(out_result, 0, sizeof(*out_result));
+    memset(timing, 0, sizeof(*timing));
+    return pe_plo4_cert_solve_impl(
+        spec, config, NULL, use_delta_sweep, &out_result->solve,
+        &out_result->delta_sweep_used, out_result->delta_sweep,
+        NULL, 0u, NULL, NULL, NULL, timing);
 }
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)
