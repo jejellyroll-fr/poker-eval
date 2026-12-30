@@ -97,6 +97,8 @@ static int solve_abc(pe_vector_game_t game,node *root,int mode,double *root_ev)
         }
     }
     snapshot_abc(store,storage,mode);
+    /* Export complete behavioral policies, including zero-reach rows. */
+    export_profile(mode);
     *root_ev=measure(root,0,0,0,0);
     printf("ABC %c iterations %d root %.9f gaps %.9f %.9f %s\n",'A'+mode,iteration,*root_ev,gaps[0],gaps[1],
            ok?"within tolerance":"NOT certified");
