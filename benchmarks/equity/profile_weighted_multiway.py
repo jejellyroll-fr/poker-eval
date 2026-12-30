@@ -107,12 +107,14 @@ def worker(args):
             masks = pe._expand_player_ranges("omaha", strings, list(board), [])
             result["range_expansion_seconds"] = time.perf_counter() - started
             started = time.perf_counter()
+            montecarlo = len(board) < 5
             raw = pypokereval.calculate_equity_for_ranges(
-                "omaha", masks, list(board), 5 - len(board), 1, args.budget, [], 0, args.seed)
+                "omaha", masks, list(board), 5 - len(board), int(montecarlo), args.budget, [], 0, args.seed)
             result["native_range_seconds"] = time.perf_counter() - started
             result.update(status="complete" if raw[0][0] else "no_joint_support",
+                          evaluation_mode="sampled" if montecarlo else "exhaustive",
                           valid_matchups=raw[0][0], equity=[v[7] for v in raw[1:]],
-                          estimated_board_samples=raw[0][0] * max(1, args.budget // product),
+                          estimated_board_samples=raw[0][0] * (max(1, args.budget // product) if montecarlo else 1),
                           weighted_hi_counts=[sum(v[1:4]) for v in raw[1:]])
     result["peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (
         1 if sys.platform == "darwin" else 1024)
@@ -159,7 +161,7 @@ def main():
                       "wheel_sha256": hashlib.sha256(args.wheel.read_bytes()).hexdigest() if args.wheel else None,
                       "extension_sha256": hashlib.sha256(Path(pypokereval.__file__).read_bytes()).hexdigest(),
                       "notes": ["Concrete route approximates FPDB-style grouped calls.",
-                                "Native route stratifies across all legal matchups; iterations are a total target with a minimum of one per matchup.",
+                                "Native route stratifies across legal matchups on partial boards; complete boards are exhaustive.",
                                 "Native internal validation, collision handling and evaluation are timed together.",
                                 "RSS includes interpreter and input generation. Repeats use identical seeded inputs."],
                       "trials": results}, indent=2, allow_nan=False))

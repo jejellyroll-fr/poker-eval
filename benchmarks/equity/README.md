@@ -22,7 +22,8 @@ synthetic FPDB-style baseline. The separate FPDB trial is documented in #799.
 The native route measures Python range expansion and the native range call
 separately. Native validation, collision handling, board sampling and
 evaluation remain inside the latter timing. Its board-sample estimate uses
-the existing per-matchup budget rule. Weighted high counts include range
+the existing per-matchup budget rule. Complete boards use exhaustive
+evaluation. Weighted high counts include range
 weights and are not counts of independent samples. The native route is
 skipped above `--native-max-product` (default 10,000). Increasing that limit
 can cause a large traversal and can exceed the requested sample budget because
@@ -36,9 +37,9 @@ for the normal-overlap flop are shown below.
 
 | Combos per opponent | Joint sampling | Concrete calls | Native expansion | Native range call |
 |---:|---:|---:|---:|---:|
-| 10 | 41.10 | 15.46 | 0.13 | 11.72 |
-| 100 | 53.30 | 30.72 | 0.54 | 15.12 |
-| 1,000 | 53.44 | 60.39 | skipped | skipped |
+| 10 | 38.15 | 14.32 | 0.11 | 10.82 |
+| 100 | 48.06 | 28.03 | 0.52 | 14.11 |
+| 1,000 | 48.07 | 53.87 | skipped | skipped |
 
 The 1,000-combo case has a Cartesian upper bound of one million.
 The native route is deliberately skipped at that size. The concrete route
