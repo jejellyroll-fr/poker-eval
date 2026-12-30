@@ -41,6 +41,7 @@ int main(int argc, char **argv)
     pe_river_preflight_report_t report;
     pe_solver_config_t solver = pe_solver_config_default();
     pe_execution_plan_t plan;
+    pe_diagnostics_t diagnostics;
     pe_precision_mode_t precision = PE_PREC_F64;
     pe_traversal_mode_t traversal = PE_TRAVERSAL_FULL_VECTOR;
     pe_compute_kind_t update = PE_COMPUTE_CPU_REF;
@@ -137,12 +138,18 @@ int main(int argc, char **argv)
         if (cfg.betting.bet_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
     for (size_t j = 0; j < cfg.betting.raise_fraction_count; ++j)
         if (cfg.betting.raise_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
-    if (pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR) return 1;
-    /* This command models requested axes for a dry run. Device availability
-       is a caller declaration and does not probe or allocate a device. */
-    plan.precision = precision;
-    plan.traversal = traversal;
-    plan.stages.update = update;
+    /* Validate the requested axes together before using the resolved plan.
+       Device availability remains a caller declaration for this dry run. */
+    solver.algorithm.traversal = traversal;
+    if (traversal == PE_TRAVERSAL_EXTERNAL_SAMPLING)
+        solver.algorithm.preset = PE_PRESET_EXTERNAL_MCCFR;
+    solver.execution.precision = precision;
+    solver.execution.stages.update = update;
+    pe_diagnostics_clear(&diagnostics);
+    if (pe_plan_resolve(&solver, PE_CAP_ALL, &plan, &diagnostics) == PE_VALID_ERROR) {
+        fprintf(stderr, "unsupported execution configuration\n");
+        return 1;
+    }
     if (pe_river_preflight(&cfg, &plan, &report)) return 1;
     printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","

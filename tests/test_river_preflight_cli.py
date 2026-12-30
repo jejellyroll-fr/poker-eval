@@ -50,6 +50,41 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(report["verdict"], "exceeds")
 
+    def test_lazy_buffers_default_to_zero(self):
+        result, implicit = self.run_cli("--combos", 8)
+        explicit_result, explicit = self.run_cli("--combos", 8, "--thread-bytes", 0,
+            "--locked-bytes", 0, "--terminal-bytes", 0, "--checkpoint-bytes", 0)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(explicit_result.returncode, 0)
+        for key in ("storage_bytes", "scratch_bytes", "thread_bytes", "locked_bytes",
+                    "terminal_bytes", "checkpoint_bytes", "budgeted_host_bytes"):
+            self.assertEqual(implicit[key], explicit[key])
+        self.assertEqual(implicit["thread_bytes"], 0)
+
+    def test_extra_bet_and_raise_sizes_follow_budget(self):
+        _, basic = self.run_cli("--model", "plo4", "--combos", 8)
+        args = ("--model", "plo4", "--combos", 8, "--bet", .5, "--bet", 1,
+                "--raise", .5)
+        result, expanded = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertGreater(expanded["nodes"], basic["nodes"])
+        self.assertGreater(expanded["decisions"], basic["decisions"])
+        peak = expanded["budgeted_host_bytes"]
+        result, limited = self.run_cli(*args, "--host-bytes", peak - 1)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(limited["verdict"], "exceeds")
+        # Multiple requested raises may collapse at a stack boundary.
+        result, collapsed = self.run_cli(*args, "--raise", 1)
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(collapsed["verdict"], "indeterminate")
+
+    def test_adaptive_gpu_rejected_by_plan_validation(self):
+        result, report = self.run_cli("--precision", "adaptive", "--device", "metal",
+                                      "--device-available", 1)
+        self.assertEqual(result.returncode, 1)
+        self.assertIsNone(report)
+        self.assertIn("unsupported execution configuration", result.stderr)
+
     def test_invalid_inputs_and_no_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
             for args in (("--seat0-combos", 0), ("--seat1-combos", 1327),
