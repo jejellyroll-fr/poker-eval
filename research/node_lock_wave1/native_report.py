@@ -124,8 +124,10 @@ def main():
     prefix = args.output_dir.resolve() / "profile-"
     env = os.environ.copy()
     env["PE_WAVE1_PROFILE_PREFIX"] = str(prefix)
-    proc = subprocess.run([str(args.native.resolve())], cwd=args.output_dir.resolve(), env=env,
-                          capture_output=True, text=True, timeout=180, check=True)  # nosec B603
+    # The caller explicitly supplies the trusted native test executable.
+    proc = subprocess.run(  # nosec B603  # nosemgrep
+        [str(args.native.resolve())], cwd=args.output_dir.resolve(), env=env,
+        capture_output=True, text=True, timeout=180, check=True)
     result = make_report([Path(str(prefix) + m + ".csv") for m in "ABC"])
     for m in "ABC":
         match = re.search(rf"ABC {m} iterations \d+ root ([-\d.]+) gaps ([-\d.]+) ([-\d.]+)", proc.stdout)
