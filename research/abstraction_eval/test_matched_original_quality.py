@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 from research.abstraction_eval import matched_original_quality as quality
+from research.abstraction_eval import plo_river_lift as river
 
 
 class MatchedOriginalQualityTest(unittest.TestCase):
@@ -43,6 +44,17 @@ class MatchedOriginalQualityTest(unittest.TestCase):
             quality.run(4, "identity", (1,), (float("nan"),))
         with self.assertRaises(ValueError):
             quality.run(4, "unknown", (1,))
+
+    def test_identity_against_lp_and_lossy_counterexample(self):
+        exact = river.solve(4, "identity")
+        identity = quality.run(4, "identity")["checkpoints"][-1]
+        self.assertAlmostEqual(exact["abstract_nashconv_bb"], 0., places=8)
+        self.assertAlmostEqual(exact["original_nashconv_bb"], 0., places=8)
+        self.assertLess(abs(identity["original_value_bb"] - exact["original_value_bb"]), .02)
+        self.assertLess(abs(identity["original_nashconv_bb"] - exact["original_nashconv_bb"]), .02)
+        lossy = quality.run(4, "card")["checkpoints"][-1]
+        self.assertLess(lossy["abstract_nashconv_bb"], .02)
+        self.assertGreater(lossy["original_nashconv_bb"], 1.)
 
 
 if __name__ == "__main__":

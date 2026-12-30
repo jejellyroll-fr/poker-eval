@@ -22,6 +22,12 @@ responses remain defined. Zero-own-reach abstract rows use the documented
 uniform convention. The direct original tree replay must agree with the
 abstract matrix value.
 
+The identity policy is lossless. The other modes remove distinctions in
+cards or actions. A PLO4 test compares identity against the exact LP within
+0.02 BB for value and original NashConv. The card-only fixture also checks
+that a small internal gap can coexist with more than 1 BB of original
+NashConv. Fingerprints include ranks and evaluator source hashes.
+
 Targets are 0.5, 0.1 and 0.02 BB original NashConv. A hit is the first
 **observed** checkpoint meeting the target. An absent hit is censored at
 20,000 iterations. Speed ratios are reported only when both the candidate

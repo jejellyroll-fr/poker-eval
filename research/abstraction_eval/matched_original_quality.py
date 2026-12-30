@@ -47,6 +47,7 @@ def run(size, mode, checkpoints=CHECKPOINTS, targets=TARGETS):
     restrict = mode in ("action", "combined")
     specification = {"hole_cards": size, "board": river.BOARD, "hands": hands,
                      "weights": weights, "ranks": ranks, "buckets": buckets, "abstraction": mode,
+                     "abstraction_type": "lossless" if mode == "identity" else "lossy",
                      "evaluator": {
                          "omaha_rank_sha256": hashlib.sha256(
                              inspect.getsource(river.omaha_rank).encode()).hexdigest(),
