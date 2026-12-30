@@ -53,27 +53,6 @@ class RiverRaiseTest(unittest.TestCase):
         for mode in ("A", "B"):
             self.assertAlmostEqual(result["modes"][mode]["gap_bb"], 0)
 
-    def test_all_street_raises(self):
-        streets = set()
-
-        def visit(node):
-            if node[0] == "terminal":
-                return
-            _, _, street, _, actions, children = node
-            if "raise_pot" in actions:
-                streets.add(street)
-            for child in children:
-                visit(child)
-
-        visit(betting_tree(all_street_raises=True))
-        self.assertEqual(streets, {0, 1, 2})
-        result = solve(all_street_raises=True)
-        self.assertEqual(result["fixture_sha256"],
-                         "54a9dc378d72aef0e55851223d5a7e130397dcd45448c59e00980c52381afec7")
-        for mode, value in (("A", -5), ("B", -7.5), ("C", -5)):
-            self.assertAlmostEqual(result["modes"][mode]["root_oop_ev_bb"], value)
-        self.assertAlmostEqual(result["modes"]["B"]["target_path_probability"], 0.5)
-
     def test_fold_controls_and_conditional_turn_values(self):
         for folds, root, turn in (((0.55, 0.55), -7.25, -9.5),
                                   ((0.8, 0.8), -6., -7.)):
@@ -141,6 +120,29 @@ class RiverRaiseTest(unittest.TestCase):
         first = solve()
         solve(folds=(0.55, 0.55))
         self.assertEqual(first, solve())
+
+    def test_all_street_raises(self):
+        streets = set()
+
+        def visit(node):
+            if node[0] == "terminal":
+                return
+            _, _, street, _, actions, children = node
+            if "raise_pot" in actions:
+                streets.add(street)
+            for child in children:
+                visit(child)
+
+        visit(betting_tree(all_street_raises=True))
+        self.assertEqual(streets, {0, 1, 2})
+        river = solve()
+        result = solve(all_street_raises=True)
+        self.assertEqual(result["schema"], "plo4-all-street-raises/v1")
+        for actual, baseline in zip(result["sequences"], river["sequences"]):
+            self.assertGreater(actual, baseline)
+        for mode, value in (("A", -5), ("B", -7.5), ("C", -5)):
+            self.assertAlmostEqual(result["modes"][mode]["root_oop_ev_bb"], value)
+        self.assertAlmostEqual(result["modes"]["B"]["target_path_probability"], 0.5)
 
 
 if __name__ == "__main__":
