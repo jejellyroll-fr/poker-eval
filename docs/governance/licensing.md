@@ -143,6 +143,11 @@ conclusions about independent copyright works or license compatibility.
 
 ## Distribution guidance
 
+For source archives, CI compares the bytes of each required notice against
+the checked-out reference using `--notice-root .`. Missing, duplicate, linked,
+empty or altered notices fail this check. Other artifact formats can use the
+same option when their notices are expected to match the reference exactly.
+
 For source releases, preserve applicable license texts and copyright notices.
 For binary distributions, include the notices and license texts required by
 the applicable licenses in accompanying documentation or materials. Consumers
