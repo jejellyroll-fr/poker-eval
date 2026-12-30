@@ -20,6 +20,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 static const char *hands[2][2][4]={
     {{"Kc","Kh","9c","9h"},{"Kd","Ad","Qd","Jc"}},
@@ -232,6 +237,91 @@ static double response(const node *n,int hero,int hand,const double w[2],
     if (n->actor==hero && restricted && locked && n->target) return v[0];
     return n->actor==hero?fmax(v[0],v[1]):v[0]+v[1];
 }
+/* Independent public-state recursion. It never uses the solver's nodes,
+   transition functions or terminal_pair. Opponent hands are summed before
+   maximizing, so a response cannot observe the opponent's private hand. */
+typedef struct {
+    int street, actor, checks, phase, turn, river, winner, length;
+    double pot, spent[2], owed;
+    char history[24];
+} ref_state;
+static double independent_value(ref_state s,int hero,int hand,const double w[2],
+                                int locked,int optimize,int restricted)
+{
+    if (s.phase==2) {
+        double total=0;
+        for (int other=0;other<2;++other) {
+            int i=hero?other:hand,j=hero?hand:other;
+            double equity=s.winner>=0?(s.winner==0?1:0):share[s.turn][s.river][i][j];
+            double value=equity*s.pot-s.spent[0]-5;
+            total+=w[other]*(hero?-value:value);
+        }
+        return total;
+    }
+    if (s.phase==1) {
+        double total=0;
+        for (int card_index=0;card_index<4;++card_index) {
+            const char *card_name=s.street==0?turn[card_index]:river[card_index];
+            double next_w[2]={w[0],w[1]};
+            ref_state next=s;
+            if (has(hero,hand,card_name)) continue;
+            for (int other=0;other<2;++other)
+                next_w[other]=has(1-hero,other,card_name)?0:next_w[other]/2;
+            if (s.street==0) next.turn=card_index; else next.river=card_index;
+            next.street++;next.actor=0;next.checks=0;next.owed=0;next.phase=0;
+            total+=independent_value(next,hero,hand,next_w,locked,optimize,restricted);
+        }
+        return total;
+    }
+    {
+        double v[2];
+        int target=s.street==2 && s.actor==0 && s.owed>0 &&
+                   !strcmp(s.history,"CCCCCB");
+        for (int action=0;action<2;++action) {
+            ref_state next=s;
+            double next_w[2]={w[0],w[1]};
+            char symbol;
+            if (s.actor!=hero) {
+                double probability=locked && target?(action==0?1:0):.5;
+                next_w[0]*=probability;next_w[1]*=probability;
+            }
+            if (s.owed>0) {
+                if (action==0) {
+                    symbol='F';next.phase=2;next.winner=1-s.actor;
+                } else {
+                    symbol='K';next.pot+=s.owed;next.spent[s.actor]+=s.owed;
+                    next.phase=s.street==2?2:1;next.winner=-1;
+                }
+            } else if (action==0) {
+                symbol='C';
+                if (s.checks) { next.phase=s.street==2?2:1;next.winner=-1; }
+                else { next.checks=1;next.actor=1-s.actor; }
+            } else {
+                double bet=fmin(s.pot,fmin(100-s.spent[0],100-s.spent[1]));
+                symbol='B';next.pot+=bet;next.spent[s.actor]+=bet;
+                next.owed=bet;next.actor=1-s.actor;
+            }
+            if (next.length+1>=(int)sizeof(next.history)) exit(2);
+            next.history[next.length++]=symbol;next.history[next.length]=0;
+            v[action]=independent_value(next,hero,hand,next_w,locked,optimize,restricted);
+        }
+        if (optimize && s.actor==hero)
+            return restricted && locked && target?v[0]:fmax(v[0],v[1]);
+        if (locked && target && s.actor==hero) return v[0];
+        return s.actor==hero?.5*(v[0]+v[1]):v[0]+v[1];
+    }
+}
+static double independent_root(int hero,int locked,int optimize,int restricted)
+{
+    ref_state root={0};
+    double total=0;
+    root.pot=10;root.turn=root.river=root.winner=-1;
+    for (int hand=0;hand<2;++hand) {
+        double w[2]={1,1};
+        total+=independent_value(root,hero,hand,w,locked,optimize,restricted)/2;
+    }
+    return total;
+}
 static int fixed_profile(const void *s,uint64_t k,uint16_t a,pe_value_vec_t *out,void *u)
 {
     const node *n=s;int locked=*(const int *)u;(void)k;
@@ -258,6 +348,10 @@ static void check_measurement(const node *root,pe_vector_game_t game,int locked)
     }
     CHECK(pe_exploitability_vector(&game,&cfg,&result)==PE_SOLVER_OK);
     CHECK(result.converged);
+    CHECK(fabs(independent_root(0,locked,0,0)-policy)<1e-8);
+    CHECK(fabs(independent_root(0,locked,1,0)-best[0])<1e-8);
+    CHECK(fabs(independent_root(1,locked,1,0)-best[1])<1e-8);
+    CHECK(fabs(independent_root(0,locked,1,1)-admissible)<1e-8);
     CHECK(fabs(result.policy_value[0]-policy)<1e-8);
     CHECK(fabs(result.policy_value[1]+policy)<1e-8);
     CHECK(fabs(result.br_value[0]-best[0])<1e-8);
@@ -310,8 +404,19 @@ static double path_mass(pe_vector_game_t game,int avoid)
                      stats.slice[1][0]+stats.slice[1][1];
         CHECK(fabs(slice-1.0/256)<1e-10);
         CHECK(fabs(stats.slice[1][1]-slice)<1e-10);
+        double tv[2]={0,0};
+        for (int seat=0;seat<2;++seat)
+            for (int hand=0;hand<2;++hand) {
+                double marginal=0;
+                for (int other=0;other<2;++other)
+                    marginal+=seat?stats.slice[other][hand]:stats.slice[hand][other];
+                /* The unconditioned private prior is uniform in this fixture. */
+                tv[seat]+=.5*fabs(marginal/slice-.5);
+            }
+        CHECK(fabs(tv[0]-.5)<1e-10 && fabs(tv[1]-.5)<1e-10);
         printf("target_mass=%.9f selected_runout_mass=%.9f "
-               "selected_runout_range_TV=0.5_each_seat\n",stats.total,slice);
+               "selected_runout_range_TV_oop=%.9f selected_runout_range_TV_ip=%.9f\n",
+               stats.total,slice,tv[0],tv[1]);
     }
     return stats.total;
 }
@@ -469,6 +574,24 @@ static void collect_learned(const node *n,int i,int j,double reach,learned_stats
         collect_learned(n->child[a],i,j,
                         reach*learned[n-nodes][n->actor?j:i][a],stats);
 }
+/* Reserve a unique file so concurrent tests cannot overwrite each other. */
+static int checkpoint_path(char *path,size_t capacity)
+{
+#ifdef _WIN32
+    char dir[MAX_PATH];
+    if (capacity<MAX_PATH || !GetTempPathA(MAX_PATH,dir)) return -1;
+    return GetTempFileNameA(dir,"p4l",0,path)?0:-1;
+#else
+    const char *dir=getenv("TMPDIR");
+    if (!dir || !*dir) dir="/tmp";
+    int n=snprintf(path,capacity,"%s/plo4_lock_XXXXXX",dir);
+    if (n<0 || (size_t)n>=capacity) return -1;
+    int fd=mkstemp(path);
+    if (fd<0) return -1;
+    close(fd);
+    return 0;
+#endif
+}
 static double solve_profile(const node *root,pe_vector_game_t game,int locked)
 {
     pe_solver_config_t cfg=pe_solver_config_default();
@@ -493,7 +616,11 @@ static double solve_profile(const node *root,pe_vector_game_t game,int locked)
     }
     CHECK(pe_solver_run(solver)==PE_SOLVER_OK);
     {
-        const char *path="test_plo4_blocked_flop_checkpoint.bin";
+        char path[1024];
+        if (checkpoint_path(path,sizeof(path))) {
+            CHECK(0 && "cannot reserve checkpoint path");
+            pe_solver_destroy(solver);return NAN;
+        }
         pe_persist_target_t target={path,fixture_digest(),UINT64_C(0x789),NULL,0,0};
         pe_persist_source_t source={path,fixture_digest(),UINT64_C(0x789),NULL,0,NULL,0};
         pe_solver_t *restored=pe_solver_create(&cfg,&deps);
