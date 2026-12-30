@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import platform
 import re
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import sysconfig
 import zipfile
@@ -51,7 +51,9 @@ def main():
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
 
     def run(command):
-        return subprocess.run(command, cwd=args.tests, env=env, capture_output=True, text=True)
+        # Commands invoke this Python interpreter with explicitly supplied local
+        # test scripts. No shell is used.
+        return subprocess.run(command, cwd=args.tests, env=env, capture_output=True, text=True)  # nosec B603  # nosemgrep
 
     pytest = [sys.executable, "-m", "pytest", "-q"]
     if args.baseline:
