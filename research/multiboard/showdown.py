@@ -110,7 +110,11 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
                 best = min((score[p] for p in qualified), default=None)
                 low_winners.append([p for p in qualified if score[p] == best])
             pot["low_winners"] = low_winners
-        pots.append(pot)
+        # Folded contribution thresholds do not create a new contested pot.
+        if pots and pots[-1]["eligible"] == eligible:
+            pots[-1]["amount"] += amount
+        else:
+            pots.append(pot)
     settle = settle_hilo_pots if lows is not None else settle_pots
     awards = settle(n, button, 2, pots) if pots else [0] * n
     awards = [a + r for a, r in zip(awards, refunds)]
