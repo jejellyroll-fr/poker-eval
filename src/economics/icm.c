@@ -172,6 +172,9 @@ int pe_icm_satellite_qualification(const double *stacks, int num_players,
             probabilities[i] = 1.0;
         return 0;
     }
+    /* recursive_icm processes positions 0 through 20 only. */
+    if (seats > 21)
+        return -1;
     for (int i = 0; i < seats; ++i)
         input.payouts[i] = 1.0;
     if (pe_icm_calculate(&input, &result) != 0)

@@ -42,6 +42,7 @@ int pe_icm_calculate(const icm_input_t *input, icm_result_t *result);
  * Stacks must be positive. Writes num_players probabilities on success.
  * Qualification is measured in seats (0-1), independent of ticket value.
  * Uses the same exact recursion and cost limits as pe_icm_calculate. */
+/* Up to 21 paid seats are supported, or all players qualify directly. */
 int pe_icm_satellite_qualification(const double *stacks, int num_players,
                                    int seats, double *probabilities);
 

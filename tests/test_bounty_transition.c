@@ -76,11 +76,19 @@ int main(void)
         CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 2, &mean, &variance) == -1);
         CHECK(pe_bounty_mystery_conditional(table, 3, 7, 5, 3, 0, &mean, &variance) == -1);
         CHECK(pe_bounty_mystery_conditional(table, 3, 9, 3, 3, 0, &mean, &variance) == -1);
+        table[2].eligible_mask = 5;
+        CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 0, &mean, &variance) == -1);
         table[2] = table[0];
         CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 0, &mean, &variance) == -1);
         CHECK(close_to(mean, 100) && close_to(variance, 0));
     }
     {
+        double large[23], large_prob[23];
+        for (int i = 0; i < 23; ++i) { large[i] = 1; large_prob[i] = -1; }
+        CHECK(pe_icm_satellite_qualification(large, 23, 22, large_prob) == -1);
+        CHECK(large_prob[0] == -1);
+        CHECK(pe_icm_satellite_qualification(large, 23, 23, large_prob) == 0);
+        CHECK(large_prob[22] == 1);
         const double stacks[] = {50, 30, 20};
         double qualification[] = {-1, -1, -1};
         CHECK(pe_icm_satellite_qualification(stacks, 3, 2, qualification) == 0);

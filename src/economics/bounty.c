@@ -110,9 +110,13 @@ int pe_bounty_mystery_conditional(
         return -1;
     for (size_t i = 0; i < count; ++i) {
         const pe_bounty_conditional_distribution_t *entry = &distributions[i];
-        if (entry->event_state != event_state || entry->recipient != recipient)
+        if (entry->event_state != event_state)
             continue;
-        if (match || entry->eligible_mask != eligible_mask)
+        if (entry->eligible_mask != eligible_mask)
+            return -1;
+        if (entry->recipient != recipient)
+            continue;
+        if (match)
             return -1;
         match = entry;
     }
