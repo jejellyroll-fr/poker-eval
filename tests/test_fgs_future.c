@@ -1,0 +1,69 @@
+#include <poker_eval/economics/fgs_future.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
+#define NEAR(a,b) (fabs((a)-(b))<1e-8)
+
+int main(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;
+    c.players=2; c.payouts=2; c.button=0;
+    c.stacks[0]=60; c.stacks[1]=40; c.prize[0]=100;
+    c.winner_weight[0]=3; c.winner_weight[1]=1;
+    CHECK(!pe_future_evaluate(&c,0,0,1,&exact));
+    CHECK(NEAR(exact.prize_ev[0],60) && NEAR(exact.prize_ev[1],40));
+    CHECK(NEAR(exact.bounty_ev[0],0) && exact.nodes==1);
+    c.hands=2; c.small_blind[0]=5; c.big_blind[0]=10;
+    c.small_blind[1]=10; c.big_blind[1]=20;
+    c.stacks[0]=c.stacks[1]=100;
+    CHECK(!pe_future_evaluate(&c,0,0,7,&exact));
+    /* Independent four-path enumeration with the button rotating. */
+    CHECK(NEAR(exact.prize_ev[0],.1875*65+.5625*45+.0625*55+.1875*35));
+    CHECK(NEAR(exact.prize_ev[1],100-exact.prize_ev[0]) && exact.nodes==7);
+    saved=exact;
+    CHECK(pe_future_evaluate(&c,0,0,6,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.hands=1; c.big_blind[0]=10; c.stacks[0]=c.stacks[1]=10;
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    c.bounty[0]=20; c.bounty[1]=30;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&exact));
+    CHECK(NEAR(exact.prize_ev[0],75) && NEAR(exact.bounty_ev[0],22.5));
+    CHECK(NEAR(exact.prize_ev[1],25) && NEAR(exact.bounty_ev[1],5));
+    c.bounty_mode=PE_BOUNTY_PROGRESSIVE; c.cash_fraction=.5;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&exact));
+    CHECK(NEAR(exact.bounty_ev[0],11.25) && NEAR(exact.bounty_ev[1],2.5));
+    CHECK(!pe_future_evaluate(&c,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate(&c,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    for (int p=0;p<2;++p)
+        CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    c.prize[1]=101;
+    CHECK(pe_future_evaluate(&c,0,0,100,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.prize[1]=0; c.bounty[0]=-1;
+    CHECK(pe_future_evaluate(&c,0,0,100,&exact)!=0);
+    c.bounty[0]=20;
+    CHECK(pe_future_evaluate(&c,1,0,100,&exact)!=0);
+    CHECK(pe_future_evaluate(&c,100,0,10,&exact)!=0);
+    /* Two simultaneous eliminations split the remaining places. */
+    memset(&c,0,sizeof(c));
+    c.players=3; c.payouts=3; c.hands=1; c.button=0;
+    c.big_blind[0]=10; c.small_blind[0]=5;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.bounty[p]=10*(p+1); c.winner_weight[p]=1; }
+    c.winner_weight[0]=2;
+    CHECK(!pe_future_evaluate(&c,0,0,4,&exact));
+    CHECK(NEAR(exact.prize_ev[0],40) && NEAR(exact.prize_ev[1],30) && NEAR(exact.prize_ev[2],30));
+    CHECK(NEAR(exact.bounty_ev[0],25) && NEAR(exact.bounty_ev[1],10) && NEAR(exact.bounty_ev[2],7.5));
+    c.hands=0; c.bounty_mode=0; c.cash_fraction=0;
+    for (int p=0;p<3;++p) c.bounty[p]=0;
+    c.prize[0]=50; c.prize[1]=50; c.prize[2]=0;
+    CHECK(!pe_future_evaluate(&c,0,0,1,&exact));
+    for (int p=0;p<3;++p) CHECK(NEAR(exact.prize_ev[p],100.0/3));
+    c.stacks[0]=NAN;
+    CHECK(pe_future_evaluate(&c,0,0,1,&exact)!=0);
+    return 0;
+}

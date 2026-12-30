@@ -10,6 +10,7 @@ set(ECONOMICS_SOURCES
     hrc.c
     hrc_import.c
     fgs.c
+    fgs_future.c
     push_fold.c
     push_fold_multiway.c
     tournament.c

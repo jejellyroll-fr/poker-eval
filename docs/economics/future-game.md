@@ -1,0 +1,57 @@
+# Bounded future-game evaluation
+
+`pe_future_evaluate` evaluates a declared synthetic future policy for two to six
+initially active players over zero to eight hands. The input is immutable and
+the output is written only on success. Stacks and blind schedules are in chips.
+Prizes and bounty balances must use the same currency. Prize EV, cash bounty EV
+and their sum are reported separately for each seat.
+
+## Policy and settlement
+
+Each hand every active player contributes the big blind plus ante, capped at
+the smallest active stack. One winner receives the pot. The caller supplies
+positive winner weights in clockwise order from the button, and probabilities
+are proportional to those weights. After each hand the button advances to the
+next active seat. The small blind is validated as part of the schedule but
+does not affect this matched-contribution policy. There are no folds, raises,
+side pots or ties in the future policy. For actual settled hands with side
+pots or ties, supply the tournament's knockout attribution to
+`pe_bounty_apply` as described in [bounty transitions](bounty-transitions.md).
+
+Players eliminated together split the prize places occupied by that group
+equally. Fixed bounties pay the full victim balance immediately. Progressive
+bounties pay the specified cash fraction and transfer the remainder to the
+winner's balance. Remaining bounty balances have no terminal value. This policy
+does not model self-bounties or mystery draws. Conditional mystery reward
+moments can be computed separately with `pe_bounty_mystery_moments` when the
+caller supplies the eligible distribution.
+
+At the horizon, remaining stacks are valued with static ICM. A zero horizon
+therefore returns static ICM and zero bounty EV. Equal payouts for qualifying
+places represent satellite qualification value in the same currency units.
+The model does not infer a seat's eligibility or the value of a ticket. It
+does not solve for equilibrium or model discretionary future decisions.
+
+## Reproducible runs
+
+After building the `pe-fgs-future` target, run the following commands from the
+build directory. The first is a zero-horizon ICM baseline.
+
+```sh
+tools/pe-fgs-future --hands 0 --stacks 60,40 --payouts 100,0 --weights 3,1
+tools/pe-fgs-future --hands 1 --small-blinds 5 --big-blinds 10 --antes 0 \
+  --stacks 10,10 --payouts 100,0 --weights 3,1 \
+  --mode progressive --bounties 20,30 --cash-fraction 0.5
+tools/pe-fgs-future --hands 1 --small-blinds 5 --big-blinds 10 --antes 0 \
+  --stacks 10,10 --payouts 100,0 --weights 3,1 \
+  --mode progressive --bounties 20,30 --cash-fraction 0.5 \
+  --samples 50000 --seed 123 --max-nodes 100000
+```
+
+Without samples, the evaluator enumerates the finite tree exactly. With at
+least two samples it uses seeded Monte Carlo and reports the standard error of
+total EV. The node limit counts visited states, including terminal states and
+repeated samples. Exhausting it fails the evaluation. Compare runs with
+different `--hands` values to assess horizon sensitivity. The result is exact
+only for the declared finite policy when enumeration is used. It is an
+approximation of future tournament play in either mode.
