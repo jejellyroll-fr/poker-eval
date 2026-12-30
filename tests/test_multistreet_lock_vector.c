@@ -518,6 +518,13 @@ done:
     remove(path);
 }
 
+static int combo_action_legal(uint64_t key, uint16_t action,
+                              pe_combo_id_t combo, void *user)
+{
+    if (key != 103u || (user && combo == 0u)) return -1;
+    return !(action == 1u && combo == 1u);
+}
+
 static void check_combo_reset(pe_precision_mode_t precision)
 {
     const pe_storage_ops_t *store = pe_storage_ram_ops();
@@ -552,6 +559,28 @@ static void check_combo_reset(pe_precision_mode_t precision)
     {
         const double policy[] = {0.8, 0.2, 0.2, 0.8};
         const double invalid[] = {0.8, 0.2, 0.2, 0.7};
+        const double legal_policy[] = {0.8, 1.0, 0.2, 0.0};
+        const double *history = store->values_const(storage, first, PE_VALUES_REGRET, NULL);
+        double saved_history = history ? history[0] : 0.0;
+        CHECK(history && saved_history > 0.9, "seeded history");
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, policy, 4u,
+                  combo_action_legal, NULL) != 0, "illegal combo action accepted");
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, legal_policy, 4u,
+                  NULL, NULL) != 0, "missing legality check accepted");
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, legal_policy, 4u,
+                  combo_action_legal, &ctx) != 0, "unknown legality accepted");
+        history = store->values_const(storage, first, PE_VALUES_REGRET, NULL);
+        CHECK(history && history[0] == saved_history, "failed legality check reset history");
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, legal_policy, 4u,
+                  combo_action_legal, NULL) == 0, "legal per-combo lock rejected");
+        {
+            const double *v = store->values_const(storage, first, PE_VALUES_LOCKED, NULL);
+            CHECK(v && fabs(v[0] - 0.8) < 1e-3 && fabs(v[1] - 1.0) < 1e-3 &&
+                  fabs(v[2] - 0.2) < 1e-3 && fabs(v[3]) < 1e-3,
+                  "checked lock changed per-combo policy");
+        }
+        CHECK(pe_traversal_set_lock_and_reset_checked(&ctx, 103u, NULL, 0u,
+                  NULL, NULL) == 0, "checked unlock");
         CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, invalid, 4u) != 0,
               "invalid combo row accepted");
         CHECK(pe_traversal_set_lock_and_reset(&ctx, 103u, policy, 4u) == 0,
