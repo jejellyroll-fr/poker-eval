@@ -24,7 +24,16 @@ static int actor(const void *state, void *user)
 
 static uint16_t actions(const void *state, void *user)
 {
-    return actor(state, user) >= 0 ? 2u : 0u;
+    const pe_multiboard_hu_node_t *node = state;
+    const pe_multiboard_hu_t *ctx = user;
+    if (actor(state, user) < 0) return 0u;
+    if (node->stage == OPEN || node->stage == AFTER_CHECK) {
+        double remaining = ctx->rules.starting_stack - ctx->rules.ante;
+        if ((ctx->rules.limit == PE_MB_HU_PL && remaining > 2.0 * ctx->rules.ante) ||
+            (ctx->rules.limit == PE_MB_HU_FL && remaining > ctx->rules.fixed_raise))
+            return 1u;
+    }
+    return 2u;
 }
 
 static uint64_t key(const void *state, void *user)
@@ -43,7 +52,7 @@ static const void *action_child(const void *state, uint16_t action, void *user)
     const unsigned next[][2] = {{AFTER_CHECK, FACING_OPEN}, {CHECKED, FACING_DELAYED},
                                 {FOLD_OPEN, CALLED}, {FOLD_DELAYED, CALLED}};
     pe_multiboard_hu_t *ctx = user;
-    if (node->stage >= CHECKED || action > 1u) return NULL;
+    if (node->stage >= CHECKED || action >= actions(state, user)) return NULL;
     return &ctx->nodes[node->deal][next[node->stage][action]];
 }
 
@@ -53,7 +62,8 @@ static double probability(const void *state, uint64_t infoset, uint16_t action, 
     pe_multiboard_hu_t *ctx = user;
     int player = actor(state, user);
     (void)infoset;
-    if (player < 0 || action > 1u) return 0.0;
+    if (player < 0 || action >= actions(state, user)) return 0.0;
+    if (actions(state, user) == 1u) return 1.0;
     double p = ctx->probability[player][ctx->deals[node->deal].type[player]][node->stage >= FACING_OPEN];
     return action ? p : 1.0 - p;
 }
@@ -66,8 +76,8 @@ static double value(const void *state, int player, void *user)
     switch (node->stage) {
     case CHECKED: v = ctx->deals[node->deal].checked; break;
     case CALLED: v = ctx->deals[node->deal].called; break;
-    case FOLD_OPEN: v = ctx->ante; break;
-    case FOLD_DELAYED: v = -ctx->ante; break;
+    case FOLD_OPEN: v = ctx->rules.ante; break;
+    case FOLD_DELAYED: v = -ctx->rules.ante; break;
     default: return 0.0;
     }
     return player == 0 ? v : -v;
@@ -97,23 +107,36 @@ static int sample_chance(const void *state, pe_rng_t *rng, pe_chance_sample_t *s
 }
 
 int pe_multiboard_hu_init(pe_multiboard_hu_t *ctx, const pe_multiboard_hu_deal_t *deals,
-                          size_t count, double ante)
+                          size_t count, const pe_multiboard_hu_rules_t *rules)
 {
-    if (!ctx || !deals || !count || count > PE_MULTIBOARD_HU_MAX_DEALS ||
-        !pe_finite_double(ante) || !(ante > 0.0)) return -1;
+    pe_multiboard_hu_deal_t saved[PE_MULTIBOARD_HU_MAX_DEALS];
+    pe_multiboard_hu_rules_t declared;
+    if (!ctx || !deals || !rules || !count || count > PE_MULTIBOARD_HU_MAX_DEALS)
+        return -1;
+    declared = *rules;
+    if (declared.limit < PE_MB_HU_NL || declared.limit > PE_MB_HU_FL ||
+        !pe_finite_double(declared.ante) || !pe_finite_double(declared.starting_stack) ||
+        !pe_finite_double(declared.fixed_raise) || !(declared.ante > 0.0) ||
+        !(declared.starting_stack > declared.ante) ||
+        (declared.limit == PE_MB_HU_FL ? !(declared.fixed_raise > 0.0) : declared.fixed_raise != 0.0))
+        return -1;
     uint32_t total = 0;
     for (size_t i = 0; i < count; ++i) {
         if (deals[i].type[0] >= PE_MULTIBOARD_HU_MAX_TYPES ||
             deals[i].type[1] >= PE_MULTIBOARD_HU_MAX_TYPES || !deals[i].weight ||
             deals[i].weight > PE_MULTIBOARD_HU_MAX_WEIGHT - total ||
-            !pe_finite_double(deals[i].checked) || !pe_finite_double(deals[i].called)) return -1;
+            !pe_finite_double(deals[i].checked) || !pe_finite_double(deals[i].called) ||
+            deals[i].checked < -declared.ante || deals[i].checked > declared.ante ||
+            deals[i].called < -declared.starting_stack || deals[i].called > declared.starting_stack) return -1;
         for (size_t j = 0; j < i; ++j)
             if (deals[i].type[0] == deals[j].type[0] && deals[i].type[1] == deals[j].type[1]) return -1;
         total += deals[i].weight;
     }
+    memcpy(saved, deals, count * sizeof(*deals));
     memset(ctx, 0, sizeof(*ctx));
+    deals = saved;
     ctx->root.stage = CHANCE;
-    ctx->ante = ante;
+    ctx->rules = declared;
     ctx->outcome_count = total;
     uint32_t k = 0;
     for (size_t i = 0; i < count; ++i) {

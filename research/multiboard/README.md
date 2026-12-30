@@ -90,8 +90,11 @@ No equilibrium or full bomb-pot game-tree claim is made.
 
 `pe_multiboard_hu_init` exposes the same flop-only check/jam game through the
 existing external traversal port. Supply compatible private-type pairs, integer
-joint weights and conditional checked/called net chip values from a declared
-two-board settlement. The adapter does not generate boards or infer blockers.
+joint weights, conditional checked/called net chip values and declared NL, PL
+or FL rules with equal starting stacks and antes. The port validates payoff
+bounds and offers a jam only when the declared limit permits it. The native
+test uses a fixture generated from the independent board showdown oracle by
+`native_hu_fixture.py`. The adapter does not generate boards or infer blockers.
 Its information sets contain only the actor's type and public action history.
 The context must remain at its original address while the game is in use.
 

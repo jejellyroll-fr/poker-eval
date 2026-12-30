@@ -21,6 +21,12 @@ typedef struct {
     double called;
 } pe_multiboard_hu_deal_t;
 
+typedef enum { PE_MB_HU_NL, PE_MB_HU_PL, PE_MB_HU_FL } pe_multiboard_hu_limit_t;
+typedef struct {
+    pe_multiboard_hu_limit_t limit;
+    double ante, starting_stack, fixed_raise;
+} pe_multiboard_hu_rules_t;
+
 typedef struct { uint16_t deal; uint8_t stage; } pe_multiboard_hu_node_t;
 
 typedef struct {
@@ -29,7 +35,7 @@ typedef struct {
     pe_multiboard_hu_node_t root, nodes[PE_MULTIBOARD_HU_MAX_DEALS][8];
     uint16_t outcomes[PE_MULTIBOARD_HU_MAX_WEIGHT];
     uint32_t outcome_count;
-    double ante;
+    pe_multiboard_hu_rules_t rules;
     /* Probability of action 1 at opening/after-check (0) or facing a jam (1). */
     double probability[2][PE_MULTIBOARD_HU_MAX_TYPES][2];
 } pe_multiboard_hu_t;
@@ -39,7 +45,7 @@ typedef struct {
  * weights define the joint chance distribution. No hidden cards enter keys. */
 int pe_multiboard_hu_init(pe_multiboard_hu_t *context,
                           const pe_multiboard_hu_deal_t *deals,
-                          size_t count, double ante);
+                          size_t count, const pe_multiboard_hu_rules_t *rules);
 int pe_multiboard_hu_set_probability(pe_multiboard_hu_t *context, int player,
                                      int type, int facing, double probability);
 
