@@ -42,6 +42,25 @@ pe-river-preflight --model nlhe --combos 100 --bet 0.5 --bet 1
 pe-river-preflight --model plo4 --host-bytes 1048576 --locked-bytes 4096
 ```
 
+The CLI can also model asymmetric ranges, precision and a declared device
+allocation. For example, this models an Apple unified-memory budget.
+
+```sh
+pe-river-preflight --model nlhe --seat0-combos 100 --seat1-combos 80 \
+  --precision f32 --device metal --device-available 1 --unified 1 \
+  --host-bytes 17179869184 --thread-bytes 8589934592 \
+  --device-extra-bytes 8589934592 --shared-bytes 8589934592
+```
+
+`--device-available` is a caller declaration. The command performs no GPU
+probe or allocation. The `budgeted_host_bytes` field includes device
+allocations when unified memory is selected, less the declared shared portion.
+For separate memory, `--device-bytes` sets the device budget independently.
+The byte options accept `18446744073709551615` for an unknown allocation.
+Use `--traversal sampled` to obtain an indeterminate verdict for unknown
+sampled-tree growth. Mixed precision likewise remains indeterminate.
+The JSON records the requested axes and both range widths.
+
 The exit code is 0 for fits, 2 for exceeds, 3 for indeterminate and 1 for invalid
 arguments. The tests independently count two small trees, compare estimated
 storage with storage counters and print process peak RSS separately. RSS is a

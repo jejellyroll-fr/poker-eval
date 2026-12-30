@@ -1912,6 +1912,17 @@ add_poker_test(test_pe_storage_port)
 add_poker_test(test_pe_estimate)
 add_poker_test(test_river_preflight)
 set_tests_properties(test_river_preflight PROPERTIES LABELS "solver;memory")
+if(TARGET pe-river-preflight)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_river_preflight_cli
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/tests/test_river_preflight_cli.py
+                $<TARGET_FILE:pe-river-preflight>)
+        set_tests_properties(pe_river_preflight_cli PROPERTIES
+            LABELS "solver;cli;memory;preflight;iss784" TIMEOUT 120)
+    endif()
+endif()
 add_poker_test(test_pe_solver_cluster)
 add_poker_test(test_pe_range)
 add_poker_test(test_mpf_ranges)
