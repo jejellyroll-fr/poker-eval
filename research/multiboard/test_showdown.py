@@ -2,8 +2,8 @@ import unittest
 import json
 from pathlib import Path
 
-from settlement import ModelError
-from showdown import five_score, hand_score, showdown
+from settlement import ModelError, settle_hilo_pots
+from showdown import five_score, hand_score, plo8_low_score, showdown
 
 DECK = [r + s for r in "23456789TJQKA" for s in "cdhs"]
 
@@ -56,6 +56,34 @@ class ShowdownTests(unittest.TestCase):
         result = showdown(**data)
         self.assertEqual(result["awards"], [220, 40, 30, 0, 0, 90])
         self.assertEqual(sum(result["awards"]), sum(data["contributions"]))
+
+    def test_plo8_high_and_low_winners_are_independent(self):
+        private = [["Ac", "5c", "8h", "9h"], ["Kh", "Kc", "Qs", "Qh"]]
+        boards = [["2c", "3d", "4h", "Ks", "Kd"], ["2d", "3c", "8s", "Js", "Jh"]]
+        result = showdown(DECK, private, [], boards, [11, 11], [], 0, "plo4_hilo8")
+        # Kings make quads on board one and two pair on board two.
+        # A5 makes a wheel and an eight-low respectively. High gets each odd chip.
+        self.assertEqual(result["pots"][0]["winners"], [[1], [1]])
+        self.assertEqual(result["pots"][0]["low_winners"], [[0], [0]])
+        self.assertEqual(result["awards"], [10, 12])
+        self.assertEqual(plo8_low_score(private[0], boards[0]), (5, 4, 3, 2, 1))
+        self.assertIsNone(plo8_low_score(["As", "Ks", "Qh", "Jc"],
+                                        ["2c", "3d", "4h", "5s", "6d"]))
+
+    def test_quartering_no_low_and_odd_chips(self):
+        pots = [{"amount": 22, "eligible": [0, 1], "winners": [[0], [1]],
+                 "low_winners": [[0, 1], []]}]
+        self.assertEqual(settle_hilo_pots(2, 0, 2, pots), [8, 14])
+        pots[0]["low_winners"] = [[2], []]
+        with self.assertRaises(ModelError):
+            settle_hilo_pots(2, 0, 2, pots)
+
+    def test_hilo_side_pots_have_separate_eligibility(self):
+        pots = [{"amount": 30, "eligible": [0, 1, 2], "winners": [[0], [2]],
+                 "low_winners": [[1], [1]]},
+                {"amount": 20, "eligible": [1, 2], "winners": [[2], [2]],
+                 "low_winners": [[1], []]}]
+        self.assertEqual(settle_hilo_pots(3, 0, 2, pots), [8, 19, 23])
 
 
 if __name__ == "__main__":

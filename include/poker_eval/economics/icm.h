@@ -38,6 +38,14 @@ typedef struct {
 /* Calculate ICM (Malmuth-Harville model) */
 int pe_icm_calculate(const icm_input_t *input, icm_result_t *result);
 
+/* Probability of finishing in any of the top `seats` positions under ICM.
+ * Stacks must be positive. Writes num_players probabilities on success.
+ * Qualification is measured in seats (0-1), independent of ticket value.
+ * Uses the same exact recursion and cost limits as pe_icm_calculate. */
+/* Up to 21 paid seats are supported, or all players qualify directly. */
+int pe_icm_satellite_qualification(const double *stacks, int num_players,
+                                   int seats, double *probabilities);
+
 /* Calculate ICM chop for a tournament deal */
 /* Returns 0 on success */
 int pe_icm_chop(const icm_input_t *input, double *out_payouts);

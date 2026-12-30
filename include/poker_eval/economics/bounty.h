@@ -3,6 +3,7 @@
 #define POKER_EVAL_ECONOMICS_BOUNTY_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifndef ICM_MAX_PLAYERS
 #define ICM_MAX_PLAYERS 23
@@ -55,6 +56,24 @@ typedef struct {
  * squared currency units respectively. Outputs are unchanged on failure. */
 int pe_bounty_mystery_moments(const pe_bounty_outcome_t *outcomes, size_t count,
                              double *mean, double *variance);
+
+/* A room-specific distribution for a particular event and recipient. The
+ * eligibility mask is part of the event state. Outcome storage remains owned
+ * by the caller. */
+typedef struct {
+    uint64_t event_state;
+    uint32_t eligible_mask;
+    int recipient;
+    const pe_bounty_outcome_t *outcomes;
+    size_t count;
+} pe_bounty_conditional_distribution_t;
+
+/* Resolve exactly one matching event/recipient distribution. Missing,
+ * ambiguous, ineligible or inconsistent states fail without changing outputs. */
+int pe_bounty_mystery_conditional(
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t event_state, uint32_t eligible_mask, int num_players, int recipient,
+    double *mean, double *variance);
 
 #ifdef __cplusplus
 }

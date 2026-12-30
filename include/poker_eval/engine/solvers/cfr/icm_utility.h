@@ -23,6 +23,9 @@ int pe_cfr_icm_context_init(pe_cfr_icm_context_t *context,
                             const double *payouts,
                             int num_payouts);
 
+/* Initialize the same utility port in qualification units, one per seat. */
+int pe_cfr_satellite_context_init(pe_cfr_icm_context_t *context, int seats);
+
 /* Utility callback suitable for pe_cfr_utility_config_t.utility_fn. */
 double pe_cfr_icm_utility(const int32_t *final_stacks,
                           int num_players,

@@ -935,6 +935,8 @@ add_poker_test(test_cfr_multiway)
 add_poker_test(test_cfr_icm_utility)
 add_poker_test(test_cfr_tournament_utility)
 set_tests_properties(test_cfr_tournament_utility PROPERTIES LABELS "engine;cfr;economics;issue533")
+add_poker_test(test_multiboard_hu_port)
+set_tests_properties(test_multiboard_hu_port PROPERTIES LABELS "solver;multiboard;issue532")
 set_tests_properties(test_cfr_icm_utility PROPERTIES LABELS "engine;cfr;icm;feat17")
 add_poker_test(test_board_canonical)
 set_tests_properties(test_board_canonical PROPERTIES LABELS "engine;cfr;canonicalize")
@@ -2033,6 +2035,22 @@ set_tests_properties(test_multistreet_lock_vector PROPERTIES LABELS "solver;solv
 set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
 set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME test_multistreet_exhaustive_control
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_789_CONTROL_NATIVE=$<TARGET_FILE:test_multistreet_lock_vector>"
+            "${Python3_EXECUTABLE}" -m unittest tests.test_multistreet_exhaustive_control)
+    set_tests_properties(test_multistreet_exhaustive_control PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;node-lock;iss789" TIMEOUT 180)
+    add_test(NAME test_plo4_native_report
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_789_NATIVE=$<TARGET_FILE:test_plo4_multistreet_abc>"
+            "${Python3_EXECUTABLE}" -m unittest tests.test_plo4_native_report)
+    set_tests_properties(test_plo4_native_report PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;plo4;node-lock;iss789" TIMEOUT 180)
+endif()
 set_tests_properties(test_vector_combo_wide PROPERTIES LABELS "solver;solver-v3;vec02;combo-width" TIMEOUT 120)
 set_tests_properties(test_pe_vector_cfr PROPERTIES LABELS "solver;solver-v3;vec03;vec08")
 

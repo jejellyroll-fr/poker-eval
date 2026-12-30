@@ -36,6 +36,20 @@ knockout and returns its mean and variance. It does not infer eligibility,
 hidden rewards or how multiple rewards are correlated. Prize EV, qualification
 utility and future bounty value remain separate from these immediate amounts.
 
+`pe_bounty_mystery_conditional` resolves a caller-supplied distribution by
+event state, recipient and eligibility mask. Missing, duplicate or inconsistent
+entries fail. The caller defines the event states and any correlation between
+simultaneous rewards. No room-specific reward schedule is assumed.
+
+`pe_icm_satellite_qualification` returns each positive-stack player's
+probability of earning one of the specified seats. For CFR, initialize the
+existing utility context with `pe_cfr_satellite_context_init` and install it
+with `pe_cfr_set_icm_utility`. Utilities are in qualification units. The ICM
+recursion has the same factorial cost as the standard calculator. The CFR
+adapter assigns already-busted players remaining payouts in input order, so
+simultaneous eliminations requiring a different placement must be settled by
+the caller before using it.
+
 Run the bounded hand-computed examples with
 `ctest --test-dir build -R test_bounty_transition --output-on-failure` after
 building `test_bounty_transition`. The bounded policy simulation is documented
@@ -59,3 +73,6 @@ rejected at creation. Unknown stacks and failed stack retrieval cause the
 solver and policy evaluation to fail. The adapter supports at most the CFR
 player limit. Exact ICM evaluation is limited to eight surviving stacks to
 bound recursive work.
+
+Satellite qualification rejects more than 21 paid seats unless every player qualifies.
+Conditional rows for the same event must agree on eligibility.

@@ -183,7 +183,7 @@ done:
     return rc;
 }
 
-static int snapshot(const pe_storage_ops_t *store, void *storage, uint64_t k, double out[8])
+static int vector_snapshot(const pe_storage_ops_t *store, void *storage, uint64_t k, double out[8])
 {
     pe_infoset_id_t id=store->find(storage,k);
     if (id==PE_INFOSET_ID_INVALID) return -1;
@@ -238,34 +238,34 @@ static void check_lifecycle(pe_vector_game_t game)
     }
     CHECK(set_locks(store,base,.5,.5)==0,"baseline locks");
     CHECK(solve_iterations(game,store,base,1,8)==0,"baseline solve");
-    CHECK(snapshot(store,base,root,before)==0,"baseline snapshot");
+    CHECK(vector_snapshot(store,base,root,before)==0,"baseline snapshot");
     CHECK(persist->save(NULL,&target,&config,store,base,8)==0,"baseline save");
     CHECK(persist->load(NULL,&source,&config,store,scenario,&iteration)==0 && iteration==8,
           "isolated scenario load");
     CHECK(set_locks(store,scenario,.8,.2)==0,"scenario locks");
-    CHECK(snapshot(store,scenario,root,after)==0,"ancestor snapshot");
+    CHECK(vector_snapshot(store,scenario,root,after)==0,"ancestor snapshot");
     {
         pe_vector_game_t river_game=game;
         river_game.root=&nodes[river-1];
         CHECK(iterate_game(river_game,store,scenario,9)==0,"river-only iteration");
-        CHECK(snapshot(store,scenario,root,other)==0 &&
+        CHECK(vector_snapshot(store,scenario,root,other)==0 &&
               memcmp(after,other,sizeof(after))==0,"river-only changed root");
     }
     reset_history(store,scenario);
     CHECK(set_locks(store,fresh,.8,.2)==0,"clean locks");
     CHECK(solve_iterations(game,store,scenario,1,8)==0 &&
           solve_iterations(game,store,fresh,1,8)==0,"flop re-solve and clean solve");
-    CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,fresh,root,other)==0 &&
+    CHECK(vector_snapshot(store,scenario,root,after)==0 && vector_snapshot(store,fresh,root,other)==0 &&
           memcmp(after,other,sizeof(after))==0,"clean rerun differs");
     CHECK(fabs(after[0])+fabs(after[1])+fabs(after[2])+fabs(after[3])>1e-12,
           "unlocked root did not update");
     CHECK(fabs(before[0]-after[0])+fabs(before[1]-after[1])+
           fabs(before[2]-after[2])+fabs(before[3]-after[3])>1e-8,
           "changed lock did not propagate to root regrets");
-    CHECK(snapshot(store,base,root,after)==0 && memcmp(before,after,sizeof(before))==0,
+    CHECK(vector_snapshot(store,base,root,after)==0 && memcmp(before,after,sizeof(before))==0,
           "baseline changed");
     for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
-        CHECK(snapshot(store,scenario,(uint64_t)i+1,after)==0,"locked snapshot");
+        CHECK(vector_snapshot(store,scenario,(uint64_t)i+1,after)==0,"locked snapshot");
         for (int k=0;k<4;++k) CHECK(fabs(after[k])<1e-12,"locked regret");
     }
     CHECK(persist->save(NULL,&target,&config,store,scenario,8)==0,"scenario save");
@@ -273,11 +273,11 @@ static void check_lifecycle(pe_vector_game_t game)
           "scenario reload");
     CHECK(iterate_game(game,store,scenario,9)==0 &&
           iterate_game(game,store,restored,9)==0,"resume iteration");
-    CHECK(snapshot(store,scenario,root,after)==0 && snapshot(store,restored,root,other)==0 &&
+    CHECK(vector_snapshot(store,scenario,root,after)==0 && vector_snapshot(store,restored,root,other)==0 &&
           memcmp(after,other,sizeof(after))==0,"resumed root differs");
     for (int i=0;i<used;++i) if (nodes[i].kind==0) {
         uint64_t k=(uint64_t)i+1;
-        CHECK(snapshot(store,scenario,k,after)==0 && snapshot(store,restored,k,other)==0 &&
+        CHECK(vector_snapshot(store,scenario,k,after)==0 && vector_snapshot(store,restored,k,other)==0 &&
               memcmp(after,other,sizeof(after))==0,"resumed information set differs");
     }
     {
@@ -291,7 +291,7 @@ static void check_lifecycle(pe_vector_game_t game)
             CHECK(ops->begin_iteration(&ctx,10)==0 && ops->run_iteration(&ctx,&batch)!=0,
                   "terminal failure ignored");
             fail_terminal=0;
-            CHECK(snapshot(store,scenario,root,other)==0 && snapshot(store,restored,root,after)==0 &&
+            CHECK(vector_snapshot(store,scenario,root,other)==0 && vector_snapshot(store,restored,root,after)==0 &&
                   memcmp(after,other,sizeof(after))==0,"partial updates applied");
         }
         pe_update_batch_destroy(&batch);
@@ -351,18 +351,18 @@ static void check_solver_lifecycle(pe_vector_game_t game)
     CHECK(set_locks(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),.5,.5)==0,
           "native baseline lock");
     CHECK(pe_solver_run(base)==PE_SOLVER_OK,"native baseline solve");
-    CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,before)==0,
+    CHECK(vector_snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,before)==0,
           "native baseline snapshot");
     CHECK(set_locks(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),.8,.2)==0,
           "native scenario lock");
     CHECK(pe_solver_run(scenario)==PE_SOLVER_OK,"native scenario solve");
-    CHECK(snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),root,after)==0,
+    CHECK(vector_snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),root,after)==0,
           "native scenario snapshot");
     CHECK(fabs(before[0]-after[0])+fabs(before[1]-after[1])+
           fabs(before[2]-after[2])+fabs(before[3]-after[3])>1e-8,
           "native lock did not propagate to root");
     for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].target) {
-        CHECK(snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),
+        CHECK(vector_snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),
                        (uint64_t)i+1,other)==0,"native locked snapshot");
         for (int k=0;k<4;++k) CHECK(fabs(other[k])<1e-12,"native locked regret");
     }
@@ -379,8 +379,8 @@ static void check_solver_lifecycle(pe_vector_game_t game)
           "native resumed and fresh solve");
     for (int i=0;i<used;++i) if (nodes[i].kind==0) {
         uint64_t k=(uint64_t)i+1;
-        CHECK(snapshot(pe_solver_get_storage(resumed),pe_solver_get_storage_instance(resumed),k,after)==0 &&
-              snapshot(pe_solver_get_storage(fresh),pe_solver_get_storage_instance(fresh),k,other)==0 &&
+        CHECK(vector_snapshot(pe_solver_get_storage(resumed),pe_solver_get_storage_instance(resumed),k,after)==0 &&
+              vector_snapshot(pe_solver_get_storage(fresh),pe_solver_get_storage_instance(fresh),k,other)==0 &&
               memcmp(after,other,sizeof(after))==0,"native resumed state differs");
     }
     failed=pe_solver_create(&cfg,&deps);
@@ -396,12 +396,12 @@ static void check_solver_lifecycle(pe_vector_game_t game)
               "failed native iteration advanced");
         for (int i=0;i<used;++i) if (nodes[i].kind==0) {
             uint64_t k=(uint64_t)i+1;
-            CHECK(snapshot(pe_solver_get_storage(failed),pe_solver_get_storage_instance(failed),k,after)==0 &&
-                  snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),k,other)==0 &&
+            CHECK(vector_snapshot(pe_solver_get_storage(failed),pe_solver_get_storage_instance(failed),k,after)==0 &&
+                  vector_snapshot(pe_solver_get_storage(scenario),pe_solver_get_storage_instance(scenario),k,other)==0 &&
                   memcmp(after,other,sizeof(after))==0,"failed native iteration changed state");
         }
     }
-    CHECK(snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,after)==0 &&
+    CHECK(vector_snapshot(pe_solver_get_storage(base),pe_solver_get_storage_instance(base),root,after)==0 &&
           memcmp(before,after,sizeof(before))==0,"native baseline changed");
     {
         pe_solver_t *converged;
