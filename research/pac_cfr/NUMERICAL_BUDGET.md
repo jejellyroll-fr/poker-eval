@@ -44,3 +44,5 @@ and budget boundaries. The reference supplies a method for #355 and #627
 experiments. Actual backend certification still requires the kernel's operation
 trace, its arithmetic mode, measured outputs and an independent FP64 or exact
 reference. No production default or backend capability is changed.
+
+Python float inputs are interpreted as their exact binary values. Decimal strings and Fraction inputs retain their exact declared rational values. Non-finite floats are rejected.

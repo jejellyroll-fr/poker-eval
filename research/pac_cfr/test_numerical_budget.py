@@ -14,6 +14,17 @@ def f32(value):
 
 
 class NumericalBudgetTests(unittest.TestCase):
+    def test_float_inputs_preserve_binary_values(self):
+        a, b = 0.1, -0.10000000000000002
+        self.assertEqual(Interval.point(a).low, Fraction.from_float(a))
+        self.assertNotEqual(Interval.point(a).low, Fraction("0.1"))
+        bound = sum_budget([Interval.point(a), Interval.point(b)], F64, order="sequential")
+        self.assertTrue(bound.contains(a + b))
+        self.assertEqual(Interval.point("0.1").low, Fraction(1, 10))
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                Interval.point(value)
+
     def test_predeclared_budgets_and_cancellation(self):
         positive, cancellation = fixture_report()["cases"]
         self.assertTrue(positive["observation_in_bound"])

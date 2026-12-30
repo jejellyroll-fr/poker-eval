@@ -6,6 +6,7 @@ flush-to-zero or an unspecified parallel reduction.
 """
 from dataclasses import dataclass
 from fractions import Fraction
+from math import isfinite
 
 from .local_regret_bound import number
 
@@ -15,7 +16,13 @@ def power_of_two(exponent):
 
 
 def exact_number(value):
-    return value if isinstance(value, Fraction) else number(value)
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, float):
+        if not isfinite(value):
+            raise ValueError("non-finite input")
+        return Fraction.from_float(value)
+    return number(value)
 
 
 @dataclass(frozen=True)
