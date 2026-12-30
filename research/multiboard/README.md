@@ -123,8 +123,29 @@ The context must remain at its original address while the game is in use.
 
 `test_multiboard_hu_port` compares native exact best responses for both seats
 with independent pure-policy enumeration and exercises sampled traversal.
-This port covers the bounded HU flop game. General multiway and multi-street
-solver integration remain open.
+This port covers the bounded HU flop game. The multiway port below covers
+three to six seats. Multi-street solver integration remains open.
+
+## Native multiway flop port
+
+`pe_mb_multi_create` builds a bounded check/jam, fold/call tree from explicit
+joint private types and weights. It supports NL, PL and FL restrictions,
+unequal stacks and capped antes. The caller supplies board settlement awards,
+including side pots and refunds. Public histories and the acting seat's private
+type define information sets. Future cards are never exposed to the policy.
+The context is immutable after creation and reports its memory footprint.
+
+The port allows at most six seats, eight supplied deals, sixteen types per
+seat, 4,096 elementary chance outcomes and 1,024 public tree nodes. It stops
+after the flop betting round and settles the supplied boards. The caller must
+validate card compatibility and public flop consistency before supplying deals.
+
+`test_multiboard_multiway_port` compares native exact per-seat best responses
+with the Python smoke oracle for three, five and six seats and exercises
+sampled traversal. Regenerate or check the oracle tables with
+`python3 research/multiboard/native_multiway_fixture.py [--check]`.
+The native test also checks betting limits and short calls. These bounded
+checks do not certify a multi-street equilibrium.
 
 ## Multiway smoke
 

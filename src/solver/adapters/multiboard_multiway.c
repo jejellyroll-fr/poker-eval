@@ -1,0 +1,233 @@
+#include <poker_eval/solver/pe_multiboard_multiway.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../domain/finite_double.h"
+
+#define MAX_NODES PE_MB_MULTI_MAX_NODES
+#define MAX_CHIPS INT64_C(1000000000000)
+typedef struct {
+    int64_t contribution[PE_MB_MULTI_MAX_PLAYERS], target;
+    unsigned folded, pending;
+    int last;
+    uint64_t history;
+} betting_t;
+typedef struct {
+    int actor, actions, child[2];
+    uint64_t history;
+    double probability[PE_MB_MULTI_MAX_TYPES];
+} node_t;
+typedef struct { uint16_t deal, node; } cursor_t;
+struct pe_mb_multi_context {
+    pe_external_game_t game;
+    pe_mb_multi_rules_t rules;
+    pe_mb_multi_deal_t deals[PE_MB_MULTI_MAX_DEALS];
+    size_t count;
+    uint32_t outcome_count;
+    uint16_t outcomes[PE_MB_MULTI_MAX_WEIGHT];
+    int nodes;
+    node_t tree[MAX_NODES];
+    cursor_t root, cursors[PE_MB_MULTI_MAX_DEALS][MAX_NODES];
+    double values[PE_MB_MULTI_MAX_DEALS][MAX_NODES][PE_MB_MULTI_MAX_PLAYERS];
+};
+
+static int bits(unsigned mask)
+{
+    int n = 0;
+    while (mask) { mask &= mask - 1u; ++n; }
+    return n;
+}
+static int next_actor(unsigned mask, int last, int n)
+{
+    for (int d = 1; d <= n; ++d) {
+        int p = (last + d) % n;
+        if (mask & (1u << p)) return p;
+    }
+    return -1;
+}
+
+static int build(pe_mb_multi_context_t *ctx, betting_t state,
+                 pe_mb_multi_settle_fn settle, void *settle_user,
+                 pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    int n = ctx->rules.players;
+    if (ctx->nodes >= MAX_NODES) return -1;
+    int index = ctx->nodes++;
+    node_t *node = &ctx->tree[index];
+    node->history = state.history;
+    node->actor = -1;
+    if (!state.pending || n - bits(state.folded) == 1) {
+        int64_t pot = 0;
+        for (int p = 0; p < n; ++p) pot += state.contribution[p];
+        for (size_t d = 0; d < ctx->count; ++d) {
+            double awards[PE_MB_MULTI_MAX_PLAYERS] = {0}, sum = 0;
+            if (settle(d, state.contribution, state.folded, awards, settle_user)) return -1;
+            for (int p = 0; p < n; ++p) {
+                if (!pe_finite_double(awards[p]) || awards[p] < 0 ||
+                    ((state.folded & (1u << p)) && awards[p] > 0)) return -1;
+                sum += awards[p];
+                ctx->values[d][index][p] = awards[p] - (double)state.contribution[p];
+            }
+            if (!pe_finite_double(sum) || fabs(sum - (double)pot) > 1e-7 + 1e-12 * (double)pot)
+                return -1;
+        }
+        return index;
+    }
+    int actor = next_actor(state.pending, state.last, n);
+    if (actor < 0) return -1;
+    int64_t pot = 0, remaining = ctx->rules.stacks[actor] - state.contribution[actor];
+    for (int p = 0; p < n; ++p) pot += state.contribution[p];
+    node->actor = actor;
+    node->actions = 2;
+    if (!state.target && ((ctx->rules.limit == PE_MB_MULTI_PL && remaining > pot) ||
+        (ctx->rules.limit == PE_MB_MULTI_FL && remaining > ctx->rules.fixed_raise)))
+        node->actions = 1;
+    for (int t = 0; t < PE_MB_MULTI_MAX_TYPES; ++t) node->probability[t] = -1;
+    if (node->actions == 2) for (size_t d = 0; d < ctx->count; ++d) {
+        uint8_t t = ctx->deals[d].type[actor];
+        if (node->probability[t] < 0) {
+            double p = policy ? policy(actor, t, state.history, policy_user) : 0.5;
+            if (!pe_finite_double(p) || p < 0 || p > 1) return -1;
+            node->probability[t] = p;
+        }
+    }
+    for (int a = 0; a < node->actions; ++a) {
+        betting_t next = state;
+        next.pending &= ~(1u << actor);
+        next.last = actor;
+        next.history = (state.history << 1) | (unsigned)a;
+        if (state.target) {
+            if (!a) next.folded |= 1u << actor;
+            else {
+                int64_t owed = state.target - (state.contribution[actor] - ctx->rules.ante);
+                next.contribution[actor] += owed < remaining ? owed : remaining;
+            }
+        } else if (a) {
+            next.contribution[actor] += remaining;
+            next.target = remaining;
+            next.pending = 0;
+            for (int p = 0; p < n; ++p)
+                if (p != actor && !(next.folded & (1u << p)) &&
+                    next.contribution[p] < ctx->rules.stacks[p] &&
+                    next.contribution[p] - ctx->rules.ante < next.target)
+                    next.pending |= 1u << p;
+        }
+        int child = build(ctx, next, settle, settle_user, policy, policy_user);
+        if (child < 0) return -1;
+        node->child[a] = child;
+    }
+    return index;
+}
+
+static int is_terminal(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    return s != &c->root && c->tree[((const cursor_t *)s)->node].actor < 0;
+}
+static int actor(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    return s == &c->root ? -1 : c->tree[((const cursor_t *)s)->node].actor;
+}
+static uint16_t actions(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    return s == &c->root ? 0u : (uint16_t)c->tree[((const cursor_t *)s)->node].actions;
+}
+static uint64_t infoset(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    const cursor_t *v = s;
+    int p = actor(s, u);
+    return p < 0 ? 0 : (c->tree[v->node].history << 8) | ((uint64_t)p << 4) | c->deals[v->deal].type[p];
+}
+static const void *apply(const void *s, uint16_t a, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    const cursor_t *v = s;
+    if (s == &c->root || a >= actions(s, u)) return NULL;
+    return &c->cursors[v->deal][c->tree[v->node].child[a]];
+}
+static double probability(const void *s, uint64_t key, uint16_t a, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    const cursor_t *v = s;
+    int p = actor(s, u);
+    (void)key;
+    if (p < 0 || a >= actions(s, u)) return 0;
+    if (actions(s, u) == 1) return 1;
+    double q = c->tree[v->node].probability[c->deals[v->deal].type[p]];
+    return a ? q : 1 - q;
+}
+static double value(const void *s, int p, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    const cursor_t *v = s;
+    return c->values[v->deal][v->node][p];
+}
+static uint32_t chance_count(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    return s == &c->root ? c->outcome_count : 0;
+}
+static const void *chance_child(const void *s, int i, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    if (s != &c->root || i < 0 || (uint32_t)i >= c->outcome_count) return NULL;
+    return &c->cursors[c->outcomes[i]][0];
+}
+static int sample(const void *s, pe_rng_t *rng, pe_chance_sample_t *out, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    if (!rng || !out) return -1;
+    if (s != &c->root) return 1;
+    out->outcome = (int)pe_rng_below(rng, c->outcome_count);
+    out->importance_ratio = 1;
+    return 0;
+}
+static size_t footprint(void *u) { (void)u; return sizeof(pe_mb_multi_context_t); }
+
+pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
+    const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
+    void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    if (!r || !deals || !settle || !count || count > PE_MB_MULTI_MAX_DEALS ||
+        r->players < 3 || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
+        r->button >= r->players || r->ante <= 0 || r->ante > MAX_CHIPS ||
+        r->limit < PE_MB_MULTI_NL || r->limit > PE_MB_MULTI_FL ||
+        (r->limit == PE_MB_MULTI_FL ? r->fixed_raise <= 0 || r->fixed_raise > MAX_CHIPS : r->fixed_raise != 0)) return NULL;
+    betting_t initial = {0};
+    initial.last = r->button; initial.history = 1;
+    for (int p = 0; p < r->players; ++p) {
+        if (r->stacks[p] <= 0 || r->stacks[p] > MAX_CHIPS) return NULL;
+        initial.contribution[p] = r->stacks[p] < r->ante ? r->stacks[p] : r->ante;
+        if (r->stacks[p] > r->ante) initial.pending |= 1u << p;
+    }
+    if (bits(initial.pending) < 2) initial.pending = 0;
+    uint32_t total = 0;
+    for (size_t d = 0; d < count; ++d) {
+        if (!deals[d].weight || deals[d].weight > PE_MB_MULTI_MAX_WEIGHT - total) return NULL;
+        total += deals[d].weight;
+        for (int p = 0; p < r->players; ++p) if (deals[d].type[p] >= PE_MB_MULTI_MAX_TYPES) return NULL;
+    }
+    pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
+    if (!c) return NULL;
+    c->rules = *r; c->count = count; c->outcome_count = total;
+    memcpy(c->deals, deals, count * sizeof(*deals));
+    if (build(c, initial, settle, settle_user, policy, policy_user) != 0) { free(c); return NULL; }
+    uint32_t k = 0;
+    for (size_t d = 0; d < count; ++d) {
+        for (int i = 0; i < c->nodes; ++i) { c->cursors[d][i].deal = (uint16_t)d; c->cursors[d][i].node = (uint16_t)i; }
+        for (uint32_t w = 0; w < deals[d].weight; ++w) c->outcomes[k++] = (uint16_t)d;
+    }
+    c->game.root = &c->root; c->game.user = c; c->game.player_count = (uint8_t)r->players;
+    c->game.is_terminal = is_terminal; c->game.acting_player = actor;
+    c->game.action_count = actions; c->game.infoset_key = infoset; c->game.apply_action = apply;
+    c->game.action_probability = probability; c->game.terminal_value = value;
+    c->game.sample_chance_with_user = sample; c->game.apply_chance = chance_child;
+    c->game.chance_outcome_count = chance_count;
+    c->game.footprint_bytes = footprint;
+    return c;
+}
+const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
+void pe_mb_multi_destroy(pe_mb_multi_context_t *c) { free(c); }
