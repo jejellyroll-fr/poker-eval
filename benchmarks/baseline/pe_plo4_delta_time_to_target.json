@@ -1,0 +1,1911 @@
+{
+  "schema": "pe-plo4-delta-time-target/v1",
+  "issue": 354,
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3"
+  },
+  "checkpoints": [
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "repeats": 3,
+  "timing": "fresh process wall time including exact post-solve BR",
+  "certification": "experimental delta training; no independent game certificate",
+  "cases": [
+    {
+      "preset": "cfr+",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 1.7452916659822222,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.0676018749945797,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.10564933301066048,
+              "exploitability_mbb_per_game": 408.87779407997726
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.18311524999444373,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.34157062499434687,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.047420459013665095,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.06626983298338018,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.11317995897843502,
+              "exploitability_mbb_per_game": 408.8777940799774
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.19229537498904392,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.3406787920102943,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.04730524998740293,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.07656766701256856,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.11088204200495966,
+              "exploitability_mbb_per_game": 408.87779407997726
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.18447141701471992,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.3397667499957606,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.04715995898004621,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.07466099999146536,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.11784312498639338,
+              "exploitability_mbb_per_game": 408.8777940799774
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.17912845901446417,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.35312908299965784,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.055250000004889444,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.07993583401548676,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.10214879200793803,
+              "exploitability_mbb_per_game": 408.87779407997726
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.14851158400415443,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.2698312909924425,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.059403040999313816,
+              "exploitability_mbb_per_game": 869.9062066608732
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.06571595798595808,
+              "exploitability_mbb_per_game": 665.9550107451921
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.09150470900931396,
+              "exploitability_mbb_per_game": 408.8777940799774
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.14791729199350812,
+              "exploitability_mbb_per_game": 228.45372063895306
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.26992254101787694,
+              "exploitability_mbb_per_game": 78.51902934238817
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 1.7452916659822222,
+                "exploitability_mbb_per_game": 869.9062066608732
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.04730524998740293,
+                "exploitability_mbb_per_game": 869.9062066608732
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.055250000004889444,
+                "exploitability_mbb_per_game": 869.9062066608732
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.055250000004889444
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.047420459013665095,
+                "exploitability_mbb_per_game": 869.9062066608732
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.04715995898004621,
+                "exploitability_mbb_per_game": 869.9062066608732
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.059403040999313816,
+                "exploitability_mbb_per_game": 869.9062066608732
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.047420459013665095
+          },
+          "median_speedup": 1.165108924588185
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.10564933301066048,
+                "exploitability_mbb_per_game": 408.87779407997726
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.11088204200495966,
+                "exploitability_mbb_per_game": 408.87779407997726
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.10214879200793803,
+                "exploitability_mbb_per_game": 408.87779407997726
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.10564933301066048
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.11317995897843502,
+                "exploitability_mbb_per_game": 408.8777940799774
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.11784312498639338,
+                "exploitability_mbb_per_game": 408.8777940799774
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.09150470900931396,
+                "exploitability_mbb_per_game": 408.8777940799774
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.11317995897843502
+          },
+          "median_speedup": 0.9334632559001952
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.18311524999444373,
+                "exploitability_mbb_per_game": 228.45372063895306
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.18447141701471992,
+                "exploitability_mbb_per_game": 228.45372063895306
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.14851158400415443,
+                "exploitability_mbb_per_game": 228.45372063895306
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.18311524999444373
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.19229537498904392,
+                "exploitability_mbb_per_game": 228.45372063895306
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.17912845901446417,
+                "exploitability_mbb_per_game": 228.45372063895306
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.14791729199350812,
+                "exploitability_mbb_per_game": 228.45372063895306
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.17912845901446417
+          },
+          "median_speedup": 1.0222566028977988
+        }
+      ]
+    },
+    {
+      "preset": "cfr+",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.15749537499505095,
+              "exploitability_mbb_per_game": 849.6044796700658
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.23971458300366066,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3792482090066187,
+              "exploitability_mbb_per_game": 413.5064299337729
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.6695270829950459,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.1188783750112634,
+              "exploitability_mbb_per_game": 83.2785689189844
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.17017741600284353,
+              "exploitability_mbb_per_game": 849.6044796700656
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.23191033297916874,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.4030750830133911,
+              "exploitability_mbb_per_game": 413.50642993377295
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.6436877500091214,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.0119953750108834,
+              "exploitability_mbb_per_game": 83.27856891898439
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.14033508399734274,
+              "exploitability_mbb_per_game": 849.6044796700658
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.1961801249999553,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3159485000069253,
+              "exploitability_mbb_per_game": 413.5064299337729
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5647079999907874,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.1104023329971824,
+              "exploitability_mbb_per_game": 83.2785689189844
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.12947233399609104,
+              "exploitability_mbb_per_game": 849.6044796700656
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.20049366599414498,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3207898340187967,
+              "exploitability_mbb_per_game": 413.50642993377295
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5460378749994561,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.0020629999926314,
+              "exploitability_mbb_per_game": 83.27856891898439
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.32323491701390594,
+              "exploitability_mbb_per_game": 849.6044796700658
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.3958692919986788,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.4998577079968527,
+              "exploitability_mbb_per_game": 413.5064299337729
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.7290739160089288,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.5017260839813389,
+              "exploitability_mbb_per_game": 83.2785689189844
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.3211680419917684,
+              "exploitability_mbb_per_game": 849.6044796700656
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.36749416700331494,
+              "exploitability_mbb_per_game": 701.733771582713
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.5609485000022687,
+              "exploitability_mbb_per_game": 413.50642993377295
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.6382942499767523,
+              "exploitability_mbb_per_game": 234.8822786850951
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.4227477080130484,
+              "exploitability_mbb_per_game": 83.27856891898439
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.15749537499505095,
+                "exploitability_mbb_per_game": 849.6044796700658
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.14033508399734274,
+                "exploitability_mbb_per_game": 849.6044796700658
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.32323491701390594,
+                "exploitability_mbb_per_game": 849.6044796700658
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.15749537499505095
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.17017741600284353,
+                "exploitability_mbb_per_game": 849.6044796700656
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.12947233399609104,
+                "exploitability_mbb_per_game": 849.6044796700656
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.3211680419917684,
+                "exploitability_mbb_per_game": 849.6044796700656
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.17017741600284353
+          },
+          "median_speedup": 0.9254775321798242
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.3792482090066187,
+                "exploitability_mbb_per_game": 413.5064299337729
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3159485000069253,
+                "exploitability_mbb_per_game": 413.5064299337729
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.4998577079968527,
+                "exploitability_mbb_per_game": 413.5064299337729
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.3792482090066187
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.4030750830133911,
+                "exploitability_mbb_per_game": 413.50642993377295
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3207898340187967,
+                "exploitability_mbb_per_game": 413.50642993377295
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.5609485000022687,
+                "exploitability_mbb_per_game": 413.50642993377295
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.4030750830133911
+          },
+          "median_speedup": 0.9408872564668532
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.6695270829950459,
+                "exploitability_mbb_per_game": 234.8822786850951
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5647079999907874,
+                "exploitability_mbb_per_game": 234.8822786850951
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.7290739160089288,
+                "exploitability_mbb_per_game": 234.8822786850951
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.6695270829950459
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.6436877500091214,
+                "exploitability_mbb_per_game": 234.8822786850951
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5460378749994561,
+                "exploitability_mbb_per_game": 234.8822786850951
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.6382942499767523,
+                "exploitability_mbb_per_game": 234.8822786850951
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.6382942499767523
+          },
+          "median_speedup": 1.0489317160845977
+        }
+      ]
+    },
+    {
+      "preset": "dcfr",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.04072541699861176,
+              "exploitability_mbb_per_game": 853.261032069395
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.056530333997216076,
+              "exploitability_mbb_per_game": 807.6066317036591
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.0948954589839559,
+              "exploitability_mbb_per_game": 604.3009083260135
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.2263931670167949,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.503405916999327,
+              "exploitability_mbb_per_game": 216.99299011771615
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.04004074999829754,
+              "exploitability_mbb_per_game": 853.2610320693951
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.05700016699847765,
+              "exploitability_mbb_per_game": 807.606631703659
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.10479779200977646,
+              "exploitability_mbb_per_game": 604.3009083260134
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.2785267080180347,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.401750083983643,
+              "exploitability_mbb_per_game": 216.99299011771618
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.05936949999886565,
+              "exploitability_mbb_per_game": 853.261032069395
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.07413562500732951,
+              "exploitability_mbb_per_game": 807.6066317036591
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.11573920800583437,
+              "exploitability_mbb_per_game": 604.3009083260135
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.2308750840020366,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.4268350839847699,
+              "exploitability_mbb_per_game": 216.99299011771615
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.06454520800616592,
+              "exploitability_mbb_per_game": 853.2610320693951
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.08078575000399724,
+              "exploitability_mbb_per_game": 807.606631703659
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.11710366699844599,
+              "exploitability_mbb_per_game": 604.3009083260134
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.21433458299725316,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.38791558297816664,
+              "exploitability_mbb_per_game": 216.99299011771618
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.057140582997817546,
+              "exploitability_mbb_per_game": 853.261032069395
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.08278020902071148,
+              "exploitability_mbb_per_game": 807.6066317036591
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.1317245000100229,
+              "exploitability_mbb_per_game": 604.3009083260135
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.18391920800786465,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.3349817079724744,
+              "exploitability_mbb_per_game": 216.99299011771615
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.054863750003278255,
+              "exploitability_mbb_per_game": 853.2610320693951
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.08615929199731909,
+              "exploitability_mbb_per_game": 807.606631703659
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.10843962500803173,
+              "exploitability_mbb_per_game": 604.3009083260134
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.18199700000695884,
+              "exploitability_mbb_per_game": 434.2008610769704
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.3304854160232935,
+              "exploitability_mbb_per_game": 216.99299011771618
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.04072541699861176,
+                "exploitability_mbb_per_game": 853.261032069395
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.05936949999886565,
+                "exploitability_mbb_per_game": 853.261032069395
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.057140582997817546,
+                "exploitability_mbb_per_game": 853.261032069395
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.057140582997817546
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.04004074999829754,
+                "exploitability_mbb_per_game": 853.2610320693951
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.06454520800616592,
+                "exploitability_mbb_per_game": 853.2610320693951
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.054863750003278255,
+                "exploitability_mbb_per_game": 853.2610320693951
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.054863750003278255
+          },
+          "median_speedup": 1.0414997697824746
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.2263931670167949,
+                "exploitability_mbb_per_game": 434.2008610769704
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.2308750840020366,
+                "exploitability_mbb_per_game": 434.2008610769704
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.18391920800786465,
+                "exploitability_mbb_per_game": 434.2008610769704
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.2263931670167949
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.2785267080180347,
+                "exploitability_mbb_per_game": 434.2008610769704
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.21433458299725316,
+                "exploitability_mbb_per_game": 434.2008610769704
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.18199700000695884,
+                "exploitability_mbb_per_game": 434.2008610769704
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.21433458299725316
+          },
+          "median_speedup": 1.0562605616457903
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 128,
+                "seconds": 0.503405916999327,
+                "exploitability_mbb_per_game": 216.99299011771615
+              },
+              {
+                "iterations": 128,
+                "seconds": 0.4268350839847699,
+                "exploitability_mbb_per_game": 216.99299011771615
+              },
+              {
+                "iterations": 128,
+                "seconds": 0.3349817079724744,
+                "exploitability_mbb_per_game": 216.99299011771615
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.4268350839847699
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 128,
+                "seconds": 0.401750083983643,
+                "exploitability_mbb_per_game": 216.99299011771618
+              },
+              {
+                "iterations": 128,
+                "seconds": 0.38791558297816664,
+                "exploitability_mbb_per_game": 216.99299011771618
+              },
+              {
+                "iterations": 128,
+                "seconds": 0.3304854160232935,
+                "exploitability_mbb_per_game": 216.99299011771618
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.38791558297816664
+          },
+          "median_speedup": 1.1003298210084893
+        }
+      ]
+    },
+    {
+      "preset": "dcfr",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.19265187499695458,
+              "exploitability_mbb_per_game": 855.2774675396876
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.24236220799502917,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.4006962499988731,
+              "exploitability_mbb_per_game": 621.6804991009863
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.6991918749990873,
+              "exploitability_mbb_per_game": 432.6803352757652
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.2711415410158224,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.17457283398834988,
+              "exploitability_mbb_per_game": 855.2774675396877
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.22624879199429415,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.4168842079816386,
+              "exploitability_mbb_per_game": 621.6804991009864
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.8020966250041965,
+              "exploitability_mbb_per_game": 432.68033527576523
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.2593504999822471,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.1742889579909388,
+              "exploitability_mbb_per_game": 855.2774675396876
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.2510976249759551,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3776730000099633,
+              "exploitability_mbb_per_game": 621.6804991009863
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.580226791993482,
+              "exploitability_mbb_per_game": 432.6803352757652
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.0476692500233185,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.17716929101152346,
+              "exploitability_mbb_per_game": 855.2774675396877
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.26489770799526013,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3657081669953186,
+              "exploitability_mbb_per_game": 621.6804991009864
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5527944999921601,
+              "exploitability_mbb_per_game": 432.68033527576523
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.323669291974511,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.13700458299717866,
+              "exploitability_mbb_per_game": 855.2774675396876
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.1948464589950163,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.30757145798997954,
+              "exploitability_mbb_per_game": 621.6804991009863
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5594561669859104,
+              "exploitability_mbb_per_game": 432.6803352757652
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.1820089170068968,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.1320589579991065,
+              "exploitability_mbb_per_game": 855.2774675396877
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.18851970799732953,
+              "exploitability_mbb_per_game": 828.649525838679
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.31913079202058725,
+              "exploitability_mbb_per_game": 621.6804991009864
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.563937333994545,
+              "exploitability_mbb_per_game": 432.68033527576523
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.3112263749935664,
+              "exploitability_mbb_per_game": 222.80986388036519
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.19265187499695458,
+                "exploitability_mbb_per_game": 855.2774675396876
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.1742889579909388,
+                "exploitability_mbb_per_game": 855.2774675396876
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.13700458299717866,
+                "exploitability_mbb_per_game": 855.2774675396876
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.1742889579909388
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 8,
+                "seconds": 0.17457283398834988,
+                "exploitability_mbb_per_game": 855.2774675396877
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.17716929101152346,
+                "exploitability_mbb_per_game": 855.2774675396877
+              },
+              {
+                "iterations": 8,
+                "seconds": 0.1320589579991065,
+                "exploitability_mbb_per_game": 855.2774675396877
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.17457283398834988
+          },
+          "median_speedup": 0.9983738821732708
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.6991918749990873,
+                "exploitability_mbb_per_game": 432.6803352757652
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.580226791993482,
+                "exploitability_mbb_per_game": 432.6803352757652
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5594561669859104,
+                "exploitability_mbb_per_game": 432.6803352757652
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.580226791993482
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.8020966250041965,
+                "exploitability_mbb_per_game": 432.68033527576523
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5527944999921601,
+                "exploitability_mbb_per_game": 432.68033527576523
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.563937333994545,
+                "exploitability_mbb_per_game": 432.68033527576523
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.563937333994545
+          },
+          "median_speedup": 1.0288852271644326
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 128,
+                "seconds": 1.2711415410158224,
+                "exploitability_mbb_per_game": 222.80986388036519
+              },
+              {
+                "iterations": 128,
+                "seconds": 1.0476692500233185,
+                "exploitability_mbb_per_game": 222.80986388036519
+              },
+              {
+                "iterations": 128,
+                "seconds": 1.1820089170068968,
+                "exploitability_mbb_per_game": 222.80986388036519
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 1.1820089170068968
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 128,
+                "seconds": 1.2593504999822471,
+                "exploitability_mbb_per_game": 222.80986388036519
+              },
+              {
+                "iterations": 128,
+                "seconds": 1.323669291974511,
+                "exploitability_mbb_per_game": 222.80986388036519
+              },
+              {
+                "iterations": 128,
+                "seconds": 1.3112263749935664,
+                "exploitability_mbb_per_game": 222.80986388036519
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 1.3112263749935664
+          },
+          "median_speedup": 0.9014529752825452
+        }
+      ]
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.04091495799366385,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.05491783400066197,
+              "exploitability_mbb_per_game": 1699.0416437681552
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.08535220799967647,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.14092999999411404,
+              "exploitability_mbb_per_game": 22.27045791087034
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.2691811659897212,
+              "exploitability_mbb_per_game": 7.815337189281467
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.03770745900692418,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.055062333995010704,
+              "exploitability_mbb_per_game": 1699.041643768155
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.08090279198950157,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.14423562501906417,
+              "exploitability_mbb_per_game": 22.270457910870338
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.30346699999063276,
+              "exploitability_mbb_per_game": 7.815337189280583
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.03801720900810324,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.04779849998885766,
+              "exploitability_mbb_per_game": 1699.0416437681552
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.07859124999959022,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.1367094159941189,
+              "exploitability_mbb_per_game": 22.27045791087034
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.24384391700732522,
+              "exploitability_mbb_per_game": 7.815337189281467
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.039009083004202694,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.049926415988011286,
+              "exploitability_mbb_per_game": 1699.041643768155
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.07921683398308232,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.14191179201588966,
+              "exploitability_mbb_per_game": 22.270457910870338
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.24994133398286067,
+              "exploitability_mbb_per_game": 7.815337189280583
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.034661499987123534,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.04566995898494497,
+              "exploitability_mbb_per_game": 1699.0416437681552
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.07501179198152386,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.12864287497359328,
+              "exploitability_mbb_per_game": 22.27045791087034
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.23909675001050346,
+              "exploitability_mbb_per_game": 7.815337189281467
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.034535708982730284,
+              "exploitability_mbb_per_game": 3455.5741396759286
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.046364374982658774,
+              "exploitability_mbb_per_game": 1699.041643768155
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.07547891698777676,
+              "exploitability_mbb_per_game": 450.1505419787541
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.13286495799547993,
+              "exploitability_mbb_per_game": 22.270457910870338
+            },
+            {
+              "iterations": 128,
+              "seconds": 0.23861895798472688,
+              "exploitability_mbb_per_game": 7.815337189280583
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.08535220799967647,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07859124999959022,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07501179198152386,
+                "exploitability_mbb_per_game": 450.1505419787541
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.07859124999959022
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.08090279198950157,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07921683398308232,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07547891698777676,
+                "exploitability_mbb_per_game": 450.1505419787541
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.07921683398308232
+          },
+          "median_speedup": 0.9921028908624938
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.08535220799967647,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07859124999959022,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07501179198152386,
+                "exploitability_mbb_per_game": 450.1505419787541
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.07859124999959022
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.08090279198950157,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07921683398308232,
+                "exploitability_mbb_per_game": 450.1505419787541
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.07547891698777676,
+                "exploitability_mbb_per_game": 450.1505419787541
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.07921683398308232
+          },
+          "median_speedup": 0.9921028908624938
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.14092999999411404,
+                "exploitability_mbb_per_game": 22.27045791087034
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.1367094159941189,
+                "exploitability_mbb_per_game": 22.27045791087034
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.12864287497359328,
+                "exploitability_mbb_per_game": 22.27045791087034
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.1367094159941189
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.14423562501906417,
+                "exploitability_mbb_per_game": 22.270457910870338
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.14191179201588966,
+                "exploitability_mbb_per_game": 22.270457910870338
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.13286495799547993,
+                "exploitability_mbb_per_game": 22.270457910870338
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.14191179201588966
+          },
+          "median_speedup": 0.9633407770568618
+        }
+      ]
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "samples": [
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.13922954199369997,
+              "exploitability_mbb_per_game": 3570.61096168854
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.19077500002458692,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.34376616700319573,
+              "exploitability_mbb_per_game": 453.97045727516166
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5972424999927171,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.09149725001771,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.1348725830030162,
+              "exploitability_mbb_per_game": 3570.6109616885406
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.2165709160035476,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3263184999814257,
+              "exploitability_mbb_per_game": 453.9704572751616
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.662678666994907,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.0505600839969702,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.13667983299819753,
+              "exploitability_mbb_per_game": 3570.61096168854
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.18699799999012612,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.34230812499299645,
+              "exploitability_mbb_per_game": 453.97045727516166
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5749329579994082,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.1128865829959977,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.13459150001290254,
+              "exploitability_mbb_per_game": 3570.6109616885406
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.1857739590050187,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3449456249945797,
+              "exploitability_mbb_per_game": 453.9704572751616
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5961820000084117,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.0357810419809539,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ]
+        },
+        {
+          "exact": [
+            {
+              "iterations": 8,
+              "seconds": 0.1415592910198029,
+              "exploitability_mbb_per_game": 3570.61096168854
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.20509529102128,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.3304972499900032,
+              "exploitability_mbb_per_game": 453.97045727516166
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5782635000068694,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.1541642920055892,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ],
+          "delta": [
+            {
+              "iterations": 8,
+              "seconds": 0.14820262498687953,
+              "exploitability_mbb_per_game": 3570.6109616885406
+            },
+            {
+              "iterations": 16,
+              "seconds": 0.19463333301246166,
+              "exploitability_mbb_per_game": 1793.682312379256
+            },
+            {
+              "iterations": 32,
+              "seconds": 0.31955424998886883,
+              "exploitability_mbb_per_game": 453.9704572751616
+            },
+            {
+              "iterations": 64,
+              "seconds": 0.5604314999945927,
+              "exploitability_mbb_per_game": 20.46377680303932
+            },
+            {
+              "iterations": 128,
+              "seconds": 1.2999457080150023,
+              "exploitability_mbb_per_game": 7.058700465481847
+            }
+          ]
+        }
+      ],
+      "targets": [
+        {
+          "target_mbb_per_game": 1000.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.34376616700319573,
+                "exploitability_mbb_per_game": 453.97045727516166
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.34230812499299645,
+                "exploitability_mbb_per_game": 453.97045727516166
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3304972499900032,
+                "exploitability_mbb_per_game": 453.97045727516166
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.34230812499299645
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.3263184999814257,
+                "exploitability_mbb_per_game": 453.9704572751616
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3449456249945797,
+                "exploitability_mbb_per_game": 453.9704572751616
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.31955424998886883,
+                "exploitability_mbb_per_game": 453.9704572751616
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.3263184999814257
+          },
+          "median_speedup": 1.0490000567313251
+        },
+        {
+          "target_mbb_per_game": 500.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.34376616700319573,
+                "exploitability_mbb_per_game": 453.97045727516166
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.34230812499299645,
+                "exploitability_mbb_per_game": 453.97045727516166
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3304972499900032,
+                "exploitability_mbb_per_game": 453.97045727516166
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.34230812499299645
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 32,
+                "seconds": 0.3263184999814257,
+                "exploitability_mbb_per_game": 453.9704572751616
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.3449456249945797,
+                "exploitability_mbb_per_game": 453.9704572751616
+              },
+              {
+                "iterations": 32,
+                "seconds": 0.31955424998886883,
+                "exploitability_mbb_per_game": 453.9704572751616
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.3263184999814257
+          },
+          "median_speedup": 1.0490000567313251
+        },
+        {
+          "target_mbb_per_game": 250.0,
+          "exact": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.5972424999927171,
+                "exploitability_mbb_per_game": 20.46377680303932
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5749329579994082,
+                "exploitability_mbb_per_game": 20.46377680303932
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5782635000068694,
+                "exploitability_mbb_per_game": 20.46377680303932
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.5782635000068694
+          },
+          "delta": {
+            "hits": [
+              {
+                "iterations": 64,
+                "seconds": 0.662678666994907,
+                "exploitability_mbb_per_game": 20.46377680303932
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5961820000084117,
+                "exploitability_mbb_per_game": 20.46377680303932
+              },
+              {
+                "iterations": 64,
+                "seconds": 0.5604314999945927,
+                "exploitability_mbb_per_game": 20.46377680303932
+              }
+            ],
+            "reached": 3,
+            "median_seconds": 0.5961820000084117
+          },
+          "median_speedup": 0.9699445806795752
+        }
+      ]
+    }
+  ],
+  "solver_sha256": "2a5f6dbf8cdbb3691c4df321b1680bf1bdb67e9e6755f33ed3050a446f1107f6"
+}
