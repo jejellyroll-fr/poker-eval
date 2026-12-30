@@ -174,8 +174,47 @@ static void run_case(int locked)
     }
     pe_solver_destroy(solver);
 }
+/* Independent private dimensions and an impossible public outcome. */
+static int root_chance(const void *s,void *u) { (void)u;return s==&root; }
+static uint16_t two_outcomes(const void *s,void *u) { (void)s;(void)u;return 2; }
+static double one_outcome(const void *s,uint16_t o,void *u)
+{ (void)s;(void)u;return o ? 1.0 : 0.0; }
+static double unit_denominator(const void *s,void *u)
+{ (void)s;(void)u;return 1.0; }
+static const void *possible_deal(const void *s,int o,void *u)
+{ (void)s;(void)u;return o==1 ? &decisions[0] : NULL; }
+static int all_available(const void *s,uint8_t p,pe_combo_id_t c,void *u)
+{ (void)s;(void)p;(void)c;(void)u;return 1; }
+static int constant_values(const void *s,const pe_reach_vec_t *r,
+                           pe_value_vec_t *v,uint8_t n,void *u)
+{
+    (void)s;(void)r;(void)u;
+    for (uint8_t p=0;p<n;++p)
+        for (size_t c=0;c<v[p].n;++c) v[p].v[c]=p ? -1.0 : 1.0;
+    return 0;
+}
+static void independent_public_case(void)
+{
+    pe_vector_game_t game={0};
+    pe_best_response_vector_config_t cfg=pe_best_response_vector_config_default();
+    pe_best_response_vector_result_t result={0};
+    pe_exploitability_vector_result_t metrics={0};
+    game.root=&root;game.player_count=2;game.combo_count=2;
+    game.is_terminal=terminal;game.is_chance=root_chance;game.acting_player=actor;
+    game.action_count=actions;game.infoset_key=key;game.apply_action=step;
+    game.chance_outcome_count=two_outcomes;game.chance_outcome_weight=one_outcome;
+    game.apply_chance=possible_deal;game.terminal_values=constant_values;
+    game.combo_available=all_available;game.chance_weight_denominator=unit_denominator;
+    game.strategy=uniform_strategy;
+    CHECK(pe_best_response_vector(&game,0,&cfg,&result)==PE_SOLVER_OK);
+    CHECK(result.converged && fabs(result.value-2.0)<1e-10);
+    CHECK(pe_exploitability_vector(&game,&cfg,&metrics)==PE_SOLVER_OK);
+    CHECK(metrics.converged && fabs(metrics.policy_value[0]-2.0)<1e-10);
+    CHECK(fabs(metrics.br_value[0]-2.0)<1e-10);
+}
 int main(void)
 {
+    independent_public_case();
     run_case(0);
     run_case(1);
     run_case(2);
