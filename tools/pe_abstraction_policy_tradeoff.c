@@ -22,10 +22,18 @@
 #include <string.h>
 #if defined(_WIN32)
 #include <process.h>
+#include <direct.h>
 #define sweep_getpid _getpid
+#define sweep_mkdir(path) _mkdir(path)
+#define sweep_rmdir _rmdir
+#define sweep_temp_root "."
 #else
+#include <sys/stat.h>
 #include <unistd.h>
 #define sweep_getpid getpid
+#define sweep_mkdir(path) mkdir(path, 0700)
+#define sweep_rmdir rmdir
+#define sweep_temp_root "/tmp"
 #endif
 
 #define RANGE_COMBOS 32u
@@ -40,23 +48,24 @@ static int sweep_clock(uint64_t *value)
     return 0;
 }
 
-/* Reserve a private path before asking the model port to save to it. */
-static int reserve_sweep_path(char *path, size_t capacity)
+/* Create a private directory before asking the model port to save to it. */
+static int reserve_sweep_path(char *directory, size_t directory_capacity,
+                              char *path, size_t capacity)
 {
-    const char *directory = getenv("TMPDIR");
-    if (!directory || !*directory)
-        directory = ".";
     for (unsigned int attempt = 0; attempt < 100; ++attempt)
     {
-        int n = snprintf(path, capacity, "%s/pe-abstraction-%ld-%u.tmp",
-                         directory, (long)sweep_getpid(), attempt);
-        FILE *file;
-        if (n < 0 || (size_t)n >= capacity)
+        int n = snprintf(directory, directory_capacity, "%s/pe-abstraction-%ld-%u",
+                         sweep_temp_root, (long)sweep_getpid(), attempt);
+        if (n < 0 || (size_t)n >= directory_capacity)
             return -1;
-        file = fopen(path, "wx");
-        if (file)
+        if (sweep_mkdir(directory) == 0)
         {
-            fclose(file);
+            n = snprintf(path, capacity, "%s/model", directory);
+            if (n < 0 || (size_t)n >= capacity)
+            {
+                sweep_rmdir(directory);
+                return -1;
+            }
             return 0;
         }
     }
@@ -190,6 +199,7 @@ static int evaluate_policy(const EvalContext *ctx,
     uint64_t started = 0u, ended = 0u, solve_ns = 0u, load_ns = 0u;
     double projection_error = 0.;
     char temp_path[1024] = {0};
+    char temp_directory[1024] = {0};
     int reserved = 0;
     pe_abstraction_model_t *loaded = NULL;
     int status = 1;
@@ -286,7 +296,8 @@ static int evaluate_policy(const EvalContext *ctx,
                     projection_error = error;
             }
         }
-        if (reserve_sweep_path(temp_path, sizeof(temp_path)) != 0)
+        if (reserve_sweep_path(temp_directory, sizeof(temp_directory),
+                               temp_path, sizeof(temp_path)) != 0)
             goto cleanup;
         reserved = 1;
         if (ops->save(model, temp_path) != 0 || sweep_clock(&started) != 0 ||
@@ -387,7 +398,10 @@ cleanup:
     if (loaded != NULL)
         ops->destroy(loaded);
     if (reserved)
+    {
         remove(temp_path);
+        sweep_rmdir(temp_directory);
+    }
     free(strategy);
     free(probability_sums);
     free(row_samples);
