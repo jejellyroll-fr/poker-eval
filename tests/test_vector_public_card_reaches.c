@@ -9,10 +9,10 @@
    The independent reference below enumerates disjoint private/public triples. */
 typedef struct { int kind, card, action; } state;
 static const state root={0,-1,-1}, chance={1,-1,-1};
-static const state decisions[4]={{2,0,-1},{2,1,-1},{2,2,-1},{2,3,-1}};
-static const state leaves[4][2]={
+static const state decisions[5]={{2,0,-1},{2,1,-1},{2,2,-1},{2,3,-1},{2,4,-1}};
+static const state leaves[5][2]={
     {{3,0,0},{3,0,1}},{{3,1,0},{3,1,1}},
-    {{3,2,0},{3,2,1}},{{3,3,0},{3,3,1}}};
+    {{3,2,0},{3,2,1}},{{3,3,0},{3,3,1}},{{3,4,0},{3,4,1}}};
 static const state stop={3,-1,1};
 static int terminal(const void *s,void *u) { (void)u;return ((const state *)s)->kind==3; }
 static int is_chance(const void *s,void *u) { (void)u;return ((const state *)s)->kind==1; }
@@ -27,13 +27,15 @@ static const void *step(const void *s,uint16_t a,void *u)
     if (v->kind==0) return a?(const void *)&chance:(const void *)&stop;
     return &leaves[v->card][a];
 }
-static uint16_t outcomes(const void *s,void *u) { (void)s;(void)u;return 4; }
-static double weight(const void *s,uint16_t o,void *u) { (void)s;(void)o;(void)u;return 1; }
+static uint16_t outcomes(const void *s,void *u) { (void)s;(void)u;return 5; }
+static double weight(const void *s,uint16_t o,void *u) { (void)s;(void)u;return o==4?99:1; }
 static double denominator(const void *s,void *u) { (void)s;(void)u;return 2; }
 static const void *deal(const void *s,int o,void *u)
-{ (void)s;(void)u;return o>=0 && o<4?&decisions[o]:NULL; }
+{ (void)s;(void)u;return o>=0 && o<5?&decisions[o]:NULL; }
+static int sample(const void *s,pe_rng_t *rng,pe_chance_sample_t *out,void *u)
+{ (void)s;(void)rng;(void)out;(void)u;return -1; }
 static int available(const void *s,uint8_t p,pe_combo_id_t c,void *u)
-{ (void)p;(void)u;return c<4 && ((const state *)s)->card!=(int)c; }
+{ (void)p;(void)u;return c<4 && ((const state *)s)->card!=4 && ((const state *)s)->card!=(int)c; }
 static int compatible(const void *s,uint8_t p,pe_combo_id_t c,uint8_t q,
                       pe_combo_id_t d,void *u)
 { (void)p;(void)q;return c!=d && available(s,p,c,u) && available(s,q,d,u); }
@@ -72,6 +74,10 @@ static void run_case(int locked)
     game.apply_chance=deal;game.terminal_values=terminal_values;
     game.combo_compatible=compatible;game.combo_prior=prior;
     game.combo_available=available;game.chance_weight_denominator=denominator;
+    {
+        pe_chance_vector_ctx_t sampled={0};
+        CHECK(pe_chance_vector_ctx_init(&sampled,&game,sample,deal,1)!=0);
+    }
     {
         pe_best_response_vector_config_t br_cfg=pe_best_response_vector_config_default();
         pe_best_response_vector_result_t result={0};

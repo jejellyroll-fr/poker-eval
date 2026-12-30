@@ -599,6 +599,8 @@ static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
 {
     const pe_vector_game_t *game = ctx->game;
     pe_value_vec_t parent_mass[2] = {{0}};
+    pe_reach_vec_t child_reach[2] = {{0}};
+    pe_value_vec_t child_values[2] = {{0}}, mass = {0};
     double denominator = game->chance_weight_denominator(state, game->user);
     uint16_t outcomes = game->chance_outcome_count(state, game->user);
     int result = -1;
@@ -607,18 +609,19 @@ static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
     for (uint8_t p = 0; p < 2; ++p)
     {
         if (vector_alloc(ctx, &parent_mass[p], game->combo_count) != PE_SOLVER_OK ||
-            vector_public_mass(game, state, reach, p, &parent_mass[p]))
+            vector_public_mass(game, state, reach, p, &parent_mass[p]) ||
+            vector_alloc(ctx, &child_reach[p], game->combo_count) != PE_SOLVER_OK ||
+            vector_alloc(ctx, &child_values[p], game->combo_count) != PE_SOLVER_OK)
             goto done;
         pe_vec_fill(&out_values[p], 0.0);
     }
+    if (vector_alloc(ctx, &mass, game->combo_count) != PE_SOLVER_OK) goto done;
     for (uint16_t o = 0; o < outcomes; ++o)
     {
-        pe_reach_vec_t child_reach[2] = {{0}};
-        pe_value_vec_t child_values[2] = {{0}}, mass = {0};
         const void *child = NULL;
         double weight = game->chance_outcome_weight(state, o, game->user);
         int ok = 0;
-        if (!pe_finite_double(weight) || weight < 0.0 || weight > denominator)
+        if (!pe_finite_double(weight) || weight < 0.0)
             goto done;
         if (weight == 0.0) continue;
         weight /= denominator;
@@ -626,15 +629,26 @@ static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
         if (!child) goto child_done;
         for (uint8_t p = 0; p < 2; ++p)
         {
-            if (vector_alloc(ctx, &child_reach[p], game->combo_count) != PE_SOLVER_OK ||
-                vector_alloc(ctx, &child_values[p], game->combo_count) != PE_SOLVER_OK)
-                goto child_done;
             pe_vec_copy(&child_reach[p], &reach[p]);
+            pe_vec_fill(&child_values[p], 0.0);
         }
-        if (vector_mask_reach(game, child, child_reach) ||
-            vector_visit(ctx, child, child_reach, child_values, batch,
-                         chance_reach * weight) ||
-            vector_alloc(ctx, &mass, game->combo_count) != PE_SOLVER_OK)
+        if (vector_mask_reach(game, child, child_reach)) goto child_done;
+        if (weight > 1.0)
+        {
+            int reachable = 0;
+            for (uint8_t p = 0; p < 2; ++p)
+            {
+                if (vector_public_mass(game, child, child_reach, p, &mass))
+                    goto child_done;
+                for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+                    reachable |= mass.v[c] > 0.0;
+            }
+            if (reachable) goto child_done;
+            ok = 1;
+            goto child_done;
+        }
+        if (vector_visit(ctx, child, child_reach, child_values, batch,
+                         chance_reach * weight))
             goto child_done;
         for (uint8_t p = 0; p < 2; ++p)
         {
@@ -651,17 +665,17 @@ static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
         ok = 1;
 child_done:
         if (child && game->release_state) game->release_state(child, game->user);
-        pe_vec_free(&mass);
-        for (uint8_t p = 0; p < 2; ++p)
-        {
-            pe_vec_free(&child_reach[p]);
-            pe_vec_free(&child_values[p]);
-        }
         if (!ok) goto done;
     }
     result = 0;
 done:
-    for (uint8_t p = 0; p < 2; ++p) pe_vec_free(&parent_mass[p]);
+    pe_vec_free(&mass);
+    for (uint8_t p = 0; p < 2; ++p)
+    {
+        pe_vec_free(&parent_mass[p]);
+        pe_vec_free(&child_reach[p]);
+        pe_vec_free(&child_values[p]);
+    }
     return result;
 }
 
