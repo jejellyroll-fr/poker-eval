@@ -30,3 +30,39 @@ Exposure is owned by the caller and must be recomputed if upstream play
 changes. Zero total exposure abstains. The oracle does not optimize upstream
 play or solve a two-player equilibrium. Passing an aggregate constraint to
 a fixed-strategy backend is unsupported.
+
+## Fixed profile and finite-model impact
+
+Run the comparison and its exact tests from the repository root.
+
+```sh
+python3 -m research.conditional_fold_plo4.profile_comparison
+python3 -m unittest tests.test_conditional_fold_profile_comparison
+```
+
+The #789 vector control's explicit 80% fold / 20% call lock on turn 2d
+is projected onto the four rows of this fixture, with zero raise probability.
+The comparison uses the same fixed opponent and economics for the fixed
+policy, per-board constraints and pooled constraints. It does not evaluate
+the complete #789 equilibrium or transfer an aggregate target to a lock.
+There are two boards and two private hands per board, with eight compatible
+pair-board combinations. In this control all four rows have the same
+showdown equity, so the attainable range of -1 to 5 BB comes from the
+unrestricted call/raise choice. The per-board and pooled maxima coincide.
+
+To replay the fixed policy and the pooled maximum witness using the #558
+native root-impact evaluator, build that executable and run
+
+```sh
+python3 -m research.conditional_fold_plo4.impact --evaluator /absolute/path/to/pe-population-robust
+PE_POPULATION_ROBUST=/absolute/path/to/pe-population-robust \
+  python3 -m unittest tests.test_conditional_fold_profile_comparison
+```
+
+The impact report uses two synthetic reach models. The second scales the
+first board's exposure by 1/4 and replays the same witness. The nominal
+paired gain is 6 BB and the shifted gain is -18/17 BB. The shifted witness
+folds 16/17 of facing mass and therefore fails the original 4/5 target.
+The separate shifted solve in the comparison restores feasibility.
+The native test is skipped when the executable is not supplied. No observed
+population counts or two-player equilibrium are inferred.
