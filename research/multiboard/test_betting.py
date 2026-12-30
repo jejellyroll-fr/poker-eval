@@ -59,6 +59,11 @@ class BettingTests(unittest.TestCase):
         with self.assertRaises(ModelError):
             step(start_betting([100, 100], 0, 10, "pl"), "all-in")
 
+    def test_aggregate_pot_can_exceed_one_stack_limit(self):
+        state = start_betting([10**15, 10**15], 0, 500000000000001, "nl")
+        self.assertEqual(actions(state), ("check", "all-in"))
+        self.assertEqual(step(state, "check").status, "betting")
+
     def test_cli_fixture(self):
         here = Path(__file__).parent
         output = subprocess.check_output([sys.executable, str(here / "betting.py"),
