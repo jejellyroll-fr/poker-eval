@@ -1202,6 +1202,13 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
             pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
             return PE_SOLVER_ERR_EXECUTION;
         }
+        /* Preserve a budget stop already recorded at the iteration boundary.
+           A caller-requested stop must also be visible in progress reports. */
+        pthread_mutex_lock(&solver->lifecycle_lock);
+        if (solver->stop_cause == PE_STOP_NONE)
+            solver->stop_cause = solver->state == PE_SOLVER_STATE_PAUSED
+                ? PE_STOP_PAUSED : PE_STOP_REQUESTED;
+        pthread_mutex_unlock(&solver->lifecycle_lock);
         pe_update_batch_destroy(&batch);
         pe_traversal_ctx_destroy(&traversal);
         compute_ops->destroy(compute_self);

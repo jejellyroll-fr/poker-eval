@@ -14,6 +14,7 @@
  * fixture's certification scope.
  */
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
@@ -28,6 +29,8 @@ static int blocked_fixture;
 static int all_street_raises;
 static int include_half;
 static int swapped_fixture;
+static pe_solver_t *stop_solver;
+static pe_solver_status_t stop_status;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -145,6 +148,11 @@ static int terminal(const void *s,const pe_reach_vec_t *reach,pe_value_vec_t *v,
                     uint8_t players,void *u)
 {
     const node *n=s; (void)u;
+    if (stop_solver) {
+        pe_solver_t *solver=stop_solver;
+        stop_solver=NULL;
+        stop_status=pe_solver_stop(solver);
+    }
     if (players!=2) return -1;
     for (int p=0;p<2;++p) for (int i=0;i<2;++i) {
         double mass=0,val=0;
@@ -438,6 +446,186 @@ static void check_pot_raise_prices(const node *root)
         }
     }
 }
+
+/* Advance a real vector traversal, committing its complete batch only after
+   traversal succeeds. The game may start at a river node for the control. */
+static int advance_game(pe_vector_game_t game,const pe_storage_ops_t *store,
+                        void *storage,unsigned iteration)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    int rc=-1;
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store,storage) ||
+        ops->begin_iteration(&ctx,iteration) || ops->run_iteration(&ctx,&batch) ||
+        ops->end_iteration(&ctx,iteration)) goto done;
+    for (size_t j=0;j<batch.soa.group_count;++j) {
+        pe_update_group_t g=batch.soa.groups[j];
+        size_t count=(size_t)g.actions*g.combos;
+        double *reg=store->values(storage,g.infoset,PE_VALUES_REGRET,NULL);
+        double *avg=store->values(storage,g.infoset,PE_VALUES_AVERAGE,NULL);
+        if (!reg || !avg) goto done;
+        for (size_t k=0;k<count;++k) {
+            reg[k]=fmax(0,reg[k]+batch.soa.deltas[g.offset+k]);
+            avg[k]+=batch.soa.average_deltas[g.offset+k];
+        }
+    }
+    rc=0;
+done:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    return rc;
+}
+
+static void check_lock_lifecycle(pe_vector_game_t game)
+{
+    const pe_storage_ops_t *store=pe_storage_ram_ops();
+    const pe_persist_ops_t *persist=pe_persist_checkpoint_ops();
+    const char *path="test_plo4_multi_size_lock_lifecycle.bin";
+    pe_persist_target_t target={path,789u,3u,NULL,0u};
+    pe_persist_source_t source={path,789u,3u,NULL,0u,NULL};
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_traversal_ctx_t ctx={0};
+    void *scenario=NULL,*fresh=NULL,*restored=NULL;
+    uint64_t target_key=0,iteration=0,root_key=key(game.root,NULL);
+    double before[6]={0},after[6]={0};
+    for (int i=0;i<used && !target_key;++i)
+        if (nodes[i].kind==0 && nodes[i].target) target_key=(uint64_t)i+1;
+    CHECK(target_key!=0,"lifecycle target");
+    if (!target_key || store->create(&scenario,128) || store->create(&fresh,128) ||
+        store->create(&restored,128)) { CHECK(0,"lifecycle stores"); goto done; }
+    CHECK(advance_game(game,store,scenario,1)==0 &&
+          advance_game(game,store,scenario,2)==0,"baseline history");
+    pe_infoset_id_t root_id=store->find(scenario,root_key);
+    CHECK(root_id!=PE_INFOSET_ID_INVALID,"root exists");
+    if (root_id==PE_INFOSET_ID_INVALID) goto done;
+    const double *v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v!=NULL,"root average");
+    if (!v) goto done;
+    size_t root_count=(size_t)((const node *)game.root)->count*2;
+    memcpy(before,v,root_count*sizeof(double));
+    pe_vector_game_t river=game;
+    river.root=&nodes[target_key-1];
+    CHECK(advance_game(river,store,scenario,3)==0,"river-only traversal");
+    v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v && !memcmp(before,v,root_count*sizeof(double)),"river-only changed root");
+    CHECK(pe_traversal_ctx_init(&ctx,&game)==0 &&
+          pe_traversal_ctx_set_storage(&ctx,store,scenario)==0,"reset context");
+    /* Target faces a bet and offers fold, call and a pot raise. */
+    int actions=nodes[target_key-1].count;
+    double policy[6]={.8,.2,.2,.8,0,0};
+    CHECK(actions==3,"target action count");
+    if (actions!=3) goto done;
+    CHECK(pe_traversal_set_lock_and_reset(&ctx,target_key,policy,6)==0,
+          "checked lock resets history");
+    v=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(v!=NULL,"root average after reset");
+    if (v) memcpy(after,v,root_count*sizeof(double));
+    const double zero[6]={0};
+    CHECK(!memcmp(after,zero,root_count*sizeof(double)),"root history cleared");
+    pe_traversal_ctx_destroy(&ctx);
+    pe_infoset_id_t id=store->resolve(fresh,target_key,3,2,PE_STREET_UNKNOWN);
+    double *locked=store->values(fresh,id,PE_VALUES_LOCKED,NULL);
+    CHECK(locked!=NULL,"fresh lock storage");
+    if (!locked) goto done;
+    memcpy(locked,policy,sizeof(policy));
+    CHECK(store->set_flags(fresh,id,PE_INFOSET_LOCKED,0)==0,"fresh lock flag");
+    CHECK(advance_game(game,store,scenario,1)==0 && advance_game(game,store,fresh,1)==0,
+          "clean root restarts");
+    CHECK(persist->save(NULL,&target,&cfg,store,scenario,1)==0,"save locked scenario");
+    CHECK(persist->load(NULL,&source,&cfg,store,restored,&iteration)==0 && iteration==1,
+          "load locked scenario");
+    CHECK(advance_game(game,store,scenario,2)==0 &&
+          advance_game(game,store,restored,2)==0 &&
+          advance_game(game,store,fresh,2)==0,"continue locked scenarios");
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        uint64_t k=(uint64_t)i+1;
+        pe_infoset_id_t a=store->find(scenario,k),b=store->find(restored,k),c=store->find(fresh,k);
+        CHECK(a!=PE_INFOSET_ID_INVALID && b!=PE_INFOSET_ID_INVALID && c!=PE_INFOSET_ID_INVALID,
+              "matching infosets");
+        if (a==PE_INFOSET_ID_INVALID || b==PE_INFOSET_ID_INVALID || c==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            size_t na=0,nb=0,nc=0;
+            const double *x=store->values_const(scenario,a,(pe_value_array_t)kind,&na);
+            const double *y=store->values_const(restored,b,(pe_value_array_t)kind,&nb);
+            const double *z=store->values_const(fresh,c,(pe_value_array_t)kind,&nc);
+            CHECK(x && y && z && na==nb && na==nc &&
+                  !memcmp(x,y,na*sizeof(double)) && !memcmp(x,z,na*sizeof(double)),
+                  "resumed or clean history differs");
+        }
+    }
+done:
+    pe_traversal_ctx_destroy(&ctx);
+    if (scenario) store->destroy(scenario);
+    if (fresh) store->destroy(fresh);
+    if (restored) store->destroy(restored);
+    remove(path);
+}
+
+static void check_graceful_stop(pe_vector_game_t game)
+{
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    pe_solver_t *stopped=NULL,*single=NULL;
+    uint64_t target_key=0;
+    double policy[6]={.8,.2,.2,.8,0,0};
+    for (int i=0;i<used && !target_key;++i)
+        if (nodes[i].kind==0 && nodes[i].target) target_key=(uint64_t)i+1;
+    CHECK(target_key!=0,"stop target");
+    game.strategy=NULL;
+    deps.vector_game=&game;
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=(unsigned)used;
+    cfg.problem.expected_actions=3u;
+    cfg.problem.expected_combos=2u;
+    cfg.max_iterations=3u;
+    stopped=pe_solver_create(&cfg,&deps);
+    cfg.max_iterations=1u;
+    single=pe_solver_create(&cfg,&deps);
+    CHECK(stopped && single,"create stop controls");
+    if (!stopped || !single || !target_key) goto done;
+    pe_solver_t *solvers[2]={stopped,single};
+    for (int i=0;i<2;++i) {
+        const pe_storage_ops_t *store=pe_solver_get_storage(solvers[i]);
+        void *storage=pe_solver_get_storage_instance(solvers[i]);
+        pe_infoset_id_t id=store->resolve(storage,target_key,3,2,PE_STREET_UNKNOWN);
+        double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        CHECK(v!=NULL,"stop lock storage");
+        if (!v) goto done;
+        memcpy(v,policy,sizeof(policy));
+        CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0,"stop lock flag");
+    }
+    stop_status=PE_SOLVER_ERR_INVALID_STATE;
+    stop_solver=stopped;
+    CHECK(pe_solver_run(stopped)==PE_SOLVER_OK,"graceful stop run");
+    CHECK(!stop_solver && stop_status==PE_SOLVER_OK,"stop requested in traversal");
+    stop_solver=NULL;
+    pe_progress_t progress={0};
+    CHECK(pe_solver_progress(stopped,&progress)==PE_SOLVER_OK &&
+          progress.iteration==1 && progress.stop_cause==PE_STOP_REQUESTED,
+          "stop at completed iteration");
+    CHECK(pe_solver_run(single)==PE_SOLVER_OK,"one-iteration control");
+    const pe_storage_ops_t *a=pe_solver_get_storage(stopped);
+    const pe_storage_ops_t *b=pe_solver_get_storage(single);
+    void *sa=pe_solver_get_storage_instance(stopped),*sb=pe_solver_get_storage_instance(single);
+    for (int i=0;i<used;++i) if (nodes[i].kind==0) {
+        pe_infoset_id_t ia=a->find(sa,(uint64_t)i+1),ib=b->find(sb,(uint64_t)i+1);
+        CHECK(ia!=PE_INFOSET_ID_INVALID && ib!=PE_INFOSET_ID_INVALID,"stop infosets");
+        if (ia==PE_INFOSET_ID_INVALID || ib==PE_INFOSET_ID_INVALID) continue;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+            size_t na=0,nb=0;
+            const double *x=a->values_const(sa,ia,(pe_value_array_t)kind,&na);
+            const double *y=b->values_const(sb,ib,(pe_value_array_t)kind,&nb);
+            CHECK(x && y && na==nb && !memcmp(x,y,na*sizeof(double)),
+                  "stop differs from completed-iteration control");
+        }
+    }
+done:
+    stop_solver=NULL;
+    pe_solver_destroy(stopped);
+    pe_solver_destroy(single);
+}
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -533,5 +721,7 @@ int main(void)
     CHECK(fixture_digest()==UINT64_C(0x92098952bf8c6441),"swapped fixture digest");
     printf("{\"swapped_fixture_fnv1a64\":\"%016" PRIx64 "\"}\n",fixture_digest());
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"swapped convergence");
+    check_lock_lifecycle(game);
+    check_graceful_stop(game);
     return failures?1:0;
 }
