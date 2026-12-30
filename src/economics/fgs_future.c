@@ -10,6 +10,41 @@ typedef struct {
     int button;
 } future_state;
 
+typedef struct {
+    const pe_bounty_conditional_distribution_t *rows;
+    size_t count;
+} mystery_table;
+
+uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim)
+{
+    if (hand < 0 || hand >= PE_FUTURE_MAX_HANDS || active >= (1u << PE_FUTURE_MAX_PLAYERS) ||
+        winner < 0 || winner >= PE_FUTURE_MAX_PLAYERS || victim < 0 ||
+        victim >= PE_FUTURE_MAX_PLAYERS || winner == victim ||
+        !(active & (1u << winner)) || !(active & (1u << victim))) return UINT64_MAX;
+    return ((uint64_t)hand << 24) | ((uint64_t)active << 16) |
+           ((uint64_t)winner << 8) | (uint64_t)victim;
+}
+
+static int valid_mystery(const pe_future_config_t *c, const mystery_table *table)
+{
+    if (c->bounty_mode || table->count > 4096 || (table->count && !table->rows)) return 0;
+    for (size_t i = 0; i < table->count; ++i) {
+        const pe_bounty_conditional_distribution_t *row = &table->rows[i];
+        uint64_t key = row->event_state;
+        int hand = (int)((key >> 24) & 255), winner = (int)((key >> 8) & 255);
+        int victim = (int)(key & 255);
+        uint32_t active = (uint32_t)((key >> 16) & 255);
+        double mean, variance;
+        if (hand >= c->hands || active >= (1u << c->players) || winner >= c->players ||
+            victim >= c->players || key != pe_future_mystery_event(hand, active, winner, victim) ||
+            row->recipient != winner || row->eligible_mask != (1u << winner) ||
+            pe_bounty_mystery_moments(row->outcomes, row->count, &mean, &variance)) return 0;
+        for (size_t j = 0; j < i; ++j)
+            if (table->rows[j].event_state == key) return 0;
+    }
+    return 1;
+}
+
 static int active_count(const future_state *s,int n)
 {
     int count=0;
@@ -69,7 +104,7 @@ static double probabilities(const pe_future_config_t *c,const future_state *s,
 }
 
 static int transition(const pe_future_config_t *c,const future_state *s,int hand,
-                      int winner,future_state *next)
+                      int winner,future_state *next,const mystery_table *mystery)
 {
     /* The sampled path may update its state in place. */
     future_state previous=*s;
@@ -103,6 +138,18 @@ static int transition(const pe_future_config_t *c,const future_state *s,int hand
             next->bounty[p]=out.bounty_after[p]; next->cash[p]+=out.cash_reward[p];
         }
     }
+    if (mystery && after<before) {
+        uint32_t active=0, eligible=1u<<winner;
+        for (int p=0;p<n;++p) if (s->stack[p]>0) active|=1u<<p;
+        for (int p=0;p<n;++p) if (s->stack[p]>0 && next->stack[p]<=0) {
+            double mean, variance;
+            uint64_t event=pe_future_mystery_event(hand,active,winner,p);
+            if (pe_bounty_mystery_conditional(mystery->rows,mystery->count,event,
+                    eligible,n,winner,&mean,&variance)) return -1;
+            next->cash[winner]+=mean;
+            if (!pe_finite_double(next->cash[winner])) return -1;
+        }
+    }
     next->button=next_active(next,n,s->button);
     return next->button<0?-1:0;
 }
@@ -127,7 +174,7 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
 }
 
 static int exact(const pe_future_config_t *c,const future_state *s,int hand,double mass,
-                 uint64_t limit,pe_future_result_t *r)
+                 uint64_t limit,pe_future_result_t *r,const mystery_table *mystery)
 {
     double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     if (r->nodes>=limit) return -1;
@@ -143,7 +190,8 @@ static int exact(const pe_future_config_t *c,const future_state *s,int hand,doub
     probabilities(c,s,prob);
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
-        if (transition(c,s,hand,p,&next) || exact(c,&next,hand+1,mass*prob[p],limit,r)) return -1;
+        if (transition(c,s,hand,p,&next,mystery) ||
+            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery)) return -1;
     }
     return 0;
 }
@@ -156,18 +204,19 @@ static double uniform(uint64_t *state)
     return (double)((z^(z>>31))>>11)*0x1.0p-53;
 }
 
-int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
-                       uint64_t max_nodes,pe_future_result_t *result)
+static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
+                    uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery)
 {
     pe_future_result_t r={0};
     future_state initial={0};
-    if (!result || !valid(c) || !max_nodes || samples==1) return -1;
+    if (!result || !valid(c) || !max_nodes || samples==1 ||
+        (mystery && !valid_mystery(c,mystery))) return -1;
     initial.button=c->button;
     for (int p=0;p<c->players;++p) {
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
     }
     if (!samples) {
-        if (exact(c,&initial,0,1,max_nodes,&r)) return -1;
+        if (exact(c,&initial,0,1,max_nodes,&r,mystery)) return -1;
     } else {
         uint64_t rng=seed;
         double mean[PE_FUTURE_MAX_PLAYERS]={0}, m2[PE_FUTURE_MAX_PLAYERS]={0};
@@ -185,7 +234,7 @@ int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t see
                 for (int p=0;p<c->players;++p) if (prob[p]>0) {
                     winner=p; u-=prob[p]; if (u<0) break;
                 }
-                if (winner<0 || transition(c,&s,hand,winner,&s)) return -1;
+                if (winner<0 || transition(c,&s,hand,winner,&s,mystery)) return -1;
             }
             if (terminal(c,&s,prize,bounty)) return -1;
             for (int p=0;p<c->players;++p) {
@@ -205,4 +254,18 @@ int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t see
     }
     *result=r;
     return 0;
+}
+
+int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
+                       uint64_t max_nodes,pe_future_result_t *result)
+{
+    return evaluate(c,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_mystery(const pe_future_config_t *c,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
+{
+    mystery_table table={distributions,count};
+    return evaluate(c,samples,seed,max_nodes,result,&table);
 }

@@ -26,6 +26,19 @@ does not model self-bounties or mystery draws. Conditional mystery reward
 moments can be computed separately with `pe_bounty_mystery_moments` when the
 caller supplies the eligible distribution.
 
+For cash-only mystery rewards, use `pe_future_evaluate_mystery` with
+`bounty_mode=0` and zero bounty balances. Supply a distribution for each
+reachable elimination, keyed by `pe_future_mystery_event` using the hand
+index, active-seat mask before the hand, winner and victim. The recipient
+and eligibility mask must identify that winner. Simultaneous eliminations
+each use their own distribution. Missing or duplicate events fail evaluation
+when required. The table is read only during the call.
+
+The evaluator adds each conditional mean to the winner's cash EV. Rewards
+have no effect on future stacks or policy. Monte Carlo standard errors cover
+sampled policy paths and exclude mystery-reward variance. Joint reward
+distributions and risk-sensitive utility are outside this model.
+
 At the horizon, remaining stacks are valued with static ICM. A zero horizon
 therefore returns static ICM and zero bounty EV. Equal payouts for qualifying
 places represent satellite qualification value in the same currency units.

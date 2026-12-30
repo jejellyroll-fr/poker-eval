@@ -43,6 +43,18 @@ typedef struct {
 int pe_future_evaluate(const pe_future_config_t *config, uint64_t samples,
                        uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
 
+/* Stable key for one future hand, active-seat mask, winner and eliminated
+   victim. Returns UINT64_MAX for invalid arguments. */
+uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim);
+/* Evaluate cash-only mystery rewards using event-specific distributions.
+   config must have bounty_mode=0 and zero bounty balances. Each distribution
+   uses the event key above, recipient=winner and eligible_mask=1<<winner.
+   Missing or invalid events fail. Rewards are integrated by their means.
+   MC standard errors cover sampled policy paths, excluding reward variance. */
+int pe_future_evaluate_mystery(const pe_future_config_t *config,
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
+
 #ifdef __cplusplus
 }
 #endif
