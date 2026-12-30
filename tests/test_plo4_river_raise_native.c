@@ -517,6 +517,17 @@ int main(void)
         hands[0][h][c]=hands[1][h][c];
         hands[1][h][c]=tmp;
     }
+    /* Rebuild the public tree and discard all policy snapshots. Each solve
+       separately creates and destroys its own traversal and storage. */
+    int original_nodes=used;
+    used=0;
+    memset(nodes,0,sizeof(nodes));
+    memset(profile,0,sizeof(profile));
+    memset(frozen,0,sizeof(frozen));
+    root=build(0,0,0,0,10,0,0,0,0,0,0);
+    game.root=root;
+    CHECK(used==original_nodes,"swapped public tree size");
+    check_pot_raise_prices(root);
     if (init_shares()) return 1;
     CHECK(!compatible(NULL,0,1,1,0,NULL),"swapped private collision");
     CHECK(fixture_digest()==UINT64_C(0x92098952bf8c6441),"swapped fixture digest");
