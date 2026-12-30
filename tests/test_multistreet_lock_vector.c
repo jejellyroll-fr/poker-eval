@@ -24,6 +24,9 @@ typedef struct {
     double fold;
     int fail_terminal;
     int force_continue;
+    int force_action_enabled;
+    int force_street;
+    int force_action;
     const pe_storage_ops_t *store;
     void *storage;
 } fixture_t;
@@ -133,6 +136,18 @@ static int decoy_policy(const void *s, uint64_t k, uint16_t a,
     }
     return reference_policy(s, k, a, v, u);
 }
+/* Measure each conditional action through the engine evaluator. The forced
+   action is local to the selected street; later decisions retain the policy. */
+static int forced_policy(const void *s, uint64_t k, uint16_t a,
+                         pe_value_vec_t *v, void *u)
+{
+    fixture_t *f = u;
+    if (f->force_action_enabled && state_id(s) == f->force_street) {
+        v->v[0] = a == (uint16_t)f->force_action ? 1.0 : 0.0;
+        return 0;
+    }
+    return reference_policy(s, k, a, v, u);
+}
 /* Evaluate the actually accumulated policy. A zero-reach average has no
    observations and falls back to uniform; it is never evidence of a decision. */
 static int average_policy(const void *s, uint64_t k, uint16_t a,
@@ -190,6 +205,7 @@ static void check_reference(double fold)
     pe_exploitability_vector_result_t ev = {0};
     void *storage = NULL;
     double q[3][2], root;
+    double gaps[3] = {0};
     reference(fold, q, &root);
     CHECK(store->create(&storage, 4u) == 0, "storage create");
     if (!storage) goto done;
@@ -207,6 +223,7 @@ static void check_reference(double fold)
         CHECK(g && g->actions == 2 && g->combos == 1, "missing street %d", street);
         if (!g) continue;
         const double *d = batch.soa.deltas + g->offset;
+        if (street <= RIVER) gaps[street] = d[1] - d[0];
         if (street == RESPONSE) {
             CHECK(NEAR(d[0], 0) && NEAR(d[1], 0), "locked regrets %.9g %.9g", d[0], d[1]);
         } else {
@@ -239,6 +256,27 @@ static void check_reference(double fold)
         }
         printf("{\"fold\":%.17g,\"flop\":%.17g,\"turn\":%.17g,\"river\":%.17g}\n",
                fold, measured[FLOP], measured[TURN], measured[RIVER]);
+    }
+    if (getenv("PE_789_CONTROL_EMIT")) {
+        double measured[3][2] = {{0}};
+        evaluated.strategy = forced_policy;
+        f.force_action_enabled = 1;
+        for (int street = FLOP; street <= RIVER; ++street) {
+            for (int action = 0; action < 2; ++action) {
+                pe_exploitability_vector_result_t sub = {0};
+                f.force_street = street;
+                f.force_action = action;
+                evaluated.root = &states[street];
+                CHECK(pe_exploitability_vector(&evaluated, &brcfg, &sub) == PE_SOLVER_OK,
+                      "forced action evaluation");
+                measured[street][action] = sub.policy_value[0];
+            }
+        }
+        f.force_action_enabled = 0;
+        printf("CONTROL {\"fold\":%.17g,\"q\":[[%.17g,%.17g],[%.17g,%.17g],[%.17g,%.17g]],"
+               "\"gaps\":[%.17g,%.17g,%.17g],\"root\":%.17g}\n", fold,
+               measured[0][0], measured[0][1], measured[1][0], measured[1][1],
+               measured[2][0], measured[2][1], gaps[0], gaps[1], gaps[2], ev.policy_value[0]);
     }
     /* Negative control: removing the flag must expose the decoy in
        the river action values and change the free ancestor update. */

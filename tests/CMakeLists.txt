@@ -2032,6 +2032,13 @@ set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solv
 set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME test_multistreet_exhaustive_control
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_789_CONTROL_NATIVE=$<TARGET_FILE:test_multistreet_lock_vector>"
+            "${Python3_EXECUTABLE}" -m unittest tests.test_multistreet_exhaustive_control)
+    set_tests_properties(test_multistreet_exhaustive_control PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;node-lock;iss789" TIMEOUT 180)
     add_test(NAME test_plo4_native_report
         COMMAND ${CMAKE_COMMAND} -E env
             "PE_789_NATIVE=$<TARGET_FILE:test_plo4_multistreet_abc>"
