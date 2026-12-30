@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 enum
 {
@@ -261,6 +262,50 @@ static void run_update_fixture(unsigned hand_size)
                                   opponent_masks, opponent_strength,
                                   hand_size, dead, pot, NULL),
           "%u-card failed update mutated the delta state", hand_size);
+    {
+        pe_showdown_delta_t *fresh = NULL;
+        pe_showdown_delta_metrics_t before, after, fresh_metrics;
+        double share[HERO_COUNT], mass[HERO_COUNT];
+        double fresh_share[HERO_COUNT], fresh_mass[HERO_COUNT];
+        status = pe_showdown_delta_snapshot(state, share, HERO_COUNT, mass,
+                                            HERO_COUNT, &before);
+        CHECK(status == PE_SOLVER_OK, "pre-rebuild snapshot failed");
+        status = pe_showdown_delta_rebuild(state);
+        CHECK(status == PE_SOLVER_OK, "%u-card forced rebuild failed", hand_size);
+        status = pe_showdown_delta_snapshot(state, share, HERO_COUNT, mass,
+                                            HERO_COUNT, &after);
+        CHECK(status == PE_SOLVER_OK, "post-rebuild snapshot failed");
+        CHECK(after.rebuilt_last_update && after.changed_opponents_last_update == 0u &&
+                  after.rebuild_count == before.rebuild_count + 1u &&
+                  after.update_count == before.update_count + 1u,
+              "%u-card forced rebuild metrics incorrect", hand_size);
+        CHECK(snapshot_matches_oracle(state, hero_masks, hero_strength, reach,
+                                      opponent_masks, opponent_strength,
+                                      hand_size, dead, pot, NULL),
+              "%u-card forced rebuild diverged from oracle", hand_size);
+        status = pe_showdown_delta_create(&fresh, hero_masks, hero_strength, HERO_COUNT,
+                                          opponent_masks, opponent_strength, OPPONENT_COUNT,
+                                          reach, dead, pot, hand_size, &config);
+        CHECK(status == PE_SOLVER_OK, "fresh canonical create failed");
+        if (status == PE_SOLVER_OK)
+        {
+            status = pe_showdown_delta_snapshot(fresh, fresh_share, HERO_COUNT,
+                                                fresh_mass, HERO_COUNT, &fresh_metrics);
+            CHECK(status == PE_SOLVER_OK, "fresh canonical snapshot failed");
+            if (status == PE_SOLVER_OK)
+            {
+                CHECK(memcmp(share, fresh_share, sizeof(share)) == 0 &&
+                          memcmp(mass, fresh_mass, sizeof(mass)) == 0,
+                      "%u-card restart differs from fresh sweep", hand_size);
+                CHECK(after.max_share_error_bound == fresh_metrics.max_share_error_bound &&
+                          after.max_mass_error_bound == fresh_metrics.max_mass_error_bound,
+                      "%u-card restart did not reset error bounds", hand_size);
+            }
+        }
+        pe_showdown_delta_destroy(fresh);
+        CHECK(pe_showdown_delta_rebuild(NULL) == PE_SOLVER_ERR_NULL_ARGUMENT,
+              "null rebuild was accepted");
+    }
     pe_showdown_delta_destroy(state);
 }
 
