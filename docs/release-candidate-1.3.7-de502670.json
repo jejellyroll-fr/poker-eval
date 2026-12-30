@@ -372,6 +372,7 @@
         "name": "test_winners_agree"
       }
     ],
+    "subtest_count": 1716,
     "suite_test_count": 1764,
     "test_cases": 48
   },

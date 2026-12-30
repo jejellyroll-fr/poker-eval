@@ -42,7 +42,10 @@ def junit_cases(path):
                for module in REQUIRED_MODULES}
     if len(cases) < 48 or not all(modules.values()):
         raise ValueError("JUnit is missing required modules or cases")
-    return cases, modules, sum(int(s.get("tests", 0)) for s in suites)
+    suite_count = sum(int(s.get("tests", 0)) for s in suites)
+    if suite_count < len(cases):
+        raise ValueError("JUnit suite count is below its case count")
+    return cases, modules, suite_count
 
 
 def validate_trial(trial, probe, wheel):
@@ -112,7 +115,8 @@ def collect(trial_path, probe_path, junit_path, wheel, binding_path, baseline_pa
             "junit": {"test_cases": len(cases), "modules": modules,
                       "skipped": [{"class": c, "name": n} for (c, n), v in cases.items()
                                   if v == "skipped"],
-                      "suite_test_count": suite_count, "errors": 0, "failures": 0,
+                      "suite_test_count": suite_count, "subtest_count": suite_count - len(cases),
+                      "errors": 0, "failures": 0,
                       "sha256": digest(junit_path), "binding": binding},
             "fpdb_weighted_checks": weighted,
             "baseline_comparison": {"identity": baseline["identity"], "cases": comparison,
