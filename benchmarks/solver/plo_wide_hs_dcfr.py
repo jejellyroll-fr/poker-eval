@@ -3,8 +3,10 @@ import argparse
 import hashlib
 import json
 import multiprocessing
+import os
 import platform
 import resource
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,6 +16,26 @@ import numpy as np
 
 METHODS = ("dcfr", "hs-dcfr-15", "hs-dcfr-30")
 HORIZON = 1000
+
+
+def hardware():
+    cpu = platform.processor() or None
+    memory = None
+    if sys.platform == "darwin":
+        try:
+            cpu = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"],
+                                          text=True, timeout=5).strip() or cpu
+            memory = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"],
+                                                 text=True, timeout=5))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+    if memory is None:
+        try:
+            memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        except (AttributeError, OSError, ValueError):
+            pass
+    return {"machine": platform.machine(), "cpu_model": cpu, "logical_cores": os.cpu_count(),
+            "physical_memory_bytes": memory, "workers_per_case": 1, "blas_threads": 1}
 
 
 def feasibility(combos):
@@ -83,6 +105,8 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
     return {"checkpoints": records, "targets_pot_fraction": hits,
             "stopping_reason": "fixed_horizon", "iterations": max(checkpoints),
             "precision": "float64", "infosets": 4*n,
+            "terminal_evaluations_during_solve": 0,
+            "dense_matvecs_during_solve": 12*max(checkpoints),
             "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
                               "averages": sum(a.nbytes for a in averages),
                               "regrets": sum(r.nbytes for r in regrets)}}
@@ -95,7 +119,8 @@ def worker(pipe, library, data, n, method, checkpoints, repeats):
         setup = time.perf_counter()-start
         runs = [solve(j, m, method, checkpoints) for _ in range(repeats)]
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        pipe.send((True, {"meta": meta, "setup_seconds": setup, "runs": runs,
+        pipe.send((True, {"meta": meta, "showdown_pairs_precomputed": meta["legal_pairs"],
+                          "setup_seconds": setup, "runs": runs,
                           "peak_rss_bytes": int(peak if sys.platform == "darwin" else peak*1024)}))
     except Exception as exc:
         pipe.send((False, repr(exc)))
@@ -149,6 +174,11 @@ def main():
                                   for method, result in results.items()}})
     report = {"schema": "pe-plo-wide-hs-dcfr/v1", "platform": platform.platform(),
               "python": platform.python_version(), "numpy": np.__version__,
+              "hardware": hardware(),
+              "game": {"pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,
+                       "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",
+                       "prior": "product of seat weights conditioned on disjoint hands"},
+              "terminal_count_scope": "showdown pairs precomputed once per case/method; solve uses dense matvecs",
               "rank_library_sha256": hashlib.sha256(args.rank_library.read_bytes()).hexdigest(),
               "horizon": HORIZON, "repeats": args.repeats,
               "memory_budget_bytes": wide.MEMORY_BUDGET,

@@ -68,6 +68,8 @@ class WideScheduledTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         with gzip.open(root / "benchmarks/baseline/plo_wide_hs_dcfr.json.gz", "rt") as source:
             report = json.load(source)
+        self.assertEqual(report["hardware"]["workers_per_case"], 1)
+        self.assertEqual(report["game"]["rake"], 0)
         self.assertEqual(len(report["cases"]), 30)
         for case in report["cases"]:
             gate = hs.feasibility(case["combos"])
@@ -79,8 +81,11 @@ class WideScheduledTest(unittest.TestCase):
             self.assertEqual(set(case["methods"]), set(hs.METHODS))
             for method, result in case["methods"].items():
                 self.assertGreater(result["peak_rss_bytes"], 0)
+                self.assertEqual(result["showdown_pairs_precomputed"], result["meta"]["legal_pairs"])
                 self.assertEqual(len(result["runs"]), report["repeats"])
                 for run in result["runs"]:
+                    self.assertEqual(run["terminal_evaluations_during_solve"], 0)
+                    self.assertEqual(run["dense_matvecs_during_solve"], 12*run["iterations"])
                     for row in run["checkpoints"]:
                         self.assertEqual(tuple(row["parameters"]), hs.parameters(method, row["iteration"]))
                 self.assertEqual(hs.wide.summarize(result["runs"]), case["summaries"][method])
