@@ -61,6 +61,33 @@ int main(void)
     CHECK(cfr_solve(&game, storage, &config, NULL) < 0);
     CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) != 0);
     CHECK(isnan(cfr_best_response_value_multiway(&game, storage, 0, NULL)));
+    {
+        pe_cfr_future_terminal_t t[2] = {{0}};
+        pe_cfr_future_context_t *settled;
+        t[0].num_players = t[1].num_players = 3;
+        t[0].active_count = 2; t[0].active_seats[0] = 2; t[0].active_seats[1] = 0;
+        t[0].future = c[0];
+        t[0].future.hands = 1; t[0].future.small_blind[0] = 5; t[0].future.big_blind[0] = 10;
+        t[0].settled_prize[1] = 10; t[0].settled_bounty[0] = 4;
+        t[1].active_count = 1; t[1].active_seats[0] = 0;
+        t[1].settled_prize[0] = 60; t[1].settled_prize[1] = 10; t[1].settled_prize[2] = 30;
+        settled = pe_cfr_future_context_create_settled(keys, t, 2, 0, 0, 3);
+        CHECK(settled);
+        CHECK(near(pe_cfr_future_lookup(settled, 0, 3)->total_ev[0], 29));
+        CHECK(near(pe_cfr_future_lookup(settled, 0, 3)->prize_ev[1], 10));
+        CHECK(near(pe_cfr_future_lookup(settled, 0, 3)->total_ev[2], 75));
+        CHECK(near(pe_cfr_future_lookup(settled, 1, 3)->total_ev[0], 60));
+        game.num_players = 3; game.initial_state = (void *)(uintptr_t)2;
+        CHECK(!pe_cfr_set_future_utility(&game, settled));
+        CHECK(cfr_solve(&game, storage, &config, NULL) >= 0);
+        CHECK(!cfr_compute_policy_values_detailed(&game, storage, NULL, &values));
+        CHECK(near(values.ev[0], 0.25 * 29 + 0.75 * 60));
+        pe_cfr_future_context_destroy(settled);
+        t[0].active_seats[1] = 2;
+        CHECK(!pe_cfr_future_context_create_settled(keys, t, 2, 0, 0, 3));
+        t[0].active_seats[1] = 0; t[0].settled_bounty[0] = NAN;
+        CHECK(!pe_cfr_future_context_create_settled(keys, t, 2, 0, 0, 3));
+    }
     CHECK(pe_cfr_set_future_utility(&game, NULL) != 0);
     cfr_storage_destroy(storage);
     pe_cfr_future_context_destroy(ctx);

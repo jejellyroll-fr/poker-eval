@@ -1,6 +1,7 @@
 #include <poker_eval/engine/solvers/cfr/future_utility.h>
 #include <math.h>
 #include <stdlib.h>
+#include "../../../solver/domain/finite_double.h"
 
 struct pe_cfr_future_context {
     int players;
@@ -25,6 +26,58 @@ pe_cfr_future_context_t *pe_cfr_future_context_create(
         ctx->keys[i] = keys[i];
         if (pe_future_evaluate(&configs[i], samples, seed, max_nodes_per_terminal,
                                &ctx->results[i])) goto fail;
+    }
+    return ctx;
+fail:
+    free(ctx);
+    return NULL;
+}
+
+pe_cfr_future_context_t *pe_cfr_future_context_create_settled(
+    const uint64_t *keys, const pe_cfr_future_terminal_t *terminals, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes_per_terminal)
+{
+    if (!keys || !terminals || !count || count > PE_CFR_FUTURE_MAX_TERMINALS ||
+        !max_nodes_per_terminal || samples == 1) return NULL;
+    int n = terminals[0].num_players;
+    if (n < 2 || n > PE_FUTURE_MAX_PLAYERS || n > CFR_MAX_PLAYERS) return NULL;
+    pe_cfr_future_context_t *ctx = calloc(1, sizeof(*ctx));
+    if (!ctx) return NULL;
+    ctx->players = n;
+    ctx->count = count;
+    for (size_t i = 0; i < count; ++i) {
+        const pe_cfr_future_terminal_t *t = &terminals[i];
+        pe_future_result_t local = {0}, *out = &ctx->results[i];
+        unsigned seen = 0;
+        if (t->num_players != n || t->active_count < 1 || t->active_count > n) goto fail;
+        for (size_t j = 0; j < i; ++j) if (keys[j] == keys[i]) goto fail;
+        ctx->keys[i] = keys[i];
+        for (int p = 0; p < n; ++p) {
+            if (!pe_finite_double(t->settled_prize[p]) || t->settled_prize[p] < 0 ||
+                !pe_finite_double(t->settled_bounty[p]) || t->settled_bounty[p] < 0) goto fail;
+            out->prize_ev[p] = t->settled_prize[p];
+            out->bounty_ev[p] = t->settled_bounty[p];
+        }
+        for (int a = 0; a < t->active_count; ++a) {
+            int p = t->active_seats[a];
+            if (p < 0 || p >= n || (seen & (1u << p))) goto fail;
+            seen |= 1u << p;
+        }
+        if (t->active_count > 1) {
+            if (t->future.players != t->active_count ||
+                pe_future_evaluate(&t->future, samples, seed, max_nodes_per_terminal, &local)) goto fail;
+            out->nodes = local.nodes; out->samples = local.samples; out->seed = local.seed;
+            for (int a = 0; a < t->active_count; ++a) {
+                int p = t->active_seats[a];
+                out->prize_ev[p] += local.prize_ev[a];
+                out->bounty_ev[p] += local.bounty_ev[a];
+                out->standard_error[p] = local.standard_error[a];
+            }
+        }
+        for (int p = 0; p < n; ++p) {
+            out->total_ev[p] = out->prize_ev[p] + out->bounty_ev[p];
+            if (!pe_finite_double(out->total_ev[p])) goto fail;
+        }
     }
     return ctx;
 fail:

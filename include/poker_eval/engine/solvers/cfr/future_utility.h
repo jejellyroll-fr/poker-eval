@@ -19,6 +19,21 @@ typedef struct pe_cfr_future_context pe_cfr_future_context_t;
 pe_cfr_future_context_t *pe_cfr_future_context_create(
     const uint64_t *keys, const pe_future_config_t *configs, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes_per_terminal);
+
+/* A settled current hand may eliminate seats. active_seats maps the future
+ * configuration's local clockwise order to game seats. Settled rewards are
+ * added once in game-seat order. With one active seat, future is ignored and
+ * all awards must be supplied in the settled arrays. */
+typedef struct {
+    int num_players, active_count;
+    int active_seats[PE_FUTURE_MAX_PLAYERS];
+    pe_future_config_t future;
+    double settled_prize[PE_FUTURE_MAX_PLAYERS];
+    double settled_bounty[PE_FUTURE_MAX_PLAYERS];
+} pe_cfr_future_terminal_t;
+pe_cfr_future_context_t *pe_cfr_future_context_create_settled(
+    const uint64_t *keys, const pe_cfr_future_terminal_t *terminals, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes_per_terminal);
 const pe_future_result_t *pe_cfr_future_lookup(
     const pe_cfr_future_context_t *context, uint64_t key, int num_players);
 /* Finish using the game or replace its utility before destroying the context. */
