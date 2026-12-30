@@ -27,6 +27,27 @@ class MultiwaySmokeTests(unittest.TestCase):
         with self.assertRaises(ModelError):
             solve(data)
 
+    def test_five_and_six_seat_scenarios(self):
+        fixtures = (
+            ("five-player-bomb-smoke-v1.json", ["3", "3", "93/16", "-41/8", "-107/16"],
+             ["0", "0", "55/16", "35/8", "75/16"]),
+            ("six-player-plo4-smoke-v1.json", ["10", "-2", "-2", "-2", "-23/4", "7/4"],
+             ["0", "0", "0", "0", "15/4", "15/4"]),
+        )
+        for name, ev, gaps in fixtures:
+            with self.subTest(fixture=name):
+                data = json.loads(Path(__file__).with_name(name).read_text())
+                result = solve(data)
+                self.assertEqual(result["profile_ev"], ev)
+                self.assertEqual(result["unilateral_gaps"], gaps)
+                self.assertEqual(sum(map(F, ev)), 0)
+                self.assertEqual(result["pure_policies"][:2], [1, 1])
+        # A pot-limit opening jam larger than the pot is unavailable.
+        data["stacks"] = [2, 2, 2, 2, 200, 200]
+        result = solve(data)
+        self.assertEqual(result["pure_policies"], [1] * 6)
+        self.assertEqual(result["unilateral_gaps"], ["0"] * 6)
+
 
 if __name__ == "__main__":
     unittest.main()
