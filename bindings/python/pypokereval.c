@@ -35,6 +35,8 @@
 #include <Python.h>
 #endif
 
+PyObject *py_sample_weighted_omaha(PyObject *self, PyObject *args);
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -4068,6 +4070,7 @@ static PyMethodDef base_methods[] = {
     {"card2string", (PyCFunction)card2string, METH_VARARGS, doc_card2string},
     {"omaha_hand_instantiate", (PyCFunction)py_omaha_hand_instantiate, METH_VARARGS, "Instantiate Omaha hands based on a hand string and dead cards."},
     {"stud_hand_instantiate", (PyCFunction)py_stud_hand_instantiate, METH_VARARGS, "Instantiate Stud hands based on a hand string, game total cards, and dead cards."},
+    {"sample_weighted_omaha", (PyCFunction)py_sample_weighted_omaha, METH_VARARGS, "Sample legal weighted Omaha deals with a bounded attempt budget."},
     {"calculate_equity_for_ranges", (PyCFunction)py_calculate_equity_for_ranges, METH_VARARGS, "Calculates equity for player ranges."},
     {"calculate_multiway_equity", (PyCFunction)(void (*)(void))calculate_multiway_equity, METH_VARARGS | METH_KEYWORDS, "Calculates multiway equity with side pots."},
     {"convert_card_strings_to_mask_value", (PyCFunction)py_convert_card_strings_to_mask_value, METH_VARARGS, "Converts a list of card strings to its uint64_t card mask value."},

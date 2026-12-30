@@ -5,7 +5,7 @@ if(Python3_FOUND)
     message(STATUS "Python ${Python3_VERSION} found")
 
     # Create Python module
-    Python3_add_library(pypokereval MODULE pypokereval.c)
+    Python3_add_library(pypokereval MODULE pypokereval.c weighted_omaha_sample.c)
 
     # Link with poker-eval library
     if(TARGET poker_eval_modular)
