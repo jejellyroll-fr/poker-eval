@@ -15,7 +15,7 @@ def legal_actions(*, stack, to_call, pot, limit, can_raise, fixed_raise=None):
     """
     stack = integer(stack, "stack", 1, 10**15)
     to_call = integer(to_call, "to_call", 0, 10**15)
-    pot = integer(pot, "pot", 0, 10**15)
+    pot = integer(pot, "pot", 0, 8 * 10**15)
     if limit not in ("nl", "pl", "fl") or not isinstance(can_raise, bool):
         raise ModelError("invalid betting limit or raise rights")
     if limit == "fl":
