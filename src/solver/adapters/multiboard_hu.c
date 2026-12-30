@@ -1,4 +1,5 @@
 #include <poker_eval/solver/pe_multiboard_hu.h>
+#include <math.h>
 #include <string.h>
 #include "../domain/finite_double.h"
 
