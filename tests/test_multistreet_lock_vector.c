@@ -23,7 +23,12 @@ static const int states[] = {FLOP, TURN, RIVER, RESPONSE, TAKE3, TAKE2,
 typedef struct {
     double fold;
     int fail_terminal;
+    int mutate_payoff;
+    int skip_river;
     int force_continue;
+    int force_action_enabled;
+    int force_street;
+    int force_action;
     const pe_storage_ops_t *store;
     void *storage;
 } fixture_t;
@@ -45,8 +50,9 @@ static uint64_t key(const void *s, void *u)
 { (void)u; return (uint64_t)(100 + state_id(s)); }
 static const void *step(const void *s, uint16_t a, void *u)
 {
-    (void)u;
+    fixture_t *f = u;
     if (state_id(s) >= TAKE3 || a > 1u) return NULL;
+    if (f->skip_river && state_id(s) == TURN && a == 1u) return &states[CHECK0];
     return &states[next[state_id(s)][a]];
 }
 static int terminal_values(const void *s, const pe_reach_vec_t *r,
@@ -56,6 +62,7 @@ static int terminal_values(const void *s, const pe_reach_vec_t *r,
     (void)r;
     if (n != 2u || f->fail_terminal || state_id(s) < TAKE3) return -1;
     v[0].v[0] = payoff[state_id(s)];
+    if (f->mutate_payoff && state_id(s) == CALL10) v[0].v[0] += 5.0;
     v[1].v[0] = -v[0].v[0];
     return 0;
 }
@@ -86,6 +93,24 @@ static int reference_policy(const void *s, uint64_t k, uint16_t a,
     return 0;
 }
 static pe_vector_game_t game_for(fixture_t *f);
+static void check_mutated_propagation(void)
+{
+    fixture_t f = {.fold = 0.8};
+    pe_vector_game_t game = game_for(&f);
+    pe_best_response_vector_config_t cfg = pe_best_response_vector_config_default();
+    pe_exploitability_vector_result_t ev = {0};
+    game.strategy = reference_policy;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          NEAR(ev.policy_value[0], 6.0), "baseline propagation");
+    f.mutate_payoff = 1;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          !NEAR(ev.policy_value[0], 6.0), "river payoff mutation escaped");
+    f.mutate_payoff = 0;
+    f.skip_river = 1;
+    CHECK(pe_exploitability_vector(&game, &cfg, &ev) == PE_SOLVER_OK &&
+          !NEAR(ev.policy_value[0], 6.0), "skipped propagation escaped");
+}
+
 /* A fixed profile can avoid the locked path at the root. Forcing the
  * earlier continuation makes the same river lock relevant. */
 static int off_path_policy(const void *s, uint64_t k, uint16_t a,
@@ -129,6 +154,18 @@ static int decoy_policy(const void *s, uint64_t k, uint16_t a,
 {
     if (state_id(s) == RESPONSE) {
         v->v[0] = a == 0 ? 0.123 : 0.877;
+        return 0;
+    }
+    return reference_policy(s, k, a, v, u);
+}
+/* Measure each conditional action through the engine evaluator. The forced
+   action is local to the selected street; later decisions retain the policy. */
+static int forced_policy(const void *s, uint64_t k, uint16_t a,
+                         pe_value_vec_t *v, void *u)
+{
+    fixture_t *f = u;
+    if (f->force_action_enabled && state_id(s) == f->force_street) {
+        v->v[0] = a == (uint16_t)f->force_action ? 1.0 : 0.0;
         return 0;
     }
     return reference_policy(s, k, a, v, u);
@@ -190,6 +227,7 @@ static void check_reference(double fold)
     pe_exploitability_vector_result_t ev = {0};
     void *storage = NULL;
     double q[3][2], root;
+    double gaps[3] = {0};
     reference(fold, q, &root);
     CHECK(store->create(&storage, 4u) == 0, "storage create");
     if (!storage) goto done;
@@ -207,6 +245,7 @@ static void check_reference(double fold)
         CHECK(g && g->actions == 2 && g->combos == 1, "missing street %d", street);
         if (!g) continue;
         const double *d = batch.soa.deltas + g->offset;
+        if (street <= RIVER) gaps[street] = d[1] - d[0];
         if (street == RESPONSE) {
             CHECK(NEAR(d[0], 0) && NEAR(d[1], 0), "locked regrets %.9g %.9g", d[0], d[1]);
         } else {
@@ -239,6 +278,27 @@ static void check_reference(double fold)
         }
         printf("{\"fold\":%.17g,\"flop\":%.17g,\"turn\":%.17g,\"river\":%.17g}\n",
                fold, measured[FLOP], measured[TURN], measured[RIVER]);
+    }
+    if (getenv("PE_789_CONTROL_EMIT")) {
+        double measured[3][2] = {{0}};
+        evaluated.strategy = forced_policy;
+        f.force_action_enabled = 1;
+        for (int street = FLOP; street <= RIVER; ++street) {
+            for (int action = 0; action < 2; ++action) {
+                pe_exploitability_vector_result_t sub = {0};
+                f.force_street = street;
+                f.force_action = action;
+                evaluated.root = &states[street];
+                CHECK(pe_exploitability_vector(&evaluated, &brcfg, &sub) == PE_SOLVER_OK,
+                      "forced action evaluation");
+                measured[street][action] = sub.policy_value[0];
+            }
+        }
+        f.force_action_enabled = 0;
+        printf("CONTROL {\"fold\":%.17g,\"q\":[[%.17g,%.17g],[%.17g,%.17g],[%.17g,%.17g]],"
+               "\"gaps\":[%.17g,%.17g,%.17g],\"root\":%.17g}\n", fold,
+               measured[0][0], measured[0][1], measured[1][0], measured[1][1],
+               measured[2][0], measured[2][1], gaps[0], gaps[1], gaps[2], ev.policy_value[0]);
     }
     /* Negative control: removing the flag must expose the decoy in
        the river action values and change the free ancestor update. */
@@ -451,6 +511,7 @@ int main(void)
 {
     const double folds[] = {0, .4, .49, .5, .51, .55, .59, .6, .61, .64, .65, .66, .7, .8, .9, 1};
     for (size_t i = 0; i < sizeof(folds) / sizeof(folds[0]); ++i) check_reference(folds[i]);
+    check_mutated_propagation();
     check_unreachable_lock();
     check_resume();
     if (failures) { fprintf(stderr, "%d failures\n", failures); return 1; }
