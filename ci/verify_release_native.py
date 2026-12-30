@@ -77,7 +77,30 @@ def verify_linux_dependencies(binary, libdir, env):
                 raise ValueError(f"project library outside archive: {line.strip()}")
 
 
-def verify(archive, runner=()):
+def macos_dependency_issues(output, image, binary, libdir):
+    """Find non-system dependencies that cannot resolve inside the archive."""
+    issues = []
+    for line in output.splitlines()[1:]:
+        dependency = line.strip().split(" (", 1)[0]
+        if dependency.startswith(("/usr/lib/", "/System/Library/")):
+            continue
+        if dependency.startswith("@rpath/"):
+            target = libdir / dependency.removeprefix("@rpath/")
+        elif dependency.startswith("@loader_path/"):
+            target = image.parent / dependency.removeprefix("@loader_path/")
+        elif dependency.startswith("@executable_path/"):
+            target = binary.parent / dependency.removeprefix("@executable_path/")
+        else:
+            issues.append(dependency)
+            continue
+        if not target.is_file() or not target.resolve().is_relative_to(libdir.parent.resolve()):
+            issues.append(dependency)
+    return issues
+
+
+def verify(archive, runner=(), require_portable_macos=False):
+    if require_portable_macos and sys.platform != "darwin":
+        raise ValueError("portable macOS verification requires macOS and otool")
     name, files = read_members(archive)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -92,6 +115,15 @@ def verify(archive, runner=()):
             env[key] = str(root / "lib") + os.pathsep + env.get(key, "")
         for key in ("LD_PRELOAD", "LD_AUDIT"):
             env.pop(key, None)
+        if require_portable_macos:
+            problems = []
+            for image in [binary, *sorted((root / "lib").glob("*.dylib"))]:
+                result = subprocess.run(["otool", "-L", str(image)], capture_output=True,  # nosec B603, B607  # nosemgrep
+                                        text=True, timeout=30, check=True)
+                problems.extend(f"{image.name}: {dep}" for dep in
+                                macos_dependency_issues(result.stdout, image, binary, root / "lib"))
+            if problems:
+                raise ValueError("nonportable macOS dependencies: " + "; ".join(sorted(set(problems))))
         if sys.platform.startswith("linux"):
             verify_elf_archive(binary, root / "lib")
             if not runner:
@@ -109,5 +141,7 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("--runner", action="append", default=[],
                         help="emulator command or argument, repeat for each")
+    parser.add_argument("--require-portable-macos", action="store_true",
+                        help="reject non-system dependencies outside the archive on macOS")
     args = parser.parse_args()
-    verify(args.archive, args.runner)
+    verify(args.archive, args.runner, args.require_portable_macos)

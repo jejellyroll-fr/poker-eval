@@ -91,5 +91,23 @@ git -C /path/to/fpdb-3 show \
 ```
 
 This trial covers the equity adapter in isolation. It does not certify the
-FPDB GUI, packaged application, other operating systems, or the native archive
-at this revision. Hosted CI and release provenance gates remain outstanding.
+FPDB GUI, packaged application or other operating systems.
+
+## Native archive follow-up
+
+The Unix release packaging commands were run on macOS ARM64 from the same
+source revision. The archive SHA-256 was
+`cbd9b1a355894e933355788b5df5f126a690290091273b8fc267ffa086bd47b3`.
+The 993 archived files passed the reference notice-byte check. The extracted
+`pokenum` returned the expected result on this host. An injected copy failure
+made the packaging command fail as required.
+
+The optional portable-macOS check **failed**. The archive references
+Homebrew's `libomp` and `libzstd` by absolute path. The local execution
+therefore does not establish a standalone distribution. Bundle and relocate
+these dependencies or review an explicit build configuration before shipping.
+Hosted CI and release provenance gates remain outstanding.
+
+```sh
+python3 ci/verify_release_native.py /path/to/candidate.tar.gz --require-portable-macos
+```
