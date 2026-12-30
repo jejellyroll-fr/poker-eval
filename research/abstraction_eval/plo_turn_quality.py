@@ -97,7 +97,27 @@ def key(node, row, player, mode):
 def probability(policy, node, row, mode):
     if mode in ("action", "combined") and node.street == 0 and not node.segment and not node.history:
         return 0.
-    return policy.get(key(node, row, actor(node), mode), .5)
+    k = key(node, row, actor(node), mode)
+    return policy[k]
+
+
+def uniform_policy(rows, mode="identity"):
+    """Build a complete explicit uniform profile for controls and tests."""
+    policy = {}
+
+    def visit(node, row):
+        if not isinstance(node, Node):
+            return
+        k = key(node, row, actor(node), mode)
+        forced = (mode in ("action", "combined") and node.street == 0
+                  and not node.segment and not node.history)
+        policy[k] = 0. if forced else .5
+        for action in actions(node):
+            visit(step(node, action), row)
+
+    for row in rows:
+        visit(Node(), row)
+    return policy
 
 
 def terminal_value(end, row):
@@ -106,11 +126,12 @@ def terminal_value(end, row):
     return share0 * pot - 5. - paid[0]
 
 
-def evaluate(rows, policy, mode="identity", responder=None):
+def evaluate(rows, policy, mode="identity", responder=None, *, abstract_response=False):
     """Evaluate a lifted policy or a legal original-game best response.
 
     A response groups deals by the actor's public observations and private
     hand before choosing. Future cards and opponent hands stay hidden.
+    Abstract responses additionally respect the selected bucket and action map.
     """
     def visit(node, ids, weights):
         if not isinstance(node, Node):
@@ -129,13 +150,18 @@ def evaluate(rows, policy, mode="identity", responder=None):
         player = actor(node)
         children = [step(node, action) for action in actions(node)]
         if player == responder:
+            if (abstract_response and mode in ("action", "combined") and node.street == 0
+                    and not node.segment and not node.history):
+                return visit(children[0], ids, weights)
             values = [visit(child, ids, weights) for child in children]
             scores = defaultdict(lambda: [0., 0.])
             for k, i in enumerate(ids):
                 for a in range(2):
-                    scores[rows[i][player]][a] += weights[k] * values[a][k] * (1 if player == 0 else -1)
+                    info = key(node, rows[i], player, mode if abstract_response else "identity")
+                    scores[info][a] += weights[k] * values[a][k] * (1 if player == 0 else -1)
             choice = {hand: int(v[1] > v[0]) for hand, v in scores.items()}
-            return [values[choice[rows[i][player]]][k] for k, i in enumerate(ids)]
+            return [values[choice[key(node, rows[i], player, mode if abstract_response else "identity")]][k]
+                    for k, i in enumerate(ids)]
         probs = [probability(policy, node, rows[i], mode) for i in ids]
         left = visit(children[0], ids, [w * (1 - p) for w, p in zip(weights, probs)])
         right = visit(children[1], ids, [w * p for w, p in zip(weights, probs)])
@@ -192,13 +218,17 @@ def train(rows, mode, checkpoints=(10, 100, 500)):
             value = evaluate(rows, policy, mode)
             br0 = evaluate(rows, policy, mode, responder=0)
             br1 = evaluate(rows, policy, mode, responder=1)
+            abstract_br0 = evaluate(rows, policy, mode, responder=0, abstract_response=True)
+            abstract_br1 = evaluate(rows, policy, mode, responder=1, abstract_response=True)
             if br0 < value - 1e-8 or br1 > value + 1e-8:
                 raise ArithmeticError("best response is worse than the lifted policy")
             gains = [max(0., br0 - value), max(0., value - br1)]
             records.append({"iteration": iteration, "value_bb": value,
                             "original_deviation_gains_bb": gains,
                             "original_nashconv_bb": sum(gains), "elapsed_seconds": elapsed,
-                            "policy_rows": len(policy)})
+                            "abstract_nashconv_bb": max(0., abstract_br0 - abstract_br1),
+                            "zero_reach_rows_uniform": sum(not sum(v) for v in averages.values()),
+                            "missing_policy_rows": 0, "policy_rows": len(policy)})
     return records
 
 
