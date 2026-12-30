@@ -1,5 +1,22 @@
 # Immediate bounty transitions
 
+## Terminal utility and CFR
+
+`pe_tournament_terminal_evaluate` combines static ICM for surviving stacks,
+explicit finishing positions for eliminated players and immediate cash bounty
+rewards. Prize EV, bounty EV and total are returned separately in the payout
+currency. Progressive bounty balances remain available from `pe_bounty_apply`
+and have no assumed future cash value here. Simultaneous placements must be
+resolved by the tournament rules before evaluation.
+
+`pe_cfr_tournament_context_init` precomputes a bounded table of settled
+terminals. Install it with `pe_cfr_set_tournament_utility` on a game that
+provides `get_final_stacks`. The table and game must cover the same players,
+and each stack vector must be unique. Two outcomes with identical stacks but
+different bounty attribution cannot be represented by this stack-only port.
+Unknown stacks return NaN from the callback. The caller must verify coverage
+before solving. This utility may be non-zero-sum and carries no Nash guarantee.
+
 `pe_bounty_apply` applies a settled hand to fixed or progressive bounty
 balances. Supply stacks in chips and bounty balances in one currency. The
 caller supplies knockout attribution from the hand settlement and tournament
