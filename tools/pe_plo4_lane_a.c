@@ -917,7 +917,8 @@ static int write_report(const char *path, const options_t *options,
                         const char *board_text, const lane_history_t *history,
                         const pe_plo4_cert_solve_result_t *result,
                         const pe_plo4_river_tree_t *tree,
-                        const pe_plo4_weighted_range_t ranges[2])
+                        const pe_plo4_weighted_range_t ranges[2],
+                        const pe_storage_adaptive_usage_t *usage)
 {
     FILE *file = path ? fopen(path, "w") : stdout;
     const pe_metrics_t *metrics = &result->metrics;
@@ -930,6 +931,7 @@ static int write_report(const char *path, const options_t *options,
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
     char peak_rss_text[32];
+    char usage_text[320];
     mask_t report_board = MASK_EMPTY;
     int turn_board;
     size_t index;
@@ -939,6 +941,18 @@ static int write_report(const char *path, const options_t *options,
         fprintf(stderr, "pe-plo4-lane-a: cannot write %s\n", path);
         return -1;
     }
+    if (usage)
+        snprintf(usage_text, sizeof(usage_text),
+                 "{\"fixed16_commits\":%llu,\"f32_commits\":%llu,"
+                 "\"f64_commits\":%llu,\"f64_fallbacks\":%llu,"
+                 "\"controller_bytes\":%llu}",
+                 (unsigned long long)usage->fixed16_commits,
+                 (unsigned long long)usage->f32_commits,
+                 (unsigned long long)usage->f64_commits,
+                 (unsigned long long)usage->f64_fallbacks,
+                 (unsigned long long)usage->controller_bytes);
+    else
+        snprintf(usage_text, sizeof(usage_text), "null");
     turn_board = parse_cards(board_text, &report_board) == 0 &&
                  mask_popcount(report_board) == 4;
     if (history->count > 0u)
@@ -1006,6 +1020,7 @@ static int write_report(const char *path, const options_t *options,
             "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
             "\"f32\":%llu,\"f64\":%llu},"
             "\"adaptive_promotions\":%llu,\"adaptive_demotions\":%llu,"
+            "\"adaptive_usage\":%s,"
             "\"adaptive_max_accumulated_error_bound\":%.17g},"
             "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
             "\"terminal_value_slots\":%llu,"
@@ -1059,6 +1074,7 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->storage_memory.adaptive_f64_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_promotions,
             (unsigned long long)metrics->storage_memory.adaptive_demotions,
+            usage_text,
             metrics->storage_memory.adaptive_max_accumulated_error_bound,
             (unsigned long long)metrics->storage_memory.total_infosets,
             (unsigned long long)result->terminal_value_batches,
@@ -1208,6 +1224,8 @@ int main(int argc, char **argv)
     pe_plo4_cert_spec_t spec;
     pe_solver_config_t config = pe_solver_config_default();
     pe_plo4_cert_solve_result_t result;
+    pe_storage_adaptive_usage_t adaptive_usage = {0};
+    int adaptive_usage_available = 0;
     lane_history_t history = {0};
     pe_plo4_cert_observer_t observer;
     reach_trace_writer_t trace_writer = {0};
@@ -1896,9 +1914,18 @@ int main(int argc, char **argv)
     }
     if (options.frozen_output)
     {
-        if (pe_plo4_cert_solve_observed_tree_profile(
+        pe_solver_status_t solve_status;
+        if (options.precision == PE_PREC_ADAPTIVE)
+        {
+            solve_status = pe_plo4_cert_solve_observed_tree_profile_usage(
                 &spec, &config, &observer, &weighted[0], board, &profile,
-                &result) != PE_SOLVER_OK)
+                &result, &adaptive_usage);
+            adaptive_usage_available = solve_status == PE_SOLVER_OK;
+        }
+        else
+            solve_status = pe_plo4_cert_solve_observed_tree_profile(
+                &spec, &config, &observer, &weighted[0], board, &profile, &result);
+        if (solve_status != PE_SOLVER_OK)
         {
             fprintf(stderr,
                     "pe-plo4-lane-a: solve or frozen profile failed\n");
@@ -1977,7 +2004,7 @@ int main(int argc, char **argv)
     }
     if (write_report(options.output, &options, options.board_text, &history,
                      &result, tree_built ? &tree : NULL,
-                     manifest_ranges) != 0)
+                     manifest_ranges, adaptive_usage_available ? &adaptive_usage : NULL) != 0)
     {
         exit_code = 1;
         goto cleanup;

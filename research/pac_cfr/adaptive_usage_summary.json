@@ -1,0 +1,17 @@
+{
+  "schema": "pe-pac-cfr-usage-summary/v1",
+  "valid_adaptive_runs": 24,
+  "f64_commit_fraction": {
+    "min": 0.9786930258099945,
+    "max": 0.994661921708185
+  },
+  "f64_fallbacks": {
+    "min": 9,
+    "max": 15
+  },
+  "controller_bytes": {
+    "min": 960,
+    "max": 960
+  },
+  "scope": "successful dirty-span commits; F64 selections include initial selections"
+}
