@@ -85,3 +85,17 @@ The synthetic fixture has four compatible private pairs and 6,720 ordered
 joint deals. The default budget is 10,000 deals. This is an exact oracle for
 the declared finite game only. It does not certify a production solver.
 No equilibrium or full bomb-pot game-tree claim is made.
+
+## Native HU solver port
+
+`pe_multiboard_hu_init` exposes the same flop-only check/jam game through the
+existing external traversal port. Supply compatible private-type pairs, integer
+joint weights and conditional checked/called net chip values from a declared
+two-board settlement. The adapter does not generate boards or infer blockers.
+Its information sets contain only the actor's type and public action history.
+The context must remain at its original address while the game is in use.
+
+`test_multiboard_hu_port` compares native exact best responses for both seats
+with independent pure-policy enumeration and exercises sampled traversal.
+This port covers the bounded HU flop game. General multiway and multi-street
+solver integration remain open.
