@@ -414,6 +414,23 @@ cleanup:
 /* Mapping-only measurement for widths without an original-game BR lane.
  * The synthetic reference policy is projected using each seat's hand prior.
  * This measures representation error, not equilibrium quality. */
+static int project_mapping(const pe_abstraction_ops_t *ops,
+                           const pe_abstraction_model_t *model, EvalContext *ctx,
+                           mask_t board, pe_omaha_combo_t combos[2][RANGE_COMBOS],
+                           uint32_t bucket_count, double *sums, double *weights)
+{
+    for (size_t p = 0u; p < 2u; ++p)
+        for (size_t i = 0u; i < RANGE_COMBOS; ++i)
+        {
+            int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
+            double w = combos[p][i].weight;
+            if (b < 0 || (uint32_t)b >= bucket_count) return -1;
+            sums[b] += w * reference_action_probability(combos[p][i].cards, 0u);
+            weights[b] += w;
+        }
+    return 0;
+}
+
 static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -444,18 +461,17 @@ static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
             info.bucket_count > 2u * RANGE_COMBOS)
             goto cleanup_mapping;
         if (sweep_clock(&start)) goto cleanup_mapping;
-        for (p = 0u; p < 2u; ++p)
-            for (i = 0u; i < RANGE_COMBOS; ++i)
-            {
-                int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
-                double w = combos[p][i].weight;
-                if (b < 0 || (uint32_t)b >= info.bucket_count) goto cleanup_mapping;
-                sums[b] += w * reference_action_probability(combos[p][i].cards, 0u);
-                weights[b] += w;
-            }
+        if (project_mapping(ops, model, ctx, board, combos, info.bucket_count, sums, weights))
+            goto cleanup_mapping;
         if (sweep_clock(&end)) goto cleanup_mapping;
         cold = end - start;
+        memset(sums, 0, sizeof(sums));
+        memset(weights, 0, sizeof(weights));
         if (sweep_clock(&start)) goto cleanup_mapping;
+        if (project_mapping(ops, model, ctx, board, combos, info.bucket_count, sums, weights))
+            goto cleanup_mapping;
+        if (sweep_clock(&end)) goto cleanup_mapping;
+        warm = end - start;
         for (p = 0u; p < 2u; ++p)
             for (i = 0u; i < RANGE_COMBOS; ++i)
             {
@@ -467,8 +483,6 @@ static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
                 mass += combos[p][i].weight;
                 if (diff > max_error) max_error = diff;
             }
-        if (sweep_clock(&end)) goto cleanup_mapping;
-        warm = end - start;
         if (reserve_sweep_path(directory, sizeof(directory), path, sizeof(path))) goto cleanup_mapping;
         reserved = 1;
         if (ops->save(model, path) || sweep_clock(&start) ||
