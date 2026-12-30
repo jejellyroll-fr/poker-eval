@@ -290,3 +290,32 @@ selection, hosted checks and publication remain pending. The wheel used for
 this evidence is the repaired artifact, so its hash differs from the raw
 wheel used in the performance trials. Rollback remains the verified 1.3.6
 procedure above.
+
+
+## Hosted workflow snapshot for b9ba12e1
+
+The [workflow snapshot](release-candidate-1.3.7-b9ba12e1-workflows.json)
+records the GitHub Actions runs for the pinned candidate as observed on
+2026-12-30 at 21:59 UTC. The macOS arm64 workflow
+[was cancelled](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52751795174)
+and CI Pipeline, CMake Build and Install Test (Matrix) were queued.
+The workflow gate therefore remains **unpassed**. Skipped capacity and stall
+checks do not supply native build evidence. Local wheel and archive evidence
+remains valid only for the artifacts described above. No release was published.
+
+To refresh the snapshot, collect all pages for the same SHA from the
+[Actions runs API](https://api.github.com/repos/jejellyroll-fr/poker-eval/actions/runs?head_sha=b9ba12e12048e3158b40b32e38504ec363a6e620&per_page=100).
+The collector rejects incomplete or mixed-revision responses and requires
+explicit workflow names. Its exit code is 2 while a named workflow has not
+completed successfully. Workflow success alone does not establish job-level,
+artifact, notice or distribution-profile readiness.
+
+```sh
+gh api 'repos/jejellyroll-fr/poker-eval/actions/runs?head_sha=b9ba12e12048e3158b40b32e38504ec363a6e620&per_page=100' > /tmp/runs.json
+python3 ci/release_workflow_evidence.py /tmp/runs.json \
+  --revision b9ba12e12048e3158b40b32e38504ec363a6e620 \
+  --observed-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --require 'macOS arm64' --require 'CI Pipeline' \
+  --require 'CMake Build' --require 'Install Test (Matrix)' \
+  --output /tmp/workflow-evidence.json
+```
