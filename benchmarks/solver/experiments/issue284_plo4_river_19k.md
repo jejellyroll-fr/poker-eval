@@ -32,7 +32,13 @@ python3 benchmarks/solver/plo4_time_to_target.py \
   --spot k9_certified,a7_dry,qj_wet --methods cfr,dcfr,dcfr_hs30 \
   --seeds 11,23,37 --combos 19000 --fixed-horizon \
   --iterations 1000 --interval 50 --output /tmp/issue284-19k.json
-python3 benchmarks/solver/plo4_river_evidence.py /tmp/issue284-19k.json /tmp/issue284-19k-evidence
+python3 benchmarks/solver/plo4_time_to_target.py \
+  --solver /tmp/poker-build-284/tools/pe-plo4-lane-a \
+  --spot k9_certified,a7_dry,qj_wet --methods dcfr_hs15 \
+  --baseline-method dcfr_hs15 --seeds 11,23,37 --combos 19000 --fixed-horizon \
+  --iterations 1000 --interval 50 --output /tmp/issue284-hs15.json
+python3 benchmarks/solver/plo4_river_evidence.py /tmp/issue284-19k.json \
+  /tmp/issue284-19k-evidence --supplement /tmp/issue284-hs15.json
 ```
 
 The packager reconstructs each explicit weighted range and checks its
@@ -44,26 +50,43 @@ The original campaign includes all checkpoints and timing components.
 ## Results
 
 The Release binary was built from `c0178c139db967aa4837d7107930b487da0a331c`.
-The binary hash and host details are in the evidence. All 27 runs reached
-1,000 iterations. Times below include verification and are medians of
-the seeds that reached 0.1%. A dash means no seed reached the target.
+The original 27 runs and the nine supplemental HS-DCFR(15) runs use the
+same binary hash and matched game identities. The supplement was measured
+separately, so wall-clock differences may also reflect machine conditions.
+All runs use a 1,000-iteration horizon. Both full campaigns retain all 20
+checkpoints per run. Target times are observed at checkpoints and are never
+interpolated.
 
-| Board | Method | Reached 0.1% | Median seconds |
-| --- | --- | ---: | ---: |
-| k9_certified | cfr | 0/3 | — |
-| k9_certified | dcfr | 0/3 | — |
-| k9_certified | dcfr_hs30 | 3/3 | 58.73 |
-| a7_dry | cfr | 3/3 | 66.83 |
-| a7_dry | dcfr | 3/3 | 71.43 |
-| a7_dry | dcfr_hs30 | 3/3 | 48.42 |
-| qj_wet | cfr | 0/3 | — |
-| qj_wet | dcfr | 0/3 | — |
-| qj_wet | dcfr_hs30 | 3/3 | 57.87 |
+For HS-DCFR, let `u = min(t / 1000, 1)` with iteration `t` starting at 1.
+The exponents are `alpha = 1 + 3u`, `beta = -1 - 2u` and
+`gamma = g - 5u`, where `g` is 15 or 30. The archive records the
+resolved exponents at each checkpoint. Fixed DCFR uses `(1.5, 0, 2)`.
 
-No run reached 0.01% or 0.005%. Peak RSS ranged from 50.9 to 56.3 MiB.
-BR accounted for 15.8–18.9% of measured checkpoint time. These are
-machine-specific observations. The compressed campaign retains all 20
-checkpoints per run and the evidence includes target brackets and censoring.
+HS-PCFR+ is outside this DCFR schedule comparison. Both named variants
+completed a 512-combo, two-iteration lane probe with exact BR; they have
+no 19k measurements in this campaign. No claim about their 19k performance
+or unsupported status is made.
+
+The table reports median seconds among seeds reaching 0.1% of the pot.
+Solve and BR are cumulative at the first qualifying checkpoint. Combined
+time is the checkpoint elapsed time, including verification. The medians
+are computed independently and need not sum exactly. A dash means no seed
+reached the target. Peak RSS and target brackets are recorded per run.
+
+| Board | Method | Reached | Solve s | BR s | Combined s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| k9_certified | cfr | 0/3 | — | — | — |
+| k9_certified | dcfr | 0/3 | — | — | — |
+| k9_certified | dcfr_hs15 | 0/3 | — | — | — |
+| k9_certified | dcfr_hs30 | 3/3 | 49.39 | 0.54 | 58.73 |
+| a7_dry | cfr | 3/3 | 56.00 | 0.59 | 66.83 |
+| a7_dry | dcfr | 3/3 | 59.90 | 0.60 | 71.43 |
+| a7_dry | dcfr_hs15 | 3/3 | 51.93 | 0.59 | 61.91 |
+| a7_dry | dcfr_hs30 | 3/3 | 40.67 | 0.58 | 48.42 |
+| qj_wet | cfr | 0/3 | — | — | — |
+| qj_wet | dcfr | 0/3 | — | — | — |
+| qj_wet | dcfr_hs15 | 3/3 | 58.81 | 0.56 | 385.85 |
+| qj_wet | dcfr_hs30 | 3/3 | 48.57 | 0.60 | 57.87 |
 
 ## Scope and remaining work
 

@@ -1,6 +1,21 @@
 {
   "campaign_file": "campaign.json.gz",
   "campaign_uncompressed_sha256": "6bcbd23cffcf0c57731d0e23006c832b098f6bbf209ab2fb2c3a3293b2ff23ad",
+  "supplement": {
+    "file": "campaign-hs15.json.gz",
+    "uncompressed_sha256": "b297a7c3103c6b2058ad653f766af43d97d81b138eaecd4b3b5ec13617143783",
+    "environment": {
+      "cpu_model": "Apple M5",
+      "logical_cores": 10,
+      "machine": "arm64",
+      "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+      "physical_cores": 10,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "processor": "arm",
+      "python": "3.15.3",
+      "solver_binary_sha256": "d1b41d65210fee788b075a3e130c087e3ad017bf1241d114f1c316daf2f9148e"
+    }
+  },
   "schema": "issue284-plo4-river-19k-evidence/v1",
   "scope": "exact BR on the declared sampled ranges and restricted HU river tree",
   "quality": "half NashConv in chips / initial pot * 100",
@@ -85,34 +100,96 @@
       "0.1": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "k9_certified/dcfr": {
       "0.1": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      }
+    },
+    "k9_certified/dcfr_hs15": {
+      "0.1": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      },
+      "0.01": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      },
+      "0.005": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "k9_certified/dcfr_hs30": {
@@ -123,17 +200,44 @@
           58.26165000000037,
           58.72933100000955,
           58.9461869999941
-        ]
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            48.906444999884116,
+            49.38737299994682,
+            49.45963399996981
+          ],
+          "br_seconds": [
+            0.535001000011107,
+            0.5364790000021458,
+            0.6168720000132453
+          ],
+          "elapsed_seconds": [
+            58.26165000000037,
+            58.72933100000955,
+            58.9461869999941
+          ]
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "a7_dry/cfr": {
@@ -144,17 +248,44 @@
           66.7248949999921,
           66.82940299998154,
           74.36338599998271
-        ]
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            55.96618399998988,
+            56.00491099996725,
+            62.58086399993044
+          ],
+          "br_seconds": [
+            0.5645969999895897,
+            0.587907000008272,
+            0.6497600000002421
+          ],
+          "elapsed_seconds": [
+            66.7248949999921,
+            66.82940299998154,
+            74.36338599998271
+          ]
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "a7_dry/dcfr": {
@@ -165,17 +296,92 @@
           68.5471639999887,
           71.4286869999778,
           71.49691400001757
-        ]
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            57.4705430000613,
+            59.89649300003657,
+            59.950669000070775
+          ],
+          "br_seconds": [
+            0.5567609999852721,
+            0.5996259999810718,
+            0.651255000004312
+          ],
+          "elapsed_seconds": [
+            68.5471639999887,
+            71.4286869999778,
+            71.49691400001757
+          ]
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      }
+    },
+    "a7_dry/dcfr_hs15": {
+      "0.1": {
+        "reached": 3,
+        "total": 3,
+        "seconds_min_median_max": [
+          58.91597999999067,
+          61.91052399997716,
+          64.25150000001304
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            49.54464599993662,
+            51.929533999966225,
+            54.01657200005138
+          ],
+          "br_seconds": [
+            0.5600769999728072,
+            0.5922929999942426,
+            0.6401899999764282
+          ],
+          "elapsed_seconds": [
+            58.91597999999067,
+            61.91052399997716,
+            64.25150000001304
+          ]
+        }
+      },
+      "0.01": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      },
+      "0.005": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "a7_dry/dcfr_hs30": {
@@ -186,51 +392,156 @@
           48.287951999984216,
           48.42244799999753,
           49.781480999983614
-        ]
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            40.54432400004589,
+            40.67212399985874,
+            41.78424099998665
+          ],
+          "br_seconds": [
+            0.5588609999977052,
+            0.5755490000010468,
+            0.5860129999928176
+          ],
+          "elapsed_seconds": [
+            48.287951999984216,
+            48.42244799999753,
+            49.781480999983614
+          ]
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "qj_wet/cfr": {
       "0.1": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "qj_wet/dcfr": {
       "0.1": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      }
+    },
+    "qj_wet/dcfr_hs15": {
+      "0.1": {
+        "reached": 3,
+        "total": 3,
+        "seconds_min_median_max": [
+          70.17497800002457,
+          385.8532019999984,
+          1247.9250279999978
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            58.54588900003,
+            58.811144000064814,
+            371.99404300007154
+          ],
+          "br_seconds": [
+            0.5519579999963753,
+            0.5647069999831729,
+            0.5877570000011474
+          ],
+          "elapsed_seconds": [
+            70.17497800002457,
+            385.8532019999984,
+            1247.9250279999978
+          ]
+        }
+      },
+      "0.01": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
+      },
+      "0.005": {
+        "reached": 0,
+        "total": 3,
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     },
     "qj_wet/dcfr_hs30": {
@@ -241,17 +552,44 @@
           55.20577200001571,
           57.86935599998105,
           62.93093699999736
-        ]
+        ],
+        "timing_seconds_min_median_max": {
+          "solve_seconds": [
+            46.32200200011721,
+            48.56841200002236,
+            52.6752470000356
+          ],
+          "br_seconds": [
+            0.5688159999845084,
+            0.5984509999980219,
+            0.8624739999941085
+          ],
+          "elapsed_seconds": [
+            55.20577200001571,
+            57.86935599998105,
+            62.93093699999736
+          ]
+        }
       },
       "0.01": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       },
       "0.005": {
         "reached": 0,
         "total": 3,
-        "seconds_min_median_max": null
+        "seconds_min_median_max": null,
+        "timing_seconds_min_median_max": {
+          "solve_seconds": null,
+          "br_seconds": null,
+          "elapsed_seconds": null
+        }
       }
     }
   },
@@ -5209,6 +5547,1677 @@
           "first_at_or_below": null,
           "censored": true,
           "censor_at_seconds": 85.26024899998447
+        }
+      }
+    },
+    {
+      "spot": "k9_certified",
+      "seed": 11,
+      "method": "dcfr_hs15",
+      "range_file": "range-Ks9d4c2hTs-19000-11.json.gz",
+      "peak_rss_bytes": 54001664,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 11.079829000023892,
+        "checkpoints": 20,
+        "elapsed_seconds": 69.48010800001794,
+        "solve_seconds": 58.40027899999404
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.8087598852994585,
+            0.8596061789909065
+          ],
+          "br_seconds": 0.5687310000066645,
+          "elapsed_seconds": 7.259172000020044,
+          "exploitability": 0.8341830321451825,
+          "exploitability_mbb_per_game": 417.0915160725913,
+          "exploitability_pct_of_pot": 1.3241000510240992,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.668366064290365,
+          "solve_seconds": 6.138600000005681,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.3217061720908611,
+            0.31848196027806464
+          ],
+          "br_seconds": 0.5414809999929275,
+          "elapsed_seconds": 17.787031000014395,
+          "exploitability": 0.3200940661844629,
+          "exploitability_mbb_per_game": 160.04703309223146,
+          "exploitability_pct_of_pot": 0.5080858193404173,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.6401881323689258,
+          "solve_seconds": 15.039636999979848,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.13403689595925605,
+            0.15188744361585718
+          ],
+          "br_seconds": 0.5418010000139475,
+          "elapsed_seconds": 34.685075000015786,
+          "exploitability": 0.14296216978755663,
+          "exploitability_mbb_per_game": 71.48108489377832,
+          "exploitability_pct_of_pot": 0.22692407902786768,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.28592433957511326,
+          "solve_seconds": 29.214401999983238,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.06017416980949605,
+            0.07311859890538186
+          ],
+          "br_seconds": 0.5583690000057686,
+          "elapsed_seconds": 69.48010800001794,
+          "exploitability": 0.06664638435743896,
+          "exploitability_mbb_per_game": 33.32319217871948,
+          "exploitability_pct_of_pot": 0.10578791167847454,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.1332927687148779,
+          "solve_seconds": 58.40027899999404,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06017416980949605,
+              0.07311859890538186
+            ],
+            "br_seconds": 0.5583690000057686,
+            "elapsed_seconds": 69.48010800001794,
+            "exploitability": 0.06664638435743896,
+            "exploitability_mbb_per_game": 33.32319217871948,
+            "exploitability_pct_of_pot": 0.10578791167847454,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1332927687148779,
+            "solve_seconds": 58.40027899999404,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 69.48010800001794
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06017416980949605,
+              0.07311859890538186
+            ],
+            "br_seconds": 0.5583690000057686,
+            "elapsed_seconds": 69.48010800001794,
+            "exploitability": 0.06664638435743896,
+            "exploitability_mbb_per_game": 33.32319217871948,
+            "exploitability_pct_of_pot": 0.10578791167847454,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1332927687148779,
+            "solve_seconds": 58.40027899999404,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 69.48010800001794
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06017416980949605,
+              0.07311859890538186
+            ],
+            "br_seconds": 0.5583690000057686,
+            "elapsed_seconds": 69.48010800001794,
+            "exploitability": 0.06664638435743896,
+            "exploitability_mbb_per_game": 33.32319217871948,
+            "exploitability_pct_of_pot": 0.10578791167847454,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1332927687148779,
+            "solve_seconds": 58.40027899999404,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 69.48010800001794
+        }
+      }
+    },
+    {
+      "spot": "k9_certified",
+      "seed": 23,
+      "method": "dcfr_hs15",
+      "range_file": "range-Ks9d4c2hTs-19000-23.json.gz",
+      "peak_rss_bytes": 52592640,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 11.170152000064263,
+        "checkpoints": 20,
+        "elapsed_seconds": 68.80535899999086,
+        "solve_seconds": 57.635206999926595
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.8078974090904383,
+            0.8493805750537137
+          ],
+          "br_seconds": 0.5477380000229459,
+          "elapsed_seconds": 7.063116000004811,
+          "exploitability": 0.8286389920720759,
+          "exploitability_mbb_per_game": 414.31949603603795,
+          "exploitability_pct_of_pot": 1.3152999874159936,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.6572779841441518,
+          "solve_seconds": 5.943656999967061,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.3245861521413692,
+            0.3188296552938482
+          ],
+          "br_seconds": 0.5470489999861456,
+          "elapsed_seconds": 17.523405999992974,
+          "exploitability": 0.3217079037176087,
+          "exploitability_mbb_per_game": 160.85395185880435,
+          "exploitability_pct_of_pot": 0.5106474662184266,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.6434158074352174,
+          "solve_seconds": 14.759853999974439,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.13533042322511998,
+            0.1501453410428312
+          ],
+          "br_seconds": 0.5418780000181869,
+          "elapsed_seconds": 34.583364999998594,
+          "exploitability": 0.1427378821339756,
+          "exploitability_mbb_per_game": 71.3689410669878,
+          "exploitability_pct_of_pot": 0.22656806687932635,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.2854757642679512,
+          "solve_seconds": 29.063037999905646,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.059768628967599886,
+            0.07287372422916176
+          ],
+          "br_seconds": 0.5575099999841768,
+          "elapsed_seconds": 68.80535899999086,
+          "exploitability": 0.06632117659838083,
+          "exploitability_mbb_per_game": 33.160588299190415,
+          "exploitability_pct_of_pot": 0.10527170888631877,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.13264235319676165,
+          "solve_seconds": 57.635206999926595,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.059768628967599886,
+              0.07287372422916176
+            ],
+            "br_seconds": 0.5575099999841768,
+            "elapsed_seconds": 68.80535899999086,
+            "exploitability": 0.06632117659838083,
+            "exploitability_mbb_per_game": 33.160588299190415,
+            "exploitability_pct_of_pot": 0.10527170888631877,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13264235319676165,
+            "solve_seconds": 57.635206999926595,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 68.80535899999086
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.059768628967599886,
+              0.07287372422916176
+            ],
+            "br_seconds": 0.5575099999841768,
+            "elapsed_seconds": 68.80535899999086,
+            "exploitability": 0.06632117659838083,
+            "exploitability_mbb_per_game": 33.160588299190415,
+            "exploitability_pct_of_pot": 0.10527170888631877,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13264235319676165,
+            "solve_seconds": 57.635206999926595,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 68.80535899999086
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.059768628967599886,
+              0.07287372422916176
+            ],
+            "br_seconds": 0.5575099999841768,
+            "elapsed_seconds": 68.80535899999086,
+            "exploitability": 0.06632117659838083,
+            "exploitability_mbb_per_game": 33.160588299190415,
+            "exploitability_pct_of_pot": 0.10527170888631877,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13264235319676165,
+            "solve_seconds": 57.635206999926595,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 68.80535899999086
+        }
+      }
+    },
+    {
+      "spot": "k9_certified",
+      "seed": 37,
+      "method": "dcfr_hs15",
+      "range_file": "range-Ks9d4c2hTs-19000-37.json.gz",
+      "peak_rss_bytes": 54001664,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 11.32049100002041,
+        "checkpoints": 20,
+        "elapsed_seconds": 70.25151699999697,
+        "solve_seconds": 58.931025999976555
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.8066693423927922,
+            0.8619887272661656
+          ],
+          "br_seconds": 0.5578519999980927,
+          "elapsed_seconds": 7.165486999991117,
+          "exploitability": 0.834329034829479,
+          "exploitability_mbb_per_game": 417.16451741473946,
+          "exploitability_pct_of_pot": 1.3243318013166334,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.668658069658958,
+          "solve_seconds": 6.043059999996331,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.32342261299332836,
+            0.3193050136762389
+          ],
+          "br_seconds": 0.5643059999856632,
+          "elapsed_seconds": 17.868588999990607,
+          "exploitability": 0.32136381333478364,
+          "exploitability_mbb_per_game": 160.68190666739181,
+          "exploitability_pct_of_pot": 0.510101291007593,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.6427276266695673,
+          "solve_seconds": 15.077730000019073,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.1340666445061315,
+            0.15170311596316435
+          ],
+          "br_seconds": 0.5525720000150613,
+          "elapsed_seconds": 35.277631000004476,
+          "exploitability": 0.14288488023464793,
+          "exploitability_mbb_per_game": 71.44244011732397,
+          "exploitability_pct_of_pot": 0.22680139719785386,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.28576976046929586,
+          "solve_seconds": 29.688752000016393,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.06001763696540598,
+            0.0735233531474317
+          ],
+          "br_seconds": 0.6110300000000279,
+          "elapsed_seconds": 70.25151699999697,
+          "exploitability": 0.06677049505641884,
+          "exploitability_mbb_per_game": 33.38524752820942,
+          "exploitability_pct_of_pot": 0.10598491278796641,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.13354099011283768,
+          "solve_seconds": 58.931025999976555,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06001763696540598,
+              0.0735233531474317
+            ],
+            "br_seconds": 0.6110300000000279,
+            "elapsed_seconds": 70.25151699999697,
+            "exploitability": 0.06677049505641884,
+            "exploitability_mbb_per_game": 33.38524752820942,
+            "exploitability_pct_of_pot": 0.10598491278796641,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13354099011283768,
+            "solve_seconds": 58.931025999976555,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 70.25151699999697
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06001763696540598,
+              0.0735233531474317
+            ],
+            "br_seconds": 0.6110300000000279,
+            "elapsed_seconds": 70.25151699999697,
+            "exploitability": 0.06677049505641884,
+            "exploitability_mbb_per_game": 33.38524752820942,
+            "exploitability_pct_of_pot": 0.10598491278796641,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13354099011283768,
+            "solve_seconds": 58.931025999976555,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 70.25151699999697
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06001763696540598,
+              0.0735233531474317
+            ],
+            "br_seconds": 0.6110300000000279,
+            "elapsed_seconds": 70.25151699999697,
+            "exploitability": 0.06677049505641884,
+            "exploitability_mbb_per_game": 33.38524752820942,
+            "exploitability_pct_of_pot": 0.10598491278796641,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13354099011283768,
+            "solve_seconds": 58.931025999976555,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 70.25151699999697
+        }
+      }
+    },
+    {
+      "spot": "a7_dry",
+      "seed": 11,
+      "method": "dcfr_hs15",
+      "range_file": "range-As7c5d3h2s-19000-11.json.gz",
+      "peak_rss_bytes": 58441728,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 12.559673999930965,
+        "checkpoints": 20,
+        "elapsed_seconds": 78.93970499999705,
+        "solve_seconds": 66.38003100006608
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.6674625949617982,
+            0.5925720820450142
+          ],
+          "br_seconds": 0.646089000016218,
+          "elapsed_seconds": 8.222356000012951,
+          "exploitability": 0.6300173385034062,
+          "exploitability_mbb_per_game": 315.0086692517031,
+          "exploitability_pct_of_pot": 1.050028897505677,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.2600346770068125,
+          "solve_seconds": 6.947902999992948,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.22336061340263672,
+            0.23087100005281552
+          ],
+          "br_seconds": 0.6536980000091717,
+          "elapsed_seconds": 20.403052000008756,
+          "exploitability": 0.22711580672772613,
+          "exploitability_mbb_per_game": 113.55790336386306,
+          "exploitability_pct_of_pot": 0.3785263445462102,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.45423161345545227,
+          "solve_seconds": 17.21101099997759,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.09118699501506705,
+            0.1064289332418443
+          ],
+          "br_seconds": 0.6450849999964703,
+          "elapsed_seconds": 40.52339200000279,
+          "exploitability": 0.09880796412845567,
+          "exploitability_mbb_per_game": 49.40398206422784,
+          "exploitability_pct_of_pot": 0.1646799402140928,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.19761592825691135,
+          "solve_seconds": 34.083379999996396,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.04099484971949658,
+            0.05100252239194556
+          ],
+          "br_seconds": 0.5730749999929685,
+          "elapsed_seconds": 78.93970499999705,
+          "exploitability": 0.04599868605572107,
+          "exploitability_mbb_per_game": 22.999343027860537,
+          "exploitability_pct_of_pot": 0.07666447675953511,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.09199737211144214,
+          "solve_seconds": 66.38003100006608,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.25,
+            "beta": -2.5,
+            "br_gap": [
+              0.05685657142957813,
+              0.06897598797495459
+            ],
+            "br_seconds": 0.5677039999864064,
+            "elapsed_seconds": 60.64739900000859,
+            "exploitability": 0.06291627970226636,
+            "exploitability_mbb_per_game": 31.45813985113318,
+            "exploitability_pct_of_pot": 0.10486046617044394,
+            "gamma": 11.25,
+            "iteration": 750,
+            "nash_conv": 0.12583255940453272,
+            "solve_seconds": 51.00476400004118,
+            "terminal_showdown_batches": 5310,
+            "terminal_value_batches": 4440,
+            "terminal_value_slots": 168720000
+          },
+          "first_at_or_below": {
+            "alpha": 3.4000000000000004,
+            "beta": -2.6,
+            "br_gap": [
+              0.052748652475380506,
+              0.0644403203852143
+            ],
+            "br_seconds": 0.5922929999942426,
+            "elapsed_seconds": 64.25150000001304,
+            "exploitability": 0.0585944864302974,
+            "exploitability_mbb_per_game": 29.2972432151487,
+            "exploitability_pct_of_pot": 0.09765747738382902,
+            "gamma": 11,
+            "iteration": 800,
+            "nash_conv": 0.1171889728605948,
+            "solve_seconds": 54.01657200005138,
+            "terminal_showdown_batches": 5664,
+            "terminal_value_batches": 4736,
+            "terminal_value_slots": 179968000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04099484971949658,
+              0.05100252239194556
+            ],
+            "br_seconds": 0.5730749999929685,
+            "elapsed_seconds": 78.93970499999705,
+            "exploitability": 0.04599868605572107,
+            "exploitability_mbb_per_game": 22.999343027860537,
+            "exploitability_pct_of_pot": 0.07666447675953511,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09199737211144214,
+            "solve_seconds": 66.38003100006608,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 78.93970499999705
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04099484971949658,
+              0.05100252239194556
+            ],
+            "br_seconds": 0.5730749999929685,
+            "elapsed_seconds": 78.93970499999705,
+            "exploitability": 0.04599868605572107,
+            "exploitability_mbb_per_game": 22.999343027860537,
+            "exploitability_pct_of_pot": 0.07666447675953511,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09199737211144214,
+            "solve_seconds": 66.38003100006608,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 78.93970499999705
+        }
+      }
+    },
+    {
+      "spot": "a7_dry",
+      "seed": 23,
+      "method": "dcfr_hs15",
+      "range_file": "range-As7c5d3h2s-19000-23.json.gz",
+      "peak_rss_bytes": 56623104,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 11.652095000055851,
+        "checkpoints": 20,
+        "elapsed_seconds": 73.07028899999568,
+        "solve_seconds": 61.41819399993983
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.6700701645370136,
+            0.5938108352832931
+          ],
+          "br_seconds": 0.6563630000164267,
+          "elapsed_seconds": 7.814417000015965,
+          "exploitability": 0.6319404999101533,
+          "exploitability_mbb_per_game": 315.97024995507667,
+          "exploitability_pct_of_pot": 1.0532341665169223,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.2638809998203067,
+          "solve_seconds": 6.5681169999879785,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.22657565999637053,
+            0.23349764019765465
+          ],
+          "br_seconds": 0.6022249999805354,
+          "elapsed_seconds": 19.17698499999824,
+          "exploitability": 0.23003665009701257,
+          "exploitability_mbb_per_game": 115.01832504850628,
+          "exploitability_pct_of_pot": 0.3833944168283543,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.46007330019402515,
+          "solve_seconds": 16.14683099996182,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.09151230703681482,
+            0.10893731245304603
+          ],
+          "br_seconds": 0.6167580000183079,
+          "elapsed_seconds": 37.72751200001221,
+          "exploitability": 0.10022480974493042,
+          "exploitability_mbb_per_game": 50.11240487246521,
+          "exploitability_pct_of_pot": 0.16704134957488403,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.20044961948986084,
+          "solve_seconds": 31.703845999931218,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.04068121307191806,
+            0.052143595168462696
+          ],
+          "br_seconds": 0.5750750000006519,
+          "elapsed_seconds": 73.07028899999568,
+          "exploitability": 0.046412404120190376,
+          "exploitability_mbb_per_game": 23.206202060095187,
+          "exploitability_pct_of_pot": 0.07735400686698396,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.09282480824038075,
+          "solve_seconds": 61.41819399993983,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.25,
+            "beta": -2.5,
+            "br_gap": [
+              0.05651780712554873,
+              0.07057603917096596
+            ],
+            "br_seconds": 0.5604159999929834,
+            "elapsed_seconds": 55.4060349999927,
+            "exploitability": 0.06354692314825734,
+            "exploitability_mbb_per_game": 31.77346157412867,
+            "exploitability_pct_of_pot": 0.10591153858042891,
+            "gamma": 11.25,
+            "iteration": 750,
+            "nash_conv": 0.12709384629651468,
+            "solve_seconds": 46.59477799991146,
+            "terminal_showdown_batches": 5310,
+            "terminal_value_batches": 4440,
+            "terminal_value_slots": 168720000
+          },
+          "first_at_or_below": {
+            "alpha": 3.4000000000000004,
+            "beta": -2.6,
+            "br_gap": [
+              0.052442725731645594,
+              0.06590778669870606
+            ],
+            "br_seconds": 0.5600769999728072,
+            "elapsed_seconds": 58.91597999999067,
+            "exploitability": 0.059175256215175824,
+            "exploitability_mbb_per_game": 29.58762810758791,
+            "exploitability_pct_of_pot": 0.09862542702529305,
+            "gamma": 11,
+            "iteration": 800,
+            "nash_conv": 0.11835051243035165,
+            "solve_seconds": 49.54464599993662,
+            "terminal_showdown_batches": 5664,
+            "terminal_value_batches": 4736,
+            "terminal_value_slots": 179968000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04068121307191806,
+              0.052143595168462696
+            ],
+            "br_seconds": 0.5750750000006519,
+            "elapsed_seconds": 73.07028899999568,
+            "exploitability": 0.046412404120190376,
+            "exploitability_mbb_per_game": 23.206202060095187,
+            "exploitability_pct_of_pot": 0.07735400686698396,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09282480824038075,
+            "solve_seconds": 61.41819399993983,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 73.07028899999568
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04068121307191806,
+              0.052143595168462696
+            ],
+            "br_seconds": 0.5750750000006519,
+            "elapsed_seconds": 73.07028899999568,
+            "exploitability": 0.046412404120190376,
+            "exploitability_mbb_per_game": 23.206202060095187,
+            "exploitability_pct_of_pot": 0.07735400686698396,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09282480824038075,
+            "solve_seconds": 61.41819399993983,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 73.07028899999568
+        }
+      }
+    },
+    {
+      "spot": "a7_dry",
+      "seed": 37,
+      "method": "dcfr_hs15",
+      "range_file": "range-As7c5d3h2s-19000-37.json.gz",
+      "peak_rss_bytes": 56606720,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 12.639464000036241,
+        "checkpoints": 20,
+        "elapsed_seconds": 78.200834999996,
+        "solve_seconds": 65.56137099995976
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.6718324039781355,
+            0.5949494787394668
+          ],
+          "br_seconds": 0.6193159999966156,
+          "elapsed_seconds": 7.499317999987397,
+          "exploitability": 0.6333909413588011,
+          "exploitability_mbb_per_game": 316.69547067940056,
+          "exploitability_pct_of_pot": 1.0556515689313353,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.2667818827176023,
+          "solve_seconds": 6.292241999995895,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.22623221472644864,
+            0.23354081813440392
+          ],
+          "br_seconds": 0.6120690000243485,
+          "elapsed_seconds": 19.77392300000065,
+          "exploitability": 0.22988651643042626,
+          "exploitability_mbb_per_game": 114.94325821521313,
+          "exploitability_pct_of_pot": 0.3831441940507105,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.4597730328608525,
+          "solve_seconds": 16.62524600001052,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.09173121535641263,
+            0.10773555501071609
+          ],
+          "br_seconds": 0.57567800002289,
+          "elapsed_seconds": 38.43838999999571,
+          "exploitability": 0.09973338518356435,
+          "exploitability_mbb_per_game": 49.866692591782176,
+          "exploitability_pct_of_pot": 0.1662223086392739,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.1994667703671287,
+          "solve_seconds": 32.337883999949554,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.04115722998469388,
+            0.05141618403934377
+          ],
+          "br_seconds": 0.7402450000226963,
+          "elapsed_seconds": 78.200834999996,
+          "exploitability": 0.04628670701201882,
+          "exploitability_mbb_per_game": 23.14335350600941,
+          "exploitability_pct_of_pot": 0.07714451168669803,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.09257341402403764,
+          "solve_seconds": 65.56137099995976,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.25,
+            "beta": -2.5,
+            "br_gap": [
+              0.05713645643230687,
+              0.0696163839410323
+            ],
+            "br_seconds": 0.6830479999771342,
+            "elapsed_seconds": 58.021633999975165,
+            "exploitability": 0.06337642018666959,
+            "exploitability_mbb_per_game": 31.688210093334792,
+            "exploitability_pct_of_pot": 0.10562736697778265,
+            "gamma": 11.25,
+            "iteration": 750,
+            "nash_conv": 0.12675284037333917,
+            "solve_seconds": 48.68083399994066,
+            "terminal_showdown_batches": 5310,
+            "terminal_value_batches": 4440,
+            "terminal_value_slots": 168720000
+          },
+          "first_at_or_below": {
+            "alpha": 3.4000000000000004,
+            "beta": -2.6,
+            "br_gap": [
+              0.05306027574800861,
+              0.06501556964200363
+            ],
+            "br_seconds": 0.6401899999764282,
+            "elapsed_seconds": 61.91052399997716,
+            "exploitability": 0.059037922695006115,
+            "exploitability_mbb_per_game": 29.51896134750306,
+            "exploitability_pct_of_pot": 0.09839653782501019,
+            "gamma": 11,
+            "iteration": 800,
+            "nash_conv": 0.11807584539001223,
+            "solve_seconds": 51.929533999966225,
+            "terminal_showdown_batches": 5664,
+            "terminal_value_batches": 4736,
+            "terminal_value_slots": 179968000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04115722998469388,
+              0.05141618403934377
+            ],
+            "br_seconds": 0.7402450000226963,
+            "elapsed_seconds": 78.200834999996,
+            "exploitability": 0.04628670701201882,
+            "exploitability_mbb_per_game": 23.14335350600941,
+            "exploitability_pct_of_pot": 0.07714451168669803,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09257341402403764,
+            "solve_seconds": 65.56137099995976,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 78.200834999996
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.04115722998469388,
+              0.05141618403934377
+            ],
+            "br_seconds": 0.7402450000226963,
+            "elapsed_seconds": 78.200834999996,
+            "exploitability": 0.04628670701201882,
+            "exploitability_mbb_per_game": 23.14335350600941,
+            "exploitability_pct_of_pot": 0.07714451168669803,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.09257341402403764,
+            "solve_seconds": 65.56137099995976,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 78.200834999996
+        }
+      }
+    },
+    {
+      "spot": "qj_wet",
+      "seed": 11,
+      "method": "dcfr_hs15",
+      "range_file": "range-QhJhTh9c8d-19000-11.json.gz",
+      "peak_rss_bytes": 59097088,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 13.859158999926876,
+        "checkpoints": 20,
+        "elapsed_seconds": 385.8532019999984,
+        "solve_seconds": 371.99404300007154
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.9657689432907425,
+            0.9808426700780972
+          ],
+          "br_seconds": 0.8546489999862388,
+          "elapsed_seconds": 9.373934000002919,
+          "exploitability": 0.9733058066844199,
+          "exploitability_mbb_per_game": 486.6529033422099,
+          "exploitability_pct_of_pot": 1.3518136203950277,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.9466116133688398,
+          "solve_seconds": 7.834859000024153,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.32834785789033066,
+            0.3528100284249141
+          ],
+          "br_seconds": 1.3254049999814015,
+          "elapsed_seconds": 27.977886000007857,
+          "exploitability": 0.3405789431576224,
+          "exploitability_mbb_per_game": 170.2894715788112,
+          "exploitability_pct_of_pot": 0.4730263099411422,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.6811578863152448,
+          "solve_seconds": 23.45627600006992,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.14479707851680845,
+            0.15753479741575457
+          ],
+          "br_seconds": 0.6717869999993127,
+          "elapsed_seconds": 49.383623000001535,
+          "exploitability": 0.15116593796628153,
+          "exploitability_mbb_per_game": 75.58296898314076,
+          "exploitability_pct_of_pot": 0.20995269161983546,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.30233187593256305,
+          "solve_seconds": 41.49692700005835,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.06445472422155508,
+            0.07385423699463513
+          ],
+          "br_seconds": 0.5647069999831729,
+          "elapsed_seconds": 385.8532019999984,
+          "exploitability": 0.0691544806080951,
+          "exploitability_mbb_per_game": 34.57724030404756,
+          "exploitability_pct_of_pot": 0.09604788973346542,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.1383089612161902,
+          "solve_seconds": 371.99404300007154,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.8499999999999996,
+            "beta": -2.9,
+            "br_gap": [
+              0.06828414139458615,
+              0.07801009085188836
+            ],
+            "br_seconds": 0.5528250000206754,
+            "elapsed_seconds": 382.3827660000243,
+            "exploitability": 0.07314711612323725,
+            "exploitability_mbb_per_game": 36.57355806161863,
+            "exploitability_pct_of_pot": 0.10159321683782953,
+            "gamma": 10.25,
+            "iteration": 950,
+            "nash_conv": 0.1462942322464745,
+            "solve_seconds": 369.0883140000806,
+            "terminal_showdown_batches": 6726,
+            "terminal_value_batches": 5624,
+            "terminal_value_slots": 213712000
+          },
+          "first_at_or_below": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06445472422155508,
+              0.07385423699463513
+            ],
+            "br_seconds": 0.5647069999831729,
+            "elapsed_seconds": 385.8532019999984,
+            "exploitability": 0.0691544806080951,
+            "exploitability_mbb_per_game": 34.57724030404756,
+            "exploitability_pct_of_pot": 0.09604788973346542,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1383089612161902,
+            "solve_seconds": 371.99404300007154,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06445472422155508,
+              0.07385423699463513
+            ],
+            "br_seconds": 0.5647069999831729,
+            "elapsed_seconds": 385.8532019999984,
+            "exploitability": 0.0691544806080951,
+            "exploitability_mbb_per_game": 34.57724030404756,
+            "exploitability_pct_of_pot": 0.09604788973346542,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1383089612161902,
+            "solve_seconds": 371.99404300007154,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 385.8532019999984
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06445472422155508,
+              0.07385423699463513
+            ],
+            "br_seconds": 0.5647069999831729,
+            "elapsed_seconds": 385.8532019999984,
+            "exploitability": 0.0691544806080951,
+            "exploitability_mbb_per_game": 34.57724030404756,
+            "exploitability_pct_of_pot": 0.09604788973346542,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.1383089612161902,
+            "solve_seconds": 371.99404300007154,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 385.8532019999984
+        }
+      }
+    },
+    {
+      "spot": "qj_wet",
+      "seed": 23,
+      "method": "dcfr_hs15",
+      "range_file": "range-QhJhTh9c8d-19000-23.json.gz",
+      "peak_rss_bytes": 55492608,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 1189.3791389999678,
+        "checkpoints": 20,
+        "elapsed_seconds": 1247.9250279999978,
+        "solve_seconds": 58.54588900003
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.960958655664791,
+            0.9921387429022184
+          ],
+          "br_seconds": 0.5673519999836572,
+          "elapsed_seconds": 7.212883999978658,
+          "exploitability": 0.9765486992835046,
+          "exploitability_mbb_per_game": 488.27434964175234,
+          "exploitability_pct_of_pot": 1.3563176378937565,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.9530973985670093,
+          "solve_seconds": 6.074090999987675,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.3299284332579731,
+            0.3495786795439309
+          ],
+          "br_seconds": 0.5723779999825638,
+          "elapsed_seconds": 17.94425799997407,
+          "exploitability": 0.339753556400952,
+          "exploitability_mbb_per_game": 169.876778200476,
+          "exploitability_pct_of_pot": 0.4718799394457667,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.679507112801904,
+          "solve_seconds": 15.111880999989808,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.14471433283458102,
+            0.15580492560637152
+          ],
+          "br_seconds": 0.5828239999827929,
+          "elapsed_seconds": 35.46947799998452,
+          "exploitability": 0.15025962922047628,
+          "exploitability_mbb_per_game": 75.12981461023814,
+          "exploitability_pct_of_pot": 0.2086939294728837,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.30051925844095256,
+          "solve_seconds": 29.808335000037914,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.06360712376929857,
+            0.07336358380104278
+          ],
+          "br_seconds": 0.5519579999963753,
+          "elapsed_seconds": 1247.9250279999978,
+          "exploitability": 0.06848535378517068,
+          "exploitability_mbb_per_game": 34.24267689258534,
+          "exploitability_pct_of_pot": 0.09511854692384816,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.13697070757034135,
+          "solve_seconds": 58.54588900003,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.8499999999999996,
+            "beta": -2.9,
+            "br_gap": [
+              0.06741330532546444,
+              0.07755125090776405
+            ],
+            "br_seconds": 0.5406000000075437,
+            "elapsed_seconds": 1244.5634589999972,
+            "exploitability": 0.07248227811661424,
+            "exploitability_mbb_per_game": 36.24113905830712,
+            "exploitability_pct_of_pot": 0.1006698307175198,
+            "gamma": 10.25,
+            "iteration": 950,
+            "nash_conv": 0.1449645562332285,
+            "solve_seconds": 55.73627800002578,
+            "terminal_showdown_batches": 6726,
+            "terminal_value_batches": 5624,
+            "terminal_value_slots": 213712000
+          },
+          "first_at_or_below": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06360712376929857,
+              0.07336358380104278
+            ],
+            "br_seconds": 0.5519579999963753,
+            "elapsed_seconds": 1247.9250279999978,
+            "exploitability": 0.06848535378517068,
+            "exploitability_mbb_per_game": 34.24267689258534,
+            "exploitability_pct_of_pot": 0.09511854692384816,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13697070757034135,
+            "solve_seconds": 58.54588900003,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06360712376929857,
+              0.07336358380104278
+            ],
+            "br_seconds": 0.5519579999963753,
+            "elapsed_seconds": 1247.9250279999978,
+            "exploitability": 0.06848535378517068,
+            "exploitability_mbb_per_game": 34.24267689258534,
+            "exploitability_pct_of_pot": 0.09511854692384816,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13697070757034135,
+            "solve_seconds": 58.54588900003,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 1247.9250279999978
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.06360712376929857,
+              0.07336358380104278
+            ],
+            "br_seconds": 0.5519579999963753,
+            "elapsed_seconds": 1247.9250279999978,
+            "exploitability": 0.06848535378517068,
+            "exploitability_mbb_per_game": 34.24267689258534,
+            "exploitability_pct_of_pot": 0.09511854692384816,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13697070757034135,
+            "solve_seconds": 58.54588900003,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 1247.9250279999978
+        }
+      }
+    },
+    {
+      "spot": "qj_wet",
+      "seed": 37,
+      "method": "dcfr_hs15",
+      "range_file": "range-QhJhTh9c8d-19000-37.json.gz",
+      "peak_rss_bytes": 58867712,
+      "storage_bytes": 4195376,
+      "timing": {
+        "br_seconds": 11.363833999959752,
+        "checkpoints": 20,
+        "elapsed_seconds": 70.17497800002457,
+        "solve_seconds": 58.811144000064814
+      },
+      "checkpoints": {
+        "100": {
+          "alpha": 1.3,
+          "beta": -1.2,
+          "br_gap": [
+            0.960401494340746,
+            0.9893682208093438
+          ],
+          "br_seconds": 0.5723469999793451,
+          "elapsed_seconds": 7.086363000009442,
+          "exploitability": 0.9748848575750448,
+          "exploitability_mbb_per_game": 487.44242878752243,
+          "exploitability_pct_of_pot": 1.3540067466320067,
+          "gamma": 14.5,
+          "iteration": 100,
+          "nash_conv": 1.9497697151500897,
+          "solve_seconds": 5.964935000054538,
+          "terminal_showdown_batches": 708,
+          "terminal_value_batches": 592,
+          "terminal_value_slots": 22496000
+        },
+        "250": {
+          "alpha": 1.75,
+          "beta": -1.5,
+          "br_gap": [
+            0.3302598075830532,
+            0.3502851016091068
+          ],
+          "br_seconds": 0.5685649999941234,
+          "elapsed_seconds": 17.632563000021037,
+          "exploitability": 0.34027245459607997,
+          "exploitability_mbb_per_game": 170.13622729803998,
+          "exploitability_pct_of_pot": 0.47260063138344444,
+          "gamma": 13.75,
+          "iteration": 250,
+          "nash_conv": 0.6805449091921599,
+          "solve_seconds": 14.831645000056596,
+          "terminal_showdown_batches": 1770,
+          "terminal_value_batches": 1480,
+          "terminal_value_slots": 56240000
+        },
+        "500": {
+          "alpha": 2.5,
+          "beta": -2,
+          "br_gap": [
+            0.14466567444605888,
+            0.15600319375717728
+          ],
+          "br_seconds": 0.5591699999931734,
+          "elapsed_seconds": 35.05631000001449,
+          "exploitability": 0.1503344341016181,
+          "exploitability_mbb_per_game": 75.16721705080904,
+          "exploitability_pct_of_pot": 0.20879782514113626,
+          "gamma": 12.5,
+          "iteration": 500,
+          "nash_conv": 0.3006688682032362,
+          "solve_seconds": 29.45174300004146,
+          "terminal_showdown_batches": 3540,
+          "terminal_value_batches": 2960,
+          "terminal_value_slots": 112480000
+        },
+        "1000": {
+          "alpha": 4,
+          "beta": -3,
+          "br_gap": [
+            0.063177751345889,
+            0.07346611490769094
+          ],
+          "br_seconds": 0.5877570000011474,
+          "elapsed_seconds": 70.17497800002457,
+          "exploitability": 0.06832193312678997,
+          "exploitability_mbb_per_game": 34.160966563394986,
+          "exploitability_pct_of_pot": 0.09489157378720829,
+          "gamma": 10,
+          "iteration": 1000,
+          "nash_conv": 0.13664386625357994,
+          "solve_seconds": 58.811144000064814,
+          "terminal_showdown_batches": 7080,
+          "terminal_value_batches": 5920,
+          "terminal_value_slots": 224960000
+        }
+      },
+      "targets_pct": {
+        "0.1": {
+          "last_above": {
+            "alpha": 3.8499999999999996,
+            "beta": -2.9,
+            "br_gap": [
+              0.0669812327962649,
+              0.07767266307560368
+            ],
+            "br_seconds": 0.5811050000193063,
+            "elapsed_seconds": 66.61946100002388,
+            "exploitability": 0.07232694793593429,
+            "exploitability_mbb_per_game": 36.16347396796714,
+            "exploitability_pct_of_pot": 0.1004540943554643,
+            "gamma": 10.25,
+            "iteration": 950,
+            "nash_conv": 0.14465389587186858,
+            "solve_seconds": 55.84338400006527,
+            "terminal_showdown_batches": 6726,
+            "terminal_value_batches": 5624,
+            "terminal_value_slots": 213712000
+          },
+          "first_at_or_below": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.063177751345889,
+              0.07346611490769094
+            ],
+            "br_seconds": 0.5877570000011474,
+            "elapsed_seconds": 70.17497800002457,
+            "exploitability": 0.06832193312678997,
+            "exploitability_mbb_per_game": 34.160966563394986,
+            "exploitability_pct_of_pot": 0.09489157378720829,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13664386625357994,
+            "solve_seconds": 58.811144000064814,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "censored": false,
+          "censor_at_seconds": null
+        },
+        "0.01": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.063177751345889,
+              0.07346611490769094
+            ],
+            "br_seconds": 0.5877570000011474,
+            "elapsed_seconds": 70.17497800002457,
+            "exploitability": 0.06832193312678997,
+            "exploitability_mbb_per_game": 34.160966563394986,
+            "exploitability_pct_of_pot": 0.09489157378720829,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13664386625357994,
+            "solve_seconds": 58.811144000064814,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 70.17497800002457
+        },
+        "0.005": {
+          "last_above": {
+            "alpha": 4,
+            "beta": -3,
+            "br_gap": [
+              0.063177751345889,
+              0.07346611490769094
+            ],
+            "br_seconds": 0.5877570000011474,
+            "elapsed_seconds": 70.17497800002457,
+            "exploitability": 0.06832193312678997,
+            "exploitability_mbb_per_game": 34.160966563394986,
+            "exploitability_pct_of_pot": 0.09489157378720829,
+            "gamma": 10,
+            "iteration": 1000,
+            "nash_conv": 0.13664386625357994,
+            "solve_seconds": 58.811144000064814,
+            "terminal_showdown_batches": 7080,
+            "terminal_value_batches": 5920,
+            "terminal_value_slots": 224960000
+          },
+          "first_at_or_below": null,
+          "censored": true,
+          "censor_at_seconds": 70.17497800002457
         }
       }
     }
