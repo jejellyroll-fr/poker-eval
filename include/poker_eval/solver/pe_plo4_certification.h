@@ -448,6 +448,20 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     const pe_solver_config_t *config,
     pe_plo4_cert_delta_solve_result_t *out_result);
 
+/* Timings exclude game construction and process startup. Solve time excludes
+ * measured best-response work; BR time includes all solver measurements and
+ * the final exact measurement on the experimental delta path. */
+typedef struct
+{
+    double solve_seconds;
+    double best_response_seconds;
+} pe_plo4_cert_solve_timing_t;
+
+pe_solver_status_t pe_plo4_cert_solve_timed(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing);
+
 /*
  * Measure the fixed strategy against both best responses.
  *

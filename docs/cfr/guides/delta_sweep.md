@@ -213,3 +213,35 @@ retained as a separate trace source.
 This does not close #354: a static-cache comparison, more adversarial
 cancellation traces, larger feasible campaigns, and full-solver time-to-target
 plus independent best-response checks under #284/#348 remain outstanding.
+
+## Measured full-solve checkpoints
+
+The target probe warms both paths, then runs fresh exact and delta solves
+at each iteration budget. Each target uses the first measured checkpoint
+at or below the requested mbb/game. Solve-only speedups exclude measured
+best-response work. The report also records best-response time and process
+wall time, including startup and game construction. Checkpoint search cost
+is excluded. A ratio is reported only when both paths reach the target in
+every repetition.
+
+```sh
+python3 benchmarks/solver/plo4_delta_time_to_target.py \
+  --solver build/local/tools/pe-plo4-certify --combos 512,2000 \
+  --checkpoints 8,16,32,64,128 --targets 1000,500,250 --repeats 3 \
+  --output build/plo4-delta-time-target.json
+```
+
+The report at `benchmarks/baseline/pe_plo4_delta_time_to_target.json`
+uses the K9 river, CFR+, DCFR and HS-PCFR+(30), with three paired
+repetitions. All targets were reached at both range sizes. Solve-only median
+speed ratios ranged from 0.848x to 1.122x, below the provisional 1.5x target.
+The exact and delta paths reached the same measured iteration checkpoint
+in every case. The report records the Release solver binary hash and platform.
+Each checkpoint includes peak RSS, precision, stopping reason, public infoset
+count, terminal work and delta telemetry where available. The fixture uses
+deterministic enumeration and has no random seed. Timing summaries include
+the minimum, maximum and spread across repetitions. Target entries label the
+evaluator as the solver's internal BR and set `certified` to false.
+The post-solve BR is the solver's exact BR, and is not an independent
+implementation of the game. This experiment does not authorize a default
+change or establish an independent Nash certificate.
