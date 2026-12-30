@@ -143,3 +143,30 @@ The current port does not estimate peak training memory, implement cross-
 variant lifting, aggregate strategy values across split buckets, or provide
 configurable card/board/action abstractions. Those lanes remain unsupported
 and are rejected or absent from the capability descriptors.
+
+## Seat-weighted policy sweep
+
+Run `pe-abstraction-policy-tradeoff --sweep` to compare identity,
+the suit-orbit and strength policies on the fixed weighted PLO4 river
+fixture. The strength sweep uses 2, 4, 8 and 16 buckets and three training
+seeds. The JSON Lines output includes model and policy-table bytes,
+preprocessing time, fingerprints, bucket distributions and original-game
+exploitability. The checked-in result is
+`benchmarks/baseline/pe_abstraction_policy_sweep.jsonl`.
+
+The input is a deterministic synthetic per-hand policy, projected into
+each seat's buckets with that seat's combo prior. Rows with no combo in
+that seat's declared range are counted as unused. The experiment measures
+policy projection, not the quality of a trained CFR strategy. A suit
+mapping can change this synthetic policy when its input is not suit
+invariant. The model's `lossy` field describes its mapping. The separate
+`projection_lossless` field checks the maximum per-hand policy probability
+error against 1e-12. The suit row fails that check on this fixture.
+
+The sweep records model reload time and `solve_nanoseconds` for the
+original-game best-response evaluation. It does not train a CFR strategy.
+The EHS strength rows vary cards with exact actions, and the texture rows
+also vary the board mapping. Action-only abstraction is unsupported by
+the current port. The single board does not measure texture merging across
+boards. Turn, PLO5 and PLO6 measurements remain outstanding.
+The results do not establish a general abstraction-error bound.
