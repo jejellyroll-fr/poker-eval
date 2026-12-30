@@ -5,7 +5,7 @@ Uses the independent PLO oracle for showdown, never the product solver.
 """
 from collections import defaultdict
 from fractions import Fraction as F
-from .plo4 import Betting, FLOP, RANGES, compatible_pairs, shares
+from .plo4 import Betting, DECK, FLOP, RANGES, compatible_pairs, shares
 
 # Chance is restricted explicitly, with uniform choice among legal cards at
 # each street conditional on both holdings. Cards outside these sets are never
@@ -16,13 +16,20 @@ RIVERS = ("3d", "3s")
 LOCK_HISTORY = ("check",) * 5 + ("bet_pot",)
 
 
-def scenarios():
+def scenarios(turn_cards=TURNS, river_cards=RIVERS):
+    for cards in (turn_cards, river_cards):
+        if not cards or len(set(cards)) != len(cards) or not set(cards) <= set(DECK) - set(FLOP):
+            raise ValueError("invalid restricted chance cards")
     pairs = compatible_pairs()
     total = sum(w for _, _, w in pairs)
     for a, b, weight in pairs:
-        turns = [t for t in TURNS if t not in (*FLOP, *a, *b)]
+        turns = [t for t in turn_cards if t not in (*FLOP, *a, *b)]
+        if not turns:
+            raise ValueError("no legal turn for a compatible pair")
         for t in turns:
-            rivers = [r for r in RIVERS if r not in (*FLOP, *a, *b, t)]
+            rivers = [r for r in river_cards if r not in (*FLOP, *a, *b, t)]
+            if not rivers:
+                raise ValueError("no legal river for a compatible pair and turn")
             for r in rivers:
                 yield (a, b), (t, r), weight / total / len(turns) / len(rivers)
 
@@ -34,12 +41,15 @@ def is_lock(key):
 
 class Game:
     """Build perfect-recall sequences and chance-weighted terminal payoffs."""
-    def __init__(self):
+    def __init__(self, turns=TURNS, rivers=RIVERS, menu="river_raise"):
+        if menu not in ("river_raise", "pot_raises", "half_pot_raises"):
+            raise ValueError("unknown action menu")
+        self.turns, self.rivers, self.menu = tuple(turns), tuple(rivers), menu
         self.infos = ({}, {})
         self.n = [1, 1]  # sequence 0 is the empty sequence
         self.entries = []
         self.roots = []
-        for hands, board, probability in scenarios():
+        for hands, board, probability in scenarios(self.turns, self.rivers):
             share = shares(*hands, (*FLOP, *board))
             self.roots.append((float(probability),
                                self._build(Betting(), hands, board, share,
@@ -55,8 +65,10 @@ class Game:
                board[0] if state.street >= 1 else "",
                board[1] if state.street >= 2 else "")
         allowed = {"check", "bet_pot", "fold", "call"}
-        if state.street == 2:
+        if state.street == 2 or self.menu != "river_raise":
             allowed.add("raise_pot")
+        if self.menu == "half_pot_raises":
+            allowed.add("bet_half")
         actions = tuple(a for a in state.actions() if a in allowed)
         if key not in self.infos[p]:
             ids = tuple(range(self.n[p], self.n[p] + len(actions)))
@@ -183,9 +195,9 @@ def maximin(payoff, flow0, flow1):
     return result.x[:nx], -result.fun
 
 
-def solve_modes():
+def solve_modes(game=None):
     import scipy
-    game = Game()
+    game = game if game is not None else Game()
     A, flows = game.matrices()
     lock = {key: tuple({"fold": 0.8, "call": 0.2, "raise_pot": 0.0}[a] for a in actions)
             for key, (_, actions, _) in game.infos[0].items() if is_lock(key)}
@@ -246,9 +258,11 @@ def solve_modes():
         }
     return {"schema": 1, "solver": "scipy.optimize.linprog highs",
             "scipy_version": scipy.__version__,
-            "game": {"turns": TURNS, "rivers": RIVERS, "flop": FLOP,
+            "game": {"turns": game.turns, "rivers": game.rivers, "flop": FLOP,
                      "chance": "uniform legal restricted cards conditional on hands",
-                     "actions": "check, pot bet, fold, call; one pot raise on river",
+                     "actions": {"river_raise": "check, pot bet, fold, call; one pot raise on river",
+                                 "pot_raises": "check, pot bet, fold, call; one pot raise per street",
+                                 "half_pot_raises": "check, half/pot bet, fold, call; one pot raise per street"}[game.menu],
                      "lock": "OOP folds 80%, calls 20%, raises 0% after five checks and IP pot on turn 2d",
                      "C": "OOP freezes A behavioral policy at every other decision; zero-parent sequences use uniform"},
             "scenario_count": len(game.roots), "sequences": game.n,
