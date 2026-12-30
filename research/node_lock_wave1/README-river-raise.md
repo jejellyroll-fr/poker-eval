@@ -33,3 +33,9 @@ every decision. The measured A/B root values are -5 and -7.5 BB and C
 is -5 BB. The B locked path has mass 0.5. These values apply to the
 restricted game and its float64 LP tolerance. This experiment does not
 certify native raise traversal, full-deck play, or other backends.
+
+To include one legal pot raise on each street, run the same command with
+`--all-street-raises`. The report has a separate schema and fixture
+digest. This variant still excludes other bet sizes and short all-ins.
+Its restricted A/B/C root values are -5, -7.5 and -5 BB, with B path
+mass 0.5. The test checks that raises occur on all three streets.

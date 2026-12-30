@@ -50,6 +50,27 @@ class RiverRaiseTest(unittest.TestCase):
         for mode in ("A", "B"):
             self.assertAlmostEqual(result["modes"][mode]["gap_bb"], 0)
 
+    def test_all_street_raises(self):
+        streets = set()
+
+        def visit(node):
+            if node[0] == "terminal":
+                return
+            _, _, street, _, actions, children = node
+            if "raise_pot" in actions:
+                streets.add(street)
+            for child in children:
+                visit(child)
+
+        visit(betting_tree(all_street_raises=True))
+        self.assertEqual(streets, {0, 1, 2})
+        result = solve(all_street_raises=True)
+        self.assertEqual(result["fixture_sha256"],
+                         "54a9dc378d72aef0e55851223d5a7e130397dcd45448c59e00980c52381afec7")
+        for mode, value in (("A", -5), ("B", -7.5), ("C", -5)):
+            self.assertAlmostEqual(result["modes"][mode]["root_oop_ev_bb"], value)
+        self.assertAlmostEqual(result["modes"]["B"]["target_path_probability"], 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()

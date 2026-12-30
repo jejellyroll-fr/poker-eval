@@ -20,7 +20,7 @@ TOL = 1e-8
 SEAT_HANDS = (HANDS[1], HANDS[0])
 
 
-def betting_tree(state=Betting(), history=()):
+def betting_tree(state=Betting(), history=(), all_street_raises=False):
     """Compile the declared action abstraction using pot-limit state rules."""
     if state.terminal:
         if state.terminal == "showdown":
@@ -28,17 +28,18 @@ def betting_tree(state=Betting(), history=()):
         return ("terminal", 0, state.payoff(0)[0])
     actions = tuple(a for a in state.actions()
                     if a in ("check", "bet_pot", "fold", "call")
-                    or (a == "raise_pot" and state.street == 2))
+                    or (a == "raise_pot" and (state.street == 2 or all_street_raises)))
     if not actions:
         raise ValueError("no legal actions")
-    children = tuple(betting_tree(state.apply(a), history + (a,)) for a in actions)
+    children = tuple(betting_tree(state.apply(a), history + (a,), all_street_raises)
+                     for a in actions)
     return ("decision", state.actor, state.street, history, actions, children)
 
 
-def solve(details=False):
+def solve(details=False, all_street_raises=False):
     import numpy as np
 
-    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree())
+    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree(all_street_raises=all_street_raises))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
@@ -96,8 +97,10 @@ def solve(details=False):
             "pot_bb": 10, "stack_behind_bb": 100, "sunk_bb": 5, "rake": 0,
             "lock": "OOP facing river pot after five checks, turn 2d",
             "fold_by_oop_hand": [0.8, 0.2], "raise_probability_when_locked": 0}
+    if all_street_raises:
+        spec["actions"] = "check, pot, fold, call; one legal pot raise per street"
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    result = {"schema": "plo4-river-raise/v1", "fixture_sha256": digest,
+    result = {"schema": "plo4-all-street-raises/v1" if all_street_raises else "plo4-river-raise/v1", "fixture_sha256": digest,
               "specification": spec, "tolerance_bb": TOL,
               "ordered_deals": len(game.deals), "sequences": game.n,
               "c_opponent": "B IP policy frozen at every decision",
@@ -113,6 +116,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--all-street-raises", action="store_true")
     args = parser.parse_args()
     output = args.output_dir or Path(tempfile.mkdtemp(prefix="plo4-river-raise-"))
     output.mkdir(parents=True, exist_ok=True)
@@ -120,7 +124,7 @@ if __name__ == "__main__":
     if artifact.exists():
         parser.error("report.json already exists")
     try:
-        result = solve(args.details)
+        result = solve(args.details, args.all_street_raises)
         result["status"] = "ok"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}
