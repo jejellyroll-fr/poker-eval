@@ -50,8 +50,23 @@ python3 research/multiboard/restricted_actions.py research/multiboard/five-playe
 python3 -m unittest discover -s research/multiboard -p 'test_*.py'
 ```
 
-These are bounded reference operations. Betting transitions, Hi/Lo, and
-integration with solver ports remain unsupported.
+These are bounded reference operations. Hi/Lo and integration with solver
+ports remain separate work.
+
+## Bounded betting transitions
+
+`betting.py` advances a bomb pot from the flop through the river using an
+explicit check/jam, fold/call action abstraction. Only an opening all-in is
+available as aggression on each street. Pot-limit and fixed-limit caps are
+enforced for that opening action. Calls may be short and unmatched chips are
+refunded at street close. The state reports an uncontested result, showdown or
+runout when betting ends. The caller supplies public deals through the shared
+deck port. General bet sizing, re-raises and reopening rules remain outside
+this abstraction.
+
+```sh
+python3 research/multiboard/betting.py research/multiboard/bomb-betting-v1.json
+```
 
 ## HU flop best-response oracle
 
