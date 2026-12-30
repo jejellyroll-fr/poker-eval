@@ -231,3 +231,49 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
 }
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
 void pe_mb_multi_destroy(pe_mb_multi_context_t *c) { free(c); }
+
+typedef struct {
+    const pe_mb_multi_rules_t *rules;
+    const pe_mb_multi_ranks_t *ranks;
+    int boards, hilo;
+} ranked_settlement_t;
+
+static int settle_ranked(size_t deal, const int64_t *contributions, uint32_t folded,
+                         double *awards, void *user)
+{
+    const ranked_settlement_t *s = user;
+    pe_mb_settle_input_t input = {0};
+    pe_mb_settle_result_t result;
+    input.players = s->rules->players;
+    input.button = s->rules->button;
+    input.boards = s->boards;
+    input.hilo = s->hilo;
+    input.folded = folded;
+    for (int p = 0; p < input.players; ++p) input.contributions[p] = contributions[p];
+    for (int b = 0; b < input.boards; ++b) {
+        input.low_qualified[b] = s->ranks[deal].low_qualified[b];
+        for (int p = 0; p < input.players; ++p) {
+            input.high[b][p] = s->ranks[deal].high[b][p];
+            input.low[b][p] = s->ranks[deal].low[b][p];
+        }
+    }
+    if (pe_mb_settle(&input, &result)) return -1;
+    for (int p = 0; p < input.players; ++p) awards[p] = (double)result.awards[p];
+    return 0;
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_ranked(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
+    int boards, int hilo, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    if (!rules || !deals || !ranks || !count || count > PE_MB_MULTI_MAX_DEALS ||
+        rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
+        boards < 2 || boards > PE_MB_SETTLE_BOARDS || (hilo != 0 && hilo != 1)) return NULL;
+    uint32_t seats = (1u << rules->players) - 1u;
+    for (size_t d = 0; d < count; ++d)
+        for (int b = 0; b < boards; ++b)
+            if ((ranks[d].low_qualified[b] & ~seats) || (!hilo && ranks[d].low_qualified[b]))
+                return NULL;
+    ranked_settlement_t settlement = {rules, ranks, boards, hilo};
+    return pe_mb_multi_create(rules, deals, count, settle_ranked, &settlement, policy, policy_user);
+}
