@@ -342,7 +342,10 @@ static int br_compatible_mass(const pe_vector_game_t *game, const void *state,
 static int br_validate(const pe_vector_game_t *game, uint8_t br_player,
                        const pe_best_response_vector_config_t *config)
 {
-    return game && game->root && game->player_count > 0 &&
+    /* Public-card posterior weighting is currently supported by the
+       training traversal only. Refuse an ordinary BR measurement here. */
+    return game && !game->combo_available && !game->chance_weight_denominator &&
+           game->root && game->player_count > 0 &&
            game->player_count <= PE_TRAVERSAL_MAX_PLAYERS &&
            br_player < game->player_count && game->combo_count > 0 &&
            game->combo_count <= PE_COMBO_COUNT_MAX &&

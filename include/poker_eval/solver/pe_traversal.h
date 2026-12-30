@@ -131,6 +131,18 @@ typedef struct pe_vector_game_t
        returned per-combo group key. */
     pe_vector_response_group_fn response_group;
     void *response_group_user;
+    /* Optional heads-up public-card enumeration. A combo is available when it
+       contains no public card in state. Return a negative value on error.
+       Supply both callbacks together. The denominator is the sum of outcome
+       weights legal for EACH compatible private pair, before any restriction
+       to a subset of outcomes. Thus a restricted tree can carry less than
+       unit chance mass. Existing chance games retain per-state normalization.
+       Terminal values must be conditional on the compatible opponent reach,
+       as for ordinary vector traversal. Best-response and exploitability
+       measurement are unavailable for this mode and reject it explicitly. */
+    int (*combo_available)(const void *state, uint8_t player,
+                           pe_combo_id_t combo, void *user);
+    double (*chance_weight_denominator)(const void *state, void *user);
 } pe_vector_game_t;
 
 struct pe_traversal_ctx_t

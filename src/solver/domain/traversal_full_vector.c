@@ -213,7 +213,12 @@ static int vector_valid(const pe_vector_game_t *game)
            game->player_count <= PE_TRAVERSAL_MAX_PLAYERS &&
            game->combo_count > 0 &&
            game->combo_count <= PE_COMBO_COUNT_MAX && game->is_terminal &&
-           game->acting_player && game->action_count && game->apply_action;
+           game->acting_player && game->action_count && game->apply_action &&
+           (!!game->combo_available == !!game->chance_weight_denominator) &&
+           (!game->combo_available ||
+            (game->player_count == 2u && game->is_chance &&
+             game->chance_outcome_count && game->chance_outcome_weight &&
+             game->apply_chance));
 }
 
 static pe_solver_status_t vector_alloc(pe_traversal_ctx_t *ctx,
@@ -542,6 +547,124 @@ void pe_traversal_ctx_destroy(pe_traversal_ctx_t *ctx)
     memset(ctx, 0, sizeof(*ctx));
 }
 
+static int vector_mask_reach(const pe_vector_game_t *game, const void *state,
+                             pe_reach_vec_t *reach)
+{
+    for (uint8_t p = 0; p < game->player_count; ++p)
+        for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+        {
+            int available = game->combo_available(state, p, c, game->user);
+            if (available < 0) return -1;
+            if (!available) reach[p].v[c] = 0.0;
+        }
+    return 0;
+}
+
+/* Compatible opponent mass for each own combo in a heads-up public state. */
+static int vector_public_mass(const pe_vector_game_t *game, const void *state,
+                              const pe_reach_vec_t *reach, uint8_t player,
+                              pe_value_vec_t *mass)
+{
+    uint8_t other = (uint8_t)(1u - player);
+    if (game->combo_mass)
+    {
+        if (game->combo_mass(state, reach, player, mass, game->user))
+            return -1;
+    }
+    else
+        for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+        {
+            pe_combo_id_t selected[PE_TRAVERSAL_MAX_PLAYERS];
+            mass->v[c] = 0.0;
+            if (vector_joint_opponent_reach(game, state, reach, player,
+                    &other, 1u, 0u, c, selected, 1.0, &mass->v[c]))
+                return -1;
+        }
+    for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+    {
+        int available = game->combo_available(state, player, c, game->user);
+        if (available < 0 || !pe_finite_double(mass->v[c])) return -1;
+        if (!available || mass->v[c] < 0.0) mass->v[c] = 0.0;
+    }
+    return 0;
+}
+
+/* Public cards change the posterior mass as well as the legal combos. The
+   scalar chance reach prices regret updates, while conditional value vectors
+   require the child-to-parent opponent mass ratio. */
+static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
+                                 const pe_reach_vec_t *reach,
+                                 pe_value_vec_t *out_values,
+                                 pe_update_batch_t *batch, double chance_reach)
+{
+    const pe_vector_game_t *game = ctx->game;
+    pe_value_vec_t parent_mass[2] = {{0}};
+    double denominator = game->chance_weight_denominator(state, game->user);
+    uint16_t outcomes = game->chance_outcome_count(state, game->user);
+    int result = -1;
+    if (!pe_finite_double(denominator) || denominator <= 0.0 || !outcomes)
+        return -1;
+    for (uint8_t p = 0; p < 2; ++p)
+    {
+        if (vector_alloc(ctx, &parent_mass[p], game->combo_count) != PE_SOLVER_OK ||
+            vector_public_mass(game, state, reach, p, &parent_mass[p]))
+            goto done;
+        pe_vec_fill(&out_values[p], 0.0);
+    }
+    for (uint16_t o = 0; o < outcomes; ++o)
+    {
+        pe_reach_vec_t child_reach[2] = {{0}};
+        pe_value_vec_t child_values[2] = {{0}}, mass = {0};
+        const void *child = NULL;
+        double weight = game->chance_outcome_weight(state, o, game->user);
+        int ok = 0;
+        if (!pe_finite_double(weight) || weight < 0.0 || weight > denominator)
+            goto done;
+        if (weight == 0.0) continue;
+        weight /= denominator;
+        child = game->apply_chance(state, o, game->user);
+        if (!child) goto child_done;
+        for (uint8_t p = 0; p < 2; ++p)
+        {
+            if (vector_alloc(ctx, &child_reach[p], game->combo_count) != PE_SOLVER_OK ||
+                vector_alloc(ctx, &child_values[p], game->combo_count) != PE_SOLVER_OK)
+                goto child_done;
+            pe_vec_copy(&child_reach[p], &reach[p]);
+        }
+        if (vector_mask_reach(game, child, child_reach) ||
+            vector_visit(ctx, child, child_reach, child_values, batch,
+                         chance_reach * weight) ||
+            vector_alloc(ctx, &mass, game->combo_count) != PE_SOLVER_OK)
+            goto child_done;
+        for (uint8_t p = 0; p < 2; ++p)
+        {
+            if (vector_public_mass(game, child, child_reach, p, &mass))
+                goto child_done;
+            for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+                if (parent_mass[p].v[c] > 0.0)
+                {
+                    out_values[p].v[c] += weight *
+                        (mass.v[c] / parent_mass[p].v[c]) * child_values[p].v[c];
+                    if (!pe_finite_double(out_values[p].v[c])) goto child_done;
+                }
+        }
+        ok = 1;
+child_done:
+        if (child && game->release_state) game->release_state(child, game->user);
+        pe_vec_free(&mass);
+        for (uint8_t p = 0; p < 2; ++p)
+        {
+            pe_vec_free(&child_reach[p]);
+            pe_vec_free(&child_values[p]);
+        }
+        if (!ok) goto done;
+    }
+    result = 0;
+done:
+    for (uint8_t p = 0; p < 2; ++p) pe_vec_free(&parent_mass[p]);
+    return result;
+}
+
 static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                         const pe_reach_vec_t *reach,
                         pe_value_vec_t *out_values,
@@ -569,12 +692,23 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         if (game->terminal_values && game->terminal_values(
                 state, reach, out_values, game->player_count, game->user) != 0)
             return -1;
+        if (game->combo_available)
+            for (uint8_t q = 0; q < game->player_count; ++q)
+                for (pe_combo_id_t c = 0; c < game->combo_count; ++c)
+                {
+                    int available = game->combo_available(state, q, c, game->user);
+                    if (available < 0) return -1;
+                    if (!available) out_values[q].v[c] = 0.0;
+                }
         ctx->terminal_nodes++;
         return 0;
     }
 
     if (game->is_chance && game->is_chance(state, game->user))
     {
+        if (game->combo_available)
+            return vector_public_chance(ctx, state, reach, out_values, out_batch,
+                                        chance_reach);
         uint16_t outcomes;
         double total_weight = 0.0;
         pe_value_vec_t *child_values;
@@ -1155,6 +1289,17 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                  ++combo)
             {
                 size_t slot = (size_t)action * game->combo_count + combo;
+                if (game->combo_available)
+                {
+                    int available = game->combo_available(
+                        state, (uint8_t)player, combo, game->user);
+                    if (available < 0)
+                    {
+                        pe_vec_free(&opponent);
+                        goto invalid_update;
+                    }
+                    if (!available) continue;
+                }
                 if (!strategy_locked)
                     deltas[slot] += chance_reach * opponent_reach[combo] *
                         (action_values->v[combo] - out_values[player].v[combo]);
@@ -1270,6 +1415,9 @@ static int vector_run_impl(pe_traversal_ctx_t *ctx,
     uint8_t p;
 
     if (!ctx || !ctx->initialized)
+        return -1;
+    if (ctx->game->combo_available &&
+        vector_mask_reach(ctx->game, ctx->game->root, ctx->reach))
         return -1;
     if (out_batch)
         pe_update_batch_clear(out_batch);
