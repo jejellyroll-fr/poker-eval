@@ -1,0 +1,20 @@
+if(NOT DEFINED PE_SOLVE)
+    message(FATAL_ERROR "PE_SOLVE is required")
+endif()
+
+foreach(flag IN ITEMS --max-ram --desc-limit)
+    foreach(value IN ITEMS 0 1 17592186044415)
+        execute_process(COMMAND "${PE_SOLVE}" "${flag}" "${value}" --help
+            RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
+        if(NOT result EQUAL 0)
+            message(FATAL_ERROR "Rejected valid ${flag} ${value}: ${result}")
+        endif()
+    endforeach()
+    foreach(value IN ITEMS -1 -0 17592186044416 18446744073709551616 invalid)
+        execute_process(COMMAND "${PE_SOLVE}" "${flag}" "${value}" --help
+            RESULT_VARIABLE result OUTPUT_QUIET ERROR_QUIET)
+        if(NOT result EQUAL 2)
+            message(FATAL_ERROR "Expected usage error for ${flag} ${value}, got ${result}")
+        endif()
+    endforeach()
+endforeach()

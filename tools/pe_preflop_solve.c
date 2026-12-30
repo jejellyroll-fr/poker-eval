@@ -1496,12 +1496,16 @@ options->checkpoint_interval =0u;
             continue;
         } else if (strcmp(arg, "--max-ram") == 0) {
             uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (!value || strspn(value, "0123456789") != strlen(value) ||
+                parse_u64(value, &megabytes) != 0 ||
+                megabytes > UINT64_MAX / (1024u * 1024u))
                 return -1;
             options->max_ram_bytes = megabytes * 1024u * 1024u;
         } else if (strcmp(arg, "--desc-limit") == 0) {
             uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (!value || strspn(value, "0123456789") != strlen(value) ||
+                parse_u64(value, &megabytes) != 0 ||
+                megabytes > UINT64_MAX / (1024u * 1024u))
                 return -1;
             options->desc_limit_bytes = megabytes * 1024u * 1024u;
             options->desc_limit_set = 1;

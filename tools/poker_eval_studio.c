@@ -171,6 +171,7 @@ struct _app_t
     Edit *target_edit;
     Edit *interval_edit;
     Edit *threads_edit;
+    Edit *ram_budget_edit;
     Combo *algorithm_combo;
     Combo *policy_combo;
     Edit *lambda_edit;
@@ -7716,6 +7717,8 @@ static void i_on_solve(App *app, Event *event)
     double dcfr_beta;
     double dcfr_gamma;
     uint64_t threads;
+    uint64_t ram_mib = 0u;
+    int ram_budget_explicit = 0;
     char algorithm_options[320];
     char config_text[512];
     char algorithm_axes[192];
@@ -7884,6 +7887,21 @@ static void i_on_solve(App *app, Event *event)
         status(app, "SOLVE BLOCKED\nCPU threads must be a positive integer.");
         unref(event);
         return;
+    }
+    {
+        const char *budget = edit_get_text(app->ram_budget_edit);
+        if (strcmp(budget, "auto") != 0)
+        {
+            if (!*budget || strspn(budget, "0123456789") != strlen(budget) ||
+                (strcmp(budget, "0") != 0 && parse_ui_u64(budget, &ram_mib) != 0) ||
+                ram_mib > UINT64_MAX / (1024u * 1024u))
+            {
+                status(app, "SOLVE BLOCKED\nRAM budget must be auto or an integer in MiB (0 disables the guard).");
+                unref(event);
+                return;
+            }
+            ram_budget_explicit = 1;
+        }
     }
     /* The combo lists every preset the library knows, and the sampled driver
      * refuses the full-tree ones outright.  Saying so here beats launching a
@@ -8155,6 +8173,18 @@ static void i_on_solve(App *app, Event *event)
             used += (size_t)snprintf(command + used, sizeof(command) - used,
                                      " --range%u %s", player, range);
         }
+        if (ram_budget_explicit)
+        {
+            if (used >= sizeof(command) ||
+                (size_t)snprintf(command + used, sizeof(command) - used,
+                                 " --max-ram %" PRIu64, ram_mib) >= sizeof(command) - used)
+            {
+                status(app, "SOLVE ERROR\nCommand is too long.");
+                unref(event);
+                return;
+            }
+            used = strlen(command);
+        }
 
         /* Append --checkpoint <spot>.ckpt (and --resume if applicable).
          * The solver writes its checkpoint next to the tree so a stopped
@@ -8253,7 +8283,14 @@ static void i_on_solve(App *app, Event *event)
              * walks backwards. */
             char scope_note[256];
             char root_note[192];
+            char ram_note[96];
             uint32_t unreachable = 0u;
+            if (!ram_budget_explicit)
+                snprintf(ram_note, sizeof(ram_note), "Driver default RAM limit");
+            else if (!ram_mib)
+                snprintf(ram_note, sizeof(ram_note), "RAM guard disabled");
+            else
+                snprintf(ram_note, sizeof(ram_note), "Runtime RAM limit: %" PRIu64 " MiB", ram_mib);
             scope_note[0] = '\0';
             for (uint32_t street = 0u; street < header.street; ++street)
                 unreachable += app->tree_street_nodes[street];
@@ -8277,11 +8314,11 @@ static void i_on_solve(App *app, Event *event)
             status(app,
                    "SOLVING %s\n%s\n\nAlgorithm: %s\nAxes: %s\nBackend: %s\n"
                    "SIMD detected: %s (CFR traversal scalar)\nOMP_NUM_THREADS=%" PRIu64 "\n"
-                   "%s%s%s\n%s",
+                   "%s%s%s\n%s\n%s",
                    street_name_upper((int)header.street),
                    command, pe_preset_name(algorithm), algorithm_axes,
                    backend_display, pe_runtime_simd_name(runtime.simd),
-                   threads, parallel_note, stop_note, scope_note, root_note);
+                   threads, parallel_note, stop_note, scope_note, root_note, ram_note);
         }
         app->solve_has_resolved = 1;
         app->solve_board_abstraction = (int)combo_get_selected(
@@ -8596,6 +8633,7 @@ static Panel *i_setup_panel(App *app)
     Label *dcfr_beta_label = label_create();
     Label *dcfr_gamma_label = label_create();
     Label *threads_label = label_create();
+    Label *ram_label = label_create();
     app->game_combo = combo_create();
     app->players_combo = combo_create();
     Button *browse_tree = button_push();
@@ -8624,6 +8662,7 @@ static Panel *i_setup_panel(App *app)
     app->target_edit = edit_create();
     app->interval_edit = edit_create();
     app->threads_edit = edit_create();
+    app->ram_budget_edit = edit_create();
     app->algorithm_combo = combo_create();
     app->policy_combo = combo_create();
     app->lambda_edit = edit_create();
@@ -8663,6 +8702,7 @@ static Panel *i_setup_panel(App *app)
     label_text(dcfr_beta_label, "DCFR BETA");
     label_text(dcfr_gamma_label, "DCFR GAMMA");
     label_text(threads_label, "CPU THREADS (1+)");
+    label_text(ram_label, "RUNTIME RAM LIMIT (MiB, auto or 0)");
     label_text(iterations_label, "MAX ITERATIONS (HARD STOP)");
     label_text(target_label, "EXPLOITABILITY TARGET (mBB)");
     label_text(interval_label, "CONVERGENCE CHECK EVERY");
@@ -8790,6 +8830,7 @@ static Panel *i_setup_panel(App *app)
     edit_text(app->target_edit, "1.0");
     edit_text(app->interval_edit, "256");
     edit_text(app->threads_edit, "1");
+    edit_text(app->ram_budget_edit, "auto");
     edit_text(app->lambda_edit, "1.0");
     edit_text(app->dcfr_alpha_edit, "1.5");
     edit_text(app->dcfr_beta_edit, "0.0");
@@ -8870,7 +8911,9 @@ static Panel *i_setup_panel(App *app)
     layout_label(layout, interval_label, 1, 27);
     layout_edit(layout, app->target_edit, 0, 28);
     layout_edit(layout, app->interval_edit, 1, 28);
-    layout_button(layout, stop, 1, 29);
+    layout_label(layout, ram_label, 0, 29);
+    layout_edit(layout, app->ram_budget_edit, 1, 29);
+    layout_button(layout, stop, 1, 30);
     layout_label(layout, app->runtime_label, 0, 30);
     layout_label(layout, app->setup_run_state, 0, 31);
     layout_label(layout, app->setup_run_progress, 1, 31);
