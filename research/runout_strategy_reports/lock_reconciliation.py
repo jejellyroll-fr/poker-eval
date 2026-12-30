@@ -5,7 +5,7 @@ Detached transaction receipts never establish live CFR enforcement.
 """
 from collections import defaultdict
 from dataclasses import asdict, replace
-from math import fsum
+from math import fsum, isclose, isfinite
 
 from research.runout_locks.manifest import audit_manifest
 from research.runout_locks.selector import resolve
@@ -17,6 +17,19 @@ WEIGHT_DEFINITION = "joint_exact_bet_exposure_probability/v1"
 
 def _card_index(card):
     return CARD_RANKS.index(card[0]) + 13 * CARD_SUITS.index(card[1])
+
+
+def board_to_modern(board, encoding):
+    """Convert repository card indices to clubs, diamonds, hearts, spades."""
+    suits = {"clubs_first": "cdhs", "stddeck": "hdcs"}.get(encoding)
+    if suits is None or any(type(c) is not int or not 0 <= c < 52 for c in board):
+        raise ValueError("invalid board encoding or card index")
+    return tuple(c % 13 + 13 * CARD_SUITS.index(suits[c // 13]) for c in board)
+
+
+def _same_mass(a, b):
+    # Zero must match zero. Positive masses use relative tolerance only.
+    return (a == b) if a == 0 or b == 0 else isclose(a, b, rel_tol=1e-9, abs_tol=0.0)
 
 
 def _project(snapshot, seat_ids):
@@ -37,8 +50,8 @@ def _project(snapshot, seat_ids):
             if holding in seen:
                 raise ValueError("duplicate projected holding")
             seen.add(holding)
-            if combo.weight is None:
-                raise ValueError("unknown projected weight")
+            if combo.weight is None or not isfinite(combo.weight) or combo.weight < 0:
+                raise ValueError("invalid projected weight")
             occurrence = (decision.turn, decision.river, decision.actor, history,
                           decision.infoset, combo.id)
             identity = canonical_digest({"cards": sorted(combo.cards),
@@ -56,7 +69,7 @@ def _selected(resolution):
 
 def reconcile_paired(baseline, scenario, selection_keys, baseline_snapshot,
                      scenario_snapshot, selection, seat_ids, *, complete_keys=(),
-                     receipt=None, texture_id=None):
+                     receipt=None, texture_id=None, board_encoding="clubs_first"):
     """Compare explicitly complete projections against each study's own reach.
 
     Selection is bound to the baseline. The scenario snapshot must identify
@@ -78,6 +91,13 @@ def reconcile_paired(baseline, scenario, selection_keys, baseline_snapshot,
         raise ValueError("joint exact-bet exposure weights required")
     if set(seat_ids.values()) != {0, 1} or len(seat_ids) != 2:
         raise ValueError("explicit two-seat mapping required")
+    def normalize(key):
+        return replace(key, board=board_to_modern(key.board, board_encoding))
+
+    selection_keys = tuple(map(normalize, selection_keys))
+    complete_keys = tuple(map(normalize, complete_keys))
+    baseline = replace(baseline, rows=tuple(replace(r, key=normalize(r.key)) for r in baseline.rows))
+    scenario = replace(scenario, rows=tuple(replace(r, key=normalize(r.key)) for r in scenario.rows))
     report = paired_report(baseline, scenario, selection_keys)
     resolution = resolve(baseline_snapshot, selection, texture_id)
     manifest = audit_manifest(resolution, receipt)
@@ -114,8 +134,8 @@ def reconcile_paired(baseline, scenario, selection_keys, baseline_snapshot,
             chosen[key].append(weight)
         proposed_mass = fsum(w for group in chosen.values() for w in group)
         expected = resolution if label == "baseline" else scenario_resolution
-        if expected["mass"]["selected"] is None or abs(
-                proposed_mass - expected["mass"]["selected"]) > 1e-10:
+        if expected["mass"]["selected"] is None or not _same_mass(
+                proposed_mass, expected["mass"]["selected"]):
             raise ValueError("selector mass does not match reconstructed projection")
         totals[label] = {
             "proposed_projection_mass": proposed_mass,
@@ -125,12 +145,15 @@ def reconcile_paired(baseline, scenario, selection_keys, baseline_snapshot,
         rows = {row.key: row for row in study.rows}
         for key in selected_keys:
             row = rows.get(key)
-            total, proposed = fsum(weights.get(key, ())), fsum(chosen.get(key, ()))
+            total = fsum(weights[key]) if key in weights else None
+            proposed = fsum(chosen.get(key, ())) if key in weights else None
             status = "incomplete_projection"
+            if total is not None and row is not None and total > row.exposure and not _same_mass(total, row.exposure):
+                raise ValueError("projected exposure exceeds paired exposure")
             if key in complete:
                 if key not in weights or row is None:
                     raise ValueError("complete projection lacks paired evidence")
-                if abs(total - row.exposure) > 1e-10:
+                if not _same_mass(total, row.exposure):
                     raise ValueError("selector and paired exposure differ")
                 status = "matched"
             checks[key][label] = {"status": status, "projected_exposure": total,

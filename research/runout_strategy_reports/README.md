@@ -101,9 +101,23 @@ seat mapping and declare the snapshot weight convention as
 `joint_exact_bet_exposure_probability/v1`. Each combo weight then already
 includes the board chance, decision reach and exact-bet probability.
 
+Reconciliation expects clubs-first card indices by default. Pass
+`board_encoding="stddeck"` for indices from the standard deck (hearts,
+diamonds, clubs, spades). Both study rows and selection keys use the declared
+encoding. `board_to_modern` also exposes the conversion directly.
+
+For port-bound snapshots, the v2 projection digest binds the tree structure
+and holdings. The strategy object must include an
+`ordered_river_exposure_digests` map keyed by port node when a weight
+definition is supplied. Compute each value with `exposure_digest` for that
+study's decision and definition. The strategy digest binds these weights to
+the generation. Existing v1 projection digests must be regenerated.
+
 Pass `complete_keys` only for decisions whose contributing holdings are fully
 represented in the snapshot. Their summed weights must match the scenario
-exposure in each study. Other decisions remain unverified. The result
+exposure in each study. Other decisions remain unverified and cannot exceed the paired
+exposure. Zero must match zero. Positive masses use relative tolerance 1e-9.
+Missing projections are reported as null. The result
 distinguishes proposed mass inside and outside the report selection for each
 study and includes the baseline selector audit.
 An optional detached transaction receipt is checked against the resolution.
