@@ -8,8 +8,9 @@ import json
 import math
 from pathlib import Path
 import platform
+import shutil
 import struct
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 
@@ -257,8 +258,13 @@ def main():
     except ImportError:
         peak_rss = None
     try:
-        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
-                                           stderr=subprocess.DEVNULL).strip()
+        git = shutil.which("git")
+        if not git:
+            raise OSError("git unavailable")
+        executable = str(Path(git).resolve(strict=True))
+        revision = subprocess.check_output(  # nosec B603  # nosemgrep
+            [executable, "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2],
+            text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         revision = None
     report = {"schema": "cd-cfr-kuhn-campaign/v1", "platform": platform.platform(),
