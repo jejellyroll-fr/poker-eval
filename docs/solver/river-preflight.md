@@ -102,3 +102,33 @@ reliable estimate for those solves. The fixture preview must not be used as
 a budget for an imported sampled solve.
 
 Mixed precision remains unsupported by the storage backend and produces an indeterminate verdict.
+
+## Isolated storage accounting probe
+
+Build `test_river_preflight`, then run the probe against its executable.
+
+```sh
+cmake --build build/local --target test_river_preflight
+python3 benchmarks/solver/river_memory_probe.py \
+  --probe build/local/tests/test_river_preflight --output /tmp/river-memory.json
+```
+
+Each width and precision runs in a fresh process. The fixture materializes
+regret and average arrays for four infosets. The report separates estimated
+storage, staging and scratch from live storage accounting for the map,
+metadata, values, staging and allocator overhead. The probe checks the
+combined storage and staging allowance against live storage accounting.
+It also reports the process peak RSS where the platform supports it.
+
+RSS includes the executable, libraries, allocator and temporary preflight
+allocations. It is not bounded by the solver allocation estimate. The probe
+does not allocate traversal scratch or execute a solve, so it cannot validate
+the scratch estimate or predict full-solver RSS. Use the runtime guard and
+measure a representative solve separately before setting a production limit.
+
+The isolated probe uses Linux `VmHWM` from `/proc/self/status` to exclude the
+launcher’s pre-exec high-water mark. On macOS it uses `getrusage` in the
+executed process. Missing RSS measurements fail the probe.
+On Linux, add `--verify-linux-rss-isolation` to compare the child's peak
+with and without a 96 MiB allocation in the launcher. This check is optional
+because it deliberately increases the launcher's memory use.

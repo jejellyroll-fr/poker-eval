@@ -4,6 +4,7 @@
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_traversal.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/resource.h>
@@ -118,13 +119,118 @@ static int compare_storage(const pe_river_preflight_report_t *report,
     return 0;
 }
 
-int main(void)
+/* Isolated measurement mode. The driver starts a fresh process for each case
+   so the RSS high-water mark cannot leak from another precision or width. */
+static int probe_peak_rss(uint64_t *out)
+{
+#if defined(__linux__)
+    FILE *status = fopen("/proc/self/status", "r");
+    char line[256];
+    unsigned long long kib;
+    if (!status) return -1;
+    while (fgets(line, sizeof(line), status)) {
+        if (sscanf(line, "VmHWM: %llu kB", &kib) == 1) {
+            fclose(status);
+            if (kib > UINT64_MAX / 1024u) return -1;
+            *out = (uint64_t)kib * 1024u;
+            return 0;
+        }
+    }
+    fclose(status);
+    return -1;
+#elif defined(__APPLE__)
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) != 0 || usage.ru_maxrss <= 0) return -1;
+    *out = (uint64_t)usage.ru_maxrss;
+    return 0;
+#else
+    (void)out;
+    return -1;
+#endif
+}
+
+static int memory_probe(const char *precision_name, const char *width_text)
+{
+    pe_precision_mode_t precision;
+    pe_solver_config_t solver = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_river_preflight_config_t cfg = {0};
+    pe_river_preflight_report_t estimate;
+    pe_storage_memory_report_t measured;
+    pe_storage_t *storage;
+    unsigned long width;
+    char *end;
+    uint64_t rss = 0;
+    const unsigned players[] = {0, 1, 0, 1};
+
+    if (!strcmp(precision_name, "f64")) precision = PE_PREC_F64;
+    else if (!strcmp(precision_name, "f32")) precision = PE_PREC_F32;
+    else if (!strcmp(precision_name, "fixed16")) precision = PE_PREC_FIXED16;
+    else if (!strcmp(precision_name, "adaptive")) precision = PE_PREC_ADAPTIVE;
+    else return 1;
+    width = strtoul(width_text, &end, 10);
+    if (*end || width == 0 || width > 8192) return 1;
+    CHECK(pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) != PE_VALID_ERROR);
+    plan.precision = precision;
+    pe_plo4_river_tree_config_default(&cfg.betting);
+    cfg.betting.first_to_act = 0;
+    cfg.betting.bet_fraction_count = 1;
+    cfg.betting.raise_fraction_count = 0;
+    cfg.betting.all_in_action = 0;
+    cfg.model = PE_RIVER_PLO4;
+    cfg.combos[0] = cfg.combos[1] = (uint32_t)width;
+    cfg.max_nodes = 256;
+    CHECK(pe_river_preflight(&cfg, &plan, &estimate) == 0 &&
+          estimate.verdict == PE_PREFLIGHT_FITS && estimate.decisions == 4);
+    storage = pe_storage_create_with_precision(4, precision);
+    CHECK(storage != NULL);
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        pe_infoset_id_t id = pe_storage_resolve(storage, i + 1u, 2,
+                                               (pe_combo_count_t)width, PE_STREET_UNKNOWN);
+        CHECK(id != PE_INFOSET_ID_INVALID);
+        for (int array = PE_VALUES_REGRET; array <= PE_VALUES_AVERAGE; ++array)
+        {
+            double *values = pe_storage_values(storage, id, (pe_value_array_t)array);
+            CHECK(values != NULL);
+            for (size_t j = 0; j < 2u * width; ++j)
+                values[j] = (double)(1u + (j + i + players[i]) % 17u) / 17.0;
+        }
+    }
+    pe_storage_memory_report(storage, &measured);
+    CHECK(measured.total_infosets == estimate.decisions && measured.total_slots == estimate.slots);
+    CHECK(estimate.host_peak_bytes >= estimate.plan.storage_bytes + estimate.plan.scratch_bytes);
+    CHECK(measured.storage_bytes <= estimate.host_peak_bytes - estimate.plan.scratch_bytes);
+    CHECK(measured.storage_bytes <= estimate.host_peak_bytes);
+    CHECK(probe_peak_rss(&rss) == 0 && rss > 0);
+    printf("{\"precision\":\"%s\",\"combos\":%lu,\"slots\":%llu,"
+           "\"estimated_storage_bytes\":%llu,\"estimated_scratch_bytes\":%llu,"
+           "\"estimated_staging_bytes\":%llu,"
+           "\"estimated_host_bytes\":%llu,\"measured_storage_bytes\":%zu,"
+           "\"map_bytes\":%zu,\"metadata_bytes\":%zu,\"regret_bytes\":%zu,"
+           "\"average_bytes\":%zu,\"staging_bytes\":%zu,\"allocator_overhead_bytes\":%zu,"
+           "\"process_peak_rss_bytes\":%llu}\n", precision_name, width,
+           (unsigned long long)estimate.slots, (unsigned long long)estimate.plan.storage_bytes,
+           (unsigned long long)estimate.plan.scratch_bytes,
+           (unsigned long long)(estimate.host_peak_bytes - estimate.plan.storage_bytes - estimate.plan.scratch_bytes),
+           (unsigned long long)estimate.host_peak_bytes,
+           measured.storage_bytes, measured.hash_index_bytes, measured.metadata_bytes,
+           measured.regret_bytes, measured.average_bytes, measured.staging_bytes,
+           measured.allocator_overhead_bytes, (unsigned long long)rss);
+    pe_storage_destroy(storage);
+    return 0;
+}
+
+int main(int argc, char **argv)
 {
     pe_solver_config_t solver = pe_solver_config_default();
     pe_execution_plan_t plan;
     pe_river_preflight_config_t cfg;
     pe_river_preflight_report_t report;
     char plo_hash[72];
+    if (argc == 4 && !strcmp(argv[1], "--memory-probe"))
+        return memory_probe(argv[2], argv[3]);
+    if (argc != 1) return 1;
     CHECK(check_runtime_budget()==0);
     CHECK(pe_plan_resolve(&solver, PE_CAP_ALL, &plan, NULL) != PE_VALID_ERROR);
     memset(&cfg, 0, sizeof(cfg));
