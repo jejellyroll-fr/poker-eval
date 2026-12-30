@@ -26,7 +26,9 @@ static int numbers(const char *text,double *out,int cap)
 static int integer(const char *text,uint64_t *out)
 {
     char *end;
-    if (!text || !*text || strspn(text,"0123456789")!=strlen(text)) return -1;
+    if (!text || !*text) return -1;
+    for (const char *p=text; *p; ++p)
+        if (*p<'0' || *p>'9') return -1;
     errno=0; *out=strtoull(text,&end,10);
     return errno || *end ? -1:0;
 }
@@ -86,8 +88,9 @@ int main(int argc,char **argv)
         return 2;
     }
     printf("{\"schema\":\"pe-future-game/v1\",\"policy\":\"matched-big-blind/relative-winner-weight\","
-           "\"hands\":%d,\"samples\":%" PRIu64 ",\"seed\":%" PRIu64 ",\"nodes\":%" PRIu64 ",\"players\":[",
-           c.hands,r.samples,r.seed,r.nodes);
+           "\"hands\":%d,\"samples\":%llu,\"seed\":%llu,\"nodes\":%llu,\"players\":[",
+           c.hands,(unsigned long long)r.samples,(unsigned long long)r.seed,
+           (unsigned long long)r.nodes);
     for (int p=0;p<c.players;++p)
         printf("%s{\"prize_ev\":%.17g,\"bounty_ev\":%.17g,\"total_ev\":%.17g,\"standard_error\":%.17g}",
                p?",":"",r.prize_ev[p],r.bounty_ev[p],r.total_ev[p],r.standard_error[p]);
