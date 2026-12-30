@@ -125,3 +125,30 @@ The alternate configuration uses the release flags plus
 parallel OpenMP execution, compressed solver snapshots and the SDL trainer
 GUI. The release workflow is unchanged. Choose and review a distribution
 profile or dependency bundling approach before publication.
+
+## Installed candidate evidence for dd373ba9
+
+The [new evidence record](release-candidate-1.3.7-dd373ba9.json) binds
+source `dd373ba9d2b742bafd0756a0ee5ff8b030a702c2` to a repaired
+CPython 3.13 macOS ARM64 wheel and the pinned FPDB equity adapter.
+The wheel SHA-256 is
+`cfd61117963761897e59a0b830af69d36de873312cb392ec2a089d5eebb8badd`.
+The installed extension hash and paths are in the record. The isolated
+test run passed 38 tests and 697 subtests across multiway, range, 2-7
+routing, explicit ranking and Short Deck profiles. The FPDB trial passed
+the exact and three seeded weighted checks. The independent probe
+evaluated generic Omaha routes and recorded the named five/six-card routes
+as unsupported.
+
+Build the pinned source with `uv build --wheel --python python3.13`,
+repair with `delocate-wheel`, and install the repaired wheel into a
+fresh virtual environment. Run the five test modules outside the checkout
+with their test helper and `fixtures/wave1-ranking-v1.json` copied
+alongside them. Run `ci/stabilization_candidate_probe.py` and
+`ci/fpdb_candidate_trial.py` with that environment's interpreter.
+The FPDB trial command and pinned source are documented above.
+
+This evidence covers the isolated equity adapter on this host. Hosted
+native CI, release archive portability for this revision, notices and
+publication approval remain separate gates. No wheel has been published
+and no consumer dependency has been changed.
