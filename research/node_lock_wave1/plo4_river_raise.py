@@ -21,7 +21,7 @@ TOL = 1e-8
 SEAT_HANDS = (HANDS[1], HANDS[0])
 
 
-def betting_tree(state=Betting(), history=()):
+def betting_tree(state=Betting(), history=(), all_street_raises=False):
     """Compile the declared action abstraction using pot-limit state rules."""
     if state.terminal:
         if state.terminal == "showdown":
@@ -29,19 +29,20 @@ def betting_tree(state=Betting(), history=()):
         return ("terminal", 0, state.payoff(0)[0])
     actions = tuple(a for a in state.actions()
                     if a in ("check", "bet_pot", "fold", "call")
-                    or (a == "raise_pot" and state.street == 2))
+                    or (a == "raise_pot" and (state.street == 2 or all_street_raises)))
     if not actions:
         raise ValueError("no legal actions")
-    children = tuple(betting_tree(state.apply(a), history + (a,)) for a in actions)
+    children = tuple(betting_tree(state.apply(a), history + (a,), all_street_raises)
+                     for a in actions)
     return ("decision", state.actor, state.street, history, actions, children)
 
 
-def solve(details=False, folds=(0.8, 0.2)):
+def solve(details=False, folds=(0.8, 0.2), all_street_raises=False):
     import numpy as np
 
     if len(folds) != len(SEAT_HANDS[0]) or any(not 0 <= f <= 1 for f in folds):
         raise ValueError("invalid fold probabilities")
-    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree())
+    game = FullGame(TURNS, RIVERS, SEAT_HANDS, betting_tree(all_street_raises=all_street_raises))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
@@ -78,12 +79,15 @@ def solve(details=False, folds=(0.8, 0.2)):
         _, free0 = maximize_response(payoff, flows[0], y)
         _, legal0 = maximize_response(payoff, flow, y)
         _, negative_free1 = maximize_response(-payoff.T, flows[1], x)
-        independent_root = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies)
-        independent_free0 = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies, 0)
+        independent_root = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies,
+                                                all_street_raises=all_street_raises)
+        independent_free0 = independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies, 0,
+                                                 all_street_raises=all_street_raises)
         independent_legal0 = independent_evaluate(
-            SEAT_HANDS, TURNS, RIVERS, policies, 0, locks if flow is constrained else None)
+            SEAT_HANDS, TURNS, RIVERS, policies, 0, locks if flow is constrained else None,
+            all_street_raises=all_street_raises)
         independent_negative_free1 = -independent_evaluate(
-            SEAT_HANDS, TURNS, RIVERS, policies, 1)
+            SEAT_HANDS, TURNS, RIVERS, policies, 1, all_street_raises=all_street_raises)
         if max(abs(independent_root - root), abs(independent_free0 - free0),
                abs(independent_legal0 - legal0),
                abs(independent_negative_free1 - negative_free1)) > TOL:
@@ -111,8 +115,11 @@ def solve(details=False, folds=(0.8, 0.2)):
             "pot_bb": 10, "stack_behind_bb": 100, "sunk_bb": 5, "rake": 0,
             "lock": "OOP facing river pot after five checks, turn 2d",
             "fold_by_oop_hand": list(folds), "raise_probability_when_locked": 0}
+    if all_street_raises:
+        spec["actions"] = "check, pot, fold, call; one legal pot raise per street"
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    result = {"schema": "plo4-river-raise/v1", "fixture_sha256": digest,
+    result = {"schema": "plo4-all-street-raises/v1" if all_street_raises else "plo4-river-raise/v1",
+              "fixture_sha256": digest,
               "specification": spec, "tolerance_bb": TOL,
               "ordered_deals": len(game.deals), "sequences": game.n,
               "c_opponent": "B IP policy frozen at every decision",
@@ -131,13 +138,14 @@ def solve(details=False, folds=(0.8, 0.2)):
                 policies[0].update(locks)
             result["conditional_turn_after_checks"][name] = {
                 turn: independent_evaluate(SEAT_HANDS, TURNS, RIVERS, policies,
-                                           prefix=("check", "check"), turn=turn)
+                                           prefix=("check", "check"), turn=turn,
+                                           all_street_raises=all_street_raises)
                 for turn in TURNS}
             result["conditional_turn_best_responses"][name] = {
                 turn: [independent_evaluate(
                     SEAT_HANDS, TURNS, RIVERS, policies, player,
                     locks if flow is constrained and player == 0 else None,
-                    prefix=("check", "check"), turn=turn)
+                    prefix=("check", "check"), turn=turn, all_street_raises=all_street_raises)
                     for player in (0, 1)]
                 for turn in TURNS}
     return result
@@ -147,6 +155,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--all-street-raises", action="store_true")
     args = parser.parse_args()
     output = args.output_dir or Path(tempfile.mkdtemp(prefix="plo4-river-raise-"))
     output.mkdir(parents=True, exist_ok=True)
@@ -154,7 +163,7 @@ if __name__ == "__main__":
     if artifact.exists():
         parser.error("report.json already exists")
     try:
-        result = solve(args.details)
+        result = solve(args.details, all_street_raises=args.all_street_raises)
         result["status"] = "ok"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}

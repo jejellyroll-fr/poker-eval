@@ -46,3 +46,13 @@ Each invocation constructs a fresh game and solves a static LP. Flop
 re-solving with persistent regrets or averages, checkpoint save and reload,
 cancellation, and changes to a saved ancestor are outside this experiment.
 No native lock lifecycle or native raise traversal is certified here.
+
+To allow one legal pot raise on each street, use a separate output directory.
+
+```sh
+python3 -m research.node_lock_wave1.plo4_river_raise --all-street-raises --output-dir /tmp/plo4-all-street-raises
+```
+
+This variant has a separate schema and fixture digest. It still excludes
+other bet sizes and short all-ins. The restricted A/B/C root values are
+-5, -7.5 and -5 BB, with B path mass 0.5.
