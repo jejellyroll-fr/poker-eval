@@ -539,6 +539,18 @@ static void check_lock_lifecycle(pe_vector_game_t game)
     CHECK(advance_game(game,store,scenario,2)==0 &&
           advance_game(game,store,restored,2)==0 &&
           advance_game(game,store,fresh,2)==0,"continue locked scenarios");
+    pe_infoset_id_t locked_id=store->find(scenario,target_key);
+    CHECK(locked_id!=PE_INFOSET_ID_INVALID,"locked infoset exists");
+    if (locked_id!=PE_INFOSET_ID_INVALID) {
+        const double *reg=store->values_const(scenario,locked_id,PE_VALUES_REGRET,NULL);
+        const double *lock=store->values_const(scenario,locked_id,PE_VALUES_LOCKED,NULL);
+        CHECK(reg && !memcmp(reg,zero,sizeof(policy)),"locked regrets remain zero");
+        CHECK(lock && !memcmp(lock,policy,sizeof(policy)),"locked policy preserved");
+    }
+    const double *root_reg=store->values_const(scenario,root_id,PE_VALUES_REGRET,NULL);
+    double root_magnitude=0;
+    if (root_reg) for (size_t k=0;k<root_count;++k) root_magnitude+=fabs(root_reg[k]);
+    CHECK(root_reg && root_magnitude>1e-10,"unlocked ancestor receives regret updates");
     for (int i=0;i<used;++i) if (nodes[i].kind==0) {
         uint64_t k=(uint64_t)i+1;
         pe_infoset_id_t a=store->find(scenario,k),b=store->find(restored,k),c=store->find(fresh,k);
