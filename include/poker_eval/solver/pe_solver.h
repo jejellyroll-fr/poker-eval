@@ -509,6 +509,12 @@ pe_solver_status_t pe_solver_strategy_key_at(const pe_solver_t *solver,
 pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
                               pe_metrics_t *out);
 
+/** Read RAM adaptive-controller diagnostics without flushing storage.
+ * Returns NOT_IMPLEMENTED for other storage adapters and INVALID_CONFIG
+ * for a non-adaptive RAM solver. */
+pe_solver_status_t pe_solver_adaptive_usage(
+    const pe_solver_t *solver, pe_storage_adaptive_usage_t *out);
+
 /* ------------------------------------------------------------------ *
  * Persistence
  * ------------------------------------------------------------------ */

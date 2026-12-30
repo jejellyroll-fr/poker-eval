@@ -138,6 +138,22 @@ static inline size_t pe_storage_slot_at(pe_combo_count_t combo_count,
  * bytes_per_infoset and bytes_per_strategy_slot are the derived first-class
  * figures; both are 0 when nothing is stored.
  */
+/** Optional diagnostics for the RAM adaptive controller. Counts cover
+ * successful dirty-span commits since this storage instance was created.
+ * Restoring a checkpoint does not restore these diagnostic counters. */
+typedef struct pe_storage_adaptive_usage_t
+{
+    uint64_t fixed16_commits;
+    uint64_t f32_commits;
+    uint64_t f64_commits;
+    /* Successful transitions from a reduced tier back to F64. Initial F64
+     * selections are included in f64_commits but excluded here. */
+    uint64_t f64_fallbacks;
+    /* Allocated controller block arrays, including unused capacity.
+     * Excludes allocator overhead, value arrays and pointer indices. */
+    size_t controller_bytes;
+} pe_storage_adaptive_usage_t;
+
 typedef struct pe_storage_memory_report_t
 {
     /** Number of infosets the storage holds. */
