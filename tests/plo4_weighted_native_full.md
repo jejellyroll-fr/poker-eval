@@ -47,3 +47,26 @@ It uses a unique temporary checkpoint and removes it on exit.
 
 This path does not certify other backends, raise rights, periodic relocking
 or aggregate constraints.
+
+## Recorded convergence run
+
+The [A and B logs and comparison](fixtures/plo4_weighted_native_full/) record
+a Release native run with measurement at iteration 2,500. Both invocations
+exited 0. Reproduce the comparison with
+
+```sh
+python3 tests/plo4_weighted_full_compare.py \
+  tests/fixtures/plo4_weighted_native_full/A.log \
+  tests/fixtures/plo4_weighted_native_full/B.log
+```
+
+A and B can be regenerated with `--solve A 2500 2500` and
+`--solve B 2500 2500`. The two unilateral gains are 0.04099 / 0.03878 BB
+for A and 0.04049 / 0.03864 BB for B under the lock. B's unrestricted
+OOP gain is 0.04293 BB. C's legal best response to B's frozen IP policy
+has value 1.79217 BB. The B minus A root value is -0.00091645 BB.
+The target path probabilities are 0.00005713 for A and 0.00035629 for B.
+The logs retain street-level values, action frequencies and target ranges.
+
+These residuals apply to the specified restricted betting tree and per-combo
+lock. They do not certify raise rights, other backends or aggregate locks.
