@@ -191,3 +191,17 @@ also vary the board mapping. Action-only abstraction is unsupported by
 the current port. The single board does not measure texture merging across
 boards. Turn, PLO5 and PLO6 measurements remain outstanding.
 The results do not establish a general abstraction-error bound.
+
+## PLO5 and PLO6 suit orbits
+
+The suit-orbit policy supports two-, four-, five- and six-card hands on
+standard high-only boards. It canonicalizes each private hand using only
+permutations that leave the public board unchanged. Training, lookup and
+model loading use the same mapping. PLO5/6 support does not enable the
+strength-clustering policies for those games.
+
+Suit-orbit equivalence is a property of the card representation. Using it as
+a lossless game abstraction also requires the joint ranges, chance model,
+payoffs, action tree and any locks to be invariant under the relevant suit
+permutations. Asymmetric inputs can break that condition. Validate the lifted
+strategy in the original game before relying on a game-level quality claim.

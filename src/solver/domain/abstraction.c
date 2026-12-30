@@ -78,7 +78,8 @@ static const pe_abstraction_policy_descriptor_t g_policies[] = {
     {PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, "lossless_suit_canonicalization", 1u,
      PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
      1u << EVAL_RULES_HIGH,
-     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4),
+     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4) |
+         PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6),
      1, 0, 1, 0}
 };
 
@@ -543,7 +544,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
             (eval_config->deck_type != EVAL_DECK_STANDARD ||
              eval_config->rules != EVAL_RULES_HIGH ||
-             (card_count != 2 && card_count != 4)))
+             (card_count != 2 && card_count != 4 && card_count != 5 && card_count != 6)))
             goto fail;
         model->identity_hand_count = unique_sorted_masks(model->identity_hands,
                                                          hand_count);
@@ -1064,7 +1065,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
             (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
              (model->deck_type != EVAL_DECK_STANDARD ||
               model->rules != EVAL_RULES_HIGH ||
-              (hole_cards != 2u && hole_cards != 4u))))
+              (hole_cards != 2u && hole_cards != 4u && hole_cards != 5u && hole_cards != 6u))))
             goto fail;
         for (index = 0u; index < identity_count; ++index)
             if (mask_popcount(model->identity_hands[index]) != index_hole_cards ||
