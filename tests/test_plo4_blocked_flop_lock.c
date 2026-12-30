@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "plo4_blocked_oracle_values.h"
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -476,6 +477,7 @@ static double run(const node *root,pe_vector_game_t game,int locked)
                 expected+=(reference(root->child[0],i,j,locked)-
                            reference(root->child[1],i,j,locked))/2;
             CHECK(fabs(reg[i]-expected)<1e-8);
+            CHECK(fabs(reg[i]-oracle_regret[locked][i])<1e-8);
             CHECK(fabs(reg[2+i]+expected)<1e-8);
             difference+=reg[i];
         }
@@ -805,6 +807,7 @@ int main(int argc,char **argv)
             CHECK(sx==0 && sy==0);
             if (sx || sy) return 1;
             share[t][r][i][j]=x>y?1:x<y?0:.5;
+            CHECK(share[t][r][i][j]==oracle_share[t][r][i][j]);
         }
     game.root=root;game.player_count=2;game.combo_count=2;
     game.is_terminal=terminal;game.is_chance=chance;game.acting_player=actor;
