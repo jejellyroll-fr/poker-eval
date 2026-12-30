@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import gzip
 import json
+import math
 from pathlib import Path
 import statistics
 
@@ -11,6 +12,8 @@ def summarize(report):
     if report.get("schema") != "pe-plo4-cross-backend-matrix/v1":
         raise ValueError("unexpected matrix schema")
     cells = {c["cell_id"]: c for c in report["cells"]}
+    if len(cells) != len(report["cells"]):
+        raise ValueError("duplicate cell id")
     groups = defaultdict(list)
     exclusions = Counter()
     for cell in cells.values():
@@ -18,6 +21,11 @@ def summarize(report):
         if precision == "f64":
             continue
         ref = cells.get(cell["reference_cell_id"])
+        if ref and (ref["precision"] != "f64" or any(
+                cell.get(key) != ref.get(key) for key in
+                ("group_id", "spot", "method", "target_mbb", "seed", "width",
+                 "backend", "simd_kernel", "threads", "traversal", "game"))):
+            raise ValueError("reference does not match candidate")
         if (not cell["valid"] or not ref or not ref["valid"]
                 or not cell["target_reached"] or not ref["target_reached"]):
             exclusions[precision] += 1
@@ -26,7 +34,14 @@ def summarize(report):
             raise ValueError("comparison changes more than precision")
         a, b = ref["metrics"], cell["metrics"]
         def median(metrics, name):
-            return metrics[name]["median"]
+            value = metrics[name]["median"]
+            if not math.isfinite(value) or value <= 0:
+                raise ValueError("invalid positive metric: " + name)
+            return value
+        for metrics in (a, b):
+            rss = metrics["peak_rss_bytes"]["max"]
+            if not math.isfinite(rss) or rss <= 0:
+                raise ValueError("invalid peak RSS")
         groups[(cell["spot"], cell["method"], cell["target_mbb"], precision)].append({
             "seed": cell["seed"],
             "end_to_end_speedup": (median(a, "certified_end_to_end_seconds") /

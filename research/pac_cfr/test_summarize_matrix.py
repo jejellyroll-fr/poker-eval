@@ -1,4 +1,5 @@
 import gzip
+import copy
 import json
 from pathlib import Path
 import unittest
@@ -21,6 +22,28 @@ class MatchedMatrixTest(unittest.TestCase):
     def test_unknown_schema(self):
         with self.assertRaises(ValueError):
             summarize({"schema": "unknown"})
+
+    def test_rejects_mismatched_reference_and_invalid_metrics(self):
+        root = Path(__file__).resolve().parents[2]
+        with gzip.open(root / "benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz",
+                       "rt") as source:
+            report = json.load(source)
+        candidate = next(c for c in report["cells"]
+                         if c["precision"] == "adaptive" and c["valid"])
+        original = copy.deepcopy(candidate)
+        candidate["seed"] += 1
+        with self.assertRaises(ValueError):
+            summarize(report)
+        candidate.clear()
+        candidate.update(copy.deepcopy(original))
+        candidate["metrics"]["storage_bytes"]["median"] = float("nan")
+        with self.assertRaises(ValueError):
+            summarize(report)
+        candidate.clear()
+        candidate.update(original)
+        report["cells"].append(candidate)
+        with self.assertRaises(ValueError):
+            summarize(report)
 
 
 if __name__ == "__main__":
