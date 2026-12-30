@@ -104,8 +104,10 @@ int main(void)
             HandVal x,y;
             if (!available(&decisions[r],0,i,NULL) ||
                 !available(&decisions[r],1,j,NULL)) continue;
-            CHECK(StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x)==0);
-            CHECK(StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y)==0);
+            int rc_x=StdDeck_OmahaHi_EVAL(mask(hands[0][i],4),bm,&x);
+            int rc_y=StdDeck_OmahaHi_EVAL(mask(hands[1][j],4),bm,&y);
+            CHECK(rc_x==0 && rc_y==0);
+            if (rc_x!=0 || rc_y!=0) return 1;
             call_value[r][i][j]=x>y?15:x<y?-15:0;
         }
     }

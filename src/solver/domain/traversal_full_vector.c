@@ -623,7 +623,7 @@ static int vector_public_chance(pe_traversal_ctx_t *ctx, const void *state,
         int ok = 0;
         if (!pe_finite_double(weight) || weight < 0.0)
             goto done;
-        if (weight == 0.0) continue;
+        if (!(weight > 0.0)) continue;
         weight /= denominator;
         child = game->apply_chance(state, o, game->user);
         if (!child) goto child_done;
