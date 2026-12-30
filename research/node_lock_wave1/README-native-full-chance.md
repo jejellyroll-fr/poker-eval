@@ -42,3 +42,12 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 tests/plo4_weighted_solve_oracl
 cmake --build BUILD_DIR --target test_plo4_weighted_native_solve
 ctest --test-dir BUILD_DIR -R test_plo4_weighted_native_solve --output-on-failure
 ```
+
+The same native solve test also checks the lock lifecycle on this weighted
+restricted game. It accumulates flop history, verifies that a river-only
+traversal leaves the saved root average unchanged, then resets history when
+locking the two target river nodes. Two restarted iterations are compared
+with a fresh locked store across all reached regret and average arrays.
+The test checks that locked regrets stay zero and unlocked root regrets
+update. Checkpoint and cancellation controls remain in the multi-size
+lifecycle test. This control does not cover full-deck convergence.

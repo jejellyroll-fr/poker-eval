@@ -152,6 +152,116 @@ done:
     storage_ops->destroy(storage);storage=NULL;
     return ok?0:1;
 }
+
+static int advance_native(pe_vector_game_t game,void *store,unsigned iteration)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    int rc=-1;
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,storage_ops,store) ||
+        ops->begin_iteration(&ctx,iteration) || pe_traversal_set_root_priors(&ctx) ||
+        ops->run_iteration(&ctx,&batch) || ops->end_iteration(&ctx,iteration)) goto done;
+    for (size_t j=0;j<batch.soa.group_count;++j) {
+        pe_update_group_t g=batch.soa.groups[j];
+        size_t count=(size_t)g.actions*g.combos;
+        double *reg=storage_ops->values(store,g.infoset,PE_VALUES_REGRET,NULL);
+        double *avg=storage_ops->values(store,g.infoset,PE_VALUES_AVERAGE,NULL);
+        if (!reg || !avg) goto done;
+        for (size_t k=0;k<count;++k) {
+            reg[k]=fmax(0,reg[k]+batch.soa.deltas[g.offset+k]);
+            avg[k]+=batch.soa.average_deltas[g.offset+k];
+        }
+    }
+    rc=0;
+done:
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);
+    return rc;
+}
+
+static void check_weighted_lifecycle(pe_vector_game_t game)
+{
+    void *scenario=NULL,*fresh=NULL;
+    pe_traversal_ctx_t ctx={0};
+    const pe_storage_ops_t *store=storage_ops;
+    uint64_t targets[2]={0};
+    double policy[8]={.8,.2,.6,.4,.2,.8,.4,.6}, saved[8], zero[8]={0};
+    for (int k=0;k<used;++k) if (tree[k].target) {
+        for (int r=0;r<2;++r) targets[r]=key(get(&tree[k],turns[0],rivers[r]),NULL);
+        break;
+    }
+    CHECK(targets[0] && targets[1] && targets[0]!=targets[1]);
+    if (!targets[0] || !targets[1] || store->create(&scenario,128) ||
+        store->create(&fresh,128)) { CHECK(0); goto done; }
+    CHECK(advance_native(game,scenario,1)==0 && advance_native(game,scenario,2)==0);
+    uint64_t root_key=key(game.root,NULL);
+    pe_infoset_id_t root_id=store->find(scenario,root_key);
+    CHECK(root_id!=PE_INFOSET_ID_INVALID);
+    if (root_id==PE_INFOSET_ID_INVALID) goto done;
+    const double *avg=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(avg!=NULL);
+    if (!avg) goto done;
+    memcpy(saved,avg,sizeof(saved));
+    pe_vector_game_t river=game;
+    for (int k=0;k<used;++k) if (tree[k].target) {
+        river.root=get(&tree[k],turns[0],rivers[0]); break;
+    }
+    CHECK(advance_native(river,scenario,3)==0);
+    avg=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(avg && !memcmp(saved,avg,sizeof(saved)));
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store,scenario)) { CHECK(0); goto done; }
+    for (int r=0;r<2;++r) {
+        CHECK(pe_traversal_set_lock_and_reset(&ctx,targets[r],policy,8)==0);
+        pe_infoset_id_t id=store->resolve(fresh,targets[r],2,4,PE_STREET_UNKNOWN);
+        double *locked=store->values(fresh,id,PE_VALUES_LOCKED,NULL);
+        CHECK(locked!=NULL);
+        if (!locked) goto done;
+        memcpy(locked,policy,sizeof(policy));
+        CHECK(store->set_flags(fresh,id,PE_INFOSET_LOCKED,0)==0);
+    }
+    avg=store->values_const(scenario,root_id,PE_VALUES_AVERAGE,NULL);
+    CHECK(avg && !memcmp(avg,zero,sizeof(zero)));
+    pe_traversal_ctx_destroy(&ctx);
+    CHECK(advance_native(game,scenario,1)==0 && advance_native(game,fresh,1)==0);
+    CHECK(advance_native(game,scenario,2)==0 && advance_native(game,fresh,2)==0);
+    for (int k=0;k<used;++k) if (tree[k].kind==0)
+        for (int ti=-1;ti<2;++ti) for (int ri=-1;ri<2;++ri) {
+            if ((tree[k].street==0 && (ti!=-1 || ri!=-1)) ||
+                (tree[k].street==1 && (ti<0 || ri!=-1)) ||
+                (tree[k].street==2 && (ti<0 || ri<0))) continue;
+            uint64_t key_id=key(get(&tree[k],ti<0?-1:turns[ti],ri<0?-1:rivers[ri]),NULL);
+            pe_infoset_id_t a=store->find(scenario,key_id),b=store->find(fresh,key_id);
+            CHECK((a==PE_INFOSET_ID_INVALID)==(b==PE_INFOSET_ID_INVALID));
+            if (a==PE_INFOSET_ID_INVALID || b==PE_INFOSET_ID_INVALID) continue;
+            for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+                size_t na=0,nb=0;
+                const double *x=store->values_const(scenario,a,(pe_value_array_t)kind,&na);
+                const double *y=store->values_const(fresh,b,(pe_value_array_t)kind,&nb);
+                CHECK(x && y && na==nb && !memcmp(x,y,na*sizeof(double)));
+            }
+        }
+    pe_infoset_id_t root=store->find(scenario,root_key);
+    const double *reg=store->values_const(scenario,root,PE_VALUES_REGRET,NULL);
+    double magnitude=0;
+    if (reg) for (int k=0;k<8;++k) magnitude+=fabs(reg[k]);
+    CHECK(reg && magnitude>1e-10);
+    for (int r=0;r<2;++r) {
+        pe_infoset_id_t id=store->find(scenario,targets[r]);
+        CHECK(id!=PE_INFOSET_ID_INVALID);
+        if (id==PE_INFOSET_ID_INVALID) continue;
+        const double *locked=store->values_const(scenario,id,PE_VALUES_LOCKED,NULL);
+        const double *history=store->values_const(scenario,id,PE_VALUES_REGRET,NULL);
+        CHECK(locked && !memcmp(locked,policy,sizeof(policy)));
+        CHECK(history && !memcmp(history,zero,sizeof(zero)));
+    }
+done:
+    pe_traversal_ctx_destroy(&ctx);
+    if (scenario) store->destroy(scenario);
+    if (fresh) store->destroy(fresh);
+}
 int main(void)
 {
     init_cards();
@@ -174,5 +284,6 @@ int main(void)
     game.combo_available=available;game.chance_weight_denominator=two_denominator;
     game.combo_prior=prior;
     int a=solve_native(game,root,0),b=solve_native(game,root,1);
+    check_weighted_lifecycle(game);
     return a||b||failures;
 }
