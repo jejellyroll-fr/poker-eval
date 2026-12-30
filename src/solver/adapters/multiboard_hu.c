@@ -118,7 +118,7 @@ int pe_multiboard_hu_init(pe_multiboard_hu_t *ctx, const pe_multiboard_hu_deal_t
         !pe_finite_double(declared.ante) || !pe_finite_double(declared.starting_stack) ||
         !pe_finite_double(declared.fixed_raise) || !(declared.ante > 0.0) ||
         !(declared.starting_stack > declared.ante) ||
-        (declared.limit == PE_MB_HU_FL ? !(declared.fixed_raise > 0.0) : declared.fixed_raise != 0.0))
+        (declared.limit == PE_MB_HU_FL ? !(declared.fixed_raise > 0.0) : fabs(declared.fixed_raise) > 0.0))
         return -1;
     uint32_t total = 0;
     for (size_t i = 0; i < count; ++i) {
