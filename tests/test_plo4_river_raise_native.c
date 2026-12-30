@@ -14,6 +14,7 @@
  * fixture's certification scope.
  */
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_betting_state.h>
 #include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/games/eval_omaha.h>
@@ -66,6 +67,92 @@ static node *alloc_node(void)
     return &nodes[used++];
 }
 static node *build(int,int,int,double,double,double,double,int,int,int,int);
+
+/* Replay the public tree through the generic betting kernel. Keep this
+ * independent of build's owed/pot arithmetic so a wrong edge or price is
+ * visible even when the solver converges on the wrong game. */
+static pe_action_t semantic(pe_action_kind_t kind,pe_amount_kind_t unit,double amount)
+{
+    pe_action_t a=pe_action_invalid();
+    a.kind=kind; a.amount_kind=unit; a.amount=amount;
+    return a;
+}
+
+static void audit_betting(const node *n,const pe_betting_state_t *s,
+                          const pe_betting_rules_t *rules,int raised)
+{
+    if (n->kind==2 || n->kind==1) {
+        CHECK(s->round_complete,"tree closes an unfinished betting round");
+        CHECK(fabs(n->pot-s->pot)<1e-9,"closed pot differs from betting kernel");
+        for (int p=0;p<2;++p)
+            CHECK(fabs(n->spent[p]-(100-s->stack[p]))<1e-9,"closed investment differs");
+        if (n->kind==2) {
+            CHECK((n->winner>=0)==!!s->terminal,"terminal type differs");
+            if (s->terminal) CHECK(n->winner==s->winner,"fold winner differs");
+        } else {
+            double stacks[2]={s->stack[0],s->stack[1]};
+            pe_betting_state_t next;
+            CHECK(!s->terminal && n->count==2,"invalid chance boundary");
+            if (pe_betting_state_init(&next,rules,stacks,2,0,s->pot,0)!=PE_BETTING_OK) {
+                CHECK(0,"next street initialization"); return;
+            }
+            for (int i=0;i<n->count;++i) audit_betting(n->child[i],&next,rules,0);
+        }
+        return;
+    }
+    CHECK(!s->round_complete && !s->terminal && s->to_act==n->actor,"actor differs");
+    if (s->round_complete || s->terminal || s->to_act!=n->actor) return;
+    int p=s->to_act, edges=0;
+    double owed=fmax(0,s->to_call-s->round_contrib[p]);
+    pe_action_t actions[3];
+    int next_raised[3]={raised,raised,raised};
+    if (owed>1e-9) {
+        actions[edges++]=semantic(PE_ACTION_FOLD,PE_AMOUNT_NONE,0);
+        actions[edges++]=semantic(PE_ACTION_CALL,PE_AMOUNT_NONE,0);
+        /* A maximum raise adds the pot after calling to the call itself. */
+        pe_action_t pot_raise=semantic(PE_ACTION_RAISE,PE_AMOUNT_CHIPS,s->pot+owed);
+        if ((n->street==2 || all_street_raises) && !raised &&
+            pe_betting_action_is_legal(s,rules,&pot_raise)==PE_BETTING_OK) {
+            actions[edges]=pot_raise; next_raised[edges++]=1;
+        }
+    } else {
+        actions[edges++]=semantic(PE_ACTION_CHECK,PE_AMOUNT_NONE,0);
+        pe_action_t half=semantic(PE_ACTION_BET,PE_AMOUNT_CHIPS,s->pot/2);
+        pe_action_t pot=semantic(PE_ACTION_BET,PE_AMOUNT_CHIPS,s->pot);
+        if (include_half && pe_betting_action_is_legal(s,rules,&half)==PE_BETTING_OK)
+            actions[edges++]=half;
+        if (pe_betting_action_is_legal(s,rules,&pot)==PE_BETTING_OK) actions[edges++]=pot;
+    }
+    CHECK(n->count==edges,"action count differs from legal abstraction");
+    if (n->count!=edges) return;
+    for (int i=0;i<edges;++i) {
+        pe_betting_state_t next;
+        if (pe_betting_apply_action(s,rules,&actions[i],&next)!=PE_BETTING_OK) {
+            CHECK(0,"tree advertises an illegal action"); continue;
+        }
+        audit_betting(n->child[i],&next,rules,next_raised[i]);
+    }
+}
+
+static void check_betting_tree(void)
+{
+    const double stacks[2]={100,100};
+    pe_betting_rules_t rules;
+    pe_betting_state_t root_state;
+    pe_betting_rules_default(&rules,2);
+    rules.pot_limit=1;
+    if (pe_betting_state_init(&root_state,&rules,stacks,2,0,10,0)!=PE_BETTING_OK) {
+        CHECK(0,"root betting state"); return;
+    }
+    for (int fixture=0;fixture<3;++fixture) {
+        all_street_raises=fixture>=1;
+        include_half=fixture==2;
+        used=0; memset(nodes,0,sizeof(nodes));
+        node *root=build(0,0,0,0,10,0,0,0,0,0,0);
+        audit_betting(root,&root_state,&rules,0);
+        printf("betting audit fixture %d: %d nodes\n",fixture,used);
+    }
+}
 static node *close_street(int street,double pot,double a,double b,int t,int r)
 {
     node *n=alloc_node();
@@ -641,9 +728,13 @@ done:
     pe_solver_destroy(stopped);
     pe_solver_destroy(single);
 }
-int main(void)
+int main(int argc,char **argv)
 {
     pe_vector_game_t game={0};
+    if (argc==2 && !strcmp(argv[1],"--betting-legality")) {
+        check_betting_tree();
+        return failures?1:0;
+    }
     if (init_shares()) return 1;
     node *root=build(0,0,0,0,10,0,0,0,0,0,0);
     int targets=0, raises=0;

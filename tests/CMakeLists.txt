@@ -1943,6 +1943,10 @@ add_poker_test(test_plo4_multistreet_vector)
 add_poker_test(test_plo4_multistreet_solve)
 add_poker_test(test_plo4_multistreet_abc)
 add_poker_test(test_plo4_river_raise_native)
+add_test(NAME test_plo4_native_betting_legality
+    COMMAND test_plo4_river_raise_native --betting-legality)
+set_tests_properties(test_plo4_native_betting_legality PROPERTIES
+    LABELS "solver;plo4;betting;iss789" TIMEOUT 30)
 add_poker_test(test_vector_combo_wide)
 add_poker_test(test_pe_vector_cfr)
 add_poker_test(test_pe_storage_port)
