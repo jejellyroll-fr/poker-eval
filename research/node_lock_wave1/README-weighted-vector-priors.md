@@ -16,5 +16,7 @@ hash and keep the callback stable throughout the solve.
 
 The regression checks one-step regrets and averages against an analytic
 two-hand game, invalid inputs, and checkpoint continuation against a clean
-weighted solve. This mechanism does not certify full-deck public chance or
+weighted solve. A restricted PLO4 three-street test also compares weighted
+root regrets with an independent uniform-policy replay over each private pair.
+This mechanism does not certify full-deck public chance or
 automatically enable weighted training for existing adapters.
