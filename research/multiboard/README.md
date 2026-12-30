@@ -11,7 +11,7 @@ Board shares are equal, with extra chips assigned in board index order. Tied
 winners receive odd chips clockwise starting left of the button. A sole
 eligible seat receives its uncontested slice. Callers must derive side pots,
 refund uncalled bets and evaluate hands under the applicable game rules.
-The reference does not implement a betting tree, Hi/Lo, or solver ports.
+The settlement primitive does not implement a betting tree, Hi/Lo, or solver ports.
 
 Run the reduced-deck example and tests from the repository root.
 
@@ -24,3 +24,49 @@ The fixture's winner sets are supplied explicitly. Its output verifies
 allocation arithmetic and joint deal counts, with no poker hand-strength or
 equilibrium claim. Simultaneous boards share the deck and remain distinct
 from sequential run-it-twice equity.
+
+## High-only showdown and restricted actions
+
+The showdown reference evaluates two complete boards for NLHE or PLO4,
+including exactly two private cards and three board cards in PLO4. It derives
+side pots from integer contributions, excludes folded seats from eligibility,
+refunds uncalled excess and checks conservation. All private cards remain
+blocked. The six-player fixture demonstrates PLO4 settlement.
+
+The restricted-action reference lists check or fold and an all-in when legal
+under the supplied NL, PL or FL limit and raise rights. Pot includes committed
+bets, and the PL maximum payment is pot plus twice the amount to call. The
+five-player fixture contains independent decisions. Raise reopening and
+fixed-limit caps must be supplied by the caller through `can_raise`.
+
+`bomb_pot_start` initializes a postflop-only hand with a capped ante, no blinds,
+and clockwise action from the seat left of the button. All-in seats remain
+eligible for showdown. Betting is skipped when fewer than two seats retain
+chips. This initializer does not advance later betting rounds.
+
+```sh
+python3 research/multiboard/showdown.py research/multiboard/six-player-plo4-v1.json
+python3 research/multiboard/restricted_actions.py research/multiboard/five-player-restricted-v1.json
+python3 -m unittest discover -s research/multiboard -p 'test_*.py'
+```
+
+These are bounded reference operations. Betting transitions, Hi/Lo, and
+integration with solver ports remain unsupported.
+
+## HU flop best-response oracle
+
+```sh
+python3 research/multiboard/hu_oracle.py research/multiboard/hu-oracle-v1.json
+```
+
+The oracle enumerates joint ordered turn/river cards on both boards and
+computes exact rational payoffs for equal stacks, a common ante and no rake.
+Seat 0 can check or jam, seat 1 can check or jam after a check, and a player
+facing a jam can fold or call all-in. Both seats observe both flops and their
+own private cards. No player observes future cards or the other private type.
+Best responses enumerate pure policies over each seat's own information sets.
+The reported gains are unilateral deviations against the supplied profile.
+The synthetic fixture has four compatible private pairs and 6,720 ordered
+joint deals. The default budget is 10,000 deals. This is an exact oracle for
+the declared finite game only. It does not certify a production solver.
+No equilibrium or full bomb-pot game-tree claim is made.
