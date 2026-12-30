@@ -1,6 +1,7 @@
 /* Full public-card, weighted blocked PLO4 fixed-profile traversal for #789. */
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_ports.h>
+#include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/games/eval_omaha.h>
 #include <math.h>
 #include <stdio.h>
@@ -8,6 +9,11 @@
 #include <errno.h>
 #include <string.h>
 #include "plo4_weighted_native_expected.h"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 static const char *hands[2][4][4]={
     {{"Kc","Kh","9c","9h"},{"Kd","Ad","Qd","Jc"},
@@ -453,43 +459,54 @@ static int target_fixed(uint64_t k,uint8_t player,uint32_t hand,void *user)
     return tree[index].target && turn==target_turn;
 }
 
+static int install_target(full_solve_store *store)
+{
+    for (int k=0;k<used;++k) if (tree[k].target)
+        for (int r=0;r<49;++r) if (r!=target_turn) {
+            const state *st=get(&tree[k],target_turn,r);
+            pe_infoset_id_t id=store->ops->resolve(store->storage,key(st,NULL),2,4,PE_STREET_UNKNOWN);
+            double *v=id==PE_INFOSET_ID_INVALID?NULL:
+                store->ops->values(store->storage,id,PE_VALUES_LOCKED,NULL);
+            if (!v) return -1;
+            for (int h=0;h<4;++h) { v[h]=folds[h];v[4+h]=1-folds[h]; }
+            if (store->ops->set_flags(store->storage,id,PE_INFOSET_LOCKED,0)) return -1;
+        }
+    return 0;
+}
+
+static int advance_full(pe_traversal_ctx_t *ctx,full_solve_store *store,
+                        unsigned iter,pe_update_batch_t *batch)
+{
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    pe_update_batch_clear(batch);
+    if (ops->begin_iteration(ctx,iter) || pe_traversal_set_root_priors(ctx) ||
+        ops->run_iteration(ctx,batch) || ops->end_iteration(ctx,iter)) return -1;
+    for (size_t g=0;g<batch->soa.group_count;++g) {
+        pe_update_group_t group=batch->soa.groups[g];
+        double *reg=store->ops->values(store->storage,group.infoset,PE_VALUES_REGRET,NULL);
+        double *avg=store->ops->values(store->storage,group.infoset,PE_VALUES_AVERAGE,NULL);
+        if (!reg || !avg || group.actions!=2 || group.combos!=4) return -1;
+        for (int k=0;k<8;++k) {
+            reg[k]=fmax(0.,reg[k]+batch->soa.deltas[group.offset+k]);
+            avg[k]+=batch->soa.average_deltas[group.offset+k];
+        }
+    }
+    return 0;
+}
+
 /* Opt-in long solve. A finite iteration budget never implies convergence. */
 static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned interval)
 {
-    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
     full_solve_store store={pe_storage_ram_ops(),NULL};
     pe_traversal_ctx_t ctx={0};pe_update_batch_t batch={0};
     pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
     int result=2;
     if (!limit || !interval || store.ops->create(&store.storage,128)) return 1;
-    if (locked) for (int k=0;k<used;++k) if (tree[k].target)
-        for (int r=0;r<49;++r) if (r!=target_turn) {
-            const state *st=get(&tree[k],target_turn,r);
-            pe_infoset_id_t id=store.ops->resolve(store.storage,key(st,NULL),2,4,PE_STREET_UNKNOWN);
-            double *v=id==PE_INFOSET_ID_INVALID?NULL:
-                store.ops->values(store.storage,id,PE_VALUES_LOCKED,NULL);
-            if (!v) { result=1;goto done; }
-            for (int h=0;h<4;++h) { v[h]=folds[h];v[4+h]=1-folds[h]; }
-            if (store.ops->set_flags(store.storage,id,PE_INFOSET_LOCKED,0)) { result=1;goto done; }
-        }
+    if (locked && install_target(&store)) { result=1;goto done; }
     if (pe_traversal_ctx_init(&ctx,&game) ||
         pe_traversal_ctx_set_storage(&ctx,store.ops,store.storage)) { result=1;goto done; }
     for (unsigned iter=1;iter<=limit;++iter) {
-        pe_update_batch_clear(&batch);
-        if (ops->begin_iteration(&ctx,iter) || pe_traversal_set_root_priors(&ctx) ||
-            ops->run_iteration(&ctx,&batch) || ops->end_iteration(&ctx,iter)) {
-            result=1;goto done;
-        }
-        for (size_t g=0;g<batch.soa.group_count;++g) {
-            pe_update_group_t group=batch.soa.groups[g];
-            double *reg=store.ops->values(store.storage,group.infoset,PE_VALUES_REGRET,NULL);
-            double *avg=store.ops->values(store.storage,group.infoset,PE_VALUES_AVERAGE,NULL);
-            if (!reg || !avg || group.actions!=2 || group.combos!=4) { result=1;goto done; }
-            for (int k=0;k<8;++k) {
-                reg[k]=fmax(0.,reg[k]+batch.soa.deltas[group.offset+k]);
-                avg[k]+=batch.soa.average_deltas[group.offset+k];
-            }
-        }
+        if (advance_full(&ctx,&store,iter,&batch)) { result=1;goto done; }
         if (iter%interval==0 || iter==limit) {
             pe_exploitability_vector_result_t ev={0};
             pe_best_response_vector_result_t fixed_br={0};
@@ -525,6 +542,169 @@ done:
     return result;
 }
 
+static int cancel_evaluation;
+static int cancellable_values(const void *state_ptr,const pe_reach_vec_t *reach,
+                              pe_value_vec_t *out,uint8_t players,void *user)
+{
+    return cancel_evaluation?-1:values(state_ptr,reach,out,players,user);
+}
+
+static int checkpoint_path(char *path,size_t capacity)
+{
+#ifdef _WIN32
+    char dir[MAX_PATH];
+    if (capacity<MAX_PATH || !GetTempPathA(MAX_PATH,dir)) return -1;
+    return GetTempFileNameA(dir,"p4n",0,path)?0:-1;
+#else
+    const char *dir=getenv("TMPDIR");
+    if (!dir || !*dir) dir="/tmp";
+    int n=snprintf(path,capacity,"%s/plo4_native_XXXXXX",dir);
+    if (n<0 || (size_t)n>=capacity) return -1;
+    int fd=mkstemp(path);
+    if (fd<0) return -1;
+    close(fd);
+    return 0;
+#endif
+}
+
+/* Compare histories by key because restored storage may use different IDs. */
+static int same_history(full_solve_store *a,full_solve_store *b)
+{
+    if (a->ops->count(a->storage)!=b->ops->count(b->storage)) return 0;
+    for (size_t i=0;i<a->ops->count(a->storage);++i) {
+        uint64_t k=0;
+        uint8_t af=0,bf=0;
+        if (a->ops->key_at(a->storage,(pe_infoset_id_t)i,&k)) return 0;
+        pe_infoset_id_t j=b->ops->find(b->storage,k);
+        if (j==PE_INFOSET_ID_INVALID ||
+            a->ops->get_flags(a->storage,(pe_infoset_id_t)i,&af) ||
+            b->ops->get_flags(b->storage,j,&bf) || af!=bf) return 0;
+        for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_LOCKED;++kind) {
+            if (kind!=PE_VALUES_REGRET && kind!=PE_VALUES_AVERAGE &&
+                (kind!=PE_VALUES_LOCKED || !(af&PE_INFOSET_LOCKED))) continue;
+            size_t na=0,nb=0;
+            const double *x=a->ops->values_const(a->storage,(pe_infoset_id_t)i,(pe_value_array_t)kind,&na);
+            const double *y=b->ops->values_const(b->storage,j,(pe_value_array_t)kind,&nb);
+            if (!x || !y || na!=nb || memcmp(x,y,na*sizeof(*x))) return 0;
+        }
+    }
+    return 1;
+}
+
+static int lifecycle(pe_vector_game_t game)
+{
+    const pe_storage_ops_t *ops=pe_storage_ram_ops();
+    const pe_persist_ops_t *persist=pe_persist_checkpoint_ops();
+    full_solve_store base={ops,NULL},work={ops,NULL},fresh={ops,NULL},restored={ops,NULL},snapshot={ops,NULL};
+    pe_traversal_ctx_t ctx={0},fresh_ctx={0},restored_ctx={0},river_ctx={0};
+    pe_update_batch_t batch={0};
+    pe_solver_config_t config=pe_solver_config_default();
+    char path[1024]={0};
+    uint64_t iteration=0;
+    int result=1;
+    const char *stage="create";
+    game.terminal_values=cancellable_values;
+    config.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    if (checkpoint_path(path,sizeof(path)) || ops->create(&base.storage,128) ||
+        ops->create(&work.storage,128) || ops->create(&fresh.storage,128) ||
+        ops->create(&restored.storage,128) || ops->create(&snapshot.storage,128)) goto done;
+    pe_persist_target_t target={path,789u,921u,NULL,0u,1u};
+    pe_persist_source_t source={path,789u,921u,NULL,0u,NULL,1u};
+    stage="baseline";
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,ops,base.storage)) goto done;
+    if (advance_full(&ctx,&base,1,&batch) ||
+        persist->save(NULL,&target,&config,ops,base.storage,1) ||
+        persist->load(NULL,&source,&config,ops,work.storage,&iteration) || iteration!=1 ||
+        !same_history(&base,&work) ||
+        persist->load(NULL,&source,&config,ops,snapshot.storage,&iteration) || iteration!=1 ||
+        !same_history(&base,&snapshot)) goto done;
+    stage="clone";
+    pe_traversal_ctx_destroy(&ctx);
+    if (pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,ops,work.storage)) goto done;
+    pe_infoset_id_t root_id=ops->find(work.storage,key(game.root,NULL));
+    const double *root_avg=root_id==PE_INFOSET_ID_INVALID?NULL:
+        ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
+    double saved[8];
+    if (!root_avg) goto done;
+    memcpy(saved,root_avg,sizeof(saved));
+    {
+        pe_vector_game_t river=game;
+        for (int k=0;k<used;++k) if (tree[k].target) {
+            int r=target_turn==0?1:0;
+            river.root=get(&tree[k],target_turn,r);
+            break;
+        }
+        if (river.root==game.root || pe_traversal_ctx_init(&river_ctx,&river) ||
+            pe_traversal_ctx_set_storage(&river_ctx,ops,work.storage) ||
+            advance_full(&river_ctx,&work,2,&batch)) goto done;
+        root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
+        if (!root_avg || memcmp(saved,root_avg,sizeof(saved))) goto done;
+        pe_traversal_ctx_destroy(&river_ctx);
+    }
+    stage="reset";
+    /* Every lock change invalidates all ancestor history. */
+    for (int k=0;k<used;++k) if (tree[k].target)
+        for (int r=0;r<49;++r) if (r!=target_turn) {
+            uint64_t kkey=key(get(&tree[k],target_turn,r),NULL);
+            if (ops->find(work.storage,kkey)==PE_INFOSET_ID_INVALID &&
+                ops->resolve(work.storage,kkey,2,4,PE_STREET_UNKNOWN)==PE_INFOSET_ID_INVALID) goto done;
+            double policy[8];
+            for (int h=0;h<4;++h) { policy[h]=folds[h];policy[4+h]=1-folds[h]; }
+            if (pe_traversal_set_lock_and_reset(&ctx,kkey,policy,8)) goto done;
+        }
+    root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
+    if (!root_avg) goto done;
+    const double zero[8]={0};
+    if (memcmp(root_avg,zero,sizeof(zero))) goto done;
+    stage="clean rerun";
+    if (install_target(&fresh) || pe_traversal_ctx_init(&fresh_ctx,&game) ||
+        pe_traversal_ctx_set_storage(&fresh_ctx,ops,fresh.storage) ||
+        advance_full(&ctx,&work,1,&batch) || advance_full(&fresh_ctx,&fresh,1,&batch) ||
+        !same_history(&work,&fresh)) goto done;
+    root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
+    if (!root_avg || !memcmp(root_avg,zero,sizeof(zero))) goto done;
+    for (int k=0;k<used;++k) if (tree[k].target)
+        for (int r=0;r<49;++r) if (r!=target_turn) {
+            pe_infoset_id_t id=ops->find(work.storage,key(get(&tree[k],target_turn,r),NULL));
+            const double *reg=ops->values_const(work.storage,id,PE_VALUES_REGRET,NULL);
+            if (id==PE_INFOSET_ID_INVALID || !reg) goto done;
+            if (memcmp(reg,zero,sizeof(zero))) goto done;
+        }
+    stage="checkpoint";
+    if (persist->save(NULL,&target,&config,ops,work.storage,1) ||
+        persist->load(NULL,&source,&config,ops,restored.storage,&iteration) ||
+        iteration!=1 || !same_history(&work,&restored) ||
+        pe_traversal_ctx_init(&restored_ctx,&game) ||
+        pe_traversal_ctx_set_storage(&restored_ctx,ops,restored.storage)) goto done;
+    stage="cancellation";
+    {
+        cancel_evaluation=1;
+        int failed=advance_full(&restored_ctx,&restored,2,&batch);
+        cancel_evaluation=0;
+        if (!failed || !same_history(&work,&restored)) goto done;
+    }
+    stage="resume";
+    if (advance_full(&ctx,&work,2,&batch) ||
+        advance_full(&restored_ctx,&restored,2,&batch) || !same_history(&work,&restored)) goto done;
+    if (!same_history(&base,&snapshot)) goto done;
+    result=0;
+done:
+    cancel_evaluation=0;
+    pe_update_batch_destroy(&batch);
+    pe_traversal_ctx_destroy(&ctx);pe_traversal_ctx_destroy(&fresh_ctx);
+    pe_traversal_ctx_destroy(&restored_ctx);pe_traversal_ctx_destroy(&river_ctx);
+    if (base.storage) ops->destroy(base.storage);
+    if (work.storage) ops->destroy(work.storage);
+    if (fresh.storage) ops->destroy(fresh.storage);
+    if (restored.storage) ops->destroy(restored.storage);
+    if (snapshot.storage) ops->destroy(snapshot.storage);
+    if (*path) remove(path);
+    printf("weighted full native lifecycle: %s (%s)\n",result?"failed":"passed",stage);
+    return result;
+}
+
 static int parse_budget(const char *text,unsigned *out)
 {
     char *end=NULL;
@@ -551,6 +731,7 @@ int main(int argc,char **argv)
     game.apply_chance=deal;game.terminal_values=values;game.combo_compatible=compatible;
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
+    if (argc==2 && !strcmp(argv[1],"--lifecycle")) return lifecycle(game);
     if (argc>1) {
         if (argc!=5 || strcmp(argv[1],"--solve") ||
             (strcmp(argv[2],"A") && strcmp(argv[2],"B"))) {

@@ -39,6 +39,10 @@ measures admissible deviations. The native response API does not expose
 C's policy or its street and range statistics. The independent Python
 reference supplies those separately.
 
-This opt-in path does not certify other backends, raise rights, periodic
-relocking or aggregate constraints. Native save/reload and cancellation
-remain separate acceptance work.
+The `--lifecycle` test clones the baseline, checks that a river-only solve
+leaves the ancestor unchanged, resets history on locking, compares a clean
+rerun with a fresh store, and checks checkpoint resume and cancellation.
+It uses a unique temporary checkpoint and removes it on exit.
+
+This path does not certify other backends, raise rights, periodic relocking
+or aggregate constraints.
