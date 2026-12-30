@@ -22,6 +22,7 @@
 
 #include "cfr_locks.h"
 #include "cfr_traversal.h"
+#include "../../../solver/domain/finite_double.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -63,7 +64,7 @@ void cfr_traverse_recursive(
     for (int p = 0; p < num_players; ++p)
         out_util[p] = 0.0;
 
-    if (config->stop_flag && *config->stop_flag)
+    if (walk->utility_failed || (config->stop_flag && *config->stop_flag))
         return;
 
     walk->recursion_depth++;
@@ -101,6 +102,12 @@ void cfr_traverse_recursive(
     if (game->is_terminal(game, state_key, user_data))
     {
         cfr_traversal_terminal_utilities(game, state_key, num_players, out_util, user_data);
+        for (int p = 0; p < num_players; ++p)
+            if (!pe_finite_double(out_util[p])) {
+                walk->utility_failed = 1;
+                for (int q = 0; q < num_players; ++q) out_util[q] = 0.0;
+                goto cfr_exit;
+            }
         if (storage)
             cfr_storage_accumulate_ev_at_street(storage, infoset_key, street, out_util[0]);
         goto cfr_exit;
@@ -127,10 +134,11 @@ void cfr_traverse_recursive(
             cfr_traverse_recursive(game, storage, config, algo, child_key,
                                    reach, num_players, iter, child_util,
                                    user_data, scratch, depth_limit, walk);
-            for (int p = 0; p < num_players; ++p)
-                out_util[p] += w * child_util[p];
             if (game->release_state)
                 game->release_state(game, child_key, user_data);
+            if (walk->utility_failed) goto cfr_exit;
+            for (int p = 0; p < num_players; ++p)
+                out_util[p] += w * child_util[p];
         }
         double chance_norm = (chance_weight_sum > 0.0)
                                  ? chance_weight_sum
@@ -215,7 +223,7 @@ void cfr_traverse_recursive(
         if (game->release_state)
             game->release_state(game, next_state_key, user_data);
 
-        if (config->stop_flag && *config->stop_flag)
+        if (walk->utility_failed || (config->stop_flag && *config->stop_flag))
             goto cfr_exit;
 
         action_util[i] = child_util[acting_player];
