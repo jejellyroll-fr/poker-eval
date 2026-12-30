@@ -27,3 +27,14 @@ Both A and B stopped at 200 iterations with legal gaps of approximately
 and does not establish a material lock effect. The restricted-card
 experiment exercises a reachable lock. These results do not certify
 native full-deck traversal or unrestricted pot-limit betting.
+
+To fix the same per-hand policy after the target history on every turn,
+add `--lock-turn any`. A separate full-deck run using that option and
+the other parameters above stopped A at 200 and B at 1,000 iterations.
+The legal gaps were 0.007274 and 0.017617 BB. A/B/C root OOP values
+were -5.003847, -5.641440 and -2.290246 BB. B reached the locked
+decision with probability 0.406836. Its unrestricted OOP deviation gain
+was 3.351194 BB, while its admissible OOP gain was 0.006979 BB.
+The fixture digest was
+`1ba466e31d29c84981edd0992f516efcef55f3f6851867e205156e7f5e20c70c`.
+This is a different lock scope from the single-turn experiment.

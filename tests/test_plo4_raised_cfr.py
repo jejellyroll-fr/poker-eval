@@ -19,6 +19,14 @@ class RaisedCfrTest(unittest.TestCase):
     def test_invalid_raise_abstraction(self):
         with self.assertRaises(ValueError):
             solve(raises="unknown")
+        with self.assertRaises(ValueError):
+            solve(lock_turn="unknown")
+
+    def test_lock_on_every_turn(self):
+        result = solve(TURNS, RIVERS, tolerance=.02, iterations=5000,
+                       swap_seats=True, raises="all", lock_turn="any")
+        self.assertTrue(result["converged"])
+        self.assertEqual(result["specification"]["lock_turn"], "any")
 
 
 if __name__ == "__main__":

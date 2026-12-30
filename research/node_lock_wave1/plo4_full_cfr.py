@@ -117,10 +117,16 @@ def train(payoff, trees, tolerance=.01, iterations=5000, check_every=100):
 
 
 def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=False,
-          raises="none"):
+          raises="none", lock_turn="2d"):
     hands = (HANDS[1], HANDS[0]) if swap_seats else HANDS
     if raises not in ("none", "river", "all"):
         raise ValueError("unknown raise abstraction")
+    if lock_turn not in ("2d", "any"):
+        raise ValueError("unknown lock turn")
+
+    def matches_lock(key):
+        return is_lock(key) if lock_turn == "2d" else (
+            key[0] == 0 and key[2] == ("check",) * 5 + ("bet_pot",) and bool(key[3]))
     if raises == "none":
         game = FullGame(turns, rivers, hands)
     else:
@@ -129,7 +135,7 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
-        if is_lock(key):
+        if matches_lock(key):
             fold = (.8, .2)[game.hands[0].index(key[1])]
             locks[key] = tuple({"fold": fold, "call": 1 - fold, "raise_pot": 0.}[a]
                                for a in actions)
@@ -164,7 +170,7 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
         return {"root_oop_ev_bb": root, "admissible_oop_gain_bb": max(0., legal0 - root),
                 "unrestricted_gain_bb": [max(0., free0 - root), max(0., negative_free1 + root)],
                 "gap_bb": gap, "street_decisions": _street_summary(infos),
-                "target_path_probability": sum(r["reach"] for r in infos if is_lock(
+                "target_path_probability": sum(r["reach"] for r in infos if matches_lock(
                     (r["player"], r["hand"], r["history"], r["turn"], r["river"])))}, infos
 
     a, ai = report(xa, ya, free, ga)
@@ -173,6 +179,8 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
     if abs(c["root_oop_ev_bb"] - br) > 1e-8:
         raise ArithmeticError("frozen response replay mismatch")
     spec = specification(turns, rivers, game.hands)
+    if lock_turn != "2d":
+        spec["lock_turn"] = lock_turn
     if raises != "none":
         spec["actions"] = ("check, pot, fold, call; one legal pot raise on river"
                            if raises == "river" else
@@ -198,6 +206,7 @@ if __name__ == "__main__":
     parser.add_argument("--swap-seats", action="store_true",
                         help="swap the two private ranges to test a different position")
     parser.add_argument("--raises", choices=("none", "river", "all"), default="none")
+    parser.add_argument("--lock-turn", choices=("2d", "any"), default="2d")
     parser.add_argument("--iterations", type=int, default=5000)
     parser.add_argument("--tolerance", type=float, default=.01)
     parser.add_argument("--output-dir", type=Path)
@@ -209,7 +218,8 @@ if __name__ == "__main__":
         parser.error("report.json already exists")
     try:
         result = solve(None if args.full_deck else TURNS, None if args.full_deck else RIVERS,
-                       args.tolerance, args.iterations, args.swap_seats, args.raises)
+                       args.tolerance, args.iterations, args.swap_seats, args.raises,
+                       args.lock_turn)
         result["status"] = "ok" if result["converged"] else "unconverged"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}
