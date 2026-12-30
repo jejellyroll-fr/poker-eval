@@ -8,6 +8,7 @@ from research.node_lock_wave1.plo4_weighted_full_cfr import (
     solve, street_profile, target_drift, target_reach, weighted_deals)
 from research.node_lock_wave1.plo4_full_modes import FullGame, maximin
 from research.node_lock_wave1.plo4_full_cfr import PlayerTree
+from research.node_lock_wave1.plo4_full_response import tree
 
 
 class WeightedFullChance(unittest.TestCase):
@@ -30,12 +31,22 @@ class WeightedFullChance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 weighted_deals(turns, rivers)
 
+    def test_declared_stack_caps_river_bet(self):
+        node = tree(stack_bb=100)
+        for action in ("bet_pot", "call") * 3:
+            node = node[-1][node[4].index(action)]
+        self.assertEqual(node, ("terminal", 210, -105))
+        default = tree()
+        for action in ("bet_pot", "call") * 3:
+            default = default[-1][default[4].index(action)]
+        self.assertEqual(default, ("terminal", 270, -135))
+
     @unittest.skipUnless(importlib.util.find_spec("scipy"), "scipy is optional")
     def test_restricted_lp_and_replay(self):
         turns, rivers = ("2d", "2s"), ("3d", "3s")
         deals, _ = weighted_deals(turns, rivers)
         hands = tuple(tuple(h for h, _ in seat) for seat in RANGES)
-        game = FullGame(hands=hands, deals=deals)
+        game = FullGame(hands=hands, deals=deals, betting_tree=tree(stack_bb=100))
         payoff, flows = game.matrices()
         _, exact = maximin(payoff, *flows)
         trees = [PlayerTree(game, p) for p in (0, 1)]

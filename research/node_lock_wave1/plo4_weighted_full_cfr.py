@@ -8,7 +8,7 @@ import json
 from .plo4 import DECK, FLOP, RANGES, compatible_pairs, shares
 from .plo4_full_modes import FullGame
 from .plo4_full_cfr import PlayerTree, train
-from .plo4_full_response import HISTORY
+from .plo4_full_response import HISTORY, tree
 from .plo4_modes import is_lock
 
 
@@ -120,7 +120,7 @@ def solve(turns=None, rivers=None, tolerance=.02, iterations=1000, lock_turn="2d
         raise ValueError("invalid lock turn")
     deals, showdown = weighted_deals(turns, rivers)
     hands = tuple(tuple(h for h, _ in seat) for seat in RANGES)
-    game = FullGame(hands=hands, deals=deals)
+    game = FullGame(hands=hands, deals=deals, betting_tree=tree(stack_bb=100))
     payoff, flows = game.matrices()
     locks = {}
     fold_by_hand = (.8, .2, .6, .4)
@@ -175,7 +175,7 @@ def solve(turns=None, rivers=None, tolerance=.02, iterations=1000, lock_turn="2d
     spec = {"flop": FLOP, "ranges": RANGES, "turns": turns or "full_deck",
             "rivers": rivers or "full_deck", "lock_turn": lock_turn,
             "fold_by_oop_hand": fold_by_hand, "lock_history": HISTORY,
-            "actions": "check, pot bet, fold, call; no raises",
+            "actions": "check, pot bet capped by effective stack, fold, call; no raises",
             "pot_bb": 10, "sunk_bb": [5, 5], "stack_bb": 100, "rake": 0}
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {"schema": "plo4-weighted-full-cfr/v1", "fixture_sha256": digest,

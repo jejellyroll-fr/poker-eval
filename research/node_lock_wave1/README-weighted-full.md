@@ -9,15 +9,16 @@ The independent showdown OOP share is 38881/72160.
 
 The game starts with a 10 BB pot, 5 BB sunk per seat and 100 BB behind,
 with zero rake. OOP acts first on each street. The action menu is check,
-pot bet, fold and call. It excludes raises, other bet sizes and short all-ins.
+pot bet capped by the effective stack, fold and call. It excludes raises
+and other bet sizes.
 The lock fixes OOP fold probabilities to 0.8, 0.2, 0.6 and 0.4 by hand
 after five checks and an IP river pot bet. The default locks only turn 2d.
 The recorded report locks that history on every turn.
 
-The recorded A/B legal gaps are 0.019941 and 0.018862 BB. A/B/C OOP root
-values are 1.752908, 1.566439 and 2.616897 BB. B reaches the target with
-probability 0.052643, and its unrestricted OOP deviation gain is 1.050458 BB.
-The admissible OOP gain is 0.008606 BB. These values apply to the stated
+The recorded A/B legal gaps are 0.019922 and 0.019608 BB. A/B/C OOP root
+values are 1.754608, 1.581024 and 2.576828 BB. B reaches the target with
+probability 0.048178, and its unrestricted OOP deviation gain is 0.995804 BB.
+The admissible OOP gain is 0.010241 BB. These values apply to the stated
 bounded betting menu.
 
 A and B use CFR+ with legal best-response gaps. B fixes the specified OOP
