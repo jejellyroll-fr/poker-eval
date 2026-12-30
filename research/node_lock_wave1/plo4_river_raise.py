@@ -21,7 +21,7 @@ TOL = 1e-8
 SEAT_HANDS = (HANDS[1], HANDS[0])
 
 
-def betting_tree(state=Betting(), history=(), all_street_raises=False):
+def betting_tree(state=Betting(), history=(), all_street_raises=False, include_half=False):
     """Compile the declared action abstraction using pot-limit state rules."""
     if state.terminal:
         if state.terminal == "showdown":
@@ -29,10 +29,11 @@ def betting_tree(state=Betting(), history=(), all_street_raises=False):
         return ("terminal", 0, state.payoff(0)[0])
     actions = tuple(a for a in state.actions()
                     if a in ("check", "bet_pot", "fold", "call")
+                    or (include_half and a == "bet_half")
                     or (a == "raise_pot" and (state.street == 2 or all_street_raises)))
     if not actions:
         raise ValueError("no legal actions")
-    children = tuple(betting_tree(state.apply(a), history + (a,), all_street_raises)
+    children = tuple(betting_tree(state.apply(a), history + (a,), all_street_raises, include_half)
                      for a in actions)
     return ("decision", state.actor, state.street, history, actions, children)
 

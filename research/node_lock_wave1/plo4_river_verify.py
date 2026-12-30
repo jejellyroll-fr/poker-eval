@@ -10,7 +10,7 @@ from .plo4 import Betting, FLOP, shares
 
 
 def evaluate(hands, turns, rivers, policies, responder=None, locks=None,
-             prefix=(), turn=None, all_street_raises=False):
+             prefix=(), turn=None, all_street_raises=False, include_half=False):
     """Enumerate chance and actions, optimizing at responder information sets."""
     worlds = []
     for a, b in product(*hands):
@@ -52,6 +52,7 @@ def evaluate(hands, turns, rivers, policies, responder=None, locks=None,
         player = state.actor
         actions = tuple(a for a in state.actions()
                         if a in ("check", "bet_pot", "fold", "call")
+                        or (include_half and a == "bet_half")
                         or (a == "raise_pot" and (state.street == 2 or all_street_raises)))
         if not actions:
             raise ValueError("no legal actions")
