@@ -921,14 +921,26 @@ static uint64_t peak_rss_bytes(void)
 #elif defined(__linux__)
     FILE *status = fopen("/proc/self/status", "r");
     char line[256];
-    unsigned long long kib;
     if (!status) return 0u;
     while (fgets(line, sizeof(line), status))
     {
-        if (sscanf(line, "VmHWM: %20llu kB", &kib) == 1)
+        if (strncmp(line, "VmHWM:", 6) == 0)
         {
+            const char *cursor = line + 6;
+            uint64_t kib = 0u;
             fclose(status);
-            return kib <= UINT64_MAX / 1024u ? (uint64_t)kib * 1024u : 0u;
+            cursor += strspn(cursor, " \t");
+            if (*cursor < '0' || *cursor > '9') return 0u;
+            while (*cursor >= '0' && *cursor <= '9')
+            {
+                uint64_t digit = (uint64_t)(*cursor++ - '0');
+                if (kib > (UINT64_MAX - digit) / 10u) return 0u;
+                kib = kib * 10u + digit;
+            }
+            cursor += strspn(cursor, " \t");
+            if (strncmp(cursor, "kB", 2) != 0 ||
+                (cursor[2] != '\n' && cursor[2] != '\0')) return 0u;
+            return kib <= UINT64_MAX / 1024u ? kib * 1024u : 0u;
         }
     }
     fclose(status);
