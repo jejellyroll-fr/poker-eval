@@ -93,3 +93,29 @@ int pe_bounty_mystery_moments(const pe_bounty_outcome_t *outcomes, size_t count,
     *variance = spread;
     return 0;
 }
+
+int pe_bounty_mystery_conditional(
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t event_state, uint32_t eligible_mask, int num_players, int recipient,
+    double *mean, double *variance)
+{
+    const pe_bounty_conditional_distribution_t *match = NULL;
+    uint32_t valid_mask;
+    if (!distributions || !count || num_players < 2 || num_players > ICM_MAX_PLAYERS || num_players > 31 ||
+        recipient < 0 || recipient >= num_players || !mean || !variance || mean == variance)
+        return -1;
+    valid_mask = (UINT32_C(1) << num_players) - UINT32_C(1);
+    if ((eligible_mask & ~valid_mask) || !(eligible_mask & (UINT32_C(1) << recipient)))
+        return -1;
+    for (size_t i = 0; i < count; ++i) {
+        const pe_bounty_conditional_distribution_t *entry = &distributions[i];
+        if (entry->event_state != event_state || entry->recipient != recipient)
+            continue;
+        if (match || entry->eligible_mask != eligible_mask)
+            return -1;
+        match = entry;
+    }
+    if (!match)
+        return -1;
+    return pe_bounty_mystery_moments(match->outcomes, match->count, mean, variance);
+}

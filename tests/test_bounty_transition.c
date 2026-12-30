@@ -1,4 +1,5 @@
 #include <poker_eval/economics/bounty.h>
+#include <poker_eval/economics/icm.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -60,6 +61,37 @@ int main(void)
         outcomes[0].probability = 0.5;
         CHECK(pe_bounty_mystery_moments(outcomes, 2, &mean, &variance) == -1);
         CHECK(close_to(mean, 20) && close_to(variance, 300));
+    }
+    {
+        const pe_bounty_outcome_t early[] = {{10, 0.75}, {50, 0.25}};
+        const pe_bounty_outcome_t late[] = {{100, 1.0}};
+        pe_bounty_conditional_distribution_t table[] = {
+            {7, 3, 0, early, 2}, {8, 5, 0, late, 1}, {7, 3, 1, late, 1}
+        };
+        double mean = -1, variance = -1;
+        CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 0, &mean, &variance) == 0);
+        CHECK(close_to(mean, 20) && close_to(variance, 300));
+        CHECK(pe_bounty_mystery_conditional(table, 3, 8, 5, 3, 0, &mean, &variance) == 0);
+        CHECK(close_to(mean, 100) && close_to(variance, 0));
+        CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 2, &mean, &variance) == -1);
+        CHECK(pe_bounty_mystery_conditional(table, 3, 7, 5, 3, 0, &mean, &variance) == -1);
+        CHECK(pe_bounty_mystery_conditional(table, 3, 9, 3, 3, 0, &mean, &variance) == -1);
+        table[2] = table[0];
+        CHECK(pe_bounty_mystery_conditional(table, 3, 7, 3, 3, 0, &mean, &variance) == -1);
+        CHECK(close_to(mean, 100) && close_to(variance, 0));
+    }
+    {
+        const double stacks[] = {50, 30, 20};
+        double qualification[] = {-1, -1, -1};
+        CHECK(pe_icm_satellite_qualification(stacks, 3, 2, qualification) == 0);
+        CHECK(close_to(qualification[0], 47.0 / 56.0));
+        CHECK(close_to(qualification[1], 27.0 / 40.0));
+        CHECK(close_to(qualification[2], 17.0 / 35.0));
+        CHECK(close_to(qualification[0] + qualification[1] + qualification[2], 2));
+        CHECK(pe_icm_satellite_qualification(stacks, 3, 1, qualification) == 0);
+        CHECK(close_to(qualification[0], 0.5));
+        CHECK(pe_icm_satellite_qualification(stacks, 3, 4, qualification) == -1);
+        CHECK(close_to(qualification[0], 0.5));
     }
     puts("Bounty transition tests passed");
     return 0;
