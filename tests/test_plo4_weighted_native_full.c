@@ -122,6 +122,34 @@ static uint64_t key(const void *ptr,void *u)
     const state *s=ptr;(void)u;
     return 1+(uint64_t)(s->node-tree)*2500+(uint64_t)(s->t+1)*50+(s->r+1);
 }
+/* A blocked private hand has no live action. Action 0 is its inert storage
+ * placeholder; assigning any mass to action 1 would describe an illegal lock. */
+static int live_action_legal(const void *ptr,uint8_t player,uint16_t action,
+                             pe_combo_id_t combo,void *u)
+{
+    const state *s=ptr;(void)u;
+    if (!s || s->node->kind!=0 || s->node->actor!=player || player>=2 ||
+        combo>=4 || action>=2) return -1;
+    return available(s,player,combo,NULL)==1 || action==0;
+}
+static int keyed_action_legal(uint64_t k,uint16_t action,pe_combo_id_t combo,void *u)
+{
+    (void)u;
+    if (!k) return -1;
+    uint64_t slot=k-1;
+    size_t index=(size_t)(slot/2500);
+    int t=(int)((slot%2500)/50)-1,r=(int)(slot%50)-1;
+    if (index>=(size_t)used || tree[index].kind!=0 || t>=49 || r>=49) return -1;
+    const state *s=get(&tree[index],t,r);
+    return s && key(s,NULL)==k ? live_action_legal(s,(uint8_t)tree[index].actor,action,combo,NULL) : -1;
+}
+static void target_policy(const state *s,double policy[8])
+{
+    for (int h=0;h<4;++h) {
+        double p=available(s,0,(pe_combo_id_t)h,NULL)==1?folds[h]:1.;
+        policy[h]=p;policy[4+h]=1.-p;
+    }
+}
 static const void *step(const void *ptr,uint16_t a,void *u)
 {
     const state *s=ptr;(void)u;
@@ -217,7 +245,7 @@ static void check_run(pe_vector_game_t game,int locked)
             double *v=store->values(storage,id,PE_VALUES_LOCKED,NULL);
             CHECK(v!=NULL);
             if (!v) continue;
-            for (int h=0;h<4;++h) { v[h]=folds[h];v[4+h]=1-folds[h]; }
+            target_policy(s,v);
             CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0);
         }
     CHECK(pe_traversal_ctx_init(&ctx,&game)==0);
@@ -558,7 +586,7 @@ static int install_target(full_solve_store *store)
             double *v=id==PE_INFOSET_ID_INVALID?NULL:
                 store->ops->values(store->storage,id,PE_VALUES_LOCKED,NULL);
             if (!v) return -1;
-            for (int h=0;h<4;++h) { v[h]=folds[h];v[4+h]=1-folds[h]; }
+            target_policy(st,v);
             if (store->ops->set_flags(store->storage,id,PE_INFOSET_LOCKED,0)) return -1;
         }
     return 0;
@@ -582,6 +610,53 @@ static int advance_full(pe_traversal_ctx_t *ctx,full_solve_store *store,
         }
     }
     return 0;
+}
+
+static int combo_legality(pe_vector_game_t game)
+{
+    full_solve_store store={pe_storage_ram_ops(),NULL};
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    int result=1, node=-1, river=-1, hand=-1;
+    for (int k=0;k<used && node<0;++k) if (tree[k].target) node=k;
+    for (int r=0;r<49 && river<0;++r) if (r!=target_turn)
+        for (int h=0;h<4;++h)
+            if (!available(&(state){NULL,target_turn,r},0,(pe_combo_id_t)h,NULL)) {
+                river=r;hand=h;break;
+            }
+    if (node<0 || river<0 || hand<0 || store.ops->create(&store.storage,128) ||
+        pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store.ops,store.storage)) goto done;
+    const state *target=get(&tree[node],target_turn,river);
+    uint64_t k=key(target,NULL);
+    pe_infoset_id_t root=store.ops->resolve(store.storage,key(game.root,NULL),2,4,PE_STREET_UNKNOWN);
+    pe_infoset_id_t id=store.ops->resolve(store.storage,k,2,4,PE_STREET_UNKNOWN);
+    if (root==PE_INFOSET_ID_INVALID || id==PE_INFOSET_ID_INVALID) goto done;
+    double *reg=store.ops->values(store.storage,root,PE_VALUES_REGRET,NULL);
+    if (!reg) goto done;
+    reg[0]=42.;
+    double good[8],bad[8];
+    target_policy(target,good);
+    memcpy(bad,good,sizeof(bad));
+    bad[hand]=.75;bad[4+hand]=.25;
+    if (!pe_traversal_set_lock_and_reset_checked(&ctx,k,bad,8,keyed_action_legal,NULL)) goto done;
+    reg=store.ops->values(store.storage,root,PE_VALUES_REGRET,NULL);
+    if (!reg || fabs(reg[0]-42.)>1e-12 ||
+        pe_traversal_set_lock_and_reset_checked(&ctx,k,good,8,keyed_action_legal,NULL)) goto done;
+    double *locked=store.ops->values(store.storage,id,PE_VALUES_LOCKED,NULL);
+    if (!locked) goto done;
+    memcpy(locked,bad,sizeof(bad));
+    if (!advance_full(&ctx,&store,1,&batch)) goto done;
+    locked=store.ops->values(store.storage,id,PE_VALUES_LOCKED,NULL);
+    if (!locked) goto done;
+    memcpy(locked,good,sizeof(good));
+    if (advance_full(&ctx,&store,1,&batch)) goto done;
+    result=0;
+done:
+    pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);
+    if (store.storage) store.ops->destroy(store.storage);
+    printf("weighted PLO4 blocked-combo lock legality: %s\n",result?"failed":"passed");
+    return result;
 }
 
 /* Opt-in long solve. A finite iteration budget never implies convergence. */
@@ -792,8 +867,9 @@ static int lifecycle(pe_vector_game_t game)
             if (ops->find(work.storage,kkey)==PE_INFOSET_ID_INVALID &&
                 ops->resolve(work.storage,kkey,2,4,PE_STREET_UNKNOWN)==PE_INFOSET_ID_INVALID) goto done;
             double policy[8];
-            for (int h=0;h<4;++h) { policy[h]=folds[h];policy[4+h]=1-folds[h]; }
-            if (pe_traversal_set_lock_and_reset(&ctx,kkey,policy,8)) goto done;
+            target_policy(get(&tree[k],target_turn,r),policy);
+            if (pe_traversal_set_lock_and_reset_checked(&ctx,kkey,policy,8,
+                                                        keyed_action_legal,NULL)) goto done;
         }
     root_avg=ops->values_const(work.storage,root_id,PE_VALUES_AVERAGE,NULL);
     if (!root_avg) goto done;
@@ -893,8 +969,10 @@ int main(int argc,char **argv)
     game.apply_chance=deal;game.terminal_values=values;game.combo_compatible=compatible;
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
+    game.locked_action_legal=live_action_legal;
     if (argc==2 && !strcmp(argv[1],"--lifecycle")) return lifecycle(game);
     if (argc==2 && !strcmp(argv[1],"--response-check")) return response_check(game);
+    if (argc==2 && !strcmp(argv[1],"--combo-legality")) return combo_legality(game);
     if (argc>1) {
         if (argc!=5 || strcmp(argv[1],"--solve") ||
             (strcmp(argv[2],"A") && strcmp(argv[2],"B"))) {
