@@ -19,6 +19,7 @@ set(ENGINE_SOURCES
     solvers/cfr/draw_game_adapter.c
     solvers/cfr/icm_utility.c
     solvers/cfr/tournament_utility.c
+    solvers/cfr/future_utility.c
     solvers/cfr/cfr_core.c
     solvers/cfr/cfr_parallel.c
     solvers/cfr/cfr_work_adapter.c

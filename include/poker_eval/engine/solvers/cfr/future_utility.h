@@ -1,0 +1,31 @@
+#ifndef POKER_EVAL_CFR_FUTURE_UTILITY_H
+#define POKER_EVAL_CFR_FUTURE_UTILITY_H
+
+#include <poker_eval/economics/fgs_future.h>
+#include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define PE_CFR_FUTURE_MAX_TERMINALS 64
+
+typedef struct pe_cfr_future_context pe_cfr_future_context_t;
+
+/* Precompute one bounded future evaluation per stable terminal key. All
+ * configs must cover the same active seats in game order. A common seed is
+ * used for each evaluation. The node budget applies to each terminal. */
+pe_cfr_future_context_t *pe_cfr_future_context_create(
+    const uint64_t *keys, const pe_future_config_t *configs, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes_per_terminal);
+const pe_future_result_t *pe_cfr_future_lookup(
+    const pe_cfr_future_context_t *context, uint64_t key, int num_players);
+/* Finish using the game or replace its utility before destroying the context. */
+void pe_cfr_future_context_destroy(pe_cfr_future_context_t *context);
+int pe_cfr_set_future_utility(cfr_game_t *game, pe_cfr_future_context_t *context);
+
+#ifdef __cplusplus
+}
+#endif
+#endif
