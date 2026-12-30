@@ -8204,8 +8204,15 @@ static void i_on_solve(App *app, Event *event)
                 unref(event);
                 return;
             }
-            used += (size_t)snprintf(command + used, sizeof(command) - used,
-                                     " --checkpoint %s", ckpt_quoted);
+            if (used >= sizeof(command) ||
+                (size_t)snprintf(command + used, sizeof(command) - used,
+                                 " --checkpoint %s", ckpt_quoted) >= sizeof(command) - used)
+            {
+                status(app, "SOLVE ERROR\nCommand is too long for the checkpoint path.");
+                unref(event);
+                return;
+            }
+            used = strlen(command);
             if (app->solve_resume_mode && app->solve_checkpoint_available &&
                 app->solve_checkpoint_path[0] != '\0')
             {
@@ -8213,14 +8220,24 @@ static void i_on_solve(App *app, Event *event)
                 if (quote_argument(app->solve_checkpoint_path, resume_quoted,
                                    sizeof(resume_quoted)) == 0)
                 {
-                    used += (size_t)snprintf(command + used, sizeof(command) - used,
-                                             " --resume %s", resume_quoted);
+                    if ((size_t)snprintf(command + used, sizeof(command) - used,
+                                         " --resume %s", resume_quoted) >= sizeof(command) - used)
+                    {
+                        status(app, "SOLVE ERROR\nCommand is too long for the resume path.");
+                        unref(event);
+                        return;
+                    }
                 }
             }
         }
 
-        (void)snprintf(command + strlen(command), sizeof(command) - strlen(command),
-                       " 2>&1");
+        if (strlen(command) + sizeof(" 2>&1") > sizeof(command))
+        {
+            status(app, "SOLVE ERROR\nCommand is too long.");
+            unref(event);
+            return;
+        }
+        strcat(command, " 2>&1");
 
         /* Set OMP_NUM_THREADS for the spawned shell so any parallel region
          * (per-batch kernel, terminal-eval microbench, future host-side
@@ -8242,6 +8259,12 @@ static void i_on_solve(App *app, Event *event)
             {
                 memmove(command + prefix_len, command, cmd_len + 1u);
                 memcpy(command, env_prefix, (size_t)prefix_len);
+            }
+            else
+            {
+                status(app, "SOLVE ERROR\nCommand is too long.");
+                unref(event);
+                return;
             }
         }
         snprintf(config_text, sizeof(config_text),
