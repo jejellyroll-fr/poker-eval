@@ -27,6 +27,7 @@ static int failures;
 static int blocked_fixture;
 static int all_street_raises;
 static int include_half;
+static int swapped_fixture;
 #define CHECK(c, msg) do { if (!(c)) { fprintf(stderr, "FAIL %s: %s\n", #c, msg); ++failures; } } while (0)
 static const char *hands[2][2][4] = {
     {{"Ah","Qc","Jd","Tc"},{"3c","4h","7s","8h"}},
@@ -342,7 +343,7 @@ static int solve(pe_vector_game_t game,node *root,int mode)
     /* The blocked A/B values are independently computed by
        research.node_lock_wave1.plo4_native_blockers_reference. */
     if (blocked_fixture && mode<2)
-        CHECK(fabs(ev-(mode==0?-5.:(include_half?-7.:-8.)))<=.021,
+        CHECK(fabs(ev-(swapped_fixture?5.:(mode==0?-5.:(include_half?-7.:-8.))))<=.021,
               "blocked root versus sequence-form reference");
     else if (!blocked_fixture)
         CHECK(fabs(ev-expected[mode])<=.021,"root value versus sequence-form reference");
@@ -368,7 +369,8 @@ static int solve(pe_vector_game_t game,node *root,int mode)
         prior[i][j]=compatible(root,0,i,1,j,NULL)>0 ? 1./total : 0.;
     double mass=target_mass(root,prior);
     printf("river raise mode %c target mass %.9f\n",'A'+mode,mass);
-    if (mode==1) CHECK(mass>(include_half?.1:.4),"locked path reached");
+    if (mode==1 && !swapped_fixture) CHECK(mass>(include_half?.1:.4),"locked path reached");
+    if (mode==1 && swapped_fixture) CHECK(mass<.001,"opponent avoids locked path");
     printf("river raise mode %c EV %.9f gains %.9f %.9f\n",'A'+mode,ev,g0,g1);
     if (mode==1) memcpy(frozen,profile,sizeof(frozen));
     if (mode==2) for (int i=0;i<used;++i) if (nodes[i].kind==0 && nodes[i].actor==1)
@@ -507,5 +509,18 @@ int main(void)
     printf("{\"multi_size_fixture_fnv1a64\":\"%016" PRIx64 "\","
            "\"three_way_bet_nodes\":%d}\n",fixture_digest(),three_way_bets);
     for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"multi-size convergence");
+    /* Reverse the private ranges while preserving positions and the lock.
+       The same public tree now has a different information-set game. */
+    swapped_fixture=1;
+    for (int h=0;h<2;++h) for (int c=0;c<4;++c) {
+        const char *tmp=hands[0][h][c];
+        hands[0][h][c]=hands[1][h][c];
+        hands[1][h][c]=tmp;
+    }
+    if (init_shares()) return 1;
+    CHECK(!compatible(NULL,0,1,1,0,NULL),"swapped private collision");
+    CHECK(fixture_digest()==UINT64_C(0x92098952bf8c6441),"swapped fixture digest");
+    printf("{\"swapped_fixture_fnv1a64\":\"%016" PRIx64 "\"}\n",fixture_digest());
+    for (int mode=0;mode<3;++mode) CHECK(!solve(game,root,mode),"swapped convergence");
     return failures?1:0;
 }
