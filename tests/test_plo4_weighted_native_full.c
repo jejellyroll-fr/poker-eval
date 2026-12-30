@@ -233,6 +233,7 @@ static void check_run(pe_vector_game_t game,int locked)
 done:
     pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);store->destroy(storage);
 }
+#ifndef PE_WEIGHTED_NATIVE_EMBEDDED
 int main(void)
 {
     init_cards();
@@ -254,3 +255,5 @@ int main(void)
            used,failures);
     return failures?1:0;
 }
+
+#endif

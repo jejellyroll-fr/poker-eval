@@ -1912,6 +1912,9 @@ add_poker_test(test_vector_public_card_reaches)
 add_poker_test(test_plo4_public_card_reaches)
 add_poker_test(test_plo4_blocked_flop_lock)
 add_poker_test(test_plo4_weighted_native_full)
+add_poker_test(test_plo4_weighted_native_solve)
+set_tests_properties(test_plo4_weighted_native_solve PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 set_tests_properties(test_plo4_weighted_native_full PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 add_test(NAME test_plo4_blocked_flop_solve COMMAND test_plo4_blocked_flop_lock --solve)
