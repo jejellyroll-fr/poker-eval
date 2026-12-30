@@ -143,6 +143,7 @@ add_library(poker_solver
     solver/adapters/multiboard_hu.c
     solver/domain/multiboard_joint.c
     solver/domain/multiboard_settlement.c
+    solver/domain/multiboard_cards.c
     solver/adapters/multiboard_multiway.c
     solver/adapters/monker_tree_vector.c
     solver/adapters/monker_omaha_tree.c

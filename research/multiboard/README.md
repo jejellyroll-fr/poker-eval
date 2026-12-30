@@ -165,6 +165,19 @@ remain alive afterward. The caller remains responsible for card compatibility
 and evaluating the correct game variant. The native test includes a short call
 with different high and low winners in the main and side pots.
 
+`pe_mb_multi_rank_cards` evaluates complete NLHE, PLO4 and PLO4 HiLo8
+boards into ranks for the ranked constructor. Supply every dealt seat,
+including folded seats, and any dead cards using `StdDeck_MAKE_CARD` IDs.
+Duplicates across private cards, boards and dead cards are rejected. Omaha
+uses exactly two private and three board cards. The high and qualifying low
+are evaluated independently. The caller still supplies the joint deal
+weights and private information types.
+
+The native card test compares relative ranks and low qualification against
+the independent Python showdown evaluator, including ties and no-low boards.
+Check the generated fixture with
+`python3 research/multiboard/native_cards_fixture.py --check`.
+
 ## Multiway smoke
 
 ```sh
