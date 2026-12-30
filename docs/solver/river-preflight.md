@@ -125,3 +125,7 @@ allocations. It is not bounded by the solver allocation estimate. The probe
 does not allocate traversal scratch or execute a solve, so it cannot validate
 the scratch estimate or predict full-solver RSS. Use the runtime guard and
 measure a representative solve separately before setting a production limit.
+
+The isolated probe uses Linux `VmHWM` from `/proc/self/status` to exclude the
+launcher’s pre-exec high-water mark. On macOS it uses `getrusage` in the
+executed process. Missing RSS measurements fail the probe.

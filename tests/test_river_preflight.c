@@ -121,6 +121,34 @@ static int compare_storage(const pe_river_preflight_report_t *report,
 
 /* Isolated measurement mode. The driver starts a fresh process for each case
    so the RSS high-water mark cannot leak from another precision or width. */
+static int probe_peak_rss(uint64_t *out)
+{
+#if defined(__linux__)
+    FILE *status = fopen("/proc/self/status", "r");
+    char line[256];
+    unsigned long long kib;
+    if (!status) return -1;
+    while (fgets(line, sizeof(line), status)) {
+        if (sscanf(line, "VmHWM: %llu kB", &kib) == 1) {
+            fclose(status);
+            if (kib > UINT64_MAX / 1024u) return -1;
+            *out = (uint64_t)kib * 1024u;
+            return 0;
+        }
+    }
+    fclose(status);
+    return -1;
+#elif defined(__APPLE__)
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) != 0 || usage.ru_maxrss <= 0) return -1;
+    *out = (uint64_t)usage.ru_maxrss;
+    return 0;
+#else
+    (void)out;
+    return -1;
+#endif
+}
+
 static int memory_probe(const char *precision_name, const char *width_text)
 {
     pe_precision_mode_t precision;
@@ -174,18 +202,7 @@ static int memory_probe(const char *precision_name, const char *width_text)
     CHECK(estimate.host_peak_bytes >= estimate.plan.storage_bytes + estimate.plan.scratch_bytes);
     CHECK(measured.storage_bytes <= estimate.host_peak_bytes - estimate.plan.scratch_bytes);
     CHECK(measured.storage_bytes <= estimate.host_peak_bytes);
-#if defined(__unix__) || defined(__APPLE__)
-    {
-        struct rusage usage;
-        if (getrusage(RUSAGE_SELF, &usage) == 0)
-            rss = (uint64_t)usage.ru_maxrss *
-#ifdef __APPLE__
-                  1u;
-#else
-                  1024u;
-#endif
-    }
-#endif
+    CHECK(probe_peak_rss(&rss) == 0 && rss > 0);
     printf("{\"precision\":\"%s\",\"combos\":%lu,\"slots\":%llu,"
            "\"estimated_storage_bytes\":%llu,\"estimated_scratch_bytes\":%llu,"
            "\"estimated_staging_bytes\":%llu,"

@@ -14,6 +14,8 @@ def probe(executable):
             output = subprocess.check_output(  # nosec B603  # nosemgrep
                 [str(executable), "--memory-probe", precision, str(width)], text=True)
             row = json.loads(output)
+            if row["process_peak_rss_bytes"] <= 0:
+                raise ValueError(f"unavailable peak RSS for {precision} at {width} combos")
             row["storage_and_staging_headroom_bytes"] = (
                 row["estimated_storage_bytes"] + row["estimated_staging_bytes"]
                 - row["measured_storage_bytes"])
@@ -29,7 +31,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     report = {"schema": "river-memory-probe/v1", "platform": platform.platform(),
-              "scope": "four-infoset storage fixture, two materialized value arrays; one process per case",
+              "scope": "four-infoset storage fixture, two materialized value arrays; one process per case; Linux VmHWM, macOS getrusage",
               "rows": probe(args.probe.resolve(strict=True))}
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 
