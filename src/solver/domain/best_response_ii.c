@@ -439,6 +439,7 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
                          const void *state, uint8_t player)
 {
     pe_vec_t strategy = {0};
+    int any_fixed = 0;
     if (!ctx->fixed) return 0;
     for (pe_combo_id_t c = 0; c < ctx->combo_count; ++c)
     {
@@ -447,7 +448,9 @@ static int br_bind_fixed(pe_br_ctx_t *ctx, pe_br_info_t *entry,
             (entry->fixed[c] != -1 && entry->fixed[c] != fixed))
             return -1;
         entry->fixed[c] = (int8_t)fixed;
+        any_fixed |= fixed;
     }
+    if (!any_fixed) { entry->fixed_bound = 1; return 0; }
     if (pe_vec_alloc(&strategy, ctx->combo_count) != PE_SOLVER_OK) return -1;
     double *sums = (double *)calloc(ctx->combo_count, sizeof(double));
     if (!sums) { pe_vec_free(&strategy); return -1; }
