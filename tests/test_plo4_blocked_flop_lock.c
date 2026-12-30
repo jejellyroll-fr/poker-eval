@@ -11,6 +11,7 @@
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_compute.h>
+#include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/games/eval_omaha.h>
@@ -27,6 +28,8 @@ static const char *flop[]={"Ks","9d","6d"};
 static const char *turn[]={"Kc","Kd","Ah","3c"};
 static const char *river[]={"Kh","Ad","Qc","4h"};
 static double share[4][4][2][2];
+static double learned[100000][2][2];
+static double root_check[2][2];
 typedef struct node {
     int kind,street,actor,t,r,winner,target,target_terminal,checks,facing;
     double pot,spent[2];
@@ -377,7 +380,212 @@ done:
     store->destroy(storage);
     return difference;
 }
-int main(void)
+static int learned_strategy(const void *s,uint64_t k,uint16_t a,
+                            pe_value_vec_t *out,void *u)
+{
+    const node *n=s;(void)k;(void)u;
+    if (a>=2 || out->n!=2) return -1;
+    for (int h=0;h<2;++h) out->v[h]=learned[n-nodes][h][a];
+    return 0;
+}
+static double learned_value(const node *n,int i,int j)
+{
+    if (n->kind==2) return terminal_pair(n,i,j);
+    if (n->kind==1) {
+        double v=0;
+        for (int k=0;k<4;++k) {
+            const char *c=n->street==0?turn[k]:river[k];
+            if (!has(0,i,c) && !has(1,j,c)) v+=learned_value(n->child[k],i,j)/2;
+        }
+        return v;
+    }
+    double v=0;
+    for (int a=0;a<2;++a)
+        v+=learned[n-nodes][n->actor?j:i][a]*learned_value(n->child[a],i,j);
+    return v;
+}
+static double learned_response(const node *n,int hero,int hand,const double w[2],
+                               int restricted,int locked)
+{
+    if (n->kind==2) {
+        double v=0;
+        for (int j=0;j<2;++j) {
+            double x=terminal_pair(n,hero?j:hand,hero?hand:j);
+            v+=w[j]*(hero?-x:x);
+        }
+        return v;
+    }
+    if (n->kind==1) {
+        double v=0;
+        for (int k=0;k<4;++k) {
+            const char *c=n->street==0?turn[k]:river[k];
+            double next[2]={w[0],w[1]};
+            if (has(hero,hand,c)) continue;
+            for (int j=0;j<2;++j) if (has(1-hero,j,c)) next[j]=0;
+            v+=learned_response(n->child[k],hero,hand,next,restricted,locked)/2;
+        }
+        return v;
+    }
+    double v[2];
+    for (int a=0;a<2;++a) {
+        double next[2]={w[0],w[1]};
+        if (n->actor!=hero)
+            for (int j=0;j<2;++j) next[j]*=learned[n-nodes][j][a];
+        v[a]=learned_response(n->child[a],hero,hand,next,restricted,locked);
+    }
+    if (n->actor!=hero) return v[0]+v[1];
+    if (restricted && locked && n->target) return v[0];
+    return fmax(v[0],v[1]);
+}
+typedef struct {
+    double mass[3],ev[3],check[3],target[2][2];
+} learned_stats;
+static void collect_learned(const node *n,int i,int j,double reach,learned_stats *stats)
+{
+    if (reach==0 || n->kind==2) return;
+    if (n->kind==1) {
+        for (int k=0;k<4;++k) {
+            const char *c=n->street==0?turn[k]:river[k];
+            if (!has(0,i,c) && !has(1,j,c))
+                collect_learned(n->child[k],i,j,reach/2,stats);
+        }
+        return;
+    }
+    if (n->actor==0 && !n->checks && !n->facing) {
+        int street=n->street;
+        stats->mass[street]+=reach;
+        stats->ev[street]+=reach*learned_value(n,i,j);
+        stats->check[street]+=reach*learned[n-nodes][i][0];
+    }
+    if (n->target) stats->target[i][j]+=reach;
+    for (int a=0;a<2;++a)
+        collect_learned(n->child[a],i,j,
+                        reach*learned[n-nodes][n->actor?j:i][a],stats);
+}
+static double solve_profile(const node *root,pe_vector_game_t game,int locked)
+{
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    cfg.algorithm.traversal=PE_TRAVERSAL_FULL_VECTOR;
+    cfg.problem.expected_infosets=(uint64_t)used;
+    cfg.problem.expected_actions=2;cfg.problem.expected_combos=2;
+    cfg.max_iterations=250;cfg.exploitability_interval=0;
+    deps.vector_game=&game;
+    deps.persist=pe_persist_checkpoint_ops();
+    pe_solver_t *solver=pe_solver_create(&cfg,&deps);
+    CHECK(solver!=NULL);if (!solver) return NAN;
+    const pe_storage_ops_t *store=pe_solver_get_storage(solver);
+    void *storage=pe_solver_get_storage_instance(solver);
+    if (locked) for (int k=0;k<used;++k) if (nodes[k].target) {
+        pe_infoset_id_t id=store->resolve(storage,(uint64_t)k+1,2,2,PE_STREET_UNKNOWN);
+        double *p=store->values(storage,id,PE_VALUES_LOCKED,NULL);
+        CHECK(p!=NULL);
+        if (!p) { pe_solver_destroy(solver);return NAN; }
+        p[0]=p[1]=1;p[2]=p[3]=0;
+        CHECK(store->set_flags(storage,id,PE_INFOSET_LOCKED,0)==0);
+    }
+    CHECK(pe_solver_run(solver)==PE_SOLVER_OK);
+    {
+        const char *path="test_plo4_blocked_flop_checkpoint.bin";
+        pe_persist_target_t target={path,fixture_digest(),UINT64_C(0x789),NULL,0,0};
+        pe_persist_source_t source={path,fixture_digest(),UINT64_C(0x789),NULL,0,NULL,0};
+        pe_solver_t *restored=pe_solver_create(&cfg,&deps);
+        CHECK(restored!=NULL);
+        CHECK(pe_solver_save(solver,&target)==PE_SOLVER_OK);
+        if (restored) {
+            CHECK(pe_solver_load(restored,&source)==PE_SOLVER_OK);
+            const pe_storage_ops_t *other=pe_solver_get_storage(restored);
+            void *other_storage=pe_solver_get_storage_instance(restored);
+            for (int k=0;k<used;++k) if (nodes[k].kind==0) {
+                pe_infoset_id_t x=store->find(storage,(uint64_t)k+1);
+                pe_infoset_id_t y=other->find(other_storage,(uint64_t)k+1);
+                CHECK(x!=PE_INFOSET_ID_INVALID && y!=PE_INFOSET_ID_INVALID);
+                if (x==PE_INFOSET_ID_INVALID || y==PE_INFOSET_ID_INVALID) continue;
+                uint8_t xf=0,yf=0;
+                CHECK(store->get_flags(storage,x,&xf)==0 &&
+                      other->get_flags(other_storage,y,&yf)==0 && xf==yf);
+                for (int kind=PE_VALUES_REGRET;kind<=PE_VALUES_AVERAGE;++kind) {
+                    size_t nx=0,ny=0;
+                    const double *vx=store->values_const(storage,x,(pe_value_array_t)kind,&nx);
+                    const double *vy=other->values_const(other_storage,y,(pe_value_array_t)kind,&ny);
+                    CHECK(vx && vy && nx==ny && !memcmp(vx,vy,nx*sizeof(double)));
+                }
+                if (xf & PE_INFOSET_LOCKED) {
+                    size_t nx=0,ny=0;
+                    const double *vx=store->values_const(storage,x,PE_VALUES_LOCKED,&nx);
+                    const double *vy=other->values_const(other_storage,y,PE_VALUES_LOCKED,&ny);
+                    CHECK(vx && vy && nx==ny && !memcmp(vx,vy,nx*sizeof(double)));
+                }
+            }
+            pe_solver_destroy(restored);
+        }
+        remove(path);
+    }
+    for (int k=0;k<used;++k) if (nodes[k].kind==0) {
+        pe_infoset_id_t id=store->find(storage,(uint64_t)k+1);
+        const double *avg=id!=PE_INFOSET_ID_INVALID?
+            store->values_const(storage,id,PE_VALUES_AVERAGE,NULL):NULL;
+        const double *fixed=locked && nodes[k].target && id!=PE_INFOSET_ID_INVALID?
+            store->values_const(storage,id,PE_VALUES_LOCKED,NULL):NULL;
+        CHECK(avg!=NULL);
+        for (int h=0;h<2;++h) {
+            double total=avg?avg[h]+avg[2+h]:0;
+            for (int a=0;a<2;++a)
+                learned[k][h][a]=fixed?fixed[2*a+h]:total>0?avg[2*a+h]/total:.5;
+        }
+    }
+    double policy=0,best[2]={0},admissible=0;
+    for (int i=0;i<2;++i) {
+        double w[2]={1,1};
+        best[0]+=learned_response(root,0,i,w,0,locked)/4;
+        best[1]+=learned_response(root,1,i,w,0,locked)/4;
+        admissible+=learned_response(root,0,i,w,1,locked)/4;
+        for (int j=0;j<2;++j) policy+=learned_value(root,i,j)/4;
+    }
+    {
+        pe_best_response_vector_config_t br=pe_best_response_vector_config_default();
+        pe_exploitability_vector_result_t result={0};
+        game.strategy=learned_strategy;
+        CHECK(pe_exploitability_vector(&game,&br,&result)==PE_SOLVER_OK);
+        CHECK(result.converged);
+        CHECK(fabs(result.policy_value[0]/2-policy)<1e-8);
+        CHECK(fabs(result.br_value[0]/2-best[0])<1e-8);
+        CHECK(fabs(result.br_value[1]/2-best[1])<1e-8);
+    }
+    CHECK(admissible<=best[0]+1e-8 && admissible>=policy-1e-8);
+    /* Bounded regression thresholds, not an equilibrium certificate. */
+    CHECK(admissible-policy<.2 && best[1]+policy<.5);
+    if (locked) CHECK(best[0]-policy>1);
+    else CHECK(best[0]-policy<.5);
+    for (int h=0;h<2;++h) root_check[locked][h]=learned[0][h][0];
+    {
+        learned_stats stats={0};
+        for (int i=0;i<2;++i) for (int j=0;j<2;++j)
+            collect_learned(root,i,j,.25,&stats);
+        CHECK(fabs(stats.ev[0]-policy)<1e-8);
+        for (int street=0;street<3;++street) {
+            CHECK(stats.mass[street]>0);
+            printf("solve_locked=%d street=%d reach=%.9f conditional_ev=%.9f "
+                   "oop_check=%.9f BB\n",locked,street,stats.mass[street],
+                   stats.ev[street]/stats.mass[street],
+                   stats.check[street]/stats.mass[street]);
+        }
+        double mass=stats.target[0][0]+stats.target[0][1]+
+                    stats.target[1][0]+stats.target[1][1];
+        double drift0=mass>0?fabs((stats.target[0][0]+stats.target[0][1])/mass-.5):0;
+        double drift1=mass>0?fabs((stats.target[0][0]+stats.target[1][0])/mass-.5):0;
+        printf("solve_locked=%d target_reach=%.9f range_TV=%.9f,%.9f\n",
+               locked,mass,drift0,drift1);
+    }
+    printf("solve_locked=%d iterations=250 pair_normalized_policy=%.9f "
+           "hero_admissible_gain=%.9f hero_unrestricted_gain=%.9f "
+           "opponent_unrestricted_gain=%.9f root_check=%.9f,%.9f BB\n",
+           locked,policy,admissible-policy,best[0]-policy,best[1]+policy,
+           learned[0][0][0],learned[0][1][0]);
+    pe_solver_destroy(solver);
+    return policy;
+}
+int main(int argc,char **argv)
 {
     pe_vector_game_t game={0};
     node *root=decision(0,0,0,0,10,0,0,-1,-1,"");
@@ -410,6 +618,12 @@ int main(void)
     CHECK(fixture_digest()==UINT64_C(0x66b19c76dbe91abb));
     printf("fixture=%016" PRIx64 " nodes=%d targets=%d legal_pair_runouts=%d "
            "solver_values_use_combo_count_normalization\n",fixture_digest(),used,targets,legal);
+    if (argc>1 && !strcmp(argv[1],"--solve")) {
+        double a=solve_profile(root,game,0),b=solve_profile(root,game,1);
+        CHECK(isfinite(a) && isfinite(b));
+        CHECK(fabs(root_check[0][0]-root_check[1][0])>.1);
+        return failures?1:0;
+    }
     CHECK(fabs(path_mass(game,0)-4.0/64)<1e-10);
     CHECK(fabs(path_mass(game,1))<1e-10);
     check_measurement(root,game,0);
