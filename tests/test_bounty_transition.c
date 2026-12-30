@@ -92,6 +92,13 @@ int main(void)
         CHECK(close_to(qualification[0], 0.5));
         CHECK(pe_icm_satellite_qualification(stacks, 3, 4, qualification) == -1);
         CHECK(close_to(qualification[0], 0.5));
+        CHECK(pe_icm_satellite_qualification(stacks, 3, 3, qualification) == 0);
+        CHECK(close_to(qualification[0], 1) && close_to(qualification[2], 1));
+        {
+            const double invalid[] = {50, 0, 20};
+            CHECK(pe_icm_satellite_qualification(invalid, 3, 3, qualification) == -1);
+            CHECK(close_to(qualification[0], 1));
+        }
     }
     puts("Bounty transition tests passed");
     return 0;

@@ -153,13 +153,25 @@ int pe_icm_satellite_qualification(const double *stacks, int num_players,
 {
     icm_input_t input = {0};
     icm_result_t result = {0};
+    double total = 0.0;
     if (!stacks || !probabilities || num_players < 1 || num_players > ICM_MAX_PLAYERS ||
         seats < 1 || seats > num_players)
         return -1;
     input.num_players = num_players;
     input.num_payouts = seats;
-    for (int i = 0; i < num_players; ++i)
+    for (int i = 0; i < num_players; ++i) {
+        if (!pe_finite_double(stacks[i]) || !(stacks[i] > 0.0))
+            return -1;
+        total += stacks[i];
         input.stacks[i] = stacks[i];
+    }
+    if (!pe_finite_double(total))
+        return -1;
+    if (seats == num_players) {
+        for (int i = 0; i < num_players; ++i)
+            probabilities[i] = 1.0;
+        return 0;
+    }
     for (int i = 0; i < seats; ++i)
         input.payouts[i] = 1.0;
     if (pe_icm_calculate(&input, &result) != 0)
