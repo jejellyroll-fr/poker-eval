@@ -21,6 +21,16 @@ static int terminal_player(cfr_game_t *game, uint64_t key, void *user)
 { (void)game; (void)key; (void)user; return 0; }
 static int failed_stacks(cfr_game_t *game, uint64_t key, int32_t *out, void *user)
 { (void)game; (void)key; (void)out; (void)user; return -1; }
+static int indexed_terminal(cfr_game_t *game, uint64_t key, void *user)
+{ (void)game; (void)user; return key < 2; }
+static int indexed_chance(cfr_game_t *game, uint64_t key, void *user)
+{ (void)game; (void)user; return key == 2; }
+static int indexed_outcomes(cfr_game_t *game, uint64_t key, void *user)
+{ (void)game; (void)key; (void)user; return 2; }
+static double indexed_weight(cfr_game_t *game, uint64_t key, int outcome, void *user)
+{ (void)game; (void)key; (void)user; return outcome == 0 ? 1.0 : 3.0; }
+static uint64_t indexed_deal(cfr_game_t *game, uint64_t key, int outcome, void *user)
+{ (void)game; (void)key; (void)user; return (uint64_t)outcome; }
 static double legacy_value(cfr_game_t *game, uint64_t key, int player, void *user)
 { (void)game; (void)key; (void)player; (void)user; return 999; }
 
@@ -131,6 +141,62 @@ int main(void)
         cfr_storage_destroy(storage);
         game.num_players = CFR_MAX_PLAYERS + 1;
         CHECK(pe_cfr_set_tournament_utility(&game, context) != 0);
+    }
+    {
+        /* Two settlements have identical stacks but different bounty recipients. */
+        const uint64_t keys[] = {0u, 1u}, duplicates[] = {1u, 1u};
+        pe_tournament_terminal_t settlements[2] = {terminal[1], terminal[1]};
+        pe_cfr_tournament_context_t *indexed;
+        cfr_storage_t *storage = cfr_storage_create();
+        cfr_config_t config = {0};
+        cfr_policy_value_result_t values;
+        CHECK(storage != NULL);
+        game.num_players = 4;
+        settlements[1].cash_reward[0] += 1.0;
+        settlements[1].cash_reward[1] -= 1.0;
+        CHECK(pe_cfr_tournament_context_create_indexed(duplicates, settlements, 2,
+                                                       payouts, 3, &conditions) == NULL);
+        indexed = pe_cfr_tournament_context_create_indexed(keys, settlements, 2,
+                                                           payouts, 3, &conditions);
+        CHECK(indexed != NULL);
+        CHECK(pe_cfr_tournament_lookup(indexed, settlements[0].stacks, 4) == NULL);
+        CHECK(pe_cfr_tournament_lookup_state(indexed, 0, 4) != NULL);
+        CHECK(pe_cfr_tournament_lookup_state(indexed, 2, 4) == NULL);
+        CHECK(pe_cfr_set_tournament_utility(&game, indexed) != 0);
+        CHECK(pe_cfr_set_tournament_indexed_utility(&game, indexed) == 0);
+        game.initial_state = (void *)(uintptr_t)1;
+        config.max_iterations = 1;
+        CHECK(cfr_solve(&game, storage, &config, NULL) >= 0);
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) == 0);
+        CHECK(near(values.ev[0], pe_cfr_tournament_lookup_state(indexed, 1, 4)->total[0]));
+        CHECK(near(cfr_best_response_value_multiway(&game, storage, 0, NULL), values.ev[0]));
+        game.initial_state = NULL;
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) == 0);
+        CHECK(near(values.ev[0], pe_cfr_tournament_lookup_state(indexed, 0, 4)->total[0]));
+        /* Both identical-stack settlements occur in one weighted chance tree. */
+        game.is_terminal = indexed_terminal;
+        game.is_chance = indexed_chance;
+        game.get_chance_outcomes = indexed_outcomes;
+        game.get_chance_weight = indexed_weight;
+        game.apply_chance = indexed_deal;
+        game.initial_state = (void *)(uintptr_t)2;
+        CHECK(cfr_solve(&game, storage, &config, NULL) >= 0);
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) == 0);
+        CHECK(near(values.ev[0], 0.25 * pe_cfr_tournament_lookup_state(indexed, 0, 4)->total[0]
+                               + 0.75 * pe_cfr_tournament_lookup_state(indexed, 1, 4)->total[0]));
+        CHECK(near(cfr_best_response_value_multiway(&game, storage, 0, NULL), values.ev[0]));
+        game.is_terminal = terminal_state;
+        game.is_chance = NULL;
+        game.initial_state = (void *)(uintptr_t)3;
+        CHECK(cfr_solve(&game, storage, &config, NULL) < 0);
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) != 0);
+        CHECK(isnan(cfr_best_response_value_multiway(&game, storage, 0, NULL)));
+        terminal[0].stacks[0] = 180;
+        CHECK(pe_cfr_set_tournament_utility(&game, context) == 0);
+        game.initial_state = NULL;
+        CHECK(cfr_compute_policy_values_detailed(&game, storage, NULL, &values) == 0);
+        cfr_storage_destroy(storage);
+        pe_cfr_tournament_context_destroy(indexed);
     }
     {
         pe_tournament_terminal_t large = {0};

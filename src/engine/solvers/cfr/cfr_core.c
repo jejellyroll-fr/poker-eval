@@ -119,6 +119,25 @@ double cfr_chance_weight(cfr_game_t *game, uint64_t state_key, int outcome,
     return w;
 }
 
+/* Marker selects the state-keyed callback while retaining the existing
+ * utility-enabled checks in all traversal paths. */
+static double state_utility_marker(const int32_t *stacks, int n, int p, void *user)
+{
+    (void)stacks; (void)n; (void)p; (void)user;
+    return NAN;
+}
+
+int pe_cfr_set_terminal_utility_function(cfr_game_t *game,
+                                         pe_cfr_terminal_utility_fn fn, void *user_data)
+{
+    if (!game || !fn) return -1;
+    game->terminal_utility_fn = fn;
+    game->utility.utility_fn = state_utility_marker;
+    game->utility.user_data = user_data;
+    game->utility.is_non_linear = 1;
+    return 0;
+}
+
 int pe_cfr_set_utility_function(cfr_game_t *game, pe_cfr_utility_config_t utility_config)
 {
     if (!game)
@@ -197,6 +216,13 @@ void cfr_traversal_terminal_utilities(cfr_game_t *game, uint64_t state_key,
                                    void *user_data)
 {
     if (!out || num_players < 1 || num_players > CFR_MAX_PLAYERS) return;
+    if (game && game->utility.utility_fn == state_utility_marker) {
+        for (int p = 0; p < num_players; ++p)
+            out[p] = game->terminal_utility_fn
+                ? game->terminal_utility_fn(state_key, num_players, p, game->utility.user_data)
+                : NAN;
+        return;
+    }
     if (game && game->utility.utility_fn) {
         int32_t stacks[CFR_MAX_PLAYERS];
         if (!game->get_final_stacks ||
