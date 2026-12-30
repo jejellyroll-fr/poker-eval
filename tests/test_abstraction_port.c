@@ -279,6 +279,72 @@ cleanup:
     return result;
 }
 
+static int test_plo56_suit_orbits(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    const pe_abstraction_policy_descriptor_t *descriptor =
+        pe_abstraction_policy_descriptor(PE_ABSTRACTION_POLICY_LOSSLESS_SUIT);
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    char path[512] = {0};
+    int result = 1;
+
+    if (!ops || !descriptor || !ctx ||
+        test_tmp_path(path, sizeof(path), "poker_eval_abs_plo56_suit.pe_sbk") != 0)
+        goto cleanup;
+    if ((descriptor->hole_cards_mask & (PE_ABSTRACTION_HOLE_CARDS_BIT(5) |
+                                       PE_ABSTRACTION_HOLE_CARDS_BIT(6))) !=
+        (PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6)))
+        goto cleanup;
+
+    for (int cards = 5; cards <= 6; ++cards)
+        for (int street = CFR_STREET_FLOP; street <= CFR_STREET_RIVER; ++street)
+        {
+            int board_count = street == CFR_STREET_FLOP ? 3 :
+                              street == CFR_STREET_TURN ? 4 : 5;
+            mask_t board = MASK_EMPTY, hands[3] = {MASK_EMPTY, MASK_EMPTY, MASK_EMPTY};
+            pe_abstraction_model_t *model = NULL, *loaded = NULL;
+            pe_abstraction_model_info_t info, loaded_info;
+            int a, b, c;
+            for (int i = 0; i < board_count; ++i)
+                board = mask_set(board, MODERN_MAKE_CARD(8 + i, 0));
+            for (int i = 0; i < cards; ++i)
+            {
+                int suit = i < 2 ? 1 : i == 2 ? 3 : 0;
+                int swapped = suit == 1 ? 2 : suit == 2 ? 1 : suit;
+                hands[0] = mask_set(hands[0], MODERN_MAKE_CARD(i, suit));
+                hands[1] = mask_set(hands[1], MODERN_MAKE_CARD(i, swapped));
+                hands[2] = mask_set(hands[2], MODERN_MAKE_CARD(i == 3 ? 6 : i, suit));
+            }
+            if (pe_abstraction_train_with_policy(&model, ctx, board, hands, 3u, NULL,
+                                                 PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) != 0)
+                goto cleanup;
+            a = ops->bucket_of(model, ctx, hands[0], board, street);
+            b = ops->bucket_of(model, ctx, hands[1], board, street);
+            c = ops->bucket_of(model, ctx, hands[2], board, street);
+            if (a < 0 || a != b || c < 0 || c == a ||
+                pe_abstraction_model_info(model, &info) != 0 || info.bucket_count != 2u ||
+                ops->save(model, path) != 0 || ops->load(&loaded, path) != 0 ||
+                pe_abstraction_model_info(loaded, &loaded_info) != 0 ||
+                info.fingerprint_fnv1a64 != loaded_info.fingerprint_fnv1a64 ||
+                ops->bucket_of(loaded, ctx, hands[1], board, street) != a ||
+                ops->bucket_of(loaded, ctx, hands[2], board, street) != c)
+            {
+                ops->destroy(model);
+                ops->destroy(loaded);
+                goto cleanup;
+            }
+            ops->destroy(model);
+            ops->destroy(loaded);
+        }
+    result = 0;
+cleanup:
+    eval_context_destroy(ctx);
+    if (path[0])
+        remove(path);
+    return result;
+}
+
 int main(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -310,6 +376,11 @@ int main(void)
     }
     if (test_lossless_suit_policy_is_deterministic() != 0) {
         fprintf(stderr, "lossless suit policy lost its exact mapping identity\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_plo56_suit_orbits() != 0) {
+        fprintf(stderr, "PLO5/6 suit orbit mapping or round trip failed\n");
         eval_context_destroy(ctx);
         return 1;
     }
