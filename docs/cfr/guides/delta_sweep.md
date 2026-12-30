@@ -37,6 +37,15 @@ roundoff budget for the sparse updates. A full rebuild resets that budget.
 Near-zero masses are clamped only when their negative residue fits inside the
 reported mass bound; larger negative values fail closed.
 
+Call `pe_showdown_delta_rebuild()` to recompute the current reach through
+the wide sweep even when the reach is unchanged. This resets the incremental
+error budget and counts as one update and one rebuild. A failed rebuild leaves
+the previous state intact. A checkpoint can store the fixed operator inputs
+and current reach, then recreate the state through the same sweep. For the
+same build and floating-point environment, the rebuilt output matches a fresh
+creation. The update counters are not restored by creation. Continuing from
+an unreconstructed state can differ by roundoff within the reported bounds.
+
 The operator does not cache across board, range-membership, payoff, or chance
 changes. Recreate it when any of those inputs changes. It is single-threaded,
 opt-in, and is not wired into the production CFR traversal. The explicit

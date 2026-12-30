@@ -126,3 +126,17 @@ and public action history. Results are net chips and per-player unilateral
 gains. The fixture fixes the future boards as hidden chance outcomes and
 forces check-through after the flop. The work is capped by policy and node
 budgets. This finite smoke gives no full-game equilibrium guarantee.
+
+The following fixtures exercise five-player NLHE and six-player PLO4 with
+two simultaneous boards. Short stacks are all-in from the ante. The remaining
+players use the bounded flop action abstraction. PLO4 enforces pot-limit
+legality for opening jams. Later streets are checked through.
+
+```sh
+python3 research/multiboard/multiway_smoke.py research/multiboard/five-player-bomb-smoke-v1.json
+python3 research/multiboard/multiway_smoke.py research/multiboard/six-player-plo4-smoke-v1.json
+```
+
+The six-player fixture reuses the showdown cards from `six-player-plo4-v1.json`.
+Both fixtures contain one supplied joint deal and report per-player deviations
+in that finite game. They do not measure a full six-player strategy space.

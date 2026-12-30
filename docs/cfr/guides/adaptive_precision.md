@@ -62,3 +62,28 @@ No global exploitability claim follows from this local calculation.
 `research/pac_cfr/local_regret_bound.py` audits the inequalities with rational
 arithmetic on finite traces. Run `python3 research/pac_cfr/test_local_regret_bound.py`
 for exact, adversarial and understated-error fixtures.
+
+## Including cumulative-regret storage error
+
+Suppose the stored vector satisfies `R_t = R_(t-1) + d_t + e_t`, where
+`d_t(a) = w_t(a) - p_t·w_t` and `||e_t||_2 <= rho_t`. The policy is exact
+regret matching on the previous stored vector, starting at zero. The same
+orthogonality argument gives
+`||(R_(t-1) + d_t)^+||_2 <= sqrt(||R_(t-1)^+||_2^2 + ||d_t||_2^2)`.
+The positive-part map is nonexpansive in L2, so induction gives
+`||R_T^+||_2 <= sqrt(sum_t ||d_t||_2^2) + sum_t rho_t`.
+The induction uses `sqrt((sqrt(B) + S)^2 + D) <= sqrt(B + D) + S` for
+nonnegative `B`, `S` and `D`.
+
+The true cumulative regret differs from `R_T` by at most
+`sum_t (2 epsilon_t + ||e_t||_infinity)` in each coordinate. Consequently
+its largest positive coordinate is bounded by
+`sqrt(sum_t ||d_t||_2^2) + sum_t (rho_t + ||e_t||_infinity + 2 epsilon_t)`.
+If only `rho_t` is known, replace `||e_t||_infinity` by `rho_t`.
+
+The reference audit accepts the actual stored vectors and rational L2 bounds,
+and rejects any step that exceeds its declared budget. It uses exact rational
+arithmetic and squared comparisons. It does not infer a storage bound from a
+bit width or certify that a production traversal meets the assumptions.
+Clipping, discounting, approximate policy reconstruction and weighted updates
+remain outside this bound.

@@ -35,8 +35,8 @@ def solve(data, max_policies=4096):
     if data["schema"] != "pe-multiboard-multiway-smoke/v1" or data["variant"] not in ("nlhe", "plo4"):
         raise ModelError("unsupported smoke schema or variant")
     stacks, deals = data["stacks"], data["deals"]
-    if not isinstance(stacks, list) or not 3 <= len(stacks) <= 5 or not isinstance(deals, list) or not 1 <= len(deals) <= 8:
-        raise ModelError("three to five seats and one to eight deals required")
+    if not isinstance(stacks, list) or not 3 <= len(stacks) <= 6 or not isinstance(deals, list) or not 1 <= len(deals) <= 8:
+        raise ModelError("three to six seats and one to eight deals required")
     integer(max_policies, "max_policies", 1, 4096)
     n = len(stacks)
     deck = [r + s for r in "23456789TJQKA" for s in "cdhs"]
@@ -79,7 +79,8 @@ def solve(data, max_policies=4096):
         if flops is not None and public != flops:
             raise ModelError("all deals must share the public flops")
         flops = public
-        state = start_betting(stacks, data["button"], data["ante"], "nl")
+        state = start_betting(stacks, data["button"], data["ante"],
+                              "pl" if data["variant"] == "plo4" else "nl")
         roots.append(build(state, private, boards, ()))
         weights.append(weight)
 

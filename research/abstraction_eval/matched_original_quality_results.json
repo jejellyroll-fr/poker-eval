@@ -1,0 +1,3632 @@
+{
+  "schema": "pe-plo-matched-original-quality/v1",
+  "scope": "fixed weighted river, single pot bet, exhaustive original BR",
+  "method": "simultaneous regret matching over abstract pure plans",
+  "memory_scope": "NumPy matrix and persistent regret/average arrays only; excludes Python and peak RSS",
+  "timing_scope": "wall seconds; solve excludes preprocessing and checkpoint evaluation",
+  "checkpoint_semantics": "first observed checkpoint, not exact first crossing",
+  "runs": [
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "abstraction_type": "lossless",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0a9bef6f0bc70881799c01ce38e7e8163245e8bad93267f60deae5986a91ea66",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.015921040991088375,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 2.004514432428904,
+          "original_value_bb": 0.5168756373588085,
+          "original_deviation_gains_bb": [
+            0.7231738149337047,
+            1.2813406174951987
+          ],
+          "original_nashconv_bb": 2.0045144324289033,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 8.208301733247936e-05,
+          "evaluation_seconds": 0.0011748749820981175
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.3067890146314123,
+          "original_value_bb": 0.7765540577243994,
+          "original_deviation_gains_bb": [
+            0.26496957840067226,
+            0.04181943623073958
+          ],
+          "original_nashconv_bb": 0.30678901463141184,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0005188330251257867,
+          "evaluation_seconds": 0.001209624984767288
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.07221024344600468,
+          "original_value_bb": 0.9222836816205426,
+          "original_deviation_gains_bb": [
+            0.05445156895108649,
+            0.017758674494917193
+          ],
+          "original_nashconv_bb": 0.07221024344600369,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.004868625022936612,
+          "evaluation_seconds": 0.001146750000771135
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02863680545685976,
+          "original_value_bb": 0.9282544591173658,
+          "original_deviation_gains_bb": [
+            0.015012448012310387,
+            0.013624357444548596
+          ],
+          "original_nashconv_bb": 0.028636805456858982,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.024553542025387287,
+          "evaluation_seconds": 0.0012365409929770976
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013163998817381395,
+          "original_value_bb": 0.933978144422162,
+          "original_deviation_gains_bb": [
+            0.01117607361363171,
+            0.001987925203748686
+          ],
+          "original_nashconv_bb": 0.013163998817380396,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.09762729203794152,
+          "evaluation_seconds": 0.0011507919989526272
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.3067890146314123,
+            "original_value_bb": 0.7765540577243994,
+            "original_deviation_gains_bb": [
+              0.26496957840067226,
+              0.04181943623073958
+            ],
+            "original_nashconv_bb": 0.30678901463141184,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0005188330251257867,
+            "evaluation_seconds": 0.001209624984767288
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.07221024344600468,
+            "original_value_bb": 0.9222836816205426,
+            "original_deviation_gains_bb": [
+              0.05445156895108649,
+              0.017758674494917193
+            ],
+            "original_nashconv_bb": 0.07221024344600369,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.004868625022936612,
+            "evaluation_seconds": 0.001146750000771135
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.013163998817381395,
+            "original_value_bb": 0.933978144422162,
+            "original_deviation_gains_bb": [
+              0.01117607361363171,
+              0.001987925203748686
+            ],
+            "original_nashconv_bb": 0.013163998817380396,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.09762729203794152,
+            "evaluation_seconds": 0.0011507919989526272
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "9f2a599a6b6752ee2c8c7b18ae269c588994f5910a5eee4b460983f1c1266418",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.0011894160124938935,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.62497453454756,
+          "original_value_bb": 0.03202191707080182,
+          "original_deviation_gains_bb": [
+            0.9924233380680625,
+            0.6325511964794972
+          ],
+          "original_nashconv_bb": 1.6249745345475597,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.4249987695366144e-05,
+          "evaluation_seconds": 0.0011450000165496022
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.32949959594403616,
+          "original_value_bb": 0.5591515720156489,
+          "original_deviation_gains_bb": [
+            1.0978888056689815,
+            0.14368801243323714
+          ],
+          "original_nashconv_bb": 1.2415768181022186,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003742910048458725,
+          "evaluation_seconds": 0.0010730829962994903
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08165447893683653,
+          "original_value_bb": 0.6698106729499564,
+          "original_deviation_gains_bb": [
+            1.564409998453623,
+            0.11938932609404684
+          ],
+          "original_nashconv_bb": 1.68379932454767,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00366979101090692,
+          "evaluation_seconds": 0.00112674999400042
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.034408857769296475,
+          "original_value_bb": 0.6768323866116643,
+          "original_deviation_gains_bb": [
+            1.4402164510115532,
+            0.09071982028191194
+          ],
+          "original_nashconv_bb": 1.530936271293465,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018601416028104722,
+          "evaluation_seconds": 0.0010685829911381006
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01597923141442359,
+          "original_value_bb": 0.6812462388899905,
+          "original_deviation_gains_bb": [
+            1.5414713557211799,
+            0.09091953306560985
+          ],
+          "original_nashconv_bb": 1.6323908887867897,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07492883203667589,
+          "evaluation_seconds": 0.0017066249856725335
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "ce875d05190cb0272987386916ddbfc63033f04a21089e834ebb19ea40f65905",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.0019445419893600047,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.013541708382667,
+          "original_value_bb": 0.4402884111034675,
+          "original_deviation_gains_bb": [
+            3.9347115888965325,
+            0.35982838373541515
+          ],
+          "original_nashconv_bb": 4.294539972631948,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.616699879989028e-05,
+          "evaluation_seconds": 0.0011076660011895
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.17923599636439957,
+          "original_value_bb": 0.9047633542012256,
+          "original_deviation_gains_bb": [
+            3.4702366457987743,
+            0.014267544888793116
+          ],
+          "original_nashconv_bb": 3.4845041906875673,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003945420030504465,
+          "evaluation_seconds": 0.0011602499871514738
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.05651057270743187,
+          "original_value_bb": 0.9350820566431133,
+          "original_deviation_gains_bb": [
+            3.4399179433568876,
+            0.015647425790684455
+          ],
+          "original_nashconv_bb": 3.455565369147572,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00383616701583378,
+          "evaluation_seconds": 0.0011582919978536665
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02421114425426718,
+          "original_value_bb": 0.9368743397614097,
+          "original_deviation_gains_bb": [
+            3.4381256602385912,
+            0.002319837943123293
+          ],
+          "original_nashconv_bb": 3.4404454981817145,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01888233399949968,
+          "evaluation_seconds": 0.0011334579903632402
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01251216543641942,
+          "original_value_bb": 0.9373263235619838,
+          "original_deviation_gains_bb": [
+            3.437673676438016,
+            0.0016881138633875192
+          ],
+          "original_nashconv_bb": 3.4393617903014038,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0740907919825986,
+          "evaluation_seconds": 0.0011717080196831375
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              0,
+              13,
+              12,
+              11,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              13,
+              12,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              13,
+              9,
+              8
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0dfc9f9803841ef72f255e2e72d701e58af00a376343c333fc315a90d4f97d91",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.00047462500515393913,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7973247474681449,
+          "original_value_bb": 0.423144078792554,
+          "original_deviation_gains_bb": [
+            3.951855921207446,
+            0.10903892727344089
+          ],
+          "original_nashconv_bb": 4.060894848480887,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.458299372345209e-05,
+          "evaluation_seconds": 0.001072457991540432
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.2367891535233178,
+          "original_value_bb": 0.6694757872857807,
+          "original_deviation_gains_bb": [
+            3.705524212714219,
+            0.2132762270401649
+          ],
+          "original_nashconv_bb": 3.918800439754384,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003717920044437051,
+          "evaluation_seconds": 0.0011406249832361937
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.06874949166433753,
+          "original_value_bb": 0.6789722227740389,
+          "original_deviation_gains_bb": [
+            3.696027777225961,
+            0.10361807055337446
+          ],
+          "original_nashconv_bb": 3.7996458477793356,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0036052080104127526,
+          "evaluation_seconds": 0.0010640000109560788
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02936193814750898,
+          "original_value_bb": 0.6818999583085503,
+          "original_deviation_gains_bb": [
+            3.6931000416914497,
+            0.07516168004502088
+          ],
+          "original_nashconv_bb": 3.7682617217364704,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.017595749988686293,
+          "evaluation_seconds": 0.0011169589997734874
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013399549829337443,
+          "original_value_bb": 0.6817791106926774,
+          "original_deviation_gains_bb": [
+            3.6932208893073226,
+            0.08568432060829734
+          ],
+          "original_nashconv_bb": 3.77890520991562,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07208124999306165,
+          "evaluation_seconds": 0.001060874987160787
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "abstraction_type": "lossless",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "204b669cf68ffd65fa3fb22bb4ddfd80feb9e4c5c86be4bed499bfdb5122804c",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.01544012501835823,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.7691578798383398,
+          "original_value_bb": -1.2831350390957363,
+          "original_deviation_gains_bb": [
+            0.7782119275052836,
+            0.9909459523330575
+          ],
+          "original_nashconv_bb": 1.7691578798383412,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 5.537501419894397e-05,
+          "evaluation_seconds": 0.0011686669895425439
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.30680066934832584,
+          "original_value_bb": -1.7532874398351757,
+          "original_deviation_gains_bb": [
+            0.14740091812713785,
+            0.15939975122119
+          ],
+          "original_nashconv_bb": 0.30680066934832784,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0004890840209554881,
+          "evaluation_seconds": 0.0012514999834820628
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08960577762408417,
+          "original_value_bb": -1.8652291568913182,
+          "original_deviation_gains_bb": [
+            0.05745522346484466,
+            0.0321505541592364
+          ],
+          "original_nashconv_bb": 0.08960577762408106,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.004877167026279494,
+          "evaluation_seconds": 0.0011404170072637498
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.03721067622835106,
+          "original_value_bb": -1.8713719191956617,
+          "original_deviation_gains_bb": [
+            0.028477614728793732,
+            0.00873306149955333
+          ],
+          "original_nashconv_bb": 0.03721067622834706,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.02394458302296698,
+          "evaluation_seconds": 0.001221915998030454
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01757088770873727,
+          "original_value_bb": -1.8745081300410493,
+          "original_deviation_gains_bb": [
+            0.007111548985954119,
+            0.010459338722791367
+          ],
+          "original_nashconv_bb": 0.017570887708745486,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.09518770803697407,
+          "evaluation_seconds": 0.0011389580031391233
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.30680066934832584,
+            "original_value_bb": -1.7532874398351757,
+            "original_deviation_gains_bb": [
+              0.14740091812713785,
+              0.15939975122119
+            ],
+            "original_nashconv_bb": 0.30680066934832784,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0004890840209554881,
+            "evaluation_seconds": 0.0012514999834820628
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.08960577762408417,
+            "original_value_bb": -1.8652291568913182,
+            "original_deviation_gains_bb": [
+              0.05745522346484466,
+              0.0321505541592364
+            ],
+            "original_nashconv_bb": 0.08960577762408106,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.004877167026279494,
+            "evaluation_seconds": 0.0011404170072637498
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.01757088770873727,
+            "original_value_bb": -1.8745081300410493,
+            "original_deviation_gains_bb": [
+              0.007111548985954119,
+              0.010459338722791367
+            ],
+            "original_nashconv_bb": 0.017570887708745486,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.09518770803697407,
+            "evaluation_seconds": 0.0011389580031391233
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "54da695940d7d3e5bbb4c5bf7382e751cb7cc266915af76ad363c871fa23a01b",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.0011894579802174121,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.3761761549832365,
+          "original_value_bb": -0.9400453168249705,
+          "original_deviation_gains_bb": [
+            0.7372119699285109,
+            1.126988427062073
+          ],
+          "original_nashconv_bb": 1.8642003969905838,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.191702464595437e-05,
+          "evaluation_seconds": 0.0011537920217961073
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.21900187932455983,
+          "original_value_bb": -0.8165835526228072,
+          "original_deviation_gains_bb": [
+            0.5703635849358853,
+            1.1183292491762429
+          ],
+          "original_nashconv_bb": 1.6886928341121283,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0003761670086532831,
+          "evaluation_seconds": 0.0010721670114435256
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.021900187932456405,
+          "original_value_bb": -0.9209397286521177,
+          "original_deviation_gains_bb": [
+            0.8963177318834252,
+            0.9600515515277868
+          ],
+          "original_nashconv_bb": 1.856369283411212,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003658958012238145,
+          "evaluation_seconds": 0.0011345420207362622
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.004380037586476759,
+          "original_value_bb": -0.9341085034795762,
+          "original_deviation_gains_bb": [
+            0.9291841041258376,
+            0.9420897525564051
+          ],
+          "original_nashconv_bb": 1.8712738566822429,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01843466702848673,
+          "evaluation_seconds": 0.0011002089886460453
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.0010950093965753638,
+          "original_value_bb": -0.936648402014385,
+          "original_deviation_gains_bb": [
+            0.9354173021759503,
+            0.9386511619946103
+          ],
+          "original_nashconv_bb": 1.8740684641705605,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07225320901488885,
+          "evaluation_seconds": 0.0011401250085327774
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "c5ebaee3a3a807a6e856d2e290021e5ad948aa90f7e52fb20ffb983827af50bf",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.0019673329952638596,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7911744615492005,
+          "original_value_bb": -1.420021014651491,
+          "original_deviation_gains_bb": [
+            2.513771014651491,
+            0.5174789853485089
+          ],
+          "original_nashconv_bb": 3.03125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.208402242511511e-05,
+          "evaluation_seconds": 0.0010892920254264027
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.07911744615492089,
+          "original_value_bb": -1.8130242031313257,
+          "original_deviation_gains_bb": [
+            2.906774203131323,
+            0.06822579686867414
+          ],
+          "original_nashconv_bb": 2.974999999999997,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00037900000461377203,
+          "evaluation_seconds": 0.001175625016912818
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.007911744615524352,
+          "original_value_bb": -1.8686376413297952,
+          "original_deviation_gains_bb": [
+            2.9623876413297907,
+            0.006987358670205168
+          ],
+          "original_nashconv_bb": 2.969374999999996,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0037026659992989153,
+          "evaluation_seconds": 0.00107758300146088
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.0015823489231161503,
+          "original_value_bb": -1.87372459886181,
+          "original_deviation_gains_bb": [
+            2.96747459886181,
+            0.001400401138190066
+          ],
+          "original_nashconv_bb": 2.968875,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0184095409931615,
+          "evaluation_seconds": 0.0011501249973662198
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.0003955872307741526,
+          "original_value_bb": -1.8746810123996327,
+          "original_deviation_gains_bb": [
+            2.9684310123996327,
+            0.0003502376003672314
+          ],
+          "original_nashconv_bb": 2.96878125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07368879101704806,
+          "evaluation_seconds": 0.0010953750170301646
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "4d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "8s"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "7d"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "3d"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "Ac"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              8,
+              13,
+              9,
+              6
+            ]
+          ],
+          [
+            [
+              5,
+              11,
+              9,
+              7,
+              6,
+              2
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "41b7d8aa3c85bb7051a4b861d0ad2c9f3cd71aeda6511cc5b68e9c44bc165483",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.0006130000110715628,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.47069468867306385,
+          "original_value_bb": -0.9645205489163367,
+          "original_deviation_gains_bb": [
+            2.058270548916337,
+            0.9729794510836633
+          ],
+          "original_nashconv_bb": 3.0312500000000004,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.31249791290611e-05,
+          "evaluation_seconds": 0.0010626669973134995
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.04706946886730645,
+          "original_value_bb": -0.9358373710085872,
+          "original_deviation_gains_bb": [
+            2.029587371008587,
+            0.9454126289914127
+          ],
+          "original_nashconv_bb": 2.9749999999999996,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00037224998231977224,
+          "evaluation_seconds": 0.0011386249971110374
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.0047069468867307895,
+          "original_value_bb": -0.9372900902620283,
+          "original_deviation_gains_bb": [
+            2.031040090262027,
+            0.9383349097379716
+          ],
+          "original_nashconv_bb": 2.9693749999999985,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003597374976379797,
+          "evaluation_seconds": 0.0010657910024747252
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.0009413893773461135,
+          "original_value_bb": -0.9374572421086041,
+          "original_deviation_gains_bb": [
+            2.031207242108604,
+            0.9376677578913958
+          ],
+          "original_nashconv_bb": 2.9688749999999997,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.01794620798318647,
+          "evaluation_seconds": 0.0011418329959269613
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.00023534734433650062,
+          "original_value_bb": -0.9374892741547853,
+          "original_deviation_gains_bb": [
+            2.0312392741547853,
+            0.9375419758452146
+          ],
+          "original_nashconv_bb": 2.96878125,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07119612500537187,
+          "evaluation_seconds": 0.0010425420186948031
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "identity",
+        "abstraction_type": "lossless",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "9f6f33ef08ff2a5b21be5c7fe9b834bc62823490f822f814ce6f0c7f2155e62b",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        64,
+        64
+      ],
+      "matrix_bytes": 32768,
+      "regret_and_average_bytes": 2048,
+      "preprocessing_seconds": 0.01603916598833166,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 2.004514432428904,
+          "original_value_bb": 0.5168756373588085,
+          "original_deviation_gains_bb": [
+            0.7231738149337047,
+            1.2813406174951987
+          ],
+          "original_nashconv_bb": 2.0045144324289033,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 5.408300785347819e-05,
+          "evaluation_seconds": 0.0011642079916782677
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.3067890146314123,
+          "original_value_bb": 0.7765540577243994,
+          "original_deviation_gains_bb": [
+            0.26496957840067226,
+            0.04181943623073958
+          ],
+          "original_nashconv_bb": 0.30678901463141184,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0004895000020042062,
+          "evaluation_seconds": 0.001206125016324222
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.07221024344600468,
+          "original_value_bb": 0.9222836816205426,
+          "original_deviation_gains_bb": [
+            0.05445156895108649,
+            0.017758674494917193
+          ],
+          "original_nashconv_bb": 0.07221024344600369,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.004870292003033683,
+          "evaluation_seconds": 0.0012205420061945915
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02863680545685976,
+          "original_value_bb": 0.9282544591173658,
+          "original_deviation_gains_bb": [
+            0.015012448012310387,
+            0.013624357444548596
+          ],
+          "original_nashconv_bb": 0.028636805456858982,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.024054251000052318,
+          "evaluation_seconds": 0.0011594170064199716
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013163998817381395,
+          "original_value_bb": 0.933978144422162,
+          "original_deviation_gains_bb": [
+            0.01117607361363171,
+            0.001987925203748686
+          ],
+          "original_nashconv_bb": 0.013163998817380396,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0959680850210134,
+          "evaluation_seconds": 0.0012279580114409328
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": {
+            "iteration": 100,
+            "abstract_nashconv_bb": 0.3067890146314123,
+            "original_value_bb": 0.7765540577243994,
+            "original_deviation_gains_bb": [
+              0.26496957840067226,
+              0.04181943623073958
+            ],
+            "original_nashconv_bb": 0.30678901463141184,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0004895000020042062,
+            "evaluation_seconds": 0.001206125016324222
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": {
+            "iteration": 1000,
+            "abstract_nashconv_bb": 0.07221024344600468,
+            "original_value_bb": 0.9222836816205426,
+            "original_deviation_gains_bb": [
+              0.05445156895108649,
+              0.017758674494917193
+            ],
+            "original_nashconv_bb": 0.07221024344600369,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.004870292003033683,
+            "evaluation_seconds": 0.0012205420061945915
+          }
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": {
+            "iteration": 20000,
+            "abstract_nashconv_bb": 0.013163998817381395,
+            "original_value_bb": 0.933978144422162,
+            "original_deviation_gains_bb": [
+              0.01117607361363171,
+              0.001987925203748686
+            ],
+            "original_nashconv_bb": 0.013163998817380396,
+            "zero_reach_abstract_rows_uniform": [
+              0,
+              0
+            ],
+            "missing_original_rows": 0,
+            "solve_seconds": 0.0959680850210134,
+            "evaluation_seconds": 0.0012279580114409328
+          }
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "card",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0b567ce7ee0ec9cade584704b2f105aa4637c6321600a6d9f1f323b632d6bebb",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        16,
+        16
+      ],
+      "matrix_bytes": 2048,
+      "regret_and_average_bytes": 512,
+      "preprocessing_seconds": 0.0012319590023253113,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.62497453454756,
+          "original_value_bb": 0.03202191707080182,
+          "original_deviation_gains_bb": [
+            0.9924233380680625,
+            0.6325511964794972
+          ],
+          "original_nashconv_bb": 1.6249745345475597,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.1166989831253886e-05,
+          "evaluation_seconds": 0.0010641670087352395
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.32949959594403616,
+          "original_value_bb": 0.5591515720156489,
+          "original_deviation_gains_bb": [
+            1.0978888056689815,
+            0.14368801243323714
+          ],
+          "original_nashconv_bb": 1.2415768181022186,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00037291698390617967,
+          "evaluation_seconds": 0.001146957976743579
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.08165447893683653,
+          "original_value_bb": 0.6698106729499564,
+          "original_deviation_gains_bb": [
+            1.564409998453623,
+            0.11938932609404684
+          ],
+          "original_nashconv_bb": 1.68379932454767,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.0035849999694619328,
+          "evaluation_seconds": 0.0010632080084178597
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.034408857769296475,
+          "original_value_bb": 0.6768323866116643,
+          "original_deviation_gains_bb": [
+            1.4402164510115532,
+            0.09071982028191194
+          ],
+          "original_nashconv_bb": 1.530936271293465,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018195082957390696,
+          "evaluation_seconds": 0.001171625015558675
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01597923141442359,
+          "original_value_bb": 0.6812462388899905,
+          "original_deviation_gains_bb": [
+            1.5414713557211799,
+            0.09091953306560985
+          ],
+          "original_nashconv_bb": 1.6323908887867897,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07250862495857291,
+          "evaluation_seconds": 0.001103166985558346
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "abstraction": "action",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "badb0f3d980a89d9cd957b98329b026a80248257fe79ea0ae825134ecbbc5f43",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        3,
+        3
+      ],
+      "abstract_pure_plan_counts": [
+        8,
+        64
+      ],
+      "matrix_bytes": 4096,
+      "regret_and_average_bytes": 1152,
+      "preprocessing_seconds": 0.002069749985821545,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 1.013541708382667,
+          "original_value_bb": 0.4402884111034675,
+          "original_deviation_gains_bb": [
+            3.9347115888965325,
+            0.35982838373541515
+          ],
+          "original_nashconv_bb": 4.294539972631948,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.3208012357354164e-05,
+          "evaluation_seconds": 0.0011594590032473207
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.17923599636439957,
+          "original_value_bb": 0.9047633542012256,
+          "original_deviation_gains_bb": [
+            3.4702366457987743,
+            0.014267544888793116
+          ],
+          "original_nashconv_bb": 3.4845041906875673,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00038250003126449883,
+          "evaluation_seconds": 0.001090167002985254
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.05651057270743187,
+          "original_value_bb": 0.9350820566431133,
+          "original_deviation_gains_bb": [
+            3.4399179433568876,
+            0.015647425790684455
+          ],
+          "original_nashconv_bb": 3.455565369147572,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003743542038137093,
+          "evaluation_seconds": 0.001185375003842637
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02421114425426718,
+          "original_value_bb": 0.9368743397614097,
+          "original_deviation_gains_bb": [
+            3.4381256602385912,
+            0.002319837943123293
+          ],
+          "original_nashconv_bb": 3.4404454981817145,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018495084019377828,
+          "evaluation_seconds": 0.0010809160012286156
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.01251216543641942,
+          "original_value_bb": 0.9373263235619838,
+          "original_deviation_gains_bb": [
+            3.437673676438016,
+            0.0016881138633875192
+          ],
+          "original_nashconv_bb": 3.4393617903014038,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07475683401571587,
+          "evaluation_seconds": 0.0011714579886756837
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "Ks",
+          "9d",
+          "6d",
+          "2d",
+          "3s"
+        ],
+        "hands": [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h",
+              "7h",
+              "4d"
+            ],
+            [
+              "Kd",
+              "Ad",
+              "Qd",
+              "Jc",
+              "8s",
+              "7d"
+            ],
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c",
+              "3d",
+              "Ac"
+            ]
+          ],
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc",
+              "5h",
+              "Ts"
+            ],
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td",
+              "9s",
+              "6s"
+            ],
+            [
+              "3c",
+              "4h",
+              "7s",
+              "8h",
+              "7c",
+              "2s"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              3,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              13,
+              9,
+              6,
+              2
+            ],
+            [
+              1,
+              3,
+              14,
+              13,
+              9
+            ]
+          ],
+          [
+            [
+              1,
+              10,
+              13,
+              9,
+              6
+            ],
+            [
+              5,
+              14,
+              12,
+              9,
+              6,
+              2
+            ],
+            [
+              2,
+              3,
+              2,
+              13
+            ]
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "abstraction": "combined",
+        "abstraction_type": "lossy",
+        "evaluator": {
+          "omaha_rank_sha256": "86ea54de944c95c48754e52650e8b320ae1351dd65303ac5d3584208e9fece33",
+          "rank5_module_sha256": "b2465851925855dbcd39dae468a27c10da5ccb9d1cb1324a2a7b589c2985b906"
+        },
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "00333f65ad9bc1981612d5b76ecaa0f815beae7d6930baae9cbf96ccce81fb0d",
+      "legal_pairs": 7,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "abstract_pure_plan_counts": [
+        4,
+        16
+      ],
+      "matrix_bytes": 512,
+      "regret_and_average_bytes": 320,
+      "preprocessing_seconds": 0.0005746250099036843,
+      "checkpoints": [
+        {
+          "iteration": 10,
+          "abstract_nashconv_bb": 0.7973247474681449,
+          "original_value_bb": 0.423144078792554,
+          "original_deviation_gains_bb": [
+            3.951855921207446,
+            0.10903892727344089
+          ],
+          "original_nashconv_bb": 4.060894848480887,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 4.2917003156617284e-05,
+          "evaluation_seconds": 0.0010680419800337404
+        },
+        {
+          "iteration": 100,
+          "abstract_nashconv_bb": 0.2367891535233178,
+          "original_value_bb": 0.6694757872857807,
+          "original_deviation_gains_bb": [
+            3.705524212714219,
+            0.2132762270401649
+          ],
+          "original_nashconv_bb": 3.918800439754384,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.00037887500366196036,
+          "evaluation_seconds": 0.0011464160052128136
+        },
+        {
+          "iteration": 1000,
+          "abstract_nashconv_bb": 0.06874949166433753,
+          "original_value_bb": 0.6789722227740389,
+          "original_deviation_gains_bb": [
+            3.696027777225961,
+            0.10361807055337446
+          ],
+          "original_nashconv_bb": 3.7996458477793356,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.003720333013916388,
+          "evaluation_seconds": 0.0010903330112341791
+        },
+        {
+          "iteration": 5000,
+          "abstract_nashconv_bb": 0.02936193814750898,
+          "original_value_bb": 0.6818999583085503,
+          "original_deviation_gains_bb": [
+            3.6931000416914497,
+            0.07516168004502088
+          ],
+          "original_nashconv_bb": 3.7682617217364704,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.018231708003440872,
+          "evaluation_seconds": 0.0011473750055301934
+        },
+        {
+          "iteration": 20000,
+          "abstract_nashconv_bb": 0.013399549829337443,
+          "original_value_bb": 0.6817791106926774,
+          "original_deviation_gains_bb": [
+            3.6932208893073226,
+            0.08568432060829734
+          ],
+          "original_nashconv_bb": 3.77890520991562,
+          "zero_reach_abstract_rows_uniform": [
+            0,
+            0
+          ],
+          "missing_original_rows": 0,
+          "solve_seconds": 0.07207920801010914,
+          "evaluation_seconds": 0.0010588750010356307
+        }
+      ],
+      "targets": [
+        {
+          "target_original_nashconv_bb": 0.5,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.1,
+          "first_observed": null
+        },
+        {
+          "target_original_nashconv_bb": 0.02,
+          "first_observed": null
+        }
+      ]
+    }
+  ],
+  "matched_comparisons": [
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 4,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 5,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.5,
+      "status": "matched",
+      "candidate_iteration": 100,
+      "reference_iteration": 100,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.1,
+      "status": "matched",
+      "candidate_iteration": 1000,
+      "reference_iteration": 1000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "identity",
+      "target_original_nashconv_bb": 0.02,
+      "status": "matched",
+      "candidate_iteration": 20000,
+      "reference_iteration": 20000,
+      "solve_speedup": 1.0,
+      "preprocessing_plus_solve_speedup": 1.0
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "card",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "action",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.5,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 100,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.1,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 1000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    },
+    {
+      "hole_cards": 6,
+      "abstraction": "combined",
+      "target_original_nashconv_bb": 0.02,
+      "status": "target_not_observed",
+      "candidate_iteration": null,
+      "reference_iteration": 20000,
+      "solve_speedup": null,
+      "preprocessing_plus_solve_speedup": null
+    }
+  ]
+}

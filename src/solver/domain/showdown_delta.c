@@ -310,8 +310,8 @@ pe_solver_status_t pe_showdown_delta_create(
     return PE_SOLVER_OK;
 }
 
-pe_solver_status_t pe_showdown_delta_update(
-    pe_showdown_delta_t *state, const double *new_opponent_reach)
+static pe_solver_status_t update_reach(
+    pe_showdown_delta_t *state, const double *new_opponent_reach, int force_rebuild)
 {
     double *next_share = NULL;
     double *next_mass = NULL;
@@ -339,8 +339,9 @@ pe_solver_status_t pe_showdown_delta_update(
             ++changed_count;
     }
     total_changed_count = changed_count;
-    rebuild = (double)changed_count / (double)state->opponent_count >
-              state->max_incremental_fraction;
+    rebuild = force_rebuild ||
+              (double)changed_count / (double)state->opponent_count >
+                  state->max_incremental_fraction;
     if (add_array_bytes(&update_transient_bytes, state->hero_count,
                         4u * sizeof(double)) != 0 ||
         add_array_bytes(&update_transient_bytes, state->opponent_count,
@@ -508,6 +509,19 @@ pe_solver_status_t pe_showdown_delta_update(
     free(next_mass);
     free(next_share);
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_showdown_delta_update(
+    pe_showdown_delta_t *state, const double *new_opponent_reach)
+{
+    return update_reach(state, new_opponent_reach, 0);
+}
+
+pe_solver_status_t pe_showdown_delta_rebuild(pe_showdown_delta_t *state)
+{
+    if (!state)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return update_reach(state, state->opponent_reach, 1);
 }
 
 pe_solver_status_t pe_showdown_delta_snapshot(

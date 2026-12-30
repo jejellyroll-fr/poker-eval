@@ -3,9 +3,17 @@ from fractions import Fraction as F
 import unittest
 
 from .kuhn_campaign import KEYS, counterfactual, global_gap, load_scheduler, run, snapshot_for
+from .kuhn_ablations import summarize
 
 
 class KuhnCampaignTests(unittest.TestCase):
+    def test_summary_preserves_censoring(self):
+        row = {"total_seconds": 4, "seconds": {"certification": 1, "scheduling": 2},
+               "best_nashconv": "1/10", "targets": {"1/10": {"first_checkpoint": {"seconds": 3}}}}
+        censored = {**row, "targets": {"1/10": {"first_checkpoint": None}}}
+        self.assertEqual(summarize([row, censored])["targets"]["1/10"],
+                         {"hits": 1, "runs": 2, "median_seconds": None})
+
     def test_exact_oracle_controls(self):
         uniform = dict.fromkeys(KEYS, F(1, 2))
         self.assertEqual(global_gap(uniform), F(11, 12))
@@ -43,6 +51,16 @@ class KuhnCampaignTests(unittest.TestCase):
         self.assertEqual(stopped["termination"], "time_budget")
         self.assertEqual(stopped["iterations_completed"], 1)
         self.assertIsNotNone(stopped["best_policy"])
+        for options in ({"priority_model": "flat"}, {"priority_model": "inverted"},
+                        {"minimum_visits": 3}, {"max_wait_epochs": 2}, {"interval": 1}):
+            result = run(lib, "scheduled", rounds=12, **options)
+            policy = {(r["player"], r["card"], r["history"]): F(r["bet_probability"])
+                      for r in result["best_policy"]}
+            self.assertEqual(global_gap(policy), F(result["best_nashconv"]))
+            self.assertTrue(all(result["visits"]))
+        for options in ({"priority_model": "bad"}, {"minimum_visits": 0}, {"max_wait_epochs": 0}):
+            with self.assertRaises(ValueError):
+                run(lib, "scheduled", **options)
 
 
 if __name__ == "__main__":

@@ -34,6 +34,49 @@ static int g_failures = 0;
         }                                                               \
     } while (0)
 
+static void test_adaptive_usage(void)
+{
+    pe_storage_t *s = pe_storage_create_adaptive(8, 1e-6);
+    pe_storage_t *plain = pe_storage_create(8);
+    pe_storage_adaptive_usage_t usage;
+    pe_infoset_id_t id;
+    double *values;
+    CHECK(s && plain, "storage creation failed");
+    if (!s || !plain) goto done;
+    CHECK(pe_storage_adaptive_usage(NULL, &usage) == -1 &&
+          pe_storage_adaptive_usage(s, NULL) == -1 &&
+          pe_storage_adaptive_usage(plain, &usage) == -1,
+          "invalid usage query accepted");
+    CHECK(pe_storage_adaptive_usage(s, &usage) == 0 &&
+          usage.controller_bytes == 0 && usage.f64_commits == 0,
+          "empty usage is not zero");
+    id = pe_storage_resolve(s, 42, 2, 1, PE_STREET_UNKNOWN);
+    values = pe_storage_values(s, id, PE_VALUES_REGRET);
+    CHECK(values != NULL, "adaptive values unavailable");
+    if (!values) goto done;
+    values[0] = 1.;
+    values[1] = 2.;
+    CHECK(pe_storage_drop_recomputable(s, 0) == 0, "flush failed");
+    CHECK(pe_storage_adaptive_usage(s, &usage) == 0 &&
+          usage.fixed16_commits + usage.f32_commits + usage.f64_commits == 1 &&
+          usage.f64_commits == 0 && usage.f64_fallbacks == 0 &&
+          usage.controller_bytes == 8 * sizeof(pe_adaptive_precision_block_t),
+          "first commit or controller capacity missing");
+    values = pe_storage_values(s, id, PE_VALUES_REGRET);
+    CHECK(values != NULL, "rematerialization failed");
+    if (!values) goto done;
+    values[0] = 1.;
+    values[1] = 1. + 1e-12;
+    CHECK(pe_storage_drop_recomputable(s, 0) == 0, "second flush failed");
+    CHECK(pe_storage_adaptive_usage(s, &usage) == 0 &&
+          usage.fixed16_commits + usage.f32_commits + usage.f64_commits == 2 &&
+          usage.f64_commits == 1 && usage.f64_fallbacks == 1,
+          "F64 fallback was not counted");
+done:
+    if (s) pe_storage_destroy(s);
+    if (plain) pe_storage_destroy(plain);
+}
+
 /* The report must be internally consistent: the categories add up to the
  * total, the total equals bytes(), and the derived figures follow. */
 static void check_consistency(const pe_storage_t *s,
@@ -445,6 +488,7 @@ static void test_tier_creation_validation(void)
 
 int main(void)
 {
+    test_adaptive_usage();
     test_null_and_empty();
     test_counts_and_categories();
     test_precision_scales_the_report();
