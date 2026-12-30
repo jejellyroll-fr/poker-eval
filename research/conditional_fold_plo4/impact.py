@@ -4,6 +4,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 from hashlib import sha256
 import json
+from math import isclose
 from pathlib import Path
 import tempfile
 
@@ -51,19 +52,29 @@ def impact(evaluator):
                           "baseline_root_reach": reaches[name], "candidate_root_reach": reaches[name],
                           "opportunity_mass": 1., "source_ids": list(evidence)}
                          for name, _ in models]
-            campaign = {"schema": "pe-population-root-impact-campaign/v1",
-                        "campaign_id": f"conditional-fold-row-{index}",
-                        "context_sha256": digest(context), "legal_actions_sha256": digest(ACTIONS),
-                        "uncertainty_multiplier": 1., "actions": ACTIONS,
-                        "baseline_policy": policy(baseline[row.key]),
-                        "candidate_policy": policy(candidate[row.key]),
-                        "sources": sources, "scenarios": scenarios}
-            path = root / f"{index}.json"
-            path.write_text(json.dumps(campaign))
-            report = run_campaign(path, evaluator)
-            for (name, _), result in zip(models, report["scenarios"]):
-                totals[name]["baseline"] += result["baseline_root_ev"]
-                totals[name]["candidate"] += result["candidate_root_ev"]
+            for (name, group), scenario in zip(models, scenarios):
+                campaign = {"schema": "pe-population-root-impact-campaign/v1",
+                            "campaign_id": f"conditional-fold-row-{index}-{name}",
+                            "context_sha256": digest(context), "legal_actions_sha256": digest(ACTIONS),
+                            "uncertainty_multiplier": 1., "actions": ACTIONS,
+                            "baseline_policy": policy(baseline[row.key]),
+                            "candidate_policy": policy(candidate[row.key]),
+                            "sources": sources, "scenarios": [scenario]}
+                path = root / f"{index}-{name}.json"
+                path.write_text(json.dumps(campaign))
+                report = run_campaign(path, evaluator)
+                reach = group[index].weight / sum(r.weight for r in group)
+                for label, probabilities in (("baseline", baseline[row.key]),
+                                             ("candidate", candidate[row.key])):
+                    native = report[label]["nominal_root_ev"]
+                    expected = reach * sum(p * q for p, q in zip(probabilities, row.values))
+                    if not isclose(native, float(expected), rel_tol=0., abs_tol=1e-9):
+                        raise ArithmeticError("#558 and exact witness replay disagree")
+                    totals[name][label] += native
+                if not isclose(report["nominal_delta_root_ev"],
+                               report["candidate"]["nominal_root_ev"] -
+                               report["baseline"]["nominal_root_ev"], rel_tol=0., abs_tol=1e-9):
+                    raise ArithmeticError("#558 paired delta mismatch")
     for name, group in models:
         expected = (evaluate(group, baseline)[0], evaluate(group, candidate)[0])
         result = totals[name]

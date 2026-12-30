@@ -3,10 +3,12 @@ from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from research.conditional_fold_plo4.oracle import BOARDS, evaluate, fixture
 from research.conditional_fold_plo4.profile_comparison import compare
 from research.conditional_fold_plo4.impact import impact
+from research.population_calibration.root_impact_campaign import run_campaign
 
 
 class ProfileComparisonTests(unittest.TestCase):
@@ -33,3 +35,15 @@ class ProfileComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(result["nominal"]["paired_delta_bb"], 6)
         self.assertAlmostEqual(result["shifted"]["paired_delta_bb"], float(F(-18, 17)))
         self.assertEqual(result["shifted"]["candidate_fold_rate"], "16/17")
+
+    @unittest.skipUnless(os.environ.get("PE_POPULATION_ROBUST"), "native #558 evaluator not supplied")
+    def test_native_regression_is_detected(self):
+        def incorrect_native_result(path, evaluator):
+            report = run_campaign(path, evaluator)
+            report["baseline"]["nominal_root_ev"] += 1
+            return report
+
+        with patch("research.conditional_fold_plo4.impact.run_campaign",
+                   side_effect=incorrect_native_result):
+            with self.assertRaisesRegex(ArithmeticError, "exact witness replay disagree"):
+                impact(Path(os.environ["PE_POPULATION_ROBUST"]))
