@@ -28,8 +28,15 @@ The benchmark uses dense matrices and is a research solver, with no
 claim of production solver performance. HS-PCFR+ and PDCFR+ are
 unimplemented here. The conservative matrix allocation estimate is
 40 n² bytes. Runs over 512 MiB are refused before matrix construction.
-The 10k, 25k and 40k sizes are therefore unmeasured. Peak RSS includes
-Python, fixture generation and all matrix temporaries.
+The 10k, 25k and 40k sizes are therefore unmeasured. Each measured
+case and method runs in a fresh process. Its peak RSS includes Python,
+matrix construction and temporary allocations. The parent process peak is
+reported separately. Persistent array sizes, information-set counts,
+float precision and dense matrix-vector operation counts are recorded.
+Terminal payoffs are precomputed, so no terminal evaluator runs during
+the solve. Runs deliberately stop at the fixed horizon even if a target
+was reached earlier. Exploitability is also reported in mbb/game.
+HS-DCFR(15) and HS-DCFR(30) are unimplemented in this prototype.
 
 ## Reproduce
 

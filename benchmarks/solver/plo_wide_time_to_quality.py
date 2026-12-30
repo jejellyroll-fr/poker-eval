@@ -9,6 +9,7 @@ import ctypes as C
 import gzip
 import hashlib
 import itertools
+import multiprocessing
 import json
 import os
 import platform
@@ -120,8 +121,10 @@ def quality(j, m, p):
     ip_fold = -5*(j.T @ (1-x))
     ip_call = -3*(m.T @ (1-x))
     br1 = float((np.maximum(ip_check, ip_bet) + np.maximum(ip_fold, ip_call)).sum())
+    exploitability = max(0., (br0+br1)/2)
     return {"oop_ev_bb": root, "unilateral_gains_bb": [max(0., br0-root), max(0., br1+root)],
-            "exploitability_bb": max(0., (br0+br1)/2)}
+            "exploitability_bb": exploitability,
+            "exploitability_mbb_per_game": 1000 * exploitability}
 
 
 def solve(j, m, method, checkpoints=CHECKPOINTS):
@@ -161,14 +164,21 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
             q = quality(j, m, avg)
             verify_seconds += time.perf_counter()-start
             records.append({"iteration": t, "solve_seconds": solve_seconds,
-                            "verification_seconds": verify_seconds, **q})
+                            "verification_seconds": verify_seconds,
+                            "dense_matvecs": 12*t + 11*(len(records)+1), **q})
     targets = {}
     for target in TARGETS:
         hit = next((r for r in records if r["exploitability_bb"] <= 10*target), None)
         targets[str(target)] = None if hit is None else {
             "iteration": hit["iteration"], "solve_seconds": hit["solve_seconds"],
             "verification_seconds": hit["verification_seconds"]}
-    return {"checkpoints": records, "targets_pot_fraction": targets}
+    return {"checkpoints": records, "targets_pot_fraction": targets,
+            "stopping_reason": "fixed_horizon", "precision": "float64",
+            "infosets": 4*n, "iterations": max(checkpoints),
+            "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
+                              "averages": sum(a.nbytes for a in averages),
+                              "regrets": sum(r.nbytes for r in regrets)},
+            "terminal_evaluations_during_solve": 0}
 
 
 def summarize(runs):
@@ -187,6 +197,46 @@ def summarize(runs):
                     h["solve_seconds"] + h["verification_seconds"] for h in reached]),
                 "iterations": [h["iteration"] for h in reached]})
     return result
+
+
+def _case_worker(pipe, library, data, n, method, checkpoints, repeats):
+    try:
+        import resource
+        start = time.perf_counter()
+        j, m, meta = matrices(bind_rank(library), data, n)
+        setup = time.perf_counter() - start
+        runs = [solve(j, m, method, checkpoints) for _ in range(repeats)]
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        pipe.send((True, dict(meta=meta, setup_seconds=setup, runs=runs,
+                              peak_rss_bytes=int(peak if sys.platform == "darwin" else peak * 1024))))
+    except Exception as exc:
+        pipe.send((False, repr(exc)))
+    finally:
+        pipe.close()
+
+
+def isolated_case(library, data, n, method, checkpoints, repeats):
+    """Measure each size/board/method in a fresh process for attributable RSS."""
+    ctx = multiprocessing.get_context("spawn")
+    receive, send = ctx.Pipe(duplex=False)
+    process = ctx.Process(target=_case_worker,
+                          args=(send, str(library), data, n, method, checkpoints, repeats))
+    process.start()
+    send.close()
+    try:
+        ok, result = receive.recv()
+    finally:
+        receive.close()
+        process.join()
+    if not ok or process.exitcode:
+        raise RuntimeError(f"case worker failed: {result}")
+    return result
+
+
+def write_fixture(path, payload):
+    with path.open("xb") as f:
+        with gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as z:
+            z.write(payload)
 
 
 def main():
@@ -218,24 +268,24 @@ def main():
             if estimated > MEMORY_BUDGET:
                 cases.append({**case, "status": "unsupported_memory_budget"})
                 continue
-            start = time.perf_counter()
-            j, m, meta = matrices(lib, data, n)
-            setup = time.perf_counter()-start
-            runs = {method: [] for method in METHODS}
-            for repeat in range(args.repeats):
-                for method in METHODS[::1 if repeat % 2 == 0 else -1]:
-                    runs[method].append(solve(j, m, method, checkpoints))
-            cases.append({**case, **meta, "status": "measured", "setup_seconds": setup,
+            measured = {method: isolated_case(args.rank_library.resolve(), data, n, method,
+                                               checkpoints, args.repeats) for method in METHODS}
+            meta = measured[METHODS[0]]["meta"]
+            runs = {method: row["runs"] for method, row in measured.items()}
+            cases.append({**case, **meta, "status": "measured",
+                          "method_resources": {method: {
+                              "setup_seconds": row["setup_seconds"],
+                              "peak_rss_bytes": row["peak_rss_bytes"]}
+                              for method, row in measured.items()},
                           "methods": runs, "target_summaries": {
                               method: summarize(rows) for method, rows in runs.items()},
                           "unsupported_methods": {
+                              "hs-dcfr-15": "schedule not implemented in this research solver",
+                              "hs-dcfr-30": "schedule not implemented in this research solver",
                               "hs-pcfr+-30": "not implemented in this research solver",
                               "pdcfr+": "not implemented in this research solver"}})
-            del j, m
     payload = json.dumps(fixtures, separators=(",", ":"), sort_keys=True).encode()
-    with args.fixtures.open("xb") as f:
-        with gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as z:
-            z.write(payload)
+    write_fixture(args.fixtures, payload)
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report = {"schema": "plo-wide-time-to-quality/v1", "platform": platform.platform(),
               "python": platform.python_version(), "numpy": np.__version__, "blas_threads": 1,
@@ -245,7 +295,8 @@ def main():
               "memory_budget_bytes": MEMORY_BUDGET, "repeats": args.repeats,
               "checkpoints": checkpoints,
               "max_materialized_combos": materialized,
-              "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+              "metric": "NashConv/2 in BB; mbb/game = BB * 1000; target fraction of initial 10 BB pot",
+              "memory_scope": "method_resources peak RSS per isolated case/method; includes Python and setup",
               "scope": "finite dense matrix research solver; simultaneous updates",
               "cases": cases}
     with args.output.open("x") as out:

@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from research.sequence_form.plo_reference import omaha_high_rank
 from plo_wide_time_to_quality import (BOARDS, SUITS, RANKS, bind_rank, board_cards,
-                                      fixture, mask, matrices, quality, ranks, solve)
+                                      fixture, mask, matrices, quality, ranks, solve,
+                                      isolated_case, write_fixture)
 
 
 def cards(bits):
@@ -17,6 +19,13 @@ def cards(bits):
 
 
 class WideQualityTests(unittest.TestCase):
+    def test_fixture_archive_is_independent_of_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "first.gz", Path(tmp) / "second.gz"
+            write_fixture(a, b"fixture")
+            write_fixture(b, b"fixture")
+            self.assertEqual(a.read_bytes(), b.read_bytes())
+
     def test_quality_against_pure_policy_enumeration(self):
         j = np.array([[.10, .20, 0], [.05, 0, .15], [0, .30, .20]])
         m = 5*j*np.array([[1, 0, 0], [-1, 0, 1], [0, -1, 1]])
@@ -49,6 +58,19 @@ class WideQualityTests(unittest.TestCase):
             result = solve(j, m, method, (8, 32, 128))
             self.assertLess(result["checkpoints"][-1]["exploitability_bb"],
                             result["checkpoints"][0]["exploitability_bb"])
+            self.assertEqual(result["stopping_reason"], "fixed_horizon")
+            self.assertEqual(result["infosets"], 12)
+            self.assertEqual(result["storage_bytes"]["joint"], j.nbytes)
+            self.assertEqual(result["checkpoints"][-1]["exploitability_mbb_per_game"],
+                             1000 * result["checkpoints"][-1]["exploitability_bb"])
+
+    @unittest.skipUnless(os.environ.get("PLO_WIDE_RANK_LIBRARY"), "rank library not provided")
+    def test_isolated_case_reports_memory(self):
+        library = Path(os.environ["PLO_WIDE_RANK_LIBRARY"]).resolve()
+        data = fixture(BOARDS[0], 5, 12)
+        result = isolated_case(library, data, 12, "dcfr", (2, 4), 1)
+        self.assertGreater(result["peak_rss_bytes"], 0)
+        self.assertEqual(result["runs"][0]["iterations"], 4)
 
     @unittest.skipUnless(os.environ.get("PLO_WIDE_RANK_LIBRARY"), "rank library not provided")
     def test_independent_omaha_ranks_and_pair_values(self):
