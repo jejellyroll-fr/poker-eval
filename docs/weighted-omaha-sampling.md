@@ -46,3 +46,7 @@ python tests/test_python_bounded_omaha.py
 The tests compare three seeds against independent exact turn enumeration for
 all six variants, including blocked weighted ranges and low splits. The
 existing exact and range APIs remain unchanged.
+
+The [FPDB comparison](../benchmarks/equity/fpdb_bounded.md) measures the
+pinned consumer against the opt-in route and records the result-contract
+differences.
