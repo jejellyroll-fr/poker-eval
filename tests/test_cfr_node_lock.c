@@ -186,6 +186,20 @@ int main(void)
     cfr_storage_destroy(storage2);
     remove(cp);
 
+    /* A mixed lock is enforced by the actual solver, including export. */
+    {
+        const double mix[2] = {0.38, 0.62};
+        cfr_storage_t *mixed = cfr_storage_create();
+        CHECK(mixed != NULL, "create mixed storage");
+        CHECK(cfr_storage_set_locked_strategy(mixed, root_key, mix, 2) == 0,
+              "set mixed lock");
+        CHECK(solve_locked(mixed, 300, NULL) == 0, "solve mixed lock");
+        cfr_storage_get_avg_strategy(mixed, root_key, 2, avg);
+        CHECK(fabs(avg[0] - 0.38) < 1e-9 && fabs(avg[1] - 0.62) < 1e-9,
+              "mixed lock was not applied");
+        cfr_storage_destroy(mixed);
+    }
+
     cfr_storage_destroy(storage);
     printf(" PASSED\n");
     return 0;
