@@ -15,6 +15,33 @@ must establish these conditions and retain the blueprint outside the
 subgame. A reported margin compares profile values and alone does not certify
 whole-game exploitability.
 
+## Bounded PLO4 river replacement
+
+Run the exact offline control and its independent pure-response tests with
+
+```sh
+python3 -m research.cd_cfr.plo4_safe_boundary
+python3 -m unittest research.cd_cfr.test_plo4_safe_boundary
+```
+
+The fixed single-bet river tree allows only P0's response after check/bet to
+change. For each P1 hand, the bound uses the joint private-deal probability
+times P0's check probability. P1's own bet probability is excluded from that
+counterfactual reach, including when P1 never bets in the blueprint. The LP
+maximizes P0's value against the frozen P1 policy while capping each P1 hand's
+bet-branch value at its blueprint value. Zero counterfactual mass is skipped.
+
+P1's alternative check and all other policies remain unchanged. Consequently
+the bound prevents an increase in P1's whole-game best-response value in this
+finite tree. P0's best-response value is unchanged because P1 is fixed.
+The test enumerates pure responses independently and checks the full-game
+NashConv. A deliberately relaxed boundary can increase that gap. The slack
+is a conditional value per P1 hand, multiplied by its counterfactual mass.
+
+This control does not implement a general CFR-D decomposition or a turn solve.
+Its guarantee depends on the complete fixed tree, exact weights and values,
+and the unchanged policies outside the replaced response.
+
 ## Chance and reach
 
 The blueprint walk now includes normalized chance reach when aggregating
