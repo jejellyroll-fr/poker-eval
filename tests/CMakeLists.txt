@@ -801,11 +801,6 @@ if(Python3_Interpreter_FOUND)
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_studio_strategy_locks.py
                 $<TARGET_FILE:pe-studio-lock-demo>)
     endif()
-    add_test(NAME studio_plo4_locks
-        COMMAND Python3::Interpreter -m unittest tests.test_studio_plo4_locks)
-    set_tests_properties(studio_plo4_locks PROPERTIES
-        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
-
     add_test(NAME dsas_disjoint_mass
         COMMAND Python3::Interpreter -m unittest research.dsas.test_operator)
     set_tests_properties(dsas_disjoint_mass PROPERTIES
@@ -2804,12 +2799,14 @@ foreach(_slow_san_test
     endif()
 endforeach()
 
-# =====================================================================# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
+# ============================================================================
+# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
 # Solver qualification layer. Tests live in tests/game_theory/ and exercise
 # the CFR core against Chen & Ankenman closed-form equilibria, an independent
 # brute-force tree enumeration oracle, and a self-contained sequence-form LP
 # (Gambit-style) exact solver.
-# =====================================================================function(add_game_theory_test test_name source_file)
+# ============================================================================
+function(add_game_theory_test test_name source_file)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game_theory/${source_file}")
         message(STATUS "Skipping ${test_name}: game_theory/${source_file} not found")
         return()

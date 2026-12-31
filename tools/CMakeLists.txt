@@ -265,3 +265,32 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
             PE_STUDIO_LOCK_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_strategy_locks.py"
             PE_STUDIO_LOCK_SOLVER="$<TARGET_FILE:pe-studio-lock-demo>"
             PE_STUDIO_BOARD_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_board_studies.py")
+        target_compile_options(poker-eval-studio PRIVATE
+            -Wno-error -Wno-cast-qual -Wno-undef)
+        target_link_libraries(poker-eval-studio PRIVATE
+            poker_eval_modular
+            ${PE_NAPPGUI_LIBS})
+        if(WIN32)
+            target_link_libraries(poker-eval-studio PRIVATE
+                shell32 ws2_32 gdiplus shlwapi comctl32 uxtheme)
+        elseif(APPLE)
+            target_link_libraries(poker-eval-studio PRIVATE
+                "-framework Cocoa"
+                "-framework WebKit"
+                "-framework UniformTypeIdentifiers")
+        elseif(UNIX)
+            find_package(Threads REQUIRED)
+            target_link_libraries(poker-eval-studio PRIVATE
+                Threads::Threads ${CMAKE_DL_LIBS} m)
+            find_package(PkgConfig REQUIRED)
+            pkg_check_modules(PE_GTK3 REQUIRED gtk+-3.0)
+            target_include_directories(poker-eval-studio PRIVATE ${PE_GTK3_INCLUDE_DIRS})
+            target_link_directories(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARY_DIRS})
+            target_link_libraries(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARIES})
+        endif()
+    else()
+        message(WARNING "PE_NAPPGUI_ROOT does not expose the expected NAppGUI targets; poker-eval-studio will not be built.")
+    endif()
+else()
+    message(STATUS "NAppGUI not configured: poker-eval-studio is disabled (set PE_NAPPGUI_ROOT to enable it).")
+endif()
