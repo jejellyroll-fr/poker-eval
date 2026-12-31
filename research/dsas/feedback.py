@@ -45,11 +45,30 @@ def policies(ranges, nodes, policy):
             raise ValueError("invalid action probabilities")
 
 
-def feedback(ranges, policy, board=0, cap=1000000):
+def exact_inputs(ranges, policy):
+    """Preserve the exact binary value of floats and normalize each action mix."""
+    ranges = [[replace(h, weight=F(h.weight)) for h in hands] for hands in ranges]
+    normalized = {}
+    for key, mix in policy.items():
+        values = tuple(F(x) for x in mix)
+        total = sum(values)
+        normalized[key] = tuple(x/total for x in values)
+    return ranges, normalized
+
+
+def feedback(ranges, policy, board=0, cap=1000000, work_limit=1000000):
     """Return normalized chance/opponent-weighted action values and regrets."""
     validate(ranges, board)
     nodes, leaves = tree()
     policies(ranges, nodes, policy)
+    if type(work_limit) is not int or work_limit < 1:
+        raise ValueError("positive work limit required")
+    # Upper bound on hero/leaf sparse calls, independent of support density.
+    work = sum(len(ranges[p]) * sum(leaf[:len(hist)] == hist for leaf in leaves)
+               for hist, p in nodes.items())
+    if work > work_limit:
+        raise ValueError("feedback exceeds work limit")
+    ranges, policy = exact_inputs(ranges, policy)
     mass, _ = sparse(ranges, board, cap=cap)
     normalizer = sum(h.weight * row[0] for h, row in zip(ranges[0], mass))
     if normalizer <= 0:
@@ -83,6 +102,8 @@ def feedback(ranges, policy, board=0, cap=1000000):
                                  pot=3+sum(paid) if active[hero] else 0,
                                  invested=1+paid[hero], cap=cap)
                 values[i][action] += h.weight * rows[0][2]
+                # Each forced action has one unit of reach across its continuations.
+                # The two actions share that reach equally in this leaf sum.
                 reaches[i] += F(1, 2) * h.weight * rows[0][0]
         for h, u, reach in zip(ranges[hero], values, reaches):
             u = [x/normalizer for x in u]
@@ -98,6 +119,7 @@ def exhaustive(ranges, policy, board=0):
     validate(ranges, board)
     nodes, leaves = tree()
     policies(ranges, nodes, policy)
+    ranges, policy = exact_inputs(ranges, policy)
     out = {(p, h.mask, hist): [0, 0, 0] for hist, p in nodes.items() for h in ranges[p]}
     total = 0
     for deal in product(*ranges):
@@ -142,7 +164,7 @@ def regret_step(ranges, regrets, board=0):
         raise ValueError("invalid regret state")
     policy = {}
     for key, row in regrets.items():
-        positive = [max(0, x) for x in row]
+        positive = [max(F(0), F(x)) for x in row]
         total = sum(positive)
         policy[key] = tuple((x/total if isinstance(total, float) else F(x, total))
                             for x in positive) if total else (F(1, 2), F(1, 2))

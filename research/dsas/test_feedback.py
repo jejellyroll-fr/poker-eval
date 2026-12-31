@@ -7,7 +7,8 @@ from .feedback import exhaustive, feedback, regret_step, tree
 
 
 def fixture(seed):
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     ranges = []
     for p in range(3):
         masks = set()
@@ -51,6 +52,20 @@ class FeedbackTests(unittest.TestCase):
             self.assertEqual(actual, exhaustive(ranges, policy))
             for key, row in actual.items():
                 self.assertEqual(sum(p*r for p,r in zip(policy[key], row["regret"])), 0)
+
+    def test_float_extremes_ties_and_seat_rotation(self):
+        ranges, policy = fixture(7)
+        for shift in range(3):
+            rotated = ranges[shift:] + ranges[:shift]
+            tied = [[Hand(h.mask, 1e-250, 1) for h in hands] for hands in rotated]
+            nodes, _ = tree()
+            mix = {(p, h.mask, hist): (.5, .5) for hist, p in nodes.items() for h in tied[p]}
+            self.assertEqual(feedback(tied, mix), exhaustive(tied, mix))
+        with self.assertRaisesRegex(ValueError, "work limit"):
+            feedback(ranges, policy, work_limit=1)
+        regrets = {key: (1e308, 1e308) for key in policy}
+        p, _, _ = regret_step(ranges, regrets)
+        self.assertTrue(all(x == (F(1,2), F(1,2)) for x in p.values()))
 
     def test_zero_joint_support_and_bad_policy(self):
         ranges, policy = fixture(0)

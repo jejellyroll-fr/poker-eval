@@ -110,3 +110,8 @@ python3 -m unittest research.dsas.test_operator research.dsas.test_feedback -v
 This is an offline traversal control. It does not enable a multiway solver
 shortcut or imply a two-player equilibrium guarantee. The sparse benchmark
 still fails its speed gate, so production integration remains disabled.
+
+Feedback converts float inputs to exact binary rational values and normalizes
+action mixes after validation. This avoids underflow of joint support and
+overflow in regret normalization. The default work limit bounds the number
+of hero/leaf sparse calls. Float input tolerance is 1e-12 before normalization.
