@@ -2,7 +2,7 @@ import argparse
 import copy
 import hashlib
 import json
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tempfile
 import unittest
@@ -73,7 +73,7 @@ class TimeToTargetTest(unittest.TestCase):
 
     def test_worker_exports_certified_policies(self):
         with tempfile.TemporaryDirectory() as output:
-            subprocess.run(
+            subprocess.run(  # nosec B603  # nosemgrep
                 [sys.executable, str(SCRIPT), "--worker", "--fixture", str(FIXTURE),
                  "--output", output, "--variant", "predictive", "--baseline", "learned",
                  "--iterations", "2", "--traversals", "3", "--checkpoints", "1", "2",
@@ -99,11 +99,12 @@ class TimeToTargetTest(unittest.TestCase):
                 self.assertGreaterEqual(profile["sampling_seconds"], profile["replay_write_seconds"])
 
     def test_invalid_checkpoint_rejected(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--fixture", str(FIXTURE), "--output", "/tmp/unused-ttt",
-             "--iterations", "2", "--checkpoints", "3"],
-            capture_output=True, text=True,
-        )
+        with tempfile.TemporaryDirectory() as output:
+            result = subprocess.run(  # nosec B603  # nosemgrep
+                [sys.executable, str(SCRIPT), "--fixture", str(FIXTURE), "--output", output,
+                 "--iterations", "2", "--checkpoints", "3"],
+                capture_output=True, text=True,
+            )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("invalid budgets", result.stderr)
 
