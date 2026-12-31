@@ -319,3 +319,30 @@ python3 ci/release_workflow_evidence.py /tmp/runs.json \
   --require 'CMake Build' --require 'Install Test (Matrix)' \
   --output /tmp/workflow-evidence.json
 ```
+
+## Installed and native evidence for 00f07d91
+
+The [installed evidence](release-candidate-1.3.7-00f07d91.json) pins
+`00f07d9144101999089d35fd5131d58bd898067f` on macOS ARM64 with
+CPython 3.13. The repaired wheel SHA-256 is
+`b43bb58aa360cb2048191fe69a2e75579a27036505590dabac381cc6dba30b77`.
+The installed extension SHA-256 is
+`d35426e82c9fe5b59cfe807f4234e646980279e67c7ec9311ab3af2a30138eca`.
+The isolated suite passed 47 cases and 1,716 subtests, with one optional
+external oracle skipped. The six test files match the earlier baseline
+run byte for byte, so the recorded v1.3.6 verdicts are reused. The independent
+probe and pinned FPDB equity trial passed on this same installed wheel.
+The FPDB trial explicitly refuses six-card Hi/Lo.
+
+The [native evidence](release-candidate-1.3.7-00f07d91-native.json) records
+archive SHA-256
+`c26e7483165eb37c120ef10a52b141574cafb093f36e3013d9f84f2c6ce18f5d`.
+The extracted binary, notice check and strict portability check passed.
+An injected copy failure returned a nonzero exit and produced no archive.
+This local profile disables OpenMP, compressed snapshots and the SDL trainer
+GUI. The default distribution profile still requires a separate decision.
+
+The [workflow snapshot](release-candidate-1.3.7-00f07d91-workflows.json)
+shows the four required workflows queued at observation time. The hosted
+gate remains unpassed. These local results do not authorize a release or
+an FPDB dependency change.
