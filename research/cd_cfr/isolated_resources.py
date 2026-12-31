@@ -81,10 +81,7 @@ def campaign(library, rounds, batch, interval, hands, repeats, seconds=None):
                 start = time.perf_counter()
                 # The interpreter and module are fixed, and mode comes from river.MODES.
                 # nosemgrep
-                completed = subprocess.run(  # nosec B603  # nosemgrep
-                    command, capture_output=True, text=True, check=True,
-                                           timeout=max(120, rounds * 5),
-                                           env={**os.environ, "OMP_NUM_THREADS": "1"})
+                completed = subprocess.run(command, capture_output=True, text=True, check=True, timeout=max(120, rounds * 5), env={**os.environ, "OMP_NUM_THREADS": "1"})  # nosec B603  # nosemgrep
                 wall = time.perf_counter() - start
                 row = json.loads(completed.stdout)
                 run = row.pop("run")
