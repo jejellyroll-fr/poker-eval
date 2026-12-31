@@ -1,0 +1,74 @@
+# Multilevel residual estimates for frozen HU river actions
+
+Issue #360 tests a three-level estimator before any sampled CFR integration.
+The experiment uses synthetic PLO4 river ranges and a frozen opponent
+response. It is an offline reference, with no production solver changes.
+
+## Estimator
+
+Draw a deal index J uniformly from the declared range. Each level returns
+the same two importance-weighted action utilities.
+The fixture weights legal hands by their reach and normalizes by the total
+legal opponent mass. For an unnormalized counterfactual update, multiply
+by the corresponding legal reach and chance factor. Blocked hands return
+zero at every level. Level zero
+uses private-card ranks, level one scores one five-card selection, and
+level two evaluates exact Omaha high. The same index couples all levels.
+
+Choose at most one correction independently of J with probabilities p1
+and p2 fixed before the draw. Return
+
+    V0(J) + 1[L=1] (V1(J)-V0(J))/p1 + 1[L=2] (V2(J)-V1(J))/p2.
+
+Conditional on the past, averaging over L yields V2(J). Averaging over J
+then yields the exact target. Probabilities may depend on past observations
+provided they are fixed before the current draw, remain positive and
+independent of J, and are recorded. The implementation uses fixed
+probabilities with an explicit positive floor. It does not implement an
+adaptive controller. For a fixed policy, subtracting its weighted value
+from each estimated action value preserves unbiasedness of regret by
+linearity. The caller must supply correct chance and opponent reach factors.
+
+For one action write d1=V1-V0 and d2=V2-V1. Conditional second moment is
+V0² + 2 V0(d1+d2) + d1²/p1 + d2²/p2. The finite-distribution oracle averages
+this over J and subtracts the squared target mean for the variance.
+This calculation assumes fixed finite levels and independent correction
+selection. Fixed sample counts avoid optional-stopping claims. Small
+probabilities can produce very high variance.
+
+## Measurements
+
+Run from the repository root
+
+```bash
+python3 -m unittest research.mr_mccfr.test_estimator
+python3 -m research.mr_mccfr.benchmark > frozen_results.json
+```
+
+[Recorded results](frozen_results.json) use 2,000 draws, three alternating
+runs, fixed correction probabilities 0.35 and 0.25, and 32, 128 and 512
+opponent combinations. The exact action moments are computed by enumerating
+the finite fixture. Timings include sampling, correction and lazy evaluation.
+Evaluator caches are cleared before each run and the hero's ranks are
+prepared before timing. Memory is the peak traced Python allocation in a
+separate run, including evaluator cache growth. These costs depend heavily
+on cache behavior and the Python implementation.
+
+The ratio of plain variance times runtime to multilevel variance times
+runtime is below 0.08 for both actions on all three cases. Higher is better.
+The proposed 2x gate fails. The frozen estimator is unbiased on these
+fixtures but has much larger variance. Stop before production integration.
+The tests also check exact rational moments, a deliberately wrong correction,
+lazy level evaluation, linear regret feedback and fixed-seed confidence
+interval coverage on a bounded fixture. Normal intervals have no general
+finite-sample coverage guarantee.
+
+## Scope and prior work
+
+[Multilevel Monte Carlo](https://doi.org/10.1287/opre.1070.0496) supplies the
+telescoping idea. [VR-MCCFR](https://arxiv.org/abs/1809.03057) uses baseline
+corrections in sampled CFR. This experiment uses a randomized level correction
+and does not reproduce the full VR-MCCFR algorithm. No claim is made about
+solver time-to-target, drift, multiway play or native traversal. A matched
+MCCFR/VR-MCCFR solve and independent BR certificate would be required before
+any solver-level performance claim.
