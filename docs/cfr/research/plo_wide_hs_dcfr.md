@@ -65,3 +65,24 @@ python3 -m benchmarks.solver.plo_wide_extended_targets \
   --boards Ks9d4c2hTs --widths 5 6 --checkpoints 256 512 1024 2048 --repeats 3
 python3 -m unittest benchmarks.solver.test_plo_wide_extended_targets
 ```
+
+## Remaining boards at 2,000 combos
+
+The [remaining-board report](../../../benchmarks/baseline/plo_wide_extended_remaining_boards.json.gz)
+adds `AhQh8c7d2s` and `7c7dJcQs3h` for both PLO5 and PLO6, using the same
+checkpoints and three repetitions. At 2,048 iterations, HS30 reaches the
+0.05% pot target on all four added cases. Fixed DCFR does so on the two
+PLO6 cases and remains censored on both PLO5 cases. The 0.01% target
+remains censored for all methods. These are finite-game results.
+
+The host was shared with other workloads during this run. Wall times vary
+substantially and should be interpreted with that contention in mind. The
+report preserves each repetition and separates solve from verification time.
+It uses the same rank-library hash as the earlier extended report.
+
+```sh
+python3 -m benchmarks.solver.plo_wide_extended_targets \
+  --rank-library /path/to/rank-library --output /new/path/remaining.json \
+  --boards AhQh8c7d2s 7c7dJcQs3h --widths 5 6 \
+  --checkpoints 256 512 1024 2048 --repeats 3
+```
