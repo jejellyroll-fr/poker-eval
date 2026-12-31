@@ -1,0 +1,49 @@
+"""Optional integration tests requiring PyTorch and OpenSpiel."""
+
+import json
+import math
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from research.common.fixture import load_game
+from research.discounted_deep_cfr.traversal import index_histories
+
+
+class DiscountedRunnerTests(unittest.TestCase):
+    def test_history_bound(self):
+        game, _ = load_game()
+        with self.assertRaises(ValueError):
+            index_histories(game, 1)
+        histories, states = index_histories(game, 1000)
+        self.assertEqual(len(histories), len(states))
+        self.assertGreater(len(states), 0)
+
+    def test_variants_and_baseline_ablation(self):
+        script = Path(__file__).with_name("reproduce.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            for variant in ("discounted", "predictive"):
+                for baseline in ("learned", "zero"):
+                    output = Path(temporary) / variant / baseline
+                    subprocess.run([sys.executable, str(script), "--variant", variant, "--baseline", baseline,
+                                    "--iterations", "3", "--traversals", "5", "--train-steps", "2",
+                                    "--average-steps", "3", "--value-steps", "2", "--hidden-size", "8",
+                                    "--batch-size", "4", "--output", str(output)] +
+                                   (["--variance-check"] if baseline == "learned" else []),
+                                   check=True, capture_output=True, text=True)
+                    report = json.loads((output / "report.json").read_text())
+                    self.assertTrue(report["checkpoint_verified"])
+                    self.assertEqual(report["variance_reduction"], baseline == "learned")
+                    self.assertTrue(math.isfinite(report["exploitability"]))
+                    if baseline == "learned":
+                        for moments in report["root_estimator_moments"].values():
+                            self.assertAlmostEqual(moments["zero"]["mean"], moments["learned"]["mean"])
+                            self.assertGreaterEqual(moments["learned"]["variance"], 0)
+                    for row in json.loads((output / "policy.json").read_text()):
+                        self.assertAlmostEqual(sum(a["probability"] for a in row["actions"]), 1.0, places=6)
+
+
+if __name__ == "__main__":
+    unittest.main()

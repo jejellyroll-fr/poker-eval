@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Run isolated, equal-budget variant and baseline comparisons."""
+
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import platform
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--iterations", type=int, default=10)
+    parser.add_argument("--traversals", type=int, default=20)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    games = ["kuhn_poker", "leduc_poker", "liars_dice(numdice=1,dice_sides=3,players=2)"]
+    results = []
+    environment = {"platform": platform.platform(), "python": platform.python_version(),
+                   "torch": importlib.metadata.version("torch")}
+    runner = Path(__file__).with_name("reproduce.py")
+    for game_index, game in enumerate(games):
+        for variant in ("discounted", "predictive"):
+            for baseline in ("learned", "zero"):
+                for seed in args.seeds:
+                    folder = args.output / f"game-{game_index}-{variant}-{baseline}-{seed}"
+                    command = [sys.executable, str(runner), "--game", game, "--variant", variant,
+                               "--baseline", baseline, "--iterations", str(args.iterations),
+                               "--traversals", str(args.traversals), "--seed", str(seed), "--output", str(folder)]
+                    if baseline == "learned":
+                        command.append("--variance-check")
+                    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+                    report = json.loads((folder / "report.json").read_text())
+                    policy_hash = hashlib.sha256((folder / "policy.json").read_bytes()).hexdigest()
+                    keys = ("normalized_exploitability", "exploitability", "utility_scale", "training_seconds",
+                            "average_and_export_seconds", "exact_br_seconds", "variance_check_seconds",
+                            "peak_rss_native", "peak_rss_unit", "checkpoint_bytes", "root_estimator_moments")
+                    results.append({"game": game, "variant": variant, "baseline": baseline, "seed": seed,
+                                    "policy_sha256": policy_hash, **{k: report[k] for k in keys}})
+                    (args.output / "summary.json").write_text(json.dumps({
+                        "iterations": args.iterations, "traversals": args.traversals,
+                        "seeds": args.seeds, "environment": environment, "runs": results},
+                        indent=2, sort_keys=True) + "\n")
+    for game in games:
+        for variant in ("discounted", "predictive"):
+            for baseline in ("learned", "zero"):
+                values = [r["normalized_exploitability"] for r in results
+                          if (r["game"], r["variant"], r["baseline"]) == (game, variant, baseline)]
+                print(game, variant, baseline, "median", statistics.median(values), "range", min(values), max(values))
+
+
+if __name__ == "__main__":
+    main()
