@@ -2327,9 +2327,51 @@ static void test_native_range_lock(void)
     }
 }
 
+static void test_native_partial_combo_lock(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_solve_result_t solved;
+    pe_plo4_cert_result_t measured;
+    lock_export_t exported = {0};
+    double mix[4] = {0.38, -1.0, 0.62, -1.0};
+    pe_plo4_cert_range_lock_t lock = {1u, mix, 4u};
+    if (setup_fixture(&fixture, 1)) { CHECK(0, "partial lock fixture"); return; }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    config.execution.precision = PE_PREC_F64;
+    config.max_iterations = config.exploitability_interval = 30u;
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "full range API rejects free columns");
+    mix[3] = 0.0;
+    CHECK(pe_plo4_cert_solve_locked_combos(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "mixed free column rejected");
+    mix[3] = -1.0;
+    if (pe_plo4_cert_solve_locked_combos(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) != PE_SOLVER_OK) {
+        CHECK(0, "partial lock solve failed"); return;
+    }
+    CHECK(fabs(exported.probabilities[1][0][0] - 0.38) < 1e-10 &&
+          fabs(exported.probabilities[1][1][0] - 0.62) < 1e-10,
+          "selected hand remains locked");
+    CHECK(exported.probabilities[1][0][1] >= 0.0 &&
+          exported.probabilities[1][0][1] <= 1.0 &&
+          fabs(exported.probabilities[1][0][1] + exported.probabilities[1][1][1] - 1.0) < 1e-10,
+          "free hand exports a valid policy");
+    spec.strategy = exported_locked_strategy;
+    spec.strategy_user = &exported;
+    CHECK(pe_plo4_cert_evaluate(&spec, NULL, &measured) == PE_SOLVER_OK &&
+          fabs(solved.nash_conv - measured.nashconv) < 1e-7,
+          "partial policy matches independent BR evaluation");
+}
+
 int main(void)
 {
     test_native_range_lock();
+    test_native_partial_combo_lock();
     test_weighted_fixture();
     test_turn_matches_phase_a_chance_fixture();
     test_padded_range();

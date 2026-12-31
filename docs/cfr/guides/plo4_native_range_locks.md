@@ -18,8 +18,12 @@ the call succeeds.
 The reported best-response gaps are unrestricted. A locked policy can have a
 large unrestricted gap even when the constrained problem has converged.
 This API does not calculate a constrained best response. It supports complete
-range locks on the fixed-bet river game only. Partial-hand locks, ordered
-runouts, multi-size trees and the Studio scenario bridge remain outstanding.
+range locks on the fixed-bet river game only. The separate
+`pe_plo4_cert_solve_locked_combos` entry point also supports selected hands.
+Supply -1 for both action entries of each free hand. At least one hand per
+lock must be selected. Free hands continue to receive regret updates, while
+selected hands retain their explicit policies even at zero reach.
+Ordered runouts and multi-size native trees remain outstanding.
 
 Run the bounded native regression with
 
@@ -44,7 +48,7 @@ prior investments of half the pot, zero rake and P0 first to act.
 Run the baseline, select an infoset, preview the ordered range and enter one
 action-zero probability per hand. Action zero is check at an open node and
 fold at a facing node. The complement is bet or call. Every hand in that
-range is explicitly locked. Add or replace the range lock, then select another
+range is explicitly locked unless marked free with `-`. Add or replace the lock, then select another
 infoset to add a further lock. Remove the selected infoset's lock or clear all
 pending locks before re-solving. Up to four distinct infosets can be locked
 in one solve. The native solver exports the resulting policy,
@@ -54,14 +58,15 @@ Save and reopen hash-bound scenarios against the same baseline and binary.
 Cancellation discards the subprocess result.
 
 The bridge is separate from the restricted multi-street runout study. It
-does not map that study's policies to this different game, implement partial
-hand locks, or provide a flop-root native solve. The binary hash binds the
+does not map that study's policies to this different game or provide a
+flop-root native solve. The binary hash binds the
 executable file; `source_commit` is a caller-declared revision.
 
 The same workflow is available offline through `tools/studio_plo4_native.py`
 with `baseline CONFIG OUTPUT`, `scenario CONFIG BASELINE LOCK OUTPUT`, and
 `resolve CONFIG BASELINE SCENARIO OUTPUT`. The lock file contains `key` and
-`action0`, or an array of such objects with distinct keys. Outputs never
+`action0`, or an array of such objects with distinct keys. Use JSON null for
+free hands. Outputs never
 overwrite different existing artifacts.
 
 ```sh

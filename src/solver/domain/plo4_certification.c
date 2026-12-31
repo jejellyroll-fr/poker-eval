@@ -2300,14 +2300,18 @@ static pe_solver_status_t cert_seed_range_locks(
         if (!locks[i].probabilities || width > SIZE_MAX / 2u ||
             locks[i].probability_count != 2u * width)
             return PE_SOLVER_ERR_INVALID_CONFIG;
+        int selected = 0;
         for (size_t c = 0u; c < width; ++c)
         {
             double a = locks[i].probabilities[c];
             double b = locks[i].probabilities[width + c];
+            if (a >= -1.0 && a <= -1.0 && b >= -1.0 && b <= -1.0) continue;
+            selected = 1;
             if (!finite_nonnegative(a) || !finite_nonnegative(b) ||
                 a > 1.0 || b > 1.0 || fabs(a + b - 1.0) > 1e-9)
                 return PE_SOLVER_ERR_INVALID_CONFIG;
         }
+        if (!selected) return PE_SOLVER_ERR_INVALID_CONFIG;
     }
     for (size_t i = 0u; i < count; ++i)
     {
@@ -2320,11 +2324,14 @@ static pe_solver_status_t cert_seed_range_locks(
             !(values = store->values(storage, id, PE_VALUES_LOCKED, &length)) ||
             length != 2u * (size_t)ctx->combo_count)
             return PE_SOLVER_ERR_EXECUTION;
+        int partial = 0;
+        for (size_t c = 0u; c < width; ++c)
+            if (locks[i].probabilities[c] < 0.0) partial = 1;
         for (size_t c = 0u; c < ctx->combo_count; ++c)
             for (size_t a = 0u; a < 2u; ++a)
                 values[a * ctx->combo_count + c] = c < width
-                    ? locks[i].probabilities[a * width + c] : 0.5;
-        if (store->set_flags(storage, id, PE_INFOSET_LOCKED, 0u))
+                    ? locks[i].probabilities[a * width + c] : partial ? -1.0 : 0.5;
+        if (store->set_flags(storage, id, partial ? PE_INFOSET_PARTIAL_LOCKED : PE_INFOSET_LOCKED, 0u))
             return PE_SOLVER_ERR_EXECUTION;
     }
     return PE_SOLVER_OK;
@@ -2631,7 +2638,33 @@ pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
     pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
     pe_plo4_cert_solve_result_t *out_result)
 {
-    if (!locks || !lock_count)
+    if (!spec || !spec->ranges || !locks || !lock_count ||
+        lock_count > PE_PLO4_CERT_INFOSET_COUNT)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (size_t i = 0u; i < lock_count; ++i)
+    {
+        uint64_t key = locks[i].infoset_key;
+        size_t width;
+        if (key >= PE_PLO4_CERT_INFOSET_COUNT || !locks[i].probabilities)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        width = spec->ranges[key >> 1].count;
+        if (width > SIZE_MAX / 2u || locks[i].probability_count != 2u * width)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        for (size_t j = 0u; j < locks[i].probability_count; ++j)
+            if (locks[i].probabilities[j] < 0.0) return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
+        NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
+        NULL, NULL, locks, lock_count);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!locks || !lock_count || lock_count > PE_PLO4_CERT_INFOSET_COUNT)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
         NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,

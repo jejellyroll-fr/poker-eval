@@ -89,8 +89,8 @@ def checked_locks(config, lock):
             raise ValueError("duplicate infoset")
         seen.add(key)
         width = len(config["ranges"][key // 2])
-        if (not isinstance(mix, list) or len(mix) != width or
-                any(not numeric(p) or not 0 <= p <= 1 for p in mix)):
+        if (not isinstance(mix, list) or len(mix) != width or all(p is None for p in mix) or
+                any(p is not None and (not numeric(p) or not 0 <= p <= 1) for p in mix)):
             raise ValueError("complete explicit range probabilities required")
     return locks
 
@@ -101,7 +101,7 @@ def run(config, lock=None, cancelled=lambda: False):
     if not locks:
         command += ["4", "-"]
     for item in locks:
-        command += [str(item["key"]), ",".join(map(str, item["action0"]))]
+        command += [str(item["key"]), ",".join("-" if p is None else str(p) for p in item["action0"])]
     # nosemgrep
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:  # nosec B603
         deadline = time.monotonic() + 600
@@ -134,7 +134,7 @@ def run(config, lock=None, cancelled=lambda: False):
                 any(not numeric(p) or not 0 <= p <= 1 for p in values)):
             raise ValueError("invalid native policy")
     for item in locks:
-        if any(abs(a-b) > 1e-9 for a, b in
+        if any(b is not None and abs(a-b) > 1e-9 for a, b in
                zip(rows[item["key"]]["action0"], item["action0"])):
             raise ValueError("native policy did not enforce the requested lock")
     body = {"schema": "pe-studio-plo4-native-result/v1", "config": digest(config),

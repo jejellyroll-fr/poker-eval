@@ -16,13 +16,13 @@ def launch(parent):
     win.title("PLO4 native fixed-bet river locks")
     frame = ttk.Frame(win, padding=12)
     frame.pack(fill="both", expand=True)
-    ttk.Label(frame, text="Fixed-bet river · complete range locks · unrestricted BR reported").pack(anchor="w")
+    ttk.Label(frame, text="Fixed-bet river · explicit hand locks · unrestricted BR reported").pack(anchor="w")
     status = tk.StringVar(value="Load a synthetic native configuration.")
     ttk.Label(frame, textvariable=status, wraplength=680).pack(anchor="w", pady=6)
     key = tk.StringVar(value="1")
     ttk.Label(frame, text="Infoset: 0 P0 open, 1 P0 facing, 2 P1 open, 3 P1 facing").pack(anchor="w")
     ttk.Combobox(frame, textvariable=key, values=("0", "1", "2", "3"), state="readonly").pack(anchor="w")
-    ttk.Label(frame, text="Explicit action 0 probabilities in declared range order (check or fold)").pack(anchor="w")
+    ttk.Label(frame, text="Action 0 probabilities in range order (check or fold). Use - for free hands.").pack(anchor="w")
     mix = tk.StringVar()
     ttk.Entry(frame, textvariable=mix, width=65).pack(fill="x")
     pending = {}
@@ -49,7 +49,7 @@ def launch(parent):
         if not state["baseline"] or state["cancel"]:
             return
         try:
-            values = [float(p.strip()) for p in mix.get().split(",")]
+            values = [None if p.strip() == "-" else float(p.strip()) for p in mix.get().split(",")]
             item = {"key": int(key.get()), "action0": values}
             native.checked_locks(state["config"], item)
             pending[item["key"]] = item
@@ -77,7 +77,7 @@ def launch(parent):
         if state["cancel"]:
             state["cancel"].set()
         existing = pending.get(int(key.get()))
-        mix.set(", ".join(map(str, existing["action0"])) if existing else "")
+            mix.set(", ".join("-" if p is None else str(p) for p in existing["action0"]) if existing else "")
         if state["baseline"]:
             k = int(key.get())
             display({"board": state["config"]["board"], "range": state["config"]["ranges"][k // 2],
@@ -191,7 +191,7 @@ def launch(parent):
                 pending.update((item["key"], item) for item in items)
                 show_pending()
                 key.set(str(items[0]["key"]))
-                mix.set(", ".join(map(str, items[0]["action0"])))
+                mix.set(", ".join("-" if p is None else str(p) for p in items[0]["action0"]))
                 status.set("Scenario reopened. Re-solve to compare.")
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 messagebox.showerror("Reopen", str(exc), parent=win)

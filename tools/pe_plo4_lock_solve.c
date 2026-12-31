@@ -113,9 +113,11 @@ int main(int argc, char **argv)
             width = ranges[key >> 1].count;
             for (entry = strtok(argv[arg + 1], ","); entry; entry = strtok(NULL, ",")) {
                 double p;
-                if (n >= width || real(entry, &p) || p < 0 || p > 1) goto invalid;
+                if (n >= width) goto invalid;
+                if (strcmp(entry, "-") == 0) p = -1.;
+                else if (real(entry, &p) || p < 0 || p > 1) goto invalid;
                 probabilities[lock_count][n] = p;
-                probabilities[lock_count][width + n] = 1 - p;
+                probabilities[lock_count][width + n] = p < 0. ? -1. : 1 - p;
                 ++n;
             }
             if (n != width) goto invalid;
@@ -131,7 +133,7 @@ int main(int argc, char **argv)
     config.br_mode = PE_BR_EXACT;
     pe_solver_status_t status = !lock_count
         ? pe_plo4_cert_solve_export(&spec, &config, capture, &output, &result)
-        : pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, lock_count, capture, &output, &result);
+        : pe_plo4_cert_solve_locked_combos(&spec, &config, locks, lock_count, capture, &output, &result);
     if (status != PE_SOLVER_OK || output.seen != 15u) {
         fprintf(stderr, "native locked solve failed\n"); return 1;
     }

@@ -86,6 +86,24 @@ class NativeBridgeTests(unittest.TestCase):
         self.assertIsNone(baseline["body"]["lock"])
         self.assertEqual(result, native.resolve(c, baseline, document))
 
+    @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native bridge executable not supplied")
+    def test_partial_locks_leave_other_hands_optimizable(self):
+        c = config(os.environ["PE_PLO4_LOCK_SOLVE"])
+        baseline = native.run(c)
+        document = native.scenario_locks(c, baseline, [
+            {"key": 1, "action0": [.38, None]},
+            {"key": 2, "action0": [0., 1.]},
+        ])
+        result = native.resolve(c, baseline, document)["body"]["native"]
+        self.assertAlmostEqual(result["rows"][1]["action0"][0], .38)
+        other = native.run(c, [{"key": 1, "action0": [.38, None]},
+                               {"key": 2, "action0": [1., 0.]}])["body"]["native"]
+        self.assertNotAlmostEqual(result["rows"][1]["action0"][1],
+                                  other["rows"][1]["action0"][1], places=5)
+        self.assertAlmostEqual(sum(result["policy_value_chips"]), 0)
+        with self.assertRaises(ValueError):
+            native.scenario(c, baseline, 1, [None, None])
+
 
 if __name__ == "__main__":
     unittest.main()

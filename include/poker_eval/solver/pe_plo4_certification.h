@@ -437,6 +437,15 @@ pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
     pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* Fixed-bet river only. As for range locks, but a hand is free when both
+ * action-major entries are -1. Every lock must select at least one hand.
+ * Other columns must contain a complete probability distribution. */
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Solve without locks and export the completed fixed-bet policy synchronously. */
 pe_solver_status_t pe_plo4_cert_solve_export(
     const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
