@@ -135,6 +135,15 @@ together. They do not establish coverage of full PLO4. Available names are
 `plo4_t9_coordinated`. Assign entire board groups to splits before collection.
 If training or calibration lacks either outcome, the trainer refuses to fit.
 
+The retained `results/plo4-board-groups-v1` collection contains four new
+boards, two paired repeats each, at a 0.5-second traversal horizon on Apple M5.
+All 16 policies passed the independent verifier and iteration replay. All
+eight pairs met the exploratory improvement label. The split in
+`sources.json` is illustrative and was assigned after collection. It cannot
+support training or calibration because the negative class is absent.
+The source revision and environment are recorded in each corpus. The archived
+command manifests use paths relative to their current locations.
+
 Use Python 3.11 and the optional pinned dependencies in
 `research/rlcd/requirements-calibration.txt`. LightGBM may also require the
 platform OpenMP runtime. Collect into new directories outside the checkout
