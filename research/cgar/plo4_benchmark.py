@@ -33,18 +33,21 @@ def benchmark(repeats=5):
                     "bucket_count": row["snapshots"][row["best_stage"]]["bucket_count"]})
         modes = {}
         for mode in MODES:
-            gc.collect()
-            tracemalloc.start()
-            run(game, mode)
-            peak = tracemalloc.get_traced_memory()[1]
-            tracemalloc.stop()
+            peaks = []
+            for _ in range(repeats):
+                gc.collect()
+                tracemalloc.start()
+                run(game, mode, target=target)
+                peaks.append(tracemalloc.get_traced_memory()[1])
+                tracemalloc.stop()
+            peak = statistics.median(peaks)
             times = [r["time_to_target"] for r in samples[mode]]
-            modes[mode] = {"samples": samples[mode], "peak_traced_bytes": peak,
+            modes[mode] = {"samples": samples[mode], "peak_traced_bytes": peak, "peak_samples": peaks,
                            "median_time_to_target": statistics.median(times) if all(t is not None for t in times) else None}
         cases.append({"name": name, "held_out": name != NAMES[0], "target_chips": target,
                       "shared_fixture_preprocessing_seconds": preprocessing, "modes": modes})
     def passes(c):
-        fixed, witness = (c["modes"][m] for m in ("fixed", "witness"))
+        fixed, witness = (c["modes"][m] for m in ("uniform", "witness"))
         ft, wt = fixed["median_time_to_target"], witness["median_time_to_target"]
         return ft is not None and wt is not None and (
             wt <= .8*ft or witness["peak_traced_bytes"] <= .8*fixed["peak_traced_bytes"])

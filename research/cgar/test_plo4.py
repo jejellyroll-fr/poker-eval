@@ -47,6 +47,11 @@ class PloCgarTests(unittest.TestCase):
                 best = max(best, (1 if seat == 0 else -1)*value(game, candidate))
             self.assertAlmostEqual((1 if seat == 0 else -1)*value(game, br), best, places=9)
 
+    def test_target_scoped_run(self):
+        game = load_game("a7_dry", 4)
+        result = run(game, "witness", 10, target=1e9)
+        self.assertEqual(len(result["snapshots"]), 1)
+
     def test_mapping_lift_and_rollback(self):
         game = load_game("a7_dry", 4)
         mapping = initial_mapping(game)

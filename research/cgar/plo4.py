@@ -178,7 +178,9 @@ def propose(game, mapping, policy, strategy, rng):
                         for block in (seat, seat+2):
                             a, b = witness[block*n+i], witness[block*n+j]
                             if a[2] and b[2]:
-                                score = max(score, abs(a[0]-b[0]), abs(a[1]-b[1]))
+                                weight = 2*a[2]*b[2]/(a[2]+b[2])
+                                if weight >= 1e-12:
+                                    score = max(score, weight*abs(a[0]-b[0]), weight*abs(a[1]-b[1]))
                 candidates.append((score, seat, i))
     if not candidates:
         return None
@@ -195,13 +197,14 @@ def propose(game, mapping, policy, strategy, rng):
     return new
 
 
-def run(game, mode, rounds=200, seed=359):
+def run(game, mode, rounds=200, seed=359, target=None):
     if mode not in ("fixed", "witness", "random", "uniform"):
         raise ValueError("invalid mode")
     start = time.perf_counter()
     n = game["hands"]
     mapping = initial_mapping(game, n if mode == "uniform" else 2)
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     snapshots = []
     best = None
     # Two selective splits, then stop. Each candidate restarts regret state.
@@ -218,6 +221,8 @@ def run(game, mode, rounds=200, seed=359):
         snapshots.append(row)
         if best is None or gap < snapshots[best]["original_nashconv_chips"]:
             best = stage
+        if target is not None and gap <= target:
+            break
         if mode in ("witness", "random"):
             mapping = propose(game, mapping, original, mode, rng)
             if mapping is None:
