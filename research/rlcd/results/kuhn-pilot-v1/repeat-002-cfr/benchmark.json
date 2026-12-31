@@ -1,0 +1,53 @@
+{
+  "conditions": {
+    "environment_sha256": "5b98efa79f45a9b8a3835e4174165013f5886d5cd46d15a0cdb67a226f470258",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+    },
+    "precision": "f64",
+    "seed": 20261132,
+    "temperature": "cold",
+    "threads": 1
+  },
+  "game_sha256": "6bff37729a2a7c186da1b2f2e1f60d040e92cce9cd3ce2b054f98d8086920b83",
+  "quality": {
+    "direction": "lower_is_better",
+    "estimate": 0.004828858645223681,
+    "method": "exhaustive Kuhn pure best response",
+    "metric": "exploitability",
+    "target": 0.05
+  },
+  "resources": {
+    "disk_bytes": 842,
+    "peak_memory_bytes": 23085056,
+    "solve_seconds": 0.5000749169848859,
+    "solver_process_seconds": 0.5435863339807838,
+    "verification_seconds": 0.028476541017880663,
+    "wall_seconds": 0.5720628749986645
+  },
+  "run_id": "rlcd-kuhn-2-cfr",
+  "schema": "pe-benchmark-run/v1",
+  "solver": {
+    "algorithm": "cfr",
+    "commit": "e0bfd0f99cd7c710d28775baf1134057ba958ad6",
+    "name": "cfr",
+    "parameters": {
+      "traversal_seconds": 0.5
+    },
+    "version": "kuhn-pilot-v1"
+  },
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact_sha256": "13df4343c48f76fce4738120f4bd5d6a18fea91b6833be36b7f1363790322841",
+  "track": "A",
+  "verification": {
+    "limitations": [
+      "finite two-player Kuhn only"
+    ],
+    "report_sha256": "7970072dbdf8516a9d477d10f0eb1a321db55e178bd62d8e811faf82e55bd448",
+    "status": "verified",
+    "verifier": "independent exhaustive Kuhn normal-form best responses"
+  }
+}

@@ -152,6 +152,9 @@ typedef struct _decision_step_t
 
 struct _app_t
 {
+    int strategy_locks_open;
+    int strategy_locks_plo4;
+    Label *strategy_locks_status;
     int board_studies_open;
     Label *board_studies_status;
     Window *window;
@@ -10438,6 +10441,89 @@ static Panel *i_analysis_panel(App *app)
     return panel;
 }
 
+/* The offline lock editor owns its subprocess and publishes only completed
+ * scenarios. Keep its lifecycle separate from the active Studio solve. */
+static uint32_t i_strategy_locks_main(App *app)
+{
+    char command[8192];
+    byte_t buffer[1024];
+    uint32_t size = 0u, code = 1u;
+    int command_length;
+    perror_t error = ekPOK;
+    Proc *proc;
+    const char *python = getenv("PE_STUDIO_PYTHON");
+    const char *script = app->strategy_locks_plo4 ? PE_STUDIO_PLO4_SCRIPT : PE_STUDIO_LOCK_SCRIPT;
+    const char *solver = PE_STUDIO_LOCK_SOLVER;
+    if (!python || !*python)
+    {
+#if defined(__APPLE__)
+        python = "/usr/bin/python3";
+#else
+        python = "python3";
+#endif
+    }
+    if (strpbrk(python, "\"$`\\\n\r") || strpbrk(script, "\"$`\\\n\r") ||
+        strpbrk(solver, "\"$`\\\n\r"))
+        return code;
+    command_length = app->strategy_locks_plo4
+        ? snprintf(command, sizeof(command), "\"%s\" \"%s\" --gui", python, script)
+        : snprintf(command, sizeof(command), "\"%s\" \"%s\" --solver \"%s\"", python, script, solver);
+    if (command_length < 0 || command_length >= (int)sizeof(command)) return code;
+    proc = bproc_exec(command, &error);
+    if (!proc) return code;
+    while (bproc_read(proc, buffer, sizeof(buffer), &size, &error)) size = 0u;
+    code = bproc_wait(proc);
+    bproc_close(&proc);
+    return code;
+}
+
+static void i_strategy_locks_update(App *app) { unref(app); }
+static void i_strategy_locks_end(App *app, const uint32_t code)
+{
+    app->strategy_locks_open = 0;
+    label_text(app->strategy_locks_status, code == 0u ? "Lock editor closed."
+        : "Could not open editor. Check Python, Tk and the study dependencies.");
+}
+static void i_open_strategy_locks(App *app)
+{
+    if (app->strategy_locks_open) return;
+#if defined(_WIN32)
+    label_text(app->strategy_locks_status, "The offline editor currently requires macOS or Linux.");
+#else
+    app->strategy_locks_open = 1;
+    label_text(app->strategy_locks_status, "Lock editor open.");
+    osapp_task(app, .25f, i_strategy_locks_main, i_strategy_locks_update,
+               i_strategy_locks_end, App);
+#endif
+}
+static void i_on_strategy_locks(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open) return;
+    app->strategy_locks_plo4 = 0;
+    i_open_strategy_locks(app);
+}
+static Panel *i_strategy_locks_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout = layout_create(1, 3);
+    Label *title = label_create();
+    Button *open = button_push();
+    app->strategy_locks_status = label_create();
+    label_text(title, "Offline HU strategy locks");
+    label_text(app->strategy_locks_status, "Edit explicit synthetic hands and compare a fresh solve with the baseline.");
+    button_text(open, "Open strategy lock editor");
+    button_OnClick(open, listener(app, i_on_strategy_locks, App));
+    layout_label(layout, title, 0, 0);
+    layout_button(layout, open, 0, 1);
+    layout_label(layout, app->strategy_locks_status, 0, 2);
+    layout_vmargin(layout, 0, 8.0f);
+    layout_vmargin(layout, 1, 8.0f);
+    layout_margin(layout, 12.0f);
+    panel_layout(panel, layout);
+    return panel;
+}
+
 /* The study window owns its worker and cancels it before it closes. Keep
  * this task alive independently of the solver task and never stop a solve
  * through the study controls. */
@@ -10491,6 +10577,14 @@ static void i_board_studies_end(App *app, const uint32_t code)
 static void i_on_board_studies(App *app, Event *event)
 {
     unref(event);
+    if (app->strategy_locks_open)
+    {
+        label_text(app->strategy_locks_status, "Close the strategy lock editor first.");
+        tabs_selected(app->tabs, 5u);
+        panel_visible_layout(app->pages, 5u);
+        unref(event);
+        return;
+    }
     if (app->board_studies_open)
         return;
 #if defined(_WIN32)
@@ -10541,6 +10635,7 @@ static App *i_create(void)
     Layout *editor_layout = layout_create(1, 1);
     Layout *analysis_layout = layout_create(1, 1);
     Layout *icm_layout = layout_create(1, 1);
+    Layout *locks_layout = layout_create(1, 1);
     Layout *studies_layout = layout_create(1, 1);
     Tabs *tabs = tabs_create((gui_pos_t)ekTABS_TOP);
     Panel *pages = panel_create();
@@ -10571,6 +10666,7 @@ static App *i_create(void)
     tabs_add_elem(tabs, "TREE BUILDER", NULL);
     tabs_add_elem(tabs, "ANALYSIS", NULL);
     tabs_add_elem(tabs, "ICM", NULL);
+    tabs_add_elem(tabs, "STRATEGY LOCKS", NULL);
     tabs_add_elem(tabs, "BOARD STUDIES", NULL);
     tabs_OnSelect(tabs, listener(app, i_on_tab, App));
     layout_panel(setup_layout, setup, 0, 0);
@@ -10578,12 +10674,14 @@ static App *i_create(void)
     layout_panel(editor_layout, editor, 0, 0);
     layout_panel(analysis_layout, analysis, 0, 0);
     layout_panel(icm_layout, icm, 0, 0);
+    layout_panel(locks_layout, i_strategy_locks_panel(app), 0, 0);
     layout_panel(studies_layout, i_board_studies_panel(app), 0, 0);
     panel_layout(pages, setup_layout);
     panel_layout(pages, result_layout);
     panel_layout(pages, editor_layout);
     panel_layout(pages, analysis_layout);
     panel_layout(pages, icm_layout);
+    panel_layout(pages, locks_layout);
     panel_layout(pages, studies_layout);
     panel_visible_layout(pages, 0u);
     app->solve_mutex = bmutex_create();
@@ -10633,8 +10731,8 @@ static void i_on_close(App *app, Event *event)
     if (app->board_studies_open)
     {
         label_text(app->board_studies_status, "Close the board studies window first.");
-        tabs_selected(app->tabs, 5u);
-        panel_visible_layout(app->pages, 5u);
+        tabs_selected(app->tabs, 6u);
+        panel_visible_layout(app->pages, 6u);
         unref(event);
         return;
     }
