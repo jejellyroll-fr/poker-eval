@@ -29,7 +29,7 @@ static int target_turn=-1, used, failures, river_raises;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#c); ++failures; } } while (0)
 
 typedef struct tree_node {
-    int kind, street, actor, winner, target, actions;
+    int kind, street, actor, winner, target, actions, raise_blocked;
     double pot, spent[2];
     struct tree_node *child[3];
 } tree_node;
@@ -72,6 +72,11 @@ static tree_node *decision(int street,int actor,int checks,double owed,double po
         double payment=pot+2*owed;
         double left=actor==0?100-a:100-b;
         double other_left=actor==0?100-b:100-a;
+        if (street==2 && payment>left && strchr(hist,'K')) {
+            int bets=0;
+            for (const char *p=hist;*p;++p) if (*p=='B') ++bets;
+            n->raise_blocked=bets==2;
+        }
         if (river_raises && street==2 && payment<=left && pot+owed<=other_left) {
             double aa=a+(actor==0?payment:0),bb=b+(actor==1?payment:0);
             tree_node *response=allocate(0,street,pot+payment,aa,bb);
@@ -685,12 +690,16 @@ static int river_raise_smoke(pe_vector_game_t game)
     pe_traversal_ctx_t ctx={0};
     pe_update_batch_t batch={0};
     const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
-    int result=1, target=-1, river=-1, blocked=-1, raises=0;
+    int result=1, target=-1, river=-1, blocked=-1, raises=0, blocked_raises=0;
     for (int k=0;k<used;++k) if (tree[k].kind==0) {
         if (tree[k].actions==3) ++raises;
         if (tree[k].target && tree[k].actions==3) target=k;
+        if (tree[k].raise_blocked) {
+            if (tree[k].actions!=2 || tree[k].child[2]) goto done;
+            ++blocked_raises;
+        }
     }
-    if (!raises || target<0) goto done;
+    if (!raises || !blocked_raises || target<0 || !tree[target].child[2]) goto done;
     for (int r=0;r<49 && river<0;++r) if (r!=target_turn)
         for (int h=0;h<4;++h)
             if (!available(&(state){NULL,target_turn,r},0,(pe_combo_id_t)h,NULL)) {
@@ -731,7 +740,11 @@ static int river_raise_smoke(pe_vector_game_t game)
             for (int h=0;h<4;++h) {
                 double mass=0.;
                 for (int a=0;a<3;++a) mass+=batch.soa.average_deltas[group.offset+4*a+h];
-                if (mass<=1e-12) continue;
+                if (!available(target_state,0,(pe_combo_id_t)h,NULL)) {
+                    if (mass!=0.) goto done;
+                    continue;
+                }
+                if (mass<=1e-12) goto done;
                 for (int a=0;a<3;++a)
                     if (fabs(batch.soa.average_deltas[group.offset+4*a+h]-mass*good[4*a+h])>1e-9)
                         goto done;
@@ -739,6 +752,18 @@ static int river_raise_smoke(pe_vector_game_t game)
             }
             found=1;
         }
+    }
+    /* Each public runout must update the fold/call response to the raise. */
+    for (int r=0;r<49;++r) if (r!=target_turn) {
+        uint64_t response_key=key(get(tree[target].child[2],target_turn,r),NULL);
+        pe_infoset_id_t response_id=store.ops->find(store.storage,response_key);
+        int observed=0;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            if (group.infoset==response_id && group.actions==2 && group.combos==4)
+                observed=1;
+        }
+        if (response_id==PE_INFOSET_ID_INVALID || !observed) goto done;
     }
     if (found && three_actions && raise_updated && locked_raise_observed) result=0;
 done:
