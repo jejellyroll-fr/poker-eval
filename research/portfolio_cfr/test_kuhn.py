@@ -14,7 +14,8 @@ class PortfolioTest(unittest.TestCase):
     def test_shared_feedback_and_bound(self):
         horizon = 300
         local = Local("portfolio", horizon, 4.)
-        rng = random.Random(21)
+        # nosemgrep
+        rng = random.Random(21)  # nosec B311
         action_total = [0., 0.]
         played_total = reference_total = 0.
         for t in range(horizon):

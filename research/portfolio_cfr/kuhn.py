@@ -137,7 +137,7 @@ def traverse(policy, ante, bet):
         return dot(probs, children)
     for cards in DEALS:
         walk(cards, "", [1., 1.])
-    walk = None  # Release the recursive closure before the next traversal.
+    del walk  # Release the recursive closure before the next traversal.
     return utility, reach_sum
 
 def expected(policy, ante, bet):
@@ -149,7 +149,7 @@ def expected(policy, ante, bet):
         probs = policy[(p, cards[p], hist)]
         return sum(probs[a] * walk(cards, hist+action) for a, action in enumerate("pb"))
     result = sum(walk(cards, "") for cards in DEALS) / 6
-    walk = None
+    del walk
     return result
 
 def gap(policy, ante, bet):
