@@ -1962,6 +1962,10 @@ add_test(NAME test_plo4_blocked_flop_solve COMMAND test_plo4_blocked_flop_lock -
 set_tests_properties(test_plo4_blocked_flop_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME test_plo4_weighted_recorded_evidence
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_evidence.py")
+    set_tests_properties(test_plo4_weighted_recorded_evidence PROPERTIES
+        LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 30)
     add_test(NAME test_plo4_weighted_raised_compare
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_raised_compare.py"
                 "$<TARGET_FILE:test_plo4_weighted_native_full>")
