@@ -115,3 +115,23 @@ Feedback converts float inputs to exact binary rational values and normalizes
 action mixes after validation. This avoids underflow of joint support and
 overflow in regret normalization. The default work limit bounds the number
 of hero/leaf sparse calls. Float input tolerance is 1e-12 before normalization.
+
+## High-only side-pot settlement
+
+`side_pots.py` adds an offline three-seat settlement control. Contributions
+are divided into layers at each distinct invested amount. Folded seats
+contribute chips and retain their card blockers, but cannot win a layer.
+Uncalled excess is refunded to its contributor. Each contestable layer uses
+the same sparse operator with ranks restricted to its eligible seats. Gross
+and net utility masses exclude the hero's own prior weight.
+
+```sh
+python3 -m unittest research.dsas.test_side_pots \
+  research.dsas.test_operator research.dsas.test_feedback
+```
+
+The exhaustive legal-triple settlement checks weighted asymmetric ranges,
+ties, refunds and folded blockers. Rational payouts split ties exactly.
+Discrete odd-chip rules, high/low, more than three seats and betting-tree
+integration remain unsupported. Repeating sparse calls per layer adds cost.
+No speedup or production readiness is claimed.
