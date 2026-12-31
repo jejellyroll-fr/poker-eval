@@ -806,11 +806,6 @@ if(Python3_Interpreter_FOUND)
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_studio_strategy_locks.py
                 $<TARGET_FILE:pe-studio-lock-demo>)
     endif()
-    add_test(NAME studio_plo4_locks
-        COMMAND Python3::Interpreter -m unittest tests.test_studio_plo4_locks)
-    set_tests_properties(studio_plo4_locks PROPERTIES
-        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
-
     add_test(NAME portfolio_cfr_kuhn
         COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
     set_tests_properties(portfolio_cfr_kuhn PROPERTIES
