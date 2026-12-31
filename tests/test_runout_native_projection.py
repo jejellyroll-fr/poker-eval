@@ -104,6 +104,10 @@ def main(executable):
             rebound = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
                                          native_bindings={"target": other})
             self.assertEqual(bound.tree_digest, rebound.tree_digest)
+            self.assertNotEqual(bound.strategy_digest, rebound.strategy_digest)
+            self.assertEqual(bound.strategy_digest, snapshot_from_port(
+                port, flop, {"target": decision}, {}, {}, 1,
+                native_bindings={"target": binding}).strategy_digest)
             from research.runout_locks.native_projection import prepare_native_river_projection
             with patch("research.runout_locks.native_projection.prepare_native_river_projection",
                        wraps=prepare_native_river_projection) as prepare:

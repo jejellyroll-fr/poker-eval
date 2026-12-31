@@ -230,6 +230,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
     if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
     native_receipts = {}
+    native_range_hashes = {}
     if native_bindings is not None:
         from .native_projection import (prepare_native_river_projection, prepare_native_ranges,
                                         verify_native_combo_slots, verify_prepared_native_river_projection)
@@ -256,6 +257,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
                 ranges = verify_native_combo_slots(prepared_ranges[range_key], projections[state],
                                                    binding.seats, binding.combo_indices)
                 native_receipts[state]["combo_indices"] = ranges["combo_indices"]
+                native_range_hashes[state] = ranges["range_hashes"]
     decisions = []
     # Ordered histories are shared by many runouts. Walk the port once per
     # distinct history, keeping the cache local to this immutable binding pass.
@@ -290,7 +292,12 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
     if native_bindings is not None:
         tree_digest = canonical_digest({"schema": "pe-native-bound-river-tree/v1",
                                          "port": tree_digest, "native": native_receipts})
-    return Snapshot(flop, tuple(decisions), tree_digest, canonical_digest(strategy),
+    strategy_digest = canonical_digest(strategy)
+    if native_range_hashes:
+        strategy_digest = canonical_digest({"schema": "pe-native-bound-river-strategy/v1",
+                                            "strategy": strategy_digest,
+                                            "ranges": native_range_hashes})
+    return Snapshot(flop, tuple(decisions), tree_digest, strategy_digest,
                     generation, canonical_digest(baseline), complete_buckets=complete_buckets,
                     weight_definition=weight_definition, projection_bound=True)
 
