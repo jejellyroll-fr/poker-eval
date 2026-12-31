@@ -122,6 +122,8 @@ def run(game, mode, model, horizon=100, dcfr_model=None):
                     current = solver.gap()
                     br_seconds += time.perf_counter() - br_start
                     last_gap_iteration = t - 1
+                # Boundary best responses are charged to br_seconds above.
+                tick = time.perf_counter()
                 parameters, remaining = dcfr_model.action(t, horizon, math.log10(max(current, 1e-15)),
                                                          math.log10(initial))
             remaining -= 1

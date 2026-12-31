@@ -43,6 +43,30 @@ class MatchedScheduleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(self.game, changed, self.model)
 
+    def test_boundary_br_is_excluded_from_inference_time(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from research.learned_schedules import plo4_matched as module
+
+        clock = [0.]
+        class TimedRiver(MatchedRiver):
+            def gap(self):
+                clock[0] += 10.
+                return super().gap()
+
+        class Policy:
+            def action(self, *args):
+                clock[0] += 1.
+                return (1.5, 0., 2.), 3
+
+        with patch.object(module, "time", SimpleNamespace(perf_counter=lambda: clock[0])), \
+                patch.object(module, "MatchedRiver", TimedRiver):
+            result = run(self.game, "learned_dcfr", self.model, horizon=20, dcfr_model=Policy())
+        self.assertEqual(result["seconds"]["inference"], 7.)
+        self.assertGreater(result["seconds"]["br"], 10.)
+        self.assertLessEqual(result["seconds"]["inference"] + result["seconds"]["br"],
+                             result["seconds"]["total"])
+
     def test_learned_dcfr_observes_each_action_boundary(self):
         class Policy:
             def __init__(self):
