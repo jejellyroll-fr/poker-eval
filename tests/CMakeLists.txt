@@ -804,6 +804,15 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(studio_plo4_locks PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
         LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    if(TARGET pe-plo4-lock-solve)
+        add_test(NAME studio_plo4_native
+            COMMAND ${CMAKE_COMMAND} -E env
+                "PE_PLO4_LOCK_SOLVE=$<TARGET_FILE:pe-plo4-lock-solve>"
+                ${Python3_EXECUTABLE} -m unittest tests.test_studio_plo4_native)
+        set_tests_properties(studio_plo4_native PROPERTIES
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    endif()
     if(TARGET pe-studio-lock-demo)
         add_test(NAME studio_strategy_locks
             COMMAND Python3::Interpreter

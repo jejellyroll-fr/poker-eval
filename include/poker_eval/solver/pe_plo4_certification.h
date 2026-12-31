@@ -437,6 +437,12 @@ pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
     pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* Solve without locks and export the completed fixed-bet policy synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Same solve, additionally reporting every exact checkpoint in order. */
 pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,

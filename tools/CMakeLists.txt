@@ -109,6 +109,10 @@ target_include_directories(pe-plo4-certify PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
 target_link_libraries(pe-plo4-certify PRIVATE poker_eval_modular m)
 
+add_executable(pe-plo4-lock-solve pe_plo4_lock_solve.c)
+target_include_directories(pe-plo4-lock-solve PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-plo4-lock-solve PRIVATE poker_eval_modular m)
+
 # Deterministic quality/memory comparison for the versioned abstraction port.
 add_executable(pe-abstraction-policy-tradeoff pe_abstraction_policy_tradeoff.c)
 target_include_directories(pe-abstraction-policy-tradeoff PRIVATE

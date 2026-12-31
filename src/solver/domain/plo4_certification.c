@@ -2638,6 +2638,17 @@ pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
         NULL, NULL, locks, lock_count);
 }
 
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!on_average_strategy_row) return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
+        NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
+        NULL, NULL, NULL, 0u);
+}
+
 pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
