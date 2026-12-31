@@ -58,3 +58,13 @@ without returning a partial value. Memory grows with the bounded recursion
 depth and the adapter retains the current-hand tree. Tests cover independent
 hand calculations, all three-player mark and winner subsets, entry and exit,
 ties, conservation, zero penalties, resource limits and the changed optimum.
+Context roles can also be supplied through the fixture's `context_parts` or
+the adapter's `context_parts` argument. These declarations are included
+alongside the model-derived values. Compatibility is exact, incompatible or
+unknown unless an explicit caller-declared mapping binds both identities and
+lists every changed role. The built-in winner policy fingerprints its
+specification. Other callbacks retain caller-declared provenance.
+
+Reports include action names, exact outcome probabilities and terminal values.
+Native conversion rejects values outside the finite double range, including
+nonzero values that underflow to zero.

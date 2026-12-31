@@ -164,7 +164,9 @@ class SideGameTests(unittest.TestCase):
         self.assertEqual(classify_compatibility(base["context"], {}), "unknown")
         from research.strategic_constraints.constrained_equilibrium import canonical_digest
         mapping = {"source": canonical_digest(base["context"]),
-                   "target": canonical_digest(other_policy["context"]), "description": "declared mapping"}
+                   "target": canonical_digest(other_policy["context"]), "description": "declared mapping",
+                   "roles": [role for role, digest in base["context"]["hashes"].items()
+                             if other_policy["context"]["hashes"][role] != digest]}
         self.assertEqual(classify_compatibility(base["context"], other_policy["context"], mapping=mapping),
                          "mapped")
         self.assertEqual(base["policy_provenance"], "verified_specification")

@@ -21,7 +21,7 @@ def load_fixture(path):
                                    Fraction(o["probability"])) for o in outcomes)
                for name, outcomes in raw["actions"].items()}
     policy = WinnerPlayerPolicy(p["winner_player"])
-    return state, rules, actions, policy, p
+    return state, rules, actions, policy, {**p, "context_parts": raw.get("context_parts", {})}
 
 
 def main():
@@ -31,7 +31,8 @@ def main():
     state, rules, actions, policy, metadata = load_fixture(args.fixture)
     reports = {}
     for horizon in (0, metadata["horizon"]):
-        _, _, report = build_port(state, rules, actions, policy, horizon, metadata["id"])
+        _, _, report = build_port(state, rules, actions, policy, horizon, metadata["id"],
+                                  context_parts=metadata["context_parts"])
         reports[str(horizon)] = report
     print(json.dumps(reports, indent=2, sort_keys=True))
 

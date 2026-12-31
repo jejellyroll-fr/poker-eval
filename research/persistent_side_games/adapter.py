@@ -31,8 +31,10 @@ def classify_compatibility(left, right, *, mapping=None):
         return "unknown"
     if left == right:
         return "exact"
+    changed = {role for role in CONTEXT_HASH_ROLES if left["hashes"][role] != right["hashes"][role]}
     if (mapping and mapping.get("source") == canonical_digest(left)
-            and mapping.get("target") == canonical_digest(right) and mapping.get("description")):
+            and mapping.get("target") == canonical_digest(right)
+            and set(mapping.get("roles", ())) == changed and mapping.get("description")):
         return "mapped"
     return "incompatible"
 
