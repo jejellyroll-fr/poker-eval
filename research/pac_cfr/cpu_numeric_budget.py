@@ -1,0 +1,153 @@
+"""Probe production CPU SIMD dot, positive sum and regret matching."""
+import argparse
+from fractions import Fraction
+import hashlib
+import json
+from pathlib import Path
+import platform
+import struct
+# Process execution is limited to explicit argument lists without a shell.
+# nosemgrep
+import subprocess  # nosec B404
+import tempfile
+
+from .numerical_budget import F32, F64, Interval, power_of_two, within_tolerance
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).with_name("cpu_numeric_probe.c")
+KERNEL = ROOT / "src/solver/adapters/compute_simd.c"
+CASES = {
+    "positive": ([0.25, 0.5, 0.75], [2., 1., 0.5]),
+    "cancellation": ([2.**53, 1., -(2.**53)], [1., 1., 1.]),
+    "mixed_tail": ([(-1. if i % 3 == 0 else 1.) * (i + 1) / 32 for i in range(35)],
+                   [(i % 7 + 1) / 16 for i in range(35)]),
+    "thin_mass": ([2.**-140, 2.**-139, -(2.**-140), 0.], [1., 1., 1., 1.]),
+    "zero_positive": ([-2., -1., 0.], [1., 1., 1.]),
+    "near_tie": ([1., 1. + 2.**-23, -0.5, 1.], [1., 1., 1., 1.]),
+}
+
+
+def f32(value):
+    return struct.unpack("f", struct.pack("f", value))[0]
+
+
+def reduction_interval(terms, fmt, operations):
+    """Order-independent roundoff envelope for finite +/-/* reductions.
+
+    The operation count bounds every rounding along a path. Each operation
+    has relative error at most u and absolute underflow error at most eta.
+    """
+    terms = list(terms)
+    u = power_of_two(-fmt.precision)
+    eta = power_of_two(fmt.min_exponent - fmt.precision)
+    ku = operations * u
+    if operations < 1 or ku >= 1:
+        raise ValueError("invalid operation bound")
+    magnitude = sum(map(abs, terms), Fraction(0))
+    error = (ku * magnitude + operations * eta) / (1 - ku)
+    if magnitude + error > fmt.max_finite:
+        raise ValueError("overflow cannot be excluded")
+    exact = sum(terms, Fraction(0))
+    return Interval(exact - error, exact + error)
+
+
+def evaluate(left, right, observed):
+    if (not observed["round_nearest"] or not observed["gradual_f32"] or
+            not observed["gradual_f64"] or observed["flt_eval_method"] != 0):
+        return {"status": "unsupported_arithmetic_mode", "kernels": []}
+    names = [k["kernel"] for k in observed["kernels"]]
+    if "scalar" not in names or len(names) != len(set(names)):
+        raise ValueError("missing scalar reference or duplicate kernels")
+    a, b = [list(map(Fraction.from_float, values)) for values in (left, right)]
+    positive = [max(Fraction(0), Fraction.from_float(f32(x))) for x in left]
+    operations = 4 * len(left) + 64
+    dot_reference = sum((x * y for x, y in zip(a, b)), Fraction(0))
+    dot_bound = reduction_interval((x * y for x, y in zip(a, b)), F64, operations)
+    sum_reference = sum(positive, Fraction(0))
+    sum_bound = reduction_interval(positive, F32, operations).clip_nonnegative()
+    rows = []
+    for kernel in observed["kernels"]:
+        dot = Fraction.from_float(float.fromhex(kernel["dot"]))
+        mass = Fraction.from_float(float.fromhex(kernel["positive_sum"]))
+        if not dot_bound.contains(dot) or not sum_bound.contains(mass):
+            raise ValueError(f"{kernel['kernel']} observation outside reduction bound")
+        if kernel["normalized"] != (mass > 0):
+            raise ValueError("normalization status differs from positive mass")
+        normalization = []
+        if kernel["normalized"]:
+            for weight, value in zip(positive, kernel["policy"], strict=True):
+                actual = Fraction.from_float(float.fromhex(value))
+                reference = weight / sum_reference
+                if sum_bound.low <= 0:
+                    normalization.append({"status": "unverified_thin_mass"})
+                    continue
+                bound = Interval.point(weight).divide_positive(sum_bound).rounded(F32)
+                if not bound.contains(actual):
+                    raise ValueError("normalization observation outside bound")
+                normalization.append({"status": "bounded",
+                    "observed_error": float(abs(actual - reference)),
+                    "observed_budget_pass": within_tolerance(Interval.point(actual), reference,
+                                                           absolute="1e-6", relative="1e-5"),
+                    "budget_pass": within_tolerance(bound, reference, absolute="0.000001",
+                                                    relative="0.00001")})
+        rows.append({"kernel": kernel["kernel"], "dot_observed": float(dot),
+                     "dot_reference": str(dot_reference), "dot_observed_error": float(abs(dot - dot_reference)),
+                     "dot_observed_budget_pass": within_tolerance(Interval.point(dot), dot_reference,
+                                                                 absolute="1e-12", relative="1e-12"),
+                     "dot_budget_pass": within_tolerance(dot_bound, dot_reference,
+                                                         absolute="1e-12", relative="1e-12"),
+                     "positive_sum_observed": float(mass), "positive_sum_reference": str(sum_reference),
+                     "positive_sum_observed_error": float(abs(mass - sum_reference)),
+                     "positive_sum_observed_budget_pass": within_tolerance(
+                         Interval.point(mass), sum_reference, absolute="1e-6", relative="1e-5"),
+                     "positive_sum_budget_pass": within_tolerance(sum_bound, sum_reference,
+                                                                  absolute="1e-6", relative="1e-5"),
+                     "normalization": normalization,
+                     "normalization_status": "evaluated" if kernel["normalized"] else "zero_mass_refused"})
+    return {"status": "evaluated", "operation_bound": operations, "kernels": rows}
+
+
+def build_and_run(compiler="cc"):
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    with tempfile.TemporaryDirectory(prefix="pac-cpu-") as directory:
+        binary = Path(directory) / "probe"
+        flags = ["-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math"]
+        # The compiler is explicitly selected by the local caller.
+        # nosemgrep
+        subprocess.run([compiler, *flags, "-I", str(ROOT / "include"), str(SOURCE), str(KERNEL), "-lm", "-o", str(binary)], check=True)  # nosec B603  # nosemgrep
+        cases = {}
+        for name, (left, right) in CASES.items():
+            data = str(len(left)) + "\n" + "\n".join(
+                f"{a.hex()} {b.hex()}" for a, b in zip(left, right, strict=True)) + "\n"
+            # Execute only the probe built in the private temporary directory.
+            # nosemgrep
+            output = subprocess.run([str(binary)], input=data, text=True, capture_output=True, check=True)  # nosec B603
+            observed = json.loads(output.stdout)
+            cases[name] = {"arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
+                           **evaluate(left, right, observed)}
+        # Query the explicitly selected local compiler without a shell.
+        # nosemgrep
+        version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]  # nosec B603  # nosemgrep
+        return {"schema": "pac-cpu-numeric-probe/v1", "platform": platform.platform(),
+                "compiler": version, "flags": flags, "binary_sha256": digest(binary),
+                "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
+                "scope": "standalone build of production CPU kernels; no GPU or solver convergence claim",
+                "budgets": {"f64_dot": ["1e-12", "1e-12"], "f32_normalization": ["1e-6", "1e-5"]},
+                "cases": cases}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compiler", default="cc")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    report = build_and_run(args.compiler)
+    with args.output.open("x") as stream:
+        json.dump(report, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+if __name__ == "__main__":
+    main()
