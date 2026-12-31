@@ -4,7 +4,7 @@ import unittest
 
 from research.cd_cfr.plo_river_campaign import fixture
 from research.learned_schedules.plo4_matched import MatchedRiver, run, verify
-from research.learned_schedules.plo4_replay_checkpoint import advance, checkpoint, digest, restore
+from research.learned_schedules.plo4_replay_checkpoint import advance, checkpoint, digest, replay_for, restore
 from research.learned_schedules.plo4_transfer import MODEL
 from research.learned_schedules.dpcfr import validate_model
 
@@ -29,6 +29,24 @@ class PloScheduleResumeTests(unittest.TestCase):
                 for name in ("iteration", "regrets", "predictions", "previous", "averages"):
                     self.assertEqual(getattr(resumed, name), getattr(whole, name))
                 self.assertEqual(resumed.gap(), whole.gap())
+
+    def test_reject_different_valid_replay_for_same_game_and_mode(self):
+        import hashlib
+        result = run(self.game, "pcfr_plus", self.model, horizon=20)
+        altered = copy.deepcopy(result)
+        altered["schedule"][0] = (0., 0., 3.)
+        policy = "project-pcfr_plus/v1"
+        raw = json.dumps([self.game["game_hash"], "pcfr_plus", policy, altered["schedule"]],
+                         separators=(",", ":"), allow_nan=False)
+        altered["schedule_sha256"] = hashlib.sha256(raw.encode()).hexdigest()
+        first, second = replay_for(self.game, result), replay_for(self.game, altered)
+        solver, _ = restore(self.game, result, checkpoint(self.game, result, 7))
+        with self.assertRaisesRegex(ValueError, "identity"):
+            advance(solver, second, 20)
+        fresh = MatchedRiver(self.game, "pcfr_plus")
+        advance(fresh, first, 7)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            advance(fresh, second, 20)
 
     def test_reject_changed_state_or_schedule(self):
         result = run(self.game, "pcfr_plus", self.model, horizon=20)

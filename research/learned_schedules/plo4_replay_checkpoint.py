@@ -33,8 +33,14 @@ def replay_for(game, result):
 def advance(solver, replay, stop):
     if solver.river["game_hash"] != replay.game_hash or solver.mode != replay.mode:
         raise ValueError("solver and replay identity mismatch")
+    bound = getattr(solver, "replay_identity", None)
+    if bound is None and solver.iteration != 0:
+        raise ValueError("unbound solver state")
+    if bound is not None and bound != replay.identity:
+        raise ValueError("solver and replay identity mismatch")
     if type(stop) is not int or not solver.iteration <= stop <= len(replay.entries):
         raise ValueError("invalid replay stop")
+    solver.replay_identity = replay.identity
     while solver.iteration < stop:
         solver.step_schedule(replay.at(solver.iteration + 1))
 
@@ -75,4 +81,5 @@ def restore(game, result, document):
             raise ValueError("invalid previous policy")
         setattr(solver, name, [row[:] for row in rows])
     solver.iteration = next_iteration - 1
+    solver.replay_identity = replay.identity
     return solver, replay
