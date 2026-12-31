@@ -109,13 +109,18 @@ def _safe_relative(path: Path, root: Path) -> str:
 def _write_exclusive(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     data = _json_text(value)
+    handle = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False)
     try:
-        with path.open("x", encoding="utf-8") as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
+        with handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(handle.name, path)  # Atomic publication without replacing an existing result.
     except FileExistsError as error:
         raise CampaignError(f"refusing to overwrite immutable result: {path}") from error
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
 
 
 def _write_atomic(path: Path, value: Any) -> None:

@@ -145,3 +145,8 @@ python3 tests/plo4_weighted_raised_compare.py \
 
 The residuals certify only the bounded raise tree and specified per-combo
 lock. They do not certify short all-in raises or additional raises.
+
+The recorded-evidence test regenerates both comparison files from their
+logs, checks the fixture identities and measured iterations, and rejects an
+unknown fixture marker. Run it with
+`ctest --test-dir BUILD_DIR -R '^test_plo4_weighted_recorded_evidence$' --output-on-failure`.
