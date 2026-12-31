@@ -33,6 +33,12 @@ def mlp(inputs, hidden, outputs, zero=False):
     return network
 
 
+def fresh_instant_network(inputs, hidden, outputs, learning_rate):
+    """Create a new instantaneous network and an optimizer for its parameters."""
+    network = mlp(inputs, hidden, outputs)
+    return network, torch.optim.Adam(network.parameters(), lr=learning_rate)
+
+
 class HistoryValue(nn.Module):
     def __init__(self, histories, hidden, actions):
         super().__init__()
@@ -156,6 +162,9 @@ def run(game, args):
                                  args.train_steps, args.batch_size, rng)
             loss_i = None
             if args.variant == "predictive":
+                if getattr(args, "reset_instant", False):
+                    instant[player], opt_i[player] = fresh_instant_network(
+                        size, args.hidden_size, actions, args.learning_rate)
                 loss_i = fit_vectors(instant[player], opt_i[player], samples, actions,
                                      args.train_steps, args.batch_size, rng)
             policy_iteration[player] = iteration + 1
@@ -271,6 +280,8 @@ def main():
     parser.add_argument("--epsilon", type=float, default=0.2)
     parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform",
                         help="policy when no action has positive predicted or cumulative advantage")
+    parser.add_argument("--reset-instant", action="store_true",
+                        help="reinitialize the predictive network and Adam before each fit")
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--gamma", type=float, default=2.0)
     parser.add_argument("--max-nodes", type=int, default=200000)

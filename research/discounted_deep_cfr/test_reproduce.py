@@ -13,6 +13,21 @@ from research.discounted_deep_cfr.traversal import index_histories
 
 
 class DiscountedRunnerTests(unittest.TestCase):
+    def test_instant_reset_uses_fresh_optimizer_and_parameters(self):
+        import torch
+        from research.discounted_deep_cfr.reproduce import fresh_instant_network
+
+        model, optimizer = fresh_instant_network(3, 8, 2, 0.001)
+        optimizer.zero_grad()
+        model(torch.ones(1, 3)).square().sum().backward()
+        optimizer.step()
+        self.assertTrue(optimizer.state)
+        new_model, new_optimizer = fresh_instant_network(3, 8, 2, 0.001)
+        self.assertFalse(new_optimizer.state)
+        self.assertTrue(all(a is not b for a, b in zip(model.parameters(), new_model.parameters())))
+        self.assertEqual({id(p) for p in new_model.parameters()},
+                         {id(p) for group in new_optimizer.param_groups for p in group["params"]})
+
     def test_history_bound(self):
         game, _ = load_game()
         with self.assertRaises(ValueError):
@@ -34,11 +49,12 @@ class DiscountedRunnerTests(unittest.TestCase):
                     if baseline == "learned":
                         command.append("--variance-check")
                     if variant == "predictive":
-                        command.extend(["--regret-fallback", "argmax"])
+                        command.extend(["--regret-fallback", "argmax", "--reset-instant"])
                     subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
                     report = json.loads((output / "report.json").read_text())
                     self.assertEqual(report["config"]["regret_fallback"],
                                      "argmax" if variant == "predictive" else "uniform")
+                    self.assertEqual(report["config"]["reset_instant"], variant == "predictive")
                     self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])
                     self.assertEqual(report["variance_reduction"], baseline == "learned")
