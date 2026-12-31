@@ -837,6 +837,7 @@ done:
 /* Opt-in long solve. A finite iteration budget never implies convergence. */
 static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned interval)
 {
+    puts(raise_scope==2 ? "fixture native-plo4-full-raises/v1" : "fixture native-plo4-full/v1");
     full_solve_store store={pe_storage_ram_ops(),NULL};
     pe_traversal_ctx_t ctx={0};pe_update_batch_t batch={0};
     pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
