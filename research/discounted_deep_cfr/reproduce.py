@@ -212,6 +212,8 @@ def run(game, args):
             vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma, _ in batch]
             inputs, mask, target = masked_batch(vectors, actions)
             weights = torch.tensor([strategy_loss_weight(s[0], args.iterations, args.gamma) * s[5] for s in batch])
+            if not torch.isfinite(weights).all():
+                raise ValueError("non-finite strategy importance weight")
             logits = average[player](inputs).masked_fill(~mask, -1e9)
             probs = torch.softmax(logits, dim=1)
             loss = (weights * (probs - target).square().sum(dim=1)).mean()
@@ -241,6 +243,7 @@ def run(game, args):
               "utility_scale": utility_scale, "normalized_exploitability": quality / utility_scale,
               "root_estimator_moments": variance,
               "variance_check_seconds": variance_seconds,
+              "strategy_sampling_correction": "inverse_traverser_prefix_reach",
               "history_count": len(states), "strategy_samples_seen": strategy_buffer.seen,
               "strategy_samples_retained": len(strategy_buffer.samples), "value_samples_retained": len(value_buffer),
               "peak_rss_native": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

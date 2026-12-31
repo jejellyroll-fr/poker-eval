@@ -34,6 +34,7 @@ class DiscountedRunnerTests(unittest.TestCase):
                                    (["--variance-check"] if baseline == "learned" else []),
                                    check=True, capture_output=True, text=True)
                     report = json.loads((output / "report.json").read_text())
+                    self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])
                     self.assertEqual(report["variance_reduction"], baseline == "learned")
                     self.assertTrue(math.isfinite(report["exploitability"]))
