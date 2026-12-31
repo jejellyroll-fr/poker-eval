@@ -122,3 +122,28 @@ time reduction against the preselected synchronous RM+ baseline on both
 held-out boards. Short timing measurements are sensitive to machine load.
 The result gives no basis for native promotion. Native integration,
 additional experts and larger PLO4 ranges remain open.
+
+## Optional HS15 regret expert
+
+`portfolio_hs15` adds a third local expert to the same RM/RM+ mixture.
+It discounts the previous signed regrets before adding the current shared
+feedback, using the HS15 alpha and beta schedules with the declared horizon.
+The played policy retains the common unweighted own-reach average. This is
+an HS15 regret expert, not a full independently averaged HS-DCFR solver.
+The reference RM bound still applies to the shared sequence. The Hedge term
+uses `log(3)` in place of `log(2)` and makes no regret claim for the
+discounted expert itself.
+
+```sh
+python3 -m unittest research.portfolio_cfr.test_discounted -v
+python3 -m research.portfolio_cfr.discounted_benchmark
+```
+
+The [paired ablation](discounted_results.json) uses five rotated runs, the
+same four-hand fixtures, 1,000-round cap, 50-round checks and 1% pot target.
+It compares synchronous RM+, the two-expert portfolio and the HS15 portfolio.
+Timing includes certification. The separate traced-allocation measurement
+excludes the interpreter and does not measure process RSS. On the two held-out
+boards, the HS15 portfolio took approximately 2.35 and 1.63 times the RM+
+median time. All runs reached the target. Short timings are host dependent.
+The time gate failed, so no native integration is justified by this ablation.
