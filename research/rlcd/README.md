@@ -111,3 +111,55 @@ median time-to-target or 25% lower peak memory at matched independently
 verified quality, without reduced attainment or budget breaches. Model
 overhead must be at most 5% of wall time. An insufficient sample is
 inconclusive. No production integration is authorized by this pilot.
+
+## Offline grouped calibration
+
+The additional Leduc and weighted PLO4 river adapters use the same benchmark
+protocol. Leduc uses OpenSpiel CFR/CFR+ and a separate OpenSpiel best-response
+evaluation of the serialized policy. The PLO4 fixture uses four hands per
+seat, weighted compatible deals and the existing rational river BR oracle.
+Both use fresh solves and a fixed traversal-time horizon. The PLO4 CFR+ variant
+uses simultaneous updates with clipping and linear averaging. It is not a
+claim of parity with the native solver.
+
+Use Python 3.11 and the optional pinned dependencies in
+`research/rlcd/requirements-calibration.txt`. LightGBM may also require the
+platform OpenMP runtime. Collect into new directories outside the checkout
+from a clean commit, for example
+
+```sh
+python3 -m research.rlcd.collect_fixtures --fixture leduc --output /tmp/cars-leduc \
+  --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
+python3 -m research.rlcd.collect_fixtures --fixture plo4 --output /tmp/cars-plo4 \
+  --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
+python3 -m unittest research.rlcd.test_calibration -v
+```
+
+A corpus list has schema `pe-cars-corpus-list/v1` and a `sources` array.
+Each entry supplies a corpus path relative to the list, its SHA-256, a
+family identifier and a split of `train`, `calibration` or `test`.
+Assign all related fixtures and repeats to the same split. The loader also
+rejects the same game digest appearing in multiple splits, unverified
+evidence, missing replay matches and over-budget runs. The original Kuhn
+pilot corpus is accepted as well.
+
+```sh
+python3 -m research.rlcd.calibration --manifest corpus-list.json --output /tmp/cars-model
+```
+
+Training compares logistic regression, a two-layer supervised MLP and
+LightGBM using fixed hyperparameters. Sigmoid calibration is fitted only on
+the calibration split. The report includes raw and calibrated Brier score,
+log loss, ten equal-width reliability bins, ECE, risk versus coverage,
+and test-family results. The LightGBM text model and metadata include
+feature ordering, calibration coefficients, training bounds and hashes.
+`calibration.predict` refuses inputs outside the training bounds. These
+bounds are a basic applicability check and carry no statistical guarantee.
+
+The small fixtures and repeated runs do not establish independent
+generalization. Training requires both outcomes in the training and
+calibration splits and distinct game digests across splits. Collect more
+independent families if these conditions are unmet. The test suite uses
+synthetic labels to check training mechanics. No trained model is shipped
+or connected to the native solver. RLCD objective experiments, broader
+weighted fixtures and end-to-end comparisons remain open.
