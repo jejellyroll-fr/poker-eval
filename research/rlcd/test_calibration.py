@@ -1,12 +1,13 @@
 """Tests for grouped calibration and the bounded fixture adapters."""
 import hashlib
 import importlib.util
+import itertools
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from research.rlcd.calibration import fit, metrics, predict, prepare, validate
+from research.rlcd.calibration import fit, metrics, plo_board_group, predict, prepare, validate
 
 
 def synthetic():
@@ -23,6 +24,22 @@ def synthetic():
 
 
 class DataTests(unittest.TestCase):
+    def test_suit_isomorphic_boards_cannot_cross_splits(self):
+        board = ["Ks", "9d", "4c", "2h", "Ts"]
+        suits = "cdhs"
+        group = plo_board_group(board)
+        for perm in itertools.permutations(suits):
+            renamed = [card[0] + perm[suits.index(card[1])] for card in reversed(board)]
+            self.assertEqual(plo_board_group(renamed), group)
+        self.assertNotEqual(plo_board_group(["Ks", "9s", "4c", "2h", "Ts"]), group)
+        with self.assertRaises(ValueError):
+            plo_board_group(["Ks", "Ks", "4c", "2h", "Ts"])
+        rows = synthetic()
+        rows[0]["board_group_sha256"] = group
+        rows[-1]["board_group_sha256"] = group
+        with self.assertRaisesRegex(ValueError, "leakage"):
+            validate(rows)
+
     def test_group_leakage_and_missing_classes(self):
         rows = synthetic()
         validate(rows)
@@ -35,6 +52,22 @@ class DataTests(unittest.TestCase):
                 row["success"] = 1
         with self.assertRaisesRegex(ValueError, "both outcomes"):
             validate(rows)
+
+    def test_real_plo4_corpus_loads_board_group(self):
+        from unittest.mock import patch
+        root = Path(__file__).parent / "results/plo4-pilot-v1/corpus.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps({"schema": "pe-cars-corpus-list/v1", "sources": [
+                {"path": str(root), "sha256": hashlib.sha256(root.read_bytes()).hexdigest(),
+                 "family": "plo4", "split": "test"}]}))
+            # Inspect the loaded records before the full three-split validation.
+            with patch("research.rlcd.calibration.validate") as validate_loaded:
+                rows = prepare(manifest)
+            self.assertTrue(rows)
+            board = json.loads((Path(__file__).parent / "fixtures/plo4-game.json").read_text())["state"]["board"]
+            self.assertEqual({row["board_group_sha256"] for row in rows}, {plo_board_group(board)})
+            validate_loaded.assert_called_once_with(rows)
 
     def test_real_corpus_single_group_refused(self):
         root = Path(__file__).parent / "results/kuhn-pilot-v1/corpus.json"

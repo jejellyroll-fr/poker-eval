@@ -1,6 +1,7 @@
 """Offline grouped calibration for paired CARS observations. No solver integration."""
 import argparse
 import hashlib
+import itertools
 import json
 import math
 from pathlib import Path
@@ -32,6 +33,19 @@ def vector(features):
     return values
 
 
+def plo_board_group(board):
+    """Group all river boards equivalent under a global suit permutation."""
+    ranks, suits = "23456789TJQKA", "cdhs"
+    if (not isinstance(board, list) or len(board) != 5 or
+            any(not isinstance(c, str) or len(c) != 2 or c[0] not in ranks or c[1] not in suits
+                for c in board) or len(set(board)) != 5):
+        raise ValueError("invalid PLO4 board")
+    canonical = min(tuple(sorted(c[0] + permutation[suits.index(c[1])] for c in board))
+                    for permutation in itertools.permutations(suits))
+    raw = json.dumps(canonical, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
 def prepare(manifest, diagnostics=None):
     """Load verified pairs and retain unusable pairs as diagnostic records."""
     from .collect import MANIFEST, canonical_hash, EXPLORATORY_IMPROVEMENT
@@ -61,6 +75,9 @@ def prepare(manifest, diagnostics=None):
         if canonical_hash(identity) != snapshot or corpus.get("environment_sha256") != env_hash:
             raise ValueError("observation identity mismatch")
         game_hash = canonical_hash(read(game_manifest))
+        board_group = None
+        if not kuhn and corpus["fixture"] == "plo4":
+            board_group = plo_board_group(read(game_manifest)["state"]["board"])
         features = observation["features"]
         vector(features)
         records = {}
@@ -117,10 +134,13 @@ def prepare(manifest, diagnostics=None):
             if reason:
                 unknown.append({"source_sha256": source["sha256"], "repeat": repeat, "reason": reason})
                 continue
-            rows.append({"family": source["family"], "split": source["split"],
+            row = {"family": source["family"], "split": source["split"],
                          "game_sha256": game_hash, "trajectory": f"{source['sha256']}:{repeat}",
                          "features": features, "success": int(pair[0] > 0 and pair[1] <= (1-EXPLORATORY_IMPROVEMENT) * pair[0]),
-                         "baseline": pair[0], "candidate": pair[1], "source_sha256": source["sha256"]})
+                         "baseline": pair[0], "candidate": pair[1], "source_sha256": source["sha256"]}
+            if board_group is not None:
+                row["board_group_sha256"] = board_group
+            rows.append(row)
     validate(rows)
     return rows
 
@@ -136,7 +156,8 @@ def validate(rows):
         if split not in SPLITS or row["success"] not in (0, 1):
             raise ValueError("invalid split or label")
         vector(row["features"])
-        for kind in ("family", "game_sha256"):
+        kinds = ("family", "game_sha256") + (("board_group_sha256",) if "board_group_sha256" in row else ())
+        for kind in kinds:
             value = row[kind]
             if not isinstance(value, str) or not value:
                 raise ValueError("missing grouping identity")
@@ -244,7 +265,6 @@ def fit(rows, output, diagnostics=None):
 
 
 def predict(directory, features):
-    import lightgbm as lgb
     directory = Path(directory)
     meta = read(directory / "model.json")
     if meta["schema"] != "pe-cars-lightgbm/v1" or meta["features"] != list(FEATURES) or \
@@ -261,6 +281,7 @@ def predict(directory, features):
     x = vector(features)
     if any(v < lo or v > hi for v, lo, hi in zip(x, meta["feature_min"], meta["feature_max"])):
         return {"applicable": False, "reason": "outside_training_bounds"}
+    import lightgbm as lgb
     p = float(lgb.Booster(model_file=str(directory / "lightgbm.txt")).predict([x], num_threads=1)[0])
     p = min(1-1e-8, max(1e-8, p))
     c = meta["calibration"]
