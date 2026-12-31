@@ -1,0 +1,89 @@
+# Portfolio CFR on Kuhn poker
+
+Issue #357 explores local mixtures of regret minimizers. This experiment runs
+vanilla regret matching and regret matching plus at every information set.
+A fixed-horizon Hedge controller mixes their policies. The reference is
+vanilla regret matching. The single-expert controls use the same synchronous,
+unweighted traversal and averaging. The plus control is RM+ with unweighted
+averaging, not the full alternating, linearly averaged CFR+ algorithm.
+
+## Update and bound
+
+At iteration t, each expert proposes a distribution before the traversal.
+The played distribution is their weighted mixture. One traversal of the
+played profile produces the same vector of unnormalized counterfactual action
+utilities u for both experts. Chance and opponent reach are included. Own reach
+is excluded from the utility and used for averaging the played policy.
+A zero counterfactual reach gives a zero vector. Each expert updates its own
+regrets using u minus its own expected utility. Hedge observes each expert's
+expected utility on this same vector. The implementation uses log weights
+and a fixed learning rate determined by the declared horizon.
+
+Let B bound the span of u at every iteration, and let R_ref be regret of
+the vanilla expert on this shared sequence. For any fixed action a, write
+R_play(a) and R_ref(a) for regret to that action. Subtract and add the
+reference expert's utility to obtain
+
+    R_play(a) = R_ref(a) + sum_t (sigma_ref,t - sigma_play,t) dot u_t.
+
+The normalized expert rewards have span at most one. Exponential weights
+with uniform prior and rate eta gives the second term at most
+B * (log(2)/eta + eta*T/8). This holds for the realized adaptive sequence
+because the potential inequality applies to each reward vector after the
+prediction. Vanilla regret matching gives positive-regret norm at most
+sqrt(sum_t ||u_t - sigma_ref,t dot u_t||²), where the scalar is subtracted
+from each component. The cross term vanishes by regret matching, including
+the uniform fallback when positive regrets sum to zero. A conservative
+bound is B*sqrt(A*T) for A actions. Summing positive local regrets gives the
+usual CFR external-regret bound in a finite perfect-recall game. This
+argument applies to synchronous unweighted full-information updates and
+own-reach-weighted averages of the played profile. It does not establish a
+bound for discounted, sampled, alternating or independently averaged experts.
+
+## Validation and prior work
+
+The test suite checks adaptive bounded feedback, each expert's recentering,
+invalid spans, deterministic checkpoint/resume and tampering. It compares
+the traversal to the separate exact rational Kuhn implementation in
+research/cd_cfr and evaluates frozen policies with exhaustive pure best
+responses. The checkpoint stores the horizon, stakes, all expert regrets,
+meta weights, played-policy accumulators and iteration.
+
+Regret composition is established prior work. See
+[Regret Circuits](https://proceedings.mlr.press/v97/farina19b.html),
+[exponential weights](https://proceedings.mlr.press/v76/mourtada17a/mourtada17a.pdf),
+and [predictive Blackwell approachability](https://arxiv.org/abs/2007.14358).
+The experiment tests this particular mixture and does not claim novelty for
+expert aggregation.
+
+## Measurements and decision
+
+Run from the repository root
+
+```bash
+python3 -m unittest research.portfolio_cfr.test_kuhn
+python3 -m research.portfolio_cfr.benchmark > paired_results.json
+```
+
+The recorded [paired results](paired_results.json) use seven rotated runs,
+a 3,000-round horizon, checks every 100 rounds and target NashConv 0.02.
+The standard bet size 1 is the development case. Bet sizes 0.5 and 2 are
+predeclared held-out variants. Time includes exhaustive certification.
+The preselected comparator is synchronous RM+. Memory is the peak traced
+Python allocation in a separate run, including certification and excluding
+the interpreter. The declared budget is 256 KiB. Equal-time results use
+a separate 50 ms solve budget and score the final policy outside that budget.
+Short timings and single-step overshoot are noisy. Raw samples are retained.
+
+| Bet | RM+ median | Portfolio median | RM+ / portfolio |
+| --- | ---: | ---: | ---: |
+| 1 | 45.5 ms | 41.8 ms | 1.09 |
+| 0.5 | 36.1 ms | 20.7 ms | 1.75 |
+| 2 | 36.1 ms | 44.9 ms | 0.80 |
+
+The gate requires 20% lower median time on both held-out cases and the
+memory budget. It fails on time for bet 2 and on traced peak memory.
+The portfolio peaks are approximately 380, 357 and 380 KiB respectively.
+Do not promote the experiment. No native solver default changes or PLO4
+performance claims follow from these results. The native port, larger
+games, additional experts and matched PLO4 certification remain open.
