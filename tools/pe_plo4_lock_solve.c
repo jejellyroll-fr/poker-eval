@@ -83,6 +83,7 @@ int main(int argc, char **argv)
     pe_plo4_cert_spec_t spec = {0};
     pe_plo4_cert_solve_result_t result;
     pe_plo4_cert_result_t measured;
+    pe_solver_status_t status;
     pe_solver_config_t config = pe_solver_config_default();
     pe_plo4_cert_range_lock_t locks[4];
     export_t output = {0};
@@ -131,7 +132,7 @@ int main(int argc, char **argv)
     config.exploitability_interval = iterations;
     config.execution.big_blind = spec.big_blind;
     config.br_mode = PE_BR_EXACT;
-    pe_solver_status_t status = !lock_count
+    status = !lock_count
         ? pe_plo4_cert_solve_export(&spec, &config, capture, &output, &result)
         : pe_plo4_cert_solve_locked_combos(&spec, &config, locks, lock_count, capture, &output, &result);
     if (status != PE_SOLVER_OK || output.seen != 15u) {
