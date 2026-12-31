@@ -22,6 +22,15 @@ typedef struct {
    Output is unchanged on invalid input. Ranks can be passed directly to
    pe_mb_multi_create_ranked. Low ranks qualify eight-or-better in PLO4 HiLo. */
 int pe_mb_multi_rank_cards(const pe_mb_cards_t *cards, pe_mb_multi_ranks_t *ranks);
+
+/* Build a bounded flop game from complete joint deals. All deals must share
+   the same variant, board flops and exposed dead cards. Private types are
+   assigned per seat in first-seen order, ignoring private-card order.
+   If non-NULL, derived receives count entries on success. Future board cards
+   remain hidden from the policy. Weights follow the ranked constructor limits. */
+pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user);
 #ifdef __cplusplus
 }
 #endif

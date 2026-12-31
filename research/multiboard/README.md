@@ -178,6 +178,14 @@ the independent Python showdown evaluator, including ties and no-low boards.
 Check the generated fixture with
 `python3 research/multiboard/native_cards_fixture.py --check`.
 
+`pe_mb_multi_create_cards` builds the same bounded game directly from weighted
+complete joint deals. It derives each seat's private types in first-seen
+order, ignoring card order, and checks that every deal shares the visible
+flops and exposed dead cards. Future board cards remain hidden in the
+information sets. The optional derived-deal output is written only on success
+and lets callers map policy type IDs back to their supplied deals. The
+constructor accepts up to eight deals and 4,096 weighted outcomes.
+
 ## Multiway smoke
 
 ```sh

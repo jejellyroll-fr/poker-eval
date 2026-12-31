@@ -68,3 +68,48 @@ int pe_mb_multi_rank_cards(const pe_mb_cards_t *cards, pe_mb_multi_ranks_t *rank
     *ranks = result;
     return 0;
 }
+
+static uint64_t card_set(const uint8_t *cards, int count)
+{
+    uint64_t mask = 0;
+    for (int i = 0; i < count; ++i) mask |= UINT64_C(1) << cards[i];
+    return mask;
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    pe_mb_multi_ranks_t ranks[PE_MB_MULTI_MAX_DEALS];
+    pe_mb_multi_deal_t deals[PE_MB_MULTI_MAX_DEALS] = {0};
+    uint64_t private_sets[PE_MB_MULTI_MAX_DEALS][PE_MB_MULTI_MAX_PLAYERS];
+    unsigned types[PE_MB_MULTI_MAX_PLAYERS] = {0};
+    uint32_t total = 0;
+    if (!rules || !cards || !weights || !count || count > PE_MB_MULTI_MAX_DEALS ||
+        rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS) return NULL;
+    for (size_t d = 0; d < count; ++d) {
+        const pe_mb_cards_t *c = &cards[d];
+        if (c->players != rules->players || !weights[d] || weights[d] > PE_MB_MULTI_MAX_WEIGHT - total ||
+            pe_mb_multi_rank_cards(c, &ranks[d])) return NULL;
+        total += weights[d];
+        if (d) {
+            if (c->variant != cards[0].variant || c->boards != cards[0].boards ||
+                card_set(c->dead, c->dead_count) != card_set(cards[0].dead, cards[0].dead_count)) return NULL;
+            for (int b = 0; b < c->boards; ++b)
+                if (card_set(c->board_cards[b], 3) != card_set(cards[0].board_cards[b], 3)) return NULL;
+        }
+        int holes = c->variant == PE_MB_CARDS_NLHE ? 2 : 4;
+        deals[d].weight = weights[d];
+        for (int p = 0; p < c->players; ++p) {
+            private_sets[d][p] = card_set(c->private_cards[p], holes);
+            size_t prior = 0;
+            while (prior < d && private_sets[prior][p] != private_sets[d][p]) ++prior;
+            deals[d].type[p] = prior < d ? deals[prior].type[p] : (uint8_t)types[p]++;
+        }
+    }
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_ranked(rules, deals, ranks, count,
+        cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, policy, policy_user);
+    if (ctx && derived)
+        for (size_t d = 0; d < count; ++d) derived[d] = deals[d];
+    return ctx;
+}
