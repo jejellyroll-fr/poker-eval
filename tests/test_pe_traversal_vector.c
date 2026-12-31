@@ -387,6 +387,7 @@ static void test_wide_mass_vector(void)
         pe_update_batch_t pairwise = {0}, wide = {0};
         pe_vector_game_t plain_game, wide_game;
         pe_exploitability_vector_result_t plain_br = {0}, wide_br = {0};
+        pe_best_response_vector_config_t br_config = pe_best_response_vector_config_default();
         mask_t full = ((mask_t)1u << (2u * holes)) - 1u;
         for (size_t pair = 0u; pair < DUO_COMBOS / 2u; ++pair)
         {
@@ -419,8 +420,8 @@ static void test_wide_mass_vector(void)
             }
         duo_init_game(&plain_game, 0);
         duo_init_game(&wide_game, 2);
-        CHECK(pe_exploitability_vector(&plain_game, NULL, &plain_br) == PE_SOLVER_OK &&
-              pe_exploitability_vector(&wide_game, NULL, &wide_br) == PE_SOLVER_OK,
+        CHECK(pe_exploitability_vector(&plain_game, &br_config, &plain_br) == PE_SOLVER_OK &&
+              pe_exploitability_vector(&wide_game, &br_config, &wide_br) == PE_SOLVER_OK,
               "wide best response failed");
         for (unsigned p = 0u; p < 2u; ++p)
         {
