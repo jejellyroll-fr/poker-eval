@@ -111,6 +111,13 @@ def run(size, mode, checkpoints=CHECKPOINTS, targets=TARGETS):
             "targets": hits}
 
 
+def original_game_hash(specification):
+    """Hash the original game independently of the candidate's abstraction."""
+    original = {key: value for key, value in specification.items()
+                if key not in ("buckets", "abstraction", "abstraction_type")}
+    return hashlib.sha256(json.dumps(original, sort_keys=True).encode()).hexdigest()
+
+
 def matched_comparisons(runs):
     """Compare only checkpoints meeting the same original-game target."""
     references = {r["hole_cards"]: r for r in runs if r["abstraction"] == "identity"}
@@ -119,6 +126,8 @@ def matched_comparisons(runs):
         reference = references.get(run_result["hole_cards"])
         if reference is None:
             continue
+        if original_game_hash(reference["specification"]) != original_game_hash(run_result["specification"]):
+            raise ValueError("cannot compare different original games")
         ref_targets = {t["target_original_nashconv_bb"]: t["first_observed"]
                        for t in reference["targets"]}
         for target in run_result["targets"]:
