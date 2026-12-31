@@ -24,10 +24,17 @@ def rss_bytes(raw, system):
 def isolated_rss(name, mode):
     if name not in NAMES or mode not in MODES:
         raise ValueError("invalid measurement case")
-    # nosemgrep
-    result = subprocess.run([sys.executable, "-m", "research.portfolio_cfr.discounted_benchmark",
-                             "--measure", name, mode], check=True, capture_output=True, text=True)  # nosec B603
+    # A lightweight intermediary prevents Linux fork/exec from inheriting the
+    # benchmark parent's current RSS as the worker's high-water mark.
+    result = subprocess.run([sys.executable, "-m", "research.portfolio_cfr.discounted_benchmark", "--launch", name, mode], check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
     return json.loads(result.stdout)["peak_rss_bytes"]
+
+
+def launch(name, mode):
+    if name not in NAMES or mode not in MODES:
+        raise ValueError("invalid measurement case")
+    return subprocess.run([sys.executable, "-m", "research.portfolio_cfr.discounted_benchmark", "--measure", name, mode], check=True, capture_output=True, text=True).stdout  # nosec B603  # nosemgrep
+
 
 
 def benchmark(repeats=5):
@@ -76,7 +83,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--measure", nargs=2, metavar=("FIXTURE", "MODE"), help=argparse.SUPPRESS)
+    parser.add_argument("--launch", nargs=2, metavar=("FIXTURE", "MODE"), help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.launch:
+        print(launch(*args.launch), end="")
+        return
     if args.measure:
         name, mode = args.measure
         if name not in NAMES or mode not in MODES:
