@@ -1,5 +1,7 @@
 """Bounded outcome-sampling traversal for small research games."""
 
+import math
+
 from research.discounted_deep_cfr.kernels import (
     advantages, baseline_values, sampling_policy,
 )
@@ -43,7 +45,7 @@ def traverse(root, player, epsilon, rng, strategy, baseline, histories,
             state = state.child(int(rng.choice(actions, p=probabilities)))
         return state
 
-    def visit(state):
+    def visit(state, traverser_reach):
         if state.is_terminal():
             return float(state.returns()[player]) / utility_scale
         actor = state.current_player()
@@ -56,7 +58,8 @@ def traverse(root, player, epsilon, rng, strategy, baseline, histories,
         next_id = None if child.is_terminal() else histories[tuple(child.history())]
         terminal_utility = float(child.returns()[0]) / utility_scale if child.is_terminal() else 0.0
         value_samples.append((history_id, legal[selected], next_id, terminal_utility))
-        child_value = visit(child)
+        next_reach = traverser_reach * xi[selected] if actor == player else traverser_reach
+        child_value = visit(child, next_reach)
         sign = 1 if player == 0 else -1
         values = baseline_values([sign * q for q in baseline(history_id, legal)], xi,
                                  selected, child_value)
@@ -64,10 +67,15 @@ def traverse(root, player, epsilon, rng, strategy, baseline, histories,
             advantage_samples.append((state.information_state_tensor(actor), legal,
                                       advantages(sigma, values)))
         else:
-            strategy_samples(iteration, actor, state.information_state_tensor(actor), legal, sigma)
+            if traverser_reach <= 0 or not math.isfinite(1.0 / traverser_reach):
+                raise ValueError("invalid traverser sampling reach")
+            # Opponent visitation already includes its own reach. Remove the
+            # traverser's exploratory reach to recover realization weighting.
+            strategy_samples(iteration, actor, state.information_state_tensor(actor), legal,
+                             sigma, 1.0 / traverser_reach)
         return sum(p * value for p, value in zip(sigma, values))
 
-    return visit(advance_chance(root))
+    return visit(advance_chance(root), 1.0)
 
 
 def estimator_moments(root, player, epsilon, strategy, baseline, histories, utility_scale=1.0):

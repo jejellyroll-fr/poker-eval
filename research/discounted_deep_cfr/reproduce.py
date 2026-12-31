@@ -126,8 +126,8 @@ def run(game, args):
             return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha)
         return regret_match(previous)
 
-    def store_strategy(t, player, tensor, legal, sigma):
-        strategy_buffer.add((t, player, tensor, legal, sigma))
+    def store_strategy(t, player, tensor, legal, sigma, importance):
+        strategy_buffer.add((t, player, tensor, legal, sigma, importance))
 
     started = time.perf_counter()
     for iteration in range(1, args.iterations + 1):
@@ -209,9 +209,9 @@ def run(game, args):
             if not samples:
                 break
             batch = [samples[int(i)] for i in rng.integers(len(samples), size=min(args.batch_size, len(samples)))]
-            vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma in batch]
+            vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma, _ in batch]
             inputs, mask, target = masked_batch(vectors, actions)
-            weights = torch.tensor([strategy_loss_weight(t, args.iterations, args.gamma) for t, *_ in batch])
+            weights = torch.tensor([strategy_loss_weight(s[0], args.iterations, args.gamma) * s[5] for s in batch])
             logits = average[player](inputs).masked_fill(~mask, -1e9)
             probs = torch.softmax(logits, dim=1)
             loss = (weights * (probs - target).square().sum(dim=1)).mean()
@@ -293,7 +293,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoint = args.output / "models.pt"
     torch.save(models, checkpoint)
-    restored = torch.load(checkpoint, map_location="cpu")
+    restored = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if restored["history_keys"] != models["history_keys"]:
         raise ValueError("history index checkpoint mismatch")
     for group in ("cumulative", "instant", "average"):

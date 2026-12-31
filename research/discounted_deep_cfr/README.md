@@ -24,7 +24,15 @@ The history-value network uses a full-history index built by enumerating the tre
 
 This is a small-game experimental implementation. It does not reproduce the paper's training budgets, establish convergence or support a production PLO integration. Compare variants and ablations under equal budgets before considering a larger pilot. The local OpenSpiel and PyTorch smoke tests use a newer PyTorch than the pinned Docker image, which requires separate validation.
 
-## Local smoke comparison, 31 December 2026
+Strategy samples are weighted by the inverse of the traverser's sampled
+prefix reach. This removes the traverser's exploratory visitation bias while
+retaining the opponent's own realization reach.
+
+## Historical local smoke comparison, 31 December 2026
+
+The snapshot below predates the sampling-reach correction. Its exported
+policies and exploitability values are visitation-biased and cannot validate
+the corrected implementation. Repeat the comparison before drawing conclusions.
 
 The [snapshot](results/smoke-20261231.json) contains 48 runs on Apple M5 arm64 with OpenSpiel 1.2 and PyTorch 2.7.1. Each run used 10 iterations and 20 trajectories per player per iteration. Four seeds were used for each variant and baseline. The table gives median normalized exploitability, where lower is better.
 
