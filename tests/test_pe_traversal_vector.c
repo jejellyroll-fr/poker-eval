@@ -3,6 +3,8 @@
  */
 
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_blockers.h>
+#include <poker_eval/solver/pe_best_response.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -184,15 +186,28 @@ static const duo_state_t DUO_LEAVES[2][2] = {
 static unsigned duo_mass_calls;
 /* 0 = normal, 1 = callback error, 2 = NaN, 3 = +Infinity. */
 static int duo_bad_mass;
+static mask_t duo_wide_masks[DUO_COMBOS];
+static int duo_wide_enabled;
+static pe_blockers_hu_mass_t duo_wide_context;
 
-static unsigned duo_mask(pe_combo_id_t combo)
+static mask_t duo_mask(pe_combo_id_t combo)
 {
     unsigned index = 0u;
+    if (duo_wide_enabled && combo < DUO_COMBOS)
+        return duo_wide_masks[combo];
     for (unsigned a = 0u; a < 5u; ++a)
         for (unsigned b = a + 1u; b < 5u; ++b, ++index)
             if (index == combo)
                 return (1u << a) | (1u << b);
     return 0u;
+}
+
+static int duo_wide_dead(const void *state, mask_t *dead, void *user)
+{
+    (void)state;
+    (void)user;
+    *dead = 0u;
+    return 0;
 }
 
 static int duo_is_terminal(const void *state, void *user)
@@ -321,6 +336,25 @@ static int duo_combo_mass(const void *state, const pe_reach_vec_t *reach,
     return 0;
 }
 
+static void duo_init_game(pe_vector_game_t *game, int with_mass)
+{
+    memset(game, 0, sizeof(*game));
+    game->root = &DUO_ROOT;
+    game->player_count = 2u;
+    game->combo_count = DUO_COMBOS;
+    game->is_terminal = duo_is_terminal;
+    game->acting_player = duo_acting_player;
+    game->action_count = duo_action_count;
+    game->infoset_key = duo_infoset_key;
+    game->strategy = duo_strategy;
+    game->apply_action = duo_apply_action;
+    game->terminal_values = duo_terminal_values;
+    game->combo_compatible = duo_combo_compatible;
+    game->combo_mass = with_mass == 2 ? pe_blockers_hu_combo_mass :
+                       with_mass ? duo_combo_mass : NULL;
+    game->user = with_mass == 2 ? &duo_wide_context : NULL;
+}
+
 static int duo_run(int with_mass, pe_update_batch_t *batch)
 {
     pe_vector_game_t game;
@@ -330,19 +364,7 @@ static int duo_run(int with_mass, pe_update_batch_t *batch)
     void *storage = NULL;
     int rc = -1;
 
-    memset(&game, 0, sizeof(game));
-    game.root = &DUO_ROOT;
-    game.player_count = 2u;
-    game.combo_count = DUO_COMBOS;
-    game.is_terminal = duo_is_terminal;
-    game.acting_player = duo_acting_player;
-    game.action_count = duo_action_count;
-    game.infoset_key = duo_infoset_key;
-    game.strategy = duo_strategy;
-    game.apply_action = duo_apply_action;
-    game.terminal_values = duo_terminal_values;
-    game.combo_compatible = duo_combo_compatible;
-    game.combo_mass = with_mass ? duo_combo_mass : NULL;
+    duo_init_game(&game, with_mass);
 
     if (pe_traversal_ctx_init(&ctx, &game) != 0)
         return -1;
@@ -356,6 +378,67 @@ static int duo_run(int with_mass, pe_update_batch_t *batch)
     if (storage)
         storage_ops->destroy(storage);
     return rc;
+}
+
+static void test_wide_mass_vector(void)
+{
+    for (unsigned holes = 4u; holes <= 6u; ++holes)
+    {
+        pe_update_batch_t pairwise = {0}, wide = {0};
+        pe_vector_game_t plain_game, wide_game;
+        pe_exploitability_vector_result_t plain_br = {0}, wide_br = {0};
+        mask_t full = ((mask_t)1u << (2u * holes)) - 1u;
+        for (size_t pair = 0u; pair < DUO_COMBOS / 2u; ++pair)
+        {
+            /* Distinct hands and their complements give nonzero legal mass. */
+            mask_t mask = (((mask_t)1u << (holes - 1u)) - 1u) |
+                          ((mask_t)1u << (holes - 1u + pair));
+            duo_wide_masks[2u * pair] = mask;
+            duo_wide_masks[2u * pair + 1u] = full ^ mask;
+        }
+        memset(&duo_wide_context, 0, sizeof(duo_wide_context));
+        duo_wide_context.masks[0] = duo_wide_masks;
+        duo_wide_context.masks[1] = duo_wide_masks;
+        duo_wide_context.combo_count = DUO_COMBOS;
+        duo_wide_context.dead_cards = duo_wide_dead;
+        CHECK(pe_blockers_wide_workspace_bytes(DUO_COMBOS, holes,
+              &duo_wide_context.max_workspace_bytes) == PE_SOLVER_OK,
+              "wide workspace estimate failed");
+        duo_wide_enabled = 1;
+        CHECK(duo_run(0, &pairwise) == 0, "wide pairwise traversal failed");
+        CHECK(duo_run(2, &wide) == 0, "wide mass traversal failed");
+        CHECK(wide.soa.value_count == pairwise.soa.value_count && wide.soa.value_count > 0u,
+              "wide traversal layout differs");
+        if (wide.soa.value_count == pairwise.soa.value_count)
+            for (size_t i = 0u; i < wide.soa.value_count; ++i)
+            {
+                CHECK(fabs(wide.soa.deltas[i] - pairwise.soa.deltas[i]) < 1e-10,
+                      "wide regret differs at %zu", i);
+                CHECK(fabs(wide.soa.average_deltas[i] - pairwise.soa.average_deltas[i]) < 1e-10,
+                      "wide average differs at %zu", i);
+            }
+        duo_init_game(&plain_game, 0);
+        duo_init_game(&wide_game, 2);
+        CHECK(pe_exploitability_vector(&plain_game, NULL, &plain_br) == PE_SOLVER_OK &&
+              pe_exploitability_vector(&wide_game, NULL, &wide_br) == PE_SOLVER_OK,
+              "wide best response failed");
+        for (unsigned p = 0u; p < 2u; ++p)
+        {
+            CHECK(fabs(plain_br.policy_value[p] - wide_br.policy_value[p]) < 1e-10,
+                  "wide policy value differs for player %u", p);
+            CHECK(fabs(plain_br.br_value[p] - wide_br.br_value[p]) < 1e-10,
+                  "wide best response differs for player %u", p);
+        }
+        --duo_wide_context.max_workspace_bytes;
+        {
+            pe_update_batch_t rejected = {0};
+            CHECK(duo_run(2, &rejected) != 0, "wide budget was ignored");
+            pe_update_batch_destroy(&rejected);
+        }
+        duo_wide_enabled = 0;
+        pe_update_batch_destroy(&pairwise);
+        pe_update_batch_destroy(&wide);
+    }
 }
 
 /* The aggregate callback must reproduce the pairwise walk: same regret and
@@ -952,6 +1035,7 @@ int main(void)
     test_locked_strategy();
     test_locked_descendant();
     test_combo_mass_matches_pairwise();
+    test_wide_mass_vector();
     test_combo_mass_rejects_failures();
     test_three_player_keeps_joint_compatibility();
     if (failures != 0)
