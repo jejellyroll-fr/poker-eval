@@ -147,6 +147,12 @@ rejects the same game digest appearing in multiple splits, unverified
 evidence, missing replay matches and over-budget runs. The original Kuhn
 pilot corpus is accepted as well.
 
+For PLO4, the loader additionally groups boards under all global suit
+permutations. Boards with the same ranks and suit pattern cannot cross splits,
+even when range weights or manifest identifiers differ. Board order is ignored
+for this fixed-river guard. Group related boards and trajectories explicitly
+by family as well. This check does not establish independence of other families.
+
 ```sh
 python3 -m research.rlcd.calibration --manifest corpus-list.json --output /tmp/cars-model
 ```

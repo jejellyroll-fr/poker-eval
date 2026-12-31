@@ -1,12 +1,13 @@
 """Tests for grouped calibration and the bounded fixture adapters."""
 import hashlib
 import importlib.util
+import itertools
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from research.rlcd.calibration import fit, metrics, predict, prepare, validate
+from research.rlcd.calibration import fit, metrics, plo_board_group, predict, prepare, validate
 
 
 def synthetic():
@@ -23,6 +24,22 @@ def synthetic():
 
 
 class DataTests(unittest.TestCase):
+    def test_suit_isomorphic_boards_cannot_cross_splits(self):
+        board = ["Ks", "9d", "4c", "2h", "Ts"]
+        suits = "cdhs"
+        group = plo_board_group(board)
+        for perm in itertools.permutations(suits):
+            renamed = [card[0] + perm[suits.index(card[1])] for card in reversed(board)]
+            self.assertEqual(plo_board_group(renamed), group)
+        self.assertNotEqual(plo_board_group(["Ks", "9s", "4c", "2h", "Ts"]), group)
+        with self.assertRaises(ValueError):
+            plo_board_group(["Ks", "Ks", "4c", "2h", "Ts"])
+        rows = synthetic()
+        rows[0]["board_group_sha256"] = group
+        rows[-1]["board_group_sha256"] = group
+        with self.assertRaisesRegex(ValueError, "leakage"):
+            validate(rows)
+
     def test_group_leakage_and_missing_classes(self):
         rows = synthetic()
         validate(rows)
