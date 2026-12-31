@@ -26,6 +26,19 @@ def main():
         report = json.loads(result.stdout)
         if report["residuals_within_tolerance"] or not report["C"]["target_reach"]:
             raise RuntimeError("unexpected convergence or missing response reach")
+        for mode in ("A", "B", "C"):
+            streets = report[mode]["streets"]
+            if len(streets) != 6 or any("raise_frequency" not in row or "raise_q" not in row
+                                        for row in streets):
+                raise RuntimeError(f"{mode}: missing street measurements")
+        original = reports[0].read_text()
+        for bad in (original.replace("native-plo4-full-raises/v1", "native-plo4-full/v1"),
+                    original.replace("fixture native-plo4-full-raises/v1\n", "")):
+            reports[0].write_text(bad)
+            rejected = subprocess.run([sys.executable, str(compare), *map(str, reports)],
+                                      text=True, capture_output=True)
+            if rejected.returncode != 1 or "fixture marker" not in rejected.stderr:
+                raise RuntimeError("non-raised fixture was accepted")
     return 0
 
 
