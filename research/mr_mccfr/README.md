@@ -103,3 +103,21 @@ The cost proxies are declared inputs, not measured per-level costs.
 The adaptive variance-cost ratio remains below 1 for both actions on all
 three fixtures. The 2x gate fails. No solver traversal is enabled, and
 matched MCCFR/VR-MCCFR time-to-target remains unmeasured.
+
+## Measured correction costs
+
+`python3 -m research.mr_mccfr.measured_costs` profiles the incremental
+level-1 and level-1-plus-level-2 evaluations on the same sampled indices,
+clearing evaluator caches before each repeat. The median costs replace the
+declared proxies in a separate past-only allocation run. The profile is
+performed once per fixture and is excluded from the sampling-time ratios.
+The benchmark rotates plain, fixed, proxy-adaptive and measured-adaptive
+execution order. It records per-action exact conditional variance, sampling
+wall time, probability vectors and separately traced peak Python memory.
+The traced memory includes evaluator caches and sample storage.
+
+In [the recorded run](measured_costs_results.json), the measured-cost
+allocator's plain-to-multilevel variance-cost ratios range from 0.015 to
+0.069 across the six action/fixture combinations. All miss the 2x gate.
+The profiling overhead and a full solver time-to-target evaluation are
+excluded, so the result supplies no evidence for production integration.
