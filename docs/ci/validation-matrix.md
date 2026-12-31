@@ -123,6 +123,13 @@ Metal tests actually ran and fails on a skip. Metal parity runs on every
 pull request. The other Apple Silicon jobs remain opt-in with the
 `macos-arm64` label.
 
+For the GCC change, a local CTest inventory comparison on macOS with OpenMP
+requested and GPU disabled found 576 tests with the experimental API off and
+577 with it on, both before and after the workflow change. The only addition
+when enabling the API was `test_modern_equity`. The nine `slow` labels were
+unchanged. The change does not modify CMake test registrations. Hosted Linux
+and Metal execution still require their respective runners.
+
 ## Tests without pull request coverage
 
 | Tests | Run by |

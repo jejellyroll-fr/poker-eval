@@ -117,6 +117,8 @@ rules:
     match:
       - "tests/test_python_*.py"
       - "tests/test_explicit_ranking_oracles.py"
+      - "tests/test_multiway_equity.py"
+      - "tests/test_range_equity.py"
       - "tests/fixtures/**"  # read by the wheel tests
     inputs: [wheel-tests]
     domains: [python-bindings, packaging]
@@ -181,6 +183,10 @@ rules:
     references: true
   - name: benchmark-scripts
     match: ["scripts/benchmarks/**"]
+    domains: [benchmarks]
+    references: true
+  - name: equity-benchmarks
+    match: ["benchmarks/equity/**"]
     domains: [benchmarks]
     references: true
 
@@ -326,6 +332,10 @@ jobs:
      consumes: [native-library, gpu, python-binding, c-api, installed-notices]}
 
   - {workflow: licensing-inventory.yml, job: inventory, check: "inventory", always: true}
+  - {workflow: bounded-omaha.yml, job: installed-wheel, check: "installed-wheel"}
+  - {workflow: multiway-oracle.yml, job: installed-wheel, check: "installed-wheel"}
+  - {workflow: release-check.yml, job: linux-release-candidate,
+     check: "Linux x86_64 release candidate evidence", always: true}
 
   # Path-filtered workflows: selected by their own filter.
   - {workflow: arm64-stall-check-tests.yml, job: fixtures, check: "Script verdicts"}
@@ -341,7 +351,7 @@ jobs:
   - {workflow: solver-oracle-mutations.yml, job: mutation-campaign,
      check: "Detect solver oracle mutations", extra_paths: ["include/poker_eval/solver/**"]}
 
-  # Opt-in on pull requests.
+  # Metal parity runs on every PR. Other Apple Silicon jobs are opt-in.
   - {workflow: macos-arm64.yml, job: build, check: "CMake Release (arm64)", when: label,
      label: macos-arm64, consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
   - {workflow: macos-arm64.yml, job: metal-parity, check: "Metal parity (arm64)",
