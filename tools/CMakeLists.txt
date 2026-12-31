@@ -263,6 +263,7 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
             ${PE_NAPPGUI_ROOT}/src)
         target_compile_definitions(poker-eval-studio PRIVATE
             PE_STUDIO_LOCK_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_strategy_locks.py"
+            PE_STUDIO_PLO4_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_plo4_locks.py"
             PE_STUDIO_LOCK_SOLVER="$<TARGET_FILE:pe-studio-lock-demo>"
             PE_STUDIO_BOARD_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_board_studies.py")
         target_compile_options(poker-eval-studio PRIVATE

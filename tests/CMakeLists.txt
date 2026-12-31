@@ -795,6 +795,11 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME studio_plo4_locks
+        COMMAND Python3::Interpreter -m unittest tests.test_studio_plo4_locks)
+    set_tests_properties(studio_plo4_locks PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "studio;plo4;node-lock" TIMEOUT 120)
     if(TARGET pe-studio-lock-demo)
         add_test(NAME studio_strategy_locks
             COMMAND Python3::Interpreter
