@@ -1,0 +1,99 @@
+# CARS learned decisions — pilot and audit
+
+Issue #415. This is the M0/M1 research pilot. It makes no claim of a trained
+LightGBM or RLCD policy and does not change the C solver or its defaults.
+
+## Interface audit
+
+- `pe_plan_resolve` in `pe_solver_plan.h` resolves immutable configurations
+  against provided capabilities. `pe_plan_estimate` checks a declared problem
+  size against a host budget. Registry acceptance alone does not establish
+  runtime correctness or a target certificate.
+- The solver exposes pause, resume, stop and progress in `pe_solver.h`.
+  These hooks do not establish that regret state can be transferred between
+  algorithms. The pilot always starts a fresh solve.
+- `pe_cd_cfr_schedule` and the snapshot checks in
+  `pe_cd_cfr_scheduler.h` provide the existing #356 certificate-aware
+  allocation contract. `pe_work_priority.h` supplies deterministic ordering
+  from uncertainty, coverage and age. Neither is replaced here.
+- The benchmark runner in `benchmarks/protocol/v1` binds a game manifest,
+  strategy, independent verification, conditions and resource measurements.
+  The pilot uses its command interface and retains raw run directories.
+- `guard.py` is a research contract for an initial decision. A caller supplies
+  a resolver and estimated costs. The guard checks snapshot identity, feature
+  schema, prediction identity, eligibility and declared budget, then logs its
+  reason. Explicit requests fail closed if ineligible. A missing model,
+  out-of-distribution input or low confidence may select the eligible fixed
+  fallback. The pilot tests the guard with a stub resolver. Native resolver
+  binding, model artifact verification, actual resource enforcement and
+  execution are still required for deployment.
+
+LightGBM is a candidate for structured features. Its [license](https://github.com/lightgbm-org/LightGBM/blob/main/LICENSE)
+is MIT and its [C API](https://lightgbm.readthedocs.io/en/stable/C-API.html)
+documents model loading and prediction. A release must pin and review the
+actual dependency and its transitive licenses. No ML dependency is linked
+into the normal C build. RLCD objective experiments remain separate from
+supervised LightGBM training.
+
+## Paired pilot
+
+Run from the repository root with Python 3 and Git. Choose a new output
+directory for each collection.
+
+```sh
+python3 -m unittest research.rlcd.test_pilot -v
+python3 -m research.rlcd.collect --output /tmp/cars-kuhn-pilot \
+  --seconds 0.5 --repeats 3 --seed 20261130 --cpu-model "YOUR CPU MODEL"
+```
+
+The two actions are fresh tabular Kuhn solves. The `cfr` action uses regret
+matching with uniform averaging. The `cfr_plus` pilot uses simultaneous
+regret matching with nonnegative clipping and linear averaging. It is a
+bounded reference variant, with no assertion of parity with the native
+CFR+ implementation. Traversal uses the existing CD-CFR Kuhn reference.
+A separate normal-form evaluator checks the serialized frozen policy by
+enumerating pure responses. Unit tests also compare that evaluator with
+the existing exhaustive reference.
+
+The time horizon covers traversal only. The runner records full process and
+verification wall time and solver peak RSS separately. A run that exceeds the
+declared RSS budget is ineligible for a success label. This is a post-run
+measurement and does not enforce an OS memory limit. The collector randomizes
+action order per repeat, replays the exact iteration count outside the
+measurement, and checks the strategy hash. It records source file hashes,
+revision, cleanliness, environment and decision-time features. Reports,
+verification, logs, strategies and replay artifacts remain in the output
+directory. Failed verification or replay produces an unknown label.
+
+The pilot label is at least 10% lower verified exploitability for the
+candidate than CFR at the same traversal horizon. Target attainment at 0.05
+is recorded separately. This label does not measure time-to-target or
+end-to-end improvement. An unavailable verifier is unknown quality. The
+features are limited to player count, information-set count, time horizon and
+memory budget. Hashes and future outcomes never enter the feature vector.
+
+## Research plan
+
+The first pilot has a single game and no meaningful held-out diversity.
+Collect bounded Leduc, weighted river and representative PLO4 cases only
+after their adapters and independent verifiers are available. Group splits by
+game and related fixture family before training. Keep calibration and final
+test groups disjoint. Use matched seeds, repeated runs and recorded hardware.
+Retain timeouts, failures, censored targets and unknown verification separately.
+
+For M2, compare logistic regression, LightGBM and a compact MLP on the same
+split. Fit calibration on the calibration split and report Brier score,
+log loss, reliability with counts, risk versus coverage, and subgroup
+results. For M3, compare a proper-score supervised MLP with a documented
+RLCD-inspired objective using matched architecture and compute. Record
+exploration and training cost. No claim of RLCD benefit follows from
+calibration alone.
+
+Before M4, preregister the strongest fixed and deterministic scheduler
+baselines, quality target, hard budgets and paired grouped uncertainty
+estimates. Measure feature extraction, loading, inference, transition and
+verification in end-to-end wall time. The provisional gate is 20% lower
+median time-to-target or 25% lower peak memory at matched independently
+verified quality, without reduced attainment or budget breaches. Model
+overhead must be at most 5% of wall time. An insufficient sample is
+inconclusive. No production integration is authorized by this pilot.
