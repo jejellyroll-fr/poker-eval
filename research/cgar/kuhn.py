@@ -68,7 +68,7 @@ def value(policy, ante, bet):
         q = policy[(p,cards[p],hist)]
         return sum(q[a]*walk(cards,hist+ACTIONS[a]) for a in range(2))
     result = sum(walk(c,"") for c in DEALS)/len(DEALS)
-    walk = None
+    del walk
     return result
 
 def best_response(policy, player, ante, bet, mapping=None):
@@ -109,7 +109,7 @@ def actions_and_reach(policy, ante, bet):
             values[k][a] += (1 if p == 0 else -1)*w*children[a]
         return sum(policy[k][a]*children[a] for a in range(2))
     for cards in DEALS: walk(cards,"",[1.,1.])
-    walk = None
+    del walk
     return values, mass
 
 def solve(mapping, ante, bet, rounds):
@@ -202,7 +202,8 @@ def run(ante, bet, rounds, mode, seed=359, max_buckets=6, target=None):
     if mode not in ("witness","random","uniform","fixed"): raise ValueError("invalid mode")
     if type(max_buckets) is not int or not 4 <= max_buckets <= 6:
         raise ValueError("bucket budget must be between four and six")
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     groups = [[[0],[1],[2]]]*2 if mode == "uniform" else [[[0,1],[2]]]*2
     mapping = mapping_for(groups)
     snapshots, started = [], time.perf_counter()
