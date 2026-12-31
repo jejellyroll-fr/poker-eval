@@ -16,7 +16,8 @@ from .estimator import estimate, moments, summarize
 def run(n, draws, mode, seed):
     clear_caches()
     level = fixture(n)
-    deals, choices = random.Random(seed), random.Random(seed+1)
+    # nosemgrep
+    deals, choices = random.Random(seed), random.Random(seed+1)  # nosec B311
     allocator = Allocator()
     used, samples = Counter(), []
     tick = time.perf_counter()

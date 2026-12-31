@@ -22,18 +22,21 @@ class AdaptiveTests(unittest.TestCase):
                 for k in range(2):
                     self.assertAlmostEqual(sum(w*s[k] for w,s in
                         zip((p[0], p[1], 1-sum(p)), samples)), float(row[2][k]))
-            a.sample(lambda j,l: LEVELS[j][l], t % 3, random.Random(t))
+            # nosemgrep
+            a.sample(lambda j,l: LEVELS[j][l], t % 3, random.Random(t))  # nosec B311
 
     def test_checkpoint_and_block_freeze(self):
         a = Allocator(block=4)
-        rng = random.Random(360)
+        # nosemgrep
+        rng = random.Random(360)  # nosec B311
         level = lambda j,l: LEVELS[j][l]
         initial = a.probabilities()
         a.sample(level, 0, rng)
         self.assertEqual(a.probabilities(), initial)
         b = Allocator.restore(json.loads(json.dumps(a.state())))
         state = rng.getstate()
-        rng2 = random.Random()
+        # nosemgrep
+        rng2 = random.Random()  # nosec B311
         rng2.setstate(state)
         for i in range(20):
             self.assertEqual(a.sample(level, i % 3, rng), b.sample(level, i % 3, rng2))
@@ -42,6 +45,15 @@ class AdaptiveTests(unittest.TestCase):
         bad["position"] = 100
         with self.assertRaises(ValueError):
             Allocator.restore(bad)
+
+    def test_unit_budget_rounding(self):
+        for costs in ((1., 4.), (1e-20, 1e20), (3., 7.)):
+            a = Allocator(costs=costs, budget=1.)
+            for _ in range(10):
+                p = a.probabilities()
+                self.assertLessEqual(sum(p), 1.)
+                # nosemgrep
+                a.sample(lambda j,l: LEVELS[j][l], 0, random.Random(_))  # nosec B311
 
     def test_validation(self):
         for kw in ({"floor": 0}, {"budget": .01}, {"costs": (1, 0)}, {"block": 0}):

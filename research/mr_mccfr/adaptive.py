@@ -24,6 +24,10 @@ class Allocator:
         scores = [math.sqrt(max(0., s/self.count)/c) for s,c in zip(self.squares, self.costs)]
         total = sum(scores)
         p = [self.floor + (self.budget-2*self.floor)*(s/total if total else .5) for s in scores]
+        # Round toward the budget when the two additions round upward.
+        while sum(p) > self.budget:
+            i = max(range(2), key=p.__getitem__)
+            p[i] = math.nextafter(p[i], 0.)
         return tuple(probabilities(p, self.floor))
 
     def sample(self, level, index, rng):
@@ -47,7 +51,10 @@ class Allocator:
             if any(not math.isfinite(v) for v in result):
                 raise ValueError("nonfinite estimate")
             # Inverse-propensity estimate of the mean squared residual.
-            self.pending[selected] += sum(d*d for d in delta)/len(delta)/p[selected]
+            increment = sum(d*d for d in delta)/len(delta)/p[selected]
+            if not math.isfinite(increment) or not math.isfinite(self.pending[selected] + increment):
+                raise ValueError("correction variance overflow")
+            self.pending[selected] += increment
         self.position += 1
         if self.position == self.block:
             self.squares = [a+b for a,b in zip(self.squares, self.pending)]
