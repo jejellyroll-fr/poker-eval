@@ -1,10 +1,13 @@
 """Validate selector projections against a manifest emitted by the C tree."""
 from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
+import struct
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from research.runout_locks.native_projection import NativeRiverBinding, verify_native_river_projection
@@ -21,8 +24,8 @@ def main(executable):
     history = (Action("BB", "flop", "check", "check"),
                Action("BB", "river", "check", "check"),
                Action("BTN", "river", "bet:1pot", "bet", 20, 20))
-    actions = (Action("BB", "river", "fold", "fold"),
-               Action("BB", "river", "call", "call"),
+    actions = (Action("BB", "river", "fold", "fold", to_call=20),
+               Action("BB", "river", "call", "call", to_call=20),
                Action("BB", "river", "raise_by:30chips", "raise", 50, 40, to_call=20),
                Action("BB", "river", "raise_by:60chips", "raise", 80, 40, to_call=20))
     decision = Decision("2h", "Ts", history, "BB", "test", actions,
@@ -57,6 +60,13 @@ def main(executable):
             with self.assertRaisesRegex(ValueError, "order or amounts"):
                 self.verify(replace(decision, actions=actions[:2] + (
                     replace(actions[2], amount=51, id="raise_by:31chips"), actions[3])))
+            for index in (0, 1):
+                for change in ({"to_call": 0}, {"committed": 1}, {"amount": 1},
+                               {"pot_before": 99}):
+                    changed = list(actions)
+                    changed[index] = replace(changed[index], **change)
+                    with self.assertRaises(ValueError):
+                        self.verify(replace(decision, actions=tuple(changed)))
 
         def test_port_binding_pins_native_manifest(self):
             nodes = {"target": {"kind": "decision", "player": "BB", "street": "river",
@@ -81,6 +91,28 @@ def main(executable):
                                        native_bindings={"target": binding})
             self.assertNotEqual(plain.tree_digest, bound.tree_digest)
             self.assertTrue(bound.projection_bound)
+            reweighted = json.loads(json.dumps(manifest))
+            entry = reweighted["ranges"][0]
+            entry["positive_weight_sum"] = entry["declared_weight_sum"] = 3
+            indices = sorted("23456789TJQKA".index(c[0]) + 13 * "cdhs".index(c[1])
+                             for c in ranges[0][0][0])
+            encoded = ("pe-plo4-weighted-range/v1|1|[" + ",".join(map(str, indices)) +
+                       "]:" + struct.pack(">d", 3.).hex() + ";")
+            entry["hash"] = "sha256:" + hashlib.sha256(encoded.encode("ascii")).hexdigest()
+            other = NativeRiverBinding(reweighted, seats, canonical_digest(reweighted),
+                                       (((ranges[0][0][0], 3),), ranges[1]), {"hand": 2})
+            rebound = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                         native_bindings={"target": other})
+            self.assertEqual(bound.tree_digest, rebound.tree_digest)
+            from research.runout_locks.native_projection import prepare_native_river_projection
+            with patch("research.runout_locks.native_projection.prepare_native_river_projection",
+                       wraps=prepare_native_river_projection) as prepare:
+                # The second port state is unreachable, but both native projections
+                # are checked before port reachability is evaluated.
+                with self.assertRaisesRegex(ValueError, "decision node"):
+                    snapshot_from_port(port, flop, {"target": decision, "absent": decision}, {}, {}, 1,
+                                       native_bindings={"target": binding, "absent": binding})
+                self.assertEqual(prepare.call_count, 1)
             with self.assertRaisesRegex(ValueError, "exactly"):
                 snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1, native_bindings={})
             with self.assertRaisesRegex(ValueError, "digest"):

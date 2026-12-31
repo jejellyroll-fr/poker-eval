@@ -1,5 +1,6 @@
 """Check the river part of a bound selection against a native PLO4 manifest."""
 from dataclasses import dataclass
+from copy import deepcopy
 from fractions import Fraction
 import hashlib
 import math
@@ -19,6 +20,11 @@ class NativeRiverBinding:
 
 
 def verify_native_ranges(manifest, decision, seats, ranges, combo_indices):
+    prepared = prepare_native_ranges(manifest, seats, ranges)
+    return verify_native_combo_slots(prepared, decision, seats, combo_indices)
+
+
+def prepare_native_ranges(manifest, seats, ranges):
     """Verify complete weighted ranges and map projected hands to native slots.
 
     Rows are (four card tuple, weight) pairs in either input order. Native
@@ -57,6 +63,11 @@ def verify_native_ranges(manifest, decision, seats, ranges, combo_indices):
             raise ValueError("native range hash or count differs")
         layouts.append(entries)
         hashes.append(digest)
+    return layouts, tuple(hashes)
+
+
+def verify_native_combo_slots(prepared, decision, seats, combo_indices):
+    layouts, hashes = prepared
     if (decision.actor not in seats or len({c.id for c in decision.combos}) != len(decision.combos)
             or set(combo_indices) != {c.id for c in decision.combos}):
         raise ValueError("native combo mapping differs from projection")
@@ -68,7 +79,23 @@ def verify_native_ranges(manifest, decision, seats, ranges, combo_indices):
         if (type(index) is not int or not 0 <= index < len(entries) or
                 entries[index][2] <= 0 or entries[index][3] != frozenset(combo.cards)):
             raise ValueError("native combo slot differs from holding")
-    return {"range_hashes": tuple(hashes), "combo_indices": dict(sorted(combo_indices.items()))}
+    return {"range_hashes": hashes, "combo_indices": dict(sorted(combo_indices.items()))}
+
+
+def prepare_native_river_projection(manifest, manifest_digest):
+    """Verify and index a private copy once for a batch of projections."""
+    manifest = deepcopy(manifest)
+    if canonical_digest(manifest) != manifest_digest:
+        raise ValueError("native manifest digest mismatch")
+    if (manifest.get("schema") != "pe-plo4-river-tree/v1" or
+            manifest.get("version") != 1 or manifest.get("seats") != 2 or
+            manifest.get("pot_limit") is not True or not manifest.get("tree_hash")):
+        raise ValueError("unsupported native PLO4 tree")
+    nodes = manifest.get("nodes", ())
+    by_id = {node["id"]: node for node in nodes}
+    if len(by_id) != len(nodes) or 0 not in by_id:
+        raise ValueError("invalid native node identities")
+    return manifest, by_id, manifest_digest
 
 
 def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_digest):
@@ -79,23 +106,18 @@ def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_
     flop/turn action history or combo identities. The caller pins the digest
     of the complete manifest from its trusted tree producer.
     """
-    if canonical_digest(manifest) != manifest_digest:
-        raise ValueError("native manifest digest mismatch")
-    if (manifest.get("schema") != "pe-plo4-river-tree/v1" or
-            manifest.get("version") != 1 or manifest.get("seats") != 2 or
-            manifest.get("pot_limit") is not True or not manifest.get("tree_hash")):
-        raise ValueError("unsupported native PLO4 tree")
+    prepared = prepare_native_river_projection(manifest, manifest_digest)
+    return verify_prepared_native_river_projection(prepared, flop, decision, seats)
+
+
+def verify_prepared_native_river_projection(prepared, flop, decision, seats):
+    manifest, by_id, manifest_digest = prepared
     if len(seats) != 2 or set(seats) != {"BB", "BTN"}:
         raise ValueError("native seat mapping must contain BB and BTN")
     board = (*flop, decision.turn, decision.river)
     native_board = manifest.get("board")
     if not isinstance(native_board, str) or _cards(board, 5) != _cards(tuple(native_board.split(",")), 5):
         raise ValueError("native board differs from projection")
-    nodes = manifest.get("nodes", ())
-    by_id = {node["id"]: node for node in nodes}
-    if len(by_id) != len(nodes) or 0 not in by_id:
-        raise ValueError("invalid native node identities")
-
     def number(value):
         try:
             return Fraction(str(value))
@@ -110,13 +132,17 @@ def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_
             return False
         if edge["kind"] != action.kind or edge.get("all_in"):
             return False
+        committed = number(node["round_contrib"][player])
+        owed = max(Fraction(0), number(node["to_call"]) - committed)
+        if (committed != action.committed or owed != action.to_call or
+                (action.pot_before is not None and number(node["pot"]) != action.pot_before)):
+            return False
+        amount = number(edge["amount"])
         if action.kind in ("bet", "raise"):
-            committed = number(node["round_contrib"][player])
-            owed = max(Fraction(0), number(node["to_call"]) - committed)
-            return (number(edge["amount"]) == action.amount and
-                    number(node["pot"]) == action.pot_before and
-                    committed == action.committed and owed == action.to_call)
-        return action.kind in ("check", "fold", "call")
+            return amount == action.amount and action.pot_before is not None
+        if action.kind == "call":
+            return amount == owed and (action.amount is None or amount == action.amount)
+        return action.kind in ("check", "fold") and amount == 0 and action.amount in (None, 0)
 
     node = by_id[0]
     river_history = [action for action in decision.history if action.street == "river"]
