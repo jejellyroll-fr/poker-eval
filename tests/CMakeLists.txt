@@ -795,6 +795,11 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME test_runout_native_projection
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_runout_native_projection.py"
+                "$<TARGET_FILE:test_plo4_river_tree>")
+    set_tests_properties(test_runout_native_projection PROPERTIES
+        LABELS "solver;plo4;node-lock;iss790" TIMEOUT 120)
     add_test(NAME pe_pac_cfr_local_regret_bound
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/pac_cfr/test_local_regret_bound.py)
     add_test(NAME pe_pac_cfr_numerical_budget

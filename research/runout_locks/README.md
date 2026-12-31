@@ -52,3 +52,20 @@ Port binding resolves the reachable states once per distinct ordered history
 within a snapshot build. Multiple runout projections sharing that history reuse
 the result. The cache is discarded after the build. The focused selector test
 compares batched and individual bindings through a chance branch.
+
+`verify_native_river_projection` checks a decision's river history, actor,
+action order and chip amounts against a pinned native PLO4 river manifest.
+Supply the canonical digest of the manifest from its trusted producer and
+the native seat order. The manifest contains an unordered board, so bind the
+ordered turn/river and preceding streets with `snapshot_from_port` as well.
+The native manifest contains range hashes, not combo identities. Combo and
+bucket membership still require the port projection. All-in actions and
+non-integral chip amounts are outside this verifier's supported contract.
+
+Pass `native_bindings={state: NativeRiverBinding(manifest, seats, digest)}` to
+`snapshot_from_port` to require a binding for every projected state. The
+resulting tree identity includes the verified native receipts. Without that
+argument the existing port-only binding remains available.
+
+CTest `test_runout_native_projection` obtains its manifest from the native
+tree builder and checks history, action order, sizes and identity mutations.

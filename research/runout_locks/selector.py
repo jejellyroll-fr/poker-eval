@@ -218,7 +218,7 @@ def _port_history_targets(port, history: tuple[Action, ...]) -> frozenset[str]:
 def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decision],
                        baseline, strategy, generation: int, *,
                        complete_buckets: bool = False,
-                       weight_definition: str | None = None) -> Snapshot:
+                       weight_definition: str | None = None, native_bindings=None) -> Snapshot:
     """Bind explicit card projections to existing #455 solver-v3 port nodes.
 
     The adapter verifies actor, infoset key and ordered action IDs against the
@@ -229,6 +229,23 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
              "flop": list(flop), "units": "integer_chips_added"}
     if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
+    native_receipts = {}
+    if native_bindings is not None:
+        from .native_projection import (prepare_native_river_projection,
+                                        verify_prepared_native_river_projection)
+        if set(native_bindings) != set(projections):
+            raise ValueError("native bindings must cover exactly the projected states")
+        prepared = {}
+        for state, binding in native_bindings.items():
+            key = (id(binding.manifest), binding.manifest_digest)
+            if key not in prepared:
+                prepared[key] = prepare_native_river_projection(
+                    binding.manifest, binding.manifest_digest)
+            native_receipts[state] = verify_prepared_native_river_projection(
+                prepared[key], flop, projections[state], binding.seats)
+            # The full manifest is independently pinned above. Its range weights
+            # can vary between studies without changing the betting tree.
+            del native_receipts[state]["manifest_digest"]
     decisions = []
     # Ordered histories are shared by many runouts. Walk the port once per
     # distinct history, keeping the cache local to this immutable binding pass.
@@ -259,7 +276,11 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
         for action in decision.actions:
             _port_action(action)
         decisions.append(decision)
-    return Snapshot(flop, tuple(decisions), canonical_digest(port.game), canonical_digest(strategy),
+    tree_digest = canonical_digest(port.game)
+    if native_bindings is not None:
+        tree_digest = canonical_digest({"schema": "pe-native-bound-river-tree/v1",
+                                         "port": tree_digest, "native": native_receipts})
+    return Snapshot(flop, tuple(decisions), tree_digest, canonical_digest(strategy),
                     generation, canonical_digest(baseline), complete_buckets=complete_buckets,
                     weight_definition=weight_definition, projection_bound=True)
 
