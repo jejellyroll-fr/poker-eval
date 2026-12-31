@@ -21,8 +21,11 @@ def dot(a, b):
 
 def regret_policy(regrets):
     pos = [max(0., x) for x in regrets]
-    total = sum(pos)
-    return [x/total for x in pos] if total else [0.5, 0.5]
+    scale = max(pos)
+    if not scale:
+        return [0.5, 0.5]
+    scaled = [x/scale for x in pos]
+    return [x/sum(scaled) for x in scaled]
 
 class Local:
     """One synchronous, unweighted local update with a fixed horizon."""
@@ -55,21 +58,27 @@ class Local:
         if self.rounds >= self.horizon or len(utility) != 2 or any(
                 not math.isfinite(x) for x in utility):
             raise ValueError("invalid update")
-        if max(utility)-min(utility) > self.bound + 1e-10:
+        if max(utility)-min(utility) > self.bound:
             raise ValueError("utility span exceeds declared bound")
         experts = self.proposals()
         rewards = [dot(p, utility) for p in experts]
+        updated = []
         for k in range(len(experts)):
+            row = []
             for a in range(2):
-                r = self.regrets[k][a] + utility[a] - rewards[k]
+                r = self.regrets[k][a] + (utility[a] - rewards[k])
+                if not math.isfinite(r):
+                    raise ValueError("regret overflow")
                 plus = self.mode == "rmplus" or (self.mode == "portfolio" and k == 1)
-                self.regrets[k][a] = max(0., r) if plus else r
+                row.append(max(0., r) if plus else r)
+            updated.append(row)
             # Subtract a common reward to keep the log weights well scaled.
             if self.mode == "portfolio":
                 self.log_weights[k] += self.eta * (rewards[k]-min(rewards)) / self.bound
         if self.log_weights:
             offset = max(self.log_weights)
             self.log_weights = [x-offset for x in self.log_weights]
+        self.regrets = updated
         self.rounds += 1
         return rewards
 
@@ -128,6 +137,7 @@ def traverse(policy, ante, bet):
         return dot(probs, children)
     for cards in DEALS:
         walk(cards, "", [1., 1.])
+    walk = None  # Release the recursive closure before the next traversal.
     return utility, reach_sum
 
 def expected(policy, ante, bet):
@@ -138,7 +148,9 @@ def expected(policy, ante, bet):
         p = len(hist) % 2
         probs = policy[(p, cards[p], hist)]
         return sum(probs[a] * walk(cards, hist+action) for a, action in enumerate("pb"))
-    return sum(walk(cards, "") for cards in DEALS) / 6
+    result = sum(walk(cards, "") for cards in DEALS) / 6
+    walk = None
+    return result
 
 def gap(policy, ante, bet):
     """Independent exhaustive pure best responses over each player's infosets."""
@@ -155,7 +167,7 @@ def gap(policy, ante, bet):
 
 class Campaign:
     def __init__(self, mode, horizon, ante=1., bet=1.):
-        if not all(math.isfinite(x) and x > 0 for x in (ante, bet)):
+        if not all(math.isfinite(x) and x > 0 for x in (ante, bet)) or not math.isfinite(2*(ante+bet)):
             raise ValueError("positive finite stakes required")
         self.mode, self.horizon, self.ante, self.bet = mode, horizon, ante, bet
         # A conservative bound on the span of signed, unnormalized utilities.
