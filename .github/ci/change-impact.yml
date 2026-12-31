@@ -247,7 +247,7 @@ jobs:
      consumes: [native-library, ctest-data]}
   - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (ubuntu-24.04-arm)",
      consumes: [native-library, ctest-data]}
-  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (macos-15-intel)",
+  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (macos-26-intel)",
      consumes: [native-library, ctest-data]}
   - {workflow: ci.yml, job: test-portable-dispatch, check: "Portable Build & SIMD Dispatch",
      consumes: [native-library, test-source]}
@@ -287,19 +287,19 @@ jobs:
   # entry is ignored in a tree that does not have it.
   - {workflow: examples-build.yml, job: examples-build, check: "examples-build (ubuntu-latest)",
      consumes: [native-library, examples], optional: true}
-  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-15-intel)",
+  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-26-intel)",
      consumes: [native-library, examples], optional: true}
 
   - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (ubuntu-latest)",
      consumes: [native-library, gpu]}
-  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (macos-15-intel)",
+  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (macos-26-intel)",
      consumes: [native-library, gpu]}
   - {workflow: gpu-cuda-build.yml, job: cuda-build, check: "cuda-build",
      consumes: [native-library, gpu]}
 
   - {workflow: gui-build.yml, job: gui-build, check: "gui-build (ubuntu-latest)",
      consumes: [native-library, gui]}
-  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (macos-15-intel)",
+  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (macos-26-intel)",
      consumes: [native-library, gui]}
   # The Windows preset configures tests/ too (BUILD_TESTS stays ON).
   - {workflow: gui-build.yml, job: gui-build, check: "gui-build (windows-2022)",
@@ -308,19 +308,19 @@ jobs:
   # These two also take over the examples build when examples-build is removed.
   - {workflow: install-test.yml, job: install-test, check: "install-test (ubuntu-latest)",
      consumes: [native-library, installed-notices, examples]}
-  - {workflow: install-test.yml, job: install-test, check: "install-test (macos-15-intel)",
+  - {workflow: install-test.yml, job: install-test, check: "install-test (macos-26-intel)",
      consumes: [native-library, installed-notices, examples]}
   - {workflow: install-test.yml, job: install-test-openmp, check: "install-test-openmp",
      consumes: [native-library, installed-notices]}
   - {workflow: install-test-static.yml, job: install-test-static,
      check: "install-test-static (ubuntu-latest)", consumes: [native-library, installed-notices]}
   - {workflow: install-test-static.yml, job: install-test-static,
-     check: "install-test-static (macos-15-intel)", consumes: [native-library, installed-notices]}
+     check: "install-test-static (macos-26-intel)", consumes: [native-library, installed-notices]}
 
   # Release Build Check
   - {workflow: release-check.yml, job: wheels, check: "Wheel (ubuntu-latest)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
-  - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-15-intel)",
+  - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-26-intel)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
   - {workflow: release-check.yml, job: freebsd, check: "Build (FreeBSD x86_64)",
      consumes: [native-library, gpu, python-binding, c-api, installed-notices]}

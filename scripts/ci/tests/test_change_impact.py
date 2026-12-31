@@ -37,7 +37,7 @@ import change_impact as ci  # noqa: E402
 RELEASE, CROSS = "Release Build & Tests", "Cross-Module Test Targets"
 EXPERIMENTAL = "Experimental API Build & Tests"
 NATIVE_ARM = "Native Tests (ubuntu-24.04-arm)"
-NATIVE_MAC = "Native Tests (macos-15-intel)"
+NATIVE_MAC = "Native Tests (macos-26-intel)"
 PORTABLE, PARITY = "Portable Build & SIMD Dispatch", "Backend Parity Matrix"
 OPENCL = "OpenCL Solver Parity (PoCL)"
 GCC, CLANG, MACOS = "Linux GCC", "Linux Clang", "macOS Clang (Intel)"
@@ -45,15 +45,15 @@ MSVC, MINGW = "Windows MSVC", "Windows MinGW"
 ASAN = "ASan + UBSan (full suite)"
 VALGRIND = "Valgrind (CFR solve, leak threshold)"
 CPPCHECK = "cppcheck (non-blocking)"
-EX_L, EX_M = "examples-build (ubuntu-latest)", "examples-build (macos-15-intel)"
-GPU_L, GPU_M = "gpu-build (ubuntu-latest)", "gpu-build (macos-15-intel)"
+EX_L, EX_M = "examples-build (ubuntu-latest)", "examples-build (macos-26-intel)"
+GPU_L, GPU_M = "gpu-build (ubuntu-latest)", "gpu-build (macos-26-intel)"
 CUDA = "cuda-build"
-GUI_L, GUI_M = "gui-build (ubuntu-latest)", "gui-build (macos-15-intel)"
+GUI_L, GUI_M = "gui-build (ubuntu-latest)", "gui-build (macos-26-intel)"
 GUI_W = "gui-build (windows-2022)"
-INST = {"install-test (ubuntu-latest)", "install-test (macos-15-intel)",
+INST = {"install-test (ubuntu-latest)", "install-test (macos-26-intel)",
         "install-test-openmp", "install-test-static (ubuntu-latest)",
-        "install-test-static (macos-15-intel)"}
-WHEELS = {"Wheel (ubuntu-latest)", "Wheel (macos-15-intel)"}
+        "install-test-static (macos-26-intel)"}
+WHEELS = {"Wheel (ubuntu-latest)", "Wheel (macos-26-intel)"}
 FREEBSD, INVENTORY = "Build (FreeBSD x86_64)", "inventory"
 STALL = "Script verdicts"
 OMAHA = "PLO6 n=2000 fingerprint and time envelope"
@@ -73,7 +73,7 @@ GPU_SET = {GCC, CLANG, MACOS, MSVC, MINGW, PARITY, OPENCL, CPPCHECK, GPU_L, GPU_
            GUI_W, A_REL, "Build (FreeBSD x86_64)"}
 EXAMPLES_SET = {RELEASE, GCC, CLANG, MACOS, MSVC, MINGW, VALGRIND, CPPCHECK,
                 EX_L, EX_M, A_REL,
-                "install-test (ubuntu-latest)", "install-test (macos-15-intel)"}
+                "install-test (ubuntu-latest)", "install-test (macos-26-intel)"}
 # examples-build.yml is being folded into install-test; accept both trees.
 GONE = set() if (WORKFLOWS / "examples-build.yml").exists() else {EX_L, EX_M}
 # Added by the compiler-cache change; a full plan has to keep both legs.
@@ -389,7 +389,7 @@ def git_failures(module, repos, first_only=False) -> list:
         return (paths["src/core/a.c"]["status"] == "D"
                 and paths["src/core/a.c"]["renamed_to"] == "docs/a.md"
                 and paths["docs/a.md"]["renamed_from"] == "src/core/a.c"
-                and "install-test (macos-15-intel)" in impacted(result))
+                and "install-test (macos-26-intel)" in impacted(result))
 
     scenario("rename out of the library", renamed)
     scenario("submodule pointer", lambda: PORTABLE in impacted(plan(base, repos.gitlink)))
