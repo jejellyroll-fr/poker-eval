@@ -25,8 +25,9 @@ commit. A missing or incompatible replay raises an error. Checkpoint cursors
 reconstruct the solver by replaying the recorded prefix. Verification checks
 the schedule identity and each recorded curve point. This is a research
 interface. Native PCFR+ does not
-consume the learned DDCFR checkpoint. A separately trained DPCFR+ policy and
-native dynamic gamma integration remain unvalidated. DPCFR+ learns the
+consume the learned DDCFR checkpoint. A [separate DPCFR+ pilot](DPCFR.md)
+trains and evaluates an averaging policy in Python. Native dynamic gamma
+integration remains unvalidated. DPCFR+ learns the
 averaging schedule of predictive CFR+, while PDCFR+ is a separate algorithm.
 
 ## Reproduce
@@ -92,6 +93,7 @@ separately.
 
 **No go for core integration or PLO4 deployment.** The reproduced training
 result and short held-out prefix do not establish a repeatable advantage on
-the project's PLO4 river fixtures. A distinct learned DPCFR+ policy,
-matched PLO4 BR experiments and measured training costs remain open.
+the project's PLO4 river fixtures. The [DPCFR+ pilot](DPCFR.md) measures a
+separate learned policy. Matched PLO4 BR experiments and native integration
+remain open.
 No held-out game was used for training in this experiment.
