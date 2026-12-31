@@ -45,6 +45,14 @@ leaves the ancestor unchanged, resets history on locking, compares a clean
 rerun with a fresh store, and checks checkpoint resume and cancellation.
 It uses a unique temporary checkpoint and removes it on exit.
 
+The `--combo-legality` test validates locks against the live PLO4 public
+cards at write time and during traversal. A blocked private hand has no
+legal betting action. Its action-0 storage slot is an inert placeholder,
+and positive mass on action 1 is rejected. The test checks that a rejected
+write preserves prior history, that a raw invalid stored lock fails traversal,
+and that the corrected lock can be traversed. It runs in the RAM full-vector
+lane. It does not certify raise rights.
+
 This path does not certify other backends, raise rights, periodic relocking
 or aggregate constraints.
 
