@@ -67,7 +67,9 @@ def value(policy, ante, bet):
         p = len(hist)%2
         q = policy[(p,cards[p],hist)]
         return sum(q[a]*walk(cards,hist+ACTIONS[a]) for a in range(2))
-    return sum(walk(c,"") for c in DEALS)/len(DEALS)
+    result = sum(walk(c,"") for c in DEALS)/len(DEALS)
+    del walk
+    return result
 
 def best_response(policy, player, ante, bet, mapping=None):
     keys = [k for k in KEYS if k[0] == player]
@@ -80,7 +82,7 @@ def best_response(policy, player, ante, bet, mapping=None):
             a = choice[bucket_key(k,mapping) if mapping else k]
             candidate[k] = [1.-a, float(a)]
         v = (1 if player == 0 else -1)*value(candidate,ante,bet)
-        if v > best + 1e-12:
+        if v > best:
             best, witness = v, candidate
     return best, witness
 
@@ -107,12 +109,13 @@ def actions_and_reach(policy, ante, bet):
             values[k][a] += (1 if p == 0 else -1)*w*children[a]
         return sum(policy[k][a]*children[a] for a in range(2))
     for cards in DEALS: walk(cards,"",[1.,1.])
+    del walk
     return values, mass
 
 def solve(mapping, ante, bet, rounds):
     validate(mapping)
     if type(rounds) is not int or rounds < 1 or not all(
-            math.isfinite(x) and x > 0 for x in (ante,bet)):
+            math.isfinite(x) and x > 0 for x in (ante,bet)) or not math.isfinite(ante+bet):
         raise ValueError("positive stakes and rounds required")
     buckets = sorted(set(bucket_key(k,mapping) for k in KEYS))
     regrets = {b: [0.,0.] for b in buckets}
@@ -153,7 +156,7 @@ def signatures(policy, ante, bet):
     for q in witnesses:
         values, mass = actions_and_reach(q,ante,bet)
         for k in KEYS:
-            result[k].append(([v/mass[k] for v in values[k]], mass[k]) if mass[k] > 1e-12 else None)
+            result[k].append(([v/mass[k] for v in values[k]], mass[k]) if mass[k] > 0 else None)
     return result
 
 def candidates(mapping, sig):
@@ -168,7 +171,10 @@ def candidates(mapping, sig):
                 other = (p,b,k[2])
                 for i,(x,y) in enumerate(zip(sig[k],sig[other])):
                     if x is None or y is None: continue
-                    d = max(abs(v-w) for v,w in zip(x[0],y[0]))
+                    reach_weight = 2*x[1]*y[1]/(x[1]+y[1])
+                    if reach_weight < 1e-12:
+                        continue
+                    d = reach_weight * max(abs(v-w) for v,w in zip(x[0],y[0]))
                     if d > score:
                         score, witness = d, {"history": k[2], "witness": i,
                                               "reach": [x[1],y[1]]}
@@ -192,9 +198,12 @@ def retain_best(snapshots):
     if not snapshots: raise ValueError("no certified snapshots")
     return min(snapshots, key=lambda x: x["original_nashconv"])
 
-def run(ante, bet, rounds, mode, seed=359):
+def run(ante, bet, rounds, mode, seed=359, max_buckets=6, target=None):
     if mode not in ("witness","random","uniform","fixed"): raise ValueError("invalid mode")
-    rng = random.Random(seed)
+    if type(max_buckets) is not int or not 4 <= max_buckets <= 6:
+        raise ValueError("bucket budget must be between four and six")
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     groups = [[[0],[1],[2]]]*2 if mode == "uniform" else [[[0,1],[2]]]*2
     mapping = mapping_for(groups)
     snapshots, started = [], time.perf_counter()
@@ -215,12 +224,23 @@ def run(ante, bet, rounds, mode, seed=359):
                     "original_nashconv": original, "abstract_nashconv": internal,
                     "solve_seconds": solve_seconds, "certify_seconds": certify_seconds,
                     "elapsed_seconds": time.perf_counter()-started}
+        snapshot["information_sets"] = len(set(bucket_key(k,mapping) for k in KEYS))
+        snapshot["additional_buckets"] = snapshot["buckets"] - 4
         snapshots.append(snapshot)
+        if target is not None and original <= target:
+            break
+        if mode in ("witness", "random") and snapshot["buckets"] >= max_buckets:
+            break
         if mode in ("fixed","uniform"): break
         t = time.perf_counter()
-        conflicts = candidates(mapping,signatures(policy,ante,bet))
+        if mode == "random":
+            conflicts = [{"player": p, "cards": [a,b]} for p in (0,1)
+                         for a,b in itertools.combinations(range(3),2)
+                         if card_bucket(mapping,p,a) == card_bucket(mapping,p,b)]
+        else:
+            conflicts = candidates(mapping,signatures(policy,ante,bet))
         snapshot["witness_seconds"] = time.perf_counter()-t
-        if not conflicts or (mode == "witness" and conflicts[0]["distance"] <= 1e-10):
+        if not conflicts or (mode == "witness" and conflicts[0]["distance"] <= 0):
             break
         if mode == "random":
             choice = rng.choice(conflicts)

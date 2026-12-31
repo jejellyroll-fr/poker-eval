@@ -22,7 +22,10 @@ regret state. Each frozen candidate has its mapping, game identity, policy
 and original-game certificate recorded. Retain the candidate with the
 lowest original NashConv for rollback. A refinement can worsen the
 original-game policy, so the latest candidate is not automatically best.
-No accumulated regret is transferred across mappings.
+No accumulated regret is transferred across mappings. The default budget is
+six card buckets, with four at initialization. Each snapshot records the
+additional buckets and number of information sets. Random selection uses
+only structural candidates and does not compute witnesses.
 
 The separate blocker test constructs two equal-equity hands that block
 different opponents. Their frozen call probabilities give an action-value
@@ -35,22 +38,23 @@ Run from the repository root
 ```bash
 python3 -m unittest research.cgar.test_kuhn
 python3 -m research.cgar.kuhn --rounds 300 > snapshots.json
-python3 -m research.cgar.benchmark > paired_results.json
+python3 -m research.cgar.benchmark > research/cgar/paired_results.json
 ```
 
 [Paired results](paired_results.json) use five rotated runs, a target original
 NashConv of 0.03 and 300 CFR rounds per candidate. Bet size 1 is the
 development case. Sizes 0.5 and 2 are held out. Time to target includes
 earlier solves, witness generation and original-game certification. Peak
-traced Python memory is measured separately over the entire run. The
+traced Python memory is measured in repeated runs up to the first target
+checkpoint, or the end of the run if the target is missed. The
 uniform baseline starts with one bucket per card. The random baseline
 uses a fixed seed and the same possible splits.
 
 | Bet | Witness time to target | Uniform time to target | Witness peak | Uniform peak |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 487 ms | 211 ms | 436 KiB | 385 KiB |
-| 0.5 | 310 ms | 113 ms | 436 KiB | 385 KiB |
-| 2 | 78 ms | 64 ms | 436 KiB | 385 KiB |
+| 1 | 1129.6 ms | 320.5 ms | 42.6 KiB | 26.5 KiB |
+| 0.5 | 453.0 ms | 123.0 ms | 42.6 KiB | 26.5 KiB |
+| 2 | 23.5 ms | 402.9 ms | 24.6 KiB | 26.5 KiB |
 
 The 20% time or memory gate fails on the held-out cases. Do not promote the
 selector. The fixed coarse baseline reaches the target for bet 2 but misses
