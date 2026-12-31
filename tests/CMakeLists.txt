@@ -795,6 +795,10 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME portfolio_cfr_kuhn
+        COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
+    set_tests_properties(portfolio_cfr_kuhn PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     add_test(NAME test_runout_native_projection
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_runout_native_projection.py"
                 "$<TARGET_FILE:test_plo4_river_tree>")
@@ -1004,6 +1008,12 @@ set_tests_properties(test_cfr_relock_ev_loss PROPERTIES LABELS "engine;cfr;lock;
 set_tests_properties(test_cfr_periodic_relock_multiway PROPERTIES LABELS "engine;cfr;lock;feat11;multiway")
 add_poker_test(test_cfr_subgame_resolve)
 set_tests_properties(test_cfr_subgame_resolve PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 180)
+add_poker_test(test_cfr_resolve_weighted_boundary)
+set_tests_properties(test_cfr_resolve_weighted_boundary PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
+add_poker_test(test_cfr_weighted_shared_infoset)
+set_tests_properties(test_cfr_weighted_shared_infoset PROPERTIES LABELS "engine;cfr;chance" TIMEOUT 60)
+add_poker_test(test_cfr_nested_resolve_oracle)
+set_tests_properties(test_cfr_nested_resolve_oracle PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
 
 # ISSUE-14 (#170): generic multi-utility guardrail of terminal payoffs through
 # pe_utility_fn / pe_cfr_set_utility_function (non-linear, non-zero-sum).
@@ -1958,6 +1968,10 @@ add_test(NAME test_plo4_blocked_flop_solve COMMAND test_plo4_blocked_flop_lock -
 set_tests_properties(test_plo4_blocked_flop_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME test_plo4_weighted_recorded_evidence
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_evidence.py")
+    set_tests_properties(test_plo4_weighted_recorded_evidence PROPERTIES
+        LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 30)
     add_test(NAME test_plo4_weighted_raised_compare
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_raised_compare.py"
                 "$<TARGET_FILE:test_plo4_weighted_native_full>")
