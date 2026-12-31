@@ -53,6 +53,22 @@ class DataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "both outcomes"):
             validate(rows)
 
+    def test_real_plo4_corpus_loads_board_group(self):
+        from unittest.mock import patch
+        root = Path(__file__).parent / "results/plo4-pilot-v1/corpus.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(json.dumps({"schema": "pe-cars-corpus-list/v1", "sources": [
+                {"path": str(root), "sha256": hashlib.sha256(root.read_bytes()).hexdigest(),
+                 "family": "plo4", "split": "test"}]}))
+            # Inspect the loaded records before the full three-split validation.
+            with patch("research.rlcd.calibration.validate") as validate_loaded:
+                rows = prepare(manifest)
+            self.assertTrue(rows)
+            board = json.loads((Path(__file__).parent / "fixtures/plo4-game.json").read_text())["state"]["board"]
+            self.assertEqual({row["board_group_sha256"] for row in rows}, {plo_board_group(board)})
+            validate_loaded.assert_called_once_with(rows)
+
     def test_real_corpus_single_group_refused(self):
         root = Path(__file__).parent / "results/kuhn-pilot-v1/corpus.json"
         with tempfile.TemporaryDirectory() as tmp:

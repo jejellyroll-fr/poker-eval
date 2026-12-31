@@ -77,7 +77,7 @@ def prepare(manifest, diagnostics=None):
         game_hash = canonical_hash(read(game_manifest))
         board_group = None
         if not kuhn and corpus["fixture"] == "plo4":
-            board_group = plo_board_group(read(game_manifest)["identity"]["board"])
+            board_group = plo_board_group(read(game_manifest)["state"]["board"])
         features = observation["features"]
         vector(features)
         records = {}
