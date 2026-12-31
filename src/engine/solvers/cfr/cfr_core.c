@@ -114,9 +114,24 @@ double cfr_chance_weight(cfr_game_t *game, uint64_t state_key, int outcome,
     if (!game || !game->get_chance_weight)
         return 1.0;
     double w = game->get_chance_weight(game, state_key, outcome, user_data);
+    if (!pe_finite_double(w) || w < 0.0)
+        return NAN;
     if (!(w > 0.0))
         return 0.0;
     return w;
+}
+
+/* Scale before summing so finite weights cannot overflow the distribution. */
+static double chance_weight_scale(cfr_game_t *game, uint64_t key, int count, void *user)
+{
+    double scale = 0.0;
+    for (int i = 0; i < count; ++i)
+    {
+        double w = cfr_chance_weight(game, key, i, user);
+        if (!pe_finite_double(w)) return NAN;
+        if (w > scale) scale = w;
+    }
+    return scale;
 }
 
 /* Marker selects the state-keyed callback while retaining the existing
@@ -157,6 +172,7 @@ void cfr_walk_ctx_init(cfr_walk_ctx_t *walk)
     walk->node_count = 0;
     walk->use_flow_focus = 0;
     walk->flow_pow = 1.0;
+    walk->strategy_cache = NULL;
     walk->telemetry = pe_telemetry_stderr();
 }
 
@@ -511,8 +527,21 @@ double cfr_solve(
                iteration, exactly once — R_t = R_(t-1) * d(t) + r_t. Doing it
                here rather than inside the recursion is the whole correction. */
             cfr_storage_scale_regrets(storage, algo.regret_discount(&algo, it));
+            /* A shared infoset must use one strategy throughout the walk.
+               Otherwise later chance histories see earlier regret updates. */
+            if (game->is_chance)
+            {
+                walk.strategy_cache = cfr_storage_create_strategy_cache();
+                if (!walk.strategy_cache)
+                {
+                    free(scratch);
+                    return -1.0;
+                }
+            }
             cfr_traverse_recursive(game, storage, config, &algo, root_key, reach, num_players, it, util, NULL,
-                                   scratch, depth_limit, &walk);
+                                   scratch, depth_limit, 1.0, &walk);
+            cfr_storage_destroy(walk.strategy_cache);
+            walk.strategy_cache = NULL;
         }
 
         if (walk.utility_failed) {
@@ -734,9 +763,13 @@ double cfr_best_response_recursive(
             return 0.0;
         double chance_value = 0.0;
         double chance_weight_sum = 0.0;
+        double scale = chance_weight_scale(game, state_key, outcomes, user_data);
+        if (!pe_finite_double(scale)) { *depth_exceeded = 1; return 0.0; }
+        if (scale == 0.0) return 0.0;
         for (int i = 0; i < outcomes; ++i)
         {
-            double w = cfr_chance_weight(game, state_key, i, user_data);
+            double w = cfr_chance_weight(game, state_key, i, user_data) / scale;
+            if (w == 0.0) continue;
             chance_weight_sum += w;
             uint64_t child_key = game->apply_chance(game, state_key, i, user_data);
             int child_player = game->current_player
@@ -1009,9 +1042,13 @@ double cfr_best_response_recursive_multiway(
             return 0.0;
         double chance_value = 0.0;
         double chance_weight_sum = 0.0;
+        double scale = chance_weight_scale(game, state_key, outcomes, user_data);
+        if (!pe_finite_double(scale)) { *depth_exceeded = 1; return 0.0; }
+        if (scale == 0.0) return 0.0;
         for (int i = 0; i < outcomes; ++i)
         {
-            double w = cfr_chance_weight(game, state_key, i, user_data);
+            double w = cfr_chance_weight(game, state_key, i, user_data) / scale;
+            if (w == 0.0) continue;
             chance_weight_sum += w;
             uint64_t child_key = game->apply_chance(game, state_key, i, user_data);
             chance_value += w * cfr_best_response_recursive_multiway(
@@ -1244,8 +1281,11 @@ static void cfr_audit_collect(cfr_audit_br_context_t *ctx,
         int outcomes = game->get_chance_outcomes
             ? game->get_chance_outcomes(game, state_key, ctx->user_data) : 0;
         double total_weight = 0.0;
+        double scale = chance_weight_scale(game, state_key, outcomes, ctx->user_data);
+        if (!pe_finite_double(scale)) { ctx->failed = 1; return; }
+        if (scale == 0.0) return;
         for (int i = 0; i < outcomes; ++i)
-            total_weight += cfr_chance_weight(game, state_key, i, ctx->user_data);
+            total_weight += cfr_chance_weight(game, state_key, i, ctx->user_data) / scale;
         if (outcomes <= 0 || total_weight <= 0.0)
             return;
         for (int i = 0; i < outcomes; ++i)
@@ -1253,7 +1293,7 @@ static void cfr_audit_collect(cfr_audit_br_context_t *ctx,
             uint64_t child = game->apply_chance(game, state_key, i,
                                                 ctx->user_data);
             double weight = cfr_chance_weight(game, state_key, i,
-                                              ctx->user_data) / total_weight;
+                                              ctx->user_data) / scale / total_weight;
             cfr_audit_collect(ctx, child, counterfactual_reach * weight,
                               depth + 1);
             if (game->release_state)
@@ -1332,9 +1372,12 @@ static double cfr_audit_br_value(cfr_audit_br_context_t *ctx,
             ? game->get_chance_outcomes(game, state_key, ctx->user_data) : 0;
         double total_weight = 0.0;
         double value = 0.0;
+        double scale = chance_weight_scale(game, state_key, outcomes, ctx->user_data);
+        if (!pe_finite_double(scale)) { ctx->failed = 1; return 0.0; }
+        if (scale == 0.0) return 0.0;
         for (int i = 0; i < outcomes; ++i)
             total_weight += cfr_chance_weight(game, state_key, i,
-                                              ctx->user_data);
+                                              ctx->user_data) / scale;
         if (outcomes <= 0 || total_weight <= 0.0)
             return 0.0;
         for (int i = 0; i < outcomes; ++i)
@@ -1342,7 +1385,7 @@ static double cfr_audit_br_value(cfr_audit_br_context_t *ctx,
             uint64_t child = game->apply_chance(game, state_key, i,
                                                 ctx->user_data);
             value += cfr_chance_weight(game, state_key, i,
-                                       ctx->user_data) / total_weight *
+                                       ctx->user_data) / scale / total_weight *
                      cfr_audit_br_value(ctx, child, depth + 1);
             if (game->release_state)
                 game->release_state(game, child, ctx->user_data);
@@ -1642,11 +1685,15 @@ static void policy_value_recursive(
             return;
         double child_util[CFR_MAX_PLAYERS];
         double chance_weight_sum = 0.0;
+        double scale = chance_weight_scale(ctx->game, state_key, outcomes, ctx->user_data);
+        if (!pe_finite_double(scale)) { *depth_exceeded = 1; return; }
+        if (scale == 0.0) return;
         for (int p = 0; p < ctx->num_players; ++p)
             out_util[p] = 0.0;
         for (int c = 0; c < outcomes; ++c)
         {
-            double w = cfr_chance_weight(ctx->game, state_key, c, ctx->user_data);
+            double w = cfr_chance_weight(ctx->game, state_key, c, ctx->user_data) / scale;
+            if (w == 0.0) continue;
             chance_weight_sum += w;
             uint64_t child_key = ctx->game->apply_chance(
                 ctx->game, state_key, c, ctx->user_data);

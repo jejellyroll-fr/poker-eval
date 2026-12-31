@@ -62,7 +62,8 @@ enum
  * storage.
  *
  * `reach` is the opponent's blueprint reach probability for this infoset; it
- * determines whether the boundary is included in the gadget's chance node.
+ * determines its weight in the gadget's chance node. Positive weights are
+ * used directly without quantization.
  * Non-positive values are treated as 0 and such infosets are dropped from the
  * gadget.
  *
