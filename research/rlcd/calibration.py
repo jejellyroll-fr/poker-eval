@@ -49,6 +49,7 @@ def plo_board_group(board):
 def prepare(manifest, diagnostics=None):
     """Load verified pairs and retain unusable pairs as diagnostic records."""
     from .collect import MANIFEST, canonical_hash, EXPLORATORY_IMPROVEMENT
+    from .fixture_registry import DIRECTORY, PLO_FIXTURES, validate_manifest
     manifest = Path(manifest)
     spec = read(manifest)
     if spec.get("schema") != "pe-cars-corpus-list/v1":
@@ -69,6 +70,10 @@ def prepare(manifest, diagnostics=None):
         if observation.get("feature_schema") != expected_schema:
             raise ValueError("incompatible feature schema")
         game_manifest = MANIFEST if kuhn else Path(__file__).parent / "fixtures" / (corpus["fixture"] + "-game.json")
+        if not kuhn:
+            validate_manifest(game_manifest, corpus["fixture"])
+            if corpus["environment"].get("fixture_sha256") != sha(DIRECTORY / (corpus["fixture"] + ".json")):
+                raise ValueError("fixture identity mismatch")
         env_hash = canonical_hash(corpus["environment"])
         identity = {"observation": observation, "environment": env_hash,
                     "game_sha256" if kuhn else "manifest": sha(game_manifest)}
@@ -76,7 +81,7 @@ def prepare(manifest, diagnostics=None):
             raise ValueError("observation identity mismatch")
         game_hash = canonical_hash(read(game_manifest))
         board_group = None
-        if not kuhn and corpus["fixture"] == "plo4":
+        if not kuhn and corpus["fixture"] in PLO_FIXTURES:
             board_group = plo_board_group(read(game_manifest)["state"]["board"])
         features = observation["features"]
         vector(features)

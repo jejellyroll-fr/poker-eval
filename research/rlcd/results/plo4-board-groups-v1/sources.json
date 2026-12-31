@@ -1,0 +1,29 @@
+{
+  "schema": "pe-cars-corpus-list/v1",
+  "sources": [
+    {
+      "family": "plo4_a7_dry",
+      "path": "plo4_a7_dry/corpus.json",
+      "sha256": "c0131dc522e7e36cd30ca2bcc753f5c882c80c550e67f36629866513b2c96f02",
+      "split": "train"
+    },
+    {
+      "family": "plo4_qj_wet",
+      "path": "plo4_qj_wet/corpus.json",
+      "sha256": "8e14cc71748c675e7ea4018e957a98491acafcdc7421e0becce8bc9baf1499a5",
+      "split": "train"
+    },
+    {
+      "family": "plo4_77_paired",
+      "path": "plo4_77_paired/corpus.json",
+      "sha256": "3b83059ceebe70577a8985f2f04502ac2d83878bd36e7a8c635f2611dd3bbc3f",
+      "split": "calibration"
+    },
+    {
+      "family": "plo4_t9_coordinated",
+      "path": "plo4_t9_coordinated/corpus.json",
+      "sha256": "58c8083c96f334b6edc3c7327f4f97cf56210a73e85162214244c17f56692658",
+      "split": "test"
+    }
+  ]
+}
