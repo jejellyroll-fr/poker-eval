@@ -271,6 +271,10 @@ def launch(library=None):
     for text, callback in (("Undo", undo), ("Clear", clear), ("Re-solve", solve),
                            ("Cancel", cancel), ("Save", save), ("Reopen", reopen)):
         ttk.Button(buttons, text=text, command=callback).pack(side="left", padx=3)
+    def native_river():
+        from studio_plo4_native_ui import launch as launch_native
+        launch_native(root)
+    ttk.Button(frame, text="Native fixed-bet river", command=native_river).pack(anchor="w")
     def close():
         cancel()
         root.destroy()

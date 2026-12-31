@@ -727,6 +727,7 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
     uint8_t p;
     uint8_t infoset_flags = 0u;
     int strategy_locked = 0;
+    const double *partial_locked = NULL;
     int update_result = 0;
 
     if (!state || !out_values)
@@ -1043,6 +1044,53 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         }
     }
 
+    if (infoset_flags & PE_INFOSET_PARTIAL_LOCKED)
+    {
+        size_t length = 0u;
+        if (strategy_locked || game->strategy || !ctx->storage ||
+            !pe_storage_serves(ctx->storage, PE_VALUES_LOCKED) ||
+            !ctx->storage->values_const ||
+            !(partial_locked = ctx->storage->values_const(ctx->storage_self,
+                infoset, PE_VALUES_LOCKED, &length)) ||
+            length != (size_t)actions * game->combo_count)
+        {
+            free(strategies);
+            free(child_values);
+            return -1;
+        }
+        for (pe_combo_id_t c = 0u; c < game->combo_count; ++c)
+        {
+            double sum = 0.0;
+            int free_column = partial_locked[c] < 0.0;
+            for (uint16_t a = 0u; a < actions; ++a)
+            {
+                size_t slot = (size_t)a * game->combo_count + c;
+                double p = partial_locked[slot];
+                if (!pe_finite_double(p) || (free_column ? (p < -1.0 || p > -1.0) :
+                    (p < 0.0 || p > 1.0 || (p > 0.0 && game->locked_action_legal &&
+                     game->locked_action_legal(state, (uint8_t)player, a, c, game->user) != 1))))
+                {
+                    free(strategies);
+                    free(child_values);
+                    return -1;
+                }
+                if (!free_column) sum += p;
+            }
+            if (!free_column)
+            {
+                if (fabs(sum - 1.0) > 1e-9)
+                {
+                    free(strategies);
+                    free(child_values);
+                    return -1;
+                }
+                for (uint16_t a = 0u; a < actions; ++a)
+                    strategies[(size_t)a * game->combo_count + c] =
+                        partial_locked[(size_t)a * game->combo_count + c] / sum;
+            }
+        }
+    }
+
     for (uint16_t action = 0u; action < actions; ++action)
     {
         pe_value_vec_t strategy = pe_vec_wrap(
@@ -1134,6 +1182,23 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
         if (rc != 0)
         {
             for (uint16_t a = 0u; a <= action; ++a)
+                for (uint8_t q = 0u; q < game->player_count; ++q)
+                    pe_vec_free(&child_values[(size_t)a * game->player_count + q]);
+            free(strategies);
+            free(child_values);
+            return -1;
+        }
+    }
+
+    if (partial_locked)
+    {
+        size_t length = 0u;
+        /* Recursive visits may resolve new infosets and move storage spans. */
+        partial_locked = ctx->storage->values_const(ctx->storage_self, infoset,
+                                                    PE_VALUES_LOCKED, &length);
+        if (!partial_locked || length != (size_t)actions * game->combo_count)
+        {
+            for (uint16_t a = 0u; a < actions; ++a)
                 for (uint8_t q = 0u; q < game->player_count; ++q)
                     pe_vec_free(&child_values[(size_t)a * game->player_count + q]);
             free(strategies);
@@ -1352,7 +1417,7 @@ static int vector_visit_impl(pe_traversal_ctx_t *ctx, const void *state,
                     }
                     if (!available) continue;
                 }
-                if (!strategy_locked)
+                if (!strategy_locked && (!partial_locked || partial_locked[combo] < 0.0))
                     deltas[slot] += chance_reach * opponent_reach[combo] *
                         (action_values->v[combo] - out_values[player].v[combo]);
                 average_deltas[slot] += chance_reach * reach[player].v[combo] *
