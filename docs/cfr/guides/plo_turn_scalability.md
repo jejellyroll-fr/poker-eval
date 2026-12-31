@@ -693,11 +693,9 @@ Stated as rules, with the guarantee each one carries:
 
 ## What is not covered
 
-- **The GPU decision gate (phase C) is untouched.** No kernel, profile or
-  proposal is made here; the numbers above are CPU-only, which is exactly what
-  phase C needs as its baseline — and design A lowered that baseline by ~40×,
-  so the speedup a kernel would have to reach is ~40× higher than the same
-  estimate made from the pre-design-A figures.
+- **The GPU decision uses a separate profile.** See the
+  [phase C decision](plo_turn_gpu_gate.md) for available backends, measured
+  CPU costs and the limits of the existing Metal benchmark.
 - **A sparse path by default.** The blocker-aggregation sweep of issue #332
   exists and is measured in its own section, but it stays opt-in: no solver
   sets `pe_omaha_river_set_sparse_blockers()`, so every figure in the sections
