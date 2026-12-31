@@ -116,9 +116,7 @@ def campaign(cards, repeats):
                 start = time.perf_counter()
                 # The executable and module are fixed; sizes and modes are validated.
                 # nosemgrep
-                completed = subprocess.run(  # nosec B603  # nosemgrep
-                    command, env=env, capture_output=True, text=True,
-                                           check=True, timeout=600)
+                completed = subprocess.run(command, env=env, capture_output=True, text=True, check=True, timeout=600)  # nosec B603  # nosemgrep
                 wall = time.perf_counter() - start
                 row = json.loads(completed.stdout)
                 row.update(repeat=repeat, process_wall_seconds=wall,
