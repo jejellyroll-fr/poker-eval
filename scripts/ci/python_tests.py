@@ -199,13 +199,15 @@ def cmake_registrations(root):
                 or "${PE_" in block
             for index, word in enumerate(words):
                 files = []
-                if word.endswith(".py"):
+                # Options and discovery patterns do not name individual files.
+                if word.endswith(".py") and not word.startswith("-") and not any(
+                        character in word for character in "*?["):
                     word = word.replace("${CMAKE_CURRENT_SOURCE_DIR}",
                                         directory or ".")
                     for variable in ("${CMAKE_SOURCE_DIR}", "${PROJECT_SOURCE_DIR}"):
                         word = word.replace(variable, ".")
                     files.append(os.path.normpath(word).replace(os.sep, "/"))
-                elif index >= 2 and words[index - 2:index] == ["-m", "unittest"]:
+                elif index >= 2 and words[index - 2:index] == ["-m", "unittest"] and word != "discover":
                     files.append(word.replace(".", "/") + ".py")
                 for name_of_file in files:
                     before = found.get(name_of_file, (False, directory))

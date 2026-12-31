@@ -616,18 +616,3 @@ weekly run builds it whether or not that happened.
 `Build (FreeBSD x86_64)` is skipped on the schedule (`if: github.event_name !=
 'schedule'`): the weekly run exists for the Intel wheel. The job takes a few
 minutes (median 2.35 in the [baseline](ci/performance-baseline.md) window).
-
-## Research contract tests
-
-The path-filtered `research-contracts.yml` workflow runs a bounded inventory
-of prospective-protocol, process-security, hybrid-policy and minimax contract
-tests on Linux with Python 3.13 and pytest 9.2.0. It uses one job and cancels
-superseded pull request runs. The runner checks JUnit results for at least one
-executed case per listed module and rejects skipped cases. Update the inventory
-in `scripts/ci/research_contracts.py` when adding a covered contract module.
-
-Run locally with `python3 scripts/ci/research_contracts.py` after installing
-pytest. The inventory excludes native builds, full research campaigns and
-optional neural dependencies. This workflow does not change required checks
-or branch protection. GitHub path filtering can miss files outside the first
-300 changed files, so use the manual dispatch for unusually large changes.
