@@ -6,6 +6,7 @@
 
 #define CHECK(c, m) do { if (!(c)) { fprintf(stderr, "%s\n", m); return 1; } } while (0)
 static int reverse_order;
+static int weight_mode;
 static int terminal(cfr_game_t *g, uint64_t k, void *u)
 { (void)g; (void)u; return k >= 5; }
 static int player(cfr_game_t *g, uint64_t k, void *u)
@@ -18,7 +19,10 @@ static double weight(cfr_game_t *g, uint64_t k, int i, void *u)
 {
     const double weights[] = {1, 3, 0};
     (void)g; (void)k; (void)u;
-    return weights[reverse_order ? 2-i : i];
+    double w = weights[reverse_order ? 2-i : i];
+    if (weight_mode == 1) return w * 5e307;
+    if (weight_mode == 2 && i == 1) return NAN;
+    return w;
 }
 static uint64_t deal(cfr_game_t *g, uint64_t k, int i, void *u)
 { (void)g; (void)k; (void)u; return 2 + (reverse_order ? 2-i : i); }
@@ -49,6 +53,7 @@ int main(void)
     game.get_actions = actions; game.apply_action = act;
     game.get_utility = utility; game.get_infoset_key = infoset;
     game.initial_state = (void *)(uintptr_t)1; game.num_players = 2;
+    for (weight_mode = 0; weight_mode < 2; ++weight_mode)
     for (reverse_order = 0; reverse_order < 2; ++reverse_order)
     {
         cfr_storage_t *storage = cfr_storage_create();
@@ -66,6 +71,16 @@ int main(void)
               "chance-weighted regrets or frozen policy incorrect");
         CHECK(avg && fabs(avg[0]-1.5) < 1e-10 && fabs(avg[1]-.5) < 1e-10,
               "chance-weighted average incorrect");
+        cfr_storage_destroy(storage);
+    }
+    {
+        cfr_storage_t *storage = cfr_storage_create();
+        cfr_config_t cfg;
+        double expl = 0;
+        memset(&cfg, 0, sizeof(cfg)); cfg.max_iterations = 1;
+        weight_mode = 2;
+        CHECK(storage && cfr_solve(&game, storage, &cfg, &expl) < 0,
+              "nonfinite chance weight rejected");
         cfr_storage_destroy(storage);
     }
     return 0;

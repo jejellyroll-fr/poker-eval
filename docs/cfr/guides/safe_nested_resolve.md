@@ -26,8 +26,9 @@ rejected. Zero-reach entries do not participate in the chance fan.
 The scalar traversal carries normalized chance reach into regret and average
 updates. It freezes the strategy at each information set for the duration
 of a chance-containing walk, so shared histories use the same policy.
-Zero-weight outcomes are skipped. The shared-information-set regression checks
-two iterations with unequal weights in both outcome orders.
+Zero-weight outcomes are skipped. Weights are scaled before summation to avoid
+overflow, and invalid weights fail the solve. The shared-information-set
+regression checks two iterations with unequal and large weights in both orders.
 
 ## Independent checks
 

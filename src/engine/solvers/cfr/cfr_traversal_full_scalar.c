@@ -124,14 +124,20 @@ void cfr_traverse_recursive(
         /* FEAT-14 (#150): weight chance outcomes (card bunching) and
            normalize by the total weight instead of assuming equally-likely
            outcomes. */
-        double chance_weight_sum = 0.0;
+        double chance_weight_sum = 0.0, max_weight = 0.0;
         for (int p = 0; p < num_players; ++p)
             out_util[p] = 0.0;
         for (int c = 0; c < outcomes; ++c)
-            chance_weight_sum += cfr_chance_weight(game, state_key, c, user_data);
-        for (int c = 0; c < outcomes && chance_weight_sum > 0.0; ++c)
         {
             double w = cfr_chance_weight(game, state_key, c, user_data);
+            if (!pe_finite_double(w)) { walk->utility_failed = 1; goto cfr_exit; }
+            if (w > max_weight) max_weight = w;
+        }
+        for (int c = 0; c < outcomes && max_weight > 0.0; ++c)
+            chance_weight_sum += cfr_chance_weight(game, state_key, c, user_data) / max_weight;
+        for (int c = 0; c < outcomes && chance_weight_sum > 0.0; ++c)
+        {
+            double w = cfr_chance_weight(game, state_key, c, user_data) / max_weight;
             if (w <= 0.0) continue;
             uint64_t child_key = game->apply_chance(game, state_key, c, user_data);
             cfr_traverse_recursive(game, storage, config, algo, child_key,
@@ -142,13 +148,8 @@ void cfr_traverse_recursive(
                 game->release_state(game, child_key, user_data);
             if (walk->utility_failed) goto cfr_exit;
             for (int p = 0; p < num_players; ++p)
-                out_util[p] += w * child_util[p];
+                out_util[p] += (w / chance_weight_sum) * child_util[p];
         }
-        double chance_norm = (chance_weight_sum > 0.0)
-                                 ? chance_weight_sum
-                                 : (double)outcomes;
-        for (int p = 0; p < num_players; ++p)
-            out_util[p] /= chance_norm;
         goto cfr_exit;
     }
 
@@ -186,22 +187,14 @@ void cfr_traverse_recursive(
     regret_delta = scratch + frame_off + (size_t)CFR_MAX_ACTIONS;
     action_util = scratch + frame_off + 2u * (size_t)CFR_MAX_ACTIONS;
 
+    const double *cached_strategy = NULL;
     if (walk->strategy_cache)
     {
-        const double *cached = NULL;
         if (cfr_storage_get_locked_strategy(walk->strategy_cache, infoset_key,
-                                             num_actions, &cached))
-            memcpy(strategy, cached, (size_t)num_actions * sizeof(double));
+                                             num_actions, &cached_strategy))
+            for (int i = 0; i < num_actions; ++i) strategy[i] = cached_strategy[i];
         else
-        {
             cfr_storage_get_strategy_at_street(storage, infoset_key, num_actions, street, strategy);
-            if (cfr_storage_set_locked_strategy(walk->strategy_cache, infoset_key,
-                                                strategy, num_actions) != 0)
-            {
-                walk->utility_failed = 1;
-                goto cfr_exit;
-            }
-        }
     }
     else
         cfr_storage_get_strategy_at_street(storage, infoset_key, num_actions, street, strategy);
@@ -219,6 +212,14 @@ void cfr_traverse_recursive(
     lock_node.street = street;
     lock_node.acting_player = acting_player;
     cfr_lock_begin_node(&lock_node, config, iter, strategy, &lock_state);
+    if (cached_strategy)
+        for (int i = 0; i < num_actions; ++i) strategy[i] = cached_strategy[i];
+    else if (walk->strategy_cache && cfr_storage_set_locked_strategy(
+                 walk->strategy_cache, infoset_key, strategy, num_actions) != 0)
+    {
+        walk->utility_failed = 1;
+        goto cfr_exit;
+    }
     for (int p = 0; p < num_players; ++p)
         node_util_vec[p] = 0.0;
 
