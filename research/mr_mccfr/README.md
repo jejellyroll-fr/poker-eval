@@ -72,3 +72,34 @@ and does not reproduce the full VR-MCCFR algorithm. No claim is made about
 solver time-to-target, drift, multiway play or native traversal. A matched
 MCCFR/VR-MCCFR solve and independent BR certificate would be required before
 any solver-level performance claim.
+
+## Past-only allocation pilot
+
+`adaptive.py` freezes correction probabilities for blocks of 64 draws.
+It estimates each residual's mean squared magnitude using inverse selection
+probability weights from completed blocks. A square-root allocation using
+declared cost proxies distributes a correction probability budget of 0.6,
+with a floor of 0.01 per level. One unit of prior squared magnitude
+initializes each level. The rule is a heuristic and does not guarantee
+variance reduction. The unselected residual is never evaluated.
+
+Conditional on the past, the probabilities are fixed before the independent
+deal and correction draws. The same telescoping expectation therefore holds
+at each draw. The checkpoint stores the completed and pending moments and
+block position. Replaying a run also requires restoring the caller's random
+streams. No optional-stopping or policy-drift guarantee is implied.
+
+Run from the repository root
+
+```sh
+python3 -m unittest research.mr_mccfr.test_adaptive research.mr_mccfr.test_estimator -v
+python3 -m research.mr_mccfr.adaptive_benchmark
+```
+
+[Adaptive results](adaptive_results.json) compare plain, fixed and adaptive
+sampling on the same frozen PLO4 fixtures. Timing includes allocation and
+recording, while exact conditional variance is evaluated separately.
+The cost proxies are declared inputs, not measured per-level costs.
+The adaptive variance-cost ratio remains below 1 for both actions on all
+three fixtures. The 2x gate fails. No solver traversal is enabled, and
+matched MCCFR/VR-MCCFR time-to-target remains unmeasured.
