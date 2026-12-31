@@ -1,11 +1,12 @@
 """Whole-game BR checks for nested bounded PLO4 river replacements."""
 import importlib.util
+import copy
 import random
 import unittest
 from unittest.mock import patch
 
 from research.node_lock_wave1.plo4_modes import Game, LOCK_HISTORY
-from .plo4_nested_boundary import resolve, whole_game_metrics
+from .plo4_nested_boundary import checkpoint, digest, resolve, restore, whole_game_metrics
 
 
 @unittest.skipUnless(importlib.util.find_spec("scipy"), "SciPy required for sequence-form LP")
@@ -53,6 +54,29 @@ class NestedBoundaryTests(unittest.TestCase):
         safe = resolve(game, baseline, LOCK_HISTORY, "2d", "3d")
         self.assertLessEqual(whole_game_metrics(game, safe["policies"])["br1"],
                              whole_game_metrics(game, baseline)["br1"] + 1e-8)
+
+    def test_checkpoint_resume_and_identity(self):
+        outer = resolve(self.game, self.policy, ("check",) * 4, "2d", "3d")
+        initial = checkpoint(self.game, self.policy)
+        saved = checkpoint(self.game, outer["policies"], initial["sha256"])
+        resumed = restore(self.game, saved)
+        self.assertEqual(resumed, outer["policies"])
+        direct = resolve(self.game, outer["policies"], LOCK_HISTORY, "2d", "3d")
+        again = resolve(self.game, resumed, LOCK_HISTORY, "2d", "3d")
+        self.assertEqual(direct, again)
+        changed = copy.deepcopy(saved)
+        changed["body"]["parent"] = None
+        with self.assertRaisesRegex(ValueError, "identity"):
+            restore(self.game, changed)
+        changed_game = copy.copy(self.game)
+        changed_game.menu = "half_pot_raises"
+        with self.assertRaisesRegex(ValueError, "identity"):
+            restore(changed_game, saved)
+        changed = copy.deepcopy(saved)
+        changed["body"]["policies"][0][0][1] = [-1., 2.]
+        changed["sha256"] = digest(changed["body"])
+        with self.assertRaises(ValueError):
+            restore(self.game, changed)
 
     def test_reject_invalid_boundary_and_policy(self):
         for history, turn, river, slack in (((), "2d", "3d", 0), (LOCK_HISTORY, "2d", "3d", -1),

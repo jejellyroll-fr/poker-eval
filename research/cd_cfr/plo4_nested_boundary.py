@@ -1,11 +1,70 @@
 """Safe river subgame replacement inside a bounded turn-root PLO4 game."""
 from itertools import product
+import hashlib
+import json
 import math
 
+from research.node_lock_wave1.plo4 import FLOP, RANGES
 from research.node_lock_wave1.plo4_modes import scenarios, maximize_response
 
 MAX_PLANS_PER_HAND = 4096
 MAX_MATRIX_BYTES = 64 * 1024 * 1024
+
+
+def validate_policy(game, policies):
+    if len(policies) != 2:
+        raise ValueError("two policies required")
+    for p in (0, 1):
+        if set(policies[p]) != set(game.infos[p]):
+            raise ValueError("incomplete or unexpected policy")
+        for key, (_, actions, _) in game.infos[p].items():
+            probs = policies[p][key]
+            if (len(probs) != len(actions) or any(not math.isfinite(x) or x < 0 or x > 1 for x in probs)
+                    or abs(sum(probs) - 1.) > 1e-9):
+                raise ValueError("invalid policy distribution")
+
+
+def digest(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def game_identity(game):
+    return digest({"flop": FLOP, "ranges": RANGES, "turns": game.turns, "rivers": game.rivers,
+                   "menu": game.menu, "sequences": game.n, "payoffs": game.entries,
+                   "infos": [list(game.infos[p].items()) for p in (0, 1)]})
+
+
+def checkpoint(game, policies, parent=None):
+    """Return a detached, hash-bound policy for a subsequent nested resolve."""
+    validate_policy(game, policies)
+    if parent is not None and (not isinstance(parent, str) or len(parent) != 64 or
+                               any(c not in "0123456789abcdef" for c in parent)):
+        raise ValueError("invalid parent digest")
+    body = {"schema": "plo4-nested-policy/v1", "game": game_identity(game), "parent": parent,
+            "policies": [[[key, policies[p][key]] for key in game.infos[p]] for p in (0, 1)]}
+    body = json.loads(json.dumps(body, allow_nan=False))
+    return {"body": body, "sha256": digest(body)}
+
+
+def restore(game, document):
+    body = document["body"]
+    if (digest(body) != document["sha256"] or body.get("schema") != "plo4-nested-policy/v1" or
+            body.get("game") != game_identity(game) or len(body["policies"]) != 2):
+        raise ValueError("checkpoint identity mismatch")
+    policies = []
+    for p in (0, 1):
+        rows = body["policies"][p]
+        if len(rows) != len(game.infos[p]):
+            raise ValueError("checkpoint policy shape mismatch")
+        policy = {}
+        for key, (saved_key, probs) in zip(game.infos[p], rows):
+            if json.loads(json.dumps(key)) != saved_key:
+                raise ValueError("checkpoint infoset mismatch")
+            policy[key] = tuple(probs)
+        policies.append(policy)
+    validate_policy(game, policies)
+    return tuple(policies)
 
 
 def resolve(game, policies, history, turn, river, slack=0.):
@@ -22,12 +81,7 @@ def resolve(game, policies, history, turn, river, slack=0.):
         raise ValueError("invalid boundary")
     if not any(k[2:] == (history, turn, river) for k in game.infos[0]):
         raise ValueError("boundary is not a P0 river decision")
-    for p in (0, 1):
-        for key, (_, actions, _) in game.infos[p].items():
-            probs = policies[p].get(key, ())
-            if (len(probs) != len(actions) or any(not math.isfinite(x) or x < 0 or x > 1 for x in probs)
-                    or abs(sum(probs) - 1.) > 1e-9):
-                raise ValueError("invalid policy distribution")
+    validate_policy(game, policies)
     keys = [k for k in game.infos[0] if k[3:] == (turn, river) and k[2][:len(history)] == history]
     slots, sequence, size = {}, {}, 0
     for key in keys:

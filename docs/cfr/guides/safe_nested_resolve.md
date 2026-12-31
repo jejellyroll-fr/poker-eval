@@ -72,5 +72,10 @@ python3 -m unittest research.cd_cfr.test_plo4_nested_boundary -v
 ```
 
 This is a finite restricted game, not a full-deck turn certificate or a
-production CFR-D implementation. Checkpointed resume and off-tree action
-translation remain outside this experiment.
+production CFR-D implementation. `checkpoint(game, policies, parent)` returns
+a JSON-serializable policy with a SHA-256 digest. `restore(game, document)`
+checks the game, payoff and infoset identities and validates every policy.
+The optional parent digest links successive checkpoints. The digest detects
+changes and does not authenticate the author. The regression resumes a nested
+resolve and compares it with the uninterrupted result. Off-tree action
+translation remains outside this experiment.
