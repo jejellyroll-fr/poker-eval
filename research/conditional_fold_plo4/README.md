@@ -85,3 +85,22 @@ for the pooled problem and 14 and 50 BB for the individual boards.
 
 These are restricted fixed-opponent values. The control does not certify
 upstream sensitivity or a two-player equilibrium.
+
+## Weighted upstream sensitivity
+
+Run `python3 -m research.conditional_fold_plo4.weighted_reach` and
+`python3 -m unittest tests.test_conditional_fold_weighted_reach`.
+The declared 1:4 board exposure and compatible hand weights define a joint
+prior. OOP checks with probability one in the reference model. In the shifted
+model OOP checks with probability 1/4 on the first board and otherwise leads pot.
+IP always bets after a check and calls a lead or raise. These are fixed synthetic
+upstream policies. Root values include the lead branch and are measured per
+initial opportunity. Fold rates are conditional on reaching the facing-bet node.
+
+The reference optimum has 5 BB root value and a 4/5 fold rate. Replaying its
+policy under the shift gives 107/19 BB and a 13/17 fold rate, with 17/20 of
+the initial mass facing a bet. The shifted policy violates the target. Solving
+again under the new exposure restores 4/5 and gives 157/38 BB root value.
+The shifted optimum is checked against an independent dual bound. Zero facing
+mass abstains. This comparison holds upstream policies fixed and does not
+certify a joint equilibrium.

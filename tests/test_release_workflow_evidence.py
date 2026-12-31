@@ -40,13 +40,19 @@ class WorkflowEvidence(unittest.TestCase):
             summarize(dict(total_count=0, workflow_runs=[]), SHA, (), TIME)
 
     def test_pinned_snapshot_replays(self):
-        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.7-b9ba12e1-workflows.json"
-        snapshot = json.loads(path.read_text())
-        runs = snapshot["runs"]
-        replay = summarize(dict(total_count=len(runs), workflow_runs=runs), snapshot["revision"],
-                           list(snapshot["required_workflows"]), snapshot["observed_at"])
-        self.assertEqual(replay, snapshot)
-        self.assertFalse(replay["workflow_gate_passed"])
+        for filename, revision in (
+            ("release-candidate-1.3.7-b9ba12e1-workflows.json", "b9ba12e12048e3158b40b32e38504ec363a6e620"),
+            ("release-candidate-1.3.7-00f07d91-workflows-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+        ):
+            with self.subTest(filename=filename):
+                path = Path(__file__).resolve().parents[1] / "docs" / filename
+                snapshot = json.loads(path.read_text())
+                self.assertEqual(snapshot["revision"], revision)
+                runs = snapshot["runs"]
+                replay = summarize(dict(total_count=len(runs), workflow_runs=runs), revision,
+                                   list(snapshot["required_workflows"]), snapshot["observed_at"])
+                self.assertEqual(replay, snapshot)
+                self.assertFalse(replay["workflow_gate_passed"])
 
     def test_newer_attempt_and_ambiguity(self):
         older, newer = run(), run(id=2, conclusion="cancelled")

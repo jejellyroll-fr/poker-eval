@@ -91,3 +91,34 @@ includes process RSS and traced allocations.
 Do not promote the experiment. No native solver default changes or PLO4
 performance claims follow from these results. The native port, larger
 games, additional experts and matched PLO4 certification remain open.
+
+## Weighted PLO4 river pilot
+
+The `plo4` campaign uses the existing weighted river fixture and its exact
+rational best-response evaluator. Four hands per seat are sampled
+deterministically from each declared board. The game has check, pot bet,
+fold and call actions without raises. Incompatible private deals are removed
+before normalization. The traversal supplies each local expert the same
+unnormalized action-value difference. Own reach weights the played policy
+average. The checkpoint binds the fixture identity and all local state.
+
+Run from the repository root
+
+```sh
+python3 -m unittest research.portfolio_cfr.test_plo4 -v
+python3 -m research.portfolio_cfr.plo4_benchmark
+```
+
+The [paired measurements](plo4_paired_results.json) cover five rotated
+runs per mode. The development board is `k9_certified`. The two held-out
+boards are `a7_dry` and `qj_wet`. The target is NashConv at most 1% of
+the pot, checked every 50 rounds with a 1,000-round cap. Timing includes
+exact certification. Separate runs measure traced Python allocation and
+process peak RSS. The declared traced-allocation budget is 256 KiB.
+Equal-time results use a separate 50 ms solve horizon.
+
+The recorded gate failed. The portfolio did not achieve a 20% median
+time reduction against the preselected synchronous RM+ baseline on both
+held-out boards. Short timing measurements are sensitive to machine load.
+The result gives no basis for native promotion. Native integration,
+additional experts and larger PLO4 ranges remain open.

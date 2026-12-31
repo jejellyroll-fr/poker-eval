@@ -1,0 +1,9 @@
+{
+  "algorithm": "pcfr_plus",
+  "block": 10,
+  "feature": "log_ratio",
+  "left": 20.0,
+  "right": 2.0,
+  "schema": "pe-dpcfr-gamma-tree/v1",
+  "threshold": -2.0
+}
