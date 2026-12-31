@@ -1,6 +1,9 @@
 """Check the river part of a bound selection against a native PLO4 manifest."""
 from dataclasses import dataclass
 from fractions import Fraction
+import hashlib
+import math
+import struct
 
 from research.strategic_constraints.analysis_contract import canonical_digest
 from .selector import _action, _cards, _port_action
@@ -11,6 +14,61 @@ class NativeRiverBinding:
     manifest: dict
     seats: tuple[str, str]
     manifest_digest: str
+    ranges: tuple | None = None
+    combo_indices: dict | None = None
+
+
+def verify_native_ranges(manifest, decision, seats, ranges, combo_indices):
+    """Verify complete weighted ranges and map projected hands to native slots.
+
+    Rows are (four card tuple, weight) pairs in either input order. Native
+    slots are sorted by the modern card mask, including zero-weight rows.
+    """
+    if len(ranges) != 2 or len(seats) != 2 or set(seats) != {"BB", "BTN"}:
+        raise ValueError("native range seats differ")
+    board = set(manifest["board"].split(","))
+    ranks, suits = "23456789TJQKA", "cdhs"
+    layouts = []
+    hashes = []
+    for seat, rows in enumerate(ranges):
+        entries = []
+        for cards, weight in rows:
+            hand = _cards(tuple(cards), 4)
+            if hand & board or isinstance(weight, bool) or not isinstance(weight, (int, float)):
+                raise ValueError("invalid native range hand or weight")
+            weight = float(weight)
+            if not math.isfinite(weight) or weight < 0:
+                raise ValueError("invalid native range weight")
+            indices = sorted(ranks.index(c[0]) + 13 * suits.index(c[1]) for c in hand)
+            mask = sum(1 << i for i in indices)
+            entries.append((mask, indices, weight, frozenset(hand)))
+        entries.sort(key=lambda entry: entry[0])
+        if not entries or len({e[0] for e in entries}) != len(entries):
+            raise ValueError("empty or duplicate native range")
+        parts = [f"pe-plo4-weighted-range/v1|{len(entries)}|"]
+        for _, indices, weight, _ in entries:
+            cards_text = ",".join(map(str, indices))
+            parts.append(f"[{cards_text}]:{struct.pack('>d', weight).hex()};")
+        digest = "sha256:" + hashlib.sha256("".join(parts).encode("ascii")).hexdigest()
+        declared = manifest["ranges"][seat]
+        if (declared["player"] != seat or declared["hash"] != digest or
+                declared["declared_combos"] != len(entries) or
+                declared["live_combos"] != sum(e[2] > 0 for e in entries)):
+            raise ValueError("native range hash or count differs")
+        layouts.append(entries)
+        hashes.append(digest)
+    if (decision.actor not in seats or len({c.id for c in decision.combos}) != len(decision.combos)
+            or set(combo_indices) != {c.id for c in decision.combos}):
+        raise ValueError("native combo mapping differs from projection")
+    entries = layouts[seats.index(decision.actor)]
+    if len(set(combo_indices.values())) != len(combo_indices):
+        raise ValueError("duplicate native combo slot")
+    for combo in decision.combos:
+        index = combo_indices[combo.id]
+        if (type(index) is not int or not 0 <= index < len(entries) or
+                entries[index][2] <= 0 or entries[index][3] != frozenset(combo.cards)):
+            raise ValueError("native combo slot differs from holding")
+    return {"range_hashes": tuple(hashes), "combo_indices": dict(sorted(combo_indices.items()))}
 
 
 def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_digest):

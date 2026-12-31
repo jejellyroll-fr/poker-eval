@@ -26,8 +26,11 @@ def main(executable):
                Action("BB", "river", "raise_by:30chips", "raise", 50, 40, to_call=20),
                Action("BB", "river", "raise_by:60chips", "raise", 80, 40, to_call=20))
     decision = Decision("2h", "Ts", history, "BB", "test", actions,
-                        (Combo("hand", ("As", "Ah", "Kd", "Qd")),))
+                        (Combo("hand", ("Kh", "Qh", "Jh", "Th")),))
     seats = ("BTN", "BB")
+    ranges = (((('As', 'Ah', 'Kd', 'Qd'), 2),),
+              ((('Kh', 'Qh', 'Jh', 'Th'), 1), (('Ac', 'Ad', '7c', '6c'), .5),
+               (('2c', '3c', '5c', '7c'), 0)))
 
     class ProjectionTests(unittest.TestCase):
         def verify(self, d=decision, m=manifest, digest=None):
@@ -71,7 +74,8 @@ def main(executable):
                                             "root_street": "flop", "flop": list(flop),
                                             "units": "integer_chips_added"}}
             port = CampaignSolverV3Port({"game": game, "optimizer": {}})
-            binding = NativeRiverBinding(manifest, seats, canonical_digest(manifest))
+            binding = NativeRiverBinding(manifest, seats, canonical_digest(manifest),
+                                         ranges, {"hand": 2})
             plain = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1)
             bound = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
                                        native_bindings={"target": binding})
@@ -82,6 +86,16 @@ def main(executable):
             with self.assertRaisesRegex(ValueError, "digest"):
                 snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
                                    native_bindings={"target": replace(binding, manifest_digest="bad")})
+            with self.assertRaisesRegex(ValueError, "range hash"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                   native_bindings={"target": replace(binding, ranges=(
+                                       ranges[0], ranges[1][:-1]))})
+            with self.assertRaisesRegex(ValueError, "combo slot"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                   native_bindings={"target": replace(binding, combo_indices={"hand": 0})})
+            with self.assertRaisesRegex(ValueError, "supplied together"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                   native_bindings={"target": replace(binding, ranges=None)})
 
     return not unittest.TextTestRunner(verbosity=2).run(
         unittest.defaultTestLoader.loadTestsFromTestCase(ProjectionTests)).wasSuccessful()

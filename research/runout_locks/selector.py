@@ -231,13 +231,19 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
     native_receipts = {}
     if native_bindings is not None:
-        from .native_projection import verify_native_river_projection
+        from .native_projection import verify_native_ranges, verify_native_river_projection
         if set(native_bindings) != set(projections):
             raise ValueError("native bindings must cover exactly the projected states")
         for state, binding in native_bindings.items():
             native_receipts[state] = verify_native_river_projection(
                 binding.manifest, flop, projections[state], binding.seats,
                 manifest_digest=binding.manifest_digest)
+            if (binding.ranges is None) != (binding.combo_indices is None):
+                raise ValueError("native ranges and combo indices must be supplied together")
+            if binding.ranges is not None:
+                native_receipts[state]["ranges"] = verify_native_ranges(
+                    binding.manifest, projections[state], binding.seats,
+                    binding.ranges, binding.combo_indices)
     decisions = []
     # Ordered histories are shared by many runouts. Walk the port once per
     # distinct history, keeping the cache local to this immutable binding pass.
