@@ -8,8 +8,8 @@ manual or publication run. The single exception is listed in
 
 The tests read the real workflow files, evaluate their `concurrency` expressions
 with a small evaluator and replay GitHub's queueing rules on simulated events:
-one running and one pending run per group, a newcomer cancelling the pending one
-even when `cancel-in-progress` is false. Each rule is also run against a
+one running and one pending run per group by default. With `queue: max`,
+up to 100 pending runs are retained. Each rule is also run against a
 deliberately broken copy of the workflows, so a rule that stopped checking
 anything fails too.
 
@@ -404,10 +404,14 @@ class Actions:
                 for other in alive:
                     other.state = "cancelled"
             elif alive:
-                for other in alive:
-                    if other.state == "pending":
-                        other.state = "cancelled"
-                run.state = "pending"
+                if concurrency.get("queue") == "max":
+                    run.state = ("cancelled" if sum(r.state == "pending" for r in alive) >= 100
+                                 else "pending")
+                else:
+                    for other in alive:
+                        if other.state == "pending":
+                            other.state = "cancelled"
+                    run.state = "pending"
         self.runs.append(run)
         return run
 
@@ -699,6 +703,14 @@ class Queue(unittest.TestCase):
 
     def test_cancel_in_progress(self):
         self.assertEqual(self.states(True), ["cancelled", "cancelled", "running"])
+
+    def test_master_report_retains_pending_runs_until_queue_is_full(self):
+        workflows = load_workflows()
+        actions = Actions(workflows)
+        for run_id in range(102):
+            actions.deliver(workflow_run(run_id, "CI Pipeline"), only="master-failure-report.yml")
+        self.assertEqual([run.state for run in actions.runs],
+                         ["running"] + ["pending"] * 100 + ["cancelled"])
 
 
 class Rules(unittest.TestCase):
