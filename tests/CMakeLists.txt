@@ -1006,6 +1006,8 @@ add_poker_test(test_cfr_subgame_resolve)
 set_tests_properties(test_cfr_subgame_resolve PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 180)
 add_poker_test(test_cfr_resolve_weighted_boundary)
 set_tests_properties(test_cfr_resolve_weighted_boundary PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
+add_poker_test(test_cfr_weighted_shared_infoset)
+set_tests_properties(test_cfr_weighted_shared_infoset PROPERTIES LABELS "engine;cfr;chance" TIMEOUT 60)
 add_poker_test(test_cfr_nested_resolve_oracle)
 set_tests_properties(test_cfr_nested_resolve_oracle PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
 

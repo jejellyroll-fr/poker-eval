@@ -20,13 +20,15 @@ whole-game exploitability.
 The blueprint walk now includes normalized chance reach when aggregating
 histories belonging to the same information set. The gadget uses the
 supplied positive reaches as direct chance weights. Duplicate or nonfinite
-boundary entries are rejected. A resolve with no positive boundary reach is
+boundary entries and overflowing boundary totals are rejected. A resolve with no positive boundary reach is
 rejected. Zero-reach entries do not participate in the chance fan.
 
-The scalar traversal propagates normalized chance reach into regret and
-average updates. A shared-infoset test checks unequal weights and the
-zero-weight case. Invalid chance weights and overflowing boundary totals
-are rejected.
+The scalar traversal carries normalized chance reach into regret and average
+updates. It freezes the strategy at each information set for the duration
+of a chance-containing walk, so shared histories use the same policy.
+Zero-weight outcomes are skipped. Weights are scaled before summation to avoid
+overflow, and invalid weights fail the solve. The shared-information-set
+regression checks two iterations with unequal and large weights in both orders.
 
 ## Independent checks
 
@@ -35,8 +37,10 @@ two-player full game. It compares a blueprint, a deliberately unsafe
 replacement, an outer resolve and a nested resolve using whole-game NashConv.
 `test_cfr_resolve_weighted_boundary` checks a shared information set with
 unequal and zero chance weights and checks rare gadget outcomes.
+The `test_cfr_weighted_shared_infoset` regression independently checks
+the scalar regret and average masses for a shared information set.
 
 The tests cover finite synthetic fixtures. A general offline CFR-D
-decomposition solver, general off-tree action translation, checkpointed nested
+decomposition solver, off-tree action translation, checkpointed nested
 solving and bounded NLHE/PLO turn and river certification remain separate
 work. Do not infer safety for those cases from these tests.
