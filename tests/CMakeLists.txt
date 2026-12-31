@@ -799,6 +799,10 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.cgar.test_kuhn)
     set_tests_properties(cgar_kuhn PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME dsas_disjoint_mass
+        COMMAND Python3::Interpreter -m unittest research.dsas.test_operator)
+    set_tests_properties(dsas_disjoint_mass PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     add_test(NAME portfolio_cfr_kuhn
         COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
     set_tests_properties(portfolio_cfr_kuhn PROPERTIES
@@ -2039,6 +2043,9 @@ add_poker_test(test_omaha_river_hoisted)
 # table to half its capacity, the deepest probe any test builds under
 # instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+add_poker_test(test_wide_blockers)
+set_tests_properties(test_wide_blockers PROPERTIES
+    LABELS "solver;solver-v3;omaha;blockers;oracle" TIMEOUT 120)
 # Property-based differential fuzzing of the same entry point. Fixed seed,
 # bounded duration; runs in the sanitizer lane so a shape nobody thought of
 # still has to agree with the oracle under instrumentation.
