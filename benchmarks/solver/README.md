@@ -1288,3 +1288,8 @@ and unpublished top-% ranges. `hydra_plo4_comparison.py` turns a
 the pot, with `comparable: false` and the list of unmatched dimensions. The
 measurements, the gap analysis and what a matched comparison still needs are in
 [hydra_plo4_river_comparison.md](../../docs/cfr/research/hydra_plo4_river_comparison.md).
+### Wide weighted PLO4 river checkpoints
+
+The [19,000-combo campaign](../../docs/cfr/research/issue284_wide_weighted.md)
+records independently certified checkpoints, complete ranges and separate solve
+and verification costs for CFR, DCFR and HS-DCFR(30).
