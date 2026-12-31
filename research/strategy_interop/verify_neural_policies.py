@@ -12,12 +12,12 @@ from pathlib import Path
 
 import numpy as np
 from open_spiel.python import policy
-from open_spiel.python.algorithms import exploitability
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 from research.sequence_form.fixture import load_sequence_form_game
 from research.sequence_form.solve import SequenceFormOracle
+from research.common.chance_cache import CachedChanceGame, exact_exploitability
 
 
 class FrozenPolicy(policy.Policy):
@@ -77,7 +77,7 @@ def realization(oracle, rows, player):
 def verify(game, raw, max_nodes=200000, max_flow_cells=10000000):
     oracle = SequenceFormOracle(game, max_nodes=max_nodes, max_sequences=max_nodes,
                                 max_matrix_cells=1, max_dense_cells=max_flow_cells)
-    oracle._walk(game.new_initial_state(), (0, 0), 1.0)
+    oracle._walk(CachedChanceGame(game).new_initial_state(), (0, 0), 1.0)
     for player in range(2):
         cells = (1 + len(oracle.infosets[player])) * len(oracle.sequence_keys[player])
         if cells > max_flow_cells:
@@ -88,7 +88,7 @@ def verify(game, raw, max_nodes=200000, max_flow_cells=10000000):
     e1, b1, _ = oracle._flow_matrix(1)
     payoff = math.fsum(value * mass[0][s0] * mass[1][s1] for s0, s1, value in oracle.payoff_terms)
     lp = oracle._sequence_form_original_game_exploitability(e0, b0, e1, b1, *mass, payoff)
-    spiel = float(exploitability.exploitability(game, FrozenPolicy(game, rows)))
+    spiel = exact_exploitability(game, FrozenPolicy(game, rows))
     if abs(lp - spiel) > 1e-6:
         raise ValueError(f"independent LP and OpenSpiel disagree: {lp} vs {spiel}")
     return {"sequence_form_exploitability": lp, "openspiel_exploitability": spiel,

@@ -125,3 +125,25 @@ row instead of treating it as imported uniform play. The OpenSpiel CLI does
 not yet translate arbitrary Monker betting trees/ranges into that vector game.
 Protected exports and unsupported formats are not decoded. No production
 dependency is added.
+
+## Frozen neural policy verification
+
+`verify_neural_policies.py` compares each complete frozen policy with an
+independent sequence-form LP and OpenSpiel Python best responses. It checks
+fixture hashes, legal actions and probability mass. For weighted NLHE, build
+the ACPC-enabled native module with the local research dependencies.
+
+```sh
+PYTHON_EXECUTABLE="$(command -v python3)" sh research/sequence_form/build_open_spiel_acpc.sh /tmp/open-spiel-acpc
+PYTHONPATH=/tmp/open-spiel-acpc/python python3 research/strategy_interop/verify_neural_policies.py \
+  --fixture research/sequence_form/fixtures/weighted_nlhe_river_v1.json \
+  --artifact /tmp/nfsp-nlhe --artifact /tmp/sd-cfr-nlhe --output /tmp/nlhe-comparison.json
+```
+
+The ACPC build script pins and checks the OpenSpiel source archive. Positive
+chance outcomes are cached by history to avoid repeatedly expanding zero-mass
+outcomes. On the weighted river smoke runs, NFSP (100 episodes) and Single
+Deep CFR (3 iterations) yielded exploitabilities 4.929788 and 4.476787
+respectively. Both matched the independent LP within 1e-6. Budgets differ and
+the fixture is tiny, so these values cannot rank the methods or establish
+held-out generalization. The stock Docker image lacks ACPC support.
