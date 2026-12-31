@@ -1,0 +1,921 @@
+{
+  "conflicts": [],
+  "context_counts": {
+    "development": 50,
+    "final_test": 50,
+    "validation": 50
+  },
+  "contexts": {
+    "development-bluff_and_bluff_catcher-family-1-high_blocker": {
+      "board": "fd88888553e5553ddfb1c5ce838829fc630ba88fb25f3f694e0e1901b2713ca0",
+      "opponent_weighted_range": "0495cb760c47fe8f6fec7cc2f259088018927afb8f75e286ed0ff5ed76253fa9",
+      "range_seed": "721100",
+      "split": "development"
+    },
+    "development-bluff_and_bluff_catcher-family-1-low_blocker": {
+      "board": "fd88888553e5553ddfb1c5ce838829fc630ba88fb25f3f694e0e1901b2713ca0",
+      "opponent_weighted_range": "0495cb760c47fe8f6fec7cc2f259088018927afb8f75e286ed0ff5ed76253fa9",
+      "range_seed": "721100",
+      "split": "development"
+    },
+    "development-bluff_and_bluff_catcher-family-2-high_blocker": {
+      "board": "866597e9405030cfbd95fee45e796fbfdc2225b56b129a6687db9d030495f807",
+      "opponent_weighted_range": "7466dbb2d0e095834196b25cd285ecd82b89f4705f1710a748c49dd259910eaa",
+      "range_seed": "721110",
+      "split": "development"
+    },
+    "development-bluff_and_bluff_catcher-family-2-low_blocker": {
+      "board": "866597e9405030cfbd95fee45e796fbfdc2225b56b129a6687db9d030495f807",
+      "opponent_weighted_range": "7466dbb2d0e095834196b25cd285ecd82b89f4705f1710a748c49dd259910eaa",
+      "range_seed": "721110",
+      "split": "development"
+    },
+    "development-medium_showdown-family-1-high_blocker": {
+      "board": "a1e4bf574da090375af7bf60b48cde4d768d06440f65072ca43126c51a6c07c0",
+      "opponent_weighted_range": "3f1f71e3bfac3080bfed02b90df7cadb187c3ca490cd734267ef95f472b348e0",
+      "range_seed": "721000",
+      "split": "development"
+    },
+    "development-medium_showdown-family-1-low_blocker": {
+      "board": "a1e4bf574da090375af7bf60b48cde4d768d06440f65072ca43126c51a6c07c0",
+      "opponent_weighted_range": "3f1f71e3bfac3080bfed02b90df7cadb187c3ca490cd734267ef95f472b348e0",
+      "range_seed": "721000",
+      "split": "development"
+    },
+    "development-medium_showdown-family-2-high_blocker": {
+      "board": "dc3aece00d3f233b1e53aac2aec116bbf37745268f3c9eb9d4f466b72abd9a19",
+      "opponent_weighted_range": "b7a12a80278e5e33d4d4cebc55d12b45303d86b049348c28dbf161a381eba438",
+      "range_seed": "721010",
+      "split": "development"
+    },
+    "development-medium_showdown-family-2-low_blocker": {
+      "board": "dc3aece00d3f233b1e53aac2aec116bbf37745268f3c9eb9d4f466b72abd9a19",
+      "opponent_weighted_range": "b7a12a80278e5e33d4d4cebc55d12b45303d86b049348c28dbf161a381eba438",
+      "range_seed": "721010",
+      "split": "development"
+    },
+    "development-negative-control-1": {
+      "board": "8cb8be72fcd1eaa0b53d88a0c4fe51263680ade789013bbb9bc64f15b061610e",
+      "opponent_weighted_range": "b311fc7547526def080782bbf3f9c79afd1b14a3a5292db2d2b211f1850deb83",
+      "range_seed": "729000",
+      "split": "development"
+    },
+    "development-negative-control-2": {
+      "board": "5240712af17449c6fe0c93c5be2790a2b988232696de216dd492b363ba1fdf8e",
+      "opponent_weighted_range": "cb9eac44390cecdbcd32ba79a5d31d25453f55bef5bb9c06d52eeab5b50c7b4c",
+      "range_seed": "729001",
+      "split": "development"
+    },
+    "development-non_nut_flush-family-1-high_blocker": {
+      "board": "f17aaec6b7e6e45423ad0432c6a9535894a434609bdd3df1a66bebc344ef7200",
+      "opponent_weighted_range": "c2a29c3722065d1feda3b6ad583a71d582e8bf58e6359f4e27e91595d09627d9",
+      "range_seed": "720500",
+      "split": "development"
+    },
+    "development-non_nut_flush-family-1-low_blocker": {
+      "board": "f17aaec6b7e6e45423ad0432c6a9535894a434609bdd3df1a66bebc344ef7200",
+      "opponent_weighted_range": "c2a29c3722065d1feda3b6ad583a71d582e8bf58e6359f4e27e91595d09627d9",
+      "range_seed": "720500",
+      "split": "development"
+    },
+    "development-non_nut_flush-family-2-high_blocker": {
+      "board": "97b6dde42899b915f158291f0b299ede28a1e5bb4456301519547c502741b4db",
+      "opponent_weighted_range": "c28a6a471e5b67226c80ef9d2c0027f8d0e49e2d698dc74aef27103aeca32003",
+      "range_seed": "720510",
+      "split": "development"
+    },
+    "development-non_nut_flush-family-2-low_blocker": {
+      "board": "97b6dde42899b915f158291f0b299ede28a1e5bb4456301519547c502741b4db",
+      "opponent_weighted_range": "c28a6a471e5b67226c80ef9d2c0027f8d0e49e2d698dc74aef27103aeca32003",
+      "range_seed": "720510",
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-1-high_blocker": {
+      "board": "7ac6d14918548638dcaf17785bef6cc8654febbf0f9771348301b71d80da5f76",
+      "opponent_weighted_range": "4363c0ecb59e4349d0eef52d3cef87bf76e640407059770ceaa168555f4decb3",
+      "range_seed": "720300",
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-1-low_blocker": {
+      "board": "7ac6d14918548638dcaf17785bef6cc8654febbf0f9771348301b71d80da5f76",
+      "opponent_weighted_range": "4363c0ecb59e4349d0eef52d3cef87bf76e640407059770ceaa168555f4decb3",
+      "range_seed": "720300",
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-2-high_blocker": {
+      "board": "ba710499eef2d69263c22f4b35600e5ac32a43a68a4fabd227269a0954591fdc",
+      "opponent_weighted_range": "3b47524f83ce5c44e18a6d77230bd0c7237b5d46c62d024ff2a4508f2c9d13e4",
+      "range_seed": "720310",
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-2-low_blocker": {
+      "board": "ba710499eef2d69263c22f4b35600e5ac32a43a68a4fabd227269a0954591fdc",
+      "opponent_weighted_range": "3b47524f83ce5c44e18a6d77230bd0c7237b5d46c62d024ff2a4508f2c9d13e4",
+      "range_seed": "720310",
+      "split": "development"
+    },
+    "development-non_nut_straight-family-1-high_blocker": {
+      "board": "93d5827e20ec34f82e055bce57ff370c606fa596d39de614d1d787ec0bb6be22",
+      "opponent_weighted_range": "35d2b6c1f90d53497c5d28f39308749b1a940704587458b0145d7fd340b18a42",
+      "range_seed": "720700",
+      "split": "development"
+    },
+    "development-non_nut_straight-family-1-low_blocker": {
+      "board": "93d5827e20ec34f82e055bce57ff370c606fa596d39de614d1d787ec0bb6be22",
+      "opponent_weighted_range": "35d2b6c1f90d53497c5d28f39308749b1a940704587458b0145d7fd340b18a42",
+      "range_seed": "720700",
+      "split": "development"
+    },
+    "development-non_nut_straight-family-2-high_blocker": {
+      "board": "6215be554538ed4cba8d8c84da7014bd033f93653a11437aa6efd714d93e4e2f",
+      "opponent_weighted_range": "cc28a67cfb9ad8cd69600a82911de28c6d063f7c2448c8f6a47d91719556e560",
+      "range_seed": "720710",
+      "split": "development"
+    },
+    "development-non_nut_straight-family-2-low_blocker": {
+      "board": "6215be554538ed4cba8d8c84da7014bd033f93653a11437aa6efd714d93e4e2f",
+      "opponent_weighted_range": "cc28a67cfb9ad8cd69600a82911de28c6d063f7c2448c8f6a47d91719556e560",
+      "range_seed": "720710",
+      "split": "development"
+    },
+    "development-nut_flush-family-1-high_blocker": {
+      "board": "51ea8d3fd84fe6a81a0a0690ad7840c6ea6ff2d97da479f1aa56c497fe8d78b7",
+      "opponent_weighted_range": "d0c8a080cdfcb86d46528bc7c069a77cefb61db9d38e1e4894d9cf2f8694e819",
+      "range_seed": "720400",
+      "split": "development"
+    },
+    "development-nut_flush-family-1-low_blocker": {
+      "board": "51ea8d3fd84fe6a81a0a0690ad7840c6ea6ff2d97da479f1aa56c497fe8d78b7",
+      "opponent_weighted_range": "d0c8a080cdfcb86d46528bc7c069a77cefb61db9d38e1e4894d9cf2f8694e819",
+      "range_seed": "720400",
+      "split": "development"
+    },
+    "development-nut_flush-family-2-high_blocker": {
+      "board": "4a76b99008a17977421e78f4055602c4a5abf78ca2b89424671b808b0e7e619f",
+      "opponent_weighted_range": "0a975df4ac62dbfa35ab78485f80c7f6c049fbd391a5cfffaa898a706ea826ca",
+      "range_seed": "720410",
+      "split": "development"
+    },
+    "development-nut_flush-family-2-low_blocker": {
+      "board": "4a76b99008a17977421e78f4055602c4a5abf78ca2b89424671b808b0e7e619f",
+      "opponent_weighted_range": "0a975df4ac62dbfa35ab78485f80c7f6c049fbd391a5cfffaa898a706ea826ca",
+      "range_seed": "720410",
+      "split": "development"
+    },
+    "development-nut_full_house-family-1-high_blocker": {
+      "board": "fa8ec0e13c853ec283dce9018cf276dcb5de4a40020e812e40e87439eff349a5",
+      "opponent_weighted_range": "ba9d90a1ec65cef8d3feea1f058f8928c886eb1fb1c33a81a1e60d1e7352448b",
+      "range_seed": "720200",
+      "split": "development"
+    },
+    "development-nut_full_house-family-1-low_blocker": {
+      "board": "fa8ec0e13c853ec283dce9018cf276dcb5de4a40020e812e40e87439eff349a5",
+      "opponent_weighted_range": "ba9d90a1ec65cef8d3feea1f058f8928c886eb1fb1c33a81a1e60d1e7352448b",
+      "range_seed": "720200",
+      "split": "development"
+    },
+    "development-nut_full_house-family-2-high_blocker": {
+      "board": "5c68a94c9502c66c9b811ee09075407d59dbbb93aec291be3f8fe225968de0a7",
+      "opponent_weighted_range": "4bed0ddf5b5b21d3a8fb27ab637d6b053fa1978e38bd88f0641849f55834b514",
+      "range_seed": "720210",
+      "split": "development"
+    },
+    "development-nut_full_house-family-2-low_blocker": {
+      "board": "5c68a94c9502c66c9b811ee09075407d59dbbb93aec291be3f8fe225968de0a7",
+      "opponent_weighted_range": "4bed0ddf5b5b21d3a8fb27ab637d6b053fa1978e38bd88f0641849f55834b514",
+      "range_seed": "720210",
+      "split": "development"
+    },
+    "development-nut_straight-family-1-high_blocker": {
+      "board": "d43740e7b1f98e74ee43db9a2f5f6733dc6dfbc293de1ce05c340f43e00e5685",
+      "opponent_weighted_range": "69ff38299c94f44b9b99e75c736343fdba7158cf226613388c62c4ab8722ee92",
+      "range_seed": "720600",
+      "split": "development"
+    },
+    "development-nut_straight-family-1-low_blocker": {
+      "board": "d43740e7b1f98e74ee43db9a2f5f6733dc6dfbc293de1ce05c340f43e00e5685",
+      "opponent_weighted_range": "69ff38299c94f44b9b99e75c736343fdba7158cf226613388c62c4ab8722ee92",
+      "range_seed": "720600",
+      "split": "development"
+    },
+    "development-nut_straight-family-2-high_blocker": {
+      "board": "73818f7305fb1efc1f3dd6171a911d1975f04095ea97ef4ee0e981fcf6e6e649",
+      "opponent_weighted_range": "be29f9f28fdc6ebab7fb29ccf37fba149a8a9746c61246251d65c5bd5d8f4120",
+      "range_seed": "720610",
+      "split": "development"
+    },
+    "development-nut_straight-family-2-low_blocker": {
+      "board": "73818f7305fb1efc1f3dd6171a911d1975f04095ea97ef4ee0e981fcf6e6e649",
+      "opponent_weighted_range": "be29f9f28fdc6ebab7fb29ccf37fba149a8a9746c61246251d65c5bd5d8f4120",
+      "range_seed": "720610",
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-1-high_blocker": {
+      "board": "14fd6a30db3c60adf54512a5b3c9fe689f5e543c713cd072ea806a4eb4e0f90c",
+      "opponent_weighted_range": "766ee5260b0b660c875ae16695641d50a73e91b0228126a2f71c522899c48124",
+      "range_seed": "720000",
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-1-low_blocker": {
+      "board": "14fd6a30db3c60adf54512a5b3c9fe689f5e543c713cd072ea806a4eb4e0f90c",
+      "opponent_weighted_range": "766ee5260b0b660c875ae16695641d50a73e91b0228126a2f71c522899c48124",
+      "range_seed": "720000",
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-2-high_blocker": {
+      "board": "cd24913c501c5c50502386f96121ae51ff07a08cc267a3785fc349243446e439",
+      "opponent_weighted_range": "0aa63e25ac9b0e4221769ec932198758828be8b3e65a83c1209f63e024fe0783",
+      "range_seed": "720010",
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-2-low_blocker": {
+      "board": "cd24913c501c5c50502386f96121ae51ff07a08cc267a3785fc349243446e439",
+      "opponent_weighted_range": "0aa63e25ac9b0e4221769ec932198758828be8b3e65a83c1209f63e024fe0783",
+      "range_seed": "720010",
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-1-high_blocker": {
+      "board": "28955049dfc7334dfd142ee62a291ccec5c57e69a9cd470deeadcba34c065237",
+      "opponent_weighted_range": "026a32a0a1c6fb86aa88b09dafbbb8218064960b2a1f92b7ee61e88027f3a4bb",
+      "range_seed": "720100",
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-1-low_blocker": {
+      "board": "28955049dfc7334dfd142ee62a291ccec5c57e69a9cd470deeadcba34c065237",
+      "opponent_weighted_range": "026a32a0a1c6fb86aa88b09dafbbb8218064960b2a1f92b7ee61e88027f3a4bb",
+      "range_seed": "720100",
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-2-high_blocker": {
+      "board": "5e1577edfece9e6a65575dcb7d89ed4d8a33d8ec379b37c84611e44908aeba28",
+      "opponent_weighted_range": "745a97f84f71522e6eeef2046ab5207af37217d4a4d8124c6e2566708a81107c",
+      "range_seed": "720110",
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-2-low_blocker": {
+      "board": "5e1577edfece9e6a65575dcb7d89ed4d8a33d8ec379b37c84611e44908aeba28",
+      "opponent_weighted_range": "745a97f84f71522e6eeef2046ab5207af37217d4a4d8124c6e2566708a81107c",
+      "range_seed": "720110",
+      "split": "development"
+    },
+    "development-straight_flush-family-1-high_blocker": {
+      "board": "b7bc481f89b950cfde7f9f473deb749d1fae868185bf683ecb0b601a82240207",
+      "opponent_weighted_range": "6c6dc0f91f6003d2dd573d8392d1bb35442a9593b8c8684ec04c02abd8b436d9",
+      "range_seed": "720800",
+      "split": "development"
+    },
+    "development-straight_flush-family-1-low_blocker": {
+      "board": "b7bc481f89b950cfde7f9f473deb749d1fae868185bf683ecb0b601a82240207",
+      "opponent_weighted_range": "6c6dc0f91f6003d2dd573d8392d1bb35442a9593b8c8684ec04c02abd8b436d9",
+      "range_seed": "720800",
+      "split": "development"
+    },
+    "development-straight_flush-family-2-high_blocker": {
+      "board": "e14c09defa8d6a3bf58170142831870e8df2e907abdfcd696e4eb27a614966a6",
+      "opponent_weighted_range": "2b3af82752a0a16b3962a543b5dfdc3f8bdb34ab7bb35501c5ad60cb51be4e68",
+      "range_seed": "720810",
+      "split": "development"
+    },
+    "development-straight_flush-family-2-low_blocker": {
+      "board": "e14c09defa8d6a3bf58170142831870e8df2e907abdfcd696e4eb27a614966a6",
+      "opponent_weighted_range": "2b3af82752a0a16b3962a543b5dfdc3f8bdb34ab7bb35501c5ad60cb51be4e68",
+      "range_seed": "720810",
+      "split": "development"
+    },
+    "development-strong_non_nut-family-1-high_blocker": {
+      "board": "777c1a94e087c7ff47990939b9496545fb307cce99e717f5b6c221a2c3eb6f48",
+      "opponent_weighted_range": "14495f25beb99eb4ddc8e8ae3775802e2bf9486ebe1a38770905745d226e018b",
+      "range_seed": "720900",
+      "split": "development"
+    },
+    "development-strong_non_nut-family-1-low_blocker": {
+      "board": "777c1a94e087c7ff47990939b9496545fb307cce99e717f5b6c221a2c3eb6f48",
+      "opponent_weighted_range": "14495f25beb99eb4ddc8e8ae3775802e2bf9486ebe1a38770905745d226e018b",
+      "range_seed": "720900",
+      "split": "development"
+    },
+    "development-strong_non_nut-family-2-high_blocker": {
+      "board": "132f0856027ca1fc74e32a276dee17365002145c886c1314e901a2677ab82cc0",
+      "opponent_weighted_range": "94e5ae772bc37fbcb4c5f752abe1a71c1a931ffdfd36331938df1f54327b3319",
+      "range_seed": "720910",
+      "split": "development"
+    },
+    "development-strong_non_nut-family-2-low_blocker": {
+      "board": "132f0856027ca1fc74e32a276dee17365002145c886c1314e901a2677ab82cc0",
+      "opponent_weighted_range": "94e5ae772bc37fbcb4c5f752abe1a71c1a931ffdfd36331938df1f54327b3319",
+      "range_seed": "720910",
+      "split": "development"
+    },
+    "final_test-bluff_and_bluff_catcher-family-1-high_blocker": {
+      "board": "a6e0ec1299bca51c6a50f03f3f95b7d4dfeb88bc36cea8019b0467c2c170ce68",
+      "opponent_weighted_range": "b30742bac32b1e6b1626fa635b011ca7eae6edf8b37d917cb57420f51dfc5552",
+      "range_seed": "741100",
+      "split": "final_test"
+    },
+    "final_test-bluff_and_bluff_catcher-family-1-low_blocker": {
+      "board": "a6e0ec1299bca51c6a50f03f3f95b7d4dfeb88bc36cea8019b0467c2c170ce68",
+      "opponent_weighted_range": "b30742bac32b1e6b1626fa635b011ca7eae6edf8b37d917cb57420f51dfc5552",
+      "range_seed": "741100",
+      "split": "final_test"
+    },
+    "final_test-bluff_and_bluff_catcher-family-2-high_blocker": {
+      "board": "5a92afb6ebd30de959b280014ebf24c8c862e72bd8eb04d67300b65aec437585",
+      "opponent_weighted_range": "f312b32a8afe76628a74a125c3798491ea0b5e4f6f1d921ef7354e463eb71d29",
+      "range_seed": "741110",
+      "split": "final_test"
+    },
+    "final_test-bluff_and_bluff_catcher-family-2-low_blocker": {
+      "board": "5a92afb6ebd30de959b280014ebf24c8c862e72bd8eb04d67300b65aec437585",
+      "opponent_weighted_range": "f312b32a8afe76628a74a125c3798491ea0b5e4f6f1d921ef7354e463eb71d29",
+      "range_seed": "741110",
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-1-high_blocker": {
+      "board": "d96df5015d42ae4719b6c025b630b7f43e02d215f36f39c2c819d66364f908a2",
+      "opponent_weighted_range": "893470ece6937b8ff2a9cd214e07a69177beca2540a3cf956f581bbcb3cf0757",
+      "range_seed": "741000",
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-1-low_blocker": {
+      "board": "d96df5015d42ae4719b6c025b630b7f43e02d215f36f39c2c819d66364f908a2",
+      "opponent_weighted_range": "893470ece6937b8ff2a9cd214e07a69177beca2540a3cf956f581bbcb3cf0757",
+      "range_seed": "741000",
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-2-high_blocker": {
+      "board": "5e3394893fe86de2caeaed37b2f0fdd0e0b906cf375cb5dd3e32b1a3ab092693",
+      "opponent_weighted_range": "61d46b829918ea65b14773b84c58575e0fa3b4218dc3348c994aca27762a1ef3",
+      "range_seed": "741010",
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-2-low_blocker": {
+      "board": "5e3394893fe86de2caeaed37b2f0fdd0e0b906cf375cb5dd3e32b1a3ab092693",
+      "opponent_weighted_range": "61d46b829918ea65b14773b84c58575e0fa3b4218dc3348c994aca27762a1ef3",
+      "range_seed": "741010",
+      "split": "final_test"
+    },
+    "final_test-negative-control-1": {
+      "board": "4d1c55440dda62bbea82abf818c8d67516d7f02134dc5759a0464ae89ece59a8",
+      "opponent_weighted_range": "d60f676834398479386171fef5da71c88fad221ec61a1a6052727a2653fad78a",
+      "range_seed": "729200",
+      "split": "final_test"
+    },
+    "final_test-negative-control-2": {
+      "board": "0549bfcc50fd7862c9f5080dc050e70d8485bac23c6334ac28778df214877c31",
+      "opponent_weighted_range": "297acf966fc369055f9d4e92092d565324985eabae1eda7fada90077bf2274b5",
+      "range_seed": "729201",
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-1-high_blocker": {
+      "board": "28f0ce14904a4e9ce2ebaeb505a8fdd9f938099d2ba3a2246e4fe17625c39379",
+      "opponent_weighted_range": "3505a47b8370bade082f70f2efb81ebb4b8a9ab88cfff07df5d76385d766e736",
+      "range_seed": "740500",
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-1-low_blocker": {
+      "board": "28f0ce14904a4e9ce2ebaeb505a8fdd9f938099d2ba3a2246e4fe17625c39379",
+      "opponent_weighted_range": "3505a47b8370bade082f70f2efb81ebb4b8a9ab88cfff07df5d76385d766e736",
+      "range_seed": "740500",
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-2-high_blocker": {
+      "board": "6cbbae8403318b8ea170742f7b006f298fe85161305829ab8e5a0ea074529d65",
+      "opponent_weighted_range": "32e12003bd9221ec551f8f267b6ac89a223bf747540007a3a47d8ebdad9c780b",
+      "range_seed": "740510",
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-2-low_blocker": {
+      "board": "6cbbae8403318b8ea170742f7b006f298fe85161305829ab8e5a0ea074529d65",
+      "opponent_weighted_range": "32e12003bd9221ec551f8f267b6ac89a223bf747540007a3a47d8ebdad9c780b",
+      "range_seed": "740510",
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-1-high_blocker": {
+      "board": "a01d403b3b58a4eeabadc1118aacf217b5434bb80796c53165232a9ff0916098",
+      "opponent_weighted_range": "2a3332348929d15527905fd4c5c0b91122eb93159cdee680d47a6d314dfb3b2a",
+      "range_seed": "740300",
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-1-low_blocker": {
+      "board": "a01d403b3b58a4eeabadc1118aacf217b5434bb80796c53165232a9ff0916098",
+      "opponent_weighted_range": "2a3332348929d15527905fd4c5c0b91122eb93159cdee680d47a6d314dfb3b2a",
+      "range_seed": "740300",
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-2-high_blocker": {
+      "board": "315e34c4c4708117ff681c3bf41f78a4f8236873929ab40194d60700c8c04f51",
+      "opponent_weighted_range": "c0d88e8a68b275a1cdb8d4d2586b36cff65cbbbfb9a442713d9b417b95e7ef0e",
+      "range_seed": "740310",
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-2-low_blocker": {
+      "board": "315e34c4c4708117ff681c3bf41f78a4f8236873929ab40194d60700c8c04f51",
+      "opponent_weighted_range": "c0d88e8a68b275a1cdb8d4d2586b36cff65cbbbfb9a442713d9b417b95e7ef0e",
+      "range_seed": "740310",
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-1-high_blocker": {
+      "board": "7cabbcde772c0c7753038d37b217a630a62f5c87c52d70298248a20485fddc93",
+      "opponent_weighted_range": "e63846e9c67ee29f5c56730d0cea9b9e50d5eee2a196158b945f9902b3216b67",
+      "range_seed": "740700",
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-1-low_blocker": {
+      "board": "7cabbcde772c0c7753038d37b217a630a62f5c87c52d70298248a20485fddc93",
+      "opponent_weighted_range": "e63846e9c67ee29f5c56730d0cea9b9e50d5eee2a196158b945f9902b3216b67",
+      "range_seed": "740700",
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-2-high_blocker": {
+      "board": "670eb7d9640e3dd04c5ad08eb2bf143217612aeb91c28da3a179a55deb6cf416",
+      "opponent_weighted_range": "25b8cf6d527cfe05b498ec83bb7a24ef0dd02c6bf2346f6a8a57871298b17e7a",
+      "range_seed": "740710",
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-2-low_blocker": {
+      "board": "670eb7d9640e3dd04c5ad08eb2bf143217612aeb91c28da3a179a55deb6cf416",
+      "opponent_weighted_range": "25b8cf6d527cfe05b498ec83bb7a24ef0dd02c6bf2346f6a8a57871298b17e7a",
+      "range_seed": "740710",
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-1-high_blocker": {
+      "board": "bfb8bfada72cd0a5f5bf7787d78f04ffdd924843647efcda8bdb6136a13b4f22",
+      "opponent_weighted_range": "8f36192f44e85c59458c56f72d424dc18b0ba86142888164c9c0948824cef85a",
+      "range_seed": "740400",
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-1-low_blocker": {
+      "board": "bfb8bfada72cd0a5f5bf7787d78f04ffdd924843647efcda8bdb6136a13b4f22",
+      "opponent_weighted_range": "8f36192f44e85c59458c56f72d424dc18b0ba86142888164c9c0948824cef85a",
+      "range_seed": "740400",
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-2-high_blocker": {
+      "board": "79560de43bce2d25fc73e8b52f9d9db2fac996b89164de3d43102bf39ab492ff",
+      "opponent_weighted_range": "c6293a92b7dc93975611d9e8da3531ac06e40597456b8f1abf693b3aba1683ab",
+      "range_seed": "740410",
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-2-low_blocker": {
+      "board": "79560de43bce2d25fc73e8b52f9d9db2fac996b89164de3d43102bf39ab492ff",
+      "opponent_weighted_range": "c6293a92b7dc93975611d9e8da3531ac06e40597456b8f1abf693b3aba1683ab",
+      "range_seed": "740410",
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-1-high_blocker": {
+      "board": "b2a2927b387f288411aa604ff5ef76878bad7baa8daf68c57ade0f7e6e5db94c",
+      "opponent_weighted_range": "426b98735b4638b468f17345bfaf811c3a661f20ca930ba78eaf3f5afeb53040",
+      "range_seed": "740200",
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-1-low_blocker": {
+      "board": "b2a2927b387f288411aa604ff5ef76878bad7baa8daf68c57ade0f7e6e5db94c",
+      "opponent_weighted_range": "426b98735b4638b468f17345bfaf811c3a661f20ca930ba78eaf3f5afeb53040",
+      "range_seed": "740200",
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-2-high_blocker": {
+      "board": "98cbf8b33b9a6011225d3eac973c7769dbf2594db619f0380ecc8b5431df7c75",
+      "opponent_weighted_range": "bcfde96f74e4f9ab08cd739826b26844a9381e16de5ac422e6a8bb654e3476b9",
+      "range_seed": "740210",
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-2-low_blocker": {
+      "board": "98cbf8b33b9a6011225d3eac973c7769dbf2594db619f0380ecc8b5431df7c75",
+      "opponent_weighted_range": "bcfde96f74e4f9ab08cd739826b26844a9381e16de5ac422e6a8bb654e3476b9",
+      "range_seed": "740210",
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-1-high_blocker": {
+      "board": "f626de606294f520c534960e70c6490b40e3ffa928ccb83752a86a90485a99b4",
+      "opponent_weighted_range": "042ee7ffd355d431df78375cdf29f683f8fc7fb9ab0fcde35c16db1f64edca2c",
+      "range_seed": "740600",
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-1-low_blocker": {
+      "board": "f626de606294f520c534960e70c6490b40e3ffa928ccb83752a86a90485a99b4",
+      "opponent_weighted_range": "042ee7ffd355d431df78375cdf29f683f8fc7fb9ab0fcde35c16db1f64edca2c",
+      "range_seed": "740600",
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-2-high_blocker": {
+      "board": "d5caf5d8e5a7e509785e6799fb04d9f486e76503e1396954acbc96a244b9b331",
+      "opponent_weighted_range": "88726bc1ebf695f47ce974f6b005fea8bf5c4eb39733a787ee1a3a72862b11f9",
+      "range_seed": "740610",
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-2-low_blocker": {
+      "board": "d5caf5d8e5a7e509785e6799fb04d9f486e76503e1396954acbc96a244b9b331",
+      "opponent_weighted_range": "88726bc1ebf695f47ce974f6b005fea8bf5c4eb39733a787ee1a3a72862b11f9",
+      "range_seed": "740610",
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-1-high_blocker": {
+      "board": "ae9a344d62fc4e98d1a1de79c94ba3b1078e226a028cef8a1411b335b311ed60",
+      "opponent_weighted_range": "8b457c8fd76b8deee1740a19e8366173ed6381168c83ce581e1815bae9efea2b",
+      "range_seed": "740000",
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-1-low_blocker": {
+      "board": "ae9a344d62fc4e98d1a1de79c94ba3b1078e226a028cef8a1411b335b311ed60",
+      "opponent_weighted_range": "8b457c8fd76b8deee1740a19e8366173ed6381168c83ce581e1815bae9efea2b",
+      "range_seed": "740000",
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-2-high_blocker": {
+      "board": "863abdbb4b67af964dbf4a02e2254fbc6f1ba1004c1b094dd169d6c8b7b18a96",
+      "opponent_weighted_range": "de6af712a3e4c8d53dc2f79a150a47fd4a23c9b620a6fd8babf8863f8e1105a4",
+      "range_seed": "740010",
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-2-low_blocker": {
+      "board": "863abdbb4b67af964dbf4a02e2254fbc6f1ba1004c1b094dd169d6c8b7b18a96",
+      "opponent_weighted_range": "de6af712a3e4c8d53dc2f79a150a47fd4a23c9b620a6fd8babf8863f8e1105a4",
+      "range_seed": "740010",
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-1-high_blocker": {
+      "board": "5be2bd01ddc9ff41b836992cdb0fe87e3294cda7ea8c6df38024d52b1c005f3f",
+      "opponent_weighted_range": "8e9c3718d07a0679e7314ff5658d20a24beea12ee97c4e8e95c13decb8d9efa1",
+      "range_seed": "740100",
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-1-low_blocker": {
+      "board": "5be2bd01ddc9ff41b836992cdb0fe87e3294cda7ea8c6df38024d52b1c005f3f",
+      "opponent_weighted_range": "8e9c3718d07a0679e7314ff5658d20a24beea12ee97c4e8e95c13decb8d9efa1",
+      "range_seed": "740100",
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-2-high_blocker": {
+      "board": "7c760b27ebea567144335f630563409d3666dab328783d97aca8aee59b60f451",
+      "opponent_weighted_range": "bf18598a091d3bb48c438f3c585b5b3f4b18763a178dcb5ddd4fc73880665946",
+      "range_seed": "740110",
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-2-low_blocker": {
+      "board": "7c760b27ebea567144335f630563409d3666dab328783d97aca8aee59b60f451",
+      "opponent_weighted_range": "bf18598a091d3bb48c438f3c585b5b3f4b18763a178dcb5ddd4fc73880665946",
+      "range_seed": "740110",
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-1-high_blocker": {
+      "board": "bb5bc3ca7b57094bcd531c5357a762d011007af820c763274b73b496c5c8e08c",
+      "opponent_weighted_range": "a6f0ac21532c438be64ea4df191edc942a244c3d28badb75e947bc81ea91075b",
+      "range_seed": "740800",
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-1-low_blocker": {
+      "board": "bb5bc3ca7b57094bcd531c5357a762d011007af820c763274b73b496c5c8e08c",
+      "opponent_weighted_range": "a6f0ac21532c438be64ea4df191edc942a244c3d28badb75e947bc81ea91075b",
+      "range_seed": "740800",
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-2-high_blocker": {
+      "board": "995e9e4d65918cf6b4dc494a0147a60468784c33a148f85a349c8dbb6d6df55a",
+      "opponent_weighted_range": "27c0b970b651bcd325cba8777c629f571faf41c667c7d9c5f9716ff2a8d5e25c",
+      "range_seed": "740810",
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-2-low_blocker": {
+      "board": "995e9e4d65918cf6b4dc494a0147a60468784c33a148f85a349c8dbb6d6df55a",
+      "opponent_weighted_range": "27c0b970b651bcd325cba8777c629f571faf41c667c7d9c5f9716ff2a8d5e25c",
+      "range_seed": "740810",
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-1-high_blocker": {
+      "board": "44360eec2017e4033f2c58a432dd5013244884cc0474270d28efa518f2fef853",
+      "opponent_weighted_range": "7bc0b11d6ae6a469cb9c06436875fd932c1f2e319295e3b228d234f584e4099f",
+      "range_seed": "740900",
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-1-low_blocker": {
+      "board": "44360eec2017e4033f2c58a432dd5013244884cc0474270d28efa518f2fef853",
+      "opponent_weighted_range": "7bc0b11d6ae6a469cb9c06436875fd932c1f2e319295e3b228d234f584e4099f",
+      "range_seed": "740900",
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-2-high_blocker": {
+      "board": "41a4cf3928d8c6cd6105c11086c4cff59013553de88b2b292a13b743d7681670",
+      "opponent_weighted_range": "3332740061a99f0bbe3942dec16466957d6e23896fd253385944d51731fd4887",
+      "range_seed": "740910",
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-2-low_blocker": {
+      "board": "41a4cf3928d8c6cd6105c11086c4cff59013553de88b2b292a13b743d7681670",
+      "opponent_weighted_range": "3332740061a99f0bbe3942dec16466957d6e23896fd253385944d51731fd4887",
+      "range_seed": "740910",
+      "split": "final_test"
+    },
+    "validation-bluff_and_bluff_catcher-family-1-high_blocker": {
+      "board": "3b0d5336255e45d445b27c6e2ae01a2fafad5bb9d7f603bb278d9bfee3f87760",
+      "opponent_weighted_range": "fa43f1f5098b505ce76e06b4f7336aaba33c4fef8bc89c214a037a13636be0b7",
+      "range_seed": "731100",
+      "split": "validation"
+    },
+    "validation-bluff_and_bluff_catcher-family-1-low_blocker": {
+      "board": "3b0d5336255e45d445b27c6e2ae01a2fafad5bb9d7f603bb278d9bfee3f87760",
+      "opponent_weighted_range": "fa43f1f5098b505ce76e06b4f7336aaba33c4fef8bc89c214a037a13636be0b7",
+      "range_seed": "731100",
+      "split": "validation"
+    },
+    "validation-bluff_and_bluff_catcher-family-2-high_blocker": {
+      "board": "ce12b11f05f433c8d50eb6704e5a2ca6418fc6816b251c5bfce61e4efea57790",
+      "opponent_weighted_range": "4660db6fb4994d8fad6562d02d61ec9c3487f5b7c111a5c685f9700cd0b36a2a",
+      "range_seed": "731110",
+      "split": "validation"
+    },
+    "validation-bluff_and_bluff_catcher-family-2-low_blocker": {
+      "board": "ce12b11f05f433c8d50eb6704e5a2ca6418fc6816b251c5bfce61e4efea57790",
+      "opponent_weighted_range": "4660db6fb4994d8fad6562d02d61ec9c3487f5b7c111a5c685f9700cd0b36a2a",
+      "range_seed": "731110",
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-1-high_blocker": {
+      "board": "4ca0949335edc62fdd2398fd764fb31e3bcab1a9e8ab0b3cfcdf53c2f2b0d6db",
+      "opponent_weighted_range": "895a3bdf3e874afc1a1d6054bb9794f9e6ecd2c7100b9cfd0d47f16632efa246",
+      "range_seed": "731000",
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-1-low_blocker": {
+      "board": "4ca0949335edc62fdd2398fd764fb31e3bcab1a9e8ab0b3cfcdf53c2f2b0d6db",
+      "opponent_weighted_range": "895a3bdf3e874afc1a1d6054bb9794f9e6ecd2c7100b9cfd0d47f16632efa246",
+      "range_seed": "731000",
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-2-high_blocker": {
+      "board": "b602585a8f84620518812929b895dc7bfbc7e76f29a045b1b63cfca6bbf5dd50",
+      "opponent_weighted_range": "e4a202e3b73787e2e5325c2a7398083fe897b75f1d7eeb53122544b27b168b4c",
+      "range_seed": "731010",
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-2-low_blocker": {
+      "board": "b602585a8f84620518812929b895dc7bfbc7e76f29a045b1b63cfca6bbf5dd50",
+      "opponent_weighted_range": "e4a202e3b73787e2e5325c2a7398083fe897b75f1d7eeb53122544b27b168b4c",
+      "range_seed": "731010",
+      "split": "validation"
+    },
+    "validation-negative-control-1": {
+      "board": "df6f4f99fcc79cc59680d7be1e6b46791a0299c81c85f8a085a0bbe0d07bbc50",
+      "opponent_weighted_range": "a49b74a7cd0821e04a1c901c55d0b45800cced05d159f2790e2920c54d053050",
+      "range_seed": "729100",
+      "split": "validation"
+    },
+    "validation-negative-control-2": {
+      "board": "4de6aedbb2302f173678a78434b88f620afc331645a19a4900e37d5e69b1faa3",
+      "opponent_weighted_range": "22b9b6fe66f9a6e699ec97214b860303001c84b4c2b6d273bb54fc9245469bce",
+      "range_seed": "729101",
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-1-high_blocker": {
+      "board": "40d15d7a94df1bc5998b84fe5baa76363104c742b44c391f4ba424766069ab6b",
+      "opponent_weighted_range": "802b29ea6a7508e194ad3d233d9151faf3e414020b16f27651b5804287ceae88",
+      "range_seed": "730500",
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-1-low_blocker": {
+      "board": "40d15d7a94df1bc5998b84fe5baa76363104c742b44c391f4ba424766069ab6b",
+      "opponent_weighted_range": "802b29ea6a7508e194ad3d233d9151faf3e414020b16f27651b5804287ceae88",
+      "range_seed": "730500",
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-2-high_blocker": {
+      "board": "7a5b585ec118d8f75804683387e205e6bf4b8fd659d655155bfe819499ad6465",
+      "opponent_weighted_range": "95f108ba412a7399e2ea31a0a4a06c14454c19e101dc8c24ea64af0d6d793074",
+      "range_seed": "730510",
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-2-low_blocker": {
+      "board": "7a5b585ec118d8f75804683387e205e6bf4b8fd659d655155bfe819499ad6465",
+      "opponent_weighted_range": "95f108ba412a7399e2ea31a0a4a06c14454c19e101dc8c24ea64af0d6d793074",
+      "range_seed": "730510",
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-1-high_blocker": {
+      "board": "92ac9121597c686f0d4b505fe736face6887857dca8fff40c80616662265f88e",
+      "opponent_weighted_range": "0096263db39686fba8e73a62bf4142d7a705d4000efb77df3e107d8685375895",
+      "range_seed": "730300",
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-1-low_blocker": {
+      "board": "92ac9121597c686f0d4b505fe736face6887857dca8fff40c80616662265f88e",
+      "opponent_weighted_range": "0096263db39686fba8e73a62bf4142d7a705d4000efb77df3e107d8685375895",
+      "range_seed": "730300",
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-2-high_blocker": {
+      "board": "062a29396e62d6a9bfe44612a2c4fc9e3de80a207c75d18f258e250bac98d251",
+      "opponent_weighted_range": "2e4d41b090b55d5f8cef5d30b46938bac76bd91c9d617bf8b95c27826953dc6c",
+      "range_seed": "730310",
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-2-low_blocker": {
+      "board": "062a29396e62d6a9bfe44612a2c4fc9e3de80a207c75d18f258e250bac98d251",
+      "opponent_weighted_range": "2e4d41b090b55d5f8cef5d30b46938bac76bd91c9d617bf8b95c27826953dc6c",
+      "range_seed": "730310",
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-1-high_blocker": {
+      "board": "d9128701e259000951946290f20799899eeb946f0eda9c79e73f4edfd01b8242",
+      "opponent_weighted_range": "36121f42ef1394d527016ea01c3d951db4cbcba63926a144a4a2428d0a82623a",
+      "range_seed": "730700",
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-1-low_blocker": {
+      "board": "d9128701e259000951946290f20799899eeb946f0eda9c79e73f4edfd01b8242",
+      "opponent_weighted_range": "36121f42ef1394d527016ea01c3d951db4cbcba63926a144a4a2428d0a82623a",
+      "range_seed": "730700",
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-2-high_blocker": {
+      "board": "fa9c93521016d1077ee8a1c5ec7b9d27fad900c21bf3a6e8f1f78dd63862311d",
+      "opponent_weighted_range": "51a6bd243981341fb408cc4e3f45eeae531beb20fbcdad885fbb90e7d7519f69",
+      "range_seed": "730710",
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-2-low_blocker": {
+      "board": "fa9c93521016d1077ee8a1c5ec7b9d27fad900c21bf3a6e8f1f78dd63862311d",
+      "opponent_weighted_range": "51a6bd243981341fb408cc4e3f45eeae531beb20fbcdad885fbb90e7d7519f69",
+      "range_seed": "730710",
+      "split": "validation"
+    },
+    "validation-nut_flush-family-1-high_blocker": {
+      "board": "6bb9b6bc4cc1253d8e3869c8eacddc92d30e3cf7076014a34a7dea4cc6810214",
+      "opponent_weighted_range": "1d197d7e520416d887b158755f757023e96bed64f45b6e3407aeffdb4c8ab7db",
+      "range_seed": "730400",
+      "split": "validation"
+    },
+    "validation-nut_flush-family-1-low_blocker": {
+      "board": "6bb9b6bc4cc1253d8e3869c8eacddc92d30e3cf7076014a34a7dea4cc6810214",
+      "opponent_weighted_range": "1d197d7e520416d887b158755f757023e96bed64f45b6e3407aeffdb4c8ab7db",
+      "range_seed": "730400",
+      "split": "validation"
+    },
+    "validation-nut_flush-family-2-high_blocker": {
+      "board": "de29a86393d711bad055660db3f857303e41f74797a13ed6ced38a5b37769079",
+      "opponent_weighted_range": "f2034a28a5b2519369c5c086ee24f3f74656c6af4b5bca278a827481ac4e0849",
+      "range_seed": "730410",
+      "split": "validation"
+    },
+    "validation-nut_flush-family-2-low_blocker": {
+      "board": "de29a86393d711bad055660db3f857303e41f74797a13ed6ced38a5b37769079",
+      "opponent_weighted_range": "f2034a28a5b2519369c5c086ee24f3f74656c6af4b5bca278a827481ac4e0849",
+      "range_seed": "730410",
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-1-high_blocker": {
+      "board": "f5c9500b864028ebdb27bd44497dd95ec1b68cd4b15dc3f1ddd0f49622b9df36",
+      "opponent_weighted_range": "81619ce19161dc7fb348183d84efb79ec354582ca6c8ffc2923d9fd247ccf65e",
+      "range_seed": "730200",
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-1-low_blocker": {
+      "board": "f5c9500b864028ebdb27bd44497dd95ec1b68cd4b15dc3f1ddd0f49622b9df36",
+      "opponent_weighted_range": "81619ce19161dc7fb348183d84efb79ec354582ca6c8ffc2923d9fd247ccf65e",
+      "range_seed": "730200",
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-2-high_blocker": {
+      "board": "a327d2286a9d68f93e3b06638b1493a11414ddd9571340236dcb924e576b1a05",
+      "opponent_weighted_range": "6b5cbd119590a155c9c37d647fdd76f36830706318d08d04de46e0b36ad24e37",
+      "range_seed": "730210",
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-2-low_blocker": {
+      "board": "a327d2286a9d68f93e3b06638b1493a11414ddd9571340236dcb924e576b1a05",
+      "opponent_weighted_range": "6b5cbd119590a155c9c37d647fdd76f36830706318d08d04de46e0b36ad24e37",
+      "range_seed": "730210",
+      "split": "validation"
+    },
+    "validation-nut_straight-family-1-high_blocker": {
+      "board": "70639c625d8d8b349014c783911e67dba241301593226f57707cd58a3ce06ad8",
+      "opponent_weighted_range": "1c0d3d075eeba825aad14e895387e089d442942fbdc53e9e38689213ea0a6d72",
+      "range_seed": "730600",
+      "split": "validation"
+    },
+    "validation-nut_straight-family-1-low_blocker": {
+      "board": "70639c625d8d8b349014c783911e67dba241301593226f57707cd58a3ce06ad8",
+      "opponent_weighted_range": "1c0d3d075eeba825aad14e895387e089d442942fbdc53e9e38689213ea0a6d72",
+      "range_seed": "730600",
+      "split": "validation"
+    },
+    "validation-nut_straight-family-2-high_blocker": {
+      "board": "fd87eee9bfd5353f2c1e86f6a290681a96b9ed5bcaf83e0524a3745b19c9e2fb",
+      "opponent_weighted_range": "137b7b59650b34afe009593e79f0704f17e3cdb4791619b706814282ed48c7c1",
+      "range_seed": "730610",
+      "split": "validation"
+    },
+    "validation-nut_straight-family-2-low_blocker": {
+      "board": "fd87eee9bfd5353f2c1e86f6a290681a96b9ed5bcaf83e0524a3745b19c9e2fb",
+      "opponent_weighted_range": "137b7b59650b34afe009593e79f0704f17e3cdb4791619b706814282ed48c7c1",
+      "range_seed": "730610",
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-1-high_blocker": {
+      "board": "c94926117190d061b69b3fa726755054d896f8ed4d3c8778421f51437c900bba",
+      "opponent_weighted_range": "681aa8cf73ee38092b57ccdc2baf7e8ebb18a2c32a39f32646494614ea6f04d3",
+      "range_seed": "730000",
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-1-low_blocker": {
+      "board": "c94926117190d061b69b3fa726755054d896f8ed4d3c8778421f51437c900bba",
+      "opponent_weighted_range": "681aa8cf73ee38092b57ccdc2baf7e8ebb18a2c32a39f32646494614ea6f04d3",
+      "range_seed": "730000",
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-2-high_blocker": {
+      "board": "bbd589dabc8020984e4fc783e56c66edbf718549eff2a42619187377b3efc4c0",
+      "opponent_weighted_range": "62f61ecf111baa1c040cf23eb5830818301d889a9ab104fedfb297285523e91e",
+      "range_seed": "730010",
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-2-low_blocker": {
+      "board": "bbd589dabc8020984e4fc783e56c66edbf718549eff2a42619187377b3efc4c0",
+      "opponent_weighted_range": "62f61ecf111baa1c040cf23eb5830818301d889a9ab104fedfb297285523e91e",
+      "range_seed": "730010",
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-1-high_blocker": {
+      "board": "332372ed42bfd5ca98e5d79cad0d8ffb838b37ff1865e63e755aafbac50685cc",
+      "opponent_weighted_range": "dd4b43686ea67d0b45b4a6301d1b33a59f4121173fe9e9a954abb7cc35d2517c",
+      "range_seed": "730100",
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-1-low_blocker": {
+      "board": "332372ed42bfd5ca98e5d79cad0d8ffb838b37ff1865e63e755aafbac50685cc",
+      "opponent_weighted_range": "dd4b43686ea67d0b45b4a6301d1b33a59f4121173fe9e9a954abb7cc35d2517c",
+      "range_seed": "730100",
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-2-high_blocker": {
+      "board": "f34f4e406d3f79a997182c36696fe970678eba867c0c60ce9357015875a1aed8",
+      "opponent_weighted_range": "5ac7c4406b39a05f91bce04783f588dfdcbfbe68542501631fd3255dda1e0f78",
+      "range_seed": "730110",
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-2-low_blocker": {
+      "board": "f34f4e406d3f79a997182c36696fe970678eba867c0c60ce9357015875a1aed8",
+      "opponent_weighted_range": "5ac7c4406b39a05f91bce04783f588dfdcbfbe68542501631fd3255dda1e0f78",
+      "range_seed": "730110",
+      "split": "validation"
+    },
+    "validation-straight_flush-family-1-high_blocker": {
+      "board": "32378c9b32c8334b7f25cf1e5b36ceb01f93ef15b2260f7ec7a00a1e0be493f7",
+      "opponent_weighted_range": "a810517876a72f2c04e048e6dae515c1367314357c7c58180f93a51880099c65",
+      "range_seed": "730800",
+      "split": "validation"
+    },
+    "validation-straight_flush-family-1-low_blocker": {
+      "board": "32378c9b32c8334b7f25cf1e5b36ceb01f93ef15b2260f7ec7a00a1e0be493f7",
+      "opponent_weighted_range": "a810517876a72f2c04e048e6dae515c1367314357c7c58180f93a51880099c65",
+      "range_seed": "730800",
+      "split": "validation"
+    },
+    "validation-straight_flush-family-2-high_blocker": {
+      "board": "427020f729649b11f53712697fbf2fb15d0d84895f098f785da64739a9561c98",
+      "opponent_weighted_range": "8c0b6567c97cb1cff29336051e6e63d463ebd07cb804549e45ebd4dba738adc6",
+      "range_seed": "730810",
+      "split": "validation"
+    },
+    "validation-straight_flush-family-2-low_blocker": {
+      "board": "427020f729649b11f53712697fbf2fb15d0d84895f098f785da64739a9561c98",
+      "opponent_weighted_range": "8c0b6567c97cb1cff29336051e6e63d463ebd07cb804549e45ebd4dba738adc6",
+      "range_seed": "730810",
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-1-high_blocker": {
+      "board": "2ff28f05de592bf3e44645303269531dbe5ce339ecdcaa100cf0ef714c82ea1a",
+      "opponent_weighted_range": "dc45838765ace510204bbff45e8e7068d5ffcf45e81a3338f1babb484abede98",
+      "range_seed": "730900",
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-1-low_blocker": {
+      "board": "2ff28f05de592bf3e44645303269531dbe5ce339ecdcaa100cf0ef714c82ea1a",
+      "opponent_weighted_range": "dc45838765ace510204bbff45e8e7068d5ffcf45e81a3338f1babb484abede98",
+      "range_seed": "730900",
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-2-high_blocker": {
+      "board": "0dc65fda6842f0c61ace997dfdbc443432228d55f59a6fe7b3e16a2cb9ec477c",
+      "opponent_weighted_range": "2594b19b3c7a2b8b9032484423637ac3a286f7dce54ead5cf23a00455198cca1",
+      "range_seed": "730910",
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-2-low_blocker": {
+      "board": "0dc65fda6842f0c61ace997dfdbc443432228d55f59a6fe7b3e16a2cb9ec477c",
+      "opponent_weighted_range": "2594b19b3c7a2b8b9032484423637ac3a286f7dce54ead5cf23a00455198cca1",
+      "range_seed": "730910",
+      "split": "validation"
+    }
+  },
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "not_evaluated": [
+    "checkpoint ancestry",
+    "policy export duplication",
+    "near-duplicate range families",
+    "native response or candidate outcomes",
+    "historical fixture overlap"
+  ],
+  "schema": "pe-factorial-split-leakage-audit/v1",
+  "scope": "Exact suit-isomorphic boards, independently suit-isomorphic normalized opponent ranges, and declared range seeds.",
+  "status": "NO_EXACT_CROSS_SPLIT_CONFLICTS"
+}
