@@ -10501,34 +10501,22 @@ static void i_on_strategy_locks(App *app, Event *event)
     app->strategy_locks_plo4 = 0;
     i_open_strategy_locks(app);
 }
-static void i_on_plo4_locks(App *app, Event *event)
-{
-    unref(event);
-    if (app->strategy_locks_open) return;
-    app->strategy_locks_plo4 = 1;
-    i_open_strategy_locks(app);
-}
 static Panel *i_strategy_locks_panel(App *app)
 {
     Panel *panel = panel_create();
-    Layout *layout = layout_create(1, 4);
+    Layout *layout = layout_create(1, 3);
     Label *title = label_create();
     Button *open = button_push();
-    Button *plo4 = button_push();
     app->strategy_locks_status = label_create();
     label_text(title, "Offline HU strategy locks");
     label_text(app->strategy_locks_status, "Edit explicit synthetic hands and compare a fresh solve with the baseline.");
     button_text(open, "Open strategy lock editor");
     button_OnClick(open, listener(app, i_on_strategy_locks, App));
-    button_text(plo4, "Open PLO4 runout lock study");
-    button_OnClick(plo4, listener(app, i_on_plo4_locks, App));
     layout_label(layout, title, 0, 0);
     layout_button(layout, open, 0, 1);
-    layout_button(layout, plo4, 0, 2);
-    layout_label(layout, app->strategy_locks_status, 0, 3);
+    layout_label(layout, app->strategy_locks_status, 0, 2);
     layout_vmargin(layout, 0, 8.0f);
     layout_vmargin(layout, 1, 8.0f);
-    layout_vmargin(layout, 2, 8.0f);
     layout_margin(layout, 12.0f);
     panel_layout(panel, layout);
     return panel;

@@ -9,6 +9,8 @@ import tempfile
 import unittest
 
 from tools.studio_plo4_locks import Study, TURNS, RIVERS, digest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from studio_plo4_editor import save_pair, stop_worker
 
 
 class Texture:
@@ -44,6 +46,46 @@ class PloStudioTests(unittest.TestCase):
         stale = replace(study.selection("single", (pair,)), generation=2)
         with self.assertRaises(ValueError):
             study.preview(stale)
+
+    def test_exact_hand_identity_and_invalid_mixes(self):
+        study = self.study
+        preview = study.preview(study.selection("all"))
+        keys = [(r["infoset"], r["combo"]) for r in preview["rows"][:2]]
+        pure = study.scenario(preview, {keys[0]: [0, 1, 0]})
+        self.assertEqual(study.reopen(preview, pure), {keys[0]: [0, 1, 0]})
+        a = study.scenario(preview, dict(zip(keys, ([.38, .62, 0], [.62, .38, 0]))))
+        b = study.scenario(preview, dict(zip(keys, ([.62, .38, 0], [.38, .62, 0]))))
+        self.assertNotEqual(a["digest"], b["digest"])
+        self.assertNotIn(keys[1], study.reopen(preview, pure))
+        for mix in ([-.1, 1.1, 0], [1.1, 0, -.1], [float("nan"), 0, 1]):
+            with self.assertRaises(ValueError):
+                study.scenario(preview, {keys[0]: mix})
+        for field in ("actions",):
+            bad = json.loads(json.dumps(pure))
+            bad["body"]["locks"][0][field].reverse()
+            bad["digest"] = digest(bad["body"])
+            with self.assertRaises(ValueError):
+                study.reopen(preview, bad)
+        bad = json.loads(json.dumps(pure))
+        bad["body"]["baseline"] = "stale"
+        bad["digest"] = digest(bad["body"])
+        with self.assertRaises(ValueError):
+            study.reopen(preview, bad)
+        preview["rows"][0]["baseline"] = [0, 0, 1]
+        self.assertEqual(study.scenario(preview, {keys[0]: [0, 1, 0]}), pure)
+
+    def test_cancel_and_failed_pair_save(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+            stop_worker(proc)
+            self.assertIsNotNone(proc.returncode)
+            self.assertFalse((directory / "result.json").exists())
+            (directory / "id.result.json").write_text("conflicting")
+            with self.assertRaises(ValueError):
+                save_pair(directory, "id", {"a": 1}, {"b": 2})
+            self.assertFalse((directory / "id.scenario.json").exists())
+            self.assertEqual((directory / "id.result.json").read_text(), "conflicting")
 
     def test_solve_reopen_and_worker(self):
         study = self.study

@@ -8,7 +8,7 @@ rake. The lock point is the river decision after five checks and an IP pot bet.
 
 ## Workflow
 
-1. Open **Strategy locks**, then **Open PLO4 runout lock study**.
+1. Run `python3 tools/studio_plo4_editor.py` from the repository root. The Studio launcher remains disabled until native enforcement, selection manifests and paired reporting are verified.
 2. Select a single runout, a native texture, or all represented runouts and
    preview. The preview shows each hand's baseline mix and joint decision
    reach, along with selected and excluded reach. Structural siblings may have

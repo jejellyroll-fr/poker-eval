@@ -109,9 +109,11 @@ def write_once(path, data):
             os.fsync(f.fileno())
             try:
                 os.link(temporary, path)
+                return True
             except FileExistsError:
                 if path.read_bytes() != content:
                     raise ValueError("An existing artifact has different content")
+                return False
         finally:
             temporary.unlink(missing_ok=True)
 
