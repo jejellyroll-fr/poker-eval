@@ -20,7 +20,7 @@ whole-game exploitability.
 The blueprint walk now includes normalized chance reach when aggregating
 histories belonging to the same information set. The gadget uses the
 supplied positive reaches as direct chance weights. Duplicate or nonfinite
-boundary entries are rejected. A resolve with no positive boundary reach is
+boundary entries and overflowing boundary totals are rejected. A resolve with no positive boundary reach is
 rejected. Zero-reach entries do not participate in the chance fan.
 
 The scalar traversal carries normalized chance reach into regret and average

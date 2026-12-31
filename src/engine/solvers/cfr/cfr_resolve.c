@@ -11,6 +11,7 @@
 
 #include <poker_eval/engine/solvers/cfr/cfr_resolve.h>
 
+#include "../../../solver/domain/finite_double.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -719,7 +720,7 @@ int pe_cfr_gadget_create(cfr_game_t *game,
     for (size_t i = 0; i < subgame->boundary_count; ++i)
     {
         const pe_cfr_boundary_t *b = &subgame->boundary[i];
-        if (!isfinite(b->reach) || b->reach < 0.0 || !isfinite(b->cfv) ||
+        if (!pe_finite_double(b->reach) || b->reach < 0.0 || !pe_finite_double(b->cfv) ||
             b->reach > DBL_MAX - total_reach)
             return PE_CFR_RESOLVE_EINVAL;
         total_reach += b->reach;
@@ -950,7 +951,7 @@ int pe_cfr_resolve_subgame(cfr_game_t *game,
     g_gadget_active = NULL;
     g_gadget_active_game = NULL;
 
-    if (!isfinite(r) || !isfinite(expl) || r < 0.0)
+    if (!pe_finite_double(r) || !pe_finite_double(expl) || r < 0.0)
     {
         pe_cfr_gadget_destroy(gadget);
         return PE_CFR_RESOLVE_ETREE;
