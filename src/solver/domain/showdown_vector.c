@@ -464,7 +464,7 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
         return PE_SOLVER_ERR_OUT_OF_MEMORY;
     subsets.capacity = bytes / sizeof(sweep_slot_t);
     for (i = 0u; i < opp_n; ++i)
-        if (!(opp_masks[i] & dead) && opp_reach[i] != 0.0)
+        if (!(opp_masks[i] & dead) && opp_reach[i] > 0.0)
             sweep_subsets_add(&subsets, opp_masks[i], opp_reach[i], holes);
     if (stats)
         query_start = clock();
