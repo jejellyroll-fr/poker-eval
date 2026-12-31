@@ -795,6 +795,12 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    if(TARGET pe-studio-lock-demo)
+        add_test(NAME studio_strategy_locks
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_studio_strategy_locks.py
+                $<TARGET_FILE:pe-studio-lock-demo>)
+    endif()
     add_test(NAME test_runout_native_projection
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_runout_native_projection.py"
                 "$<TARGET_FILE:test_plo4_river_tree>")
