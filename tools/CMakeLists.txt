@@ -257,6 +257,8 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
         target_include_directories(poker-eval-studio PRIVATE
             ${TOOLS_COMMON_INCLUDES}
             ${PE_NAPPGUI_ROOT}/src)
+        target_compile_definitions(poker-eval-studio PRIVATE
+            PE_STUDIO_BOARD_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_board_studies.py")
         target_compile_options(poker-eval-studio PRIVATE
             -Wno-error -Wno-cast-qual -Wno-undef)
         target_link_libraries(poker-eval-studio PRIVATE
