@@ -74,6 +74,7 @@ class Snapshot:
     complete_buckets: bool = False
     weight_definition: str | None = None
     projection_bound: bool = False
+    unbound_strategy_digest: str | None = None
 
 
 @dataclass(frozen=True)
@@ -218,7 +219,8 @@ def _port_history_targets(port, history: tuple[Action, ...]) -> frozenset[str]:
 def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decision],
                        baseline, strategy, generation: int, *,
                        complete_buckets: bool = False,
-                       weight_definition: str | None = None, native_bindings=None) -> Snapshot:
+                       weight_definition: str | None = None, native_bindings=None,
+                       baseline_snapshot=None) -> Snapshot:
     """Bind explicit card projections to existing #455 solver-v3 port nodes.
 
     The adapter verifies actor, infoset key and ordered action IDs against the
@@ -230,6 +232,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
     if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
     native_receipts = {}
+    native_range_hashes = {}
     if native_bindings is not None:
         from .native_projection import (prepare_native_river_projection, prepare_native_ranges,
                                         verify_native_combo_slots, verify_prepared_native_river_projection)
@@ -256,6 +259,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
                 ranges = verify_native_combo_slots(prepared_ranges[range_key], projections[state],
                                                    binding.seats, binding.combo_indices)
                 native_receipts[state]["combo_indices"] = ranges["combo_indices"]
+                native_range_hashes[state] = ranges["range_hashes"]
     decisions = []
     # Ordered histories are shared by many runouts. Walk the port once per
     # distinct history, keeping the cache local to this immutable binding pass.
@@ -290,9 +294,25 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
     if native_bindings is not None:
         tree_digest = canonical_digest({"schema": "pe-native-bound-river-tree/v1",
                                          "port": tree_digest, "native": native_receipts})
-    return Snapshot(flop, tuple(decisions), tree_digest, canonical_digest(strategy),
-                    generation, canonical_digest(baseline), complete_buckets=complete_buckets,
-                    weight_definition=weight_definition, projection_bound=True)
+    strategy_digest = canonical_digest(strategy)
+    if native_range_hashes:
+        strategy_digest = canonical_digest({"schema": "pe-native-bound-river-strategy/v1",
+                                            "strategy": strategy_digest,
+                                            "ranges": native_range_hashes})
+    baseline_digest = canonical_digest(baseline)
+    if baseline_snapshot is not None:
+        if (baseline_snapshot.tree_digest != tree_digest or
+                baseline_snapshot.unbound_strategy_digest != baseline_digest):
+            raise ValueError("baseline snapshot differs from the declared baseline or tree")
+        baseline_digest = baseline_snapshot.strategy_digest
+    elif native_range_hashes:
+        if baseline_digest != canonical_digest(strategy):
+            raise ValueError("native-bound scenario requires the baseline snapshot")
+        baseline_digest = strategy_digest
+    return Snapshot(flop, tuple(decisions), tree_digest, strategy_digest,
+                    generation, baseline_digest, complete_buckets=complete_buckets,
+                    weight_definition=weight_definition, projection_bound=True,
+                    unbound_strategy_digest=canonical_digest(strategy))
 
 
 def _cards(cards: tuple[str, ...], count: int | None = None) -> set[str]:

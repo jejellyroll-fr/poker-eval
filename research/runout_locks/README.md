@@ -73,6 +73,9 @@ in each `NativeRiverBinding`. Ranges contain both complete seat lists of
 verifier reproduces the native range hashes and checks each projected combo
 against its explicitly named canonical native slot. The tree identity includes
 these mappings. A missing, disabled or mismatched slot is refused.
+The strategy identity also binds the verified native range hashes. Reweighting
+the same holdings preserves the tree identity and invalidates earlier selections
+through the strategy identity.
 
 CTest `test_runout_native_projection` obtains its manifest from the native
 tree builder and checks history, action order, sizes and identity mutations.

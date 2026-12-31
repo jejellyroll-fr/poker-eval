@@ -104,6 +104,20 @@ def main(executable):
             rebound = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
                                          native_bindings={"target": other})
             self.assertEqual(bound.tree_digest, rebound.tree_digest)
+            self.assertNotEqual(bound.strategy_digest, rebound.strategy_digest)
+            scenario = snapshot_from_port(port, flop, {"target": decision}, {}, {"version": 2}, 2,
+                                          native_bindings={"target": other}, baseline_snapshot=bound)
+            self.assertEqual(scenario.baseline_digest, bound.strategy_digest)
+            self.assertNotEqual(scenario.baseline_digest, rebound.strategy_digest)
+            with self.assertRaisesRegex(ValueError, "baseline snapshot"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {"version": 2}, 2,
+                                   native_bindings={"target": other})
+            with self.assertRaisesRegex(ValueError, "declared baseline"):
+                snapshot_from_port(port, flop, {"target": decision}, {"wrong": 1}, {"version": 2}, 2,
+                                   native_bindings={"target": other}, baseline_snapshot=bound)
+            self.assertEqual(bound.strategy_digest, snapshot_from_port(
+                port, flop, {"target": decision}, {}, {}, 1,
+                native_bindings={"target": binding}).strategy_digest)
             from research.runout_locks.native_projection import prepare_native_river_projection
             with patch("research.runout_locks.native_projection.prepare_native_river_projection",
                        wraps=prepare_native_river_projection) as prepare:
