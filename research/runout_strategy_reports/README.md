@@ -40,6 +40,13 @@ performed. A report remains descriptive even with complete target coverage.
 This offline interface does not infer reach, reconstruct missing policies or
 certify a root solve.
 
+## Parallel policy loading
+
+Pass `--workers 4` to load independent policy exports concurrently. The default
+is one worker and the supported range is 1–32. Results are collected in input
+order and reported in canonical target order. A failed reader aborts the report
+before output. Parallel loading does not execute or modify campaign jobs.
+
 ## Native policy and campaign inputs
 
 Each input row may supply `identity` and `native_policy` in place of `decision`.
