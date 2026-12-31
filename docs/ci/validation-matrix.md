@@ -48,7 +48,7 @@ means `push` to `master`.
 
 | Property | Jobs | Note |
 |---|---|---|
-| ASan, UBSan, leak detection over the suite | `ASan + UBSan` R; weekly Debug + Sanitizers | both exclude `sanitizer-skip`, so those 19 tests are **never instrumented** |
+| ASan, UBSan, leak detection over the suite | `ASan + UBSan` R; weekly Debug + Sanitizers and Quarantined Tests | required job excludes `sanitizer-skip`; the weekly quarantine job runs it separately |
 | Leak threshold on a CFR solve | Valgrind | at `95ab199a` only leaked bytes were compared, so an invalid read did not fail the job (#748) |
 | Static analysis | `cppcheck` | informative only |
 
@@ -126,6 +126,6 @@ skipped on pull requests.
 | Label | Effect |
 |---|---|
 | `slow` | excluded on pull requests by `cmake.yml`, release, native and arm64 native |
-| `sanitizer-skip` | excluded by `ASan + UBSan` and the weekly sanitizer job, on every event |
+| `sanitizer-skip` | excluded from the required sanitizer job and the main weekly pass, then run by the weekly quarantine job |
 
 List them from a configured build tree with `ctest -N -L <label>`.

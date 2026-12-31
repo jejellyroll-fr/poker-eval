@@ -333,10 +333,76 @@ jobs:
         # every subsystem, and an allowlist silently excludes each new test.
         # Serial on purpose — parallel ASan processes are memory hungry for a
         # hosted runner. --timeout bounds a sanitizer hang per test.
-        # -LE sanitizer-skip drops the tests quarantined in tests/CMakeLists.txt
-        # as correct but too slow under instrumentation, matching
-        # infra-sanitizers.yml; they keep running in the unsanitized suite.
+        # The separate weekly sanitizer job runs the quarantined tests with
+        # a longer timeout. Keep the main weekly pass bounded here.
         ctest --output-on-failure --no-tests=error --timeout 900 -LE sanitizer-skip
+
+  test-debug-sanitizer-quarantine:
+    name: Debug + Sanitizers (Quarantined Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake build-essential clang libssl-dev
+
+    - name: Configure and build with sanitizers
+      run: |
+        CC=clang CXX=clang++ cmake -S . -B build-san-weekly \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DENABLE_SANITIZERS=ON \
+          -DPE_WEEKLY_SANITIZER_TIMEOUT=3600 \
+          -DBUILD_TESTS=ON \
+          -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=OFF \
+          -DENABLE_OPENMP=OFF
+        cmake --build build-san-weekly --parallel "$(nproc)"
+
+    - name: Run quarantined tests and verify coverage
+      run: |
+        set -euo pipefail
+        ctest --test-dir build-san-weekly --show-only=json-v1 -L sanitizer-skip > selected.json
+        ctest --test-dir build-san-weekly -N -L sanitizer-skip
+        result=0
+        ctest --test-dir build-san-weekly --output-on-failure --no-tests=error \
+          --timeout 3600 -L sanitizer-skip --output-junit "$PWD/sanitizer-quarantine.xml" || result=$?
+        python3 - <<'PY'
+        import json
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        selected = {test['name'] for test in json.loads(Path('selected.json').read_text())['tests']}
+        cases = ET.parse('sanitizer-quarantine.xml').getroot().iter('testcase')
+        cases = list(cases)
+        executed = {case.attrib['name'] for case in cases if case.find('skipped') is None
+                    and case.attrib.get('status', 'run') == 'run'}
+        if not selected or executed != selected or len(cases) != len(selected):
+            raise SystemExit(f'Coverage mismatch: selected={sorted(selected)}, executed={sorted(executed)}')
+        print(f'Executed {len(executed)} selected sanitizer tests')
+        PY
+        exit "$result"
+
+    - name: Upload sanitizer test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: sanitizer-quarantine-results
+        path: |
+          selected.json
+          sanitizer-quarantine.xml
+        if-no-files-found: warn
 
   benchmark-performance:
     name: Performance Benchmarks

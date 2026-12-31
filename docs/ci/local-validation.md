@@ -103,6 +103,19 @@ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
   -LE sanitizer-skip
 ```
 
+Run the quarantined tests in the same instrumented build with a longer
+timeout. The weekly job also compares the selected names with the JUnit results
+and fails if any selected test was skipped or did not run.
+Reconfigure with `-DPE_WEEKLY_SANITIZER_TIMEOUT=3600` to override the
+per-test limits for this label.
+
+```sh
+ASAN_OPTIONS=halt_on_error=1:detect_leaks=1 \
+UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+  ctest --test-dir build/asan --output-on-failure --no-tests=error \
+  --timeout 3600 -L sanitizer-skip --output-junit sanitizer-quarantine.xml
+```
+
 Prove the instrumentation
 works before trusting a clean run: a small use-after-free built with the same
 flags must report `AddressSanitizer: heap-use-after-free`. `test_wide_sweep`
