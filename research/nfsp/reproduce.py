@@ -13,11 +13,11 @@ from pathlib import Path
 import numpy as np
 import torch
 from open_spiel.python import policy, rl_environment
-from open_spiel.python.algorithms import exploitability
 from open_spiel.python.pytorch import dqn, nfsp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from research.common.fixture import load_game
+from research.sequence_form.fixture import load_sequence_form_game as load_game
+from research.common.chance_cache import CachedChanceSampler, CachedChanceState, PositiveChanceCache, exact_exploitability
 
 
 class MaskedDQN(dqn.DQN):
@@ -63,7 +63,7 @@ class FrozenPolicy(policy.Policy):
 def freeze_policy(game, agents, max_nodes):
     """Export average-network probabilities, conditioned on legal actions."""
     rows = {}
-    stack = [game.new_initial_state()]
+    stack = [CachedChanceState(game.new_initial_state(), PositiveChanceCache())]
     nodes = 0
     while stack:
         state = stack.pop()
@@ -73,7 +73,7 @@ def freeze_policy(game, agents, max_nodes):
         if state.is_terminal():
             continue
         if state.is_chance_node():
-            stack.extend(state.child(action) for action, _ in state.chance_outcomes())
+            stack.extend(state.child(action) for action, probability in state.chance_outcomes() if probability > 0)
             continue
         player = state.current_player()
         legal = state.legal_actions(player)
@@ -149,7 +149,7 @@ def main():
     game, fixture = load_game(args.game, args.fixture)
     if not game.get_type().provides_information_state_tensor:
         parser.error("game must provide information-state tensors")
-    env = rl_environment.Environment(game, chance_event_sampler=rl_environment.ChanceEventSampler(args.seed),
+    env = rl_environment.Environment(game, chance_event_sampler=CachedChanceSampler(args.seed),
                                      enable_legality_check=True)
     agents = make_agents(env, args)
     started = time.perf_counter()
@@ -173,7 +173,7 @@ def main():
         agent.restore(str(checkpoint))
     if freeze_policy(game, restored, args.max_nodes) != rows:
         raise ValueError("restored checkpoint policy differs from trained policy")
-    value = float(exploitability.exploitability(game, FrozenPolicy(game, rows)))
+    value = exact_exploitability(game, FrozenPolicy(game, rows))
     evaluation_seconds = time.perf_counter() - started
     (args.output / "policy.json").write_text(json.dumps(rows, indent=2) + "\n")
     report = {
