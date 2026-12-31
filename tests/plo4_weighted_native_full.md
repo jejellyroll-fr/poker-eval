@@ -122,6 +122,8 @@ lock. They do not certify raise rights, other backends or aggregate locks.
 
 The [A and B logs and comparison](fixtures/plo4_weighted_native_raised/)
 record a native Release run. Both solves exited 0 at iteration 2,000.
+The fixture marker was prepended to these logs after capture. The measured
+executable predates the marker and uses the same solve and replay code.
 The fixture SHA-256 is
 `dd9e0ac8df92f1cb5294ba7ac7fc413a438503a98b4c864232ecc3d5bf6be086`.
 The admissible unilateral gains are 0.04472 / 0.04911 BB for A and
