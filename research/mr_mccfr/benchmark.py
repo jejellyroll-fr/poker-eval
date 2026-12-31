@@ -55,6 +55,13 @@ def measure(n, draws, repeats):
     target = multi["target"]
     plain_var = [sum((row[2][a]-target[a])**2 for row in levels)/n for a in range(2)]
     times = {"plain": [], "multilevel": []}
+    observations = {"plain": [], "multilevel": []}
+    level_costs = []
+    for level in range(3):
+        tick = time.perf_counter()
+        for i in range(n):
+            value(i, level)
+        level_costs.append((time.perf_counter()-tick)/n)
     def sample(mode, value, rep):
         deal_rng, level_rng = random.Random(100+rep), random.Random(200+rep)
         totals = [0., 0.]
@@ -69,7 +76,8 @@ def measure(n, draws, repeats):
             clear_caches()
             value = fixture(n)
             tick = time.perf_counter()
-            sample(mode, value, rep)
+            totals = sample(mode, value, rep)
+            observations[mode].append([x/draws for x in totals])
             times[mode].append(time.perf_counter()-tick)
     memory = {}
     for mode in ("plain", "multilevel"):
@@ -85,6 +93,10 @@ def measure(n, draws, repeats):
     return {"opponent_combos": n, "target": target, "plain_variance": plain_var,
             "multilevel_variance": multi["variance"], "mean_residual":
             max(abs(a-b) for a,b in zip(multi["mean"], target)),
+            "level_seconds_per_hand": level_costs, "level_cost_cache_state": "warm", "deal_seed_base": 100, "level_seed_base": 200,
+            "sample_means": observations,
+            "observed_bias": {mode: [[x-y for x,y in zip(row,target)] for row in rows]
+                              for mode,rows in observations.items()},
             "seconds": times, "median_seconds": med, "peak_traced_bytes": memory,
             "variance_cost_ratio_plain_over_multilevel": ratios}
 
