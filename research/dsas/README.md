@@ -135,3 +135,17 @@ ties, refunds and folded blockers. Rational payouts split ties exactly.
 Discrete odd-chip rules, high/low, more than three seats and betting-tree
 integration remain unsupported. Repeating sparse calls per layer adds cost.
 No speedup or production readiness is claimed.
+
+## Asymmetric and collision stress
+
+Run `python3 -m research.dsas.asymmetric_stress` to reproduce the
+[stress measurements](asymmetric_stress_results.json). The cases vary range
+sizes, share opponent support, eliminate all legal opponent pairs, or use
+skewed weights. Ranks are precomputed outside the timed operator calls.
+Both operators are checked at the same relative tolerance. Peak traced
+allocation excludes the input ranges and rank generation.
+
+Across base sizes 16, 32 and 64 the sparse operator remained slower than
+the direct Python walk in all four cases. Shared support and zero joint
+support triggered direct fallbacks for some heroes. These cases reinforce
+the negative gate result and leave native integration disabled.
