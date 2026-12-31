@@ -355,3 +355,11 @@ The required [macOS arm64 run](https://github.com/jejellyroll-fr/poker-eval/acti
 completed with `cancelled`. CI Pipeline, CMake Build and Install Test (Matrix)
 were still queued. The workflow gate remains unpassed. The prior snapshot is
 retained for comparison. Local evidence does not replace these hosted checks.
+
+## macOS retry for 00f07d91
+
+The [retry snapshot](release-candidate-1.3.7-00f07d91-workflows-retry.json)
+records the second attempt of the cancelled macOS arm64 run on the same
+candidate SHA. At observation time the retry and the other three required
+workflows were queued. The workflow gate remains unpassed. The previous
+cancelled snapshot is retained, and no release is authorized by this retry.
