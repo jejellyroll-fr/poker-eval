@@ -153,6 +153,7 @@ typedef struct _decision_step_t
 struct _app_t
 {
     int strategy_locks_open;
+    int strategy_locks_plo4;
     Label *strategy_locks_status;
     Window *window;
     Combo *game_combo;
@@ -10445,12 +10446,12 @@ static uint32_t i_strategy_locks_main(App *app)
     char command[8192];
     byte_t buffer[1024];
     uint32_t size = 0u, code = 1u;
+    int command_length;
     perror_t error = ekPOK;
     Proc *proc;
     const char *python = getenv("PE_STUDIO_PYTHON");
-    const char *script = PE_STUDIO_LOCK_SCRIPT;
+    const char *script = app->strategy_locks_plo4 ? PE_STUDIO_PLO4_SCRIPT : PE_STUDIO_LOCK_SCRIPT;
     const char *solver = PE_STUDIO_LOCK_SOLVER;
-    unref(app);
     if (!python || !*python)
     {
 #if defined(__APPLE__)
@@ -10460,10 +10461,12 @@ static uint32_t i_strategy_locks_main(App *app)
 #endif
     }
     if (strpbrk(python, "\"$`\\\n\r") || strpbrk(script, "\"$`\\\n\r") ||
-        strpbrk(solver, "\"$`\\\n\r") ||
-        snprintf(command, sizeof(command), "\"%s\" \"%s\" --solver \"%s\"",
-                 python, script, solver) >= (int)sizeof(command))
+        strpbrk(solver, "\"$`\\\n\r"))
         return code;
+    command_length = app->strategy_locks_plo4
+        ? snprintf(command, sizeof(command), "\"%s\" \"%s\" --gui", python, script)
+        : snprintf(command, sizeof(command), "\"%s\" \"%s\" --solver \"%s\"", python, script, solver);
+    if (command_length < 0 || command_length >= (int)sizeof(command)) return code;
     proc = bproc_exec(command, &error);
     if (!proc) return code;
     while (bproc_read(proc, buffer, sizeof(buffer), &size, &error)) size = 0u;
@@ -10477,11 +10480,10 @@ static void i_strategy_locks_end(App *app, const uint32_t code)
 {
     app->strategy_locks_open = 0;
     label_text(app->strategy_locks_status, code == 0u ? "Lock editor closed."
-        : "Could not open editor. Check Python 3 and Tk availability.");
+        : "Could not open editor. Check Python, Tk and the study dependencies.");
 }
-static void i_on_strategy_locks(App *app, Event *event)
+static void i_open_strategy_locks(App *app)
 {
-    unref(event);
     if (app->strategy_locks_open) return;
 #if defined(_WIN32)
     label_text(app->strategy_locks_status, "The offline editor currently requires macOS or Linux.");
@@ -10492,22 +10494,41 @@ static void i_on_strategy_locks(App *app, Event *event)
                i_strategy_locks_end, App);
 #endif
 }
+static void i_on_strategy_locks(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open) return;
+    app->strategy_locks_plo4 = 0;
+    i_open_strategy_locks(app);
+}
+static void i_on_plo4_locks(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open) return;
+    app->strategy_locks_plo4 = 1;
+    i_open_strategy_locks(app);
+}
 static Panel *i_strategy_locks_panel(App *app)
 {
     Panel *panel = panel_create();
-    Layout *layout = layout_create(1, 3);
+    Layout *layout = layout_create(1, 4);
     Label *title = label_create();
     Button *open = button_push();
+    Button *plo4 = button_push();
     app->strategy_locks_status = label_create();
-    label_text(title, "Offline HU NLHE river strategy locks");
+    label_text(title, "Offline HU strategy locks");
     label_text(app->strategy_locks_status, "Edit explicit synthetic hands and compare a fresh solve with the baseline.");
     button_text(open, "Open strategy lock editor");
     button_OnClick(open, listener(app, i_on_strategy_locks, App));
+    button_text(plo4, "Open PLO4 runout lock study");
+    button_OnClick(plo4, listener(app, i_on_plo4_locks, App));
     layout_label(layout, title, 0, 0);
     layout_button(layout, open, 0, 1);
-    layout_label(layout, app->strategy_locks_status, 0, 2);
+    layout_button(layout, plo4, 0, 2);
+    layout_label(layout, app->strategy_locks_status, 0, 3);
     layout_vmargin(layout, 0, 8.0f);
     layout_vmargin(layout, 1, 8.0f);
+    layout_vmargin(layout, 2, 8.0f);
     layout_margin(layout, 12.0f);
     panel_layout(panel, layout);
     return panel;
