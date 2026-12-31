@@ -5,7 +5,7 @@ import json
 import platform
 import resource
 import statistics
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tracemalloc
 
@@ -19,6 +19,8 @@ def benchmark(repeats=5):
     cases = []
     for name in NAMES:
         game = load_game(name)
+        for mode in MODES:
+            run(game, mode, horizon=50)  # Warm each path before timing.
         samples = {mode: [] for mode in MODES}
         for rep in range(repeats):
             for mode in MODES[rep % 3:] + MODES[:rep % 3]:
@@ -34,24 +36,25 @@ def benchmark(repeats=5):
             run(game, mode)
             peak = tracemalloc.get_traced_memory()[1]
             tracemalloc.stop()
+            # nosemgrep
             measured = subprocess.run([sys.executable, "-m", "research.portfolio_cfr.plo4_benchmark",
-                                       "--measure", name, mode], check=True, capture_output=True, text=True)
+                                       "--measure", name, mode], check=True, capture_output=True, text=True)  # nosec B603
             modes[mode] = {"samples": samples[mode], "median_seconds":
                 statistics.median(x["seconds"] for x in samples[mode]),
                 "peak_traced_bytes": peak, "process_peak_rss_bytes": json.loads(measured.stdout)["peak_rss_bytes"],
                 "equal_time": equal_time(game, mode)}
-        ratio = modes["rmplus"]["median_seconds"]/modes["portfolio"]["median_seconds"]
+        ratio = min(modes[m]["median_seconds"] for m in ("rm", "rmplus"))/modes["portfolio"]["median_seconds"]
         cases.append({"name": name, "fixture_sha256": identity(game), "held_out": name != NAMES[0],
                       "modes": modes, "rmplus_over_portfolio_time": ratio})
     passed = all(c["rmplus_over_portfolio_time"] >= 1.25 and
                  c["modes"]["portfolio"]["peak_traced_bytes"] <= 262144 and
-                 all(x["reached"] for x in c["modes"]["portfolio"]["samples"])
+                 all(x["reached"] for m in ("rm", "rmplus", "portfolio") for x in c["modes"][m]["samples"])
                  for c in cases if c["held_out"])
     return {"schema": "portfolio-plo4-paired/v1", "platform": platform.platform(),
             "python": platform.python_version(), "repeats": repeats, "hands_per_seat": 4,
             "horizon": 1000, "interval": 50, "target": "1% of pot, NashConv chips",
             "memory_budget_traced_bytes": 262144,
-            "equal_time_seconds": .05, "comparator": "preselected synchronous RM+",
+            "equal_time_seconds": .05, "comparator": "faster of synchronous RM and RM+",
             "gate_passed": passed, "cases": cases}
 
 

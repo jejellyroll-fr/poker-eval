@@ -112,7 +112,12 @@ def run(game, mode, horizon=1000, interval=50, target=None):
 def equal_time(game, mode, seconds=.05, horizon=10000):
     c = Campaign(game, mode, horizon)
     start = time.perf_counter()
+    last_policy, completed, elapsed = c.frozen(), 0, 0.
     while c.rounds < horizon and time.perf_counter()-start < seconds:
         c.step()
-    elapsed = time.perf_counter()-start
-    return {"rounds": c.rounds, "solve_seconds": elapsed, "nashconv_chips": c.gap()}
+        now = time.perf_counter()-start
+        if now > seconds:
+            break
+        last_policy, completed, elapsed = c.frozen(), c.rounds, now
+    return {"rounds": completed, "solve_seconds": elapsed,
+            "nashconv_chips": float(exact_gap(game, last_policy))}
