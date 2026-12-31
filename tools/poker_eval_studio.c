@@ -495,6 +495,7 @@ struct _app_t
      * rule the solver keyed them with: comparing exact canonical boards
      * against a run that merged them by texture finds almost nothing. */
     int solve_board_abstraction;
+    int solve_root_street;
 
     /* The solver stays alive after its report and answers "query <board>" on
      * stdin.  It has to: the infoset DESCRIPTIONS (key -> hand/board/node)
@@ -670,10 +671,10 @@ static int card_count(const char *text)
     {
         while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') ++cursor;
         if (!*cursor) break;
-        if (cursor[0] == '\0' || cursor[1] == '\0') return -1;
+        if (!cursor[1] || !strchr("23456789TJQKA", cursor[0]) ||
+            !strchr("cdhs", cursor[1])) return -1;
         ++count;
         cursor += 2;
-        while (*cursor && *cursor != ' ' && *cursor != '\t' && *cursor != ',') ++cursor;
     }
     return count;
 }
@@ -3523,7 +3524,8 @@ static void i_on_click_board_matrix(App *app, Event *event)
          * the solver can answer; a partial pick stays a filter. */
         {
             int cards = card_count(app->result_board_cards);
-            if (cards >= 3 && cards <= 5)
+            if (cards >= 3 && cards <= 5 &&
+                cards >= street_cards(app->solve_root_street))
             {
                 char command[96];
                 snprintf(command, sizeof(command), "query %s\n",
@@ -3544,6 +3546,47 @@ static void i_on_click_board_matrix(App *app, Event *event)
 /* =========================================================================
  * Graphical Poker Table Custom View
  * ========================================================================= */
+/* The tree snapshot contains only the root board. Extend it with the selected
+ * runout when displaying a later decision, preserving the root card order. */
+static void result_table_board(const char *root, const char *selected, int wanted,
+                               char *out, size_t capacity)
+{
+    char compact[16] = {0};
+    size_t n = 0u;
+    if (!out || capacity == 0u) return;
+    out[0] = '\0';
+    if (!root || card_count(root) < 0 || wanted < 1 || wanted > 5) return;
+    for (const char *p = root; *p && n + 2u < sizeof(compact); ++p)
+    {
+        if (*p != ' ' && *p != '\t' && *p != ',') compact[n++] = *p;
+    }
+    compact[n] = '\0';
+    if (selected && card_count(selected) >= wanted && strlen(compact) <= (size_t)wanted * 2u)
+    {
+        int contains_root = 1;
+        for (size_t i = 0u; i + 1u < n; i += 2u)
+        {
+            char card[3] = {compact[i], compact[i + 1u], '\0'};
+            if (!strstr(selected, card)) contains_root = 0;
+        }
+        if (contains_root)
+        {
+            for (size_t i = 0u; selected[i] && selected[i + 1u] &&
+                 n < (size_t)wanted * 2u; i += 2u)
+            {
+                char card[3] = {selected[i], selected[i + 1u], '\0'};
+                if (!strstr(compact, card))
+                {
+                    compact[n++] = card[0];
+                    compact[n++] = card[1];
+                    compact[n] = '\0';
+                }
+            }
+        }
+    }
+    snprintf(out, capacity, "%s", compact);
+}
+
 static void i_on_draw_poker_table(App *app, Event *event)
 {
     const EvDraw *params = event_params(event, EvDraw);
@@ -3612,6 +3655,15 @@ static void i_on_draw_poker_table(App *app, Event *event)
     if (app->board_edit)
     {
         const char *board = edit_get_text(app->board_edit);
+        char displayed[16];
+        if (app->active_step_index >= 0 &&
+            app->active_step_index < (int)app->decision_step_count)
+        {
+            result_table_board(board, app->result_board_cards,
+                               street_cards(app->decision_steps[app->active_step_index].street),
+                               displayed, sizeof(displayed));
+            board = displayed;
+        }
         if (board && *board && strncmp(board, "No board", 8u) != 0)
         {
             int cards = card_count(board);
@@ -3852,7 +3904,9 @@ static void i_on_draw_strategy_grid(App *app, Event *event)
             draw_text(ctx, freq_txt, cx + col_w * 0.54f, y + row_h * 0.5f);
 
             /* EV text */
-            if (fabs(ev) > 1e-4)
+            if (!pe_finite_double(ev))
+                snprintf(ev_txt, sizeof(ev_txt), "—");
+            else if (fabs(ev) > 1e-4)
                 snprintf(ev_txt, sizeof(ev_txt), "%+.2f", ev);
             else
                 snprintf(ev_txt, sizeof(ev_txt), "0");
@@ -3918,12 +3972,12 @@ static int compare_hand_ev(const void *a, const void *b)
 {
     const MonkerHandEntry *ha = (const MonkerHandEntry *)a;
     const MonkerHandEntry *hb = (const MonkerHandEntry *)b;
-    double max_eva = ha->evs[0];
-    double max_evb = hb->evs[0];
-    for (uint32_t i = 1; i < STRATEGY_TABLE_ACTIONS; ++i)
+    double max_eva = -INFINITY;
+    double max_evb = -INFINITY;
+    for (uint32_t i = 0; i < STRATEGY_TABLE_ACTIONS; ++i)
     {
-        if (ha->evs[i] > max_eva) max_eva = ha->evs[i];
-        if (hb->evs[i] > max_evb) max_evb = hb->evs[i];
+        if (pe_finite_double(ha->evs[i]) && ha->evs[i] > max_eva) max_eva = ha->evs[i];
+        if (pe_finite_double(hb->evs[i]) && hb->evs[i] > max_evb) max_evb = hb->evs[i];
     }
     if (max_eva > max_evb) return -1;
     if (max_eva < max_evb) return 1;
@@ -6269,6 +6323,59 @@ static uint32_t parse_action_tokens(const char *source,
     return count;
 }
 
+/* Match EVs by action name. The solver appends uncertainty and sample counts
+ * to measured values, and emits "pending" for unavailable estimates. */
+static void strategy_row_set_evs(StrategyTableRow *row, MonkerHandEntry *hand,
+                                 const char *source)
+{
+    unsigned seen[STRATEGY_TABLE_ACTIONS] = {0u};
+    const char *cursor = source;
+    for (uint32_t a = 0u; a < row->action_count; ++a)
+    {
+        hand->evs[a] = NAN;
+        snprintf(row->ev[a], sizeof(row->ev[a]), "pending");
+        snprintf(hand->ev_strs[a], sizeof(hand->ev_strs[a]), "pending");
+    }
+    while (cursor && *cursor)
+    {
+        const char *end = strchr(cursor, ',');
+        const char *equal = strchr(cursor, '=');
+        size_t length = end ? (size_t)(end - cursor) : strlen(cursor);
+        if (equal && equal > cursor && (size_t)(equal - cursor) < length)
+        {
+            size_t key_length = (size_t)(equal - cursor);
+            for (uint32_t a = 0u; a < row->action_count; ++a)
+            {
+                const char *colon = strchr(row->actions[a], ':');
+                if (!colon || (size_t)(colon - row->actions[a]) != key_length ||
+                    strncmp(row->actions[a], cursor, key_length) != 0)
+                    continue;
+                if (seen[a]++)
+                {
+                    hand->evs[a] = NAN;
+                    snprintf(row->ev[a], sizeof(row->ev[a]), "ambiguous");
+                }
+                else
+                {
+                    size_t n = length - key_length - 1u;
+                    char *tail = NULL;
+                    if (n >= sizeof(row->ev[a])) n = sizeof(row->ev[a]) - 1u;
+                    memcpy(row->ev[a], equal + 1u, n);
+                    row->ev[a][n] = '\0';
+                    double value = strtod(row->ev[a], &tail);
+                    if (tail != row->ev[a] && pe_finite_double(value) &&
+                        (*tail == '\0' || strncmp(tail, "+/-", 3u) == 0))
+                        hand->evs[a] = value;
+                }
+                snprintf(hand->ev_strs[a], sizeof(hand->ev_strs[a]),
+                         "%s", row->ev[a]);
+                break;
+            }
+        }
+        cursor = end ? end + 1u : NULL;
+    }
+}
+
 static void strategy_table_clear(App *app)
 {
     if (!app)
@@ -6308,7 +6415,6 @@ static void strategy_table_add_row(App *app, const char *line)
     StrategyTableRow *row;
     MonkerHandEntry *mhand;
     char hand[128], node[32], actor[32], frequencies[640], ev[640];
-    uint32_t ev_count;
     int fields;
     if (!app || !line || app->strategy_row_count >= STRATEGY_TABLE_MAX_ROWS)
         return;
@@ -6324,9 +6430,6 @@ static void strategy_table_add_row(App *app, const char *line)
     snprintf(row->player, sizeof(row->player), "%s", actor);
     row->action_count = parse_action_tokens(frequencies, row->actions,
                                             STRATEGY_TABLE_ACTIONS, 1);
-    ev_count = parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
-    if (ev_count > row->action_count)
-        row->action_count = ev_count;
 
     /* Populate Monker Hand Item */
     mhand = &app->monker_hands[app->strategy_row_count];
@@ -6341,7 +6444,6 @@ static void strategy_table_add_row(App *app, const char *line)
     for (uint32_t a = 0u; a < row->action_count; ++a)
     {
         const char *pct_str = strchr(row->actions[a], ':');
-        const char *ev_str = row->ev[a];
         if (pct_str)
         {
             mhand->freqs[a] = strtod(pct_str + 1, NULL) / 100.0;
@@ -6352,21 +6454,13 @@ static void strategy_table_add_row(App *app, const char *line)
             mhand->freqs[a] = 0.333;
             snprintf(mhand->freq_strs[a], sizeof(mhand->freq_strs[a]), "33.3%%");
         }
-        if (ev_str && *ev_str)
-        {
-            char *end = NULL;
-            mhand->evs[a] = strtod(ev_str, &end);
-            if (end == ev_str || (end && *end != '\0'))
-                snprintf(mhand->ev_strs[a], sizeof(mhand->ev_strs[a]), "%s", ev_str);
-            else
-                snprintf(mhand->ev_strs[a], sizeof(mhand->ev_strs[a]), "%.2f", mhand->evs[a]);
-        }
         if (mhand->freqs[a] > mhand->max_freq)
         {
             mhand->max_freq = mhand->freqs[a];
             mhand->primary_action = (int)a;
         }
     }
+    strategy_row_set_evs(row, mhand, ev);
 
     ++app->strategy_row_count;
     app->monker_hand_count = app->strategy_row_count;
@@ -6400,20 +6494,8 @@ static void strategy_table_apply_ev_update_at(App *app, uint32_t row_index,
     if (strcmp(row->hand, hand) != 0 || strcmp(row->node, node) != 0 ||
         strcmp(row->player, actor) != 0)
         return;
-    row->action_count = row->action_count > 0u ? row->action_count :
-                        parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
-    (void)parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
     mhand = &app->monker_hands[row_index];
-    for (uint32_t action = 0u; action < row->action_count &&
-         action < STRATEGY_TABLE_ACTIONS; ++action)
-    {
-        char *end = NULL;
-        mhand->evs[action] = strtod(row->ev[action], &end);
-        if (end == row->ev[action] || (end && *end != '\0'))
-            mhand->evs[action] = 0.0;
-        snprintf(mhand->ev_strs[action], sizeof(mhand->ev_strs[action]),
-                 "%s", row->ev[action]);
-    }
+    strategy_row_set_evs(row, mhand, ev);
 }
 
 static void i_on_strategy_table(App *app, Event *event)
@@ -6982,14 +7064,12 @@ static void i_solve_scan_output(App *app, const char *data, size_t length)
     }
 }
 
-static void i_solve_append_output(App *app, const char *data, size_t length)
+static void i_solve_capture_report(App *app, const char *data, size_t length)
 {
-    size_t current;
     static const char marker[] = "STRATEGY REPORT";
     const size_t marker_length = sizeof(marker) - 1u;
     if (!app || !data || length == 0u)
         return;
-    bmutex_lock(app->solve_mutex);
     /* Capture only the report, never the potentially megabytes of telemetry
      * preceding it.  The marker can be split across two pipe reads, hence the
      * short probe carried between calls.
@@ -7019,7 +7099,6 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             if (memcmp(combined + i, marker, marker_length) == 0)
             {
                 marker_at = i;
-                break;
             }
         }
         if (marker_at != SIZE_MAX)
@@ -7032,7 +7111,6 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             app->strategy_output[captured] = '\0';
             app->strategy_capture_started = 1;
             app->strategy_capture_truncated = 0;
-            app->strategy_marker_probe_length = 0u;
         }
         else if (app->strategy_capture_started)
         {
@@ -7050,29 +7128,25 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             }
             else
                 app->strategy_capture_truncated = 1;
-            /* A marker split across this chunk and the next still has to be
-             * found, so keep probing while capturing. */
-            {
-                size_t keep = combined_length < marker_length - 1u
-                    ? combined_length : marker_length - 1u;
-                if (keep > sizeof(app->strategy_marker_probe) - 1u)
-                    keep = sizeof(app->strategy_marker_probe) - 1u;
-                memcpy(app->strategy_marker_probe,
-                       combined + combined_length - keep, keep);
-                app->strategy_marker_probe_length = keep;
-            }
         }
-        else
+        /* A marker can start after a complete marker in this same read. */
         {
             size_t keep = combined_length < marker_length - 1u
                 ? combined_length : marker_length - 1u;
             if (keep > sizeof(app->strategy_marker_probe) - 1u)
                 keep = sizeof(app->strategy_marker_probe) - 1u;
-            memcpy(app->strategy_marker_probe,
-                   combined + combined_length - keep, keep);
+            memcpy(app->strategy_marker_probe, combined + combined_length - keep, keep);
             app->strategy_marker_probe_length = keep;
         }
     }
+}
+
+static void i_solve_append_output(App *app, const char *data, size_t length)
+{
+    size_t current;
+    if (!app || !data || length == 0u) return;
+    bmutex_lock(app->solve_mutex);
+    i_solve_capture_report(app, data, length);
     i_solve_scan_output(app, data, length);
     app->solve_output_total += length;
     current = strlen(app->solve_output);
@@ -8349,6 +8423,7 @@ static void i_on_solve(App *app, Event *event)
                    threads, parallel_note, stop_note, scope_note, root_note, ram_note);
         }
         app->solve_has_resolved = 1;
+        app->solve_root_street = (int)header.street;
         app->solve_board_abstraction = (int)combo_get_selected(
             app->board_abstraction_combo);
         app->solve_resolved_threads = (int)threads;
@@ -8857,6 +8932,7 @@ static Panel *i_setup_panel(App *app)
     edit_text(app->iterations_edit, "1000");
     edit_text(app->target_edit, "1.0");
     edit_text(app->interval_edit, "256");
+    edit_text(app->br_samples_edit, "256");
     edit_text(app->threads_edit, "1");
     edit_text(app->ram_budget_edit, "auto");
     edit_text(app->lambda_edit, "1.0");
@@ -10837,4 +10913,6 @@ static void i_destroy(App **app)
 }
 
 #include <osapp/osmain.h>
+#ifndef PE_STUDIO_REPORT_TEST
 osmain(i_create, i_destroy, "", App)
+#endif
