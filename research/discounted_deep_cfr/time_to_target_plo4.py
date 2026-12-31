@@ -68,7 +68,7 @@ def worker(args):
     points = []
     args.output.mkdir(parents=True, exist_ok=True)
 
-    def checkpoint(iteration, training_seconds, run_setup_seconds, states, average, buffer, config):
+    def checkpoint(iteration, training_seconds, run_setup_seconds, states, average, buffer, config, profile):
         # Checkpoint evaluation must not change training weights or its random stream.
         networks = copy.deepcopy(average)
         optimizers = [torch.optim.Adam(net.parameters(), lr=config.learning_rate) for net in networks]
@@ -89,6 +89,8 @@ def worker(args):
         points.append({"iteration": iteration, "exploitability": quality,
                        "pot_normalized_exploitability": quality / 2.0,
                        "training_seconds": training_seconds,
+                       "training_profile": profile,
+                       "sampled_terminal_evaluations": iteration * args.traversals * 2,
                        "solve_seconds": setup_seconds + run_setup_seconds + training_seconds + timings["average_training_seconds"],
                        "game_setup_seconds": setup_seconds + run_setup_seconds,
                        "certification_seconds": certification_seconds, **timings,
@@ -104,6 +106,9 @@ def worker(args):
               "bet_units": 1.0, "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
               "variant": args.variant, "baseline": args.baseline, "seed": args.seed,
               "device": "cpu", "torch": str(torch.__version__), "platform": platform.platform(),
+              "environment": {"machine": platform.machine(), "processor": platform.processor(),
+                              "python": platform.python_version(), "numpy": np.__version__,
+                              "torch_threads": torch.get_num_threads(), "precision": "float32"},
               "config": {k: getattr(args, k) for k in (
                   "iterations", "traversals", "checkpoint_iterations", "targets", "alpha", "gamma",
                   "epsilon", "hidden_size", "learning_rate", "capacity", "batch_size",
@@ -162,7 +167,11 @@ def main():
                 times = [hit["elapsed_seconds"] for hit in hits]
                 groups.append({"variant": variant, "baseline": baseline, "target": target,
                                "reached": len(hits), "censored": len(selected) - len(hits),
-                               "median_elapsed_seconds_reached_only": statistics.median(times) if times else None})
+                               "median_elapsed_seconds_reached_only": statistics.median(times) if times else None,
+                               "min_elapsed_seconds_reached_only": min(times) if times else None,
+                               "max_elapsed_seconds_reached_only": max(times) if times else None,
+                               "median_solve_seconds_reached_only": statistics.median(
+                                   hit["solve_seconds"] for hit in hits) if hits else None})
     summary = {"schema": "neural-plo4-time-to-target-campaign/v1", "groups": groups,
                "runs": reports, "target_definition": "first observed exact exploitability / initial pot <= target",
                "elapsed_definition": "worker start through checkpoint, including earlier checkpoint evaluations"}

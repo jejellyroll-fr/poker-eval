@@ -109,6 +109,23 @@ def predict_vectors(net, tensor, legal):
         return net(torch.tensor([tensor], dtype=torch.float32))[0, legal].tolist()
 
 
+def estimated_container_bytes(root):
+    """Estimate Python replay storage, counting shared objects once per buffer."""
+    seen, pending, total = set(), [root], 0
+    while pending:
+        item = pending.pop()
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        total += sys.getsizeof(item)
+        if isinstance(item, (list, tuple, collections.deque)):
+            pending.extend(item)
+        elif isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+    return total
+
+
 def freeze_average(states, average, optimizers, buffer, args, rng, iteration):
     """Train and export an average policy from the samples available at a checkpoint."""
     started = time.perf_counter()
@@ -171,6 +188,20 @@ def run(game, args, checkpoint_callback=None):
     opt_q = optim(value)
     strategy_buffer = Reservoir(args.capacity, rng)
     value_buffer = collections.deque(maxlen=args.capacity)
+    profile = {"sampling_seconds": 0.0, "replay_write_seconds": 0.0,
+               "value_samples_seen": 0}
+    if checkpoint_callback is not None:
+        profile["model_parameter_bytes"] = sum(
+            p.numel() * p.element_size()
+            for model in [*cumulative, *instant, *average, value] for p in model.parameters())
+        class TimedValueBuffer(collections.deque):
+            def append(self, item):
+                started = time.perf_counter()
+                super().append(item)
+                profile["replay_write_seconds"] += time.perf_counter() - started
+                profile["value_samples_seen"] += 1
+
+        value_buffer = TimedValueBuffer(maxlen=args.capacity)
     policy_iteration = [1, 1]
     losses = []
 
@@ -188,7 +219,11 @@ def run(game, args, checkpoint_callback=None):
         return regret_match(previous, regret_fallback)
 
     def store_strategy(t, player, tensor, legal, sigma, importance):
+        if checkpoint_callback is not None:
+            started = time.perf_counter()
         strategy_buffer.add((t, player, tensor, legal, sigma, importance))
+        if checkpoint_callback is not None:
+            profile["replay_write_seconds"] += time.perf_counter() - started
 
     started = time.perf_counter()
     setup_seconds = started - setup_started
@@ -207,9 +242,13 @@ def run(game, args, checkpoint_callback=None):
         iteration_losses = []
         for player in range(2):
             samples = []
+            if checkpoint_callback is not None:
+                sampling_started = time.perf_counter()
             for _ in range(args.traversals):
                 traverse(tree.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
                          histories, samples, store_strategy, value_buffer, iteration, utility_scale)
+            if checkpoint_callback is not None:
+                profile["sampling_seconds"] += time.perf_counter() - sampling_started
             targets = []
             for tensor, legal, observed in samples:
                 old = predict(cumulative[player], tensor, legal)
@@ -249,13 +288,17 @@ def run(game, args, checkpoint_callback=None):
         losses.append(iteration_losses)
         if checkpoint_callback is not None and iteration in args.checkpoint_iterations:
             checkpoint_started = time.perf_counter()
+            checkpoint_profile = dict(profile)
+            checkpoint_profile["strategy_replay_estimated_bytes"] = estimated_container_bytes(strategy_buffer.samples)
+            checkpoint_profile["value_replay_estimated_bytes"] = estimated_container_bytes(value_buffer)
             checkpoint_callback(iteration, checkpoint_started - started - checkpoint_seconds,
-                                setup_seconds, states, average, strategy_buffer, args)
+                                setup_seconds, states, average, strategy_buffer, args, checkpoint_profile)
             checkpoint_seconds += time.perf_counter() - checkpoint_started
 
     training = time.perf_counter() - started - checkpoint_seconds
     if checkpoint_callback is not None:
         return {"training_seconds": training, "checkpoint_seconds": checkpoint_seconds,
+                "training_profile": profile,
                 "strategy_samples_seen": strategy_buffer.seen,
                 "strategy_samples_retained": len(strategy_buffer.samples),
                 "value_samples_retained": len(value_buffer),
