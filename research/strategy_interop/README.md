@@ -1,5 +1,42 @@
 # Neutral strategy interchange and exact certification
 
+## Independent checks for frozen neural policies
+
+The optional `verify_neural_policies.py` adapter checks the JSON policy exports
+from the neural research runners against a versioned fixture. It requires the
+matching fixture hash in each source report, complete information-state
+coverage and legal normalized actions. It converts the behavior policy into
+realization plans and compares independent sequence-form best-response LPs
+with OpenSpiel's exact best response. A disagreement above `1e-6` fails the
+check. Node and flow-matrix limits bound the work.
+
+```sh
+python research/strategy_interop/verify_neural_policies.py \
+  --fixture research/fixtures/leduc_poker_v1.json \
+  --artifact /tmp/nfsp-run --artifact /tmp/sd-cfr-run \
+  --output /tmp/frozen-comparison.json
+python -m unittest research.strategy_interop.test_verify_neural_policies
+```
+
+Each artifact directory must contain `report.json` and `policy.json`. The
+comparison records source hashes, seed, configuration, available costs and
+the independently computed endpoint quality. Different budgets remain
+visible and do not support a time-to-target ranking. This adapter does not
+certify generalization to unseen boards. Weighted NLHE turn and river manifests
+from the sequence-form corpus can be checked when the installed OpenSpiel
+build includes `universal_poker` and the policy covers that exact game. The
+PLO showdown fixtures require their separate evaluator and are unsupported
+here. The standard local OpenSpiel build used for the sample below lacks
+`universal_poker`, so weighted NLHE remains unverified in this environment.
+
+The [local comparison](neural-comparison-20261231.json) contains three seeds
+per method on Kuhn and Leduc. Each game was trained separately. The median
+exact exploitabilities were 0.137486 and 0.302966 on Kuhn for NFSP and Single
+Deep CFR respectively, and 2.105697 and 2.112051 on Leduc. Both best-response
+implementations agreed within `1e-6`. NFSP used 10,000 episodes and Single
+Deep CFR used 50 iterations with 20 traversals per player. These budgets
+cannot establish a time-to-target ranking or held-out board performance.
+
 This optional runner defines `poker-eval-strategy/v1`: a game/provenance
 manifest and a streamed JSONL policy table. Each row is keyed by player and
 the exact OpenSpiel information-state string, and includes every legal action
