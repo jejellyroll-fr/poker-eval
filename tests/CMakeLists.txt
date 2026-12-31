@@ -806,6 +806,10 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(studio_plo4_locks PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 
+    add_test(NAME dsas_disjoint_mass
+        COMMAND Python3::Interpreter -m unittest research.dsas.test_operator)
+    set_tests_properties(dsas_disjoint_mass PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     add_test(NAME portfolio_cfr_kuhn
         COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
     set_tests_properties(portfolio_cfr_kuhn PROPERTIES
@@ -2046,6 +2050,9 @@ add_poker_test(test_omaha_river_hoisted)
 # table to half its capacity, the deepest probe any test builds under
 # instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+add_poker_test(test_wide_blockers)
+set_tests_properties(test_wide_blockers PROPERTIES
+    LABELS "solver;solver-v3;omaha;blockers;oracle" TIMEOUT 120)
 # Property-based differential fuzzing of the same entry point. Fixed seed,
 # bounded duration; runs in the sanitizer lane so a shape nobody thought of
 # still has to agree with the oracle under instrumentation.
@@ -2797,14 +2804,12 @@ foreach(_slow_san_test
     endif()
 endforeach()
 
-# ============================================================================
-# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
+# =====================================================================# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
 # Solver qualification layer. Tests live in tests/game_theory/ and exercise
 # the CFR core against Chen & Ankenman closed-form equilibria, an independent
 # brute-force tree enumeration oracle, and a self-contained sequence-form LP
 # (Gambit-style) exact solver.
-# ============================================================================
-function(add_game_theory_test test_name source_file)
+# =====================================================================function(add_game_theory_test test_name source_file)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game_theory/${source_file}")
         message(STATUS "Skipping ${test_name}: game_theory/${source_file} not found")
         return()
