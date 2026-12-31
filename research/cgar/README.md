@@ -68,3 +68,37 @@ abstraction and justified warm starts remain open.
 shows why refinement need not improve the lifted strategy. The experiment
 uses exhaustive best responses for evaluation and a separate rational Kuhn
 oracle in tests. It does not claim a new general refinement guarantee.
+
+## Weighted PLO4 river experiment
+
+The PLO4 pilot uses the same bounded pot-bet river fixtures and exact rational
+original-game BR evaluator as the CD-CFR research. Each seat starts with six
+weighted hands. The card mapping is shared across both decisions of a seat,
+so a player remembers its bucket. The betting tree stays fixed. Each stage
+restarts regret state. The original-game certificate selects the best saved
+lifted policy for rollback.
+
+The initial buckets use weighted showdown equity. Witnesses include the
+current policy, a uniform profile and legal best responses for each seat.
+For each comparable decision, the selector compares conditional action
+values and excludes zero-reach entries. The score is a heuristic and gives
+no bound on original-game error. The report separates restricted abstract
+NashConv from original-game NashConv.
+
+Run from the repository root
+
+```sh
+python3 -m unittest research.cgar.test_plo4 research.cgar.test_kuhn -v
+python3 -m research.cgar.plo4_benchmark
+```
+
+[Paired measurements](plo4_paired_results.json) compare fixed, random,
+witness and lossless mappings on three boards. The first is for development
+and the other two are held out. The target is 1% of the pot in original-game
+NashConv. Time includes mapping, solves, witness selection and certification.
+Peak traced Python allocation is measured separately. A time-to-target
+comparison is unavailable when either method misses the target.
+
+The 20% gate is not established on both held-out boards. The experiment
+remains offline. The fixtures are small and do not establish full-range
+PLO4 performance. Warm starts and action abstraction remain open.
