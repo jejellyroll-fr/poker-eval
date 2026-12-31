@@ -2804,12 +2804,14 @@ foreach(_slow_san_test
     endif()
 endforeach()
 
-# =====================================================================# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
+# ============================================================================
+# ISSUE-09 (#165): Analytical Game Benchmark Suite & External Oracles
 # Solver qualification layer. Tests live in tests/game_theory/ and exercise
 # the CFR core against Chen & Ankenman closed-form equilibria, an independent
 # brute-force tree enumeration oracle, and a self-contained sequence-form LP
 # (Gambit-style) exact solver.
-# =====================================================================function(add_game_theory_test test_name source_file)
+# ============================================================================
+function(add_game_theory_test test_name source_file)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game_theory/${source_file}")
         message(STATUS "Skipping ${test_name}: game_theory/${source_file} not found")
         return()
