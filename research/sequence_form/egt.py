@@ -22,10 +22,16 @@ def _json_default(value):
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 
-from mirror_prox import _project, _saddle_gap, _uniform_realization
-from solve import SequenceFormOracle, _ProfilePolicy, _json_default
-from run_first_order import run as run_first_order
-from first_order_metrics import environment
+try:
+    from .mirror_prox import _project, _saddle_gap, _uniform_realization
+    from .solve import SequenceFormOracle, _ProfilePolicy, _json_default
+    from .run_first_order import run as run_first_order
+    from .first_order_metrics import environment
+except ImportError:
+    from mirror_prox import _project, _saddle_gap, _uniform_realization
+    from solve import SequenceFormOracle, _ProfilePolicy, _json_default
+    from run_first_order import run as run_first_order
+    from first_order_metrics import environment
 
 
 def main():

@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 import time
@@ -33,8 +34,20 @@ def native_profile(game, rows):
 
 def timed(command):
     started = time.perf_counter()
-    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    # Commands are argument lists, never shell commands. The native executable
+    # is explicitly selected by the operator via --lcfr-binary.
+    # nosemgrep
+    result = subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603
     return result.stdout, time.perf_counter() - started
+
+
+def child_peak_rss():
+    try:
+        import resource
+    except ImportError:
+        return None
+    rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return int(rss if sys.platform == "darwin" else rss * 1024)
 
 
 def main():
@@ -45,31 +58,47 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parent
     game = pyspiel.load_game("kuhn_poker")
-    raw, elapsed = timed([str(args.lcfr_binary.resolve()), "1000"])
+    binary = args.lcfr_binary.resolve(strict=True)
+    if not binary.is_file():
+        parser.error("--lcfr-binary must be an executable file")
+    raw, elapsed = timed([str(binary), "1000"])
+    native_rss = child_peak_rss()
     native = json.loads(raw)
     (args.output_dir / "lcfr.json").write_text(json.dumps(native, indent=2) + "\n")
     profile = native_profile(game, native["policy"])
+    br_started = time.perf_counter()
     independent_gap = 2 * float(exploitability.exploitability(game, profile))
+    br_seconds = time.perf_counter() - br_started
     if abs(independent_gap - native["nashconv"]) > 1e-8:
         raise ValueError("native and OpenSpiel NashConv disagree")
     results = [{"algorithm": "native_lcfr", "iterations": 1000,
-                "nashconv": independent_gap, "process_wall_seconds": elapsed}]
+                "nashconv": independent_gap, "process_wall_seconds": elapsed,
+                "peak_process_rss_bytes": native_rss,
+                "algorithm_matrix_vector_products": None, "br_seconds": br_seconds}]
     for name, iterations in (("mirror_prox", 300), ("egt", 50)):
         output = args.output_dir / (name + ".json")
         _, elapsed = timed([sys.executable, str(root / (name + ".py")), "--game",
                             "kuhn_poker", "--iterations", str(iterations),
                             "--output", str(output.resolve())])
         report = json.loads(output.read_text())
+        br_nashconv = 2 * float(report["br_exploitability"])
+        lp_gap = float(report["sequence_form_saddle_gap"])
+        if not math.isclose(br_nashconv, lp_gap, rel_tol=0.0, abs_tol=1e-8):
+            raise ValueError(f"{name} LP gap and BR NashConv disagree")
         results.append({"algorithm": name, "iterations": iterations,
-                        "nashconv": report["sequence_form_saddle_gap"],
+                        "nashconv": br_nashconv, "lp_saddle_gap": lp_gap,
                         "process_wall_seconds": elapsed,
                         "solve_seconds": report["timing_seconds"]["additional_solve"],
-                        "br_seconds": report["timing_seconds"]["br"]})
+                        "br_seconds": report["timing_seconds"]["br"],
+                        "peak_process_rss_bytes": report["environment"]["peak_process_rss_bytes"],
+                        "algorithm_matrix_vector_products": report["algorithm_matrix_vector_products"]})
     target = 0.02
     for result in results:
         result["target_met"] = result["nashconv"] <= target
     summary = {"schema": "pe-kuhn-first-order-comparison/v1", "target_nashconv": target,
-               "results": results, "timing_note": "Process wall includes startup and reporting. "
+               "results": results, "timing_note": "BR time includes evaluation and LP gap for "
+               "the Python methods; native matrix-vector work is not measured. "
+               "Process wall includes startup and reporting. "
                "Single trials at fixed iteration counts, not time-to-target distributions."}
     (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))

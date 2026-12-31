@@ -16,6 +16,12 @@ The supported scope is finite two-player sequential zero-sum games with
 perfect recall. Zero-reach behavior conversion follows the existing oracle's
 uniform legal-action convention.
 
+Mirror Prox uses step size 0.5 divided by the payoff matrix Frobenius norm.
+EGT alternates smoothing updates with tau = 2/(k+3), starting at k = 0.
+Both run a fixed iteration count without a gap-based stopping rule. State and
+projections use float64. SLSQP uses the requested projection tolerance
+(default 1e-10), and the projection feasibility check uses 1e-7.
+
 ## Checkpoints
 
 The `--checkpoint` option writes state atomically after the requested
@@ -35,7 +41,9 @@ python3 -m unittest research.sequence_form.test_first_order_state
 
 The same options work for `egt.py`. The unit tests check hand-calculated
 one-step updates, zero payoffs, incompatible checkpoints and exact agreement
-between split and uninterrupted runs. The optional OpenSpiel and SciPy
+between split and uninterrupted runs. The Kuhn fixture also checks the LP
+value, zero-reach conversion, feasible plans and agreement between LP and
+best-response gaps. The optional OpenSpiel and SciPy
 dependencies are required. The repository's Docker environment pins
 OpenSpiel 1.2. The local measurements below used OpenSpiel 2.0.2, Python 3.11.15,
 NumPy 2.4.6 and SciPy 1.17.1 on Apple Silicon macOS. They are diagnostic
@@ -70,15 +78,19 @@ exported and independently evaluated by OpenSpiel. Its NashConv is
 0.016705 at 1,000 iterations. A comparison harness verifies agreement with
 the native BR evaluator and measures process wall time for all three methods.
 
-| Kuhn method | Iterations | NashConv | Process wall seconds |
-| --- | ---: | ---: | ---: |
-| Native LCFR | 1000 | 0.016705 | 0.017 |
-| Mirror Prox | 300 | 0.018366 | 1.319 |
-| EGT | 50 | 0.014489 | 0.820 |
+| Kuhn method | Iterations | BR NashConv | Process wall seconds | Peak RSS bytes | Matrix products | BR seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native LCFR | 1000 | 0.016705 | 1.715 | 2883584 | not measured | 0.00055 |
+| Mirror Prox | 300 | 0.018366 | 1.536 | 88915968 | 1200 | 0.00202 |
+| EGT | 50 | 0.014489 | 0.889 | 87670784 | 152 | 0.00491 |
 
 These are single observations at fixed iteration counts, including process
 startup and reporting. They do not establish a time-to-target distribution
 or a general speedup. Native LCFR on Leduc is outside this harness.
+The Python methods cross-check LP saddle gap against BR NashConv to 1e-8.
+Their BR timing includes the LP gap measurement. Native peak RSS is measured
+for the child process where supported. Matrix products count algorithm work
+and exclude reporting.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

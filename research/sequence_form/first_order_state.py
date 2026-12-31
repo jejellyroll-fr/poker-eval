@@ -22,7 +22,7 @@ def identity(algorithm, arrays, tolerance, source):
 
 
 def initialize(algorithm, payoff, flow0, rhs0, flow1, rhs1, uniform0, uniform1,
-               project, tolerance, source):
+               project, tolerance, source, resume=False):
     if not np.all(np.isfinite(payoff)) or not math.isfinite(tolerance) or tolerance <= 0:
         raise ValueError("finite payoff and positive projection tolerance required")
     key = identity(algorithm, (payoff, flow0.toarray(), rhs0, flow1.toarray(), rhs1),
@@ -35,6 +35,10 @@ def initialize(algorithm, payoff, flow0, rhs0, flow1, rhs1, uniform0, uniform1,
     if algorithm != "egt":
         raise ValueError("unknown first-order algorithm")
     norm = float(np.linalg.norm(payoff, ord=2))
+    if resume:
+        # The loader needs shapes and identity only. Avoid discarded projections.
+        return {"algorithm": algorithm, "identity": key, "iteration": 0, "norm": norm,
+                "x": uniform0.copy(), "y": uniform1.copy(), "mu_x": norm, "mu_y": norm}
     x0 = project(np.zeros_like(uniform0), flow0, rhs0, uniform0, tolerance)
     y0 = project(np.zeros_like(uniform1), flow1, rhs1, uniform1, tolerance)
     if norm:
@@ -139,7 +143,12 @@ def load(path, initial, flow0, rhs0, flow1, rhs1):
             raise ValueError("infeasible checkpoint realization plan")
     if raw["algorithm"] == "mirror_prox":
         for key, flow, rhs in (("sum_x", flow0, rhs0), ("sum_y", flow1, rhs1)):
-            if np.min(raw[key]) < -1e-8 or np.max(
-                    np.abs(flow @ raw[key] - raw["iteration"] * rhs)) > 1e-6:
+            count = raw["iteration"]
+            if count == 0:
+                if np.any(raw[key] != 0):
+                    raise ValueError("invalid empty checkpoint average")
+                continue
+            average = raw[key] / count
+            if np.min(average) < -1e-8 or np.max(np.abs(flow @ average - rhs)) > 1e-7 + 1e-12:
                 raise ValueError("infeasible checkpoint average")
     return raw
