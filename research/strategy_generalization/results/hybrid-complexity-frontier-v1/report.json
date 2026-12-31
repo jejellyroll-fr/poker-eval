@@ -781,13 +781,13 @@
               },
               "regret_by_model_chips": {
                 "certified_transfer_seat0": "0",
-                "check_call_passive_seat0": "0",
+                "check_call_passive_seat0": "27307273859989/17592186044416",
                 "overfold_stress_seat0": "0",
                 "same_aggregate_different_combo_seat0": "0",
                 "target_category_argmax_seat0": "0",
-                "target_mixed_fit_seat0": "0",
+                "target_mixed_fit_seat0": "120444007070387/140737488355328",
                 "target_solver_seat0": "0",
-                "underfold_stress_seat0": "0"
+                "underfold_stress_seat0": "252702174412991/281474976710656"
               },
               "schema": "pe-safety-constrained-selection/v1",
               "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -1368,13 +1368,13 @@
               },
               "regret_by_model_chips": {
                 "certified_transfer_seat0": "0",
-                "check_call_passive_seat0": "0",
+                "check_call_passive_seat0": "27307273859989/17592186044416",
                 "overfold_stress_seat0": "0",
                 "same_aggregate_different_combo_seat0": "0",
                 "target_category_argmax_seat0": "0",
-                "target_mixed_fit_seat0": "0",
+                "target_mixed_fit_seat0": "120444007070387/140737488355328",
                 "target_solver_seat0": "0",
-                "underfold_stress_seat0": "0"
+                "underfold_stress_seat0": "252702174412991/281474976710656"
               },
               "schema": "pe-safety-constrained-selection/v1",
               "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -2903,14 +2903,14 @@
               },
               "regret_by_model_chips": {
                 "certified_transfer_seat0": "0",
-                "check_call_passive_seat0": "0",
+                "check_call_passive_seat0": "27307273859989/17592186044416",
                 "overfold_stress_seat0": "0",
                 "same_aggregate_different_combo_seat0": "0",
                 "same_aggregate_different_combo_seat0@v2": "0",
                 "target_category_argmax_seat0": "0",
-                "target_mixed_fit_seat0": "0",
+                "target_mixed_fit_seat0": "120444007070387/140737488355328",
                 "target_solver_seat0": "0",
-                "underfold_stress_seat0": "0"
+                "underfold_stress_seat0": "252702174412991/281474976710656"
               },
               "schema": "pe-safety-constrained-selection/v1",
               "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
@@ -3519,14 +3519,14 @@
               },
               "regret_by_model_chips": {
                 "certified_transfer_seat0": "0",
-                "check_call_passive_seat0": "0",
+                "check_call_passive_seat0": "27307273859989/17592186044416",
                 "overfold_stress_seat0": "0",
                 "same_aggregate_different_combo_seat0": "0",
                 "same_aggregate_different_combo_seat0@v2": "0",
                 "target_category_argmax_seat0": "0",
-                "target_mixed_fit_seat0": "0",
+                "target_mixed_fit_seat0": "120444007070387/140737488355328",
                 "target_solver_seat0": "0",
-                "underfold_stress_seat0": "0"
+                "underfold_stress_seat0": "252702174412991/281474976710656"
               },
               "schema": "pe-safety-constrained-selection/v1",
               "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",

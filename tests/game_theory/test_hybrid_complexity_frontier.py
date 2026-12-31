@@ -35,6 +35,14 @@ class HybridComplexityTests(unittest.TestCase):
         self.assertEqual(result["3"]["mixed_minimax"]["max_regret_chips"], "0")
         self.assertEqual(result["3"]["regret_capped_nominal"]["status"], "optimal")
 
+    def test_nominal_and_constrained_regret_use_full_family(self):
+        matrix = {c: {"x": 0, "y": 0} for c in module.subsets("ABC")}
+        matrix["ABC"] = {"x": 10, "y": 20}
+        result = module.budget_analysis(matrix, {"x": 0.5, "y": 0.5}, 25)
+        for selection in ("nominal", "regret_capped_nominal"):
+            self.assertEqual(result["0"][selection]["regret_by_model_chips"], {"x": "10", "y": "20"})
+            self.assertEqual(result["3"][selection]["regret_by_model_chips"], {"x": "0", "y": "0"})
+
     def test_attribution_rejects_modified_identity_and_marginal(self):
         report = json.loads((DATA / "hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json").read_text())
         matrix = report["candidate_ev_by_model_chips"]

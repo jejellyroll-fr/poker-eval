@@ -110,13 +110,20 @@ def budget_analysis(matrix, prior, cap):
     models = sorted(prior)
     oracle = {m: max(Fraction(matrix[c][m]) for c in candidates) for m in models}
     results = {}
+    def select_with_full_oracle(restricted, constraints):
+        result = solve(restricted, prior, constraints)
+        if result["status"] == "optimal":
+            result["regret_by_model_chips"] = {
+                m: str(oracle[m] - Fraction(result["ev_by_model_chips"][m])) for m in models}
+        return result
+
     for budget in range(4):
         allowed = [c for c in candidates if (0 if c == "none" else len(c)) <= budget]
         restricted = {c: matrix[c] for c in allowed}
-        nominal = solve(restricted, prior, [])
+        nominal = select_with_full_oracle(restricted, [])
         # Keep the same full-family regret oracle at every budget.
         constraints = [{"type": "min_ev", "model": m, "value": oracle[m] - Fraction(cap)} for m in models]
-        constrained = solve(restricted, prior, constraints)
+        constrained = select_with_full_oracle(restricted, constraints)
         pure = min(allowed, key=lambda c: (max(oracle[m] - Fraction(matrix[c][m]) for m in models), c))
         results[str(budget)] = {"allowed": allowed, "nominal": nominal,
                                 "pure_minimax": {"candidate": pure,
