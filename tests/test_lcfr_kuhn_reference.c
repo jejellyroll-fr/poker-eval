@@ -121,6 +121,7 @@ int main(int argc, char **argv)
     pe_metrics_t metrics = {0};
     pe_solver_t *solver;
     unsigned long iterations = argc > 1 ? strtoul(argv[1], NULL, 10) : 1000u;
+    const char *name = argc > 2 ? argv[2] : "lcfr";
     clock_t start;
     if (!iterations || iterations > 100000u) return 2;
     game.root = (const void *)(uintptr_t)10u;
@@ -130,7 +131,11 @@ int main(int argc, char **argv)
     game.is_terminal = kuhn_terminal; game.acting_player = kuhn_acting;
     game.action_count = kuhn_actions; game.infoset_key = kuhn_key;
     game.apply_action = kuhn_apply_action; game.terminal_values = terminal_values;
-    cfg.algorithm.preset = PE_PRESET_LCFR;
+    if (!strcmp(name, "lcfr")) cfg.algorithm.preset = PE_PRESET_LCFR;
+    else if (!strcmp(name, "pcfr_plus")) cfg.algorithm.preset = PE_PRESET_PCFR_PLUS;
+    else if (!strcmp(name, "hs_pcfr_plus_15")) cfg.algorithm.preset = PE_PRESET_HS_PCFR_PLUS_15;
+    else if (!strcmp(name, "hs_pcfr_plus_30")) cfg.algorithm.preset = PE_PRESET_HS_PCFR_PLUS_30;
+    else { fprintf(stderr, "unknown preset\n"); return 2; }
     cfg.max_iterations = (uint32_t)iterations;
     cfg.problem.expected_infosets = 12u;
     cfg.problem.expected_actions = 2u; cfg.problem.expected_combos = 1u;
@@ -147,9 +152,9 @@ int main(int argc, char **argv)
         (argc == 1 && metrics.exploitability_raw > 0.02)) {
         pe_solver_destroy(solver); return 1;
     }
-    printf("{\"algorithm\":\"native_lcfr\",\"game\":\"kuhn_poker\","
+    printf("{\"algorithm\":\"native_%s\",\"game\":\"kuhn_poker\","
            "\"iterations\":%lu,\"nashconv\":%.17g,\"cpu_seconds\":%.9g,\"policy\":[",
-           iterations, metrics.exploitability_raw,
+           name, iterations, metrics.exploitability_raw,
            (double)(clock() - start) / CLOCKS_PER_SEC);
     for (size_t i = 0; i < pe_solver_strategy_count(solver); ++i) {
         uint64_t key;
