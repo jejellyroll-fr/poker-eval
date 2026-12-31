@@ -97,3 +97,21 @@ the project's PLO4 river fixtures. The [DPCFR+ pilot](DPCFR.md) measures a
 separate learned policy. Matched PLO4 BR experiments and native integration
 remain open.
 No held-out game was used for training in this experiment.
+
+## Frozen PLO4 schedule resume
+
+`plo4_replay_checkpoint` saves the bounded reference solver's regrets,
+predictions, previous policies, averages and next iteration. The checkpoint
+binds the game, mode and full schedule identity. The replay rejects a changed
+schedule or incompatible solver. The checksum detects corruption and does not
+authenticate an untrusted checkpoint.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -m unittest tests.test_plo4_schedule_resume -v
+```
+
+Tests compare resumed and uninterrupted states at the start, inside a block
+and at the end for learned and fixed schedules. The checkpoint replays
+recorded actions. Use the matched experiment's `verify` to check the original
+policy decisions and quality curve before trusting a schedule. Live learned
+inference after resume and native checkpoint compatibility remain unverified.
