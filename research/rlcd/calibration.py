@@ -32,13 +32,15 @@ def vector(features):
     return values
 
 
-def prepare(manifest):
-    """Read verified paired benchmark corpora, keeping repeats in one family."""
+def prepare(manifest, diagnostics=None):
+    """Load verified pairs and retain unusable pairs as diagnostic records."""
+    from .collect import MANIFEST, canonical_hash, EXPLORATORY_IMPROVEMENT
     manifest = Path(manifest)
     spec = read(manifest)
     if spec.get("schema") != "pe-cars-corpus-list/v1":
         raise ValueError("invalid corpus list")
     rows = []
+    unknown = diagnostics if diagnostics is not None else []
     for source in spec["sources"]:
         path = (manifest.parent / source["path"]).resolve()
         if sha(path) != source["sha256"]:
@@ -46,11 +48,20 @@ def prepare(manifest):
         corpus = read(path)
         if corpus.get("schema") not in ("pe-rlcd-kuhn-corpus/v1", "pe-cars-fixture-corpus/v1") or not corpus.get("source_tree_clean"):
             raise ValueError("unverified corpus provenance")
-        expected_schema = ("pe-rlcd-kuhn-features/v1" if corpus["schema"] == "pe-rlcd-kuhn-corpus/v1"
-                           else "pe-cars-numeric/v1")
-        if corpus["observation"].get("feature_schema") != expected_schema:
+        kuhn = corpus["schema"] == "pe-rlcd-kuhn-corpus/v1"
+        expected_schema = "pe-rlcd-kuhn-features/v1" if kuhn else "pe-cars-numeric/v1"
+        observation = dict(corpus["observation"])
+        snapshot = observation.pop("snapshot_sha256")
+        if observation.get("feature_schema") != expected_schema:
             raise ValueError("incompatible feature schema")
-        features = corpus["observation"]["features"]
+        game_manifest = MANIFEST if kuhn else Path(__file__).parent / "fixtures" / (corpus["fixture"] + "-game.json")
+        env_hash = canonical_hash(corpus["environment"])
+        identity = {"observation": observation, "environment": env_hash,
+                    "game_sha256" if kuhn else "manifest": sha(game_manifest)}
+        if canonical_hash(identity) != snapshot or corpus.get("environment_sha256") != env_hash:
+            raise ValueError("observation identity mismatch")
+        game_hash = canonical_hash(read(game_manifest))
+        features = observation["features"]
         vector(features)
         records = {}
         for record in corpus["records"]:
@@ -58,40 +69,57 @@ def prepare(manifest):
             if key in records or key[1] not in ("cfr", "cfr_plus"):
                 raise ValueError("invalid paired record")
             records[key] = record
-        repeats = sorted({key[0] for key in records})
-        for repeat in repeats:
-            pair = []
-            games = []
+        for repeat in sorted({key[0] for key in records}):
+            pair, conditions, definitions, times = [], [], [], []
+            reason = None
             for action in ("cfr", "cfr_plus"):
                 row = records.get((repeat, action))
-                if not row or row.get("status") != "verified" or row.get("replay_matches") is not True:
-                    raise ValueError("unverified pair; retain separately as unknown")
                 directory = path.parent / f"repeat-{repeat:03d}-{action}"
+                if not row or row.get("status") != "verified" or row.get("replay_matches") is not True:
+                    reason = "unverified_or_unmatched"
+                    break
+                if not (directory / "replay/strategy.json").is_file():
+                    reason = "missing_replay"
+                    break
                 for name, field in (("benchmark.json", "report_sha256"), ("strategy.json", "strategy_sha256"),
                                     ("verification.json", "verification_sha256")):
                     if sha(directory / name) != row[field]:
                         raise ValueError("evidence digest mismatch")
                 report = read(directory / "benchmark.json")
-                if report["verification"]["status"] != "verified" or report["solver"]["algorithm"] != action:
-                    raise ValueError("benchmark not verified")
-                value = report["quality"]["estimate"]
                 verification = read(directory / "verification.json")
-                if verification.get("status") != "verified" or not math.isclose(
-                        verification["exploitability"], value, rel_tol=1e-10, abs_tol=1e-10):
+                if (report["verification"]["status"] != "verified" or report["solver"]["algorithm"] != action or
+                    report["game_sha256"] != game_hash or report["conditions"].get("environment_sha256") != env_hash or
+                    report["strategy_artifact_sha256"] != row["strategy_sha256"] or
+                    report["verification"]["report_sha256"] != row["verification_sha256"]):
+                    raise ValueError("benchmark evidence identity mismatch")
+                if sha(directory / "replay/strategy.json") != row["strategy_sha256"]:
+                    reason = "replay_mismatch"
+                    break
+                value = report["quality"]["estimate"]
+                if (verification.get("status") != "verified" or not math.isclose(verification["exploitability"], value,
+                        rel_tol=1e-10, abs_tol=1e-10) or not math.isfinite(value) or value < 0 or value != row["exploitability"]):
                     raise ValueError("verification quality mismatch")
                 if report["solver"]["parameters"]["traversal_seconds"] != features["traversal_seconds"]:
                     raise ValueError("incomparable horizon")
-                if not math.isfinite(value) or value < 0 or value != row["exploitability"]:
-                    raise ValueError("invalid quality")
                 if report["resources"]["peak_memory_bytes"] > features["memory_budget_bytes"]:
-                    raise ValueError("memory budget exceeded")
+                    reason = "budget_exceeded"
+                    break
+                conditions.append(report["conditions"])
+                definitions.append({k: v for k, v in report["quality"].items() if k != "estimate"})
+                times.append(report["resources"].get("solve_seconds"))
                 pair.append(value)
-                games.append(report["game_sha256"])
-            if games[0] != games[1] or pair[0] <= 0:
-                raise ValueError("incomparable pair")
+            if reason is None and (conditions[0] != conditions[1] or definitions[0] != definitions[1]):
+                reason = "unmatched_conditions"
+            horizon = features["traversal_seconds"]
+            if reason is None and (any(type(t) not in (int, float) or not math.isfinite(t) or
+                    abs(t-horizon) > .05*horizon for t in times) or abs(times[0]-times[1]) > .05*horizon):
+                reason = "unmatched_solve_time"
+            if reason:
+                unknown.append({"source_sha256": source["sha256"], "repeat": repeat, "reason": reason})
+                continue
             rows.append({"family": source["family"], "split": source["split"],
-                         "game_sha256": games[0], "trajectory": f"{source['sha256']}:{repeat}",
-                         "features": features, "success": int(pair[1] <= .9 * pair[0]),
+                         "game_sha256": game_hash, "trajectory": f"{source['sha256']}:{repeat}",
+                         "features": features, "success": int(pair[0] > 0 and pair[1] <= (1-EXPLORATORY_IMPROVEMENT) * pair[0]),
                          "baseline": pair[0], "candidate": pair[1], "source_sha256": source["sha256"]})
     validate(rows)
     return rows
@@ -152,7 +180,7 @@ def metrics(labels, probabilities):
             "ece_10_equal_width": float(ece), "reliability": bins, "risk_coverage": coverage}
 
 
-def fit(rows, output):
+def fit(rows, output, diagnostics=None):
     import numpy as np
     import lightgbm as lgb
     import sklearn
@@ -175,7 +203,7 @@ def fit(rows, output):
                     min_child_samples=5, learning_rate=.05, random_state=7,
                     n_jobs=1, verbosity=-1, deterministic=True, force_col_wise=True)}
     report = {"schema": "pe-cars-calibration-report/v1", "models": {},
-              "split_counts": {s: len(parts[s]) for s in SPLITS},
+              "split_counts": {s: len(parts[s]) for s in SPLITS}, "unknown_pairs": diagnostics or [],
               "limitations": "Offline fixed-horizon binary candidate success; no safety or deployment claim."}
     for name, model in models.items():
         start = time.perf_counter()
@@ -222,6 +250,14 @@ def predict(directory, features):
     if meta["schema"] != "pe-cars-lightgbm/v1" or meta["features"] != list(FEATURES) or \
             sha(directory / "lightgbm.txt") != meta["model_sha256"]:
         raise ValueError("model identity mismatch")
+    c = meta.get("calibration", {})
+    bounds = (meta.get("feature_min"), meta.get("feature_max"))
+    if (meta.get("action") != "cfr_plus" or c.get("kind") != "sigmoid_logit" or
+        any(type(c.get(k)) not in (int, float) or not math.isfinite(c[k]) for k in ("coefficient", "intercept")) or
+        any(not isinstance(b, list) or len(b) != len(FEATURES) or
+            any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in b) for b in bounds) or
+        any(lo > hi for lo, hi in zip(*bounds))):
+        raise ValueError("invalid model metadata")
     x = vector(features)
     if any(v < lo or v > hi for v, lo, hi in zip(x, meta["feature_min"], meta["feature_max"])):
         return {"applicable": False, "reason": "outside_training_bounds"}
@@ -239,7 +275,9 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    fit(prepare(args.manifest), args.output)
+    diagnostics = []
+    rows = prepare(args.manifest, diagnostics)
+    fit(rows, args.output, diagnostics)
 
 
 if __name__ == "__main__":

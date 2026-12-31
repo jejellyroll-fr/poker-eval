@@ -132,11 +132,10 @@ def main():
     if args.mode == "solve":
         validate_manifest(args.game_manifest, args.fixture)
         artifact, iterations, elapsed = solve(args.fixture, args.algorithm, args.seconds, args.replay_iterations)
-        quality = verify(artifact)
         args.strategy_artifact.write_text(json.dumps(artifact, sort_keys=True, allow_nan=False) + "\n")
         args.solver_output.write_text(json.dumps({"algorithm": args.algorithm, "iterations": iterations,
-            "solve_seconds": elapsed, "quality": {"metric": "exploitability", "direction": "lower_is_better",
-            "estimate": quality, "method": "independent best response", "target": .05}},
+            "solve_seconds": elapsed, "quality_estimate_source": "verifier", "quality": {"metric": "exploitability", "direction": "lower_is_better",
+            "estimate": None, "method": "independent best response", "target": .05}},
             sort_keys=True, allow_nan=False) + "\n")
     else:
         if not args.output:
@@ -145,7 +144,7 @@ def main():
         validate_manifest(args.game_manifest, artifact["fixture"])
         quality = verify(artifact)
         declared = json.loads(args.solver_output.read_text())["quality"]["estimate"]
-        if not math.isclose(quality, declared, rel_tol=1e-10, abs_tol=1e-10):
+        if declared is not None and not math.isclose(quality, declared, rel_tol=1e-10, abs_tol=1e-10):
             raise ValueError("frozen policy quality mismatch")
         args.output.write_text(json.dumps({"status": "verified", "exploitability": quality,
             "verifier": "OpenSpiel BR" if json.loads(args.strategy_artifact.read_text())["fixture"] == "leduc"

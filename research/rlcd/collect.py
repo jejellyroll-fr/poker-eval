@@ -16,6 +16,7 @@ PROTOCOL = ROOT / "benchmarks/protocol/v1"
 HERE = Path(__file__).resolve().parent
 MANIFEST = PROTOCOL / "examples/kuhn-track-a.json"
 ACTIONS = ("cfr", "cfr_plus")
+EXPLORATORY_IMPROVEMENT = 0.10
 SOURCE_FILES = (HERE / "kuhn_adapter.py", HERE / "verify_kuhn.py", HERE / "collect.py", HERE / "guard.py", HERE / "manifest_identity.py",
                 ROOT / "research/cd_cfr/kuhn_campaign.py", PROTOCOL / "run.py",
                 PROTOCOL / "validate.py", MANIFEST, ROOT / "research/fixtures/kuhn_poker_v1.json")
@@ -61,10 +62,15 @@ def command_spec(action, seconds, seed, repeat, commit, cpu, environment):
     }
 
 
-def label_pair(baseline, candidate, improvement=0.10):
+def label_pair(baseline, candidate, improvement=EXPLORATORY_IMPROVEMENT, horizon=None):
     """Fixed traversal-time quality label. Missing verification is unknown."""
     if baseline.get("status") != "verified" or candidate.get("status") != "verified":
         return {"status": "unknown", "success": None}
+    if horizon is not None:
+        times = [r.get("resources", {}).get("solve_seconds") for r in (baseline, candidate)]
+        if (any(type(t) not in (int, float) or not math.isfinite(t) or abs(t-horizon) > .05*horizon for t in times)
+            or abs(times[0]-times[1]) > .05*horizon):
+            return {"status": "unknown", "success": None, "reason": "unmatched_solve_time"}
     try:
         base, value = baseline["exploitability"], candidate["exploitability"]
         if not all(type(x) in (float, int) and math.isfinite(x) and x >= 0 for x in (base, value)):
@@ -139,7 +145,7 @@ def collect(output, seconds, repeats, seed, cpu, commit, memory_budget):
                            verification_sha256=data["verification"]["report_sha256"])
             records.append(row)
             pair[action] = row
-        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"])})
+        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"], horizon=seconds)})
     result = {"schema": "pe-rlcd-kuhn-corpus/v1", "source_commit": commit, "source_tree_clean": clean,
               "environment": env, "environment_sha256": canonical_hash(env),
               "horizon": {"kind": "traversal_wall_seconds", "seconds": seconds,

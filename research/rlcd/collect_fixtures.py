@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import random
 import shutil
@@ -48,19 +49,19 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
         for action in order:
             directory = output / f"repeat-{repeat:03d}-{action}"
             directory.mkdir()
-            common = [sys.executable, str(HERE / "game_adapter.py")]
+            common = ["{python}", "{repo_root}/research/rlcd/game_adapter.py"]
             paths = ["--solver-output", "{solver_output}", "--strategy-artifact", "{strategy_artifact}"]
             spec = {"schema": "pe-benchmark-command/v1", "run_id": f"cars-{fixture}-{repeat}-{action}",
-                    "game_manifest": str(manifest),
+                    "game_manifest": os.path.relpath(manifest, directory),
                     "solver": {"name": action, "version": "cars-fixture-v1", "commit": commit,
                                "algorithm": action, "parameters": {"traversal_seconds": seconds}},
                     "conditions": {"hardware": {"cpu": cpu, "os": env["os"], "gpu": None, "memory_bytes": None},
                                    "threads": 1, "precision": "f64", "seed": seed+repeat,
                                    "temperature": "warm", "environment_sha256": canonical_hash(env)},
                     "command": common + ["solve", "--fixture", fixture, "--algorithm", action,
-                                         "--seconds", str(seconds), "--game-manifest", str(manifest)] + paths,
+                                         "--seconds", str(seconds), "--game-manifest", "{game_manifest}"] + paths,
                     "solver_output": "solver-output.json", "strategy_artifact": "strategy.json",
-                    "verifier_command": common + ["verify", "--game-manifest", str(manifest)] + paths + ["--output", "{verifier_output}"],
+                    "verifier_command": common + ["verify", "--game-manifest", "{game_manifest}"] + paths + ["--output", "{verifier_output}"],
                     "verifier_output": "verification.json", "stop_cause": "traversal_time_horizon",
                     "timeout_seconds": max(60, seconds*4)}
             write_json(directory / "command.json", spec)
@@ -78,7 +79,7 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
                 raw = json.loads((directory / "solver-output.json").read_text())
                 replay = directory / "replay"
                 replay.mkdir()
-                cmd = common + ["solve", "--fixture", fixture, "--algorithm", action, "--seconds", str(seconds),
+                cmd = [sys.executable, str(HERE / "game_adapter.py")] + ["solve", "--fixture", fixture, "--algorithm", action, "--seconds", str(seconds),
                                 "--game-manifest", str(manifest), "--replay-iterations", str(raw["iterations"]), "--solver-output",
                                 str(replay / "solver-output.json"), "--strategy-artifact", str(replay / "strategy.json")]
                 # nosemgrep
@@ -98,7 +99,7 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
                            verification_sha256=report["verification"]["report_sha256"])
             records.append(row)
             pair[action] = row
-        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"])})
+        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"], horizon=seconds)})
     result = {"schema": "pe-cars-fixture-corpus/v1", "fixture": fixture, "source_commit": commit,
               "source_tree_clean": clean, "environment": env, "environment_sha256": canonical_hash(env),
               "horizon": {"kind": "traversal_wall_seconds", "seconds": seconds,

@@ -173,10 +173,19 @@ three paired runs per fixture to their benchmark, policy, verification and
 replay artifacts. On Apple M5 at a one-second traversal horizon, the
 candidate met the 10% improvement label in three of three PLO4 pairs and
 two of three Leduc pairs. The Kuhn pilot used a different horizon.
-The example split is refused because the Kuhn training labels contain
-only one class. These measurements do not support a calibrated policy.
+The example split is refused because the historical Kuhn corpus lacks
+retained replay strategies. Even with those restored, its training labels
+contain only one class. These measurements do not support a calibrated policy.
 ## Research decision
 
 No production integration is authorized. The pilot has insufficient game diversity
 to establish calibration or a learned-policy advantage. Continue only with
 independently verified grouped data and the preregistered M4 gates above.
+
+The 10% exploitability reduction is an exploratory fixed-horizon label
+predeclared in the pilot, separate from the 20% time-to-target or 25% memory
+M4 gate. Pairs with solve times outside 5% of the horizon or differing by
+more than 5% of the horizon are recorded as unknown. The loader retains
+unknown reasons and rejects mismatched evidence. Historical reports remain
+unchanged. Regenerate command specs to use the portable runner placeholders
+{python}, {repo_root} and {game_manifest}.

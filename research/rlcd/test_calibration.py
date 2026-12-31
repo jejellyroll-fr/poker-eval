@@ -43,8 +43,25 @@ class DataTests(unittest.TestCase):
             manifest.write_text(json.dumps({"schema": "pe-cars-corpus-list/v1", "sources": [
                 {"path": str(root), "sha256": hashlib.sha256(root.read_bytes()).hexdigest(),
                  "family": "kuhn", "split": "train"}]}))
-            with self.assertRaisesRegex(ValueError, "groups are required"):
-                prepare(manifest)
+            with self.assertRaisesRegex(ValueError, "empty dataset"):
+                diagnostics = []
+                prepare(manifest, diagnostics)
+            self.assertTrue(all(d["reason"] == "missing_replay" for d in diagnostics))
+
+    def test_metadata_rejects_invalid_bounds(self):
+        import json
+        from research.rlcd.calibration import predict
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "lightgbm.txt").write_text("test")
+            meta = {"schema": "pe-cars-lightgbm/v1", "features": ["players", "information_sets",
+                    "traversal_seconds", "memory_budget_bytes"],
+                    "model_sha256": hashlib.sha256(b"test").hexdigest(),
+                    "action": "cfr_plus", "calibration": {"kind": "sigmoid_logit",
+                    "coefficient": 1., "intercept": 0.}, "feature_min": [1], "feature_max": [2]}
+            (root / "model.json").write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "metadata"):
+                predict(root, synthetic()[0]["features"])
 
     @unittest.skipUnless(importlib.util.find_spec("lightgbm") and importlib.util.find_spec("sklearn"),
                          "optional ML dependencies unavailable")
@@ -65,6 +82,20 @@ class DataTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity"):
                 predict(out, rows[0]["features"])
             self.assertAlmostEqual(metrics([0, 1], [.1, .9])["brier"], .01)
+
+    @unittest.skipUnless(importlib.util.find_spec("pyspiel"), "optional OpenSpiel unavailable")
+    def test_leduc_baseline_matches_unwrapped_solver(self):
+        from open_spiel.python.algorithms import cfr
+        from research.rlcd.game_adapter import leduc_game, solve
+        game, _, identity = leduc_game()
+        for action, solver_type in (("cfr", cfr.CFRSolver), ("cfr_plus", cfr.CFRPlusSolver)):
+            solver = solver_type(game)
+            for _ in range(2):
+                solver.evaluate_and_update_policy()
+            artifact, count, _ = solve("leduc", action, 1, replay=2)
+            self.assertEqual(count, 2)
+            self.assertEqual(artifact["infosets_sha256"], identity)
+            self.assertEqual(artifact["probabilities"], solver.average_policy().action_probability_array.tolist())
 
     def test_plo_replay(self):
         from research.rlcd.game_adapter import solve, verify
