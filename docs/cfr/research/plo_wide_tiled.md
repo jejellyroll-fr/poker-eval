@@ -15,10 +15,11 @@ archive digest. Target hits are checkpoint observations only.
 
 The recorded frontier covers 512 hands per seat for both widths, three boards,
 three DCFR schedules and three timing repetitions. The separate wide trial
-covers 25,000 and 40,000 hands on one PLO5 board with one iteration and one
-repetition. It establishes feasibility for that trial only. Neither trial
-reaches a quality target or establishes a speed comparison across providers.
-The wide trial has no PLO6 measurement.
+covers 25,000 and 40,000 hands on one board for each width with one iteration
+and one repetition. At 40,000 hands, measured worker peak RSS was about
+402 MB for each width. These trials establish feasibility for those inputs
+only. They do not reach a quality target or establish a speed comparison
+across providers.
 
 Build the rank adapter as described in
 [the dense benchmark guide](plo_wide_time_to_quality.md), then run from the
