@@ -249,7 +249,7 @@ def main():
             for baseline in ("learned", "zero"):
                 for seed in args.seeds:
                     output = Path(temp) / "worker.json"
-                    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker",
+                    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--worker",  # nosec B603  # nosemgrep
                                     "--fixture", str(args.fixture.resolve()), "--output", str(output),
                                     "--variant", variant, "--baseline", baseline, "--seed", str(seed),
                                     "--iterations", str(args.iterations), "--traversals", str(args.traversals)],
