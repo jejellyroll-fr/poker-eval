@@ -155,6 +155,8 @@ struct _app_t
     int strategy_locks_open;
     int strategy_locks_plo4;
     Label *strategy_locks_status;
+    int board_studies_open;
+    Label *board_studies_status;
     Window *window;
     Combo *game_combo;
     Combo *players_combo;
@@ -10501,34 +10503,118 @@ static void i_on_strategy_locks(App *app, Event *event)
     app->strategy_locks_plo4 = 0;
     i_open_strategy_locks(app);
 }
-static void i_on_plo4_locks(App *app, Event *event)
-{
-    unref(event);
-    if (app->strategy_locks_open) return;
-    app->strategy_locks_plo4 = 1;
-    i_open_strategy_locks(app);
-}
 static Panel *i_strategy_locks_panel(App *app)
 {
     Panel *panel = panel_create();
-    Layout *layout = layout_create(1, 4);
+    Layout *layout = layout_create(1, 3);
     Label *title = label_create();
     Button *open = button_push();
-    Button *plo4 = button_push();
     app->strategy_locks_status = label_create();
     label_text(title, "Offline HU strategy locks");
     label_text(app->strategy_locks_status, "Edit explicit synthetic hands and compare a fresh solve with the baseline.");
     button_text(open, "Open strategy lock editor");
     button_OnClick(open, listener(app, i_on_strategy_locks, App));
-    button_text(plo4, "Open PLO4 runout lock study");
-    button_OnClick(plo4, listener(app, i_on_plo4_locks, App));
     layout_label(layout, title, 0, 0);
     layout_button(layout, open, 0, 1);
-    layout_button(layout, plo4, 0, 2);
-    layout_label(layout, app->strategy_locks_status, 0, 3);
+    layout_label(layout, app->strategy_locks_status, 0, 2);
     layout_vmargin(layout, 0, 8.0f);
     layout_vmargin(layout, 1, 8.0f);
-    layout_vmargin(layout, 2, 8.0f);
+    layout_margin(layout, 12.0f);
+    panel_layout(panel, layout);
+    return panel;
+}
+
+/* The study window owns its worker and cancels it before it closes. Keep
+ * this task alive independently of the solver task and never stop a solve
+ * through the study controls. */
+static uint32_t i_board_studies_main(App *app)
+{
+    char command[8192];
+    byte_t buffer[1024];
+    uint32_t size = 0u, code = 1u;
+    perror_t error = ekPOK;
+    Proc *proc;
+    const char *script = PE_STUDIO_BOARD_SCRIPT;
+    const char *python = getenv("PE_STUDIO_PYTHON");
+    unref(app);
+    if (!python || !*python)
+    {
+#if defined(__APPLE__)
+        python = "/usr/bin/python3";
+#else
+        python = "python3";
+#endif
+    }
+    /* bproc_exec accepts a command string. Refuse shell metacharacters in
+     * the build path before quoting it. */
+    if (strpbrk(script, "\"$`\\\n\r") != NULL ||
+        strpbrk(python, "\"$`\\\n\r") != NULL ||
+        snprintf(command, sizeof(command), "\"%s\" \"%s\"", python, script) >= (int)sizeof(command))
+        return code;
+    proc = bproc_exec(command, &error);
+    if (!proc)
+        return code;
+    while (bproc_read(proc, buffer, sizeof(buffer), &size, &error))
+        size = 0u;
+    code = bproc_wait(proc);
+    bproc_close(&proc);
+    return code;
+}
+
+static void i_board_studies_update(App *app)
+{
+    unref(app);
+}
+
+static void i_board_studies_end(App *app, const uint32_t code)
+{
+    app->board_studies_open = 0;
+    label_text(app->board_studies_status, code == 0u
+        ? "Study window closed."
+        : "Could not open study window. Check Python 3 and Tk availability.");
+}
+
+static void i_on_board_studies(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open)
+    {
+        label_text(app->strategy_locks_status, "Close the strategy lock editor first.");
+        tabs_selected(app->tabs, 5u);
+        panel_visible_layout(app->pages, 5u);
+        unref(event);
+        return;
+    }
+    if (app->board_studies_open)
+        return;
+#if defined(_WIN32)
+    label_text(app->board_studies_status,
+               "Local study cancellation currently requires macOS or Linux.");
+#else
+    app->board_studies_open = 1;
+    label_text(app->board_studies_status, "Study window open.");
+    osapp_task(app, .25f, i_board_studies_main, i_board_studies_update,
+               i_board_studies_end, App);
+#endif
+}
+
+static Panel *i_board_studies_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout = layout_create(1, 3);
+    Label *title = label_create();
+    Button *open = button_push();
+    app->board_studies_status = label_create();
+    label_text(title, "Local board studies");
+    label_text(app->board_studies_status,
+               "Open the study window to preview, run or resume a local campaign.");
+    button_text(open, "Open board studies");
+    button_OnClick(open, listener(app, i_on_board_studies, App));
+    layout_label(layout, title, 0, 0);
+    layout_button(layout, open, 0, 1);
+    layout_label(layout, app->board_studies_status, 0, 2);
+    layout_vmargin(layout, 0, 8.0f);
+    layout_vmargin(layout, 1, 8.0f);
     layout_margin(layout, 12.0f);
     panel_layout(panel, layout);
     return panel;
@@ -10550,6 +10636,7 @@ static App *i_create(void)
     Layout *analysis_layout = layout_create(1, 1);
     Layout *icm_layout = layout_create(1, 1);
     Layout *locks_layout = layout_create(1, 1);
+    Layout *studies_layout = layout_create(1, 1);
     Tabs *tabs = tabs_create((gui_pos_t)ekTABS_TOP);
     Panel *pages = panel_create();
 
@@ -10580,6 +10667,7 @@ static App *i_create(void)
     tabs_add_elem(tabs, "ANALYSIS", NULL);
     tabs_add_elem(tabs, "ICM", NULL);
     tabs_add_elem(tabs, "STRATEGY LOCKS", NULL);
+    tabs_add_elem(tabs, "BOARD STUDIES", NULL);
     tabs_OnSelect(tabs, listener(app, i_on_tab, App));
     layout_panel(setup_layout, setup, 0, 0);
     layout_panel(result_layout, result, 0, 0);
@@ -10587,12 +10675,14 @@ static App *i_create(void)
     layout_panel(analysis_layout, analysis, 0, 0);
     layout_panel(icm_layout, icm, 0, 0);
     layout_panel(locks_layout, i_strategy_locks_panel(app), 0, 0);
+    layout_panel(studies_layout, i_board_studies_panel(app), 0, 0);
     panel_layout(pages, setup_layout);
     panel_layout(pages, result_layout);
     panel_layout(pages, editor_layout);
     panel_layout(pages, analysis_layout);
     panel_layout(pages, icm_layout);
     panel_layout(pages, locks_layout);
+    panel_layout(pages, studies_layout);
     panel_visible_layout(pages, 0u);
     app->solve_mutex = bmutex_create();
     app->icm_matrix_mutex = bmutex_create();
@@ -10638,9 +10728,11 @@ static App *i_create(void)
 static void i_on_close(App *app, Event *event)
 {
     int icm_running = 0;
-    if (app->strategy_locks_open)
+    if (app->board_studies_open)
     {
-        label_text(app->strategy_locks_status, "Close the strategy lock editor first.");
+        label_text(app->board_studies_status, "Close the board studies window first.");
+        tabs_selected(app->tabs, 6u);
+        panel_visible_layout(app->pages, 6u);
         unref(event);
         return;
     }

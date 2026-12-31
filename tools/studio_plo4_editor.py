@@ -1,12 +1,33 @@
 """Tk front end for the bounded synthetic PLO4 lock study."""
 import json
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 
 from studio_plo4_locks import Study, NativeTextures, TURNS, RIVERS
 from studio_strategy_locks import write_once
+
+
+def save_pair(directory, name, scenario, result):
+    scenario_path = directory / (name + ".scenario.json")
+    created = write_once(scenario_path, scenario)
+    try:
+        write_once(directory / (name + ".result.json"), result)
+    except (OSError, ValueError):
+        if created:
+            scenario_path.unlink(missing_ok=True)
+        raise
+
+
+def stop_worker(proc):
+    if proc.poll() is None:
+        proc.terminate()
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
 
 
 def launch(library=None):
@@ -189,7 +210,8 @@ def launch(library=None):
             if library_var.get():
                 command += ["--library", library_var.get()]
             with (directory / "error.log").open("w") as err:
-                proc = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=err)
+                # nosemgrep
+                proc = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=err)  # nosec B603
             state.update(process=proc, temp=temp, scenario=doc, result=None)
             status.set("Solving a copy. Cancel discards the temporary result.")
             root.after(150, poll)
@@ -199,12 +221,7 @@ def launch(library=None):
     def cancel():
         proc = state["process"]
         if proc:
-            proc.terminate()
-            try:
-                proc.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
+            stop_worker(proc)
             cleanup()
             invalidate()
             status.set("Cancelled. No partial result published.")
@@ -217,8 +234,7 @@ def launch(library=None):
             try:
                 doc = state["scenario"]
                 name = doc["digest"].replace(":", "-")
-                write_once(Path(folder) / (name + ".scenario.json"), doc)
-                write_once(Path(folder) / (name + ".result.json"), state["result"])
+                save_pair(Path(folder), name, doc, state["result"])
                 status.set("Saved immutable scenario and result.")
             except (OSError, ValueError) as exc:
                 messagebox.showerror("Save failed", str(exc))

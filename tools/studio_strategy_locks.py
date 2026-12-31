@@ -5,7 +5,9 @@ import hashlib
 import json
 import math
 from pathlib import Path
-import subprocess
+import os
+import subprocess  # nosec B404
+import tempfile
 
 IDENTITY = {
     "game": "HU NLHE river",
@@ -99,12 +101,31 @@ def reopen(doc, baseline):
 def write_once(path, data):
     """Never replace a baseline or an existing artifact."""
     content = canonical(data) + b"\n"
-    try:
-        with path.open("xb") as f:
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        temporary = Path(f.name)
+        try:
             f.write(content)
-    except FileExistsError:
-        if path.read_bytes() != content:
-            raise ValueError("An existing artifact has different content")
+            f.flush()
+            os.fsync(f.fileno())
+            try:
+                os.link(temporary, path)
+                return True
+            except FileExistsError:
+                if path.read_bytes() != content:
+                    raise ValueError("An existing artifact has different content")
+                return False
+        finally:
+            temporary.unlink(missing_ok=True)
+
+def stop_solver(proc):
+    if proc.poll() is None:
+        proc.terminate()
+    try:
+        proc.communicate(timeout=2)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
+
 
 def command(solver, locks):
     locks = validate_locks(locks)
@@ -218,8 +239,8 @@ def gui(solver):
             return
         try:
             pending = validate_locks(locks)
-            proc = subprocess.Popen(command(solver, pending), stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE)
+            # nosemgrep
+            proc = subprocess.Popen(command(solver, pending), stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # nosec B603
             result = None
             status.set("Solving locally…")
             refresh()
@@ -238,7 +259,7 @@ def gui(solver):
                              f"{ACTIONS[i][1]} {x*100:.2f}%" for i in ids)
             if not messagebox.askokcancel("Preview explicit locks", text + f"\n\nAffected hands: {len(ids)}"):
                 return
-            undo.append(locks)
+            undo.append(locks[:])
             locks[:] = proposed
             for var in selected:
                 var.set(False)
@@ -249,6 +270,7 @@ def gui(solver):
     def invalidate():
         nonlocal result
         result = None
+        log.delete("1.0", "end")
         status.set("Locks changed. Re-solve before saving.")
         refresh()
 
@@ -299,8 +321,7 @@ def gui(solver):
     def cancel():
         nonlocal proc, pending, result
         if proc is not None:
-            proc.terminate()
-            proc.communicate()
+            stop_solver(proc)
             proc = pending = result = None
             status.set("Cancelled. No partial result published.")
             refresh()

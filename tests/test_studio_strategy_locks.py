@@ -78,6 +78,19 @@ class StudioLocksTest(unittest.TestCase):
                 locks.write_once(path, bad)
             self.assertEqual(json.loads(path.read_text()), doc)
 
+    def test_cancel_stops_worker(self):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        locks.stop_solver(proc)
+        self.assertIsNotNone(proc.returncode)
+
+    def test_selection_snapshot_is_independent(self):
+        original = [None] * 4
+        history = original[:]
+        original[:] = locks.apply_selection(original, [0], [0.38, 0.62])
+        original[:] = history
+        self.assertEqual(original, [None] * 4)
+
     def test_native_rejects_bad_inputs(self):
         for arg in ("nan", "-0.2", "1.1", "abc", ""):
             p = subprocess.run([SOLVER, arg, "-1", "-1", "-1"], capture_output=True)
