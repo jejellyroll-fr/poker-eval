@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 import signal
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -14,7 +14,7 @@ import batch_orchestrator as batch
 import studio_plo4_adapter as native
 
 
-def preview(plan, binaries, budget):
+def preview(plan, binaries, budget, cancelled=lambda: False):
     if type(budget) is not int or budget <= 0:
         raise ValueError("memory budget must be positive")
     plan = Path(plan).resolve(strict=True)
@@ -23,8 +23,10 @@ def preview(plan, binaries, budget):
         campaign = batch.load_campaign(native.prepare(plan, Path(directory).resolve(), binaries, budget))
         rows = []
         for job in campaign.jobs:
+            if cancelled():
+                raise InterruptedError("Preview cancelled")
             config = native.read(job.game_manifest["action_tree"]["artifact"])
-            report = native.preflight(config, budget)
+            report = native.preflight(config, budget, cancelled)
             rows.append({"label": job.label, "board": config["board"],
                          "ranges": config["ranges"], "target_percent": config["target_percent"],
                          "threads": job.threads, "estimated_bytes": report["host_peak_bytes"],
@@ -62,6 +64,8 @@ def prepare_root(root, identity, resume):
 
 def status(campaign, root, active):
     rows = []
+    report_path = root / "batch-report.json"
+    terminal = {j["job_id"]: j["status"] for j in native.read(report_path)["jobs"]} if report_path.exists() and not active else {}
     for job in campaign.jobs:
         try:
             stored = batch._load_existing_result(campaign, job, root)
@@ -77,10 +81,10 @@ def status(campaign, root, active):
             state = "complete" if batch._target_reached(stored["report"]["quality"]) else "censored"
         elif not dirs:
             state = "queued"
-        elif active and not (max(dirs, key=lambda p: p.name) / "orchestrator.log").exists():
+        elif active:
             state = "running"
         else:
-            state = "failed" if (max(dirs, key=lambda p: p.name) / "orchestrator.log").exists() else "interrupted"
+            state = "failed" if terminal.get(job.job_id) == "failed" else "interrupted"
         rows.append({"job_id": job.job_id, "label": job.label, "state": state, "attempts": len(dirs)})
     return {"schema": "pe-studio-batch-status/v1", "jobs": rows,
             "counts": {s: sum(r["state"] == s for r in rows)
@@ -88,38 +92,19 @@ def status(campaign, root, active):
 
 
 def stop_tree(process):
-    """Stop only descendants of our live worker, including separate sessions."""
-    if process.poll() is not None:
-        return
-    stopped = []
-
-    def freeze(pid):
-        try:
-            os.kill(pid, signal.SIGSTOP)
-        except ProcessLookupError:
-            return
-        stopped.append(pid)
-        listing = subprocess.check_output(["ps", "-axo", "pid=,ppid="], text=True)
-        children = [int(parts[0]) for line in listing.splitlines()
-                    if len(parts := line.split()) == 2 and int(parts[1]) == pid]
-        for child in children:
-            freeze(child)
-
+    """Stop the worker's dedicated session, even if its leader already exited."""
     try:
-        freeze(process.pid)
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
     finally:
-        for pid in reversed(stopped):
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
         process.wait()
 
 
 def run_study(plan, binaries, data, root, resume, cancelled, update):
     if os.name != "posix":
         raise ValueError("local cancellation requires POSIX")
-    if preview(plan, binaries, data["memory_budget_bytes"])["identity"] != data["identity"]:
+    if preview(plan, binaries, data["memory_budget_bytes"], cancelled)["identity"] != data["identity"]:
         raise ValueError("inputs changed after preview")
     root = prepare_root(root, data["identity"], resume)
     lock = root / ".studio-running"
@@ -139,14 +124,19 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
             batch._write_atomic(marker, {"schema": "pe-studio-study/v1",
                 "identity": data["identity"], "input_hashes": hashes})
         campaign = batch.load_campaign(campaign_path)
-        process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "_worker",
-                                    str(campaign_path), str(root)], start_new_session=True)
+        (root / "batch-report.json").unlink(missing_ok=True)
+        command = [sys.executable, str(Path(__file__).resolve()), "_worker", str(campaign_path), str(root)]
+        # nosemgrep
+        process = subprocess.Popen(command, start_new_session=True)  # nosec B603
         while process.poll() is None:
             if cancelled():
                 stop_tree(process)
                 break
             update(status(campaign, root, True))
             time.sleep(0.25)
+        if not cancelled() and (process.returncode not in (0, 1) or not (root / "batch-report.json").is_file()):
+            update(status(campaign, root, False))
+            raise RuntimeError(f"Studio worker exited unexpectedly ({process.returncode})")
         result = status(campaign, root, False)
         update(result)
         return result

@@ -61,6 +61,37 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.prepare_root(dest, "identity", True)
 
+    def test_exclusive_publication_is_atomic(self):
+        path = self.root / "result.json"
+        with patch.object(study.batch.os, "link", side_effect=OSError("interrupted")):
+            with self.assertRaises(OSError):
+                study.batch._write_exclusive(path, {"ok": True})
+        self.assertFalse(path.exists())
+        study.batch._write_exclusive(path, {"ok": True})
+        with self.assertRaises(study.batch.CampaignError):
+            study.batch._write_exclusive(path, {"ok": False})
+        self.assertEqual(native.read(path), {"ok": True})
+
+    def test_cancelled_preflight_stops(self):
+        lane = self.bins / "pe-plo4-lane-a"
+        lane.write_text("#!" + sys.executable + "\nimport time\ntime.sleep(30)\n")
+        lane.chmod(0o755)
+        with patch.object(native, "lane_args", return_value=[str(lane)]):
+            with self.assertRaises(InterruptedError):
+                native.preflight({}, 1000, lambda: True)
+
+    @unittest.skipUnless(os.name == "posix", "requires process groups")
+    def test_stop_after_worker_exit(self):
+        marker = self.root / "survived"
+        code = ("import subprocess,sys; subprocess.Popen([sys.executable,'-c',"
+                + repr("import time; from pathlib import Path; time.sleep(2); Path(" + repr(str(marker)) + ").touch()") + "])" )
+        process = subprocess.Popen([sys.executable, "-c", code], start_new_session=True)
+        process.wait(timeout=5)
+        study.stop_tree(process)
+        study.stop_tree(process)
+        time.sleep(2.1)
+        self.assertFalse(marker.exists())
+
     @unittest.skipUnless(os.environ.get("PE_STUDIO_TEST_BIN") and os.name == "posix",
                          "requires native PLO4 binaries and POSIX")
     def test_native_retry_cancel_resume(self):
@@ -107,8 +138,16 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(len({j["job_id"] for j in final["jobs"]}), 3)
         self.assertEqual([j["attempts"] for j in final["jobs"]], [1, 2, 2])
         report = native.read(dest / "batch-report.json")
-        reference = study.batch.run_campaign(dest / "inputs/campaign.json", dest)
+        reference_dir = self.root / "reference"
+        reference_path = self.root / "reference.json"
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/solver/batch_orchestrator.py"),
+                        "run", str(dest / "inputs/campaign.json"), "--output-dir", str(reference_dir),
+                        "--output", str(reference_path)], check=True)
+        reference = native.read(reference_path)
         self.assertEqual(report["summary"], reference["summary"])
+        self.assertEqual(report["campaign_manifest_sha256"], reference["campaign_manifest_sha256"])
+        self.assertEqual([j["job_id"] for j in report["jobs"]], [j["job_id"] for j in reference["jobs"]])
+        self.assertEqual(len(list((dest / "results").glob("*.json"))), 3)
         self.assertIsNone(other.poll())
 
 

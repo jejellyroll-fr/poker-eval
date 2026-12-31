@@ -21,12 +21,14 @@ def launch():
     fields = {}
     events = queue.Queue()
     cancel = threading.Event()
-    state = {"preview": None, "status": None, "busy": False, "closing": False}
+    state = {"preview": None, "status": None, "busy": False, "closing": False, "generation": 0}
     names = ("Board study plan", "Solver binary directory",
              "Study output directory", "Memory budget (MiB)")
 
     def invalidate(*_):
+        state["generation"] += 1
         state["preview"] = None
+        state["status"] = None
         refresh_buttons()
 
     def browse(name):
@@ -90,20 +92,22 @@ def launch():
                 "Board studies", "Start or resume this local study in the selected directory?"):
             return
         state["busy"] = True
+        generation = state["generation"]
+        state["status"] = None
         cancel.clear()
         refresh_buttons()
         caption.configure(text="Validating local inputs…")
 
         def work():
             try:
-                data = study.preview(values[0], values[1], values[3])
+                data = study.preview(values[0], values[1], values[3], cancel.is_set)
                 if action == "preview":
-                    events.put(("preview", data))
+                    events.put(("preview", (generation, data)))
                 else:
                     if data["identity"] != expected:
                         raise ValueError("Inputs changed after preview. Preview again.")
                     study.run_study(values[0], values[1], data, values[2], resume, cancel.is_set,
-                                    lambda report: events.put(("status", report)))
+                                    lambda report: events.put(("status", (generation, report))))
             except Exception as error:
                 events.put(("error", str(error)))
             finally:
@@ -137,6 +141,10 @@ def launch():
         try:
             while True:
                 kind, value = events.get_nowait()
+                if kind in ("preview", "status"):
+                    generation, value = value
+                    if generation != state["generation"]:
+                        continue
                 if kind == "preview":
                     state["preview"] = value
                     show(json.dumps(value, indent=2))

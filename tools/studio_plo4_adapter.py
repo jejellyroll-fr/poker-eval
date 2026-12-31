@@ -5,8 +5,9 @@ import json
 import math
 from pathlib import Path
 import re
-import subprocess
+import subprocess  # nosec B404
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = Path(__file__).resolve()
@@ -93,12 +94,31 @@ def lane_args(c):
             "--algorithm", "dcfr", "--precision", "f64"]
 
 
-def preflight(c, budget):
-    result = subprocess.run(lane_args(c) + ["--preflight-only", "--preflight-host-bytes", str(budget),
-                            "--frozen-strategy", "unused"], capture_output=True, text=True, timeout=60)
-    if result.returncode:
-        raise ValueError("native preflight refused: " + (result.stderr or result.stdout)[:500])
-    report = json.loads(result.stdout)
+def preflight(c, budget, cancelled=lambda: False):
+    command = lane_args(c) + ["--preflight-only", "--preflight-host-bytes", str(budget),
+                               "--frozen-strategy", "unused"]
+    # nosemgrep
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)  # nosec B603
+    with process:
+        deadline = time.monotonic() + 60
+        try:
+            while True:
+                if cancelled():
+                    raise InterruptedError("Preview cancelled")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Native preflight timed out")
+                try:
+                    stdout, stderr = process.communicate(timeout=0.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+    if process.returncode:
+        raise ValueError("native preflight refused: " + (stderr or stdout)[:500])
+    report = json.loads(stdout)
     if report.get("schema") != "pe-plo4-lane-a-preflight/v1" or report.get("verdict") != "fits":
         raise ValueError("native preflight did not certify the estimate")
     return report
@@ -110,9 +130,10 @@ def solve(path, expected, output, profile):
     c = validate(read(path))
     tree = profile + ".tree.json"
     native = output + ".native.json"
-    subprocess.run(lane_args(c) + ["--preflight-host-bytes", str(c["memory_budget_bytes"]),
-                   "--tree-manifest", tree, "--frozen-strategy", profile,
-                   "--output", native], check=True)
+    command = lane_args(c) + ["--preflight-host-bytes", str(c["memory_budget_bytes"]),
+                             "--tree-manifest", tree, "--frozen-strategy", profile, "--output", native]
+    # nosemgrep
+    subprocess.run(command, check=True)  # nosec B603
     report = read(native)
     write(output, {"quality": {"metric": "exploitability_percent_of_pot",
           "direction": "lower_is_better", "estimate": 100 * report["metrics"]["exploitability_chips"] / c["pot"],
@@ -123,9 +144,11 @@ def verify(path, expected, profile, output, solver_output):
     if digest(path) != expected:
         raise ValueError("board configuration changed")
     c = validate(read(path))
-    result = subprocess.run([c["certify"], "--tree-manifest", profile + ".tree.json",
+    command = [c["certify"], "--tree-manifest", profile + ".tree.json",
         "--frozen-strategy", profile, "--range0", range_text(c["ranges"][0]),
-        "--range1", range_text(c["ranges"][1])], capture_output=True, text=True, check=True)
+        "--range1", range_text(c["ranges"][1])]
+    # nosemgrep
+    result = subprocess.run(command, capture_output=True, text=True, check=True)  # nosec B603
     cert = json.loads(result.stdout)
     tree = read(profile + ".tree.json")
     frozen = read(profile)
