@@ -3643,3 +3643,10 @@ if(DEFINED PE_WEEKLY_SANITIZER_TIMEOUT)
             PROPERTY TIMEOUT ${_pe_preflop_timeout})
     endif()
 endif()
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME cgar_kuhn
+        COMMAND Python3::Interpreter -m unittest research.cgar.test_kuhn)
+    set_tests_properties(cgar_kuhn PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+endif()
