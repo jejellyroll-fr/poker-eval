@@ -94,7 +94,6 @@ int main(int argc, char **argv)
     unsigned long long board, iterations, key;
     double probabilities[4][2 * MAX_COMBOS], stack;
     char *entry;
-    pe_solver_status_t status;
     size_t lock_count = 0;
     unsigned seen = 0;
     if (argc < 11 || argc > 17 || (argc - 9) % 2 || integer(argv[1], &board) ||
