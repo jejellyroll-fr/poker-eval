@@ -97,6 +97,11 @@ if(Python3_FOUND)
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
+        add_test(NAME test_python_persistent_side_games
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_persistent_side_games.py)
+        set_tests_properties(test_python_persistent_side_games PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 60)
+
         add_test(NAME test_python_strategic_constraints
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_python_strategic_constraints.py)
