@@ -1227,6 +1227,11 @@ if(Python3_Interpreter_FOUND)
                 ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin};PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
         endif()
     endif()
+    add_test(NAME pe_persistent_side_games
+        COMMAND Python3::Interpreter -m unittest tests.test_persistent_side_games)
+    set_tests_properties(pe_persistent_side_games PROPERTIES
+        LABELS "research;solver;issue535" TIMEOUT 60
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
     add_test(NAME pe_strategic_constraints_contract
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints.py)
