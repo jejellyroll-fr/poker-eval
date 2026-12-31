@@ -113,14 +113,15 @@ tree read by the solve.
 | `test_video_poker_derivation` | 57.50 | Run on required GCC with OpenMP |
 | `test_modern_equity`, `test_akq_game`, `test_cfr_chance_nodes` | 0.00, 17.09, 17.71 | Run on required GCC with experimental API |
 | `plo4_certify_full_range`, `pe_preflop_tree_flop_resolves_with_mpf` | 24.04, 154.79 | Run on required GCC, including the preflop smoke dependency |
-| `pe_metal_cfr_parity`, `test_compute_regret_gpu` | 0.48, 0.07 | Run on the Apple Silicon Metal job, including on labelled PRs |
+| `pe_metal_cfr_parity`, `test_compute_regret_gpu` | 0.48, 0.07 | Run on the Apple Silicon Metal job on every PR |
 
 The Linux timings come from [GCC](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52721290654/job/163167473878)
 and the [experimental build](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52716235553/job/163150463894).
 The Metal timings come from the [Intel build](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52721290654/job/163167473507).
 These are individual CI observations. The Apple Silicon job checks that both
-Metal tests actually ran and fails on a skip. Its PR coverage requires the
-`macos-arm64` label, as for the other Apple Silicon jobs.
+Metal tests actually ran and fails on a skip. Metal parity runs on every
+pull request. The other Apple Silicon jobs remain opt-in with the
+`macos-arm64` label.
 
 ## Tests without pull request coverage
 

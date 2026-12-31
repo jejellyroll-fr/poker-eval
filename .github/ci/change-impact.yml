@@ -344,8 +344,8 @@ jobs:
   # Opt-in on pull requests.
   - {workflow: macos-arm64.yml, job: build, check: "CMake Release (arm64)", when: label,
      label: macos-arm64, consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
-  - {workflow: macos-arm64.yml, job: metal-parity, check: "Metal parity (arm64)", when: label,
-     label: macos-arm64, consumes: [native-library, gpu, ctest-data]}
+  - {workflow: macos-arm64.yml, job: metal-parity, check: "Metal parity (arm64)",
+     always: true, consumes: [native-library, gpu, ctest-data]}
   - {workflow: macos-arm64.yml, job: native-tests, check: "Native Tests (arm64)", when: label,
      label: macos-arm64, consumes: [native-library, ctest-data]}
   - {workflow: macos-arm64.yml, job: wheels, check: "Wheel (arm64)", when: label,

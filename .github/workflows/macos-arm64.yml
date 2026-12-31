@@ -15,7 +15,8 @@ name: macOS arm64
 #                                        nightly build keep their arm64 coverage),
 #                                        except a push that touches only Markdown
 #                                        files or docs/ on master/development
-#   pull_request                       -> run only with the `macos-arm64` label
+#   pull_request                       -> Metal parity always runs; other legs
+#                                         use the `macos-arm64` label
 #
 # Add the label to a pull request when the arm64 legs are worth the wait, and
 # remove it when the pool is starving; nothing here guesses the pool's state.
@@ -33,7 +34,6 @@ on:
       - '**.md'
       - 'docs/**'
   pull_request:
-    branches: [ master, development ]
     # Adding or removing the label must (re)start the legs; the default types
     # would leave a labelled pull request without an arm64 run until its next
     # push.
@@ -69,9 +69,6 @@ permissions:
 jobs:
   metal-parity:
     name: Metal parity (arm64)
-    if: >-
-      github.event_name != 'pull_request' ||
-      contains(github.event.pull_request.labels.*.name, 'macos-arm64')
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -88,7 +85,7 @@ jobs:
         tests='^(pe_metal_cfr_parity|test_compute_regret_gpu)$'
         ctest --test-dir build-metal -N -R "$tests" | grep -qx 'Total Tests: 2'
         ctest --test-dir build-metal --no-tests=error --output-on-failure \
-          -R "$tests" --output-junit metal-results.xml
+          -R "$tests" --output-junit "$PWD/metal-results.xml"
         python3 - <<'PY'
         import xml.etree.ElementTree as ET
         cases = list(ET.parse('metal-results.xml').getroot().iter('testcase'))
