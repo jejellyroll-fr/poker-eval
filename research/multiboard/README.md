@@ -20,6 +20,16 @@ python3 research/multiboard/settlement.py research/multiboard/fixture-v1.json
 python3 research/multiboard/test_settlement.py
 ```
 
+The native `pe_mb_joint_enumerate` port enumerates ordered board draws from a
+single standard or reduced deck. Include private cards from every dealt seat,
+including folded seats, plus dead cards and each board's public prefix.
+Card IDs follow `StdDeck_MAKE_CARD`. Draw slots are grouped by board and
+preserve reveal order. The visitor can cancel traversal, and a NULL visitor
+counts legal outcomes without enumerating them. Invalid inputs and budget
+refusals occur before any callback. The native limit is 1,000,000 deals.
+Run `ctest --test-dir build -R '^test_multiboard_joint$' --output-on-failure`
+after building the test target.
+
 The fixture's winner sets are supplied explicitly. Its output verifies
 allocation arithmetic and joint deal counts, with no poker hand-strength or
 equilibrium claim. Simultaneous boards share the deck and remain distinct
