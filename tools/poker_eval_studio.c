@@ -152,6 +152,8 @@ typedef struct _decision_step_t
 
 struct _app_t
 {
+    int board_studies_open;
+    Label *board_studies_status;
     Window *window;
     Combo *game_combo;
     Combo *players_combo;
@@ -10436,6 +10438,94 @@ static Panel *i_analysis_panel(App *app)
     return panel;
 }
 
+/* The study window owns its worker and cancels it before it closes. Keep
+ * this task alive independently of the solver task and never stop a solve
+ * through the study controls. */
+static uint32_t i_board_studies_main(App *app)
+{
+    char command[8192];
+    byte_t buffer[1024];
+    uint32_t size = 0u, code = 1u;
+    perror_t error = ekPOK;
+    Proc *proc;
+    const char *script = PE_STUDIO_BOARD_SCRIPT;
+    const char *python = getenv("PE_STUDIO_PYTHON");
+    unref(app);
+    if (!python || !*python)
+    {
+#if defined(__APPLE__)
+        python = "/usr/bin/python3";
+#else
+        python = "python3";
+#endif
+    }
+    /* bproc_exec accepts a command string. Refuse shell metacharacters in
+     * the build path before quoting it. */
+    if (strpbrk(script, "\"$`\\\n\r") != NULL ||
+        strpbrk(python, "\"$`\\\n\r") != NULL ||
+        snprintf(command, sizeof(command), "\"%s\" \"%s\"", python, script) >= (int)sizeof(command))
+        return code;
+    proc = bproc_exec(command, &error);
+    if (!proc)
+        return code;
+    while (bproc_read(proc, buffer, sizeof(buffer), &size, &error))
+        size = 0u;
+    code = bproc_wait(proc);
+    bproc_close(&proc);
+    return code;
+}
+
+static void i_board_studies_update(App *app)
+{
+    unref(app);
+}
+
+static void i_board_studies_end(App *app, const uint32_t code)
+{
+    app->board_studies_open = 0;
+    label_text(app->board_studies_status, code == 0u
+        ? "Study window closed."
+        : "Could not open study window. Check Python 3 and Tk availability.");
+}
+
+static void i_on_board_studies(App *app, Event *event)
+{
+    unref(event);
+    if (app->board_studies_open)
+        return;
+#if defined(_WIN32)
+    label_text(app->board_studies_status,
+               "Local study cancellation currently requires macOS or Linux.");
+#else
+    app->board_studies_open = 1;
+    label_text(app->board_studies_status, "Study window open.");
+    osapp_task(app, .25f, i_board_studies_main, i_board_studies_update,
+               i_board_studies_end, App);
+#endif
+}
+
+static Panel *i_board_studies_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout = layout_create(1, 3);
+    Label *title = label_create();
+    Button *open = button_push();
+    app->board_studies_status = label_create();
+    label_text(title, "Local board studies");
+    label_text(app->board_studies_status,
+               "Open the study window to preview, run or resume a local campaign.");
+    button_text(open, "Open board studies");
+    button_OnClick(open, listener(app, i_on_board_studies, App));
+    layout_label(layout, title, 0, 0);
+    layout_button(layout, open, 0, 1);
+    layout_label(layout, app->board_studies_status, 0, 2);
+    layout_vmargin(layout, 0, 8.0f);
+    layout_vmargin(layout, 1, 8.0f);
+    layout_margin(layout, 12.0f);
+    panel_layout(panel, layout);
+    return panel;
+}
+
 static App *i_create(void)
 {
     App *app = heap_new0(App);
@@ -10451,6 +10541,7 @@ static App *i_create(void)
     Layout *editor_layout = layout_create(1, 1);
     Layout *analysis_layout = layout_create(1, 1);
     Layout *icm_layout = layout_create(1, 1);
+    Layout *studies_layout = layout_create(1, 1);
     Tabs *tabs = tabs_create((gui_pos_t)ekTABS_TOP);
     Panel *pages = panel_create();
 
@@ -10480,17 +10571,20 @@ static App *i_create(void)
     tabs_add_elem(tabs, "TREE BUILDER", NULL);
     tabs_add_elem(tabs, "ANALYSIS", NULL);
     tabs_add_elem(tabs, "ICM", NULL);
+    tabs_add_elem(tabs, "BOARD STUDIES", NULL);
     tabs_OnSelect(tabs, listener(app, i_on_tab, App));
     layout_panel(setup_layout, setup, 0, 0);
     layout_panel(result_layout, result, 0, 0);
     layout_panel(editor_layout, editor, 0, 0);
     layout_panel(analysis_layout, analysis, 0, 0);
     layout_panel(icm_layout, icm, 0, 0);
+    layout_panel(studies_layout, i_board_studies_panel(app), 0, 0);
     panel_layout(pages, setup_layout);
     panel_layout(pages, result_layout);
     panel_layout(pages, editor_layout);
     panel_layout(pages, analysis_layout);
     panel_layout(pages, icm_layout);
+    panel_layout(pages, studies_layout);
     panel_visible_layout(pages, 0u);
     app->solve_mutex = bmutex_create();
     app->icm_matrix_mutex = bmutex_create();
@@ -10536,6 +10630,14 @@ static App *i_create(void)
 static void i_on_close(App *app, Event *event)
 {
     int icm_running = 0;
+    if (app->board_studies_open)
+    {
+        label_text(app->board_studies_status, "Close the board studies window first.");
+        tabs_selected(app->tabs, 5u);
+        panel_visible_layout(app->pages, 5u);
+        unref(event);
+        return;
+    }
     bmutex_lock(app->solve_mutex);
     if (app->solve_running)
     {
