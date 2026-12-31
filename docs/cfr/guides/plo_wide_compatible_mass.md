@@ -6,14 +6,17 @@ The opt-in HU operator `pe_blockers_compatible_sum_wide` sums each action's
 opponent reach over hands compatible with a hero and the board. It reuses the
 terminal sweep's subset index, with a separate allocation limit and a caller
 budget. Four to six hole cards are supported. Near cancellation, it recomputes
-the affected row with compensated direct legal-pair enumeration. The caller
+the affected row with compensated direct legal-pair enumeration over a compact
+list of positive, board-legal reaches. The threshold accounts for accumulation
+length. If the index total overflows, the direct path checks each requested row. The caller
 can explicitly select `pe_blockers_compatible_sum_pairwise` if the table
 exceeds its budget. Invalid widths, masks and nonfinite or negative reaches
 are rejected. This operator is not selected by the production solver.
 
 ## Measurements
 
-Apple M5 arm64, 16 GiB RAM, Release build, one run per row. The deterministic
+Historical exploratory measurements on Apple M5 arm64, 16 GiB RAM, Release
+build, one run per row. These single-run figures are not a repeatability test. The deterministic
 fixture draws hands from the 47 cards outside a fixed five-card board, with
 zero and skewed action weights. Ranges may contain duplicate hands. CPU seconds
 include allocation and index construction for the wide call. Query time
@@ -41,13 +44,14 @@ zero mass, action partitioning and budget rejection.
 
 ## Decision and limits
 
-For PLO5 and PLO6, the measured sparse reach operator is a candidate for
-further integration at 2,000–40,000 hands per side on this host. At 512,
+The historical measurements suggest further operator-level investigation for
+PLO5 and PLO6 at 2,000–40,000 hands per side on that host. At 512,
 PLO6 was slower than direct enumeration. Choose direct enumeration for small
-ranges or when the budget rejects the table. These are single-run results and
-do not establish a universal crossover.
+ranges or when the budget rejects the table. The historical data do not
+establish a universal crossover or end-to-end feasibility.
 
-The conservative table bound is the next power of two above twice
+The workspace now also includes a compact positive-reach array. The historical
+index figures below exclude that array. The conservative table bound is the next power of two above twice
 `opponent_hands * (2^holes - 1)` slots, each 16 bytes on the measured host.
 At 40,000 hands the table is 64 MiB for PLO5 and 128 MiB for PLO6.
 For a hypothetical two-player, three-action dense strategy plus one reach and
@@ -65,16 +69,18 @@ certification. The GPU decision remains governed by the existing phase C gate.
 
 ## Reproduce
 
-Build the Release test target `test_wide_blockers`, then run
+Build the Release targets `test_wide_blockers`, `test_wide_sweep` and
+`test_plo4_certification`, then run
 
 ```sh
 ctest --test-dir BUILD -R '^(test_wide_blockers|test_wide_sweep|test_plo4_certification)$' --output-on-failure
-for holes in 5 6; do
-  for size in 512 2000 10000 25000 40000; do
-    /usr/bin/time -l BUILD/tests/test_wide_blockers --bench "$holes" "$size"
-  done
-done
+python3 tools/benchmark_wide_blockers.py BUILD/tests/test_wide_blockers > wide-blockers-v1.json
 ```
 
-The benchmark prints JSON to stdout and fails if the oracle tolerance is
-exceeded. The `time -l` option is specific to macOS.
+The versioned report includes one warm-up and five fresh-process runs per
+cell, medians and ranges, the small fixture and #626 sizes. The deterministic
+seed, full-range stopping rule and double precision are fixed. Windows reports
+elapsed clock time and omits CPU breakdowns. Memory for the operator is
+reported as allocated workspace. Solve and BR memory and end-to-end time remain
+unmeasured. No solver feasibility decision is made without those measurements
+and an explicit end-to-end time budget.

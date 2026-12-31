@@ -77,6 +77,7 @@ static int check(unsigned holes, size_t n, size_t m, int bench)
     pair_time = (double)(end - middle) / CLOCKS_PER_SEC;
     for (i = 0; i < n; ++i)
     {
+        if (!isfinite(actual[i]) || !isfinite(expected[i])) failed = 1;
         double error = fabs(actual[i] - expected[i]);
         if (error > max_error) max_error = error;
         if (error > 1e-8 * (1.0 + fabs(expected[i]))) failed = 1;
@@ -88,12 +89,17 @@ static int check(unsigned holes, size_t n, size_t m, int bench)
                     ++compatible;
         }
     }
+#ifdef _WIN32
+    const char *clock_kind = "elapsed";
+#else
+    const char *clock_kind = "process_cpu";
+#endif
     if (bench)
-        printf("{\"holes\":%u,\"hero\":%zu,\"opp\":%zu,\"workspace_bytes\":%zu,"
-               "\"wide_cpu_s\":%.6f,\"pairwise_cpu_s\":%.6f,\"compatible_pairs\":%zu,"
+        printf("{\"clock_kind\":\"%s\",\"holes\":%u,\"hero\":%zu,\"opp\":%zu,\"workspace_bytes\":%zu,"
+               "\"wide_clock_s\":%.6f,\"pairwise_clock_s\":%.6f,\"compatible_pairs\":%zu,"
                "\"build_cpu_s\":%.6f,\"query_cpu_s\":%.6f,"
                "\"fallback_rows\":%zu,\"max_abs_error\":%.12g,\"pass\":%s}\n",
-               holes, n, m, bytes, wide_time, pair_time, compatible,
+               clock_kind, holes, n, m, bytes, wide_time, pair_time, compatible,
                stats.build_cpu_seconds, stats.query_cpu_seconds, stats.pairwise_rows,
                max_error, failed ? "false" : "true");
     free(hero); free(opp); free(reach); free(actual); free(expected);
@@ -131,7 +137,8 @@ int main(int argc, char **argv)
             failed = 1;
         else
             for (i = 0; i < 3; ++i)
-                if (fabs(p[i] - a[i] - b[i]) > 1e-12)
+                if (!isfinite(p[i]) || !isfinite(a[i]) || !isfinite(b[i]) ||
+                    fabs(p[i] - a[i] - b[i]) > 1e-12)
                     failed = 1;
     }
     {
@@ -147,6 +154,12 @@ int main(int argc, char **argv)
         if (pe_blockers_compatible_sum_wide(&hero, 1, opp, reach, 2, 0, bytes - 1,
                                              &out, NULL) != PE_SOLVER_ERR_BUDGET_EXCEEDED)
             failed = 1;
+        {
+            double large[2] = {1e308, 1e308};
+            if (pe_blockers_compatible_sum_wide(&hero, 1, opp, large, 2, 0, bytes,
+                                                &out, &stats) != PE_SOLVER_OK || out != 1e308)
+                failed = 1;
+        }
         reach[1] = -1;
         if (pe_blockers_compatible_sum_wide(&hero, 1, opp, reach, 2, 0, bytes,
                                             &out, NULL) != PE_SOLVER_ERR_INVALID_CONFIG)
