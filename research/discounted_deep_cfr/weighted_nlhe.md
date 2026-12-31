@@ -7,7 +7,7 @@ best responses omit zero-mass chance branches. The full-history index remains
 bounded by `--max-nodes` and is unsuitable for large trees.
 
 ```sh
-python research/discounted_deep_cfr/compare.py \
+python research/discounted_deep_cfr/compare_weighted.py \
   --fixture research/sequence_form/fixtures/weighted_nlhe_river_v1.json \
   --alpha 2.0 --iterations 10 --traversals 20 --seeds 1 2 3 \
   --train-steps 3 --value-steps 3 --average-steps 30 --batch-size 8 \
