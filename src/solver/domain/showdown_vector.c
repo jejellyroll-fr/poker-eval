@@ -3,11 +3,13 @@
  */
 
 #include <poker_eval/solver/pe_showdown.h>
+#include <poker_eval/solver/pe_blockers.h>
 
 #include "finite_double.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define PE_SHOWDOWN_DECK 52u
 #define PE_SHOWDOWN_HOLE_CARDS 4u
@@ -379,6 +381,128 @@ static double sweep_compatible_mass(const sweep_subsets_t *subsets,
     if (mass < 0.0 && mass > -1e-9 * (1.0 + subsets->total))
         mass = 0.0;
     return mass;
+}
+
+/* The terminal sweep retains its existing allocation limit. The opt-in
+   compatible-mass operator has a separate, caller-budgeted limit. */
+#define PE_BLOCKERS_WIDE_MAX_CAPACITY ((size_t)1u << 24)
+
+pe_solver_status_t pe_blockers_wide_workspace_bytes(size_t opp_n,
+                                                     unsigned hole_cards,
+                                                     size_t *out_bytes)
+{
+    size_t subsets, needed, capacity = 16u;
+
+    if (!out_bytes)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    *out_bytes = 0u;
+    if (!opp_n || hole_cards < 4u || hole_cards > 6u)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    subsets = ((size_t)1u << hole_cards) - 1u;
+    /* Check before multiplying and leave at least half the table empty. */
+    if (opp_n > PE_BLOCKERS_WIDE_MAX_CAPACITY / 2u / subsets)
+        return PE_SOLVER_ERR_BUDGET_EXCEEDED;
+    needed = opp_n * subsets * 2u;
+    while (capacity < needed)
+        capacity <<= 1u;
+    *out_bytes = capacity * sizeof(sweep_slot_t);
+    return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
+                                                  size_t hero_n,
+                                                  const mask_t *opp_masks,
+                                                  const double *opp_reach,
+                                                  size_t opp_n,
+                                                  mask_t dead,
+                                                  size_t max_workspace_bytes,
+                                                  double *out,
+                                                  pe_blockers_wide_stats_t *stats)
+{
+    sweep_subsets_t subsets = { NULL, 0u, 0.0 };
+    size_t bytes, i, fallbacks = 0u;
+    unsigned holes;
+    int cards[PE_SHOWDOWN_MAX_HOLE_CARDS];
+    double total = 0.0;
+    clock_t build_start = 0, query_start = 0, query_end = 0;
+    pe_solver_status_t status;
+
+    if (stats)
+        memset(stats, 0, sizeof(*stats));
+    if (!hero_masks || !opp_masks || !opp_reach || !out)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (!hero_n || !opp_n || !mask_is_valid(dead))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    holes = (unsigned)mask_card_count(hero_masks[0], cards,
+                                      PE_SHOWDOWN_MAX_HOLE_CARDS);
+    status = pe_blockers_wide_workspace_bytes(opp_n, holes, &bytes);
+    if (status != PE_SOLVER_OK)
+        return status;
+    if (bytes > max_workspace_bytes)
+        return PE_SOLVER_ERR_BUDGET_EXCEEDED;
+    for (i = 0u; i < hero_n; ++i)
+        if (!mask_is_valid(hero_masks[i]) ||
+            mask_card_count(hero_masks[i], cards, PE_SHOWDOWN_MAX_HOLE_CARDS) != (int)holes)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (i = 0u; i < opp_n; ++i)
+    {
+        if (!mask_is_valid(opp_masks[i]) ||
+            mask_card_count(opp_masks[i], cards, PE_SHOWDOWN_MAX_HOLE_CARDS) != (int)holes ||
+            opp_reach[i] < 0.0 || !pe_finite_double(opp_reach[i]))
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        if (!(opp_masks[i] & dead))
+        {
+            total += opp_reach[i];
+            if (!pe_finite_double(total))
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+        }
+    }
+    if (stats)
+        build_start = clock();
+    subsets.slots = (sweep_slot_t *)calloc(1u, bytes);
+    if (!subsets.slots)
+        return PE_SOLVER_ERR_OUT_OF_MEMORY;
+    subsets.capacity = bytes / sizeof(sweep_slot_t);
+    for (i = 0u; i < opp_n; ++i)
+        if (!(opp_masks[i] & dead) && opp_reach[i] != 0.0)
+            sweep_subsets_add(&subsets, opp_masks[i], opp_reach[i], holes);
+    if (stats)
+        query_start = clock();
+    for (i = 0u; i < hero_n; ++i)
+    {
+        double mass = sweep_compatible_mass(&subsets, hero_masks[i], dead, holes);
+        /* Subtracting nearly equal subset sums can erase small positive reach.
+           Recompute those rows with the compensated pairwise reference. */
+        if (!(hero_masks[i] & dead) && subsets.total > 0.0 &&
+            (mass <= 1e-10 * subsets.total || !pe_finite_double(mass)))
+        {
+            status = pe_blockers_compatible_sum_pairwise(hero_masks + i, 1u,
+                         opp_masks, opp_reach, opp_n, dead, out + i);
+            if (status != PE_SOLVER_OK)
+            {
+                sweep_subsets_free(&subsets);
+                return status;
+            }
+            ++fallbacks;
+        }
+        else
+            out[i] = mass;
+    }
+    if (stats)
+        query_end = clock();
+    sweep_subsets_free(&subsets);
+    if (stats)
+    {
+        stats->workspace_bytes = bytes;
+        stats->pairwise_rows = fallbacks;
+        if (build_start != (clock_t)-1 && query_start != (clock_t)-1 &&
+            query_end != (clock_t)-1)
+        {
+            stats->build_cpu_seconds = (double)(query_start - build_start) / CLOCKS_PER_SEC;
+            stats->query_cpu_seconds = (double)(query_end - query_start) / CLOCKS_PER_SEC;
+        }
+    }
+    return PE_SOLVER_OK;
 }
 
 static int sweep_hero_compare(const void *left, const void *right)
