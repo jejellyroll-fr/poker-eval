@@ -2,7 +2,7 @@
 
 import json
 import math
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tempfile
 import unittest
@@ -16,10 +16,10 @@ class NFSPIntegrationTest(unittest.TestCase):
             outputs = []
             for index in range(2):
                 output = Path(temporary) / str(index)
-                subprocess.run([sys.executable, str(script), "--episodes", "300", "--seed", "7",
-                                "--hidden-size", "16", "--batch-size", "8", "--learn-every", "8",
-                                "--buffer-capacity", "256", "--output", str(output)],
-                               check=True, capture_output=True, text=True)
+                command = [sys.executable, str(script), "--episodes", "300", "--seed", "7",
+                           "--hidden-size", "16", "--batch-size", "8", "--learn-every", "8",
+                           "--buffer-capacity", "256", "--output", str(output)]
+                subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
                 report = json.loads((output / "report.json").read_text())
                 self.assertTrue(report["checkpoint_policy_verified"])
                 self.assertFalse(report["checkpoint_resume_training"])
