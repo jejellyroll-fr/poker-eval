@@ -6,7 +6,9 @@ import os
 from pathlib import Path
 import platform
 import statistics
-import subprocess
+# Process execution is limited to explicit argument lists without a shell.
+# nosemgrep
+import subprocess  # nosec B404
 import sys
 import time
 
@@ -112,7 +114,10 @@ def campaign(cards, repeats):
                 command = [sys.executable, "-m", "research.abstraction_eval.quality_resources",
                            "--worker", str(size), mode]
                 start = time.perf_counter()
-                completed = subprocess.run(command, env=env, capture_output=True, text=True,
+                # The executable and module are fixed; sizes and modes are validated.
+                # nosemgrep
+                completed = subprocess.run(  # nosec B603
+                    command, env=env, capture_output=True, text=True,
                                            check=True, timeout=600)
                 wall = time.perf_counter() - start
                 row = json.loads(completed.stdout)

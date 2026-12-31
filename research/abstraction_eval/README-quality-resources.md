@@ -19,6 +19,10 @@ fixtures. Their matched speedups are therefore unavailable. The results
 apply to the finite synthetic single-bet river games. They do not establish
 full-range or multi-street quality, and host contention may affect timings.
 
+The recorded source hashes refer to the campaign source at revision
+`d3e4d53624b4aefa214b63d38d9cc98bd3a62d3d`. Subsequent changes annotate
+local subprocess calls for static analysis without changing execution.
+
 Reproduce from the repository root with NumPy installed and a new output path
 
 ```bash
