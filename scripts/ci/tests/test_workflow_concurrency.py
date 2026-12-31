@@ -33,9 +33,10 @@ WORKFLOWS_DIR = Path(__file__).resolve().parents[3] / ".github" / "workflows"
 # The workflows that produce the required checks on master.
 REQUIRED_CHECK_WORKFLOWS = ("ci.yml", "cmake.yml", "infra-sanitizers.yml")
 
-# They validate nothing: each inspects one completed run, serialised on that
-# run's id so it is not re-run twice. `check_workflow_run_consumers` covers them.
-WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml")
+# These consume completed runs. The macOS watchers serialize by run ID and
+# the master reporter serializes updates to one shared issue.
+WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml",
+            "master-failure-report.yml")
 
 # The only runs besides a pull request's that a newer one may cancel: a push to
 # these branches replaces the previous arm64 run, because that hosted pool is
@@ -604,6 +605,15 @@ def check_workflow_run_consumers(workflows):
         for watched in config["workflows"]:
             if watched not in names:
                 problems.append(f"{filename}: watches unknown workflow {watched!r}")
+            if filename == "master-failure-report.yml":
+                # All reports share one issue. Serialize them without replacing
+                # pending reports from other runs.
+                concurrency = document.get("concurrency", {})
+                if (concurrency.get("group") != "master-failure-report" or
+                        concurrency.get("queue") != "max" or
+                        concurrency.get("cancel-in-progress") is not False):
+                    problems.append(f"{filename}: reports must be serialized without replacement")
+                continue
             actions = Actions(workflows)
             actions.deliver(workflow_run(1, watched), only=filename)
             actions.deliver(workflow_run(2, watched), only=filename)
