@@ -3597,7 +3597,8 @@ if(DEFINED PE_WEEKLY_SANITIZER_TIMEOUT)
         endif()
     endforeach()
     # The instrumented PLO5 flop solve exceeded 3600 seconds in a local
-    # ASan/UBSan run. Give this test extra time without extending every test.
+    # ASan/UBSan run. This test gets twice PE_WEEKLY_SANITIZER_TIMEOUT,
+    # including when the cache value is overridden.
     if(TEST pe_preflop_tree_flop_resolves_with_mpf)
         math(EXPR _pe_preflop_timeout "${PE_WEEKLY_SANITIZER_TIMEOUT} * 2")
         set_property(TEST pe_preflop_tree_flop_resolves_with_mpf
