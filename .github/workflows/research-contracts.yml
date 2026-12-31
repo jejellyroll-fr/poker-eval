@@ -1,0 +1,53 @@
+name: Research contract tests
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/research-contracts.yml'
+      - 'scripts/ci/research_contracts.py'
+      - 'scripts/ci/tests/test_research_contracts.py'
+      - 'research/strategy_generalization/**'
+      - 'tests/test_prospective_*.py'
+      - 'tests/test_hybrid_*.py'
+      - 'tests/test_certify_hybrid_policy_discovery.py'
+      - 'tests/test_*minimax*.py'
+      - 'tests/test_v21_*.py'
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/research-contracts.yml'
+      - 'scripts/ci/research_contracts.py'
+      - 'scripts/ci/tests/test_research_contracts.py'
+      - 'research/strategy_generalization/**'
+      - 'tests/test_prospective_*.py'
+      - 'tests/test_hybrid_*.py'
+      - 'tests/test_certify_hybrid_policy_discovery.py'
+      - 'tests/test_*minimax*.py'
+      - 'tests/test_v21_*.py'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Research contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install test dependency
+        run: python3 -m pip install pytest==9.2.0
+      - name: Test inventory guard
+        run: python3 -m unittest scripts/ci/tests/test_research_contracts.py -v
+      - name: Run and verify research contracts
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: python3 scripts/ci/research_contracts.py
