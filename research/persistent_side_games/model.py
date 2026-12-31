@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import islice
 from typing import Callable
 
 VERSION = "pe-side-game/v1"
@@ -108,13 +109,28 @@ def apply_outcome(state, outcome, rules):
 
 
 def distribution(outcomes):
-    outcomes = tuple(outcomes)
+    outcomes = tuple(islice(outcomes, 17))
     if not 1 <= len(outcomes) <= 16 or any(
             not isinstance(o.probability, Fraction) or o.probability <= 0 for o in outcomes):
         raise ValueError("expected 1 to 16 positive rational probabilities")
     if sum(o.probability for o in outcomes) != 1:
         raise ValueError("probabilities must sum to one")
     return outcomes
+
+
+@dataclass(frozen=True)
+class WinnerPlayerPolicy:
+    """Public deterministic policy with a verifiable specification."""
+    winner_player: int
+
+    def specification(self):
+        return {"schema": "pe-side-game-winner-policy/v1", "winner_player": self.winner_player}
+
+    def __call__(self, state, remaining):
+        if type(self.winner_player) is not int or self.winner_player not in state.seats:
+            raise ValueError("policy winner must be seated")
+        return (Outcome((state.seats.index(self.winner_player),),
+                        (Fraction(0),) * len(state.seats), Fraction(1)),)
 
 
 def evaluate(state: State, rules: Rules, horizon: int,

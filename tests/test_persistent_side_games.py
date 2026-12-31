@@ -2,13 +2,16 @@
 
 import itertools
 import json
+import tempfile
 import unittest
 from fractions import Fraction as F
 from pathlib import Path
 
-from research.persistent_side_games.adapter import build_port, context_identity
+from research.persistent_side_games.adapter import build_port, context_identity, classify_compatibility
+from research.persistent_side_games.__main__ import load_fixture
 from research.persistent_side_games.model import (
-    Outcome, Rules, State, apply_outcome, change_membership, evaluate, settle,
+    Outcome, Rules, State, WinnerPlayerPolicy, apply_outcome, change_membership, distribution,
+    evaluate, settle,
 )
 
 FIXTURE = Path(__file__).resolve().parents[1] / (
@@ -131,6 +134,67 @@ class SideGameTests(unittest.TestCase):
             State(3, (0, 0, 1))
         with self.assertRaises(ValueError):
             context_identity({})
+
+    def test_bounded_lazy_distribution(self):
+        state, _, actions, _, _ = fixture()
+        def outcomes():
+            for i in range(17):
+                yield actions["take_chip"][0]
+            self.fail("consumed beyond the first excess outcome")
+        with self.assertRaises(ValueError):
+            distribution(outcomes())
+
+    def test_context_and_policy_identity(self):
+        state, rules, actions, _, _ = fixture()
+        def report(policy, **parts):
+            return build_port(state, rules, actions, policy, 1, "same-label",
+                              context_parts=parts)[2]
+        base = report(WinnerPlayerPolicy(1), rake=0, ordered_history=["check"])
+        other_policy = report(WinnerPlayerPolicy(2), rake=0, ordered_history=["check"])
+        self.assertNotEqual(base["context"]["hashes"]["frozen_policy"],
+                            other_policy["context"]["hashes"]["frozen_policy"])
+        for role, value in (("rake", 2), ("ordered_history", ["bet"]),
+                            ("pot_commitments_stacks", [20, 50]), ("canonical_game", "other"),
+                            ("payoff", "other"), ("seat_state", [2, 1, 0])):
+            parts = {"rake": 0, "ordered_history": ["check"], role: value}
+            changed = report(WinnerPlayerPolicy(1), **parts)
+            self.assertNotEqual(base["context"]["hashes"][role], changed["context"]["hashes"][role])
+            self.assertEqual(classify_compatibility(base["context"], changed["context"]), "incompatible")
+        self.assertEqual(classify_compatibility(base["context"], base["context"]), "exact")
+        self.assertEqual(classify_compatibility(base["context"], {}), "unknown")
+        from research.strategic_constraints.constrained_equilibrium import canonical_digest
+        mapping = {"source": canonical_digest(base["context"]),
+                   "target": canonical_digest(other_policy["context"]), "description": "declared mapping"}
+        self.assertEqual(classify_compatibility(base["context"], other_policy["context"], mapping=mapping),
+                         "mapped")
+        self.assertEqual(base["policy_provenance"], "verified_specification")
+        self.assertEqual(report(fixture()[3])["policy_provenance"], "caller_declared")
+        self.assertEqual(base["actions"]["take_chip"][0]["probability"], "1")
+
+    def test_native_conversion_limits(self):
+        state, rules, actions, policy, metadata = fixture()
+        original = actions["take_chip"][0]
+        tiny = F(1, 10**400)
+        for changed, expected in (
+            ((Outcome(original.winners, original.chips, tiny),
+              Outcome(original.winners, original.chips, 1-tiny)), "probability"),
+            ((Outcome(original.winners, (F(10**400), F(0), F(0)), F(1)),), "payoff"),
+        ):
+            with self.assertRaisesRegex(ValueError, "test outcome 0: " + expected):
+                build_port(state, rules, {"test": changed}, policy, 0, metadata["id"])
+
+    def test_cli_loader_preserves_decimal_tokens(self):
+        raw = json.loads(FIXTURE.read_text())
+        raw["actions"]["decimal"] = [
+            {"winners": [0], "chips": [0.1, -0.1, 0], "probability": 0.1},
+            {"winners": [1], "chips": [0, 0, 0], "probability": 0.9}]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(json.dumps(raw))
+            state, rules, actions, policy, metadata = load_fixture(path)
+        self.assertEqual(actions["decimal"][0].probability, F(1, 10))
+        self.assertEqual(actions["decimal"][0].chips[0], F(1, 10))
+        build_port(state, rules, actions, policy, 0, metadata["id"])
 
 
 if __name__ == "__main__":
