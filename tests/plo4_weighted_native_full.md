@@ -61,6 +61,12 @@ river lock rejects mass on a blocked hand and emits no locked regrets.
 This is a traversal smoke test, with no convergence claim. It excludes
 raises on earlier streets, short all-ins and further raises.
 
+The `--all-street-raise-smoke` mode enables one full pot raise per street
+when effective stacks permit. Matched all-ins run out the remaining public
+cards without further decisions. The test checks raise updates on all three
+streets and the locked river policy during a full native flop iteration.
+Short all-in raises and further raises remain outside this abstraction.
+
 This path does not certify other backends, unrestricted raise rights, periodic relocking
 or aggregate constraints.
 
