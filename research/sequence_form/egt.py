@@ -24,66 +24,8 @@ from research.common.fixture import load_game
 
 from mirror_prox import _project, _saddle_gap, _uniform_realization
 from solve import SequenceFormOracle, _ProfilePolicy, _json_default
-
-
-def _eg_step(oracle, payoff, flow0, rhs0, flow1, rhs1, iterations, tolerance):
-    """Run basic alternating-shrink EGT with Euclidean realization-plan prox."""
-    uniform0 = _uniform_realization(oracle, 0)
-    uniform1 = _uniform_realization(oracle, 1)
-    x_center = _project(np.zeros_like(uniform0), flow0, rhs0, uniform0,
-                        tolerance)
-    y_center = _project(np.zeros_like(uniform1), flow1, rhs1, uniform1,
-                        tolerance)
-    operator_norm = float(np.linalg.norm(payoff, ord=2))
-    if not math.isfinite(operator_norm):
-        raise ValueError("payoff operator norm is not finite")
-    if operator_norm <= 0.0:
-        return x_center, y_center, operator_norm, 2
-
-    # Euclidean prox has strong-convexity modulus 1 in the Euclidean norm.
-    mu_x = operator_norm
-    mu_y = operator_norm
-    x = x_center
-    # EGT minimizes -x^T A y over player 0's plan and maximizes it over
-    # player 1's plan, matching player 0's maximin convention for A.
-    y = _project(-(payoff.T @ x_center) / mu_y, flow1, rhs1, y_center,
-                 tolerance)
-    x = _project(x_center + (payoff @ y) / mu_x, flow0, rhs0, x_center,
-                 tolerance)
-
-    projections = 4
-    for iteration in range(iterations):
-        tau = 2.0 / (iteration + 3.0)
-        if iteration % 2 == 0:
-            # Reduce the minimizer's smoothing parameter while preserving the
-            # excessive-gap invariant for exact Euclidean prox operations.
-            x_dot = _project((payoff @ y) / mu_x, flow0, rhs0, x, tolerance)
-            x_hat = (1.0 - tau) * x + tau * x_dot
-            y_hat = _project(-(payoff.T @ x_hat) / mu_y, flow1, rhs1, y,
-                             tolerance)
-            x_tilde = _project(
-                x_dot + (tau / ((1.0 - tau) * mu_x)) * (payoff @ y_hat),
-                flow0, rhs0, x_dot, tolerance)
-            y = (1.0 - tau) * y + tau * y_hat
-            x = (1.0 - tau) * x + tau * x_tilde
-            mu_x *= 1.0 - tau
-        else:
-            # Reduce the maximizer's smoothing parameter.
-            y_dot = _project(-(payoff.T @ x) / mu_y, flow1, rhs1, y,
-                             tolerance)
-            y_hat = (1.0 - tau) * y + tau * y_dot
-            x_hat = _project((payoff @ y_hat) / mu_x, flow0, rhs0, x,
-                             tolerance)
-            y_tilde = _project(
-                y_dot - (tau / ((1.0 - tau) * mu_y)) * (payoff.T @ x_hat),
-                flow1, rhs1, y_dot, tolerance)
-            x = (1.0 - tau) * x + tau * x_hat
-            y = (1.0 - tau) * y + tau * y_tilde
-            mu_y *= 1.0 - tau
-        projections += 3
-        if not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
-            raise RuntimeError("EGT produced a non-finite realization plan")
-    return x, y, operator_norm, projections
+from run_first_order import run as run_first_order
+from first_order_metrics import environment
 
 
 def main():
@@ -96,6 +38,8 @@ def main():
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument("--projection-tolerance", type=float, default=1e-10)
+    parser.add_argument("--resume", help="Resume a compatible checkpoint")
+    parser.add_argument("--checkpoint", help="Write a checkpoint after the requested additional iterations")
     parser.add_argument("--output", default="/output/egt.json")
     args = parser.parse_args()
     if min(args.iterations, args.max_nodes, args.max_sequences,
@@ -110,18 +54,27 @@ def main():
                                 args.max_matrix_cells, args.max_dense_cells)
     started = time.perf_counter()
     reference = oracle.solve()
+    reference_seconds = time.perf_counter() - started
     flow0, rhs0, infos0 = oracle._flow_matrix(0)
     flow1, rhs1, infos1 = oracle._flow_matrix(1)
     payoff = oracle._payoff_matrix()
-    x, y, operator_norm, projections = _eg_step(
-        oracle, payoff, flow0, rhs0, flow1, rhs1, args.iterations,
-        args.projection_tolerance)
+    solve_started = time.perf_counter()
+    (x, y), state = run_first_order(
+        "egt", payoff, flow0, rhs0, flow1, rhs1,
+        _uniform_realization(oracle, 0), _uniform_realization(oracle, 1),
+        _project, args.projection_tolerance, args.iterations, str(game),
+        args.resume, args.checkpoint)
+    operator_norm = state["norm"]
+    projections = 2 if not operator_norm else 4 + 3 * state["iteration"]
+    solve_seconds = time.perf_counter() - solve_started
+    br_started = time.perf_counter()
     lower, upper, saddle_gap = _saddle_gap(payoff, flow0, rhs0, flow1, rhs1,
                                            x, y)
     strategies = [oracle._behavior_strategy(0, x, infos0),
                   oracle._behavior_strategy(1, y, infos1)]
     profile = _ProfilePolicy(game, strategies)
     br_exploitability = float(exploitability.exploitability(game, profile))
+    br_seconds = time.perf_counter() - br_started
     elapsed = time.perf_counter() - started
 
     # Any realization plan has coordinates in [0, 1]. Since each projected
@@ -131,28 +84,25 @@ def main():
     diameter1 = 0.5 * len(y)
     theoretical_bound_exact_prox = (
         4.0 * operator_norm * math.sqrt(diameter0 * diameter1) /
-        args.iterations
+        state["iteration"]
     )
     report = {
         "algorithm": "nesterov_egt_sequence_form_euclidean_prox",
-        "reference": "Hoda, Gilpin, and Pena (2010), basic alternating-shrink EGT",
+        "reference": "Hoda, Gilpin, Pena, and Sandholm (2010), basic alternating-shrink EGT",
         "game": game.get_type().short_name,
         "fixture": fixture,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
-        "iterations": args.iterations,
+        "iterations": state["iteration"],
+        "checkpoint_identity": state["identity"],
+        "environment": environment(),
+        "timing_seconds": {"reference_lp": reference_seconds, "additional_solve": solve_seconds, "br": br_seconds},
+        "algorithm_matrix_vector_products": 2 + 3 * state["iteration"] if operator_norm else 0,
         "precision": "float64",
         "prox": "Euclidean projection onto realization-plan flow polytopes by SLSQP",
         "prox_strong_convexity_euclidean": 1.0,
         "payoff_operator_spectral_norm": operator_norm,
         "initial_smoothing_parameters": [operator_norm, operator_norm],
-        "final_smoothing_parameters": [
-            operator_norm * math.prod(1.0 - 2.0 / (k + 3.0)
-                                      for k in range(args.iterations)
-                                      if k % 2 == 0),
-            operator_norm * math.prod(1.0 - 2.0 / (k + 3.0)
-                                      for k in range(args.iterations)
-                                      if k % 2 == 1),
-        ],
+        "final_smoothing_parameters": [state["mu_x"], state["mu_y"]],
         "prox_projection_calls": projections,
         "projection_tolerance": args.projection_tolerance,
         "saddle_gap_lower_value": lower,

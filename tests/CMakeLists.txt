@@ -1032,6 +1032,8 @@ set_tests_properties(test_br_sampling PROPERTIES LABELS "solver;sampling;best-re
 # On Kuhn poker, whose exact gap is 3/8, the historical one-rollout estimator
 # stays far above it however many trajectories it is given, while the default
 # confidence-guided configuration tracks it.
+add_poker_test(test_lcfr_kuhn_reference)
+set_tests_properties(test_lcfr_kuhn_reference PROPERTIES LABELS "solver;research;issue350" TIMEOUT 60)
 add_poker_test(test_br_default_bias)
 set_tests_properties(test_br_default_bias PROPERTIES LABELS "solver;sampling;best-response;iss274" TIMEOUT 60)
 # Issue #271: the priority layer driving the sampled BR's per-decision cap.

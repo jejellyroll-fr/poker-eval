@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 
 from solve import SequenceFormOracle, _ProfilePolicy, _json_default
+from run_first_order import run as run_first_order
+from first_order_metrics import environment
 
 
 def _project(point, flow, rhs, initial, tolerance):
@@ -79,6 +81,8 @@ def main():
     parser.add_argument("--max-matrix-cells", type=int, default=10000000)
     parser.add_argument("--max-dense-cells", type=int, default=10000000)
     parser.add_argument("--projection-tolerance", type=float, default=1e-10)
+    parser.add_argument("--resume", help="Resume a compatible checkpoint")
+    parser.add_argument("--checkpoint", help="Write a checkpoint after the requested additional iterations")
     parser.add_argument("--output", default="/output/mirror-prox.json")
     args = parser.parse_args()
     if min(args.iterations, args.max_nodes, args.max_sequences,
@@ -93,37 +97,29 @@ def main():
                                 args.max_matrix_cells, args.max_dense_cells)
     started = time.perf_counter()
     reference = oracle.solve()
+    reference_seconds = time.perf_counter() - started
     flow0, rhs0, infos0 = oracle._flow_matrix(0)
     flow1, rhs1, infos1 = oracle._flow_matrix(1)
     payoff = oracle._payoff_matrix()
-    x = _uniform_realization(oracle, 0)
-    y = _uniform_realization(oracle, 1)
-    # The Frobenius norm is a cheap certified upper bound on the spectral
-    # norm and therefore on the bilinear operator's Lipschitz constant.
-    lipschitz = float(np.linalg.norm(payoff, ord="fro"))
-    step_size = 0.5 / lipschitz if lipschitz > 0 else 1.0
-    average_x = np.zeros_like(x)
-    average_y = np.zeros_like(y)
+    uniform0 = _uniform_realization(oracle, 0)
+    uniform1 = _uniform_realization(oracle, 1)
+    solve_started = time.perf_counter()
+    (average_x, average_y), state = run_first_order(
+        "mirror_prox", payoff, flow0, rhs0, flow1, rhs1, uniform0, uniform1,
+        _project, args.projection_tolerance, args.iterations, str(game),
+        args.resume, args.checkpoint)
+    lipschitz = state["norm"]
+    step_size = 0.5 / lipschitz if lipschitz else 1.0
 
-    for _ in range(args.iterations):
-        mid_x = _project(x + step_size * (payoff @ y), flow0, rhs0,
-                         x, args.projection_tolerance)
-        mid_y = _project(y - step_size * (payoff.T @ x), flow1, rhs1,
-                         y, args.projection_tolerance)
-        next_x = _project(x + step_size * (payoff @ mid_y), flow0, rhs0,
-                          mid_x, args.projection_tolerance)
-        next_y = _project(y - step_size * (payoff.T @ mid_x), flow1, rhs1,
-                          mid_y, args.projection_tolerance)
-        average_x += mid_x / args.iterations
-        average_y += mid_y / args.iterations
-        x, y = next_x, next_y
-
+    solve_seconds = time.perf_counter() - solve_started
+    br_started = time.perf_counter()
     _, _, saddle_gap = _saddle_gap(payoff, flow0, rhs0, flow1, rhs1,
                                    average_x, average_y)
     strategies = [oracle._behavior_strategy(0, average_x, infos0),
                   oracle._behavior_strategy(1, average_y, infos1)]
     profile = _ProfilePolicy(game, strategies)
     br_exploitability = float(exploitability.exploitability(game, profile))
+    br_seconds = time.perf_counter() - br_started
     elapsed = time.perf_counter() - started
     report = {
         "algorithm": "euclidean_mirror_prox_sequence_form",
@@ -131,7 +127,11 @@ def main():
         "game": game.get_type().short_name,
         "fixture": fixture,
         "scope": "finite two-player sequential zero-sum perfect-recall game",
-        "iterations": args.iterations,
+        "iterations": state["iteration"],
+        "checkpoint_identity": state["identity"],
+        "environment": environment(),
+        "timing_seconds": {"reference_lp": reference_seconds, "additional_solve": solve_seconds, "br": br_seconds},
+        "algorithm_matrix_vector_products": 4 * state["iteration"],
         "step_size": step_size,
         "operator_lipschitz_upper_bound": lipschitz,
         "projection": "Euclidean projection onto realization-plan flow polytope via SLSQP",
