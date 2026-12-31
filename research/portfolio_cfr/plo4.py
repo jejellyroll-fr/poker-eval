@@ -28,7 +28,7 @@ def identity(game):
 
 class Campaign:
     def __init__(self, game, mode, horizon):
-        if mode not in MODES or type(horizon) is not int or horizon < 1:
+        if mode not in MODES + ("portfolio_hs15",) or type(horizon) is not int or horizon < 1:
             raise ValueError("invalid mode or horizon")
         self.game, self.mode, self.horizon = game, mode, horizon
         self.n = game["hands"]
