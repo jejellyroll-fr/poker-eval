@@ -12,7 +12,10 @@ def sha256(value):
 
 
 def finite_number(value):
-    return type(value) in (float, int) and math.isfinite(value)
+    try:
+        return type(value) in (float, int) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def features(observation):
@@ -37,7 +40,7 @@ def decide(observation, current_snapshot, candidates, prediction, resolve, reque
     and native resolver binding remain the responsibility of the caller.
     """
     def result(action, reason, plan=None):
-        return {"action": action, "reason": reason, "plan": plan,
+        return {"schema": "pe-rlcd-decision/v1", "action": action, "reason": reason, "plan": plan,
                 "snapshot_sha256": observation.get("snapshot_sha256") if isinstance(observation, dict) else None}
 
     try:
@@ -54,9 +57,9 @@ def decide(observation, current_snapshot, candidates, prediction, resolve, reque
             return None
         try:
             plan = resolve(action)
-        except (ValueError, RuntimeError):
+        except Exception:  # A resolver failure must leave the guard closed.
             return None
-        if not isinstance(plan, dict) or plan.get("action") != action or plan.get("eligible") is not True:
+        if not isinstance(plan, dict) or plan.get("action") != action or plan.get("eligible") is not True or plan.get("snapshot_sha256") != current_snapshot:
             return None
         cost, ram = plan.get("seconds"), plan.get("memory_bytes")
         if not finite_number(cost) or not finite_number(ram) or cost < 0 or ram < 0 or cost > seconds or ram > memory:
@@ -79,6 +82,8 @@ def decide(observation, current_snapshot, candidates, prediction, resolve, reque
         return fallback("stale_prediction")
     if prediction.get("applicable") is not True:
         return fallback("out_of_distribution")
+    if not sha256(prediction.get("calibration_sha256")):
+        return fallback("uncalibrated_model")
     scores = prediction.get("success_probabilities")
     if not isinstance(scores, dict) or not scores or any(
         action not in ACTIONS or not finite_number(prob) or not 0 <= prob <= 1

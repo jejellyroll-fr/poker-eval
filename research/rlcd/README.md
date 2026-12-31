@@ -55,7 +55,9 @@ A separate normal-form evaluator checks the serialized frozen policy by
 enumerating pure responses. Unit tests also compare that evaluator with
 the existing exhaustive reference.
 
-The time horizon covers traversal only. The runner records full process and
+The adapter and verifier require the pinned Kuhn manifest identity. Each run
+starts a fresh process with a warm filesystem cache designation. The time
+horizon covers traversal only. The runner records full process and
 verification wall time and solver peak RSS separately. A run that exceeds the
 declared RSS budget is ineligible for a success label. This is a post-run
 measurement and does not enforce an OS memory limit. The collector randomizes
@@ -69,7 +71,9 @@ The pilot label is at least 10% lower verified exploitability for the
 candidate than CFR at the same traversal horizon. Target attainment at 0.05
 is recorded separately. This label does not measure time-to-target or
 end-to-end improvement. An unavailable verifier is unknown quality. The
-features are limited to player count, information-set count, time horizon and
+decision records include a schema version. The guard checks the resolved plan
+snapshot and abstains when calibration evidence is missing. The features are
+limited to player count, information-set count, time horizon and
 memory budget. Hashes and future outcomes never enter the feature vector.
 
 ## Measured pilot
@@ -111,3 +115,9 @@ median time-to-target or 25% lower peak memory at matched independently
 verified quality, without reduced attainment or budget breaches. Model
 overhead must be at most 5% of wall time. An insufficient sample is
 inconclusive. No production integration is authorized by this pilot.
+
+## Research decision
+
+No production integration is authorized. The pilot has insufficient game diversity
+to establish calibration or a learned-policy advantage. Continue only with
+independently verified grouped data and the preregistered M4 gates above.
