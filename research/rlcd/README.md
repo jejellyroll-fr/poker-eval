@@ -189,3 +189,32 @@ more than 5% of the horizon are recorded as unknown. The loader retains
 unknown reasons and rejects mismatched evidence. Historical reports remain
 unchanged. Regenerate command specs to use the portable runner placeholders
 {python}, {repo_root} and {game_manifest}.
+
+## Proper-score objective ablation
+
+`objective_ablation` compares a supervised Brier-loss MLP with two estimators
+of a Gaussian-logit exploration objective. All use the same 64-by-64 tanh
+network, initialization, minibatch order, Adam budget and grouped splits.
+The pathwise estimator differentiates the squared error of the sampled
+probability. The policy-gradient estimator multiplies that same loss by the
+Gaussian log-density derivative, subtracting a sample-independent baseline.
+Both estimate the gradient of the expected sampled Brier loss. The deployed
+probability for evaluation is the sigmoid of the mean logit. Exploration
+can therefore change calibration. This is an RLCD-inspired contextual
+experiment and does not implement a sequential solver policy.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m \
+  research.rlcd.objective_ablation --synthetic --output /tmp/ablation.json
+python3 -m unittest research.rlcd.test_objective_ablation -v
+```
+
+Use `--manifest corpus-list.json` to evaluate verified solver observations.
+The existing grouped split and class-diversity checks apply. The report
+contains raw and separately sigmoid-calibrated test metrics, per-family
+results and timings for three seeds. The checked-in synthetic report only
+demonstrates the mechanics. The test compares the expected policy gradient
+with the pathwise gradient and a finite difference by Gaussian quadrature.
+The current verified pilot lacks sufficient independent groups for a real
+ablation. No decision utility, speedup or production benefit is established.
+
