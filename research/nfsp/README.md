@@ -14,6 +14,26 @@ For a local environment with the pinned research dependencies installed, run `py
 
 The upstream method is described by [Heinrich and Silver](https://arxiv.org/abs/1603.01121). OpenSpiel is distributed under Apache-2.0. This baseline does not establish convergence or PLO performance. Single Deep CFR and held-out cost comparisons remain separate work under #353.
 
+## Weighted NLHE fixture
+
+The runner also accepts the sequence-form weighted NLHE manifests. OpenSpiel
+1.2 needs an ACPC-enabled native build for `universal_poker`. The stock Docker
+image does not include that build. With the research dependencies installed
+locally, build and run it as follows.
+
+```sh
+PYTHON_EXECUTABLE="$(command -v python3)" sh research/sequence_form/build_open_spiel_acpc.sh /tmp/open-spiel-acpc
+PYTHONPATH=/tmp/open-spiel-acpc/python python3 research/nfsp/reproduce.py \
+  --fixture research/sequence_form/fixtures/weighted_nlhe_river_v1.json \
+  --episodes 100 --batch-size 8 --learn-every 8 --hidden-size 16 --output /tmp/nfsp-nlhe
+```
+
+The chance sampler caches positive outcomes by history. This avoids repeatedly
+materializing the large zero-mass action list returned by `universal_poker`.
+Exact evaluation uses Python best responses over the same positive-mass tree.
+The bounded river smoke run verifies the checkpoint and export. Its 100
+episodes are insufficient for a convergence or generalization claim.
+
 ## Local Kuhn smoke comparison
 
 On Apple M5 arm64, OpenSpiel 1.2, PyTorch 2.7.1 and NumPy 1.26.4, three CPU runs used 10,000 episodes each. These local runs used a newer PyTorch than the pinned Docker image. The Docker image still needs its own validation.
