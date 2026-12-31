@@ -29,6 +29,8 @@ def main():
     parser.add_argument("--iterations", type=int, default=10)
     parser.add_argument("--traversals", type=int, default=20)
     parser.add_argument("--alpha", type=float, default=2.0, help="shared discount exponent for both variants")
+    parser.add_argument("--epsilon", type=float, default=0.2)
+    parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform")
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -46,6 +48,7 @@ def main():
                     command = [sys.executable, str(runner), "--game", game, "--variant", variant,
                                "--baseline", baseline, "--iterations", str(args.iterations),
                                "--traversals", str(args.traversals), "--alpha", str(args.alpha),
+                               "--epsilon", str(args.epsilon), "--regret-fallback", args.regret_fallback,
                                "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
@@ -59,7 +62,8 @@ def main():
                                     "policy_sha256": policy_hash, **{k: report[k] for k in keys}})
                     (args.output / "summary.json").write_text(json.dumps({
                         "iterations": args.iterations, "traversals": args.traversals,
-                        "seeds": args.seeds, "alpha": args.alpha, "environment": environment, "runs": results},
+                        "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,
+                        "regret_fallback": args.regret_fallback, "environment": environment, "runs": results},
                         indent=2, sort_keys=True) + "\n")
     for game in games:
         for variant in ("discounted", "predictive"):

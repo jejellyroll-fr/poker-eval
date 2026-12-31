@@ -64,6 +64,43 @@ python research/discounted_deep_cfr/audit_exports.py --results /tmp/discounted-m
 python -m unittest research.discounted_deep_cfr.test_audit_exports
 ```
 
+### Regret matching fallback
+
+The paper's Table 2 enables argmax fallback. The runner also supports
+`--regret-fallback argmax` to select the largest raw advantage when all
+advantages are nonpositive. Ties use the first legal action in the supplied
+order. The default remains `uniform` for compatibility with the earlier
+snapshots. Use `--epsilon 0.6` for the paper's exploration coefficient.
+The paper uses alpha 2 for discounted and 2.3 for predictive; a shared alpha
+isolates prediction in the matched comparison. Network training and budgets
+still differ from the paper.
+
+The paired [uniform](results/uniform-control-eps06-v1.json) and
+[argmax](results/argmax-eps06-v1.json) experiments hold epsilon at 0.6,
+alpha at 2, and use the same four seeds and 20 × 40 training budget.
+Independent LP audits cover all 96 policies
+([uniform](results/uniform-control-eps06-audit-v1.json),
+[argmax](results/argmax-eps06-audit-v1.json)). The largest absolute
+exploitability discrepancy was 1.06e-7.
+
+The entries below are median normalized exploitability, shown as
+uniform / argmax. Lower is better.
+
+| Game | Discounted learned | Discounted zero | Predictive learned | Predictive zero |
+| --- | ---: | ---: | ---: | ---: |
+| Kuhn | 0.11116 / 0.11534 | 0.14001 / 0.12644 | 0.11859 / 0.11914 | 0.12452 / 0.09129 |
+| Leduc | 0.22391 / 0.15675 | 0.17839 / 0.14767 | 0.18068 / 0.15211 | 0.16701 / 0.17149 |
+| Liar's Dice | 0.43274 / 0.46186 | 0.45188 / 0.51469 | 0.50313 / 0.52649 | 0.41901 / 0.47958 |
+
+These short runs show mixed effects across games. Four seeds do not establish
+statistical significance or a production recommendation.
+
+```sh
+python research/discounted_deep_cfr/compare.py --output /tmp/argmax \
+  --alpha 2 --epsilon 0.6 --regret-fallback argmax --iterations 20 --traversals 40
+python research/discounted_deep_cfr/audit_exports.py --results /tmp/argmax
+```
+
 ## Historical local smoke comparison, 31 December 2026
 
 The snapshot below predates the sampling-reach correction. Its exported

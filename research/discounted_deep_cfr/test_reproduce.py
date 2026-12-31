@@ -33,8 +33,12 @@ class DiscountedRunnerTests(unittest.TestCase):
                                "--batch-size", "4", "--output", str(output)]
                     if baseline == "learned":
                         command.append("--variance-check")
+                    if variant == "predictive":
+                        command.extend(["--regret-fallback", "argmax"])
                     subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
                     report = json.loads((output / "report.json").read_text())
+                    self.assertEqual(report["config"]["regret_fallback"],
+                                     "argmax" if variant == "predictive" else "uniform")
                     self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])
                     self.assertEqual(report["variance_reduction"], baseline == "learned")
