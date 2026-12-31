@@ -703,7 +703,7 @@ static int selector_manifest(void)
     config.stacks[0] = config.stacks[1] = 200.0;
     config.raise_cap = 2u;
     if (pe_plo4_weighted_range_parse("AsAhKdQd:2", board, &ranges[0]) ||
-        pe_plo4_weighted_range_parse("KhQhJhTh:1", board, &ranges[1])) goto done;
+        pe_plo4_weighted_range_parse("KhQhJhTh:1,AcAd7c6c:0.5,2c3c5c7c:0", board, &ranges[1])) goto done;
     if (pe_plo4_river_tree_build(&config, &tree)) goto done;
     result = pe_plo4_river_tree_manifest_write(stdout, &tree, ranges, board) != 0;
     pe_plo4_river_tree_free(&tree);
