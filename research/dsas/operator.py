@@ -24,6 +24,9 @@ def subsets(mask):
             break
         s = (s-1) & mask
 
+def finite_number(x):
+    return type(x) in (int, Fraction) or (type(x) is float and math.isfinite(x))
+
 def validate(ranges, board):
     if type(board) is not int or board < 0 or len(ranges) != 3:
         raise ValueError("three ranges and a nonnegative board mask required")
@@ -38,14 +41,14 @@ def validate(ranges, board):
                 width = h.mask.bit_count()
             if h.mask.bit_count() != width or width > 6 or h.mask in seen:
                 raise ValueError("inconsistent width or duplicate hand")
-            if not isinstance(h.weight, (int, float, Fraction)) or not math.isfinite(h.weight) or h.weight < 0:
+            if not finite_number(h.weight) or h.weight < 0:
                 raise ValueError("invalid weight")
             rank = h.rank if isinstance(h.rank, tuple) else (h.rank,)
             kind = isinstance(h.rank, tuple)
             if rank_kind is None:
                 rank_kind = kind
             if kind != rank_kind or not rank or any(
-                    not isinstance(x, (int, float, Fraction)) or not math.isfinite(x)
+                    not finite_number(x)
                     for x in rank):
                 raise ValueError("invalid or inconsistent rank")
             seen.add(h.mask)
@@ -67,9 +70,10 @@ def moments(hands, hero, cap):
             if subset not in result:
                 if len(result) >= cap:
                     raise SupportLimit("moment support exceeds cap")
-                result[subset] = [0, 0, 0]
-            result[subset][category] += hand.weight
-    return result
+                result[subset] = [[], [], []]
+            result[subset][category].append(hand.weight)
+    return {key: [math.fsum(cell) if any(type(x) is float for x in cell) else sum(cell)
+                  for cell in row] for key, row in result.items()}
 
 def sparse(ranges, board=0, pot=1, invested=0, cap=1000000, diagnostics=None):
     """Return mass, hero share mass and net utility mass for each hero.
@@ -84,8 +88,14 @@ def sparse(ranges, board=0, pot=1, invested=0, cap=1000000, diagnostics=None):
     out, peak, fallbacks = [], 0, 0
     exact = all(not isinstance(h.weight, float) for r in ranges for h in r)
     for hero in ranges[0]:
-        b = moments(ranges[1], hero, cap)
-        c = moments(ranges[2], hero, cap)
+        try:
+            b = moments(ranges[1], hero, cap)
+            c = moments(ranges[2], hero, cap)
+        except OverflowError:
+            exact_ranges = [[Hand(h.mask, Fraction(h.weight), h.rank) for h in r] for r in ranges]
+            out.extend(direct(([hero], exact_ranges[1], exact_ranges[2]), board, pot, invested))
+            fallbacks += 1
+            continue
         peak = max(peak, len(b) + len(c))
         common = b.keys() & c.keys()
         def terms(i, j):
@@ -102,17 +112,28 @@ def sparse(ranges, board=0, pot=1, invested=0, cap=1000000, diagnostics=None):
                     value = sum(terms(i, j))
                 else:
                     values = list(terms(i, j))
-                    value = math.fsum(values)
-                    magnitude = math.fsum(abs(x) for x in values)
+                    try:
+                        value = math.fsum(values)
+                        magnitude = math.fsum(abs(x) for x in values)
+                    except (OverflowError, ValueError):
+                        unstable = True
+                        value = magnitude = 0
                     unstable |= magnitude > 0 and abs(value) <= 1e-12 * magnitude
                 row.append(value)
             cells.append(row)
         if unstable:
-            out.extend(direct(([hero], ranges[1], ranges[2]), board, pot, invested))
+            exact_ranges = [[Hand(h.mask, Fraction(h.weight), h.rank) for h in r] for r in ranges]
+            out.extend(direct(([hero], exact_ranges[1], exact_ranges[2]), board, pot, invested))
             fallbacks += 1
             continue
-        mass = add(x for row in cells for x in row)
-        win = add(cells[i][j] * share(i, j) for i in range(3) for j in range(3))
+        try:
+            mass = add(x for row in cells for x in row)
+            win = add(cells[i][j] * share(i, j) for i in range(3) for j in range(3))
+        except (OverflowError, ValueError):
+            exact_ranges = [[Hand(h.mask, Fraction(h.weight), h.rank) for h in r] for r in ranges]
+            out.extend(direct(([hero], exact_ranges[1], exact_ranges[2]), board, pot, invested))
+            fallbacks += 1
+            continue
         out.append((mass, win, pot*win - invested*mass))
     if diagnostics is not None:
         diagnostics["direct_fallback_heroes"] = fallbacks
