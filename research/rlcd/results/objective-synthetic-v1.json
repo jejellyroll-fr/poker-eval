@@ -1,0 +1,5827 @@
+{
+  "architecture": [
+    4,
+    64,
+    64,
+    1
+  ],
+  "batch": 32,
+  "data_source": "synthetic demonstration",
+  "dataset_sha256": "5c91a7144e8d22ce249324c97b6a93d0e0cd3d179975acd40785cf6a487b81a2",
+  "draws": 4,
+  "features": [
+    "players",
+    "information_sets",
+    "traversal_seconds",
+    "memory_budget_bytes"
+  ],
+  "optimizer": "Adam lr=0.001",
+  "results": [
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.15065168265671486,
+          "count": 30,
+          "ece_10_equal_width": 0.14228672075435939,
+          "log_loss": 0.46567376284435574,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08862570516228378,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.15825460071625275,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.2673343654163414,
+              "success_rate": 0.25
+            },
+            {
+              "count": 5,
+              "lower": 0.3,
+              "mean_probability": 0.37335615479436546,
+              "success_rate": 0.2
+            },
+            {
+              "count": 4,
+              "lower": 0.4,
+              "mean_probability": 0.4626062163615525,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.5,
+              "mean_probability": 0.5353222212455366,
+              "success_rate": 0.75
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6548828905659678,
+              "success_rate": 0.75
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7861017850076573,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8228022880409172,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9774298825904372,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.16666666666666663,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.2048229714268227,
+          "count": 30,
+          "ece_10_equal_width": 0.1886893503693138,
+          "log_loss": 0.5864643065294657,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.19115397188646777,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.2,
+              "mean_probability": 0.2301899849606201,
+              "success_rate": 0.4
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.3649787714335234,
+              "success_rate": 0.5
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4425262195458103,
+              "success_rate": 0.8
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5373478423312646,
+              "success_rate": 0.6
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6243847359679758,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7744044794202429,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8636196457036672,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.931635844008597,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.3076923076923077,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.241059963551839,
+          "count": 30,
+          "ece_10_equal_width": 0.26789908093659937,
+          "log_loss": 0.7381242881083697,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.062109764391304625,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.19068242912512498,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.25842413049366914,
+              "success_rate": 0.5
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.35996025344358706,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.4,
+              "mean_probability": 0.4675943565921021,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.5,
+              "mean_probability": 0.5495968602344719,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6471379971431503,
+              "success_rate": 1.0
+            },
+            {
+              "count": 3,
+              "lower": 0.7,
+              "mean_probability": 0.7488142029961081,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9476139257102435,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 14,
+              "coverage": 0.4666666666666667,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 9,
+              "coverage": 0.3,
+              "failure_rate": 0.2222222222222222,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.27611631413134047,
+          "count": 30,
+          "ece_10_equal_width": 0.18955550538745633,
+          "log_loss": 0.7779026570409432,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.07604244924802768,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.14284494317973817,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.22962681995998288,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 9,
+              "lower": 0.3,
+              "mean_probability": 0.34311571676019303,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.42640931723937175,
+              "success_rate": 1.0
+            },
+            {
+              "count": 4,
+              "lower": 0.5,
+              "mean_probability": 0.5568972174485781,
+              "success_rate": 0.5
+            },
+            {
+              "count": 2,
+              "lower": 0.6,
+              "mean_probability": 0.6354973386145718,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7704536145465516,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8705350704352979,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9811237210019331,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.21816273294167926,
+        "count": 120,
+        "ece_10_equal_width": 0.09850213987761583,
+        "log_loss": 0.6420412536307836,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.07791475374332588,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 8,
+            "lower": 0.1,
+            "mean_probability": 0.1727191362641281,
+            "success_rate": 0.125
+          },
+          {
+            "count": 21,
+            "lower": 0.2,
+            "mean_probability": 0.2451710994852561,
+            "success_rate": 0.47619047619047616
+          },
+          {
+            "count": 22,
+            "lower": 0.3,
+            "mean_probability": 0.35702628746918214,
+            "success_rate": 0.36363636363636365
+          },
+          {
+            "count": 13,
+            "lower": 0.4,
+            "mean_probability": 0.4532498730916108,
+            "success_rate": 0.5384615384615384
+          },
+          {
+            "count": 14,
+            "lower": 0.5,
+            "mean_probability": 0.5432295590476611,
+            "success_rate": 0.5714285714285714
+          },
+          {
+            "count": 14,
+            "lower": 0.6,
+            "mean_probability": 0.6428121737937638,
+            "success_rate": 0.7142857142857143
+          },
+          {
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.7645438524832884,
+            "success_rate": 1.0
+          },
+          {
+            "count": 5,
+            "lower": 0.8,
+            "mean_probability": 0.8500588725312195,
+            "success_rate": 0.8
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9507508845871027,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 50,
+            "coverage": 0.4166666666666667,
+            "failure_rate": 0.26,
+            "threshold": 0.5
+          },
+          {
+            "count": 36,
+            "coverage": 0.3,
+            "failure_rate": 0.19444444444444442,
+            "threshold": 0.6
+          },
+          {
+            "count": 22,
+            "coverage": 0.18333333333333332,
+            "failure_rate": 0.13636363636363635,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "supervised",
+      "raw": {
+        "brier": 0.22164069034946823,
+        "count": 120,
+        "ece_10_equal_width": 0.11815666129868656,
+        "log_loss": 0.6970215348704542,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.03953878586470861,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.15050915276522445,
+            "success_rate": 0.2222222222222222
+          },
+          {
+            "count": 17,
+            "lower": 0.2,
+            "mean_probability": 0.24583377422854305,
+            "success_rate": 0.4117647058823529
+          },
+          {
+            "count": 8,
+            "lower": 0.3,
+            "mean_probability": 0.35632374177741766,
+            "success_rate": 0.5
+          },
+          {
+            "count": 12,
+            "lower": 0.4,
+            "mean_probability": 0.44573316606508584,
+            "success_rate": 0.4166666666666667
+          },
+          {
+            "count": 13,
+            "lower": 0.5,
+            "mean_probability": 0.5435401306842685,
+            "success_rate": 0.46153846153846156
+          },
+          {
+            "count": 9,
+            "lower": 0.6,
+            "mean_probability": 0.6665248359716166,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 12,
+            "lower": 0.7,
+            "mean_probability": 0.7505093450309407,
+            "success_rate": 0.5833333333333334
+          },
+          {
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8411621320226571,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 22,
+            "lower": 0.9,
+            "mean_probability": 0.9675808000889995,
+            "success_rate": 0.8636363636363636
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 68,
+            "coverage": 0.5666666666666667,
+            "failure_rate": 0.3382352941176471,
+            "threshold": 0.5
+          },
+          {
+            "count": 55,
+            "coverage": 0.4583333333333333,
+            "failure_rate": 0.2909090909090909,
+            "threshold": 0.6
+          },
+          {
+            "count": 46,
+            "coverage": 0.38333333333333336,
+            "failure_rate": 0.26086956521739135,
+            "threshold": 0.7
+          },
+          {
+            "count": 34,
+            "coverage": 0.2833333333333333,
+            "failure_rate": 0.20588235294117652,
+            "threshold": 0.8
+          },
+          {
+            "count": 22,
+            "coverage": 0.18333333333333332,
+            "failure_rate": 0.13636363636363635,
+            "threshold": 0.9
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 7,
+      "test_inference_seconds": 0.0021467079932335764,
+      "train_seconds": 2.213692291988991
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.1529069807779245,
+          "count": 30,
+          "ece_10_equal_width": 0.14129080966589572,
+          "log_loss": 0.47090916118273973,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.09142195475498649,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.15601759385203876,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.2632989390919763,
+              "success_rate": 0.25
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.3766553820444636,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 3,
+              "lower": 0.4,
+              "mean_probability": 0.47421674657753504,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5524231158322414,
+              "success_rate": 0.8
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6679266842073744,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7812885457173069,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8207966946753813,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9667332278493579,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.16666666666666663,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20255942807531413,
+          "count": 30,
+          "ece_10_equal_width": 0.1714417810071875,
+          "log_loss": 0.5822926605118189,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.19063470223449125,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.23160166745017613,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.35637368456695306,
+              "success_rate": 0.5
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.44726979221356705,
+              "success_rate": 0.8333333333333334
+            },
+            {
+              "count": 2,
+              "lower": 0.5,
+              "mean_probability": 0.5192876970330469,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6335969781126362,
+              "success_rate": 0.6
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7828608139018831,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8546466271964401,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.92243981456278,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.5
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.24174207908420703,
+          "count": 30,
+          "ece_10_equal_width": 0.24600502793376494,
+          "log_loss": 0.7281893587142321,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.06644241111959173,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.1845514273122434,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.25149358095761387,
+              "success_rate": 0.5
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.3559057232589233,
+              "success_rate": 0.5
+            },
+            {
+              "count": 2,
+              "lower": 0.4,
+              "mean_probability": 0.4574146159674085,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5467100796486727,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6573722840945305,
+              "success_rate": 1.0
+            },
+            {
+              "count": 4,
+              "lower": 0.7,
+              "mean_probability": 0.7373634468037281,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9378523109123801,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 16,
+              "coverage": 0.5333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.5
+            },
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.15384615384615385,
+              "threshold": 0.6
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.27844833997446916,
+          "count": 30,
+          "ece_10_equal_width": 0.2343110451662862,
+          "log_loss": 0.7806684683457824,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.08012767763222099,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.13893310520559396,
+              "success_rate": 0.0
+            },
+            {
+              "count": 7,
+              "lower": 0.2,
+              "mean_probability": 0.23503996736684246,
+              "success_rate": 0.7142857142857143
+            },
+            {
+              "count": 7,
+              "lower": 0.3,
+              "mean_probability": 0.33509469861384844,
+              "success_rate": 0.2857142857142857
+            },
+            {
+              "count": 2,
+              "lower": 0.4,
+              "mean_probability": 0.41350294218975336,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5402459280884931,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6290773096678616,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7630763488704042,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8630408377929174,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9720954231234157,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.4285714285714286,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.2189142069779787,
+        "count": 120,
+        "ece_10_equal_width": 0.10079413161274248,
+        "log_loss": 0.6405149121886434,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.08161155892103795,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.17267512477910207,
+            "success_rate": 0.2222222222222222
+          },
+          {
+            "count": 21,
+            "lower": 0.2,
+            "mean_probability": 0.24446874683248526,
+            "success_rate": 0.47619047619047616
+          },
+          {
+            "count": 21,
+            "lower": 0.3,
+            "mean_probability": 0.3549863244698679,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 13,
+            "lower": 0.4,
+            "mean_probability": 0.4498541622560255,
+            "success_rate": 0.6153846153846154
+          },
+          {
+            "count": 13,
+            "lower": 0.5,
+            "mean_probability": 0.5431968458799076,
+            "success_rate": 0.5384615384615384
+          },
+          {
+            "count": 14,
+            "lower": 0.6,
+            "mean_probability": 0.6450795517480344,
+            "success_rate": 0.6428571428571429
+          },
+          {
+            "count": 8,
+            "lower": 0.7,
+            "mean_probability": 0.7574425387007987,
+            "success_rate": 1.0
+          },
+          {
+            "count": 5,
+            "lower": 0.8,
+            "mean_probability": 0.8444643384266076,
+            "success_rate": 0.8
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9410822145572612,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 50,
+            "coverage": 0.4166666666666667,
+            "failure_rate": 0.28,
+            "threshold": 0.5
+          },
+          {
+            "count": 37,
+            "coverage": 0.30833333333333335,
+            "failure_rate": 0.21621621621621623,
+            "threshold": 0.6
+          },
+          {
+            "count": 23,
+            "coverage": 0.19166666666666668,
+            "failure_rate": 0.13043478260869568,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "pathwise",
+      "raw": {
+        "brier": 0.23356178823021193,
+        "count": 120,
+        "ece_10_equal_width": 0.1627697160987923,
+        "log_loss": 0.7603974437360417,
+        "reliability": [
+          {
+            "count": 10,
+            "lower": 0.0,
+            "mean_probability": 0.039868487453281316,
+            "success_rate": 0.1
+          },
+          {
+            "count": 16,
+            "lower": 0.1,
+            "mean_probability": 0.14972784216639334,
+            "success_rate": 0.4375
+          },
+          {
+            "count": 10,
+            "lower": 0.2,
+            "mean_probability": 0.24157454217807847,
+            "success_rate": 0.5
+          },
+          {
+            "count": 9,
+            "lower": 0.3,
+            "mean_probability": 0.36403929569838717,
+            "success_rate": 0.2222222222222222
+          },
+          {
+            "count": 10,
+            "lower": 0.4,
+            "mean_probability": 0.45296480334413863,
+            "success_rate": 0.5
+          },
+          {
+            "count": 8,
+            "lower": 0.5,
+            "mean_probability": 0.5485387883189373,
+            "success_rate": 0.5
+          },
+          {
+            "count": 7,
+            "lower": 0.6,
+            "mean_probability": 0.6585167315041002,
+            "success_rate": 0.5714285714285714
+          },
+          {
+            "count": 10,
+            "lower": 0.7,
+            "mean_probability": 0.7511142618606305,
+            "success_rate": 0.4
+          },
+          {
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8624716711499453,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 28,
+            "lower": 0.9,
+            "mean_probability": 0.9691787848393221,
+            "success_rate": 0.8571428571428571
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 65,
+            "coverage": 0.5416666666666666,
+            "failure_rate": 0.32307692307692304,
+            "threshold": 0.5
+          },
+          {
+            "count": 57,
+            "coverage": 0.475,
+            "failure_rate": 0.29824561403508776,
+            "threshold": 0.6
+          },
+          {
+            "count": 50,
+            "coverage": 0.4166666666666667,
+            "failure_rate": 0.28,
+            "threshold": 0.7
+          },
+          {
+            "count": 40,
+            "coverage": 0.3333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 28,
+            "coverage": 0.23333333333333334,
+            "failure_rate": 0.1428571428571429,
+            "threshold": 0.9
+          },
+          {
+            "count": 21,
+            "coverage": 0.175,
+            "failure_rate": 0.1428571428571429,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 7,
+      "test_inference_seconds": 0.0010423750209156424,
+      "train_seconds": 2.91546862499672
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.15308605858247024,
+          "count": 30,
+          "ece_10_equal_width": 0.14410031948290553,
+          "log_loss": 0.4714842895204675,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08916035245541223,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.15643088169275124,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.2596439890902658,
+              "success_rate": 0.25
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.37396484548794184,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 3,
+              "lower": 0.4,
+              "mean_probability": 0.47514930290174795,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5447984775572092,
+              "success_rate": 0.8
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6559654779735555,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7785190039096413,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8273462873823393,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9561435865875361,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.16666666666666663,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.2019887792520286,
+          "count": 30,
+          "ece_10_equal_width": 0.1764025951029715,
+          "log_loss": 0.5825758625802779,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.18825206685376272,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.2346227610115107,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.36300433344999267,
+              "success_rate": 0.5
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.4456945200188145,
+              "success_rate": 0.8333333333333334
+            },
+            {
+              "count": 2,
+              "lower": 0.5,
+              "mean_probability": 0.5204017679276765,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6599493137201887,
+              "success_rate": 0.6
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.771863148625015,
+              "success_rate": 1.0
+            },
+            {
+              "count": 3,
+              "lower": 0.8,
+              "mean_probability": 0.8455979385822469,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9221315216214453,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.5
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23848610980175725,
+          "count": 30,
+          "ece_10_equal_width": 0.2436612196563505,
+          "log_loss": 0.7078673771885665,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.06089905486841516,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.19044010220929808,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.257922369243409,
+              "success_rate": 0.5
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.3523973880376119,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.4,
+              "mean_probability": 0.4802478858641101,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.5,
+              "mean_probability": 0.5558994746774337,
+              "success_rate": 0.5
+            },
+            {
+              "count": 2,
+              "lower": 0.6,
+              "mean_probability": 0.6291644250281617,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.7,
+              "mean_probability": 0.7277149165262617,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8972773118386391,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.9,
+              "mean_probability": 0.9276279084442747,
+              "success_rate": 0.6
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.15384615384615385,
+              "threshold": 0.6
+            },
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.4,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 1.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.2760570571402072,
+          "count": 30,
+          "ece_10_equal_width": 0.21353553476811746,
+          "log_loss": 0.7739648433075185,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.07528822905672283,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.1,
+              "mean_probability": 0.16158687293764393,
+              "success_rate": 0.0
+            },
+            {
+              "count": 7,
+              "lower": 0.2,
+              "mean_probability": 0.24745465606887138,
+              "success_rate": 0.7142857142857143
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.3402423990134477,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.4,
+              "mean_probability": 0.42379856125863324,
+              "success_rate": 0.5
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5528172880116415,
+              "success_rate": 0.6
+            },
+            {
+              "count": 1,
+              "lower": 0.6,
+              "mean_probability": 0.6222544082204027,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7464267656889839,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.848637750236009,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9619343976881456,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.4,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.2174045011941158,
+        "count": 120,
+        "ece_10_equal_width": 0.09678675086510088,
+        "log_loss": 0.6339730931492075,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.07751407449156801,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 10,
+            "lower": 0.1,
+            "mean_probability": 0.17359147605778905,
+            "success_rate": 0.2
+          },
+          {
+            "count": 21,
+            "lower": 0.2,
+            "mean_probability": 0.25032303849284093,
+            "success_rate": 0.47619047619047616
+          },
+          {
+            "count": 20,
+            "lower": 0.3,
+            "mean_probability": 0.3573425176479378,
+            "success_rate": 0.35
+          },
+          {
+            "count": 14,
+            "lower": 0.4,
+            "mean_probability": 0.456282557780552,
+            "success_rate": 0.5714285714285714
+          },
+          {
+            "count": 14,
+            "lower": 0.5,
+            "mean_probability": 0.5457629509324623,
+            "success_rate": 0.5714285714285714
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.649838750981667,
+            "success_rate": 0.6363636363636364
+          },
+          {
+            "count": 9,
+            "lower": 0.7,
+            "mean_probability": 0.7459891671960656,
+            "success_rate": 1.0
+          },
+          {
+            "count": 7,
+            "lower": 0.8,
+            "mean_probability": 0.8512418450628195,
+            "success_rate": 0.8571428571428571
+          },
+          {
+            "count": 8,
+            "lower": 0.9,
+            "mean_probability": 0.9347936310148126,
+            "success_rate": 0.75
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.5
+          },
+          {
+            "count": 35,
+            "coverage": 0.2916666666666667,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.6
+          },
+          {
+            "count": 24,
+            "coverage": 0.2,
+            "failure_rate": 0.125,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 8,
+            "coverage": 0.06666666666666667,
+            "failure_rate": 0.25,
+            "threshold": 0.9
+          },
+          {
+            "count": 3,
+            "coverage": 0.025,
+            "failure_rate": 0.33333333333333337,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "policy_gradient",
+      "raw": {
+        "brier": 0.23441730828658228,
+        "count": 120,
+        "ece_10_equal_width": 0.1821527059836989,
+        "log_loss": 0.7652528761563188,
+        "reliability": [
+          {
+            "count": 11,
+            "lower": 0.0,
+            "mean_probability": 0.041620853382633556,
+            "success_rate": 0.09090909090909091
+          },
+          {
+            "count": 16,
+            "lower": 0.1,
+            "mean_probability": 0.15095156005558116,
+            "success_rate": 0.4375
+          },
+          {
+            "count": 9,
+            "lower": 0.2,
+            "mean_probability": 0.25529775046482495,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 7,
+            "lower": 0.3,
+            "mean_probability": 0.3516382792124074,
+            "success_rate": 0.14285714285714285
+          },
+          {
+            "count": 9,
+            "lower": 0.4,
+            "mean_probability": 0.45091155440532127,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 9,
+            "lower": 0.5,
+            "mean_probability": 0.544188837053424,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 6,
+            "lower": 0.6,
+            "mean_probability": 0.6578032163424545,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 12,
+            "lower": 0.7,
+            "mean_probability": 0.7515747097674192,
+            "success_rate": 0.5
+          },
+          {
+            "count": 10,
+            "lower": 0.8,
+            "mean_probability": 0.8598275554524829,
+            "success_rate": 0.5
+          },
+          {
+            "count": 31,
+            "lower": 0.9,
+            "mean_probability": 0.9696045983331177,
+            "success_rate": 0.8709677419354839
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 68,
+            "coverage": 0.5666666666666667,
+            "failure_rate": 0.3382352941176471,
+            "threshold": 0.5
+          },
+          {
+            "count": 59,
+            "coverage": 0.49166666666666664,
+            "failure_rate": 0.288135593220339,
+            "threshold": 0.6
+          },
+          {
+            "count": 53,
+            "coverage": 0.44166666666666665,
+            "failure_rate": 0.28301886792452835,
+            "threshold": 0.7
+          },
+          {
+            "count": 41,
+            "coverage": 0.3416666666666667,
+            "failure_rate": 0.2195121951219512,
+            "threshold": 0.8
+          },
+          {
+            "count": 31,
+            "coverage": 0.25833333333333336,
+            "failure_rate": 0.12903225806451613,
+            "threshold": 0.9
+          },
+          {
+            "count": 22,
+            "coverage": 0.18333333333333332,
+            "failure_rate": 0.13636363636363635,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 7,
+      "test_inference_seconds": 0.0003139589971397072,
+      "train_seconds": 0.6565420830156654
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.14269265966367192,
+          "count": 30,
+          "ece_10_equal_width": 0.14236960706976373,
+          "log_loss": 0.4482474393276171,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08951831025005566,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.1567226993272146,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.2,
+              "mean_probability": 0.23021670778396092,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.3473335308130887,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4577260051046288,
+              "success_rate": 0.4
+            },
+            {
+              "count": 4,
+              "lower": 0.5,
+              "mean_probability": 0.5324913571703029,
+              "success_rate": 0.75
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6524032739855793,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7414491433318692,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.831529425022282,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9780487450121889,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.16666666666666663,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.21087425326306677,
+          "count": 30,
+          "ece_10_equal_width": 0.1962327198263774,
+          "log_loss": 0.5992254219552839,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.19149030536742218,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.24495618637866967,
+              "success_rate": 0.25
+            },
+            {
+              "count": 1,
+              "lower": 0.3,
+              "mean_probability": 0.3170149138706038,
+              "success_rate": 0.0
+            },
+            {
+              "count": 9,
+              "lower": 0.4,
+              "mean_probability": 0.4391997214430437,
+              "success_rate": 0.7777777777777778
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5479546156932767,
+              "success_rate": 0.6
+            },
+            {
+              "count": 2,
+              "lower": 0.6,
+              "mean_probability": 0.6462159114877162,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7798894869425197,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8649511092731957,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9296892602291675,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.2857142857142857,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23292788621876817,
+          "count": 30,
+          "ece_10_equal_width": 0.24992276842025743,
+          "log_loss": 0.718917102376395,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.07442207455829088,
+              "success_rate": 0.0
+            },
+            {
+              "count": 0,
+              "lower": 0.1,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.24962877674965323,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.3,
+              "mean_probability": 0.33496061368288316,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4370205108334967,
+              "success_rate": 0.4
+            },
+            {
+              "count": 1,
+              "lower": 0.5,
+              "mean_probability": 0.5935643247808908,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6474236363896875,
+              "success_rate": 1.0
+            },
+            {
+              "count": 4,
+              "lower": 0.7,
+              "mean_probability": 0.7364569866025401,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9471285154360896,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 14,
+              "coverage": 0.4666666666666667,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.2666934041618999,
+          "count": 30,
+          "ece_10_equal_width": 0.20340061073306337,
+          "log_loss": 0.7555593265940908,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.0824011521129514,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.16859003785383522,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.2,
+              "mean_probability": 0.25466943153710575,
+              "success_rate": 0.6
+            },
+            {
+              "count": 8,
+              "lower": 0.3,
+              "mean_probability": 0.35995324110355437,
+              "success_rate": 0.375
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.4529883106090778,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5577668585017698,
+              "success_rate": 0.4
+            },
+            {
+              "count": 1,
+              "lower": 0.6,
+              "mean_probability": 0.6000360548894864,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.776906816985046,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8340716797761086,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9415667740785474,
+              "success_rate": 0.5
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.21329705082685166,
+        "count": 120,
+        "ece_10_equal_width": 0.10391351088894811,
+        "log_loss": 0.6304873225633466,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.08344369189954272,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 10,
+            "lower": 0.1,
+            "mean_probability": 0.17418994330128384,
+            "success_rate": 0.2
+          },
+          {
+            "count": 17,
+            "lower": 0.2,
+            "mean_probability": 0.2477281164274146,
+            "success_rate": 0.35294117647058826
+          },
+          {
+            "count": 18,
+            "lower": 0.3,
+            "mean_probability": 0.3491957704792345,
+            "success_rate": 0.3888888888888889
+          },
+          {
+            "count": 20,
+            "lower": 0.4,
+            "mean_probability": 0.44397591916435486,
+            "success_rate": 0.6
+          },
+          {
+            "count": 15,
+            "lower": 0.5,
+            "mean_probability": 0.5501424749624891,
+            "success_rate": 0.5333333333333333
+          },
+          {
+            "count": 10,
+            "lower": 0.6,
+            "mean_probability": 0.6439372245380407,
+            "success_rate": 0.7
+          },
+          {
+            "count": 9,
+            "lower": 0.7,
+            "mean_probability": 0.751712447104887,
+            "success_rate": 1.0
+          },
+          {
+            "count": 4,
+            "lower": 0.8,
+            "mean_probability": 0.8405204097734671,
+            "success_rate": 1.0
+          },
+          {
+            "count": 11,
+            "lower": 0.9,
+            "mean_probability": 0.9457574460221959,
+            "success_rate": 0.7272727272727273
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.5
+          },
+          {
+            "count": 34,
+            "coverage": 0.2833333333333333,
+            "failure_rate": 0.17647058823529416,
+            "threshold": 0.6
+          },
+          {
+            "count": 24,
+            "coverage": 0.2,
+            "failure_rate": 0.125,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 11,
+            "coverage": 0.09166666666666666,
+            "failure_rate": 0.2727272727272727,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "supervised",
+      "raw": {
+        "brier": 0.21256450978687616,
+        "count": 120,
+        "ece_10_equal_width": 0.10777474707509666,
+        "log_loss": 0.6593159011567205,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.07181792657696279,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 5,
+            "lower": 0.1,
+            "mean_probability": 0.16533018158005347,
+            "success_rate": 0.0
+          },
+          {
+            "count": 12,
+            "lower": 0.2,
+            "mean_probability": 0.25615755587974093,
+            "success_rate": 0.5
+          },
+          {
+            "count": 11,
+            "lower": 0.3,
+            "mean_probability": 0.3372416123953204,
+            "success_rate": 0.2727272727272727
+          },
+          {
+            "count": 12,
+            "lower": 0.4,
+            "mean_probability": 0.4499250590552917,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 17,
+            "lower": 0.5,
+            "mean_probability": 0.5574364591884352,
+            "success_rate": 0.5294117647058824
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.6491609855164825,
+            "success_rate": 0.6363636363636364
+          },
+          {
+            "count": 13,
+            "lower": 0.7,
+            "mean_probability": 0.742550404212407,
+            "success_rate": 0.5384615384615384
+          },
+          {
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8380520233941483,
+            "success_rate": 0.75
+          },
+          {
+            "count": 21,
+            "lower": 0.9,
+            "mean_probability": 0.9607327782734378,
+            "success_rate": 0.8571428571428571
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 74,
+            "coverage": 0.6166666666666667,
+            "failure_rate": 0.32432432432432434,
+            "threshold": 0.5
+          },
+          {
+            "count": 57,
+            "coverage": 0.475,
+            "failure_rate": 0.2807017543859649,
+            "threshold": 0.6
+          },
+          {
+            "count": 46,
+            "coverage": 0.38333333333333336,
+            "failure_rate": 0.26086956521739135,
+            "threshold": 0.7
+          },
+          {
+            "count": 33,
+            "coverage": 0.275,
+            "failure_rate": 0.18181818181818177,
+            "threshold": 0.8
+          },
+          {
+            "count": 21,
+            "coverage": 0.175,
+            "failure_rate": 0.1428571428571429,
+            "threshold": 0.9
+          },
+          {
+            "count": 12,
+            "coverage": 0.1,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 17,
+      "test_inference_seconds": 0.000266040995484218,
+      "train_seconds": 0.07534095901064575
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.14443235358854595,
+          "count": 30,
+          "ece_10_equal_width": 0.1428889001417038,
+          "log_loss": 0.45167716545793796,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08646587568354555,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.1527614340455751,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.2,
+              "mean_probability": 0.22252025723658145,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.34512143169751125,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4598699384628393,
+              "success_rate": 0.4
+            },
+            {
+              "count": 4,
+              "lower": 0.5,
+              "mean_probability": 0.528382911320763,
+              "success_rate": 0.75
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6615575687488926,
+              "success_rate": 0.75
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7739845724822846,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8272615464888052,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9713982604866126,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.16666666666666663,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20765935685059944,
+          "count": 30,
+          "ece_10_equal_width": 0.14862411313830068,
+          "log_loss": 0.5934655066222938,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.18613545522966668,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.23966828491000655,
+              "success_rate": 0.25
+            },
+            {
+              "count": 2,
+              "lower": 0.3,
+              "mean_probability": 0.3562811172491158,
+              "success_rate": 0.5
+            },
+            {
+              "count": 7,
+              "lower": 0.4,
+              "mean_probability": 0.43888857212078786,
+              "success_rate": 0.7142857142857143
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5413088502381159,
+              "success_rate": 0.6
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6433114726417098,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7691480829355558,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8310634767637877,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9226972681099799,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.3076923076923077,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23336026690583075,
+          "count": 30,
+          "ece_10_equal_width": 0.24950723045229342,
+          "log_loss": 0.7119614100263588,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.06940586049157463,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.19491586048576315,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.2617579560393389,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.3,
+              "mean_probability": 0.3430381746941772,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4401576068606209,
+              "success_rate": 0.4
+            },
+            {
+              "count": 1,
+              "lower": 0.5,
+              "mean_probability": 0.5839955626612348,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6494257261922228,
+              "success_rate": 1.0
+            },
+            {
+              "count": 4,
+              "lower": 0.7,
+              "mean_probability": 0.7387005357967921,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9391787416965164,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 14,
+              "coverage": 0.4666666666666667,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.26920062165221453,
+          "count": 30,
+          "ece_10_equal_width": 0.170003634074513,
+          "log_loss": 0.7605222467408558,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.07834454782038867,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.1623113886368934,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.2,
+              "mean_probability": 0.24637696397849557,
+              "success_rate": 0.6
+            },
+            {
+              "count": 8,
+              "lower": 0.3,
+              "mean_probability": 0.35678480212355335,
+              "success_rate": 0.375
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.4486873645095871,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.5,
+              "mean_probability": 0.5635087637891082,
+              "success_rate": 0.5
+            },
+            {
+              "count": 0,
+              "lower": 0.6,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7695915830993245,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8615807980066332,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9776951626508626,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.2136631497492977,
+        "count": 120,
+        "ece_10_equal_width": 0.08608308107288076,
+        "log_loss": 0.6294065822118616,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.07956187588663861,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 11,
+            "lower": 0.1,
+            "mean_probability": 0.1713341954047123,
+            "success_rate": 0.2727272727272727
+          },
+          {
+            "count": 17,
+            "lower": 0.2,
+            "mean_probability": 0.2474203653083353,
+            "success_rate": 0.35294117647058826
+          },
+          {
+            "count": 18,
+            "lower": 0.3,
+            "mean_probability": 0.3513136439477822,
+            "success_rate": 0.3888888888888889
+          },
+          {
+            "count": 18,
+            "lower": 0.4,
+            "mean_probability": 0.44561361644291136,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 16,
+            "lower": 0.5,
+            "mean_probability": 0.5490702526168447,
+            "success_rate": 0.5625
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.6521697816081448,
+            "success_rate": 0.7272727272727273
+          },
+          {
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.7525037688149048,
+            "success_rate": 1.0
+          },
+          {
+            "count": 6,
+            "lower": 0.8,
+            "mean_probability": 0.8399686070864086,
+            "success_rate": 0.8333333333333334
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9429560409536533,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 50,
+            "coverage": 0.4166666666666667,
+            "failure_rate": 0.26,
+            "threshold": 0.5
+          },
+          {
+            "count": 34,
+            "coverage": 0.2833333333333333,
+            "failure_rate": 0.17647058823529416,
+            "threshold": 0.6
+          },
+          {
+            "count": 23,
+            "coverage": 0.19166666666666668,
+            "failure_rate": 0.13043478260869568,
+            "threshold": 0.7
+          },
+          {
+            "count": 16,
+            "coverage": 0.13333333333333333,
+            "failure_rate": 0.1875,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "pathwise",
+      "raw": {
+        "brier": 0.22060295044932918,
+        "count": 120,
+        "ece_10_equal_width": 0.12273596904278888,
+        "log_loss": 0.7083321726949755,
+        "reliability": [
+          {
+            "count": 8,
+            "lower": 0.0,
+            "mean_probability": 0.048406698370518225,
+            "success_rate": 0.125
+          },
+          {
+            "count": 10,
+            "lower": 0.1,
+            "mean_probability": 0.1562535587952882,
+            "success_rate": 0.3
+          },
+          {
+            "count": 12,
+            "lower": 0.2,
+            "mean_probability": 0.2513013986228197,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 6,
+            "lower": 0.3,
+            "mean_probability": 0.3523106927173492,
+            "success_rate": 0.5
+          },
+          {
+            "count": 11,
+            "lower": 0.4,
+            "mean_probability": 0.44824587267029087,
+            "success_rate": 0.36363636363636365
+          },
+          {
+            "count": 12,
+            "lower": 0.5,
+            "mean_probability": 0.5596905955707697,
+            "success_rate": 0.5
+          },
+          {
+            "count": 9,
+            "lower": 0.6,
+            "mean_probability": 0.654379385649484,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 12,
+            "lower": 0.7,
+            "mean_probability": 0.7466365940657473,
+            "success_rate": 0.5
+          },
+          {
+            "count": 15,
+            "lower": 0.8,
+            "mean_probability": 0.8540398659179889,
+            "success_rate": 0.6
+          },
+          {
+            "count": 25,
+            "lower": 0.9,
+            "mean_probability": 0.9711908802757497,
+            "success_rate": 0.88
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 73,
+            "coverage": 0.6083333333333333,
+            "failure_rate": 0.3287671232876712,
+            "threshold": 0.5
+          },
+          {
+            "count": 61,
+            "coverage": 0.5083333333333333,
+            "failure_rate": 0.29508196721311475,
+            "threshold": 0.6
+          },
+          {
+            "count": 52,
+            "coverage": 0.43333333333333335,
+            "failure_rate": 0.28846153846153844,
+            "threshold": 0.7
+          },
+          {
+            "count": 40,
+            "coverage": 0.3333333333333333,
+            "failure_rate": 0.22499999999999998,
+            "threshold": 0.8
+          },
+          {
+            "count": 25,
+            "coverage": 0.20833333333333334,
+            "failure_rate": 0.12,
+            "threshold": 0.9
+          },
+          {
+            "count": 19,
+            "coverage": 0.15833333333333333,
+            "failure_rate": 0.1578947368421053,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 17,
+      "test_inference_seconds": 0.0009448749769944698,
+      "train_seconds": 3.2456599999859463
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.14910398499228858,
+          "count": 30,
+          "ece_10_equal_width": 0.11142607664588654,
+          "log_loss": 0.46217167204975945,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08924156083100498,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.1535925065963887,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.2,
+              "mean_probability": 0.22298947581356302,
+              "success_rate": 0.0
+            },
+            {
+              "count": 7,
+              "lower": 0.3,
+              "mean_probability": 0.3495176202022486,
+              "success_rate": 0.2857142857142857
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.4673966474186015,
+              "success_rate": 0.4
+            },
+            {
+              "count": 4,
+              "lower": 0.5,
+              "mean_probability": 0.5493386398802191,
+              "success_rate": 0.75
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.655825293263084,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7770147864215321,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.840918336432209,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9662855236250512,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20357194817092872,
+          "count": 30,
+          "ece_10_equal_width": 0.13984210626297663,
+          "log_loss": 0.5858762000481689,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.1854922986130321,
+              "success_rate": 0.25
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.23744236187983742,
+              "success_rate": 0.25
+            },
+            {
+              "count": 3,
+              "lower": 0.3,
+              "mean_probability": 0.3653846683231509,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.4313156893043366,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5222093681068605,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6532865718542903,
+              "success_rate": 0.6
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7752454651167452,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8290922556681858,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9142905082413326,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.3076923076923077,
+              "threshold": 0.5
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23499186300943306,
+          "count": 30,
+          "ece_10_equal_width": 0.2621664513965276,
+          "log_loss": 0.7089325571208474,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.07092245054178455,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.19424715746262333,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.2608216564171745,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.3,
+              "mean_probability": 0.34825792212647655,
+              "success_rate": 1.0
+            },
+            {
+              "count": 4,
+              "lower": 0.4,
+              "mean_probability": 0.4534510925018521,
+              "success_rate": 0.25
+            },
+            {
+              "count": 2,
+              "lower": 0.5,
+              "mean_probability": 0.569642873835458,
+              "success_rate": 0.5
+            },
+            {
+              "count": 2,
+              "lower": 0.6,
+              "mean_probability": 0.6304448790828404,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.7,
+              "mean_probability": 0.7330369386465998,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9285010479032497,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.15384615384615385,
+              "threshold": 0.6
+            },
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 1.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.27203514080276514,
+          "count": 30,
+          "ece_10_equal_width": 0.16902676603803038,
+          "log_loss": 0.7638981964677184,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.0810910569322106,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.16737999414405721,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 5,
+              "lower": 0.2,
+              "mean_probability": 0.24310984395334706,
+              "success_rate": 0.6
+            },
+            {
+              "count": 7,
+              "lower": 0.3,
+              "mean_probability": 0.3444009713239002,
+              "success_rate": 0.42857142857142855
+            },
+            {
+              "count": 2,
+              "lower": 0.4,
+              "mean_probability": 0.4182744357872056,
+              "success_rate": 0.5
+            },
+            {
+              "count": 6,
+              "lower": 0.5,
+              "mean_probability": 0.5504557227782861,
+              "success_rate": 0.5
+            },
+            {
+              "count": 0,
+              "lower": 0.6,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7454781513589109,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8483756773795434,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9748865150917305,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.21492573424385383,
+        "count": 120,
+        "ece_10_equal_width": 0.09471876027054214,
+        "log_loss": 0.6302196564216234,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.08211312383340437,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 11,
+            "lower": 0.1,
+            "mean_probability": 0.17264853219418994,
+            "success_rate": 0.2727272727272727
+          },
+          {
+            "count": 17,
+            "lower": 0.2,
+            "mean_probability": 0.24566044455389752,
+            "success_rate": 0.35294117647058826
+          },
+          {
+            "count": 20,
+            "lower": 0.3,
+            "mean_probability": 0.34991789560159614,
+            "success_rate": 0.5
+          },
+          {
+            "count": 17,
+            "lower": 0.4,
+            "mean_probability": 0.44560180085299106,
+            "success_rate": 0.47058823529411764
+          },
+          {
+            "count": 15,
+            "lower": 0.5,
+            "mean_probability": 0.547066849878806,
+            "success_rate": 0.5333333333333333
+          },
+          {
+            "count": 10,
+            "lower": 0.6,
+            "mean_probability": 0.6494798497226384,
+            "success_rate": 0.7
+          },
+          {
+            "count": 9,
+            "lower": 0.7,
+            "mean_probability": 0.7488819869501909,
+            "success_rate": 1.0
+          },
+          {
+            "count": 5,
+            "lower": 0.8,
+            "mean_probability": 0.8391708405055335,
+            "success_rate": 0.8
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9340759342618947,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.5
+          },
+          {
+            "count": 34,
+            "coverage": 0.2833333333333333,
+            "failure_rate": 0.17647058823529416,
+            "threshold": 0.6
+          },
+          {
+            "count": 24,
+            "coverage": 0.2,
+            "failure_rate": 0.125,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 3,
+            "coverage": 0.025,
+            "failure_rate": 0.33333333333333337,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "policy_gradient",
+      "raw": {
+        "brier": 0.22259896746323451,
+        "count": 120,
+        "ece_10_equal_width": 0.13334559379873276,
+        "log_loss": 0.7065296136803435,
+        "reliability": [
+          {
+            "count": 8,
+            "lower": 0.0,
+            "mean_probability": 0.04852458793428443,
+            "success_rate": 0.125
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.14984923313921686,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 13,
+            "lower": 0.2,
+            "mean_probability": 0.24228471380496447,
+            "success_rate": 0.3076923076923077
+          },
+          {
+            "count": 9,
+            "lower": 0.3,
+            "mean_probability": 0.3511486424524286,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 8,
+            "lower": 0.4,
+            "mean_probability": 0.45126026432729893,
+            "success_rate": 0.375
+          },
+          {
+            "count": 13,
+            "lower": 0.5,
+            "mean_probability": 0.5437634637620719,
+            "success_rate": 0.38461538461538464
+          },
+          {
+            "count": 9,
+            "lower": 0.6,
+            "mean_probability": 0.6572542154924145,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 12,
+            "lower": 0.7,
+            "mean_probability": 0.7501211335771508,
+            "success_rate": 0.5
+          },
+          {
+            "count": 13,
+            "lower": 0.8,
+            "mean_probability": 0.8544299800083729,
+            "success_rate": 0.6923076923076923
+          },
+          {
+            "count": 26,
+            "lower": 0.9,
+            "mean_probability": 0.9682918296916655,
+            "success_rate": 0.8461538461538461
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 73,
+            "coverage": 0.6083333333333333,
+            "failure_rate": 0.34246575342465757,
+            "threshold": 0.5
+          },
+          {
+            "count": 60,
+            "coverage": 0.5,
+            "failure_rate": 0.2833333333333333,
+            "threshold": 0.6
+          },
+          {
+            "count": 51,
+            "coverage": 0.425,
+            "failure_rate": 0.27450980392156865,
+            "threshold": 0.7
+          },
+          {
+            "count": 39,
+            "coverage": 0.325,
+            "failure_rate": 0.20512820512820518,
+            "threshold": 0.8
+          },
+          {
+            "count": 26,
+            "coverage": 0.21666666666666667,
+            "failure_rate": 0.15384615384615385,
+            "threshold": 0.9
+          },
+          {
+            "count": 19,
+            "coverage": 0.15833333333333333,
+            "failure_rate": 0.1578947368421053,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 17,
+      "test_inference_seconds": 0.004022249981062487,
+      "train_seconds": 3.300686583010247
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.1436118113787743,
+          "count": 30,
+          "ece_10_equal_width": 0.1253318090452045,
+          "log_loss": 0.45031873977371323,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08346932692338832,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.1581925026162243,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.2,
+              "mean_probability": 0.22811340863428553,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.3479049436016383,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.46378120101259396,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5382762872025305,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6604035708032827,
+              "success_rate": 0.75
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7763296792077585,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8156422296505297,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9784738798126116,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20905505805164507,
+          "count": 30,
+          "ece_10_equal_width": 0.20648763629548933,
+          "log_loss": 0.5958706345471787,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.1,
+              "mean_probability": 0.173606198101639,
+              "success_rate": 0.0
+            },
+            {
+              "count": 7,
+              "lower": 0.2,
+              "mean_probability": 0.23039353469669815,
+              "success_rate": 0.2857142857142857
+            },
+            {
+              "count": 1,
+              "lower": 0.3,
+              "mean_probability": 0.3218069627599377,
+              "success_rate": 0.0
+            },
+            {
+              "count": 9,
+              "lower": 0.4,
+              "mean_probability": 0.44189304402506085,
+              "success_rate": 0.7777777777777778
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5474950465657379,
+              "success_rate": 0.6
+            },
+            {
+              "count": 2,
+              "lower": 0.6,
+              "mean_probability": 0.6380536038175446,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7633041869085044,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8682140211373235,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9274007563732647,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 12,
+              "coverage": 0.4,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.5
+            },
+            {
+              "count": 7,
+              "coverage": 0.23333333333333334,
+              "failure_rate": 0.2857142857142857,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23253422780968774,
+          "count": 30,
+          "ece_10_equal_width": 0.25121145152502644,
+          "log_loss": 0.7083170534064139,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.05540683387913593,
+              "success_rate": 0.0
+            },
+            {
+              "count": 0,
+              "lower": 0.1,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.2509123265738833,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.3,
+              "mean_probability": 0.3377178006504422,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.43941551364467984,
+              "success_rate": 0.4
+            },
+            {
+              "count": 1,
+              "lower": 0.5,
+              "mean_probability": 0.5858894353968955,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6439060912357761,
+              "success_rate": 1.0
+            },
+            {
+              "count": 3,
+              "lower": 0.7,
+              "mean_probability": 0.7442306214136211,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9448032316776219,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 14,
+              "coverage": 0.4666666666666667,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 9,
+              "coverage": 0.3,
+              "failure_rate": 0.2222222222222222,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.2658971150469061,
+          "count": 30,
+          "ece_10_equal_width": 0.16651919957535635,
+          "log_loss": 0.7573857575792631,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.06765582354283602,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.16384213302954212,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.24573736693491588,
+              "success_rate": 0.5
+            },
+            {
+              "count": 9,
+              "lower": 0.3,
+              "mean_probability": 0.35562137836760227,
+              "success_rate": 0.4444444444444444
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.45117659146769146,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.5,
+              "mean_probability": 0.5573085079608027,
+              "success_rate": 0.5
+            },
+            {
+              "count": 0,
+              "lower": 0.6,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.776470688066328,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8668801903517767,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9763524189084397,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.2127745530717533,
+        "count": 120,
+        "ece_10_equal_width": 0.09725357544707135,
+        "log_loss": 0.6279730463266423,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.0708854930590701,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 7,
+            "lower": 0.1,
+            "mean_probability": 0.1628157292912769,
+            "success_rate": 0.14285714285714285
+          },
+          {
+            "count": 19,
+            "lower": 0.2,
+            "mean_probability": 0.23986342038570635,
+            "success_rate": 0.3157894736842105
+          },
+          {
+            "count": 19,
+            "lower": 0.3,
+            "mean_probability": 0.3485780227173429,
+            "success_rate": 0.42105263157894735
+          },
+          {
+            "count": 21,
+            "lower": 0.4,
+            "mean_probability": 0.44799898866629534,
+            "success_rate": 0.6190476190476191
+          },
+          {
+            "count": 15,
+            "lower": 0.5,
+            "mean_probability": 0.5521363051731994,
+            "success_rate": 0.5333333333333333
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.6488410860933728,
+            "success_rate": 0.7272727272727273
+          },
+          {
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.7588715150474227,
+            "success_rate": 1.0
+          },
+          {
+            "count": 5,
+            "lower": 0.8,
+            "mean_probability": 0.8466517722283872,
+            "success_rate": 0.8
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9478447201533312,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 48,
+            "coverage": 0.4,
+            "failure_rate": 0.27083333333333337,
+            "threshold": 0.5
+          },
+          {
+            "count": 33,
+            "coverage": 0.275,
+            "failure_rate": 0.18181818181818177,
+            "threshold": 0.6
+          },
+          {
+            "count": 22,
+            "coverage": 0.18333333333333332,
+            "failure_rate": 0.13636363636363635,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "supervised",
+      "raw": {
+        "brier": 0.21191484639312766,
+        "count": 120,
+        "ece_10_equal_width": 0.079024055842395,
+        "log_loss": 0.6627634868813355,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.043908998953209384,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 7,
+            "lower": 0.1,
+            "mean_probability": 0.15262232199722395,
+            "success_rate": 0.14285714285714285
+          },
+          {
+            "count": 18,
+            "lower": 0.2,
+            "mean_probability": 0.2629044204157601,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 5,
+            "lower": 0.3,
+            "mean_probability": 0.37654660875804874,
+            "success_rate": 0.4
+          },
+          {
+            "count": 13,
+            "lower": 0.4,
+            "mean_probability": 0.4508507146977116,
+            "success_rate": 0.46153846153846156
+          },
+          {
+            "count": 14,
+            "lower": 0.5,
+            "mean_probability": 0.5561463552503975,
+            "success_rate": 0.5
+          },
+          {
+            "count": 12,
+            "lower": 0.6,
+            "mean_probability": 0.6486613951708795,
+            "success_rate": 0.6666666666666666
+          },
+          {
+            "count": 12,
+            "lower": 0.7,
+            "mean_probability": 0.7405894049762213,
+            "success_rate": 0.5
+          },
+          {
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8361131803664698,
+            "success_rate": 0.75
+          },
+          {
+            "count": 21,
+            "lower": 0.9,
+            "mean_probability": 0.9634053851239506,
+            "success_rate": 0.8571428571428571
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 71,
+            "coverage": 0.5916666666666667,
+            "failure_rate": 0.323943661971831,
+            "threshold": 0.5
+          },
+          {
+            "count": 57,
+            "coverage": 0.475,
+            "failure_rate": 0.2807017543859649,
+            "threshold": 0.6
+          },
+          {
+            "count": 45,
+            "coverage": 0.375,
+            "failure_rate": 0.2666666666666667,
+            "threshold": 0.7
+          },
+          {
+            "count": 33,
+            "coverage": 0.275,
+            "failure_rate": 0.18181818181818177,
+            "threshold": 0.8
+          },
+          {
+            "count": 21,
+            "coverage": 0.175,
+            "failure_rate": 0.1428571428571429,
+            "threshold": 0.9
+          },
+          {
+            "count": 14,
+            "coverage": 0.11666666666666667,
+            "failure_rate": 0.2142857142857143,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 27,
+      "test_inference_seconds": 0.0027011669881176203,
+      "train_seconds": 3.083129917009501
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.1434963375054398,
+          "count": 30,
+          "ece_10_equal_width": 0.1238402593291026,
+          "log_loss": 0.44975656661129265,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.08063277276750268,
+              "success_rate": 0.0
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.16592493264311772,
+              "success_rate": 0.0
+            },
+            {
+              "count": 1,
+              "lower": 0.2,
+              "mean_probability": 0.2500250388919893,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.3464463723498677,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.46653862308880206,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5374638500731695,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 4,
+              "lower": 0.6,
+              "mean_probability": 0.6611984460223552,
+              "success_rate": 0.75
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7759997894140612,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8164530490827395,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9731378088043113,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20655858281127742,
+          "count": 30,
+          "ece_10_equal_width": 0.19267947576106875,
+          "log_loss": 0.5911693419271651,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 2,
+              "lower": 0.1,
+              "mean_probability": 0.18352668515789117,
+              "success_rate": 0.5
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.23226831393591538,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 1,
+              "lower": 0.3,
+              "mean_probability": 0.31353332673868833,
+              "success_rate": 0.0
+            },
+            {
+              "count": 8,
+              "lower": 0.4,
+              "mean_probability": 0.43631424528414864,
+              "success_rate": 0.75
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5455900907846879,
+              "success_rate": 0.6
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6361700682434422,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7685516438959811,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8673525750252724,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9226477464614002,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.3076923076923077,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.23154046533027178,
+          "count": 30,
+          "ece_10_equal_width": 0.24899106372846866,
+          "log_loss": 0.7019089748495706,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.051554796536504854,
+              "success_rate": 0.0
+            },
+            {
+              "count": 0,
+              "lower": 0.1,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 7,
+              "lower": 0.2,
+              "mean_probability": 0.2552341610918681,
+              "success_rate": 0.42857142857142855
+            },
+            {
+              "count": 2,
+              "lower": 0.3,
+              "mean_probability": 0.35342283538996117,
+              "success_rate": 1.0
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.43715382184786905,
+              "success_rate": 0.4
+            },
+            {
+              "count": 1,
+              "lower": 0.5,
+              "mean_probability": 0.5908629779157699,
+              "success_rate": 0.0
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6553853505940674,
+              "success_rate": 1.0
+            },
+            {
+              "count": 3,
+              "lower": 0.7,
+              "mean_probability": 0.7444226170063651,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9408707384291453,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 14,
+              "coverage": 0.4666666666666667,
+              "failure_rate": 0.1428571428571429,
+              "threshold": 0.6
+            },
+            {
+              "count": 9,
+              "coverage": 0.3,
+              "failure_rate": 0.2222222222222222,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.2660774786341047,
+          "count": 30,
+          "ece_10_equal_width": 0.16944650537660197,
+          "log_loss": 0.7581712629845235,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.06422721873079691,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.15359452828678374,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 4,
+              "lower": 0.2,
+              "mean_probability": 0.23794096705267462,
+              "success_rate": 0.5
+            },
+            {
+              "count": 9,
+              "lower": 0.3,
+              "mean_probability": 0.3533365150793802,
+              "success_rate": 0.4444444444444444
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.45029567377203267,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.5,
+              "mean_probability": 0.5566822687944861,
+              "success_rate": 0.5
+            },
+            {
+              "count": 0,
+              "lower": 0.6,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7769846126481743,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8648102890287065,
+              "success_rate": 0.5
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9737809981282017,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.21191821607027342,
+        "count": 120,
+        "ece_10_equal_width": 0.09417547783597688,
+        "log_loss": 0.6252515365931379,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.06758366637731683,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.1657262984165116,
+            "success_rate": 0.2222222222222222
+          },
+          {
+            "count": 18,
+            "lower": 0.2,
+            "mean_probability": 0.24344655102006982,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 18,
+            "lower": 0.3,
+            "mean_probability": 0.3488381037406799,
+            "success_rate": 0.3888888888888889
+          },
+          {
+            "count": 20,
+            "lower": 0.4,
+            "mean_probability": 0.44629052419086895,
+            "success_rate": 0.6
+          },
+          {
+            "count": 15,
+            "lower": 0.5,
+            "mean_probability": 0.5514199063217089,
+            "success_rate": 0.5333333333333333
+          },
+          {
+            "count": 12,
+            "lower": 0.6,
+            "mean_probability": 0.6525192284825071,
+            "success_rate": 0.75
+          },
+          {
+            "count": 7,
+            "lower": 0.7,
+            "mean_probability": 0.760479362981899,
+            "success_rate": 1.0
+          },
+          {
+            "count": 5,
+            "lower": 0.8,
+            "mean_probability": 0.845975850249633,
+            "success_rate": 0.8
+          },
+          {
+            "count": 10,
+            "lower": 0.9,
+            "mean_probability": 0.9437438730430184,
+            "success_rate": 0.8
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.5
+          },
+          {
+            "count": 34,
+            "coverage": 0.2833333333333333,
+            "failure_rate": 0.17647058823529416,
+            "threshold": 0.6
+          },
+          {
+            "count": 22,
+            "coverage": 0.18333333333333332,
+            "failure_rate": 0.13636363636363635,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 10,
+            "coverage": 0.08333333333333333,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "pathwise",
+      "raw": {
+        "brier": 0.21832263381601658,
+        "count": 120,
+        "ece_10_equal_width": 0.12177802341851522,
+        "log_loss": 0.7130724582487,
+        "reliability": [
+          {
+            "count": 10,
+            "lower": 0.0,
+            "mean_probability": 0.04429959287386284,
+            "success_rate": 0.1
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.15556222308224166,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 12,
+            "lower": 0.2,
+            "mean_probability": 0.23993961099683447,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 6,
+            "lower": 0.3,
+            "mean_probability": 0.35837399497340167,
+            "success_rate": 0.5
+          },
+          {
+            "count": 11,
+            "lower": 0.4,
+            "mean_probability": 0.44767636167260494,
+            "success_rate": 0.36363636363636365
+          },
+          {
+            "count": 12,
+            "lower": 0.5,
+            "mean_probability": 0.5635313500509,
+            "success_rate": 0.5833333333333334
+          },
+          {
+            "count": 9,
+            "lower": 0.6,
+            "mean_probability": 0.655172402758859,
+            "success_rate": 0.5555555555555556
+          },
+          {
+            "count": 11,
+            "lower": 0.7,
+            "mean_probability": 0.7519838629158802,
+            "success_rate": 0.5454545454545454
+          },
+          {
+            "count": 15,
+            "lower": 0.8,
+            "mean_probability": 0.8550955187724639,
+            "success_rate": 0.6
+          },
+          {
+            "count": 25,
+            "lower": 0.9,
+            "mean_probability": 0.9731626948889531,
+            "success_rate": 0.88
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 72,
+            "coverage": 0.6,
+            "failure_rate": 0.3194444444444444,
+            "threshold": 0.5
+          },
+          {
+            "count": 60,
+            "coverage": 0.5,
+            "failure_rate": 0.30000000000000004,
+            "threshold": 0.6
+          },
+          {
+            "count": 51,
+            "coverage": 0.425,
+            "failure_rate": 0.27450980392156865,
+            "threshold": 0.7
+          },
+          {
+            "count": 40,
+            "coverage": 0.3333333333333333,
+            "failure_rate": 0.22499999999999998,
+            "threshold": 0.8
+          },
+          {
+            "count": 25,
+            "coverage": 0.20833333333333334,
+            "failure_rate": 0.12,
+            "threshold": 0.9
+          },
+          {
+            "count": 21,
+            "coverage": 0.175,
+            "failure_rate": 0.1428571428571429,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 27,
+      "test_inference_seconds": 0.0011301669874228537,
+      "train_seconds": 1.848525833018357
+    },
+    {
+      "by_family": {
+        "synthetic-test-0": {
+          "brier": 0.14175849681564343,
+          "count": 30,
+          "ece_10_equal_width": 0.12269386573038014,
+          "log_loss": 0.44584113496340105,
+          "reliability": [
+            {
+              "count": 2,
+              "lower": 0.0,
+              "mean_probability": 0.07923332956452653,
+              "success_rate": 0.0
+            },
+            {
+              "count": 3,
+              "lower": 0.1,
+              "mean_probability": 0.15220794393554046,
+              "success_rate": 0.0
+            },
+            {
+              "count": 2,
+              "lower": 0.2,
+              "mean_probability": 0.22940266161239523,
+              "success_rate": 0.0
+            },
+            {
+              "count": 6,
+              "lower": 0.3,
+              "mean_probability": 0.34618771010257854,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 6,
+              "lower": 0.4,
+              "mean_probability": 0.4673076281108545,
+              "success_rate": 0.5
+            },
+            {
+              "count": 3,
+              "lower": 0.5,
+              "mean_probability": 0.5404338616088918,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6494044654554622,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7425639286618518,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.8,
+              "mean_probability": 0.8191596507408814,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.9,
+              "mean_probability": 0.9733981942008754,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 11,
+              "coverage": 0.36666666666666664,
+              "failure_rate": 0.18181818181818177,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.125,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-1": {
+          "brier": 0.20592045034678474,
+          "count": 30,
+          "ece_10_equal_width": 0.19000611732214637,
+          "log_loss": 0.5898743439491025,
+          "reliability": [
+            {
+              "count": 0,
+              "lower": 0.0,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 2,
+              "lower": 0.1,
+              "mean_probability": 0.18329731916775582,
+              "success_rate": 0.5
+            },
+            {
+              "count": 6,
+              "lower": 0.2,
+              "mean_probability": 0.23444466069337258,
+              "success_rate": 0.16666666666666666
+            },
+            {
+              "count": 1,
+              "lower": 0.3,
+              "mean_probability": 0.306008844414608,
+              "success_rate": 0.0
+            },
+            {
+              "count": 8,
+              "lower": 0.4,
+              "mean_probability": 0.4389554772980764,
+              "success_rate": 0.75
+            },
+            {
+              "count": 5,
+              "lower": 0.5,
+              "mean_probability": 0.5591760631653352,
+              "success_rate": 0.6
+            },
+            {
+              "count": 3,
+              "lower": 0.6,
+              "mean_probability": 0.6375582090494366,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 2,
+              "lower": 0.7,
+              "mean_probability": 0.7651281687354704,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8750043656543267,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9228942201933485,
+              "success_rate": 1.0
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 13,
+              "coverage": 0.43333333333333335,
+              "failure_rate": 0.3076923076923077,
+              "threshold": 0.5
+            },
+            {
+              "count": 8,
+              "coverage": 0.26666666666666666,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 5,
+              "coverage": 0.16666666666666666,
+              "failure_rate": 0.0,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.0,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.0,
+              "threshold": 0.9
+            },
+            {
+              "count": 0,
+              "coverage": 0.0,
+              "failure_rate": null,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-2": {
+          "brier": 0.2296332189185025,
+          "count": 30,
+          "ece_10_equal_width": 0.20644457432772997,
+          "log_loss": 0.6970894862746574,
+          "reliability": [
+            {
+              "count": 1,
+              "lower": 0.0,
+              "mean_probability": 0.04851663283727859,
+              "success_rate": 0.0
+            },
+            {
+              "count": 0,
+              "lower": 0.1,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 5,
+              "lower": 0.2,
+              "mean_probability": 0.23663785179073477,
+              "success_rate": 0.4
+            },
+            {
+              "count": 4,
+              "lower": 0.3,
+              "mean_probability": 0.3326799706655795,
+              "success_rate": 0.75
+            },
+            {
+              "count": 5,
+              "lower": 0.4,
+              "mean_probability": 0.43192011138451036,
+              "success_rate": 0.4
+            },
+            {
+              "count": 0,
+              "lower": 0.5,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 5,
+              "lower": 0.6,
+              "mean_probability": 0.6425320324798227,
+              "success_rate": 0.8
+            },
+            {
+              "count": 4,
+              "lower": 0.7,
+              "mean_probability": 0.7363941030978988,
+              "success_rate": 1.0
+            },
+            {
+              "count": 0,
+              "lower": 0.8,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 6,
+              "lower": 0.9,
+              "mean_probability": 0.9428942927464613,
+              "success_rate": 0.6666666666666666
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.5
+            },
+            {
+              "count": 15,
+              "coverage": 0.5,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.6
+            },
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.19999999999999996,
+              "threshold": 0.7
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 6,
+              "coverage": 0.2,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.9
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.95
+            }
+          ]
+        },
+        "synthetic-test-3": {
+          "brier": 0.2638914057060403,
+          "count": 30,
+          "ece_10_equal_width": 0.17876898803583166,
+          "log_loss": 0.754985547377798,
+          "reliability": [
+            {
+              "count": 3,
+              "lower": 0.0,
+              "mean_probability": 0.06157071803822161,
+              "success_rate": 0.3333333333333333
+            },
+            {
+              "count": 4,
+              "lower": 0.1,
+              "mean_probability": 0.15760231854117573,
+              "success_rate": 0.25
+            },
+            {
+              "count": 3,
+              "lower": 0.2,
+              "mean_probability": 0.2462514210415622,
+              "success_rate": 0.6666666666666666
+            },
+            {
+              "count": 9,
+              "lower": 0.3,
+              "mean_probability": 0.3551518899441994,
+              "success_rate": 0.4444444444444444
+            },
+            {
+              "count": 1,
+              "lower": 0.4,
+              "mean_probability": 0.45362328833658644,
+              "success_rate": 1.0
+            },
+            {
+              "count": 6,
+              "lower": 0.5,
+              "mean_probability": 0.5512073717212379,
+              "success_rate": 0.5
+            },
+            {
+              "count": 0,
+              "lower": 0.6,
+              "mean_probability": null,
+              "success_rate": null
+            },
+            {
+              "count": 1,
+              "lower": 0.7,
+              "mean_probability": 0.7841697823974558,
+              "success_rate": 1.0
+            },
+            {
+              "count": 1,
+              "lower": 0.8,
+              "mean_probability": 0.8325436591657436,
+              "success_rate": 1.0
+            },
+            {
+              "count": 2,
+              "lower": 0.9,
+              "mean_probability": 0.9382024207745786,
+              "success_rate": 0.5
+            }
+          ],
+          "risk_coverage": [
+            {
+              "count": 10,
+              "coverage": 0.3333333333333333,
+              "failure_rate": 0.4,
+              "threshold": 0.5
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.6
+            },
+            {
+              "count": 4,
+              "coverage": 0.13333333333333333,
+              "failure_rate": 0.25,
+              "threshold": 0.7
+            },
+            {
+              "count": 3,
+              "coverage": 0.1,
+              "failure_rate": 0.33333333333333337,
+              "threshold": 0.8
+            },
+            {
+              "count": 2,
+              "coverage": 0.06666666666666667,
+              "failure_rate": 0.5,
+              "threshold": 0.9
+            },
+            {
+              "count": 1,
+              "coverage": 0.03333333333333333,
+              "failure_rate": 0.0,
+              "threshold": 0.95
+            }
+          ]
+        }
+      },
+      "calibrated": {
+        "brier": 0.21030089294674273,
+        "count": 120,
+        "ece_10_equal_width": 0.10116171785260591,
+        "log_loss": 0.6219476281412397,
+        "reliability": [
+          {
+            "count": 6,
+            "lower": 0.0,
+            "mean_probability": 0.06528257434683274,
+            "success_rate": 0.16666666666666666
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.16151419381187063,
+            "success_rate": 0.2222222222222222
+          },
+          {
+            "count": 16,
+            "lower": 0.2,
+            "mean_probability": 0.23671355059146165,
+            "success_rate": 0.3125
+          },
+          {
+            "count": 20,
+            "lower": 0.3,
+            "mean_probability": 0.34551109985950956,
+            "success_rate": 0.4
+          },
+          {
+            "count": 20,
+            "lower": 0.4,
+            "mean_probability": 0.44643567161544384,
+            "success_rate": 0.6
+          },
+          {
+            "count": 14,
+            "lower": 0.5,
+            "mean_probability": 0.5517447236414843,
+            "success_rate": 0.5714285714285714
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.6430498350830736,
+            "success_rate": 0.6363636363636364
+          },
+          {
+            "count": 9,
+            "lower": 0.7,
+            "mean_probability": 0.749458932175966,
+            "success_rate": 1.0
+          },
+          {
+            "count": 4,
+            "lower": 0.8,
+            "mean_probability": 0.8364668315754582,
+            "success_rate": 1.0
+          },
+          {
+            "count": 11,
+            "lower": 0.9,
+            "mean_probability": 0.9411779302377724,
+            "success_rate": 0.7272727272727273
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.5
+          },
+          {
+            "count": 35,
+            "coverage": 0.2916666666666667,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.6
+          },
+          {
+            "count": 24,
+            "coverage": 0.2,
+            "failure_rate": 0.125,
+            "threshold": 0.7
+          },
+          {
+            "count": 15,
+            "coverage": 0.125,
+            "failure_rate": 0.19999999999999996,
+            "threshold": 0.8
+          },
+          {
+            "count": 11,
+            "coverage": 0.09166666666666666,
+            "failure_rate": 0.2727272727272727,
+            "threshold": 0.9
+          },
+          {
+            "count": 4,
+            "coverage": 0.03333333333333333,
+            "failure_rate": 0.25,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "mode": "policy_gradient",
+      "raw": {
+        "brier": 0.2152574700386759,
+        "count": 120,
+        "ece_10_equal_width": 0.1081715949289251,
+        "log_loss": 0.7065431989760669,
+        "reliability": [
+          {
+            "count": 10,
+            "lower": 0.0,
+            "mean_probability": 0.03908748276517012,
+            "success_rate": 0.1
+          },
+          {
+            "count": 9,
+            "lower": 0.1,
+            "mean_probability": 0.14142575994213455,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 12,
+            "lower": 0.2,
+            "mean_probability": 0.22873062713132766,
+            "success_rate": 0.3333333333333333
+          },
+          {
+            "count": 7,
+            "lower": 0.3,
+            "mean_probability": 0.3533980056087832,
+            "success_rate": 0.42857142857142855
+          },
+          {
+            "count": 12,
+            "lower": 0.4,
+            "mean_probability": 0.44599893800605867,
+            "success_rate": 0.4166666666666667
+          },
+          {
+            "count": 10,
+            "lower": 0.5,
+            "mean_probability": 0.5584083988526678,
+            "success_rate": 0.5
+          },
+          {
+            "count": 11,
+            "lower": 0.6,
+            "mean_probability": 0.6465628848596626,
+            "success_rate": 0.6363636363636364
+          },
+          {
+            "count": 11,
+            "lower": 0.7,
+            "mean_probability": 0.7580373513308174,
+            "success_rate": 0.45454545454545453
+          },
+          {
+            "count": 12,
+            "lower": 0.8,
+            "mean_probability": 0.8559904399377046,
+            "success_rate": 0.75
+          },
+          {
+            "count": 26,
+            "lower": 0.9,
+            "mean_probability": 0.9693958654420085,
+            "success_rate": 0.8461538461538461
+          }
+        ],
+        "risk_coverage": [
+          {
+            "count": 70,
+            "coverage": 0.5833333333333334,
+            "failure_rate": 0.3142857142857143,
+            "threshold": 0.5
+          },
+          {
+            "count": 60,
+            "coverage": 0.5,
+            "failure_rate": 0.2833333333333333,
+            "threshold": 0.6
+          },
+          {
+            "count": 49,
+            "coverage": 0.4083333333333333,
+            "failure_rate": 0.26530612244897955,
+            "threshold": 0.7
+          },
+          {
+            "count": 38,
+            "coverage": 0.31666666666666665,
+            "failure_rate": 0.1842105263157895,
+            "threshold": 0.8
+          },
+          {
+            "count": 26,
+            "coverage": 0.21666666666666667,
+            "failure_rate": 0.15384615384615385,
+            "threshold": 0.9
+          },
+          {
+            "count": 19,
+            "coverage": 0.15833333333333333,
+            "failure_rate": 0.1578947368421053,
+            "threshold": 0.95
+          }
+        ]
+      },
+      "seed": 27,
+      "test_inference_seconds": 0.0002803330135066062,
+      "train_seconds": 0.8765671250002924
+    }
+  ],
+  "schema": "pe-cars-objective-ablation/v1",
+  "scope": "offline RLCD-inspired probability reporting; no sequential policy",
+  "sigma": 0.7,
+  "source_sha256": "ed32ef6a2a38404fa947877dbd65cb6bf21cc5ea7e92b71c553a8fe99eefe04c",
+  "split_counts": {
+    "calibration": 120,
+    "test": 120,
+    "train": 120
+  },
+  "steps": 500
+}
