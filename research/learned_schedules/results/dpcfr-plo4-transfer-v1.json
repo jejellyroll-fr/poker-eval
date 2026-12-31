@@ -11,29 +11,29 @@
     "threshold": -2.0
   },
   "model_sha256": "3aa08d713bd814c57a6099fa43cb77982bb5bed0118a93c49f6374b8cf23c7dc",
-  "peak_process_rss_bytes": 52183040,
+  "peak_process_rss_bytes": 53985280,
   "results": [
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 1.144953366754445,
+          "exploitability": 1.058172036156305,
           "iteration": 10
         },
         {
-          "exploitability": 0.33868188199013355,
+          "exploitability": 0.33574680055668576,
           "iteration": 20
         },
         {
-          "exploitability": 0.24075028502539927,
+          "exploitability": 0.24060918065788767,
           "iteration": 30
         },
         {
-          "exploitability": 0.1120611349910192,
+          "exploitability": 0.1103673068344867,
           "iteration": 40
         },
         {
-          "exploitability": 0.10565855370052646,
+          "exploitability": 0.10654976457464804,
           "iteration": 50
         }
       ],
@@ -199,36 +199,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.09679100004723296,
-        "end_to_end": 0.4470141250058077,
-        "inference": 0.0002046660811174661,
-        "initial_br": 0.002298666979186237,
-        "setup": 0.00015158401220105588,
-        "solve": 0.3474563728668727,
-        "total": 0.444562999997288
+        "br": 0.27089837603853084,
+        "end_to_end": 0.4953101669962052,
+        "inference": 5.716292071156204e-05,
+        "initial_br": 0.0019718749972525984,
+        "setup": 0.00015129198436625302,
+        "solve": 0.22210558207007125,
+        "total": 0.4931859170028474
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 1.144953366754445,
+          "exploitability": 1.058172036156305,
           "iteration": 10
         },
         {
-          "exploitability": 0.33868188199013355,
+          "exploitability": 0.33574680055668576,
           "iteration": 20
         },
         {
-          "exploitability": 0.24075028502539927,
+          "exploitability": 0.24060918065788767,
           "iteration": 30
         },
         {
-          "exploitability": 0.1120611349910192,
+          "exploitability": 0.1103673068344867,
           "iteration": 40
         },
         {
-          "exploitability": 0.080814078959485,
+          "exploitability": 0.08184664837608288,
           "iteration": 50
         }
       ],
@@ -393,36 +393,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.041784165980061516,
-        "end_to_end": 0.25275700000929646,
-        "inference": 7.672060746699572e-06,
-        "initial_br": 0.001219875004608184,
-        "setup": 3.3167016226798296e-05,
-        "solve": 0.20960650208871812,
-        "total": 0.25150329200550914
+        "br": 0.08103274999302812,
+        "end_to_end": 0.35026641699369065,
+        "inference": 9.207113180309534e-06,
+        "initial_br": 0.005500458006281406,
+        "setup": 6.095899152569473e-05,
+        "solve": 0.26354987898957916,
+        "total": 0.3447037919831928
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 2.6206488195630175,
+          "exploitability": 2.8367742525688198,
           "iteration": 10
         },
         {
-          "exploitability": 0.5471399299273934,
+          "exploitability": 0.5644575205219562,
           "iteration": 20
         },
         {
-          "exploitability": 0.17823172634997683,
+          "exploitability": 0.17641438744086343,
           "iteration": 30
         },
         {
-          "exploitability": 0.14804119681539757,
+          "exploitability": 0.14832630424815962,
           "iteration": 40
         },
         {
-          "exploitability": 0.10954179437422121,
+          "exploitability": 0.11006529044055101,
           "iteration": 50
         }
       ],
@@ -587,36 +587,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.10824208406847902,
-        "end_to_end": 0.3612298750085756,
-        "inference": 9.037501877173781e-05,
-        "initial_br": 0.010900791006861255,
-        "setup": 6.362501881085336e-05,
-        "solve": 0.23775732997455634,
-        "total": 0.35026295800344087
+        "br": 0.09080025099683553,
+        "end_to_end": 0.30100537498947233,
+        "inference": 1.7003039829432964e-05,
+        "initial_br": 0.051363290986046195,
+        "setup": 6.20420032646507e-05,
+        "solve": 0.1586933320213575,
+        "total": 0.24957916600396857
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 4.095944896612647,
+          "exploitability": 4.238605457513179,
           "iteration": 10
         },
         {
-          "exploitability": 0.9621261957923488,
+          "exploitability": 1.0016939162902525,
           "iteration": 20
         },
         {
-          "exploitability": 0.1858085907204972,
+          "exploitability": 0.18666717041715952,
           "iteration": 30
         },
         {
-          "exploitability": 0.1455842081336189,
+          "exploitability": 0.14535192822878287,
           "iteration": 40
         },
         {
-          "exploitability": 0.11407375127440213,
+          "exploitability": 0.11396637795386619,
           "iteration": 50
         }
       ],
@@ -781,36 +781,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.06729858298785985,
-        "end_to_end": 0.2924913749739062,
-        "inference": 2.1915941033512354e-05,
-        "initial_br": 0.10065062501234934,
-        "setup": 4.975000047124922e-05,
-        "solve": 0.12432212210842408,
-        "total": 0.19179041698225774
+        "br": 0.08075908198952675,
+        "end_to_end": 0.20636216600541957,
+        "inference": 2.087597385980189e-05,
+        "initial_br": 0.0011088329774793237,
+        "setup": 3.066600766032934e-05,
+        "solve": 0.12437129218596965,
+        "total": 0.20522220799466595
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 0.677287603228558,
+          "exploitability": 0.6489818695719902,
           "iteration": 10
         },
         {
-          "exploitability": 0.21520156881752744,
+          "exploitability": 0.20122195348303992,
           "iteration": 20
         },
         {
-          "exploitability": 0.16934815285600816,
+          "exploitability": 0.16579654483169737,
           "iteration": 30
         },
         {
-          "exploitability": 0.12479654415750671,
+          "exploitability": 0.12502068709651173,
           "iteration": 40
         },
         {
-          "exploitability": 0.07438817648946397,
+          "exploitability": 0.07443136455632361,
           "iteration": 50
         }
       ],
@@ -976,36 +976,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.18626750001567416,
-        "end_to_end": 0.40690420800819993,
-        "inference": 5.9040001360699534e-05,
-        "initial_br": 0.0012446250184439123,
-        "setup": 3.862500307150185e-05,
-        "solve": 0.21921004410251044,
-        "total": 0.4056205420056358
+        "br": 0.15617891703732312,
+        "end_to_end": 0.3046917920000851,
+        "inference": 4.062906373292208e-05,
+        "initial_br": 0.02018316599423997,
+        "setup": 3.3499993151053786e-05,
+        "solve": 0.1281461670587305,
+        "total": 0.28447420799057
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 0.677287603228558,
+          "exploitability": 0.6489818695719902,
           "iteration": 10
         },
         {
-          "exploitability": 0.21520156881752744,
+          "exploitability": 0.20122195348303992,
           "iteration": 20
         },
         {
-          "exploitability": 0.16934815285600816,
+          "exploitability": 0.16579654483169737,
           "iteration": 30
         },
         {
-          "exploitability": 0.12479654415750671,
+          "exploitability": 0.12502068709651173,
           "iteration": 40
         },
         {
-          "exploitability": 0.08174443706975325,
+          "exploitability": 0.08089786010859935,
           "iteration": 50
         }
       ],
@@ -1170,36 +1170,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.025365165987750515,
-        "end_to_end": 0.3670006669999566,
-        "inference": 1.0873976862058043e-05,
-        "initial_br": 0.10360479200608097,
-        "setup": 3.4249998861923814e-05,
-        "solve": 0.23782703711185604,
-        "total": 0.26336091599659994
+        "br": 0.011502790002850816,
+        "end_to_end": 0.28390037501230836,
+        "inference": 6.045011105015874e-06,
+        "initial_br": 0.050509957975009456,
+        "setup": 6.495902198366821e-05,
+        "solve": 0.221720583998831,
+        "total": 0.2333246250054799
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 2.018505343547546,
+          "exploitability": 2.150915235355411,
           "iteration": 10
         },
         {
-          "exploitability": 0.2646960729600289,
+          "exploitability": 0.2682972513315464,
           "iteration": 20
         },
         {
-          "exploitability": 0.22865269703280441,
+          "exploitability": 0.22931026367529736,
           "iteration": 30
         },
         {
-          "exploitability": 0.12013834594153942,
+          "exploitability": 0.12047312168383054,
           "iteration": 40
         },
         {
-          "exploitability": 0.08053984518816557,
+          "exploitability": 0.08047452282045499,
           "iteration": 50
         }
       ],
@@ -1364,36 +1364,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.02334366802824661,
-        "end_to_end": 0.15606245800154284,
-        "inference": 3.412002115510404e-05,
-        "initial_br": 0.015317499986849725,
-        "setup": 5.066700396127999e-05,
-        "solve": 0.11719695598003455,
-        "total": 0.14069329199264757
+        "br": 0.1706240429484751,
+        "end_to_end": 0.19052941698464565,
+        "inference": 8.331931894645095e-06,
+        "initial_br": 0.0022045420191716403,
+        "setup": 6.67919812258333e-05,
+        "solve": 0.01753104108502157,
+        "total": 0.18825754200224765
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 2.932945570060439,
+          "exploitability": 3.0400552515097385,
           "iteration": 10
         },
         {
-          "exploitability": 0.3363452769148629,
+          "exploitability": 0.3455161445222224,
           "iteration": 20
         },
         {
-          "exploitability": 0.23425555328525546,
+          "exploitability": 0.2342758651053822,
           "iteration": 30
         },
         {
-          "exploitability": 0.12257120982685499,
+          "exploitability": 0.12259282613737182,
           "iteration": 40
         },
         {
-          "exploitability": 0.07545519437192763,
+          "exploitability": 0.07537382858430478,
           "iteration": 50
         }
       ],
@@ -1558,36 +1558,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.020090917008928955,
-        "end_to_end": 0.2762414169847034,
-        "inference": 3.208301495760679e-05,
-        "initial_br": 0.004203292017336935,
-        "setup": 0.0001590839819982648,
-        "solve": 0.2516445438959636,
-        "total": 0.2718784169992432
+        "br": 0.09848008400877006,
+        "end_to_end": 0.22736283400445245,
+        "inference": 1.5370053006336093e-05,
+        "initial_br": 0.0022150000149849802,
+        "setup": 7.129201549105346e-05,
+        "solve": 0.12650137799209915,
+        "total": 0.22507579100783914
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 1.291084409451031,
+          "exploitability": 1.409102867391645,
           "iteration": 10
         },
         {
-          "exploitability": 0.40250338648303624,
+          "exploitability": 0.3888078338156769,
           "iteration": 20
         },
         {
-          "exploitability": 0.273149992027755,
+          "exploitability": 0.27025186424479253,
           "iteration": 30
         },
         {
-          "exploitability": 0.21514142210180426,
+          "exploitability": 0.21687695415586764,
           "iteration": 40
         },
         {
-          "exploitability": 0.15488552368012198,
+          "exploitability": 0.15569896630641852,
           "iteration": 50
         }
       ],
@@ -1753,36 +1753,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.05967837601201609,
-        "end_to_end": 0.20065899999463,
-        "inference": 4.978894139640033e-05,
-        "initial_br": 0.00437583401799202,
-        "setup": 4.462499055080116e-05,
-        "solve": 0.13642175012500957,
-        "total": 0.19623754199710675
+        "br": 0.009660874988185242,
+        "end_to_end": 0.28786745900288224,
+        "inference": 2.7580943424254656e-05,
+        "initial_br": 0.002671499998541549,
+        "setup": 9.512499673292041e-05,
+        "solve": 0.27530795795610175,
+        "total": 0.28510020798421465
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 1.291084409451031,
+          "exploitability": 1.409102867391645,
           "iteration": 10
         },
         {
-          "exploitability": 0.40250338648303624,
+          "exploitability": 0.3888078338156769,
           "iteration": 20
         },
         {
-          "exploitability": 0.273149992027755,
+          "exploitability": 0.27025186424479253,
           "iteration": 30
         },
         {
-          "exploitability": 0.21514142210180426,
+          "exploitability": 0.21687695415586764,
           "iteration": 40
         },
         {
-          "exploitability": 0.15488552368012198,
+          "exploitability": 0.15569896630641852,
           "iteration": 50
         }
       ],
@@ -1947,36 +1947,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.025718999007949606,
-        "end_to_end": 0.3689914580027107,
-        "inference": 1.0664953151717782e-05,
-        "initial_br": 0.002865042013581842,
-        "setup": 7.816698052920401e-05,
-        "solve": 0.335541836975608,
-        "total": 0.3660472499905154
+        "br": 0.06783441797597334,
+        "end_to_end": 0.3557163329969626,
+        "inference": 7.371068932116032e-06,
+        "initial_br": 0.0023880410008132458,
+        "setup": 6.812499486841261e-05,
+        "solve": 0.2853525449463632,
+        "total": 0.3532596669974737
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 3.3261380609738866,
+          "exploitability": 3.5095082086055878,
           "iteration": 10
         },
         {
-          "exploitability": 0.5432527886871722,
+          "exploitability": 0.558999070090347,
           "iteration": 20
         },
         {
-          "exploitability": 0.3607919946048237,
+          "exploitability": 0.3644504329009625,
           "iteration": 30
         },
         {
-          "exploitability": 0.23362800389849384,
+          "exploitability": 0.23525434353920763,
           "iteration": 40
         },
         {
-          "exploitability": 0.23595387613631866,
+          "exploitability": 0.2380753193946124,
           "iteration": 50
         }
       ],
@@ -2141,36 +2141,36 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.023405374988215044,
-        "end_to_end": 0.10802212500129826,
-        "inference": 3.1585077522322536e-05,
-        "initial_br": 0.009359750023577362,
-        "setup": 5.2624993259087205e-05,
-        "solve": 0.07482857897412032,
-        "total": 0.0986087920027785
+        "br": 0.11578562398790382,
+        "end_to_end": 0.34698666699114256,
+        "inference": 2.5414046831429005e-05,
+        "initial_br": 0.0012279579823371023,
+        "setup": 3.462500171735883e-05,
+        "solve": 0.22980820393422619,
+        "total": 0.3457237500115298
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 4.455064774846166,
+          "exploitability": 4.555084735271807,
           "iteration": 10
         },
         {
-          "exploitability": 0.8838833335624651,
+          "exploitability": 0.9147644631067524,
           "iteration": 20
         },
         {
-          "exploitability": 0.48867052065903493,
+          "exploitability": 0.4958954611968787,
           "iteration": 30
         },
         {
-          "exploitability": 0.2944702132862428,
+          "exploitability": 0.29640753627171723,
           "iteration": 40
         },
         {
-          "exploitability": 0.3956293596899488,
+          "exploitability": 0.40193644244836757,
           "iteration": 50
         }
       ],
@@ -2335,42 +2335,819 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.07257141501759179,
-        "end_to_end": 0.23611550001078285,
-        "inference": 4.30419750045985e-05,
-        "initial_br": 0.028085041005397215,
-        "setup": 7.629100582562387e-05,
-        "solve": 0.13522192212985829,
-        "total": 0.20795341697521508
+        "br": 0.06642333301715553,
+        "end_to_end": 0.3152202499913983,
+        "inference": 2.3495987989008427e-05,
+        "initial_br": 0.006630249990848824,
+        "setup": 7.587499567307532e-05,
+        "solve": 0.24196316985762678,
+        "total": 0.3085132080013864
       }
     },
     {
       "censored": false,
       "curve": [
         {
-          "exploitability": 0.5776416406265882,
+          "exploitability": 0.4465025538602898,
           "iteration": 10
         },
         {
-          "exploitability": 0.16976554822091913,
+          "exploitability": 0.14258887578612783,
           "iteration": 20
         },
         {
-          "exploitability": 0.09626482775725168,
+          "exploitability": 0.04836418859082831,
           "iteration": 30
         },
         {
-          "exploitability": 0.007461004234105102,
+          "exploitability": 0.006080473430075496,
           "iteration": 40
         },
         {
-          "exploitability": 8.089709708997502e-05,
+          "exploitability": 5.884689390781165e-05,
           "iteration": 50
         }
       ],
       "first_target_iteration": 50,
       "game_hash": 15755269883393167738,
       "initial": 16.5093537414966,
+      "mode": "learned",
+      "replay_checkpoints": 5,
+      "replay_sha256": "83ceb5619116cf70a02990d63625d0b43ce3cea2160e8e53e748587c006cecce",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ]
+      ],
+      "spot": "77_paired",
+      "target": 0.001,
+      "time_to_target_seconds": 0.21445587498601526,
+      "timing_seconds": {
+        "br": 0.0273777499969583,
+        "end_to_end": 0.21628979197703302,
+        "inference": 3.554593422450125e-05,
+        "initial_br": 0.0016763330204412341,
+        "setup": 7.374997949227691e-05,
+        "solve": 0.18701920699095353,
+        "total": 0.2145390419755131
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.4465025538602898,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.14258887578612783,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.08642077199919836,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.04995924724736902,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.025768147561018976,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game_hash": 15755269883393167738,
+      "initial": 16.5093537414966,
+      "mode": "pcfr_plus",
+      "replay_sha256": "7fff92e98a0d913451eaf19f13b4002c121fce28cd997b1203d5f8c8a4f8422f",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "spot": "77_paired",
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 0.009211290976963937,
+        "end_to_end": 0.26983704199665226,
+        "inference": 6.292975740507245e-06,
+        "initial_br": 0.03651529201306403,
+        "setup": 5.76250022277236e-05,
+        "solve": 0.22398312389850616,
+        "total": 0.2332631669996772
+      }
+    },
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.2684816014885185,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.07121322138763866,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.05277809354138103,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.01310271764500539,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.0009751915732383891,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 50,
+      "game_hash": 15755269883393167738,
+      "initial": 16.5093537414966,
+      "mode": "hs15",
+      "replay_sha256": "278d26c6963e53bf2a9361d3a7b0f45a92e98877d8b97dac60a0eec1e223b8d4",
+      "schedule": [
+        [
+          14.9
+        ],
+        [
+          14.8
+        ],
+        [
+          14.7
+        ],
+        [
+          14.6
+        ],
+        [
+          14.5
+        ],
+        [
+          14.4
+        ],
+        [
+          14.3
+        ],
+        [
+          14.2
+        ],
+        [
+          14.1
+        ],
+        [
+          14.0
+        ],
+        [
+          13.9
+        ],
+        [
+          13.8
+        ],
+        [
+          13.7
+        ],
+        [
+          13.6
+        ],
+        [
+          13.5
+        ],
+        [
+          13.4
+        ],
+        [
+          13.3
+        ],
+        [
+          13.2
+        ],
+        [
+          13.1
+        ],
+        [
+          13.0
+        ],
+        [
+          12.9
+        ],
+        [
+          12.8
+        ],
+        [
+          12.7
+        ],
+        [
+          12.6
+        ],
+        [
+          12.5
+        ],
+        [
+          12.4
+        ],
+        [
+          12.3
+        ],
+        [
+          12.2
+        ],
+        [
+          12.1
+        ],
+        [
+          12.0
+        ],
+        [
+          11.9
+        ],
+        [
+          11.8
+        ],
+        [
+          11.7
+        ],
+        [
+          11.6
+        ],
+        [
+          11.5
+        ],
+        [
+          11.4
+        ],
+        [
+          11.3
+        ],
+        [
+          11.2
+        ],
+        [
+          11.1
+        ],
+        [
+          11.0
+        ],
+        [
+          10.9
+        ],
+        [
+          10.8
+        ],
+        [
+          10.7
+        ],
+        [
+          10.6
+        ],
+        [
+          10.5
+        ],
+        [
+          10.4
+        ],
+        [
+          10.3
+        ],
+        [
+          10.2
+        ],
+        [
+          10.1
+        ],
+        [
+          10.0
+        ]
+      ],
+      "spot": "77_paired",
+      "target": 0.001,
+      "time_to_target_seconds": 0.1967669999867212,
+      "timing_seconds": {
+        "br": 0.009675292036263272,
+        "end_to_end": 0.19771937499172054,
+        "inference": 1.495503238402307e-05,
+        "initial_br": 0.0008393329917453229,
+        "setup": 2.924998989328742e-05,
+        "solve": 0.1870552530454006,
+        "total": 0.19685050001135096
+      }
+    },
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.30892415597652323,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.06790436941010997,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.04533241519882725,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.0038232863324996263,
+          "iteration": 40
+        },
+        {
+          "exploitability": 1.0760502149946845e-05,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 50,
+      "game_hash": 15755269883393167738,
+      "initial": 16.5093537414966,
+      "mode": "hs30",
+      "replay_sha256": "c874c252f62295290fdd7185a4a9ed931367ce99e5e75116141fb6890cf95b7b",
+      "schedule": [
+        [
+          29.9
+        ],
+        [
+          29.8
+        ],
+        [
+          29.7
+        ],
+        [
+          29.6
+        ],
+        [
+          29.5
+        ],
+        [
+          29.4
+        ],
+        [
+          29.3
+        ],
+        [
+          29.2
+        ],
+        [
+          29.1
+        ],
+        [
+          29.0
+        ],
+        [
+          28.9
+        ],
+        [
+          28.8
+        ],
+        [
+          28.7
+        ],
+        [
+          28.6
+        ],
+        [
+          28.5
+        ],
+        [
+          28.4
+        ],
+        [
+          28.3
+        ],
+        [
+          28.2
+        ],
+        [
+          28.1
+        ],
+        [
+          28.0
+        ],
+        [
+          27.9
+        ],
+        [
+          27.8
+        ],
+        [
+          27.7
+        ],
+        [
+          27.6
+        ],
+        [
+          27.5
+        ],
+        [
+          27.4
+        ],
+        [
+          27.3
+        ],
+        [
+          27.2
+        ],
+        [
+          27.1
+        ],
+        [
+          27.0
+        ],
+        [
+          26.9
+        ],
+        [
+          26.8
+        ],
+        [
+          26.7
+        ],
+        [
+          26.6
+        ],
+        [
+          26.5
+        ],
+        [
+          26.4
+        ],
+        [
+          26.3
+        ],
+        [
+          26.2
+        ],
+        [
+          26.1
+        ],
+        [
+          26.0
+        ],
+        [
+          25.9
+        ],
+        [
+          25.8
+        ],
+        [
+          25.7
+        ],
+        [
+          25.6
+        ],
+        [
+          25.5
+        ],
+        [
+          25.4
+        ],
+        [
+          25.3
+        ],
+        [
+          25.2
+        ],
+        [
+          25.1
+        ],
+        [
+          25.0
+        ]
+      ],
+      "spot": "77_paired",
+      "target": 0.001,
+      "time_to_target_seconds": 0.22245854200446047,
+      "timing_seconds": {
+        "br": 0.0738830830086954,
+        "end_to_end": 0.2243636249913834,
+        "inference": 1.304500619880855e-05,
+        "initial_br": 0.0017977500101551414,
+        "setup": 5.933298962190747e-05,
+        "solve": 0.14854654207010753,
+        "total": 0.2225059579941444
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.9011187085949104,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.2529905395420305,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.13379333869866514,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.06610741368855402,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.043186376228818574,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game_hash": 14796313802988501775,
+      "initial": 20.5859375,
       "mode": "learned",
       "replay_checkpoints": 5,
       "replay_sha256": "e6d28d5788298b2c0a1a6569b93258f90e883e22403ee877ea48633cd1e072d2",
@@ -2526,1205 +3303,428 @@
           20.0
         ]
       ],
-      "spot": "77_paired",
+      "spot": "t9_coordinated",
       "target": 0.001,
-      "time_to_target_seconds": 0.08084416700876318,
+      "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.029789500986225903,
-        "end_to_end": 0.08184179197996855,
-        "inference": 6.004300666972995e-05,
-        "initial_br": 0.0008664999913889915,
+        "br": 0.18066320900106803,
+        "end_to_end": 0.27299437500187196,
+        "inference": 3.6208919482305646e-05,
+        "initial_br": 0.002646167005877942,
+        "setup": 0.00011229098890908062,
+        "solve": 0.06529933595447801,
+        "total": 0.27023508297861554
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.9011187085949104,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.2529905395420305,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.13379333869866514,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.03705250165746292,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.01864560220480922,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game_hash": 14796313802988501775,
+      "initial": 20.5859375,
+      "mode": "pcfr_plus",
+      "replay_sha256": "7fff92e98a0d913451eaf19f13b4002c121fce28cd997b1203d5f8c8a4f8422f",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "spot": "t9_coordinated",
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 0.13590674998704344,
+        "end_to_end": 0.32249349998892285,
+        "inference": 7.1658287197351456e-06,
+        "initial_br": 0.04355404098168947,
+        "setup": 3.674998879432678e-05,
+        "solve": 0.14292341202963144,
+        "total": 0.2789019590127282
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 1.239426641922732,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.27755403479660024,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.14089750330375764,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.060939140626352896,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.03452586275781563,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game_hash": 14796313802988501775,
+      "initial": 20.5859375,
+      "mode": "hs15",
+      "replay_sha256": "278d26c6963e53bf2a9361d3a7b0f45a92e98877d8b97dac60a0eec1e223b8d4",
+      "schedule": [
+        [
+          14.9
+        ],
+        [
+          14.8
+        ],
+        [
+          14.7
+        ],
+        [
+          14.6
+        ],
+        [
+          14.5
+        ],
+        [
+          14.4
+        ],
+        [
+          14.3
+        ],
+        [
+          14.2
+        ],
+        [
+          14.1
+        ],
+        [
+          14.0
+        ],
+        [
+          13.9
+        ],
+        [
+          13.8
+        ],
+        [
+          13.7
+        ],
+        [
+          13.6
+        ],
+        [
+          13.5
+        ],
+        [
+          13.4
+        ],
+        [
+          13.3
+        ],
+        [
+          13.2
+        ],
+        [
+          13.1
+        ],
+        [
+          13.0
+        ],
+        [
+          12.9
+        ],
+        [
+          12.8
+        ],
+        [
+          12.7
+        ],
+        [
+          12.6
+        ],
+        [
+          12.5
+        ],
+        [
+          12.4
+        ],
+        [
+          12.3
+        ],
+        [
+          12.2
+        ],
+        [
+          12.1
+        ],
+        [
+          12.0
+        ],
+        [
+          11.9
+        ],
+        [
+          11.8
+        ],
+        [
+          11.7
+        ],
+        [
+          11.6
+        ],
+        [
+          11.5
+        ],
+        [
+          11.4
+        ],
+        [
+          11.3
+        ],
+        [
+          11.2
+        ],
+        [
+          11.1
+        ],
+        [
+          11.0
+        ],
+        [
+          10.9
+        ],
+        [
+          10.8
+        ],
+        [
+          10.7
+        ],
+        [
+          10.6
+        ],
+        [
+          10.5
+        ],
+        [
+          10.4
+        ],
+        [
+          10.3
+        ],
+        [
+          10.2
+        ],
+        [
+          10.1
+        ],
+        [
+          10.0
+        ]
+      ],
+      "spot": "t9_coordinated",
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 0.0475194159662351,
+        "end_to_end": 0.4006658339931164,
+        "inference": 2.4542096070945263e-05,
+        "initial_br": 0.0011753750150091946,
         "setup": 3.6708981497213244e-05,
-        "solve": 0.05096224611042999,
-        "total": 0.0809381669969298
+        "solve": 0.351791251974646,
+        "total": 0.39945333398645744
       }
     },
     {
       "censored": true,
       "curve": [
         {
-          "exploitability": 0.5776416406265882,
+          "exploitability": 1.8929563792899595,
           "iteration": 10
         },
         {
-          "exploitability": 0.16976554822091913,
+          "exploitability": 0.29793839931142146,
           "iteration": 20
         },
         {
-          "exploitability": 0.09626482775725168,
+          "exploitability": 0.1277763515690889,
           "iteration": 30
         },
         {
-          "exploitability": 0.05496268974789532,
+          "exploitability": 0.06871778210564966,
           "iteration": 40
         },
         {
-          "exploitability": 0.02875807292245698,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": null,
-      "game_hash": 15755269883393167738,
-      "initial": 16.5093537414966,
-      "mode": "pcfr_plus",
-      "replay_sha256": "7fff92e98a0d913451eaf19f13b4002c121fce28cd997b1203d5f8c8a4f8422f",
-      "schedule": [
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ]
-      ],
-      "spot": "77_paired",
-      "target": 0.001,
-      "time_to_target_seconds": null,
-      "timing_seconds": {
-        "br": 0.02575808300753124,
-        "end_to_end": 0.09189670899650082,
-        "inference": 9.414914529770613e-06,
-        "initial_br": 0.002513832994736731,
-        "setup": 3.070899401791394e-05,
-        "solve": 0.0634422091243323,
-        "total": 0.08935166700393893
-      }
-    },
-    {
-      "censored": true,
-      "curve": [
-        {
-          "exploitability": 0.25927277173030916,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.07151726719197389,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.05309213169859284,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.01350667849371413,
-          "iteration": 40
-        },
-        {
-          "exploitability": 0.0010619518204130738,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": null,
-      "game_hash": 15755269883393167738,
-      "initial": 16.5093537414966,
-      "mode": "hs15",
-      "replay_sha256": "278d26c6963e53bf2a9361d3a7b0f45a92e98877d8b97dac60a0eec1e223b8d4",
-      "schedule": [
-        [
-          14.9
-        ],
-        [
-          14.8
-        ],
-        [
-          14.7
-        ],
-        [
-          14.6
-        ],
-        [
-          14.5
-        ],
-        [
-          14.4
-        ],
-        [
-          14.3
-        ],
-        [
-          14.2
-        ],
-        [
-          14.1
-        ],
-        [
-          14.0
-        ],
-        [
-          13.9
-        ],
-        [
-          13.8
-        ],
-        [
-          13.7
-        ],
-        [
-          13.6
-        ],
-        [
-          13.5
-        ],
-        [
-          13.4
-        ],
-        [
-          13.3
-        ],
-        [
-          13.2
-        ],
-        [
-          13.1
-        ],
-        [
-          13.0
-        ],
-        [
-          12.9
-        ],
-        [
-          12.8
-        ],
-        [
-          12.7
-        ],
-        [
-          12.6
-        ],
-        [
-          12.5
-        ],
-        [
-          12.4
-        ],
-        [
-          12.3
-        ],
-        [
-          12.2
-        ],
-        [
-          12.1
-        ],
-        [
-          12.0
-        ],
-        [
-          11.9
-        ],
-        [
-          11.8
-        ],
-        [
-          11.7
-        ],
-        [
-          11.6
-        ],
-        [
-          11.5
-        ],
-        [
-          11.4
-        ],
-        [
-          11.3
-        ],
-        [
-          11.2
-        ],
-        [
-          11.1
-        ],
-        [
-          11.0
-        ],
-        [
-          10.9
-        ],
-        [
-          10.8
-        ],
-        [
-          10.7
-        ],
-        [
-          10.6
-        ],
-        [
-          10.5
-        ],
-        [
-          10.4
-        ],
-        [
-          10.3
-        ],
-        [
-          10.2
-        ],
-        [
-          10.1
-        ],
-        [
-          10.0
-        ]
-      ],
-      "spot": "77_paired",
-      "target": 0.001,
-      "time_to_target_seconds": null,
-      "timing_seconds": {
-        "br": 0.060125250049168244,
-        "end_to_end": 0.08903420899878256,
-        "inference": 2.3748987587168813e-05,
-        "initial_br": 0.0017702080076560378,
-        "setup": 4.2625004425644875e-05,
-        "solve": 0.026986952143488452,
-        "total": 0.08722070799558423
-      }
-    },
-    {
-      "censored": false,
-      "curve": [
-        {
-          "exploitability": 0.3057308633027944,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.06810339698728735,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.04566914126150289,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.00400803757015144,
-          "iteration": 40
-        },
-        {
-          "exploitability": 1.2806610600993084e-05,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": 50,
-      "game_hash": 15755269883393167738,
-      "initial": 16.5093537414966,
-      "mode": "hs30",
-      "replay_sha256": "c874c252f62295290fdd7185a4a9ed931367ce99e5e75116141fb6890cf95b7b",
-      "schedule": [
-        [
-          29.9
-        ],
-        [
-          29.8
-        ],
-        [
-          29.7
-        ],
-        [
-          29.6
-        ],
-        [
-          29.5
-        ],
-        [
-          29.4
-        ],
-        [
-          29.3
-        ],
-        [
-          29.2
-        ],
-        [
-          29.1
-        ],
-        [
-          29.0
-        ],
-        [
-          28.9
-        ],
-        [
-          28.8
-        ],
-        [
-          28.7
-        ],
-        [
-          28.6
-        ],
-        [
-          28.5
-        ],
-        [
-          28.4
-        ],
-        [
-          28.3
-        ],
-        [
-          28.2
-        ],
-        [
-          28.1
-        ],
-        [
-          28.0
-        ],
-        [
-          27.9
-        ],
-        [
-          27.8
-        ],
-        [
-          27.7
-        ],
-        [
-          27.6
-        ],
-        [
-          27.5
-        ],
-        [
-          27.4
-        ],
-        [
-          27.3
-        ],
-        [
-          27.2
-        ],
-        [
-          27.1
-        ],
-        [
-          27.0
-        ],
-        [
-          26.9
-        ],
-        [
-          26.8
-        ],
-        [
-          26.7
-        ],
-        [
-          26.6
-        ],
-        [
-          26.5
-        ],
-        [
-          26.4
-        ],
-        [
-          26.3
-        ],
-        [
-          26.2
-        ],
-        [
-          26.1
-        ],
-        [
-          26.0
-        ],
-        [
-          25.9
-        ],
-        [
-          25.8
-        ],
-        [
-          25.7
-        ],
-        [
-          25.6
-        ],
-        [
-          25.5
-        ],
-        [
-          25.4
-        ],
-        [
-          25.3
-        ],
-        [
-          25.2
-        ],
-        [
-          25.1
-        ],
-        [
-          25.0
-        ]
-      ],
-      "spot": "77_paired",
-      "target": 0.001,
-      "time_to_target_seconds": 0.07857933299965225,
-      "timing_seconds": {
-        "br": 0.01062121000722982,
-        "end_to_end": 0.08031204200233333,
-        "inference": 2.153898822143674e-05,
-        "initial_br": 0.0016394999984186143,
-        "setup": 3.024999750778079e-05,
-        "solve": 0.06790925201494247,
-        "total": 0.0786418330098968
-      }
-    },
-    {
-      "censored": true,
-      "curve": [
-        {
-          "exploitability": 1.0424726439426695,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.2830353962450684,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.1437697788474914,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.06577924130408229,
-          "iteration": 40
-        },
-        {
-          "exploitability": 0.04305238021604696,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": null,
-      "game_hash": 14796313802988501775,
-      "initial": 20.5859375,
-      "mode": "learned",
-      "replay_checkpoints": 5,
-      "replay_sha256": "e6d28d5788298b2c0a1a6569b93258f90e883e22403ee877ea48633cd1e072d2",
-      "schedule": [
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ],
-        [
-          20.0
-        ]
-      ],
-      "spot": "t9_coordinated",
-      "target": 0.001,
-      "time_to_target_seconds": null,
-      "timing_seconds": {
-        "br": 0.059291332989232615,
-        "end_to_end": 0.15763591701397672,
-        "inference": 7.521486259065568e-05,
-        "initial_br": 0.0012058330175932497,
-        "setup": 4.3167005060240626e-05,
-        "solve": 0.09687841605045833,
-        "total": 0.15638637501979247
-      }
-    },
-    {
-      "censored": true,
-      "curve": [
-        {
-          "exploitability": 1.0424726439426695,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.2830353962450684,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.1437697788474914,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.04267843550879894,
-          "iteration": 40
-        },
-        {
-          "exploitability": 0.022308671600661488,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": null,
-      "game_hash": 14796313802988501775,
-      "initial": 20.5859375,
-      "mode": "pcfr_plus",
-      "replay_sha256": "7fff92e98a0d913451eaf19f13b4002c121fce28cd997b1203d5f8c8a4f8422f",
-      "schedule": [
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ],
-        [
-          2.0
-        ]
-      ],
-      "spot": "t9_coordinated",
-      "target": 0.001,
-      "time_to_target_seconds": null,
-      "timing_seconds": {
-        "br": 0.05007312502129935,
-        "end_to_end": 0.16518945898860693,
-        "inference": 9.328010492026806e-06,
-        "initial_br": 0.015430625004228204,
-        "setup": 7.766700582578778e-05,
-        "solve": 0.09951883211033419,
-        "total": 0.14968037500511855
-      }
-    },
-    {
-      "censored": true,
-      "curve": [
-        {
-          "exploitability": 1.1242393148775078,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.2755445958091788,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.1417439788146195,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.06020315010805414,
-          "iteration": 40
-        },
-        {
-          "exploitability": 0.033995325011064656,
-          "iteration": 50
-        }
-      ],
-      "first_target_iteration": null,
-      "game_hash": 14796313802988501775,
-      "initial": 20.5859375,
-      "mode": "hs15",
-      "replay_sha256": "278d26c6963e53bf2a9361d3a7b0f45a92e98877d8b97dac60a0eec1e223b8d4",
-      "schedule": [
-        [
-          14.9
-        ],
-        [
-          14.8
-        ],
-        [
-          14.7
-        ],
-        [
-          14.6
-        ],
-        [
-          14.5
-        ],
-        [
-          14.4
-        ],
-        [
-          14.3
-        ],
-        [
-          14.2
-        ],
-        [
-          14.1
-        ],
-        [
-          14.0
-        ],
-        [
-          13.9
-        ],
-        [
-          13.8
-        ],
-        [
-          13.7
-        ],
-        [
-          13.6
-        ],
-        [
-          13.5
-        ],
-        [
-          13.4
-        ],
-        [
-          13.3
-        ],
-        [
-          13.2
-        ],
-        [
-          13.1
-        ],
-        [
-          13.0
-        ],
-        [
-          12.9
-        ],
-        [
-          12.8
-        ],
-        [
-          12.7
-        ],
-        [
-          12.6
-        ],
-        [
-          12.5
-        ],
-        [
-          12.4
-        ],
-        [
-          12.3
-        ],
-        [
-          12.2
-        ],
-        [
-          12.1
-        ],
-        [
-          12.0
-        ],
-        [
-          11.9
-        ],
-        [
-          11.8
-        ],
-        [
-          11.7
-        ],
-        [
-          11.6
-        ],
-        [
-          11.5
-        ],
-        [
-          11.4
-        ],
-        [
-          11.3
-        ],
-        [
-          11.2
-        ],
-        [
-          11.1
-        ],
-        [
-          11.0
-        ],
-        [
-          10.9
-        ],
-        [
-          10.8
-        ],
-        [
-          10.7
-        ],
-        [
-          10.6
-        ],
-        [
-          10.5
-        ],
-        [
-          10.4
-        ],
-        [
-          10.3
-        ],
-        [
-          10.2
-        ],
-        [
-          10.1
-        ],
-        [
-          10.0
-        ]
-      ],
-      "spot": "t9_coordinated",
-      "target": 0.001,
-      "time_to_target_seconds": null,
-      "timing_seconds": {
-        "br": 0.02453358398634009,
-        "end_to_end": 0.09279587501077913,
-        "inference": 2.2704916773363948e-05,
-        "initial_br": 0.004951749986503273,
-        "setup": 3.4791999496519566e-05,
-        "solve": 0.06317041796864942,
-        "total": 0.08780879102414474
-      }
-    },
-    {
-      "censored": true,
-      "curve": [
-        {
-          "exploitability": 1.8296493907145215,
-          "iteration": 10
-        },
-        {
-          "exploitability": 0.29657691737217795,
-          "iteration": 20
-        },
-        {
-          "exploitability": 0.127608307817077,
-          "iteration": 30
-        },
-        {
-          "exploitability": 0.06870328088346055,
-          "iteration": 40
-        },
-        {
-          "exploitability": 0.04400967010893205,
+          "exploitability": 0.04404982722117127,
           "iteration": 50
         }
       ],
@@ -3889,17 +3889,17 @@
       "target": 0.001,
       "time_to_target_seconds": null,
       "timing_seconds": {
-        "br": 0.026819833990884945,
-        "end_to_end": 0.12680566700873896,
-        "inference": 2.391688758507371e-05,
-        "initial_br": 0.0012054579856339842,
-        "setup": 3.7250021705403924e-05,
-        "solve": 0.0986409611068666,
-        "total": 0.1255626670026686
+        "br": 0.14387949902447872,
+        "end_to_end": 0.40101050000521354,
+        "inference": 2.5002926122397184e-05,
+        "initial_br": 0.002364916988881305,
+        "setup": 7.712500519119203e-05,
+        "solve": 0.25454995420295745,
+        "total": 0.3985678339959122
       }
     }
   ],
   "schema": "pe-dpcfr-plo4-transfer/v1",
   "scope": "bounded weighted river fixtures; no native integration",
-  "source_sha256": "891186d0813c361ee7edbf702616fc736ee7a4bd86fa4ef2cac3da8d5ad3987d"
+  "source_sha256": "f91a2d08d08708b8d712d3e0e4dd5a89dd80337d8d68bcf4418ffcd7655c18f0"
 }

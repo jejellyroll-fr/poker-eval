@@ -22,6 +22,7 @@ class RiverReference(PredictiveReference):
 
     def __init__(self, game):
         self.river = game
+        self.discounted = False
         n = game["hands"]
         self.keys = [((player, f"{kind}:{i}"), (0, 1))
                      for kind, player in (("root", 0), ("bet", 1),
