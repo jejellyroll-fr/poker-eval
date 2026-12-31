@@ -117,3 +117,31 @@ The logs retain street-level values, action frequencies and target ranges.
 
 These residuals apply to the specified restricted betting tree and per-combo
 lock. They do not certify raise rights, other backends or aggregate locks.
+
+## Recorded bounded-raise convergence
+
+The [A and B logs and comparison](fixtures/plo4_weighted_native_raised/)
+record a native Release run. Both solves exited 0 at iteration 2,000.
+The fixture marker was prepended to these logs after capture. The measured
+executable predates the marker and uses the same solve and replay code.
+The fixture SHA-256 is
+`dd9e0ac8df92f1cb5294ba7ac7fc413a438503a98b4c864232ecc3d5bf6be086`.
+The admissible unilateral gains are 0.04472 / 0.04911 BB for A and
+0.04457 / 0.04853 BB for B. B's unrestricted OOP gain is 0.10442 BB.
+Root EV is 1.83695 BB for A and 1.82974 BB for B, a difference of
+-0.00721949 BB. C's legal response to the frozen IP policy is worth
+1.93416 BB. Target reach is 0.00046984 in A and 0.00155926 in B.
+The target range total variation between A and B is 0.35780 / 0.20720
+for OOP / IP. The logs include street values and action frequencies.
+
+To regenerate the recorded measurements, use `--solve-raises A 2000 500`
+and `--solve-raises B 2000 500`. To verify the stored comparison run
+
+```sh
+python3 tests/plo4_weighted_raised_compare.py \
+  tests/fixtures/plo4_weighted_native_raised/A.log \
+  tests/fixtures/plo4_weighted_native_raised/B.log
+```
+
+The residuals certify only the bounded raise tree and specified per-combo
+lock. They do not certify short all-in raises or additional raises.
