@@ -32,6 +32,7 @@ def main():
     parser.add_argument("--epsilon", type=float, default=0.2)
     parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform")
     parser.add_argument("--reset-instant", action="store_true")
+    parser.add_argument("--hidden-layers", type=int, default=2)
     parser.add_argument("--variants", nargs="+", choices=("discounted", "predictive"),
                         default=["discounted", "predictive"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
@@ -52,6 +53,7 @@ def main():
                                "--baseline", baseline, "--iterations", str(args.iterations),
                                "--traversals", str(args.traversals), "--alpha", str(args.alpha),
                                "--epsilon", str(args.epsilon), "--regret-fallback", args.regret_fallback,
+                               "--hidden-layers", str(args.hidden_layers),
                                "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
@@ -69,7 +71,8 @@ def main():
                         "iterations": args.iterations, "traversals": args.traversals,
                         "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,
                         "regret_fallback": args.regret_fallback, "reset_instant": args.reset_instant,
-                        "variants": args.variants, "environment": environment, "runs": results},
+                        "hidden_layers": args.hidden_layers, "variants": args.variants,
+                        "environment": environment, "runs": results},
                         indent=2, sort_keys=True) + "\n")
     for game in games:
         for variant in args.variants:

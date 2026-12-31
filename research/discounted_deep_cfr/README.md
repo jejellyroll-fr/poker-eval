@@ -131,6 +131,34 @@ python research/discounted_deep_cfr/compare.py --output /tmp/reset-instant \
 python research/discounted_deep_cfr/audit_exports.py --results /tmp/reset-instant
 ```
 
+### Network depth
+
+The paper reports three hidden layers. The optional `--hidden-layers 3`
+applies that depth to the advantage, prediction, average-policy and history
+value networks. The default remains two layers for earlier experiments.
+The [48-run snapshot](results/depth3-v1.json) uses alpha 2, epsilon 0.6,
+argmax fallback and reinitialized predictive networks. The
+[independent audit](results/depth3-audit-v1.json) checked all exports with
+maximum exploitability discrepancy 8.67e-8.
+
+| Game | Discounted learned | Discounted zero | Predictive learned | Predictive zero |
+| --- | ---: | ---: | ---: | ---: |
+| Kuhn | 0.12147 | 0.15493 | 0.14812 | 0.14869 |
+| Leduc | 0.17074 | 0.14040 | 0.18120 | 0.20109 |
+| Liar's Dice | 0.50911 | 0.59203 | 0.49288 | 0.43252 |
+
+These are median normalized exploitabilities. The corresponding two-layer
+controls are in the argmax and reset-instant tables above. The extra layer
+does not consistently improve these short runs. The paper's full training
+budget and network initialization are still unreplicated.
+
+```sh
+python research/discounted_deep_cfr/compare.py --output /tmp/depth3 \
+  --alpha 2 --epsilon 0.6 --regret-fallback argmax --reset-instant \
+  --hidden-layers 3 --iterations 20 --traversals 40
+python research/discounted_deep_cfr/audit_exports.py --results /tmp/depth3
+```
+
 ## Historical local smoke comparison, 31 December 2026
 
 The snapshot below predates the sampling-reach correction. Its exported
