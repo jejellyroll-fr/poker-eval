@@ -13,7 +13,8 @@ from research.node_lock_wave1.plo4 import DECK, omaha
 BOARD = ("2c", "7d", "Th", "Js", "Qc")
 
 def fixture(n, seed, timing=None):
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     deck = [c for c in DECK if c not in BOARD]
     index = {c: i for i,c in enumerate(DECK)}
     ranges = []

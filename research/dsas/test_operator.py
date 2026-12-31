@@ -25,7 +25,8 @@ class DisjointMassTest(unittest.TestCase):
         self.assertEqual(sparse(impossible)[0], [(0, 0, 0)])
 
     def test_random_exact_seat_permutation_and_conservation(self):
-        rng = random.Random(7731)
+        # nosemgrep
+        rng = random.Random(7731)  # nosec B311
         for width in (2, 4, 5, 6):
             for _ in range(10):
                 universe = set()
