@@ -39,8 +39,9 @@ the identity. Floating-point subtraction can lose small residuals. The
 prototype falls back to the direct walk for a hero if a cell's absolute
 sum is at most 1e-12 of the sum of absolute terms. This heuristic catches
 the tested cancellation case and provides no general error certificate.
-Fallback can restore cubic cost. Overflow and extreme weights require
-additional numerical safeguards before production use.
+Fallback can restore cubic cost. Moment sums use compensated summation for floating weights. Overflow or severe
+cancellation falls back to exact rational enumeration of the supplied floats.
+This can be expensive and does not provide a general error certificate.
 
 ## Evidence and decision
 
@@ -48,7 +49,7 @@ Run from the repository root
 
 ```bash
 python3 -m unittest research.dsas.test_operator
-python3 -m research.dsas.benchmark > paired_results.json
+python3 -m research.dsas.benchmark > research/dsas/paired_results.json
 ```
 
 [Recorded measurements](paired_results.json) use a fixed PLO4 river board,

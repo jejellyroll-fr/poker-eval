@@ -12,11 +12,13 @@ from research.node_lock_wave1.plo4 import DECK, omaha
 
 BOARD = ("2c", "7d", "Th", "Js", "Qc")
 
-def fixture(n, seed):
-    rng = random.Random(seed)
+def fixture(n, seed, timing=None):
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     deck = [c for c in DECK if c not in BOARD]
     index = {c: i for i,c in enumerate(DECK)}
     ranges = []
+    rank_seconds = 0.
     for _ in range(3):
         seen, hands = set(), []
         while len(hands) < n:
@@ -26,14 +28,21 @@ def fixture(n, seed):
             seen.add(cards)
             mask = sum(1 << index[c] for c in cards)
             weight = (1 + len(hands) % 7) / 7
-            hands.append(Hand(mask, weight, omaha(cards, BOARD)))
+            tick = time.perf_counter()
+            rank = omaha(cards, BOARD)
+            rank_seconds += time.perf_counter() - tick
+            hands.append(Hand(mask, weight, rank))
         ranges.append(hands)
+    if timing is not None:
+        timing["rank_seconds"] = rank_seconds
     return ranges, sum(1 << index[c] for c in BOARD)
 
 def measure(n, repeats):
     t = time.perf_counter()
-    ranges, board = fixture(n, 3582026)
-    rank_seconds = time.perf_counter() - t
+    timing = {}
+    ranges, board = fixture(n, 3582026, timing)
+    fixture_seconds = time.perf_counter() - t
+    rank_seconds = timing["rank_seconds"]
     times = {"direct": [], "sparse": []}
     peak_terms = fallbacks = 0
     max_error = 0.
@@ -71,6 +80,7 @@ def measure(n, repeats):
         tracemalloc.stop()
     medians = {mode: statistics.median(v) for mode,v in times.items()}
     return {"combos_per_seat": n, "rank_precompute_seconds": rank_seconds,
+            "fixture_seconds": fixture_seconds, "accuracy_relative_tolerance": 1e-10,
             "seconds": times, "median_seconds": medians,
             "speedup": medians["direct"] / medians["sparse"],
             "peak_moment_keys_both_maps": peak_terms, "peak_traced_bytes": memory,

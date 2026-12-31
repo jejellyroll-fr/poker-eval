@@ -25,7 +25,8 @@ class DisjointMassTest(unittest.TestCase):
         self.assertEqual(sparse(impossible)[0], [(0, 0, 0)])
 
     def test_random_exact_seat_permutation_and_conservation(self):
-        rng = random.Random(7731)
+        # nosemgrep
+        rng = random.Random(7731)  # nosec B311
         for width in (2, 4, 5, 6):
             for _ in range(10):
                 universe = set()
@@ -64,6 +65,8 @@ class DisjointMassTest(unittest.TestCase):
             u = [a[i][2] for a in actions]
             played = (u[0]+u[1])/2
             self.assertEqual(sum(v-played for v in u), 0)
+            self.assertEqual([v-played for v in u], [(u[0]-u[1])/2, (u[1]-u[0])/2])
+        self.assertNotEqual(actions[0], actions[1])
 
     def test_validation_and_cap(self):
         h = hand([0,1], 1, 0)
@@ -75,6 +78,16 @@ class DisjointMassTest(unittest.TestCase):
             sparse([[h], [hand([2,3], 1, 0)], [hand([4,5], 1, 0)]], cap=2)
         with self.assertRaises(ValueError):
             sparse([[replace(h, weight=float("nan"))], [], []])
+
+    def test_large_exact_values_and_overlapping_float_products(self):
+        huge = 10**400
+        ranges = [[hand([0,1], 1, huge)], [hand([2,3], huge, 0)],
+                  [hand([4,5], 1, 0)]]
+        self.assertEqual(sparse(ranges)[0], direct(ranges))
+        floats = [[hand([0,1], 1., 2)], [hand([2,3], 1e300, 1)],
+                  [hand([2,4], 1e300, 1), hand([5,6], 1e-300, 1)]]
+        actual, _ = sparse(floats)
+        self.assertGreater(actual[0][0], 0)
 
     def test_float_cancellation_uses_direct(self):
         ranges = [[hand([0,1], 1., 2)], [hand([2,3], 1., 1)],
