@@ -16,9 +16,14 @@ from open_spiel.python.algorithms import exploitability
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 
-from solve import SequenceFormOracle, _ProfilePolicy, _json_default
-from run_first_order import run as run_first_order
-from first_order_metrics import environment
+try:
+    from .solve import SequenceFormOracle, _ProfilePolicy, _json_default
+    from .run_first_order import run as run_first_order
+    from .first_order_metrics import environment
+except ImportError:
+    from solve import SequenceFormOracle, _ProfilePolicy, _json_default
+    from run_first_order import run as run_first_order
+    from first_order_metrics import environment
 
 
 def _project(point, flow, rhs, initial, tolerance):

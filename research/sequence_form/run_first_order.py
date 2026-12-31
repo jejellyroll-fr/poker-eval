@@ -11,7 +11,7 @@ def run(algorithm, payoff, flow0, rhs0, flow1, rhs1, uniform0, uniform1,
     if iterations <= 0:
         raise ValueError("iterations must be positive")
     state = state_ops.initialize(algorithm, payoff, flow0, rhs0, flow1, rhs1,
-                                 uniform0, uniform1, project, tolerance, source)
+                                 uniform0, uniform1, project, tolerance, source, resume=bool(resume))
     if resume:
         state = state_ops.load(resume, state, flow0, rhs0, flow1, rhs1)
     for _ in range(iterations):
