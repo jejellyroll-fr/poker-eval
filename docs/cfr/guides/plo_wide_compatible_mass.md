@@ -102,3 +102,25 @@ elapsed clock time and omits CPU breakdowns. Memory for the operator is
 reported as allocated workspace. Solve and BR memory and end-to-end time remain
 unmeasured. No solver feasibility decision is made without those measurements
 and an explicit end-to-end time budget.
+
+## Bounded wide-hand river solve and BR
+
+The [Python reference report](../../../research/cd_cfr/wide_river_reference_results.json)
+uses exact Omaha high ranks and weighted compatible private deals on two
+boards. PLO5 and PLO6 each run at 4, 8, 16 and 32 hands per seat for 50
+synchronous CFR rounds. A rational best-response calculation checks each
+serialized policy in the declared check/bet/fold/call tree. The report
+includes the frozen policies and their identities.
+
+```sh
+python3 -m unittest research.cd_cfr.test_wide_river_reference
+python3 -m research.cd_cfr.wide_river_reference > /tmp/wide-river-reference.json
+python3 -m research.cd_cfr.wide_river_reference --verify-report /tmp/wide-river-reference.json
+```
+
+Each measurement runs in a fresh process. Peak RSS includes the interpreter,
+rank generation, solve and BR. Setup, solve and verification times are
+reported separately. All 16 cases missed the 1% pot NashConv target at the
+fixed horizon. This reference establishes bounded correctness and costs,
+including pure-response checks on two-hand games. It does not measure native
+wide traversal or establish feasibility at 512 hands and above.
