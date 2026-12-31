@@ -160,10 +160,15 @@ def abstract_gap(game, mapping, p):
     return max(0., root(br0)-root(br1))
 
 
+def advantage_distance(a, b):
+    """Infinity distance between binary action values centered on their mean."""
+    return abs((a[1] - a[0]) - (b[1] - b[0])) / 2
+
+
 def propose(game, mapping, policy, strategy, rng):
     n = game["hands"]
     candidates = []
-    signature = [values(game, w) for w in witnesses(game, policy)] if strategy == "witness" else []
+    signature = [values(game, w) for w in witnesses(game, policy)] if strategy in ("witness", "advantage") else []
     for seat in (0, 1):
         for bucket in sorted(set(mapping[seat])):
             members = [i for i, b in enumerate(mapping[seat]) if b == bucket]
@@ -180,13 +185,15 @@ def propose(game, mapping, policy, strategy, rng):
                             if a[2] and b[2]:
                                 weight = 2*a[2]*b[2]/(a[2]+b[2])
                                 if weight >= 1e-12:
-                                    score = max(score, weight*abs(a[0]-b[0]), weight*abs(a[1]-b[1]))
+                                    distance = (advantage_distance(a, b) if strategy == "advantage"
+                                                else max(abs(a[0]-b[0]), abs(a[1]-b[1])))
+                                    score = max(score, weight * distance)
                 candidates.append((score, seat, i))
     if not candidates:
         return None
     if strategy == "random":
         _, seat, card = rng.choice(candidates)
-    elif strategy == "witness":
+    elif strategy in ("witness", "advantage"):
         score, seat, card = max(candidates, key=lambda x: (x[0], -x[1], -x[2]))
         if score <= 1e-12:
             return None
@@ -198,7 +205,7 @@ def propose(game, mapping, policy, strategy, rng):
 
 
 def run(game, mode, rounds=200, seed=359, target=None):
-    if mode not in ("fixed", "witness", "random", "uniform"):
+    if mode not in ("fixed", "witness", "advantage", "random", "uniform"):
         raise ValueError("invalid mode")
     start = time.perf_counter()
     n = game["hands"]
@@ -208,7 +215,7 @@ def run(game, mode, rounds=200, seed=359, target=None):
     snapshots = []
     best = None
     # Two selective splits, then stop. Each candidate restarts regret state.
-    for stage in range(3 if mode in ("witness", "random") else 1):
+    for stage in range(3 if mode in ("witness", "advantage", "random") else 1):
         policy = solve(game, mapping, rounds)
         original = lift(game, mapping, policy)
         gap = float(exact_gap(game, original))
@@ -223,7 +230,7 @@ def run(game, mode, rounds=200, seed=359, target=None):
             best = stage
         if target is not None and gap <= target:
             break
-        if mode in ("witness", "random"):
+        if mode in ("witness", "advantage", "random"):
             mapping = propose(game, mapping, original, mode, rng)
             if mapping is None:
                 break

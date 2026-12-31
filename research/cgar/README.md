@@ -102,3 +102,19 @@ comparison is unavailable when either method misses the target.
 The 20% gate is not established on both held-out boards. The experiment
 remains offline. The fixtures are small and do not establish full-range
 PLO4 performance. Warm starts and action abstraction remain open.
+
+## Centered advantage ablation
+
+The optional `advantage` split score centers each binary action-value vector
+on its mean before comparing hands. Its distance is half the absolute
+difference between the two action gaps. Hand-specific additive EV offsets
+therefore do not affect the score. The existing harmonic reach weight and
+witness set are unchanged. This score is a heuristic.
+
+Run `python3 -m research.cgar.advantage_benchmark` to reproduce the experiment.
+The [recorded results](advantage_results.json) use the same three boards and
+quality target, with three timing and allocation repetitions. The centered
+and raw-value witnesses reached the same best gaps on these fixtures. Neither
+reached the target on both held-out boards, so the 20% gate remains unpassed.
+The timings are short and sensitive to host load. No warm-start or production
+integration is enabled.
