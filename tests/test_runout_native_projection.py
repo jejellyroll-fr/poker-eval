@@ -1,0 +1,91 @@
+"""Validate selector projections against a manifest emitted by the C tree."""
+from dataclasses import replace
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from research.runout_locks.native_projection import NativeRiverBinding, verify_native_river_projection
+from research.runout_locks.selector import (
+    Action, Combo, Decision, GAME, projection_digest, snapshot_from_port,
+)
+from research.strategic_constraints.analysis_contract import canonical_digest
+from research.strategic_constraints.solver_bridge import CampaignSolverV3Port
+
+
+def main(executable):
+    manifest = json.loads(subprocess.check_output([executable, "--selector-manifest"], text=True))
+    flop = ("Ks", "9d", "4c")
+    history = (Action("BB", "flop", "check", "check"),
+               Action("BB", "river", "check", "check"),
+               Action("BTN", "river", "bet:1pot", "bet", 20, 20))
+    actions = (Action("BB", "river", "fold", "fold"),
+               Action("BB", "river", "call", "call"),
+               Action("BB", "river", "raise_by:30chips", "raise", 50, 40, to_call=20),
+               Action("BB", "river", "raise_by:60chips", "raise", 80, 40, to_call=20))
+    decision = Decision("2h", "Ts", history, "BB", "test", actions,
+                        (Combo("hand", ("As", "Ah", "Kd", "Qd")),))
+    seats = ("BTN", "BB")
+
+    class ProjectionTests(unittest.TestCase):
+        def verify(self, d=decision, m=manifest, digest=None):
+            return verify_native_river_projection(m, flop, d, seats,
+                                                  manifest_digest=digest or canonical_digest(m))
+
+        def test_native_path_and_order(self):
+            result = self.verify()
+            self.assertEqual(result["path"], "r/check/bet:1")
+            self.assertEqual(result["action_ids"], ("fold", "call", "raise:0.5", "raise:1"))
+            with self.assertRaisesRegex(ValueError, "order or amounts"):
+                self.verify(replace(decision, actions=actions[::-1]))
+            with self.assertRaisesRegex(ValueError, "history"):
+                self.verify(replace(decision, history=history[:-1] + (
+                    replace(history[-1], seat="BB"),)))
+
+        def test_identity_board_and_amount(self):
+            with self.assertRaisesRegex(ValueError, "digest"):
+                self.verify(digest="sha256:wrong")
+            with self.assertRaisesRegex(ValueError, "board"):
+                self.verify(replace(decision, river="Jh"))
+            with self.assertRaisesRegex(ValueError, "actor"):
+                self.verify(replace(decision, actor="BTN"))
+            with self.assertRaisesRegex(ValueError, "order or amounts"):
+                self.verify(replace(decision, actions=actions[:2] + (
+                    replace(actions[2], amount=51, id="raise_by:31chips"), actions[3])))
+
+        def test_port_binding_pins_native_manifest(self):
+            nodes = {"target": {"kind": "decision", "player": "BB", "street": "river",
+                                "ordered_board": [*flop, "2h", "Ts"], "infoset": "test",
+                                "ordered_river_projection_digest": projection_digest(flop, decision),
+                                "actions": [{"id": a.id, "child": "end"} for a in actions]},
+                     "end": {"kind": "terminal", "payoffs": {"BB": 0, "BTN": 0}}}
+            for i, action in enumerate(history):
+                nodes[f"step{i}"] = {"kind": "decision", "player": action.seat,
+                                      "street": action.street, "infoset": f"prior{i}",
+                                      "actions": [{"id": action.id, "child":
+                                                   f"step{i+1}" if i+1 < len(history) else "target"}]}
+            game = {"players": ["BB", "BTN"], "root": "step0", "nodes": nodes,
+                    "ordered_river_rules": {"schema": "pe-ordered-river-rules/v1", "game": GAME,
+                                            "root_street": "flop", "flop": list(flop),
+                                            "units": "integer_chips_added"}}
+            port = CampaignSolverV3Port({"game": game, "optimizer": {}})
+            binding = NativeRiverBinding(manifest, seats, canonical_digest(manifest))
+            plain = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1)
+            bound = snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                       native_bindings={"target": binding})
+            self.assertNotEqual(plain.tree_digest, bound.tree_digest)
+            self.assertTrue(bound.projection_bound)
+            with self.assertRaisesRegex(ValueError, "exactly"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1, native_bindings={})
+            with self.assertRaisesRegex(ValueError, "digest"):
+                snapshot_from_port(port, flop, {"target": decision}, {}, {}, 1,
+                                   native_bindings={"target": replace(binding, manifest_digest="bad")})
+
+    return not unittest.TextTestRunner(verbosity=2).run(
+        unittest.defaultTestLoader.loadTestsFromTestCase(ProjectionTests)).wasSuccessful()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1]))
