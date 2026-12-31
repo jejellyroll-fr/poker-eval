@@ -51,9 +51,17 @@ legal betting action. Its action-0 storage slot is an inert placeholder,
 and positive mass on action 1 is rejected. The test checks that a rejected
 write preserves prior history, that a raw invalid stored lock fails traversal,
 and that the corrected lock can be traversed. It runs in the RAM full-vector
-lane. It does not certify raise rights.
+lane.
 
-This path does not certify other backends, raise rights, periodic relocking
+The `--river-raise-smoke` test adds one full pot raise on the river when
+the effective stacks permit it. The response is fold or call. It traverses
+the full public-card support from the flop for one native iteration, checks
+that unlocked raise regrets are emitted, and verifies that a three-action
+river lock rejects mass on a blocked hand and emits no locked regrets.
+This is a traversal smoke test, with no convergence claim. It excludes
+raises on earlier streets, short all-ins and further raises.
+
+This path does not certify other backends, unrestricted raise rights, periodic relocking
 or aggregate constraints.
 
 ## Recorded convergence run
