@@ -706,6 +706,16 @@ static int fixed_test_combo(uint64_t key_id, uint8_t player_id,
     return key_id == 103u && player_id == 1u && combo == 1u;
 }
 
+/* Two private combos represent two shared cards. A player can hold either
+   card, but the same card cannot be dealt to both players. */
+static int fixed_test_compatible(const void *state, uint8_t player_id,
+                                 pe_combo_id_t combo, uint8_t opponent,
+                                 pe_combo_id_t opponent_combo, void *user)
+{
+    (void)state; (void)player_id; (void)opponent; (void)user;
+    return combo != opponent_combo;
+}
+
 static void check_fixed_best_response(void)
 {
     fixture_t f = {.fold = 0.8};
@@ -714,6 +724,10 @@ static void check_fixed_best_response(void)
     pe_best_response_vector_result_t free_br = {0}, fixed_br = {0};
     game.combo_count = 2u;
     game.strategy = fixed_test_strategy;
+    CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
+                                        &fixed_br) != PE_SOLVER_OK,
+          "shared-action game accepted a partial combo lock");
+    game.combo_compatible = fixed_test_compatible;
     CHECK(pe_best_response_vector(&game, 1u, &config, &free_br) == PE_SOLVER_OK,
           "unrestricted response");
     CHECK(pe_best_response_vector_fixed(&game, 1u, &config, fixed_test_combo, &f,
