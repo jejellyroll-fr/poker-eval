@@ -132,7 +132,8 @@ estimations conditionnelles à huit échantillons avec incertitude.
   [3 cartes](evidence/studio-plo4-flop-board3.png),
   [4 cartes](evidence/studio-plo4-flop-board4.png),
   [5 cartes](evidence/studio-plo4-flop-board5.png) et
-  [décision river](evidence/studio-plo4-flop-river-node.png).
+  [décision river avant correction du dessin](evidence/studio-plo4-flop-river-node.png)
+  et [décision river corrigée](evidence/studio-plo4-flop-river-final.png).
 
 La grille river corrigée affiche par exemple pour `9cKc9hKh` au nœud 0
 check 93,3 % / bet 6,7 %, EV -1,25 / -2,00, conformément à la trace.
@@ -144,8 +145,8 @@ flop. Une absence de données peut donc être légitime. Les nœuds doivent
 être sélectionnés sur la street correspondante. Le dessin de table montrait
 seulement les cartes du board racine sur une décision river. La correction
 finale reconstruit le board affiché à partir du root et de la sélection.
-Elle est testée unitairement et compilée, mais sa dernière version n’a pas
-été confirmée par une nouvelle capture. Certaines étiquettes de statut
+Elle est testée unitairement et confirmée sur la capture river corrigée.
+Certaines étiquettes de statut
 sont visiblement tronquées dans les captures macOS.
 
 L’arrêt avant la première mesure a affiché `br_mode=unmeasured`, sans
@@ -214,7 +215,10 @@ réussi avec les exécutables natifs. Les 8 tests des verrous Studio ont
 Au moment du relevé, plusieurs exécutions `Required gate shadow` de la
 [base](https://github.com/jejellyroll-fr/poker-eval/actions) étaient en
 file d’attente, et des contrôles macOS ARM64 étaient marqués skipped.
-Le statut de la PR de correction doit être lu sur la PR elle-même.
+Sur la [PR #1025](https://github.com/jejellyroll-fr/poker-eval/pull/1025),
+les contrôles du commit `e8049411653405bf4cf773ba5e42649a024b0286`
+étaient en file d’attente ou ignorés lors du relevé. Aucun résultat CI
+positif n’était encore disponible. Consulter la PR pour leur état actuel.
 La CI n’a pas été modifiée. Les résultats locaux ne remplacent pas la CI
 multiplateforme ni une certification scientifique.
 
