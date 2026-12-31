@@ -52,7 +52,8 @@ class EstimatorTest(unittest.TestCase):
 
     def test_frozen_policy_intervals(self):
         target = float(moments(LEVELS, P)["target"][0])
-        rng = random.Random(360)
+        # nosemgrep
+        rng = random.Random(360)  # nosec B311
         covered = 0
         for _ in range(200):
             samples = [estimate(lambda j,l: LEVELS[j][l], rng.randrange(len(LEVELS)), P, rng)

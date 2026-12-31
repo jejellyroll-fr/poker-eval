@@ -14,7 +14,8 @@ HERO = ("As", "Ks", "2h", "2s")
 P = (0.35, 0.25)
 
 def fixture(n):
-    rng = random.Random(3602026)
+    # nosemgrep
+    rng = random.Random(3602026)  # nosec B311
     deck = [c for c in DECK if c not in BOARD]
     hands, seen = [], set()
     while len(hands) < n:
@@ -63,7 +64,8 @@ def measure(n, draws, repeats):
             value(i, level)
         level_costs.append((time.perf_counter()-tick)/n)
     def sample(mode, value, rep):
-        deal_rng, level_rng = random.Random(100+rep), random.Random(200+rep)
+        # nosemgrep
+        deal_rng, level_rng = random.Random(100+rep), random.Random(200+rep)  # nosec B311
         totals = [0., 0.]
         for _ in range(draws):
             i = deal_rng.randrange(n)
