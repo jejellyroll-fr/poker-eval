@@ -59,7 +59,7 @@ jobs:
           # `macos-arm64` label, so an unassigned arm64 runner cannot fail this
           # workflow.
           - name: macOS Clang (Intel)
-            os: macos-15-intel
+            os: macos-26-intel
             compiler: clang
             preset: macos
             timeout: 60
