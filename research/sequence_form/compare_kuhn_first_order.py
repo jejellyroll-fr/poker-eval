@@ -4,7 +4,7 @@
 import argparse
 import json
 import math
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 from pathlib import Path
