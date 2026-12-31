@@ -11,7 +11,7 @@ different algorithm that also discounts regret.
 The reference uses OpenSpiel game rules and exact best-response exploitability.
 It alternates player updates, uses predictive regret matching with nonnegative
 regret accumulation, and weights the previous average by
-`(t / (t + 1)) ** gamma` at one-based iteration `t`. The current strategy
+`((t - 1) / t) ** gamma` at one-based iteration `t`. The current strategy
 contribution is then added using own reach and chance reach. Prediction is the
 negative previous utility advantage. The reference is independent Python code
 and has not been validated for bitwise or trajectory parity with the native
@@ -49,13 +49,17 @@ cost, which must be obtained from the original training report.
 ## Interpretation
 
 The reported target is exploitability 0.001. Target times are observed only
-at the ten-iteration checkpoints. They exclude setup and training, which are
-reported separately. Solve and BR timings are also separate. A missing target
+at the ten-iteration checkpoints. They include setup and initial BR.
+Training is reported separately and amortized over the two evaluated games
+when training is performed. Solve and BR timings are also separate. A missing target
 time is censored. Peak RSS is for the entire process. A single run is not
 evidence of a stable speedup.
 
-The fixed PCFR+ and HS15/30 comparators use the same Python traversal and BR
-implementation. The native solver remains unchanged. This pilot does not
+The fixed PCFR+ comparator uses the same predictive updates and gamma 2.
+HS15/30 use the same game traversal and BR evaluator with nonpredictive
+discounted CFR updates, alpha 1.5, beta 0 and a decreasing gamma schedule.
+Historical pilot results below predate these corrected comparators and
+weighting and require rerunning before comparison. The native solver remains unchanged. This pilot does not
 establish native dynamic-gamma support, native parity, or a gain on PLO4.
 A matched PLO4 study and independent native validation remain necessary.
 
@@ -77,6 +81,13 @@ selected gamma 20 and missed the 0.001 target for every comparator. The
 pilot does not demonstrate a held-out benefit. No go for native integration
 on this evidence. Training took approximately 1.16 seconds on the measured
 host. The report separates inference, solve and BR costs.
+
+## Dependency license review
+
+The pilot uses OpenSpiel 2.0.2 (Apache-2.0) for game rules and BR.
+Installed NumPy and SciPy package metadata declares BSD-compatible and
+additional permissive component licenses. No upstream model is redistributed
+by this pilot. Review the pinned dependency licenses before distribution.
 
 ## Frozen-policy PLO4 transfer
 
@@ -109,3 +120,4 @@ boards, ties on one and loses on two. Only the paired board reaches the
 0.001 target for the learned policy. There is no consistent advantage over
 the fixed and training-free comparators. No native promotion is justified.
 Full native PLO4 parity and time-to-target remain open.
+

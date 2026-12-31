@@ -42,8 +42,9 @@ class AveragePolicy(policy.Policy):
 
 class PredictiveReference:
     """Alternating predictive RM+ with an exponent on historical averages."""
-    def __init__(self, game, max_nodes=200000):
+    def __init__(self, game, max_nodes=200000, discounted=False):
         self.game = game
+        self.discounted = discounted
         if game.num_players() != 2 or game.get_type().utility != pyspiel.GameType.Utility.ZERO_SUM:
             raise ValueError("two-player zero-sum games only")
         self.keys, self.index, self.nodes = [], {}, 0
@@ -80,12 +81,12 @@ class PredictiveReference:
             raise ValueError("gamma outside research bounds")
         self.iteration += 1
         t = self.iteration
-        decay = (t / (t + 1.0)) ** gamma
+        decay = ((t - 1.0) / t) ** gamma
         for updating in (0, 1):
             probabilities = []
             for r, m, prev in zip(self.regrets, self.predictions, self.previous):
                 inner = sum(x * y for x, y in zip(m, prev))
-                probabilities.append(normalize([x + inner - y for x, y in zip(r, m)]))
+                probabilities.append(normalize(r if self.discounted else [x + inner - y for x, y in zip(r, m)]))
             delta = [[0.] * len(a) for _, a in self.keys]
             average = [[0.] * len(a) for _, a in self.keys]
 
@@ -116,7 +117,12 @@ class PredictiveReference:
                     continue
                 self.previous[idx] = probabilities[idx]
                 for a in range(len(self.regrets[idx])):
-                    self.regrets[idx][a] = max(0., self.regrets[idx][a] + delta[idx][a])
+                    old = self.regrets[idx][a]
+                    if self.discounted:
+                        factor = t**1.5 / (t**1.5 + 1) if old > 0 else 0.5
+                        self.regrets[idx][a] = factor * old + delta[idx][a]
+                    else:
+                        self.regrets[idx][a] = max(0., old + delta[idx][a])
                     self.predictions[idx][a] = -delta[idx][a]
                     self.averages[idx][a] = decay * self.averages[idx][a] + average[idx][a]
 
@@ -158,14 +164,15 @@ def run(game_name, horizon, mode, model=None, target=0.001):
     if not math.isfinite(target) or target <= 0:
         raise ValueError("invalid target")
     start = time.perf_counter()
-    solver = PredictiveReference(pyspiel.load_game(game_name))
+    solver = PredictiveReference(pyspiel.load_game(game_name), discounted=mode in ("hs15", "hs30"))
     setup = time.perf_counter() - start
+    stamp = time.perf_counter()
     initial = current = solver.gap()
+    initial_br = time.perf_counter() - stamp
     if initial <= 0:
         raise ValueError("initial exploitability must be positive")
     curve, schedule = [], []
     solve_s = br_s = inference_s = 0.
-    started = time.perf_counter()
     first_target = target_seconds = None
     gamma = 2.
     for t in range(1, horizon + 1):
@@ -201,8 +208,8 @@ def run(game_name, horizon, mode, model=None, target=0.001):
             "curve": curve, "schedule": schedule, "replay_sha256": replay.identity,
             "target": target, "first_target_iteration": first_target,
             "time_to_target_seconds": target_seconds, "censored": first_target is None,
-            "timing_seconds": {"setup": setup, "solve": solve_s, "br": br_s,
-                               "inference": inference_s, "total": time.perf_counter() - started}}
+            "timing_seconds": {"setup": setup, "initial_br": initial_br, "solve": solve_s, "br": br_s,
+                               "inference": inference_s, "total": time.perf_counter() - start}}
 
 
 def verify_replay(result, model):
@@ -217,7 +224,14 @@ def verify_replay(result, model):
     cursor = replay.resume(replay.checkpoint(split + 1))
     solver = PredictiveReference(pyspiel.load_game(result["game"]))
     expected = {p["iteration"]: p["exploitability"] for p in result["curve"]}
-    for t in range(1, result["horizon"] + 1):
+    required = set(range(10, result["horizon"] + 1, 10)) | {result["horizon"]}
+    if len(expected) != len(result["curve"]) or set(expected) != required:
+        raise ValueError("missing or duplicate replay checkpoints")
+    for t in range(1, cursor):
+        solver.step(replay.at(t)[0])
+        if t in expected and not math.isclose(solver.gap(), expected[t], rel_tol=1e-10, abs_tol=1e-13):
+            raise ValueError(f"replay differs at iteration {t}")
+    for t in range(cursor, result["horizon"] + 1):
         if t == cursor and solver.iteration != cursor - 1:
             raise ValueError("invalid replay cursor")
         solver.step(replay.at(t)[0])
@@ -278,10 +292,16 @@ def main():
     results = [run(game, args.test_iterations, mode, model)
                for game in ("kuhn_poker", "leduc_poker")
                for mode in ("learned", "pcfr_plus", "hs15", "hs30")]
+    for result in results:
+        elapsed = result["time_to_target_seconds"]
+        cost = training_seconds if result["mode"] == "learned" else 0.
+        result["amortized_time_to_target_seconds"] = (None if elapsed is None or cost is None
+                                                       else elapsed + cost / 2)
     replay_checks = [verify_replay(r, model) for r in results if r["mode"] == "learned"] if args.verify_replay else None
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report = {"schema": "pe-dpcfr-pilot/v1", "model": model, "model_sha256": model_hash(model),
-              "training_game": "kuhn_poker", "training_iterations": args.train_iterations,
+              "training_game": None if args.model else "kuhn_poker",
+              "training_iterations": None if args.model else args.train_iterations,
               "training_seconds": training_seconds, "candidate_scores": scores,
               "held_out_game": "leduc_poker", "results": results,
               "replay_checks": replay_checks,
