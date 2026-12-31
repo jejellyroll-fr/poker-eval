@@ -55,3 +55,26 @@ repeated samples. Exhausting it fails the evaluation. Compare runs with
 different `--hands` values to assess horizon sensitivity. The result is exact
 only for the declared finite policy when enumeration is used. It is an
 approximation of future tournament play in either mode.
+
+## CFR terminal integration
+
+`pe_cfr_future_context_create` precomputes a future evaluation for each stable
+terminal key. Supply one `pe_future_config_t` per key and a node budget per
+terminal. All configurations must use the same players in game seat order.
+Install the immutable snapshot with `pe_cfr_set_future_utility` and keep it
+alive while the game uses it. `pe_cfr_future_lookup` exposes prize EV, bounty
+EV, total EV and Monte Carlo standard errors for each key. Missing keys fail
+the solve or evaluation. Duplicate keys and exhausted budgets reject creation.
+
+Exact mode uses zero samples. Sampled mode uses the supplied seed separately
+for each terminal, giving reproducible estimates and common random numbers.
+These fixed estimates can introduce sampling error into the solved game.
+For current-hand eliminations, use `pe_cfr_future_context_create_settled`.
+Each terminal maps the future evaluator's local seats to game seats and adds
+explicitly settled prize and bounty rewards in game-seat order. The caller
+must resolve finishing positions and knockout attribution first and avoid
+counting rewards twice. With one survivor, supply all awards in the settled
+arrays. No equilibrium guarantee is implied for non-zero-sum utilities.
+
+Run `ctest --test-dir build -R '^test_cfr_future_utility$' --output-on-failure`
+after building the corresponding test target.
