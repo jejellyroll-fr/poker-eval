@@ -1,13 +1,43 @@
 import copy
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+import pyspiel
 
 from research.discounted_deep_cfr.evaluate_transfer import check_export, moments, split
 
 
 class TransferTest(unittest.TestCase):
+    @unittest.skipUnless("universal_poker" in pyspiel.registered_names(), "requires OpenSpiel ACPC")
+    def test_weighted_training_and_transfer_round_trip(self):
+        root = Path(__file__).resolve().parents[2]
+        fixtures = root / "research/sequence_form/fixtures"
+        script = root / "research/discounted_deep_cfr"
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+                filter(None, (str(root), os.environ.get("PYTHONPATH")))))
+            def execute(arguments):
+                subprocess.run([sys.executable, *map(str, arguments)], cwd=root, env=env,
+                               check=True, stdout=subprocess.DEVNULL, timeout=120)
+            for seed in (1, 2):
+                execute([script / "reproduce.py", "--variant", "discounted", "--fixture",
+                         fixtures / "weighted_nlhe_river_v1.json", "--iterations", 2,
+                         "--traversals", 12, "--train-steps", 1, "--value-steps", 1,
+                         "--average-steps", 3, "--hidden-size", 16, "--seed", seed,
+                         "--output", directory / str(seed)])
+            execute([script / "evaluate_transfer.py", "--artifact", directory / "1",
+                     "--artifact", directory / "2", "--source-fixture",
+                     fixtures / "weighted_nlhe_river_v1.json", "--target-fixture",
+                     fixtures / "weighted_nlhe_river_heldout_board_v1.json", "--output", directory / "evaluation"])
+            summary = json.loads((directory / "evaluation/summary.json").read_text())
+            self.assertEqual(len(summary["runs"]), 2)
+            self.assertIn("average_and_export_seconds", summary["runs"][0]["source_costs"])
+
     def test_splits(self):
         fixtures = Path(__file__).resolve().parents[1] / "sequence_form" / "fixtures"
         source = json.loads((fixtures / "weighted_nlhe_river_v1.json").read_text())

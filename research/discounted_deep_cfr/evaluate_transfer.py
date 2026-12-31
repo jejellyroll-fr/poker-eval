@@ -136,7 +136,7 @@ def evaluate(artifacts, source_path, target_paths, output, max_nodes):
         run = {"seed": seed, "checkpoint_sha256": sha256(checkpoint), "checkpoint_bytes": checkpoint.stat().st_size,
                "source_report_sha256": sha256(artifact / "report.json"), "source_export_verified": True,
                "load_seconds": load_seconds, "source_costs": {k: report[k] for k in (
-                   "training_seconds", "average_training_seconds", "peak_rss_native", "peak_rss_unit",
+                   "training_seconds", "average_and_export_seconds", "peak_rss_native", "peak_rss_unit",
                    "strategy_samples_seen", "strategy_samples_retained", "value_samples_retained")}, "targets": []}
         for index, (game, fixture, description) in enumerate(targets):
             rows, cost = freeze(game, networks, max_nodes)
