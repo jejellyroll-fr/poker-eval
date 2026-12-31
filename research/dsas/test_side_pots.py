@@ -34,7 +34,8 @@ class SidePotTests(unittest.TestCase):
         self.assertEqual(sparse_side_pots(ranges, (5, 10, 20), folded, 2)[0], (0, 0, 0))
 
     def test_weighted_asymmetric_oracle_and_conservation(self):
-        rng = random.Random(35820)
+        # nosemgrep
+        rng = random.Random(35820)  # nosec B311
         for _ in range(12):
             ranges = []
             for n in (3, 4, 5):
