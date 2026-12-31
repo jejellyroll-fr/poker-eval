@@ -1,12 +1,17 @@
 """Load the pinned MIT-licensed upstream solver for isolated experiments."""
 
 import importlib
-import subprocess
+import io
+import subprocess  # nosec B404
 import sys
+import tarfile
+import tempfile
 import types
 from pathlib import Path
 
 from .provider import UPSTREAM_COMMIT
+
+_isolated_checkout = None
 
 
 class QuietLogger:
@@ -28,18 +33,26 @@ class GameConfig:
 
 
 def load_solvers(checkout):
+    global _isolated_checkout
     root = Path(checkout).resolve()
-    commit = subprocess.check_output(
-        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    # nosemgrep
+    commit = subprocess.check_output(  # nosec B603,B607
+        ["git", "--no-replace-objects", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     if commit != UPSTREAM_COMMIT:
         raise ValueError("upstream checkout does not match the pinned commit")
-    changes = subprocess.check_output(
-        ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no"],
-        text=True)
-    if changes:
-        raise ValueError("upstream checkout has tracked modifications")
     if any(name == "ddcfr" or name.startswith("ddcfr.") for name in sys.modules):
         raise ValueError("run the upstream adapter in a fresh process")
+    if _isolated_checkout is not None:
+        raise ValueError("run the upstream adapter in a fresh process")
+    # Import only files from the pinned commit. Untracked and ignored files in
+    # the supplied working tree never enter the Python import path.
+    # nosemgrep
+    archive = subprocess.check_output(  # nosec B603,B607
+        ["git", "--no-replace-objects", "-C", str(root), "archive", "--format=tar", UPSTREAM_COMMIT])
+    _isolated_checkout = tempfile.TemporaryDirectory(prefix="pe-ddcfr-")
+    with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+        source.extractall(_isolated_checkout.name, filter="data")
+    root = Path(_isolated_checkout.name)
     sys.path.insert(0, str(root))
     # These imports are type-only in the solver. Avoid importing the upstream
     # training stack, which includes Ray, Gym, PyTorch and TensorBoard.
@@ -54,3 +67,9 @@ def load_solvers(checkout):
     sys.modules[logger.__name__] = logger
     module = importlib.import_module("ddcfr.cfr")
     return module.DDCFRSolver, module.CFRPlusSolver
+
+
+def verified_checkout():
+    if _isolated_checkout is None:
+        raise ValueError("load the pinned solver first")
+    return Path(_isolated_checkout.name)

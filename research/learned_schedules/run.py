@@ -11,7 +11,12 @@ import time
 from pathlib import Path
 
 from .provider import LearnedDCFR, MODEL_SHA256, Replay, UPSTREAM_COMMIT, load_model, validate
-from .upstream import GameConfig, QuietLogger, load_solvers
+from .upstream import GameConfig, QuietLogger, load_solvers, verified_checkout
+
+
+def replay_for(method, entries):
+    policy_id = MODEL_SHA256 if method == "learned" else f"project-{method}/v1"
+    return Replay("dcfr", entries, policy_id=policy_id)
 
 
 def fixed(name, iteration, horizon):
@@ -69,7 +74,7 @@ def run_game(solvers, game, horizon, method, model, target, steps=None):
             first_target = t
             target_seconds = time.perf_counter() - started
     elapsed = time.perf_counter() - started
-    replay_id = Replay("dcfr", entries).identity if method != "cfr_plus" else None
+    replay_id = replay_for(method, entries).identity if method != "cfr_plus" else None
     return {"game": game, "method": method, "horizon": horizon, "steps": steps,
             "initial_log10_exploitability": initial, "exploitability": curve,
             "target": target, "first_target_iteration": first_target,
@@ -81,7 +86,11 @@ def run_game(solvers, game, horizon, method, model, target, steps=None):
 
 def verify_replay(solvers, result):
     """Rebuild at a checkpoint boundary and verify the full measured curve."""
-    replay = Replay("dcfr", result["schedule"])
+    replay = replay_for(result["method"], result["schedule"])
+    if replay.identity != result["replay_sha256"]:
+        raise ValueError("recorded replay identity does not match schedule")
+    if len(result["exploitability"]) != len(replay.entries):
+        raise ValueError("recorded curve length does not match schedule")
     split = max(1, len(replay.entries) // 2)
     checkpoint = replay.checkpoint(split + 1)
     solver = solvers[0](GameConfig(result["game"]), QuietLogger())
@@ -90,9 +99,15 @@ def verify_replay(solvers, result):
     for t in range(1, cursor):
         solver.num_iterations = t
         solver.iteration(*replay.at(t))
+        if not math.isclose(solver.calc_conv(), result["exploitability"][t - 1],
+                            rel_tol=1e-12, abs_tol=1e-14):
+            raise ValueError(f"replayed curve differs at iteration {t}")
     for t in range(cursor, len(replay.entries) + 1):
         solver.num_iterations = t
         solver.iteration(*replay.at(t))
+        if not math.isclose(solver.calc_conv(), result["exploitability"][t - 1],
+                            rel_tol=1e-12, abs_tol=1e-14):
+            raise ValueError(f"replayed curve differs at iteration {t}")
     final = solver.calc_conv()
     if not math.isclose(final, result["exploitability"][-1], rel_tol=1e-12, abs_tol=1e-14):
         raise ValueError("replayed solver does not match the recorded result")
@@ -114,21 +129,23 @@ def main():
     if not 1 <= steps <= args.iterations <= 1000 or not math.isfinite(args.target) or args.target <= 0:
         parser.error("invalid horizon or target")
     load_started = time.perf_counter()
-    model_path = args.upstream / "models/model.pkl"
+    solvers = load_solvers(args.upstream)
+    checkout = verified_checkout()
+    model_path = checkout / "models/model.pkl"
     model = LearnedDCFR(load_model(model_path))
     model_load_seconds = time.perf_counter() - load_started
-    solvers = load_solvers(args.upstream)
     results = [run_game(solvers, args.game, args.iterations, method, model, args.target, steps)
                for method in ("learned", "dcfr", "hs15", "hs30", "cfr_plus")]
     label = "KuhnPoker" if args.game == "kuhn_poker" else "LeducPoker"
-    reference = args.upstream / "results/DDCFR_es_model" / label / "data.csv"
+    reference = checkout / "results/DDCFR_es_model" / label / "data.csv"
     with reference.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
-    expected = next(float(row[label + "/conv"]) for row in rows
-                    if int(row[label + "/iters"]) == steps)
+    published = {int(row[label + "/iters"]): float(row[label + "/conv"]) for row in rows}
+    expected = published[steps]
     measured = results[0]["exploitability"][-1]
     comparable = args.iterations == 1000
-    matched = math.isclose(expected, measured, rel_tol=1e-5, abs_tol=1e-10) if comparable else None
+    matched = all(math.isclose(value, published[t], rel_tol=1e-5, abs_tol=1e-10)
+                  for t, value in enumerate(results[0]["exploitability"], 1)) if comparable else None
     if comparable and not matched:
         raise ValueError(f"published reference mismatch {expected} vs {measured}")
     replay_check = verify_replay(solvers, results[0]) if args.verify_replay else None
@@ -151,7 +168,8 @@ def main():
                         "load_seconds": model_load_seconds},
               "published_reference": {"sha256": hashlib.sha256(reference.read_bytes()).hexdigest(),
                                       "iteration": steps, "exploitability": expected,
-                                      "matched": matched},
+                                      "matched": matched,
+                                      "curve_verified_iterations": steps if matched else 0},
               "replay_verification": replay_check,
               "game_role": "training game" if args.game == "kuhn_poker" else "held out",
               "training_cost": "unavailable for published checkpoint",

@@ -6,7 +6,9 @@ The frozen DDCFR policy is the published ES checkpoint from
 commit `0e4de9b3015640b3abceb431a9ff45cb18bbcd75`.
 The checkpoint SHA-256 is recorded in `provider.py`. The loader accepts only
 that archive and a restricted set of tensor operations. It does not import
-PyTorch or execute arbitrary pickle globals.
+PyTorch or execute arbitrary pickle globals. Solver code, model and reference
+data are read from an isolated archive of the pinned Git commit. Untracked
+and ignored files in the supplied checkout are excluded.
 
 The [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/a89331e2ecbbd9d9618bc94717a91155-Abstract-Conference.html)
 uses a learned policy for discount parameters. The ES model observes elapsed
@@ -18,9 +20,11 @@ upstream solver code with type-only logging and game configuration substitutes.
 The network is evaluated in NumPy F64.
 
 The replay contract supports DCFR triples and PCFR+ averaging gamma, using
-one-based solver iterations and a content hash. A missing or incompatible
-replay raises an error. Checkpoint cursors reconstruct the solver by replaying
-the recorded prefix. This is a research interface. Native PCFR+ does not
+one-based solver iterations and a content hash bound to the policy and upstream
+commit. A missing or incompatible replay raises an error. Checkpoint cursors
+reconstruct the solver by replaying the recorded prefix. Verification checks
+the schedule identity and each recorded curve point. This is a research
+interface. Native PCFR+ does not
 consume the learned DDCFR checkpoint. A separately trained DPCFR+ policy and
 native dynamic gamma integration remain unvalidated. DPCFR+ learns the
 averaging schedule of predictive CFR+, while PDCFR+ is a separate algorithm.
@@ -55,7 +59,10 @@ python3 -m research.learned_schedules.native_baselines \
 
 The native policies are independently evaluated by OpenSpiel. Native results
 use NashConv, which is twice the exploitability reported by the upstream
-harness. Compare units before interpreting results.
+harness. The default native target is NashConv 0.002, equivalent to upstream
+exploitability 0.001. Native target runs measure exact BR every iteration and
+report peak RSS where supported. Wall time includes process startup. The
+native schedules have no learned model or inference cost.
 
 ## Results and decision
 
@@ -64,7 +71,8 @@ The published Kuhn checkpoint reaches exploitability 0.000040209428 at
 within 1e-10. Kuhn is a training game. At the same horizon the held-out
 Leduc prefix agrees with the upstream CSV at iteration 10, with
 exploitability 1.01921415. This prefix gives no evidence of a held-out
-advantage. The report retains the complete measured curves and schedules,
+advantage. Full 1,000-iteration Leduc reproduction remains outstanding.
+The report retains the complete measured curves and schedules,
 target censoring, inference, solve and BR times.
 
 On Kuhn the first iteration below exploitability 0.001 was 35 for learned

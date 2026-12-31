@@ -4,7 +4,7 @@ import hashlib
 import io
 import json
 import math
-import pickle
+import pickle  # nosec B403
 import zipfile
 from pathlib import Path
 
@@ -89,12 +89,16 @@ def validate(algorithm, parameters):
 
 class Replay:
     """One entry per one-based solver iteration. No fallback on exhaustion."""
-    def __init__(self, algorithm, entries):
+    def __init__(self, algorithm, entries, policy_id="explicit-schedule/v1",
+                 upstream_commit=UPSTREAM_COMMIT):
         self.algorithm = algorithm
+        self.policy_id = policy_id
+        self.upstream_commit = upstream_commit
         self.entries = tuple(validate(algorithm, tuple(row)) for row in entries)
         if not self.entries:
             raise ValueError("empty replay")
-        encoded = json.dumps([algorithm, self.entries], separators=(",", ":"), allow_nan=False)
+        encoded = json.dumps([algorithm, policy_id, upstream_commit, self.entries],
+                             separators=(",", ":"), allow_nan=False)
         self.identity = hashlib.sha256(encoded.encode()).hexdigest()
 
     def at(self, iteration):
@@ -106,6 +110,7 @@ class Replay:
         if type(next_iteration) is not int or not 1 <= next_iteration <= len(self.entries) + 1:
             raise ValueError("invalid replay cursor")
         return {"schema": "pe-schedule-replay-cursor/v1", "identity": self.identity,
+                "policy_id": self.policy_id, "upstream_commit": self.upstream_commit,
                 "next_iteration": next_iteration}
 
     def resume(self, checkpoint):

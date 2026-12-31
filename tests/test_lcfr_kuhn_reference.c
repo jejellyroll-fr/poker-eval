@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifndef _WIN32
+#include <sys/resource.h>
+#endif
 
 /* deal d in 0..5 -> (card0, card1), cards 0=J 1=Q 2=K */
 static const int kuhn_deals[6][2] = {
@@ -122,8 +125,11 @@ int main(int argc, char **argv)
     pe_solver_t *solver;
     unsigned long iterations = argc > 1 ? strtoul(argv[1], NULL, 10) : 1000u;
     const char *name = argc > 2 ? argv[2] : "lcfr";
+    double target = argc > 3 ? strtod(argv[3], NULL) : 0.0;
+    pe_progress_t progress = {0};
+    unsigned long long peak_rss = 0;
     clock_t start;
-    if (!iterations || iterations > 100000u) return 2;
+    if (!iterations || iterations > 100000u || !isfinite(target) || target < 0) return 2;
     game.root = (const void *)(uintptr_t)10u;
     game.player_count = 2u; game.combo_count = 1u;
     game.is_chance = chance; game.chance_outcome_count = outcomes;
@@ -140,22 +146,41 @@ int main(int argc, char **argv)
     cfg.problem.expected_infosets = 12u;
     cfg.problem.expected_actions = 2u; cfg.problem.expected_combos = 1u;
     cfg.br_mode = PE_BR_EXACT; cfg.exploitability_interval = (uint32_t)iterations;
+    if (target > 0) {
+        cfg.execution.big_blind = 1.0;
+        cfg.target_nash_conv_mbb = target * 1000.0;
+        cfg.exploitability_interval = 1;
+    }
     deps.vector_game = &game;
     start = clock();
     solver = pe_solver_create(&cfg, &deps);
     if (!solver) return 1;
     if (pe_solver_run(solver) != PE_SOLVER_OK ||
-        pe_solver_metrics(solver, &metrics) != PE_SOLVER_OK) {
+        pe_solver_metrics(solver, &metrics) != PE_SOLVER_OK ||
+        pe_solver_progress(solver, &progress) != PE_SOLVER_OK) {
         pe_solver_destroy(solver); return 1;
     }
     if (!isfinite(metrics.exploitability_raw) || metrics.exploitability_raw < 0 ||
         (argc == 1 && metrics.exploitability_raw > 0.02)) {
         pe_solver_destroy(solver); return 1;
     }
+#ifndef _WIN32
+    {
+        struct rusage usage;
+        if (getrusage(RUSAGE_SELF, &usage) == 0) {
+#ifdef __APPLE__
+            peak_rss = (unsigned long long)usage.ru_maxrss;
+#else
+            peak_rss = (unsigned long long)usage.ru_maxrss * 1024u;
+#endif
+        }
+    }
+#endif
     printf("{\"algorithm\":\"native_%s\",\"game\":\"kuhn_poker\","
-           "\"iterations\":%lu,\"nashconv\":%.17g,\"cpu_seconds\":%.9g,\"policy\":[",
-           name, iterations, metrics.exploitability_raw,
-           (double)(clock() - start) / CLOCKS_PER_SEC);
+           "\"iterations\":%llu,\"nashconv\":%.17g,\"cpu_seconds\":%.9g,"
+           "\"peak_process_rss_bytes\":%llu,\"policy\":[",
+           name, (unsigned long long)progress.iteration, metrics.exploitability_raw,
+           (double)(clock() - start) / CLOCKS_PER_SEC, peak_rss);
     for (size_t i = 0; i < pe_solver_strategy_count(solver); ++i) {
         uint64_t key;
         pe_strategy_query_t query = {0};

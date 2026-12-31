@@ -3,11 +3,12 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 from research.learned_schedules.provider import LearnedDCFR, Replay, load_model, validate
-from research.learned_schedules.run import fixed
+from research.learned_schedules.run import fixed, replay_for, verify_replay
 
 
 class ScheduleTests(unittest.TestCase):
@@ -19,6 +20,10 @@ class ScheduleTests(unittest.TestCase):
         other = Replay("dcfr", [(1.5, 0., 2.), (2., -1., 4.)])
         with self.assertRaises(ValueError):
             other.resume(checkpoint)
+        for changed in (Replay("dcfr", replay.entries, policy_id="other"),
+                        Replay("dcfr", replay.entries, upstream_commit="other")):
+            with self.assertRaises(ValueError):
+                changed.resume(checkpoint)
         for t in (0, 3, True):
             with self.assertRaises(ValueError):
                 replay.at(t)
@@ -60,6 +65,31 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(fixed("dcfr", 1, 10), (1.5, 0., 2.))
         self.assertEqual(fixed("hs15", 10, 10), (4., -3., 10.))
         self.assertEqual(fixed("hs30", 20, 10), (4., -3., 25.))
+
+    def test_replay_checks_every_curve_point_and_identity(self):
+        class Solver:
+            def __init__(self, config, logger):
+                self.num_iterations = 0
+
+            def iteration(self, *params):
+                pass
+
+            def calc_conv(self):
+                return 1 / self.num_iterations
+
+        schedule = [(1.5, 0., 2.)] * 4
+        result = {"game": "kuhn_poker", "method": "learned", "schedule": schedule,
+                  "replay_sha256": replay_for("learned", schedule).identity,
+                  "exploitability": [1., .5, 1 / 3, .25]}
+        with patch("research.learned_schedules.run.GameConfig", return_value=None):
+            verify_replay((Solver,), result)
+            result["exploitability"][1] = .4
+            with self.assertRaisesRegex(ValueError, "iteration 2"):
+                verify_replay((Solver,), result)
+            result["exploitability"][1] = .5
+            result["replay_sha256"] = "wrong"
+            with self.assertRaisesRegex(ValueError, "identity"):
+                verify_replay((Solver,), result)
 
 
 if __name__ == "__main__":
