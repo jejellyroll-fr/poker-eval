@@ -93,7 +93,54 @@ class FrozenPolicy(policy.Policy):
         return self.rows[player, state.information_state_string(player)]
 
 
-def run(game, args):
+def predict_vectors(net, tensor, legal):
+    with torch.no_grad():
+        return net(torch.tensor([tensor], dtype=torch.float32))[0, legal].tolist()
+
+
+def freeze_average(states, average, optimizers, buffer, args, rng, iteration):
+    """Train and export an average policy from the samples available at a checkpoint."""
+    started = time.perf_counter()
+    actions = average[0][-1].out_features
+    for player in range(2):
+        samples = [s for s in buffer.samples if s[1] == player]
+        if not samples:
+            raise ValueError(f"no average-strategy samples for player {player}")
+        for _ in range(args.average_steps):
+            batch = [samples[int(i)] for i in rng.integers(len(samples), size=min(args.batch_size, len(samples)))]
+            vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma, _ in batch]
+            inputs, mask, target = masked_batch(vectors, actions)
+            weights = torch.tensor([strategy_loss_weight(s[0], iteration, args.gamma) * s[5] for s in batch])
+            if not torch.isfinite(weights).all():
+                raise ValueError("non-finite strategy importance weight")
+            logits = average[player](inputs).masked_fill(~mask, -1e9)
+            probs = torch.softmax(logits, dim=1)
+            loss = (weights * (probs - target).square().sum(dim=1)).mean()
+            optimizers[player].zero_grad()
+            loss.backward()
+            optimizers[player].step()
+    training_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    forward_seconds = 0.0
+    rows = {}
+    for state in states:
+        player = state.current_player()
+        key = (player, state.information_state_string(player))
+        if key in rows:
+            continue
+        legal = state.legal_actions(player)
+        tensor = state.information_state_tensor(player)
+        forward_started = time.perf_counter()
+        logits = torch.tensor(predict_vectors(average[player], tensor, legal))
+        forward_seconds += time.perf_counter() - forward_started
+        rows[key] = dict(zip(legal, torch.softmax(logits, dim=0).tolist()))
+    return rows, {"average_training_seconds": training_seconds,
+                  "policy_export_seconds": time.perf_counter() - started,
+                  "policy_forward_seconds": forward_seconds}
+
+
+def run(game, args, checkpoint_callback=None):
+    setup_started = time.perf_counter()
     rng = np.random.default_rng(args.seed)
     tree = CachedChanceGame(game)
     histories, states = index_histories(tree, args.max_nodes)
@@ -114,9 +161,7 @@ def run(game, args):
     policy_iteration = [1, 1]
     losses = []
 
-    def predict(net, tensor, legal):
-        with torch.no_grad():
-            return net(torch.tensor([tensor], dtype=torch.float32))[0, legal].tolist()
+    predict = predict_vectors
 
     def strategy(state, player):
         legal = state.legal_actions(player)
@@ -131,6 +176,8 @@ def run(game, args):
         strategy_buffer.add((t, player, tensor, legal, sigma, importance))
 
     started = time.perf_counter()
+    setup_seconds = started - setup_started
+    checkpoint_seconds = 0.0
     for iteration in range(1, args.iterations + 1):
         q_cache = {}
 
@@ -182,8 +229,21 @@ def run(game, args):
             loss.backward()
             opt_q.step()
         losses.append(iteration_losses)
+        if checkpoint_callback is not None and iteration in args.checkpoint_iterations:
+            checkpoint_started = time.perf_counter()
+            checkpoint_callback(iteration, checkpoint_started - started - checkpoint_seconds,
+                                setup_seconds, states, average, strategy_buffer, args)
+            checkpoint_seconds += time.perf_counter() - checkpoint_started
 
-    training = time.perf_counter() - started
+    training = time.perf_counter() - started - checkpoint_seconds
+    if checkpoint_callback is not None:
+        return {"training_seconds": training, "checkpoint_seconds": checkpoint_seconds,
+                "losses": losses,
+                "strategy_samples_seen": strategy_buffer.seen,
+                "strategy_samples_retained": len(strategy_buffer.samples),
+                "value_samples_retained": len(value_buffer),
+                "advantage_samples_seen": sum(n for pair in losses for _, _, n in pair),
+                "history_count": len(states)}, None, None
     started = time.perf_counter()
     variance = None
     if args.variance_check:
@@ -201,42 +261,10 @@ def run(game, args):
                                                  strategy, baseline, histories, utility_scale)
                 variance[str(player)][name] = {"mean": mean, "variance": spread}
     variance_seconds = time.perf_counter() - started
-    started = time.perf_counter()
-    for player in range(2):
-        samples = [s for s in strategy_buffer.samples if s[1] == player]
-        if not samples:
-            raise ValueError(f"no average-strategy samples for player {player}")
-        for _ in range(args.average_steps):
-            if not samples:
-                break
-            batch = [samples[int(i)] for i in rng.integers(len(samples), size=min(args.batch_size, len(samples)))]
-            vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma, _ in batch]
-            inputs, mask, target = masked_batch(vectors, actions)
-            weights = torch.tensor([strategy_loss_weight(s[0], args.iterations, args.gamma) * s[5] for s in batch])
-            if not torch.isfinite(weights).all():
-                raise ValueError("non-finite strategy importance weight")
-            logits = average[player](inputs).masked_fill(~mask, -1e9)
-            probs = torch.softmax(logits, dim=1)
-            loss = (weights * (probs - target).square().sum(dim=1)).mean()
-            opt_a[player].zero_grad()
-            loss.backward()
-            opt_a[player].step()
-    average_training_seconds = time.perf_counter() - started
-    started = time.perf_counter()
-    forward_seconds = 0.0
-    rows = {}
-    for state in states:
-        player = state.current_player()
-        key = (player, state.information_state_string(player))
-        if key in rows:
-            continue
-        legal = state.legal_actions(player)
-        tensor = state.information_state_tensor(player)
-        forward_started = time.perf_counter()
-        logits = torch.tensor(predict(average[player], tensor, legal))
-        forward_seconds += time.perf_counter() - forward_started
-        rows[key] = dict(zip(legal, torch.softmax(logits, dim=0).tolist()))
-    export_seconds = time.perf_counter() - started
+    rows, timings = freeze_average(states, average, opt_a, strategy_buffer, args, rng, args.iterations)
+    average_training_seconds = timings["average_training_seconds"]
+    export_seconds = timings["policy_export_seconds"]
+    forward_seconds = timings["policy_forward_seconds"]
     started = time.perf_counter()
     quality = exact_exploitability(game, FrozenPolicy(game, rows))
     br_seconds = time.perf_counter() - started
