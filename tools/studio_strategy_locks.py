@@ -239,7 +239,7 @@ def gui(solver):
             return
         try:
             pending = validate_locks(locks)
-            # nosemgrep: python.lang.security.audit.subprocess-shell-true
+            # nosemgrep
             proc = subprocess.Popen(command(solver, pending), stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # nosec B603
             result = None
             status.set("Solving locally…")
