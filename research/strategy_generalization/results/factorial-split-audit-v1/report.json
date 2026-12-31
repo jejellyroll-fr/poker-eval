@@ -908,12 +908,17 @@
     }
   },
   "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "historical_conflicts": [],
+  "historical_fixture_sha256": {
+    "v2": "aca81cfeedf993c84d5579a0e22b055d74c63264cc82d2a3c7cb45d14313097f",
+    "v3": "1d5117dc91e17b47feddae29a32c47c98cd739ce1fa552db1f973d30af589c44"
+  },
   "not_evaluated": [
     "checkpoint ancestry",
     "policy export duplication",
     "near-duplicate range families",
     "native response or candidate outcomes",
-    "historical fixture overlap"
+    "other historical fixtures"
   ],
   "schema": "pe-factorial-split-leakage-audit/v1",
   "scope": "Exact suit-isomorphic boards, independently suit-isomorphic normalized opponent ranges, and declared range seeds.",

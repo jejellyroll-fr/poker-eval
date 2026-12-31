@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -40,6 +41,21 @@ class SplitAuditTests(unittest.TestCase):
         self.assertEqual(report, json.loads(REPORT.read_text()))
         self.assertEqual(report["status"], "NO_EXACT_CROSS_SPLIT_CONFLICTS")
         self.assertEqual(report["context_counts"], dict.fromkeys(audit.SPLITS, 50))
+        self.assertEqual(report["historical_conflicts"], [])
+
+    def test_historical_board_conflict_and_digest_guard(self):
+        source = json.loads((FIXTURE.parent / audit.HISTORICAL["v2"][0]).read_text())
+        board = audit.cards(source["contexts"][0]["board"], 5)
+        records = {"new": ("validation", {"board": audit.digest(audit.board_key(board)),
+                                           "opponent_weighted_range": "unused"})}
+        conflicts = audit.historical_conflicts(records, FIXTURE.parent)
+        self.assertTrue(any(c["historical_generation"] == "v2" and c["kind"] == "board"
+                            for c in conflicts))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / audit.HISTORICAL["v2"][0]
+            path.write_text("{}")
+            with self.assertRaises(ValueError):
+                audit.historical_conflicts(records, Path(directory))
 
 
 if __name__ == "__main__":

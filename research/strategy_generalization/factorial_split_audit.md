@@ -8,11 +8,13 @@ weights and ignoring row and private-card order. A matching identity across
 splits is reported as a conflict. Declared range seeds are checked as well.
 
 The current fixture has 50 contexts per split and no exact cross-split conflicts
-under these checks. High/low variants within one split can share identities.
+under these checks. It is also compared against the pinned historical v2 and
+v3 physical fixtures, with no exact board or opponent-range conflicts found.
+High/low variants within one split can share identities.
 The range comparison deliberately ignores the board to detect repeated
 opponent range families across different boards.
 
-This audit does not detect near-duplicate distributions, historical fixture
+This audit does not detect near-duplicate distributions, other historical fixture
 overlap, shared checkpoint ancestry or duplicate policy exports. Those checks
 remain necessary before prospective execution. It does not evaluate native
 responses, candidate EVs or held-out outcomes.
