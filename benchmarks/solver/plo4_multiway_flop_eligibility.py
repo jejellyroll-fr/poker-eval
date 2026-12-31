@@ -306,8 +306,9 @@ def replay_traces(document):
     traces = []
     for row in document["traces"]:
         trace = dict(row)
-        trace["checkpoints"] = [(p["seconds"], decode_policy(p["policy"]))
-                                for p in row.get("checkpoints", [])]
+        if row.get("evidence") == "complete-policy":
+            trace["checkpoints"] = [(p["seconds"], decode_policy(p["policy"]))
+                                    for p in row.get("checkpoints", [])]
         traces.append(trace)
     target = F(document["target_nash_conv_bb"])
     results = compare_traces(game, traces, target)

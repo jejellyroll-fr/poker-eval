@@ -85,6 +85,12 @@ class MultiwayFlopTests(unittest.TestCase):
         result = replay_traces(document)["results"][0]
         self.assertEqual(result["checkpoints"][0]["nash_conv_bb"], self.game.quality(self.policy)["nash_conv_bb"])
         self.assertFalse(replay_traces(document)["summary"]["example"]["three_seed_coverage"])
+        document["traces"].append({"method": "partial", "seed": 12,
+            "game_digest": self.game.identity, "evidence": "local-ev-only",
+            "checkpoints": [{"seconds": 1, "ev": "2"}]})
+        results = replay_traces(document)["results"]
+        self.assertTrue(results[0]["eligible"])
+        self.assertFalse(results[1]["eligible"])
         document["traces"][0]["game_digest"] = "wrong"
         with self.assertRaises(ValueError):
             replay_traces(document)
