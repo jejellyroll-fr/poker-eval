@@ -158,6 +158,12 @@ jobs:
 
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
+
+    # The required Linux GCC leg also builds the experimental API so its
+    # focused tests can run on pull requests.
+    - name: Configure experimental API on Linux GCC
+      if: matrix.preset == 'linux-gcc'
+      run: cmake --preset linux-gcc -DPOKER_EVAL_EXPERIMENTAL=ON
     
     # `shell: bash` so the first failing command stops the step. The Windows
     # runners default to pwsh, and two commands in one pwsh step keep only the
@@ -204,6 +210,16 @@ jobs:
         else
           ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error
         fi
+
+    - name: Run previously post-merge and experimental tests
+      if: matrix.preset == 'linux-gcc' && github.event_name == 'pull_request'
+      shell: bash
+      run: |
+        set -euo pipefail
+        tests='^(test_range_equity_unity|test_range_equity_comprehensive|test_range_equity_mt|test_range_equity_seed_determinism|test_video_poker_derivation|test_modern_equity|pe_preflop_tree_flop_smoke|pe_preflop_tree_flop_resolves_with_mpf|plo4_certify_full_range|test_akq_game|test_cfr_chance_nodes)$'
+        ctest --preset linux-gcc -N -R "$tests" | grep -qx 'Total Tests: 11'
+        ctest --preset linux-gcc --output-on-failure --no-tests=error \
+          --timeout 900 --parallel 4 -R "$tests"
 
     # One leg, on the tree it has just built: every Python test that needs
     # nothing built (normal, -O, -OO), then the ones CTest registered with a

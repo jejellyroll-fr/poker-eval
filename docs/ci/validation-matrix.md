@@ -100,24 +100,40 @@ means `push` to `master`.
 | FreeBSD build | `release-check.yml` | yes (not weekly) | yes |
 | Native release archives run their tests | none | | **no** (the Linux x86_64 archive of v1.3.6 shipped without binaries, #747) |
 
-## Coverage held by a single pull request job
+## Pull request coverage for previously slow or isolated tests
 
-Filtering or moving one of these jobs removes the listed tests from pull
-requests.
+The required `Linux GCC` leg builds the experimental API and runs the
+following cases explicitly on pull requests. The preflop smoke supplies the
+tree read by the solve.
 
-| Only job | Tests |
-|---|---|
-| `Experimental API Build & Tests` (it runs `ctest` without `-LE slow`) | `test_modern_equity`, `pe_preflop_tree_flop_resolves_with_mpf`, `plo4_certify_full_range`, `test_akq_game`, `test_cfr_chance_nodes` |
-| `macOS Clang (Intel)` | `pe_metal_cfr_parity`, `test_compute_regret_gpu` |
+| Tests | Observed seconds | Decision |
+|---|---:|---|
+| `test_range_equity_unity`, `test_range_equity_comprehensive` | 0.01, 0.02 | Run on required GCC with OpenMP |
+| `test_range_equity_mt`, `test_range_equity_seed_determinism` | 0.00, 1.43 | Run on required GCC with OpenMP |
+| `test_video_poker_derivation` | 57.50 | Run on required GCC with OpenMP |
+| `test_modern_equity`, `test_akq_game`, `test_cfr_chance_nodes` | 0.00, 17.09, 17.71 | Run on required GCC with experimental API |
+| `plo4_certify_full_range`, `pe_preflop_tree_flop_resolves_with_mpf` | 24.04, 154.79 | Run on required GCC, including the preflop smoke dependency |
+| `pe_metal_cfr_parity`, `test_compute_regret_gpu` | 0.48, 0.07 | Run on the Apple Silicon Metal job on every PR |
 
-The first row also means that the `slow` label alone does not say a test is
-skipped on pull requests.
+The Linux timings come from [GCC](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52721290654/job/163167473878)
+and the [experimental build](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52716235553/job/163150463894).
+The Metal timings come from the [Intel build](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52721290654/job/163167473507).
+These are individual CI observations. The Apple Silicon job checks that both
+Metal tests actually ran and fails on a skip. Metal parity runs on every
+pull request. The other Apple Silicon jobs remain opt-in with the
+`macos-arm64` label.
 
-## Tests that no pull request job runs
+For the GCC change, a local CTest inventory comparison on macOS with OpenMP
+requested and GPU disabled found 576 tests with the experimental API off and
+577 with it on, both before and after the workflow change. The only addition
+when enabling the API was `test_modern_equity`. The nine `slow` labels were
+unchanged. The change does not modify CMake test registrations. Hosted Linux
+and Metal execution still require their respective runners.
+
+## Tests without pull request coverage
 
 | Tests | Run by |
 |---|---|
-| `test_range_equity_unity`, `test_range_equity_comprehensive`, `test_range_equity_mt`, `test_range_equity_seed_determinism`, `test_video_poker_derivation` (all `slow`) | `push` to `master` and the other non-PR runs, on legs that register them (the `mt` and seed tests need OpenMP) |
 | `validate_7c_random`, `validate_7c_nfs_heavy`, the OpenCL device tests | nobody: disabled |
 | `pe_monker_preflop_advisor_differential` | nobody: skipped without private files |
 
