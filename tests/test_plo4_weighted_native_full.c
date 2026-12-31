@@ -26,6 +26,7 @@ static const char *flop[]={"Ks","9d","6d"};
 static char cards[49][3];
 static double shares[49][49][4][4];
 static int target_turn=-1, used, failures, raise_scope;
+static int observe_all_in, observed_all_in;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#c); ++failures; } } while (0)
 
 typedef struct tree_node {
@@ -210,6 +211,10 @@ static int values(const void *ptr,const pe_reach_vec_t *reach,pe_value_vec_t *ou
                                              (uint8_t)(1-p),(pe_combo_id_t)j,NULL)) {
             double w=reach[1-p].v[j], share=s->node->winner>=0?
                 (s->node->winner==0?1.:0.):shares[s->t][s->r][p?j:h][p?h:j];
+            if (observe_all_in && w>0. && s->node->winner<0 &&
+                s->t>=0 && s->r>=0 && s->t!=s->r &&
+                s->node->spent[0]>=100.-1e-9 && s->node->spent[1]>=100.-1e-9)
+                observed_all_in=1;
             double x=share*s->node->pot-s->node->spent[0]-5.;
             mass+=w;v+=w*(p?-x:x);
         }
@@ -742,7 +747,11 @@ static int raise_smoke(pe_vector_game_t game)
     stage="begin iteration";
     if (ops->begin_iteration(&ctx,1) || pe_traversal_set_root_priors(&ctx)) goto done;
     stage="run iteration";
-    if (ops->run_iteration(&ctx,&batch)) goto done;
+    observe_all_in=raise_scope==2;
+    observed_all_in=0;
+    int iteration_status=ops->run_iteration(&ctx,&batch);
+    observe_all_in=0;
+    if (iteration_status || (raise_scope==2 && !observed_all_in)) goto done;
     stage="end iteration";
     if (ops->end_iteration(&ctx,1)) goto done;
     int found=0, three_actions=0, raise_updated[3]={0}, locked_raise_observed=0;
