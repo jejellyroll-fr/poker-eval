@@ -1,8 +1,10 @@
 """Checks for bounded PLO4 abstraction and independent action values."""
 import itertools
+import json
+from pathlib import Path
 import unittest
 
-from research.cgar.plo4 import (initial_mapping, lift, load_game, run, solve, values, witnesses)
+from research.cgar.plo4 import (advantage_distance, initial_mapping, lift, load_game, run, solve, values, witnesses)
 from research.cd_cfr.plo_river_campaign import exact_gap, traversal
 
 
@@ -19,6 +21,21 @@ def value(game, p):
 
 
 class PloCgarTests(unittest.TestCase):
+    def test_recorded_advantage_ablation(self):
+        report = json.loads(Path(__file__).with_name("advantage_results.json").read_text())
+        for case in report["cases"]:
+            from research.cgar.plo4 import identity
+            expected = identity(load_game(case["board"]))
+            for mode in case["modes"].values():
+                self.assertEqual(len(mode["samples"]), report["repeats"])
+                self.assertTrue(all(s["fixture_sha256"] == expected for s in mode["samples"]))
+        self.assertFalse(report["gate_passed"])
+
+    def test_centered_advantages_ignore_hand_specific_offsets(self):
+        self.assertEqual(advantage_distance((1, 4), (11, 14)), 0)
+        self.assertEqual(advantage_distance((1, 4), (11, 10)), 2)
+        self.assertEqual(advantage_distance((11, 10), (1, 4)), 2)
+
     def test_equal_equity_with_different_compatible_opponents(self):
         # Each hero has one compatible opponent, with the same showdown share.
         game = {"hands": 2, "half": 5, "bet": 10, "mass": 2,
@@ -62,7 +79,7 @@ class PloCgarTests(unittest.TestCase):
             lift(game, mapping, {})
         with self.assertRaises(ValueError):
             lift(game, [mapping[0][:-1], mapping[1]], policy)
-        for mode in ("fixed", "witness", "random", "uniform"):
+        for mode in ("fixed", "witness", "advantage", "random", "uniform"):
             a, b = run(game, mode, 30), run(game, mode, 30)
             self.assertEqual([x["mapping"] for x in a["snapshots"]], [x["mapping"] for x in b["snapshots"]])
             best = a["snapshots"][a["best_stage"]]
