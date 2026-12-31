@@ -163,3 +163,11 @@ independent families if these conditions are unmet. The test suite uses
 synthetic labels to check training mechanics. No trained model is shipped
 or connected to the native solver. RLCD objective experiments, broader
 weighted fixtures and end-to-end comparisons remain open.
+
+The checked-in [pilot corpus list](results/pilot-corpus-list.json) binds
+three paired runs per fixture to their benchmark, policy, verification and
+replay artifacts. On Apple M5 at a one-second traversal horizon, the
+candidate met the 10% improvement label in three of three PLO4 pairs and
+two of three Leduc pairs. The Kuhn pilot used a different horizon.
+The example split is refused because the Kuhn training labels contain
+only one class. These measurements do not support a calibrated policy.

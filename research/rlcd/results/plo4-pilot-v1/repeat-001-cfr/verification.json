@@ -1,0 +1,1 @@
+{"exploitability": 0.0009969706979457453, "limitations": ["bounded fixture only"], "status": "verified", "verifier": "exact rational weighted PLO4 BR"}
