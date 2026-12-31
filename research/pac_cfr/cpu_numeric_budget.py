@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 import platform
 import struct
-import subprocess
+# Process execution is limited to explicit argument lists without a shell.
+# nosemgrep
+import subprocess  # nosec B404
 import tempfile
 
 from .numerical_budget import F32, F64, Interval, power_of_two, within_tolerance
@@ -112,17 +114,25 @@ def build_and_run(compiler="cc"):
     with tempfile.TemporaryDirectory(prefix="pac-cpu-") as directory:
         binary = Path(directory) / "probe"
         flags = ["-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math"]
-        subprocess.run([compiler, *flags, "-I", str(ROOT / "include"), str(SOURCE),
+        # The compiler is explicitly selected by the local caller.
+        # nosemgrep
+        subprocess.run(  # nosec B603
+            [compiler, *flags, "-I", str(ROOT / "include"), str(SOURCE),
                         str(KERNEL), "-lm", "-o", str(binary)], check=True)
         cases = {}
         for name, (left, right) in CASES.items():
             data = str(len(left)) + "\n" + "\n".join(
                 f"{a.hex()} {b.hex()}" for a, b in zip(left, right, strict=True)) + "\n"
-            output = subprocess.run([str(binary)], input=data, text=True, capture_output=True, check=True)
+            # Execute only the probe built in the private temporary directory.
+            # nosemgrep
+            output = subprocess.run([str(binary)], input=data, text=True, capture_output=True, check=True)  # nosec B603
             observed = json.loads(output.stdout)
             cases[name] = {"arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
                            **evaluate(left, right, observed)}
-        version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]
+        # Query the explicitly selected local compiler without a shell.
+        # nosemgrep
+        version = subprocess.check_output(  # nosec B603
+            [compiler, "--version"], text=True).splitlines()[0]
         return {"schema": "pac-cpu-numeric-probe/v1", "platform": platform.platform(),
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
