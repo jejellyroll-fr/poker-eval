@@ -134,8 +134,8 @@ Root EV is 1.83695 BB for A and 1.82974 BB for B, a difference of
 The target range total variation between A and B is 0.35780 / 0.20720
 for OOP / IP. The logs include street values and action frequencies.
 
-To regenerate the recorded measurements, use `--solve-raises A 2000 2000`
-and `--solve-raises B 2000 2000`. To verify the stored comparison run
+To regenerate the recorded measurements, use `--solve-raises A 2000 500`
+and `--solve-raises B 2000 500`. To verify the stored comparison run
 
 ```sh
 python3 tests/plo4_weighted_raised_compare.py \
