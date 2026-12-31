@@ -35,7 +35,9 @@ sqrt(sum_t ||u_t - sigma_ref,t dot u_t||²), where the scalar is subtracted
 from each component. The cross term vanishes by regret matching, including
 the uniform fallback when positive regrets sum to zero. A conservative
 bound is B*sqrt(A*T) for A actions. Summing positive local regrets gives the
-usual CFR external-regret bound in a finite perfect-recall game. This
+CFR external-regret bound in a finite perfect-recall game, using the
+standard counterfactual regret decomposition of Zinkevich et al.,
+*Regret Minimization in Games with Incomplete Information* (2007). This
 argument applies to synchronous unweighted full-information updates and
 own-reach-weighted averages of the played profile. It does not establish a
 bound for discounted, sampled, alternating or independently averaged experts.
@@ -71,19 +73,21 @@ The standard bet size 1 is the development case. Bet sizes 0.5 and 2 are
 predeclared held-out variants. Time includes exhaustive certification.
 The preselected comparator is synchronous RM+. Memory is the peak traced
 Python allocation in a separate run, including certification and excluding
-the interpreter. The declared budget is 256 KiB. Equal-time results use
+the interpreter. The declared budgets are 256 KiB traced allocations and 128 MiB process peak RSS.
+The RSS high-water mark includes the interpreter and earlier cases in the same process,
+so it is a conservative process-wide measurement. Equal-time results use
 a separate 50 ms solve budget and score the final policy outside that budget.
 Short timings and single-step overshoot are noisy. Raw samples are retained.
 
 | Bet | RM+ median | Portfolio median | RM+ / portfolio |
 | --- | ---: | ---: | ---: |
-| 1 | 45.5 ms | 41.8 ms | 1.09 |
-| 0.5 | 36.1 ms | 20.7 ms | 1.75 |
-| 2 | 36.1 ms | 44.9 ms | 0.80 |
+| 1 | 271.5 ms | 473.3 ms | 0.57 |
+| 0.5 | 78.0 ms | 55.4 ms | 1.41 |
+| 2 | 16.6 ms | 25.7 ms | 0.65 |
 
 The gate requires 20% lower median time on both held-out cases and the
-memory budget. It fails on time for bet 2 and on traced peak memory.
-The portfolio peaks are approximately 380, 357 and 380 KiB respectively.
+memory budgets. The recorded run fails the time gate. The raw report
+includes process RSS and traced allocations.
 Do not promote the experiment. No native solver default changes or PLO4
 performance claims follow from these results. The native port, larger
 games, additional experts and matched PLO4 certification remain open.

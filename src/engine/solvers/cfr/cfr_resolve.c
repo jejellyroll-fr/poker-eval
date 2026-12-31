@@ -11,9 +11,11 @@
 
 #include <poker_eval/engine/solvers/cfr/cfr_resolve.h>
 
+#include "../../../solver/domain/finite_double.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <errno.h>
@@ -64,8 +66,8 @@ struct pe_cfr_gadget_t
     void *user_data;
     int player;    /* resolve_player (refined) */
     int opponent;  /* constrained player (gadget owner) */
-    /* Boundary indexes repeated in proportion to reach. Since gadget chance
-     * outcomes are equiprobable, repetition implements reach weighting. */
+    /* Each positive-reach boundary is one chance outcome. Its exact weight
+     * is supplied through get_chance_weight. */
     size_t active_idx[GADGET_MAX_OUTCOMES];
     size_t active_count;
     /* CFVs computed during a re-solve, owned by the gadget. */
@@ -79,60 +81,12 @@ struct pe_cfr_gadget_t
 static void gadget_build_active(pe_cfr_gadget_t *g)
 {
     g->active_count = 0;
-    double total_reach = 0.0;
-    size_t positive = 0;
     for (size_t i = 0; i < g->boundary_count; ++i)
         if (g->boundary_reach[i] > 0.0)
-        {
-            total_reach += g->boundary_reach[i];
-            positive++;
-        }
-    if (positive == 0)
-    {
-        for (size_t i = 0; i < g->boundary_count; ++i)
             g->active_idx[g->active_count++] = i;
-        return;
-    }
-    size_t counts[PE_CFR_RESOLVE_MAX_BOUNDARY] = {0};
-    double fractions[PE_CFR_RESOLVE_MAX_BOUNDARY] = {0.0};
-    size_t assigned = 0;
-    for (size_t i = 0; i < g->boundary_count; ++i)
-            if (g->boundary_reach[i] > 0.0)
-            {
-                double exact = g->boundary_reach[i] / total_reach *
-                           (double)GADGET_MAX_OUTCOMES;
-            counts[i] = (size_t)exact; /* exact is positive; truncation is floor */
-            fractions[i] = exact - (double)counts[i];
-            if (counts[i] == 0)
-                counts[i] = 1;
-            assigned += counts[i];
-        }
-    if (assigned > GADGET_MAX_OUTCOMES)
-    {
-        memset(counts, 0, sizeof(counts));
-        assigned = 0;
+    /* A newly created gadget can still be awaiting computed CFVs. */
+    if (g->active_count == 0)
         for (size_t i = 0; i < g->boundary_count; ++i)
-            if (g->boundary_reach[i] > 0.0)
-            {
-                counts[i] = 1;
-                assigned++;
-            }
-    }
-    while (assigned < GADGET_MAX_OUTCOMES)
-    {
-        size_t best = (size_t)-1;
-        for (size_t i = 0; i < g->boundary_count; ++i)
-            if (g->boundary_reach[i] > 0.0 &&
-                (best == (size_t)-1 || fractions[i] > fractions[best]))
-                best = i;
-        if (best == (size_t)-1)
-            break;
-        counts[best]++;
-        fractions[best] = 0.0;
-        assigned++;
-    }
-    for (size_t i = 0; i < g->boundary_count; ++i)
-        for (size_t n = 0; n < counts[i]; ++n)
             g->active_idx[g->active_count++] = i;
 }
 
@@ -160,6 +114,7 @@ typedef struct cfv_value_t
 static void cfv_value_recursive(cfv_value_t *w,
                                 uint64_t key,
                                 double *reach,
+                                double chance_reach,
                                 int num_players,
                                 double *out_util)
 {
@@ -180,12 +135,16 @@ static void cfv_value_recursive(cfv_value_t *w,
             return;
         double chance_weight_sum = 0.0;
         for (int c = 0; c < outcomes; ++c)
+            chance_weight_sum += cfr_chance_weight(g, key, c, w->user_data);
+        for (int c = 0; c < outcomes; ++c)
         {
             double cw = cfr_chance_weight(g, key, c, w->user_data);
-            chance_weight_sum += cw;
+            if (cw == 0.0)
+                continue;
+            double probability = cw / chance_weight_sum;
             uint64_t ck = g->apply_chance(g, key, c, w->user_data);
             double cu[CFR_MAX_PLAYERS];
-            cfv_value_recursive(w, ck, reach, num_players, cu);
+            cfv_value_recursive(w, ck, reach, chance_reach * probability, num_players, cu);
             for (int p = 0; p < num_players; ++p)
                 out_util[p] += cw * cu[p];
             if (g->release_state)
@@ -229,14 +188,14 @@ static void cfv_value_recursive(cfv_value_t *w,
         nreach[acting] *= strat[a];
         uint64_t nk = g->apply_action(g, key, actions[a], w->user_data);
         double cu[CFR_MAX_PLAYERS];
-        cfv_value_recursive(w, nk, nreach, num_players, cu);
+        cfv_value_recursive(w, nk, nreach, chance_reach, num_players, cu);
         for (int p = 0; p < num_players; ++p)
             node_val[p] += strat[a] * cu[p];
         if (g->release_state)
             g->release_state(g, nk, w->user_data);
     }
 
-    double others_reach = 1.0;
+    double others_reach = chance_reach;
     for (int p = 0; p < num_players; ++p)
         if (p != acting)
             others_reach *= reach[p];
@@ -294,7 +253,7 @@ static int cfv_compute(cfr_game_t *game,
         return PE_CFR_RESOLVE_ENOMEM;
     }
 
-    cfv_value_recursive(&w, root, reach, num_players, util);
+    cfv_value_recursive(&w, root, reach, 1.0, num_players, util);
 
     for (size_t i = 0; i < boundary_count; ++i)
     {
@@ -625,7 +584,16 @@ static double gadget_get_chance_weight(cfr_game_t *game, uint64_t key, int outco
     pe_cfr_gadget_t *g = (pe_cfr_gadget_t *)game->game_data;
     (void)user;
     if (GADGET_KIND(key) == GADGET_KIND_ROOT)
-        return 1.0; /* gadget boundaries are equiprobable */
+    {
+        if (outcome < 0 || (size_t)outcome >= g->active_count)
+            return 0.0;
+        double weight = g->boundary_reach[g->active_idx[(size_t)outcome]];
+        /* Permit inspection of a newly created, uninitialized gadget. */
+        for (size_t i = 0; i < g->boundary_count; ++i)
+            if (g->boundary_reach[i] > 0.0)
+                return weight;
+        return 1.0;
+    }
     return g->inner->get_chance_weight
         ? g->inner->get_chance_weight(g->inner, key, outcome, g->user_data)
         : 1.0;
@@ -739,7 +707,7 @@ int pe_cfr_gadget_create(cfr_game_t *game,
                          pe_cfr_gadget_t **out_gadget,
                          cfr_game_t *out_game)
 {
-    if (!game || !subgame || !out_gadget || !out_game)
+    if (!game || !subgame || !subgame->boundary || !out_gadget || !out_game)
         return PE_CFR_RESOLVE_EINVAL;
     if (subgame->boundary_count == 0 ||
         subgame->boundary_count > PE_CFR_RESOLVE_MAX_BOUNDARY)
@@ -748,6 +716,18 @@ int pe_cfr_gadget_create(cfr_game_t *game,
         return PE_CFR_RESOLVE_UNSUPPORTED;
     if (subgame->resolve_player < 0 || subgame->resolve_player >= game->num_players)
         return PE_CFR_RESOLVE_EINVAL;
+    double total_reach = 0.0;
+    for (size_t i = 0; i < subgame->boundary_count; ++i)
+    {
+        const pe_cfr_boundary_t *b = &subgame->boundary[i];
+        if (!pe_finite_double(b->reach) || b->reach < 0.0 || !pe_finite_double(b->cfv) ||
+            b->reach > DBL_MAX - total_reach)
+            return PE_CFR_RESOLVE_EINVAL;
+        total_reach += b->reach;
+        for (size_t j = 0; j < i; ++j)
+            if (subgame->boundary[j].infoset == b->infoset)
+                return PE_CFR_RESOLVE_EINVAL;
+    }
 
     pe_cfr_gadget_t *g = (pe_cfr_gadget_t *)calloc(1, sizeof(pe_cfr_gadget_t));
     if (!g)
@@ -856,7 +836,7 @@ int pe_cfr_resolve_subgame(cfr_game_t *game,
                            void *user_data,
                            pe_cfr_resolve_result_t *out_result)
 {
-    if (!game || !blueprint || !resolve_storage || !subgame)
+    if (!game || !blueprint || !resolve_storage || !subgame || !subgame->boundary)
         return PE_CFR_RESOLVE_EINVAL;
     if (subgame->boundary_count == 0 ||
         subgame->boundary_count > PE_CFR_RESOLVE_MAX_BOUNDARY)
@@ -925,6 +905,17 @@ int pe_cfr_resolve_subgame(cfr_game_t *game,
         gadget_build_active(gadget);
         free(work);
     }
+    if (!multiway)
+    {
+        int positive_reach = 0;
+        for (size_t i = 0; i < gadget->boundary_count; ++i)
+            positive_reach |= gadget->boundary_reach[i] > 0.0;
+        if (!positive_reach)
+        {
+            pe_cfr_gadget_destroy(gadget);
+            return PE_CFR_RESOLVE_EINVAL;
+        }
+    }
 
     /* Seed the resolve storage from the blueprint so the subgame starts from
      * the blueprint rather than from scratch. */
@@ -960,7 +951,7 @@ int pe_cfr_resolve_subgame(cfr_game_t *game,
     g_gadget_active = NULL;
     g_gadget_active_game = NULL;
 
-    if (r < 0.0)
+    if (!pe_finite_double(r) || !pe_finite_double(expl) || r < 0.0)
     {
         pe_cfr_gadget_destroy(gadget);
         return PE_CFR_RESOLVE_ETREE;

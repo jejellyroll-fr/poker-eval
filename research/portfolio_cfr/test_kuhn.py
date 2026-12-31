@@ -14,7 +14,8 @@ class PortfolioTest(unittest.TestCase):
     def test_shared_feedback_and_bound(self):
         horizon = 300
         local = Local("portfolio", horizon, 4.)
-        rng = random.Random(21)
+        # nosemgrep
+        rng = random.Random(21)  # nosec B311
         action_total = [0., 0.]
         played_total = reference_total = 0.
         for t in range(horizon):
@@ -74,6 +75,20 @@ class PortfolioTest(unittest.TestCase):
             bad["body"]["bet"] = 2.
             with self.assertRaises(ValueError):
                 Campaign.restore(bad)
+
+    def test_weights_zero_reach_and_numeric_limits(self):
+        x = Local("portfolio", 10, 1.)
+        x.log_weights = [0., -math.log(3)]
+        self.assertAlmostEqual(x.weights()[0], .75)
+        x.regrets = [[1., 0.], [0., 1.]]
+        old = copy.deepcopy(x.regrets)
+        x.update([0., 0.])
+        self.assertEqual(x.regrets, old)
+        tiny = Local("rm", 1, 1e-15)
+        with self.assertRaises(ValueError):
+            tiny.update([0., 2e-15])
+        with self.assertRaises(ValueError):
+            Campaign("rm", 1, 1e308, 1e308)
 
     def test_quality_and_invalid_feedback(self):
         c = Campaign("portfolio", 1000)
