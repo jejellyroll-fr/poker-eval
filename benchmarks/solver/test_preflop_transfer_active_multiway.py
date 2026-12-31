@@ -364,6 +364,19 @@ class ActiveMultiwayTreeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "joint range weight underflowed"):
             exact_range_conditioned_reach(profiles, [])
 
+    def test_structural_zero_precedes_underflow_in_any_history_order(self) -> None:
+        hands = ("AsKd", "QhJc", "Tc9d", "8h7c", "6d5s", "3c2h")
+        profiles = [{"player": seat, "combos": [{"hand": hand, "weight": 1.0}]}
+                    for seat, hand in enumerate(hands)]
+        history = [{"actor": seat, "action": "fold", "probability_by_hand": {hands[seat]: prob}}
+                   for seat, prob in ((0, 1e-200), (1, 1e-200), (2, 0.0))]
+        for order in itertools.permutations(history):
+            reach = exact_range_conditioned_reach(profiles, list(order))
+            self.assertEqual(reach["status"], "zero_reach")
+            self.assertEqual(reach["history_reach_probability"], 0.0)
+            self.assertTrue(all(row["history_conditioned_weight"] is None
+                                for row in reach["combo_reaches"]))
+
     def test_missing_decision_combos_prevent_range_average(self) -> None:
         reach = {
             "status": "exact", "reason": None,

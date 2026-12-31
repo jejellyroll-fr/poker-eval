@@ -48,6 +48,12 @@ class MissingStrategyRows(RuntimeError):
 
 def checked_mass_product(values, label: str) -> float:
     """Reject underflow rather than reporting positive reach as impossible."""
+    values = tuple(values)
+    if any(not math.isfinite(value) or value < 0 for value in values):
+        raise RuntimeError(f"{label} contains an invalid factor")
+    # A structural zero determines the exact product regardless of factor order.
+    if 0.0 in values:
+        return 0.0
     result = 1.0
     for value in values:
         previous = result
