@@ -90,6 +90,18 @@ missing. Optional root EVs require an independent source and are never derived
 from conditional EVs. The example is synthetic and the report is descriptive.
 The interface consumes explicit evidence and does not infer solver lock status.
 
+Pass `--reference baseline` or `--reference scenario` to additionally pool
+both policies under the same study's exposure. The ordinary summaries retain
+each study's own reach. The common-reference result reports reference and
+matched exposure separately. When evidence is incomplete, its frequencies and
+conditional EVs describe only the matched subset, and `complete` is false.
+Missing reference rows have unknown weight. Zero matched exposure produces
+null aggregates. This comparison does not establish a root EV.
+
+```sh
+python3 -m research.runout_strategy_reports.paired research/runout_strategy_reports/paired-example.json --reference baseline
+```
+
 ### Reconcile with ordered-river selection
 
 The `reconcile_paired` Python function in `lock_reconciliation` binds a

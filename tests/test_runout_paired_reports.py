@@ -57,6 +57,36 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(paired_report(self.base, self.scenario, [self.a, self.b]),
                          paired_report(self.base, shuffled, [self.b, self.a]))
 
+    def test_common_reference_separates_policy_from_composition(self):
+        scenario = replace(self.scenario, rows=(replace(self.x, reach=1),
+                                                replace(self.y, reach=.25)))
+        report = paired_report(self.base, scenario, [self.a, self.b], reference="baseline")
+        common = report["common_reference"]
+        self.assertTrue(common["complete"])
+        self.assertAlmostEqual(report["scenario"]["frequencies"][0], .65)
+        self.assertAlmostEqual(common["baseline"]["frequencies"][0], .8)
+        self.assertEqual(common["baseline"], common["scenario"])
+        alternate = paired_report(self.base, scenario, [self.b, self.a], reference="scenario")
+        self.assertAlmostEqual(alternate["common_reference"]["baseline"]["frequencies"][0], .65)
+        self.assertIsNone(paired_report(self.base, scenario, [self.a])["common_reference"])
+
+    def test_common_reference_missing_and_zero_evidence(self):
+        scenario = replace(self.scenario, rows=(replace(self.x, frequencies=None, ev=None), self.y))
+        common = paired_report(self.base, scenario, [self.a, self.b], reference="baseline")["common_reference"]
+        self.assertFalse(common["complete"])
+        self.assertAlmostEqual(common["reference_exposure"], .5)
+        self.assertAlmostEqual(common["matched_exposure"], .4)
+        self.assertAlmostEqual(common["baseline"]["frequencies"][0], .9)
+        empty = replace(self.base, rows=(replace(self.x, reach=0),))
+        common = paired_report(empty, empty, [self.a, self.b], reference="baseline")["common_reference"]
+        self.assertFalse(common["complete"])
+        self.assertIsNone(common["baseline"]["frequencies"])
+        with self.assertRaises(ValueError):
+            paired_report(self.base, self.scenario, [self.a], reference="unknown")
+        with self.assertRaises(ValueError):
+            paired_report(replace(self.base, rows=(replace(self.x, chance=0),)),
+                          replace(self.scenario, rows=(replace(self.x, chance=1e-20),)), [self.a])
+
 
 if __name__ == "__main__":
     unittest.main()
