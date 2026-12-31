@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from research.rlcd.collect import collect, label_pair
+from research.rlcd.manifest_identity import validate_manifest
 from research.rlcd.guard import FEATURE_SCHEMA, SCHEMA, decide, features
 from research.rlcd.kuhn_adapter import solve
 from research.rlcd.verify_kuhn import exploitability, read_policy
@@ -20,8 +21,8 @@ class GuardTests(unittest.TestCase):
                                  "traversal_seconds": 1.0, "memory_budget_bytes": 100}}
         self.model = {"model_sha256": "b" * 64, "feature_schema": FEATURE_SCHEMA,
                       "snapshot_sha256": self.snapshot, "applicable": True,
-                      "success_probabilities": {"cfr_plus": 0.9}}
-        self.plans = {a: {"action": a, "eligible": True, "seconds": 0.5, "memory_bytes": 50}
+                      "success_probabilities": {"cfr_plus": 0.9}, "calibration_sha256": "d" * 64}
+        self.plans = {a: {"action": a, "eligible": True, "seconds": 0.5, "memory_bytes": 50, "snapshot_sha256": self.snapshot}
                       for a in ("cfr", "cfr_plus")}
 
     def decision(self, **kw):
@@ -55,6 +56,18 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             features(self.obs)
 
+    def test_resolver_failure_and_uncalibrated_model(self):
+        def broken(_):
+            raise OSError("resolver unavailable")
+        self.assertIsNone(self.decision(resolve=broken)["action"])
+        self.assertEqual(self.decision(prediction={**self.model, "calibration_sha256": None})["reason"],
+                         "uncalibrated_model")
+        self.plans["cfr_plus"]["snapshot_sha256"] = "c" * 64
+        self.assertEqual(self.decision()["action"], "cfr")
+        self.obs["features"]["memory_budget_bytes"] = 10**1000
+        with self.assertRaises(ValueError):
+            features(self.obs)
+
     def test_unknown_labels(self):
         self.assertIsNone(label_pair({"status": "verified"}, {"status": "failed"})["success"])
 
@@ -84,6 +97,15 @@ class PilotTests(unittest.TestCase):
             self.assertAlmostEqual(measured, float(global_gap(policy)) / 2, places=12)
         with self.assertRaises(ValueError):
             read_policy(rows[:-1])
+
+    def test_manifest_identity(self):
+        from research.rlcd.collect import MANIFEST
+        validate_manifest(MANIFEST)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "wrong.json"
+            path.write_text('{"game_id":"other"}')
+            with self.assertRaises(ValueError):
+                validate_manifest(path)
 
     def test_protocol_collection(self):
         with tempfile.TemporaryDirectory() as tmp:

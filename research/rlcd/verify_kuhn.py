@@ -4,6 +4,9 @@ import itertools
 import json
 import math
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.rlcd.manifest_identity import validate_manifest
 
 # This evaluator deliberately does not import the training traversal.
 STATES = ((0, 0, ""), (0, 1, ""), (0, 2, ""),
@@ -56,10 +59,12 @@ def exploitability(profile):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--game-manifest", type=Path, required=True)
     parser.add_argument("--solver-output", type=Path, required=True)
     parser.add_argument("--strategy-artifact", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    validate_manifest(args.game_manifest)
     measured = exploitability(read_policy(json.loads(args.strategy_artifact.read_text())))
     declared = json.loads(args.solver_output.read_text())["quality"]["estimate"]
     if not math.isclose(measured, declared, rel_tol=1e-10, abs_tol=1e-10):

@@ -6,7 +6,8 @@ import math
 from pathlib import Path
 import platform
 import random
-import subprocess
+import shutil
+import subprocess  # nosec B404
 import sys
 from .guard import FEATURE_SCHEMA, SCHEMA
 
@@ -15,7 +16,7 @@ PROTOCOL = ROOT / "benchmarks/protocol/v1"
 HERE = Path(__file__).resolve().parent
 MANIFEST = PROTOCOL / "examples/kuhn-track-a.json"
 ACTIONS = ("cfr", "cfr_plus")
-SOURCE_FILES = (HERE / "kuhn_adapter.py", HERE / "verify_kuhn.py", HERE / "collect.py", HERE / "guard.py",
+SOURCE_FILES = (HERE / "kuhn_adapter.py", HERE / "verify_kuhn.py", HERE / "collect.py", HERE / "guard.py", HERE / "manifest_identity.py",
                 ROOT / "research/cd_cfr/kuhn_campaign.py", PROTOCOL / "run.py",
                 PROTOCOL / "validate.py", MANIFEST, ROOT / "research/fixtures/kuhn_poker_v1.json")
 
@@ -46,14 +47,14 @@ def command_spec(action, seconds, seed, repeat, commit, cpu, environment):
                    "algorithm": action, "parameters": {"traversal_seconds": seconds}},
         "conditions": {"hardware": {"cpu": cpu, "os": platform.platform(), "gpu": None,
                                     "memory_bytes": None}, "threads": 1, "precision": "f64",
-                       "seed": seed, "temperature": "cold",
+                       "seed": seed, "temperature": "warm",
                        "environment_sha256": canonical_hash(environment)},
         "command": [sys.executable, str(HERE / "kuhn_adapter.py"), "--algorithm", action,
-                    "--seconds", str(seconds), "--solver-output", "{solver_output}",
+                    "--seconds", str(seconds), "--game-manifest", str(MANIFEST), "--solver-output", "{solver_output}",
                     "--strategy-artifact", "{strategy_artifact}"],
         "solver_output": "solver-output.json", "strategy_artifact": "strategy.json",
         "verifier_command": [sys.executable, str(HERE / "verify_kuhn.py"),
-                             "--solver-output", "{solver_output}", "--strategy-artifact",
+                             "--game-manifest", str(MANIFEST), "--solver-output", "{solver_output}", "--strategy-artifact",
                              "{strategy_artifact}", "--output", "{verifier_output}"],
         "verifier_output": "verification.json", "stop_cause": "traversal_time_horizon",
         "timeout_seconds": max(60, seconds * 4),
@@ -64,12 +65,22 @@ def label_pair(baseline, candidate, improvement=0.10):
     """Fixed traversal-time quality label. Missing verification is unknown."""
     if baseline.get("status") != "verified" or candidate.get("status") != "verified":
         return {"status": "unknown", "success": None}
-    base, value = baseline["exploitability"], candidate["exploitability"]
+    try:
+        base, value = baseline["exploitability"], candidate["exploitability"]
+        if not all(type(x) in (float, int) and math.isfinite(x) and x >= 0 for x in (base, value)):
+            return {"status": "unknown", "success": None}
+    except (KeyError, OverflowError):
+        return {"status": "unknown", "success": None}
     return {"status": "observed", "success": value <= base * (1.0 - improvement) if base > 0 else False,
             "baseline_exploitability": base, "candidate_exploitability": value}
 
 
 def collect(output, seconds, repeats, seed, cpu, commit, memory_budget):
+    git = shutil.which("git")
+    if not git:
+        raise ValueError("git is required for source identity")
+    # nosemgrep
+    clean = not subprocess.check_output([str(Path(git).resolve()), "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip()  # nosec B603
     output.mkdir(parents=True, exist_ok=False)
     env = identity(cpu)
     observation = {"schema": SCHEMA, "feature_schema": FEATURE_SCHEMA,
@@ -77,7 +88,8 @@ def collect(output, seconds, repeats, seed, cpu, commit, memory_budget):
                                 "traversal_seconds": seconds, "memory_budget_bytes": memory_budget}}
     observation["snapshot_sha256"] = canonical_hash(
         {"observation": observation, "game_sha256": digest(MANIFEST), "environment": canonical_hash(env)})
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     records, pairs = [], []
     for repeat in range(repeats):
         order = list(ACTIONS)
@@ -91,10 +103,13 @@ def collect(output, seconds, repeats, seed, cpu, commit, memory_budget):
             report = directory / "benchmark.json"
             cmd = [sys.executable, str(PROTOCOL / "run.py"), str(spec), "--run-dir", str(directory),
                    "--output", str(report), "--source-commit", commit]
-            process = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            # nosemgrep
+            process = subprocess.run(cmd, capture_output=True, text=True, check=False)  # nosec B603
             (directory / "collector.log").write_text(process.stdout + process.stderr)
             row = {"repeat": repeat, "action": action, "order": order.index(action),
-                   "status": "failed", "report_sha256": None}
+                   "status": ("timeout" if "timed out" in process.stderr.lower() else
+                              "verification_failed" if (directory / "verifier.log").exists() else
+                              "solver_failed"), "report_sha256": None}
             if process.returncode == 0 and report.is_file():
                 data = json.loads(report.read_text())
                 raw = json.loads((directory / "solver-output.json").read_text())
@@ -102,26 +117,29 @@ def collect(output, seconds, repeats, seed, cpu, commit, memory_budget):
                 replay = directory / "replay"
                 replay.mkdir()
                 replay_cmd = [sys.executable, str(HERE / "kuhn_adapter.py"), "--algorithm", action,
-                              "--seconds", str(seconds), "--replay-iterations", str(raw["iterations"]),
+                              "--seconds", str(seconds), "--game-manifest", str(MANIFEST), "--replay-iterations", str(raw["iterations"]),
                               "--solver-output", str(replay / "solver-output.json"),
                               "--strategy-artifact", str(replay / "strategy.json")]
-                replay_result = subprocess.run(replay_cmd, capture_output=True, text=True, check=False)
+                # nosemgrep
+                replay_result = subprocess.run(replay_cmd, capture_output=True, text=True, check=False)  # nosec B603
                 (replay / "replay.log").write_text(replay_result.stdout + replay_result.stderr)
                 match = (replay_result.returncode == 0 and (replay / "strategy.json").is_file()
                          and digest(replay / "strategy.json") == data["strategy_artifact_sha256"])
+                verification = json.loads((directory / "verification.json").read_text())
+                measured = verification["exploitability"]
+                if verification["status"] != "verified" or not math.isfinite(measured):
+                    match = False
                 within_budget = data["resources"]["peak_memory_bytes"] <= memory_budget
                 row.update(status=("verified" if within_budget else "budget_exceeded") if match else "replay_failed",
                            report_sha256=digest(report), replay_matches=match,
-                           exploitability=data["quality"]["estimate"],
-                           target_reached=data["quality"]["estimate"] <= data["quality"]["target"],
+                           exploitability=measured,
+                           target_reached=measured <= data["quality"]["target"],
                            iterations=raw["iterations"], resources=data["resources"],
                            strategy_sha256=data["strategy_artifact_sha256"],
                            verification_sha256=data["verification"]["report_sha256"])
             records.append(row)
             pair[action] = row
         pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"])})
-    clean = not subprocess.check_output(
-        ["git", "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip()
     result = {"schema": "pe-rlcd-kuhn-corpus/v1", "source_commit": commit, "source_tree_clean": clean,
               "environment": env, "environment_sha256": canonical_hash(env),
               "horizon": {"kind": "traversal_wall_seconds", "seconds": seconds,
@@ -142,7 +160,11 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.seconds) or not 0 < args.seconds <= 30 or not 1 <= args.repeats <= 100 or args.memory_budget_bytes <= 0:
         parser.error("seconds must be in (0,30] and repeats in [1,100]")
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    git = shutil.which("git")
+    if not git:
+        parser.error("git is required")
+    # nosemgrep
+    commit = subprocess.check_output([str(Path(git).resolve()), "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # nosec B603
     result = collect(args.output.resolve(), args.seconds, args.repeats, args.seed, args.cpu_model, commit,
                      args.memory_budget_bytes)
     print(json.dumps({"runs": len(result["records"]), "pairs": result["pairs"]}, sort_keys=True))

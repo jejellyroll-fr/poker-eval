@@ -17,6 +17,13 @@ def fixture_spec(name):
     return json.loads((HERE / "fixtures" / (name + ".json")).read_text())
 
 
+def validate_manifest(path, fixture):
+    expected = {"leduc": "12386bea14227932b79a626897b4e0339873c5c77b31ac90e7f3669c19240e71",
+                "plo4": "4b7dfcaa26531ee0b8e5ce41ba0232a9857cfe44d85d3384c8ee6820d766eade"}
+    if fixture not in expected or hashlib.sha256(path.read_bytes()).hexdigest() != expected[fixture]:
+        raise ValueError("fixture manifest identity mismatch")
+
+
 def leduc_game():
     from importlib.metadata import version
     import pyspiel
@@ -113,6 +120,7 @@ def verify(artifact):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("solve", "verify"))
+    parser.add_argument("--game-manifest", type=Path, required=True)
     parser.add_argument("--fixture", choices=("leduc", "plo4"))
     parser.add_argument("--algorithm", choices=("cfr", "cfr_plus"))
     parser.add_argument("--seconds", type=float)
@@ -122,6 +130,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.mode == "solve":
+        validate_manifest(args.game_manifest, args.fixture)
         artifact, iterations, elapsed = solve(args.fixture, args.algorithm, args.seconds, args.replay_iterations)
         quality = verify(artifact)
         args.strategy_artifact.write_text(json.dumps(artifact, sort_keys=True, allow_nan=False) + "\n")
@@ -132,7 +141,9 @@ def main():
     else:
         if not args.output:
             parser.error("verify requires --output")
-        quality = verify(json.loads(args.strategy_artifact.read_text()))
+        artifact = json.loads(args.strategy_artifact.read_text())
+        validate_manifest(args.game_manifest, artifact["fixture"])
+        quality = verify(artifact)
         declared = json.loads(args.solver_output.read_text())["quality"]["estimate"]
         if not math.isclose(quality, declared, rel_tol=1e-10, abs_tol=1e-10):
             raise ValueError("frozen policy quality mismatch")
