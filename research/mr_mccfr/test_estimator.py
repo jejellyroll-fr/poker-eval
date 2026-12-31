@@ -52,7 +52,8 @@ class EstimatorTest(unittest.TestCase):
 
     def test_frozen_policy_intervals(self):
         target = float(moments(LEVELS, P)["target"][0])
-        rng = random.Random(360)
+        # nosemgrep
+        rng = random.Random(360)  # nosec B311
         covered = 0
         for _ in range(200):
             samples = [estimate(lambda j,l: LEVELS[j][l], rng.randrange(len(LEVELS)), P, rng)
@@ -61,6 +62,20 @@ class EstimatorTest(unittest.TestCase):
             covered += abs(float(mean[0])-target) <= 1.96 * (float(variance[0])/200)**0.5
         # Diagnostic for this bounded fixture and fixed seed, not a coverage theorem.
         self.assertGreaterEqual(covered, 175)
+
+    def test_centered_variance_and_integer_means(self):
+        rows = [((10**12,), (10**12,), (10**12+i,)) for i in (0, 1)]
+        m = moments(rows, (F(1,3), F(1,3)))
+        self.assertEqual(m["mean"], [F(2*10**12+1, 2)])
+        self.assertGreater(m["variance"][0], 0)
+        mean, var = summarize([[1], [2]])
+        self.assertEqual(mean, [F(3,2)])
+        self.assertEqual(var, [F(1,2)])
+        for rows in ([[1, 2], [3]], [[1], [float("nan")]]):
+            with self.assertRaises(ValueError):
+                summarize(rows)
+        with self.assertRaises(ValueError):
+            regret([1, 2], [float("nan"), 1])
 
     def test_invalid_probabilities(self):
         for p in ((0, 0.5), (0.8, 0.4), (float("nan"), 0.1)):

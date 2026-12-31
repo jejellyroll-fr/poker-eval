@@ -4,6 +4,7 @@ The caller supplies unnormalized, importance-weighted action utilities at
 three levels for the same sampled deal. This is an offline reference.
 """
 import math
+from fractions import Fraction
 
 def probabilities(p, floor=0.01):
     if (len(p) != 2 or not math.isfinite(floor) or floor <= 0 or
@@ -35,30 +36,55 @@ def moments(levels, p):
     if not levels or not levels[0][0]:
         raise ValueError("nonempty levels required")
     actions = len(levels[0][0])
-    mean, second, target = [0]*actions, [0]*actions, [0]*actions
-    for row in levels:
-        if len(row) != 3 or any(len(v) != actions for v in row):
-            raise ValueError("inconsistent levels")
-        for a in range(actions):
+    if not actions or any(len(row) != 3 or any(len(v) != actions for v in row)
+                          for row in levels):
+        raise ValueError("inconsistent levels")
+    if any(not math.isfinite(x) for row in levels for v in row for x in v):
+        raise ValueError("nonfinite level")
+    exact = all(isinstance(x, (int, Fraction)) for row in levels for v in row for x in v) and all(
+        isinstance(x, (int, Fraction)) for x in p)
+    if exact:
+        levels = [[tuple(Fraction(x) for x in v) for v in row] for row in levels]
+        p = tuple(Fraction(x) for x in p)
+    add = sum if exact else math.fsum
+    means, variances = [], []
+    for a in range(actions):
+        anchor = levels[0][2][a]
+        offset = add(row[2][a]-anchor for row in levels)/len(levels)
+        means.append(anchor + offset)
+        terms = []
+        for row in levels:
             base, middle, high = (v[a] for v in row)
             d1, d2 = middle-base, high-middle
-            mean[a] += base + d1 + d2
-            target[a] += high
-            second[a] += base*base + 2*base*(d1+d2) + d1*d1/p[0] + d2*d2/p[1]
-    n = len(levels)
-    return {"mean": [x/n for x in mean], "target": [x/n for x in target],
-            "variance": [max(0, second[a]/n-(mean[a]/n)**2) for a in range(actions)]}
+            delta = d1+d2
+            conditional = ((1-sum(p))*delta**2 +
+                           p[0]*(d1/p[0]-delta)**2 +
+                           p[1]*(d2/p[1]-delta)**2)
+            terms.append(conditional + ((high-anchor)-offset)**2)
+        variances.append(add(terms)/len(levels))
+    return {"mean": means, "target": means[:], "variance": variances}
+
 
 def summarize(samples):
     if len(samples) < 2:
         raise ValueError("at least two samples required")
     n, actions = len(samples), len(samples[0])
-    mean = [sum(row[a] for row in samples)/n for a in range(actions)]
-    variance = [sum((row[a]-mean[a])**2 for row in samples)/(n-1) for a in range(actions)]
+    if not actions or any(len(row) != actions or any(not math.isfinite(x) for x in row)
+                          for row in samples):
+        raise ValueError("invalid sample shape or value")
+    exact = all(isinstance(x, (int, Fraction)) for row in samples for x in row)
+    add = sum if exact else math.fsum
+    mean, variance = [], []
+    for a in range(actions):
+        anchor = samples[0][a]
+        offset = add(Fraction(row[a]-anchor) if exact else row[a]-anchor for row in samples)/n
+        mean.append(anchor + offset)
+        variance.append(add(((row[a]-anchor)-offset)**2 for row in samples)/(n-1))
     return mean, variance
 
+
 def regret(values, policy):
-    if len(values) != len(policy) or not values or any(p < 0 for p in policy) or abs(sum(policy)-1) > 1e-10:
+    if len(values) != len(policy) or not values or any(not math.isfinite(p) or p < 0 for p in policy) or any(not math.isfinite(v) for v in values) or abs(sum(policy)-1) > 1e-10:
         raise ValueError("invalid action policy")
     value = sum(p*v for p,v in zip(policy, values))
     return [v-value for v in values]
