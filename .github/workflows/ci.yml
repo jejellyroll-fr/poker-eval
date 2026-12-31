@@ -46,6 +46,7 @@ jobs:
         python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py \
           scripts/ci/tests/test_validation_gates.py \
           scripts/ci/tests/test_master_failure_report.py -v
+        node --test scripts/ci/tests/aggregate_required_gate.test.cjs
 
     - name: Set up ccache
       uses: ./.github/actions/setup-ccache

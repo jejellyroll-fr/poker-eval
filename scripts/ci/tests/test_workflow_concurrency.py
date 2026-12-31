@@ -36,7 +36,7 @@ REQUIRED_CHECK_WORKFLOWS = ("ci.yml", "cmake.yml", "infra-sanitizers.yml")
 # These consume completed runs. The macOS watchers serialize by run ID and
 # the master reporter serializes updates to one shared issue.
 WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml",
-            "master-failure-report.yml")
+            "master-failure-report.yml", "required-gate-shadow.yml")
 
 # The only runs besides a pull request's that a newer one may cancel: a push to
 # these branches replaces the previous arm64 run, because that hosted pool is
@@ -627,7 +627,10 @@ def check_workflow_run_consumers(workflows):
             for run_id in ("3", "4"):
                 actions.deliver(dispatch(inputs={"run_id": run_id}), only=filename)
             states = [run.state for run in actions.runs]
-            if states != ["running", "running", "pending", "running", "running"]:
+            expected = ["running", "running", "pending"]
+            if "workflow_dispatch" in document["on"]:
+                expected += ["running", "running"]
+            if states != expected:
                 problems.append(f"{filename}: inspections interfere with each other")
     return problems
 
