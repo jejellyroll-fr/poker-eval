@@ -25,13 +25,16 @@ def benchmark(rounds=300, repeats=5):
                                       "total_seconds": row["seconds"]})
         modes = {}
         for mode in MODES:
-            gc.collect()
-            tracemalloc.start()
-            run(1.,bet,rounds,mode)
-            peak = tracemalloc.get_traced_memory()[1]
-            tracemalloc.stop()
+            peaks = []
+            for _ in range(repeats):
+                gc.collect()
+                tracemalloc.start()
+                run(1.,bet,rounds,mode,target=TARGET)
+                peaks.append(tracemalloc.get_traced_memory()[1])
+                tracemalloc.stop()
+            peak = statistics.median(peaks)
             times = [s["time_to_target"] for s in samples[mode]]
-            modes[mode] = {"samples":samples[mode], "peak_traced_bytes":peak,
+            modes[mode] = {"samples":samples[mode], "peak_traced_bytes":peak, "peak_samples": peaks,
                            "median_time_to_target": statistics.median(times) if all(
                                t is not None for t in times) else None}
         cases.append({"bet":bet,"held_out":bet != 1.,"modes":modes})

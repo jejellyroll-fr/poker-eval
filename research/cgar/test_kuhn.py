@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from fractions import Fraction
 from .kuhn import (KEYS, actions_and_reach, bucket_key, candidates, certificate,
                    identity, lift, mapping_for, retain_best, run, signatures, solve, split, validate)
@@ -48,6 +49,15 @@ class CgarTest(unittest.TestCase):
         conflict = candidates(self.mapping,sig)[0]
         self.assertEqual(conflict["player"],0)
         self.assertAlmostEqual(conflict["distance"],0.8)
+
+    def test_budget_random_and_tiny_stakes(self):
+        with patch("research.cgar.kuhn.signatures", side_effect=AssertionError):
+            result = run(1., 1., 5, "random", max_buckets=5)
+        self.assertLessEqual(max(s["buckets"] for s in result["snapshots"]), 5)
+        policy = solve(self.mapping, 1e-15, 1e-15, 2)
+        self.assertGreaterEqual(certificate(policy, 1e-15, 1e-15), 0)
+        with self.assertRaises(ValueError):
+            solve(self.mapping, 1e308, 1e308, 1)
 
     def test_reproducibility_and_rollback(self):
         a = run(1.,1.,50,"witness")
