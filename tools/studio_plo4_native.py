@@ -74,18 +74,34 @@ def validate(config):
             str(config["bet"]), str(config["big_blind"]), str(config["iterations"])]
 
 
-def run(config, lock=None, cancelled=lambda: False):
-    command = validate(config)
+def checked_locks(config, lock):
     if lock is None:
-        command += ["4", "-"]
-    else:
-        key, mix = lock["key"], lock["action0"]
+        return []
+    locks = [lock] if isinstance(lock, dict) else lock
+    if not isinstance(locks, list) or not 1 <= len(locks) <= 4:
+        raise ValueError("one to four explicit range locks required")
+    seen = set()
+    for item in locks:
+        key, mix = item["key"], item["action0"]
         if type(key) is not int or not 0 <= key < 4:
             raise ValueError("invalid infoset")
+        if key in seen:
+            raise ValueError("duplicate infoset")
+        seen.add(key)
         width = len(config["ranges"][key // 2])
-        if (len(mix) != width or any(not numeric(p) or not 0 <= p <= 1 for p in mix)):
+        if (not isinstance(mix, list) or len(mix) != width or
+                any(not numeric(p) or not 0 <= p <= 1 for p in mix)):
             raise ValueError("complete explicit range probabilities required")
-        command += [str(key), ",".join(map(str, mix))]
+    return locks
+
+
+def run(config, lock=None, cancelled=lambda: False):
+    command = validate(config)
+    locks = checked_locks(config, lock)
+    if not locks:
+        command += ["4", "-"]
+    for item in locks:
+        command += [str(item["key"]), ",".join(map(str, item["action0"]))]
     # nosemgrep
     with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:  # nosec B603
         deadline = time.monotonic() + 600
@@ -117,24 +133,26 @@ def run(config, lock=None, cancelled=lambda: False):
         if (len(values) != len(config["ranges"][row["key"] // 2]) or
                 any(not numeric(p) or not 0 <= p <= 1 for p in values)):
             raise ValueError("invalid native policy")
-    if lock is not None and any(abs(a-b) > 1e-9 for a, b in
-                                zip(rows[lock["key"]]["action0"], lock["action0"])):
-        raise ValueError("native policy did not enforce the requested lock")
+    for item in locks:
+        if any(abs(a-b) > 1e-9 for a, b in
+               zip(rows[item["key"]]["action0"], item["action0"])):
+            raise ValueError("native policy did not enforce the requested lock")
     body = {"schema": "pe-studio-plo4-native-result/v1", "config": digest(config),
             "lock": lock, "native": report}
     return {"body": body, "digest": digest(body)}
 
 
 def scenario(config, baseline, key, action0):
+    return scenario_locks(config, baseline, {"key": key, "action0": action0})
+
+
+def scenario_locks(config, baseline, lock):
     body = baseline["body"]
     if (digest(body) != baseline["digest"] or body["config"] != digest(config) or
             body["lock"] is not None):
         raise ValueError("stale or invalid baseline")
-    lock = {"key": key, "action0": action0}
-    if type(key) is not int or not 0 <= key < 4 or len(action0) != len(config["ranges"][key // 2]):
-        raise ValueError("complete explicit range required")
-    if any(not numeric(p) or not 0 <= p <= 1 for p in action0):
-        raise ValueError("invalid probabilities")
+    if not checked_locks(config, lock):
+        raise ValueError("at least one lock required")
     data = {"schema": "pe-studio-plo4-native-scenario/v1", "config": digest(config),
             "baseline": baseline["digest"], "lock": lock}
     return {"body": data, "digest": digest(data)}
@@ -142,7 +160,7 @@ def scenario(config, baseline, key, action0):
 
 def resolve(config, baseline, document, cancelled=lambda: False):
     lock = document["body"]["lock"]
-    expected = scenario(config, baseline, lock["key"], lock["action0"])
+    expected = scenario_locks(config, baseline, lock)
     if document != expected:
         raise ValueError("stale or changed scenario")
     return run(config, lock, cancelled)
@@ -160,7 +178,7 @@ def main():
         result = run(read(values[0]))
     elif args.mode == "scenario" and len(values) == 4:
         lock = read(values[2])
-        result = scenario(read(values[0]), read(values[1]), lock["key"], lock["action0"])
+        result = scenario_locks(read(values[0]), read(values[1]), lock)
     elif args.mode == "resolve" and len(values) == 4:
         result = resolve(read(values[0]), read(values[1]), read(values[2]))
     else:

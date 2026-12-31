@@ -25,6 +25,11 @@ def launch(parent):
     ttk.Label(frame, text="Explicit action 0 probabilities in declared range order (check or fold)").pack(anchor="w")
     mix = tk.StringVar()
     ttk.Entry(frame, textvariable=mix, width=65).pack(fill="x")
+    pending = {}
+    pending_text = tk.StringVar(value="No pending range locks.")
+    ttk.Label(frame, textvariable=pending_text, wraplength=680).pack(anchor="w", pady=4)
+    lock_controls = ttk.Frame(frame)
+    lock_controls.pack(fill="x")
     details = tk.Text(frame, width=85, height=14)
     details.pack(fill="both", expand=True, pady=6)
     controls = ttk.Frame(frame)
@@ -36,10 +41,43 @@ def launch(parent):
         details.delete("1.0", "end")
         details.insert("end", json.dumps(value, indent=2))
 
+    def show_pending():
+        pending_text.set("Pending infosets: " + ", ".join(map(str, sorted(pending)))
+                         if pending else "No pending range locks.")
+
+    def add_lock():
+        if not state["baseline"] or state["cancel"]:
+            return
+        try:
+            values = [float(p.strip()) for p in mix.get().split(",")]
+            item = {"key": int(key.get()), "action0": values}
+            native.checked_locks(state["config"], item)
+            pending[item["key"]] = item
+            show_pending()
+            edited()
+            status.set("Range lock added to the pending scenario.")
+        except (ValueError, KeyError, TypeError) as exc:
+            messagebox.showerror("Lock", str(exc), parent=win)
+
+    def remove_lock():
+        if state["cancel"]:
+            return
+        pending.pop(int(key.get()), None)
+        show_pending()
+        edited()
+
+    def clear_locks():
+        if state["cancel"]:
+            return
+        pending.clear()
+        show_pending()
+        edited()
+
     def preview(*unused):
         if state["cancel"]:
             state["cancel"].set()
-        mix.set("")
+        existing = pending.get(int(key.get()))
+        mix.set(", ".join(map(str, existing["action0"])) if existing else "")
         if state["baseline"]:
             k = int(key.get())
             display({"board": state["config"]["board"], "range": state["config"]["ranges"][k // 2],
@@ -94,6 +132,8 @@ def launch(parent):
                 config = json.loads(Path(path).read_text())
                 native.validate(config)
                 state.update(config=config, baseline=None, scenario=None, result=None)
+                pending.clear()
+                show_pending()
                 display(config["ranges"])
                 status.set("Configuration loaded. Run baseline.")
             except (ValueError, KeyError, OSError, TypeError) as exc:
@@ -102,6 +142,8 @@ def launch(parent):
     def baseline():
         if state["config"] and not state["cancel"]:
             state.update(baseline=None, scenario=None, result=None)
+            pending.clear()
+            show_pending()
             config = state["config"]
             start(lambda cancelled: native.run(config, cancelled=cancelled), "baseline")
 
@@ -110,8 +152,7 @@ def launch(parent):
             return
         try:
             config, base = state["config"], state["baseline"]
-            values = [float(p.strip()) for p in mix.get().split(",")]
-            doc = native.scenario(config, base, int(key.get()), values)
+            doc = native.scenario_locks(config, base, [pending[k] for k in sorted(pending)])
             state.update(scenario=None, result=None)
             start(lambda cancelled: (doc, native.resolve(config, base, doc, cancelled)), "result")
         except (ValueError, KeyError, TypeError) as exc:
@@ -143,11 +184,14 @@ def launch(parent):
             try:
                 document = json.loads(Path(path).read_text())
                 lock = document["body"]["lock"]
-                if document != native.scenario(state["config"], state["baseline"],
-                                               lock["key"], lock["action0"]):
+                if document != native.scenario_locks(state["config"], state["baseline"], lock):
                     raise ValueError("stale or changed scenario")
-                key.set(str(lock["key"]))
-                mix.set(", ".join(map(str, lock["action0"])))
+                items = native.checked_locks(state["config"], lock)
+                pending.clear()
+                pending.update((item["key"], item) for item in items)
+                show_pending()
+                key.set(str(items[0]["key"]))
+                mix.set(", ".join(map(str, items[0]["action0"])))
                 status.set("Scenario reopened. Re-solve to compare.")
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 messagebox.showerror("Reopen", str(exc), parent=win)
@@ -163,6 +207,9 @@ def launch(parent):
 
     key.trace_add("write", preview)
     mix.trace_add("write", edited)
+    for label, fn in (("Add / replace", add_lock), ("Remove selected", remove_lock),
+                      ("Clear locks", clear_locks)):
+        ttk.Button(lock_controls, text=label, command=fn).pack(side="left", padx=2)
     for label, fn in (("Load config", load), ("Baseline", baseline), ("Preview", preview),
                       ("Re-solve", solve), ("Cancel", cancel), ("Save", save), ("Reopen", reopen)):
         ttk.Button(controls, text=label, command=fn).pack(side="left", padx=2)

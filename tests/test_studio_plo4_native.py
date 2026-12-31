@@ -39,6 +39,10 @@ class NativeBridgeTests(unittest.TestCase):
                 native.scenario(c, baseline, 1, [.38])
             with self.assertRaises(ValueError):
                 native.scenario(c, baseline, 1, [float("nan"), 1])
+            with self.assertRaises(ValueError):
+                native.scenario_locks(c, baseline, [])
+            with self.assertRaises(ValueError):
+                native.scenario_locks(c, baseline, [{"key": 1, "action0": [0, 1]}] * 2)
             altered = copy.deepcopy(c)
             altered["pot"] = 20
             with self.assertRaises(ValueError):
@@ -68,6 +72,19 @@ class NativeBridgeTests(unittest.TestCase):
         b = native.resolve(c, baseline, native.scenario(c, baseline, 1, [.6, .6]))
         self.assertNotEqual(a["body"]["native"]["rows"][1]["action0"],
                             b["body"]["native"]["rows"][1]["action0"])
+
+    @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native bridge executable not supplied")
+    def test_multiple_native_locks(self):
+        c = config(os.environ["PE_PLO4_LOCK_SOLVE"])
+        baseline = native.run(c)
+        locks = [{"key": 0, "action0": [.38, 1]}, {"key": 1, "action0": [0, .62]},
+                 {"key": 3, "action0": [1, 0]}]
+        document = native.scenario_locks(c, baseline, locks)
+        result = native.resolve(c, baseline, document)
+        for lock in locks:
+            self.assertEqual(result["body"]["native"]["rows"][lock["key"]]["action0"], lock["action0"])
+        self.assertIsNone(baseline["body"]["lock"])
+        self.assertEqual(result, native.resolve(c, baseline, document))
 
 
 if __name__ == "__main__":

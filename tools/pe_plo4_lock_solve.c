@@ -84,13 +84,14 @@ int main(int argc, char **argv)
     pe_plo4_cert_solve_result_t result;
     pe_plo4_cert_result_t measured;
     pe_solver_config_t config = pe_solver_config_default();
-    pe_plo4_cert_range_lock_t lock;
+    pe_plo4_cert_range_lock_t locks[4];
     export_t output = {0};
     unsigned long long board, iterations, key;
-    double probabilities[2 * MAX_COMBOS], stack;
+    double probabilities[4][2 * MAX_COMBOS], stack;
     char *entry;
-    size_t n = 0, width;
-    if (argc != 11 || integer(argv[1], &board) ||
+    size_t lock_count = 0;
+    unsigned seen = 0;
+    if (argc < 11 || argc > 17 || (argc - 9) % 2 || integer(argv[1], &board) ||
         range(argv[2], combos[0], &ranges[0].count) ||
         range(argv[3], combos[1], &ranges[1].count) ||
         real(argv[4], &spec.pot) || real(argv[5], &stack) ||
@@ -101,28 +102,36 @@ int main(int argc, char **argv)
     spec.board = (mask_t)board; spec.ranges = ranges;
     spec.invested[0] = spec.invested[1] = spec.pot / 2;
     spec.stacks[0] = spec.stacks[1] = stack;
-    width = key == 4 ? 0 : ranges[key >> 1].count;
     if (key == 4) {
-        if (strcmp(argv[10], "-") != 0) goto invalid;
+        if (argc != 11 || strcmp(argv[10], "-") != 0) goto invalid;
     } else {
-    for (entry = strtok(argv[10], ","); entry; entry = strtok(NULL, ",")) {
-        double p;
-        if (n >= width || real(entry, &p) || p < 0 || p > 1) {
-            goto invalid;
+        for (int arg = 9; arg < argc; arg += 2) {
+            size_t n = 0, width;
+            if (integer(argv[arg], &key) || key >= 4 || (seen & (1u << key)))
+                goto invalid;
+            seen |= 1u << key;
+            width = ranges[key >> 1].count;
+            for (entry = strtok(argv[arg + 1], ","); entry; entry = strtok(NULL, ",")) {
+                double p;
+                if (n >= width || real(entry, &p) || p < 0 || p > 1) goto invalid;
+                probabilities[lock_count][n] = p;
+                probabilities[lock_count][width + n] = 1 - p;
+                ++n;
+            }
+            if (n != width) goto invalid;
+            locks[lock_count].infoset_key = key;
+            locks[lock_count].probabilities = probabilities[lock_count];
+            locks[lock_count++].probability_count = 2 * width;
         }
-        probabilities[n] = p; probabilities[width + n] = 1 - p; ++n;
     }
-    if (n != width) goto invalid;
-    }
-    lock.infoset_key = key; lock.probabilities = probabilities; lock.probability_count = 2 * width;
     config.execution.precision = PE_PREC_F64;
     config.max_iterations = iterations;
     config.exploitability_interval = iterations;
     config.execution.big_blind = spec.big_blind;
     config.br_mode = PE_BR_EXACT;
-    pe_solver_status_t status = key == 4
+    pe_solver_status_t status = !lock_count
         ? pe_plo4_cert_solve_export(&spec, &config, capture, &output, &result)
-        : pe_plo4_cert_solve_locked_ranges(&spec, &config, &lock, 1, capture, &output, &result);
+        : pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, lock_count, capture, &output, &result);
     if (status != PE_SOLVER_OK || output.seen != 15u) {
         fprintf(stderr, "native locked solve failed\n"); return 1;
     }
@@ -146,6 +155,6 @@ int main(int argc, char **argv)
     puts("]}");
     return 0;
 invalid:
-    fprintf(stderr, "usage: pe-plo4-lock-solve board-mask range0 range1 pot stack bet blind iterations key action0-probabilities\n");
+    fprintf(stderr, "usage: pe-plo4-lock-solve board-mask range0 range1 pot stack bet blind iterations key action0-probabilities [key action0-probabilities ...]\n");
     return 2;
 }

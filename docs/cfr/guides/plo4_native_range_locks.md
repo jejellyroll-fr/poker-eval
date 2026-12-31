@@ -44,7 +44,10 @@ prior investments of half the pot, zero rake and P0 first to act.
 Run the baseline, select an infoset, preview the ordered range and enter one
 action-zero probability per hand. Action zero is check at an open node and
 fold at a facing node. The complement is bet or call. Every hand in that
-range is explicitly locked. The native solver exports the resulting policy,
+range is explicitly locked. Add or replace the range lock, then select another
+infoset to add a further lock. Remove the selected infoset's lock or clear all
+pending locks before re-solving. Up to four distinct infosets can be locked
+in one solve. The native solver exports the resulting policy,
 and the independent evaluator checks its unrestricted NashConv and reports
 policy values. The displayed metric does not certify constrained convergence.
 Save and reopen hash-bound scenarios against the same baseline and binary.
@@ -58,7 +61,8 @@ executable file; `source_commit` is a caller-declared revision.
 The same workflow is available offline through `tools/studio_plo4_native.py`
 with `baseline CONFIG OUTPUT`, `scenario CONFIG BASELINE LOCK OUTPUT`, and
 `resolve CONFIG BASELINE SCENARIO OUTPUT`. The lock file contains `key` and
-`action0`. Outputs never overwrite different existing artifacts.
+`action0`, or an array of such objects with distinct keys. Outputs never
+overwrite different existing artifacts.
 
 ```sh
 cmake --build BUILD_DIR --target pe-plo4-lock-solve
