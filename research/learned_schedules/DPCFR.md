@@ -1,0 +1,79 @@
+# Learned predictive CFR+ averaging pilot
+
+Issue #342. This pilot implements a separately trained research policy for
+DPCFR+ averaging. It does not reuse the published DDCFR checkpoint as a
+predictive policy. The [ICLR paper](https://proceedings.iclr.cc/paper_files/paper/2024/file/a89331e2ecbbd9d9618bc94717a91155-Paper-Conference.pdf)
+Appendix H describes learning the PCFR+ averaging schedule. PDCFR+ is a
+different algorithm that also discounts regret.
+
+## Method
+
+The reference uses OpenSpiel game rules and exact best-response exploitability.
+It alternates player updates, uses predictive regret matching with nonnegative
+regret accumulation, and weights the previous average by
+`(t / (t + 1)) ** gamma` at one-based iteration `t`. The current strategy
+contribution is then added using own reach and chance reach. Prediction is the
+negative previous utility advantage. The reference is independent Python code
+and has not been validated for bitwise or trajectory parity with the native
+solver.
+
+Every ten iterations, a two-leaf decision tree selects gamma from a bounded
+range using progress or the log ratio of current to initial exploitability.
+The deterministic search evaluates constant policies and a fixed grid of
+thresholds and leaf values on Kuhn. It minimizes mean log exploitability at
+the ten-iteration checkpoints. Leduc is held out from selection. The model
+and each executed schedule have separate hashes. The schedule can be replayed
+from a prefix and its checkpoints verified. Replay rebuilds the state rather
+than loading a serialized native checkpoint.
+
+## Reproduce
+
+Use an isolated Python environment on Linux or macOS with the versions in
+`requirements-dpcfr.txt`.
+
+```sh
+python3 -m pip install -r research/learned_schedules/requirements-dpcfr.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -m unittest tests.test_dpcfr_pilot -v
+python3 -m research.learned_schedules.dpcfr \
+  --train-iterations 100 --test-iterations 50 --verify-replay \
+  --export-model /tmp/gamma.json --output /tmp/dpcfr.json
+```
+
+To evaluate a frozen model, supply both `--model` and `--model-sha256` with
+the canonical model hash from the training report. Invalid models and hash
+mismatches are rejected. The output retains candidate scores, schedules,
+curves, source hashes and timing components. A frozen-model run omits training
+cost, which must be obtained from the original training report.
+
+## Interpretation
+
+The reported target is exploitability 0.001. Target times are observed only
+at the ten-iteration checkpoints. They exclude setup and training, which are
+reported separately. Solve and BR timings are also separate. A missing target
+time is censored. Peak RSS is for the entire process. A single run is not
+evidence of a stable speedup.
+
+The fixed PCFR+ and HS15/30 comparators use the same Python traversal and BR
+implementation. The native solver remains unchanged. This pilot does not
+establish native dynamic-gamma support, native parity, or a gain on PLO4.
+A matched PLO4 study and independent native validation remain necessary.
+
+## Measured pilot
+
+The [training and evaluation report](results/dpcfr-pilot-v1.json) records
+100 training iterations, 50 evaluation iterations and a separately exported
+[model](results/dpcfr-gamma-v1.json). The selected policy uses gamma 2 until
+the log exploitability ratio reaches -2, then gamma 20. Both learned runs
+passed replay at all five checkpoints.
+
+| Game | Learned | Fixed PCFR+ | HS15 | HS30 |
+|---|---:|---:|---:|---:|
+| Kuhn | 3.32e-7 | 2.26e-4 | 1.72e-7 | 4.19e-7 |
+| Leduc | 0.04234 | 0.04234 | 0.05396 | 0.07802 |
+
+Values are exploitability at iteration 50. The held-out Leduc run never
+selected gamma 20 and missed the 0.001 target for every comparator. The
+pilot does not demonstrate a held-out benefit. No go for native integration
+on this evidence. Training took approximately 1.16 seconds on the measured
+host. The report separates inference, solve and BR costs.
