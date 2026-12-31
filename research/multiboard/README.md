@@ -157,6 +157,14 @@ sampled traversal. Regenerate or check the oracle tables with
 The native test also checks betting limits and short calls. These bounded
 checks do not certify a multi-street equilibrium.
 
+For integer-chip payouts, `pe_mb_multi_create_ranked` connects the multiway
+tree directly to `pe_mb_settle`. Supply evaluated high and optional qualifying
+low ranks for each board of each joint deal. The adapter computes side pots,
+refunds and odd chips at each terminal during creation. Rank data need not
+remain alive afterward. The caller remains responsible for card compatibility
+and evaluating the correct game variant. The native test includes a short call
+with different high and low winners in the main and side pots.
+
 ## Multiway smoke
 
 ```sh

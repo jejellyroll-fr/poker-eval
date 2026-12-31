@@ -28,6 +28,48 @@ static double invalid_policy(int p, uint8_t t, uint64_t h, void *u)
 { (void)p; (void)t; (void)h; (void)u; return NAN; }
 static double quarter_policy(int p, uint8_t t, uint64_t h, void *u)
 { (void)p; (void)t; (void)h; (void)u; return 0.25; }
+
+static int check_ranked_settlement(void)
+{
+    pe_mb_multi_rules_t rules = {3, 0, 2, {12, 7, 12}, 0, PE_MB_MULTI_NL};
+    pe_mb_multi_deal_t deals[2] = {{{0, 0, 0}, 1}, {{0, 0, 0}, 2}};
+    pe_mb_multi_ranks_t ranks[2] = {0};
+    ranks[0].high[0][0] = 5; ranks[0].high[0][1] = 4; ranks[0].high[0][2] = 1;
+    ranks[0].high[1][0] = 1; ranks[0].high[1][1] = 4; ranks[0].high[1][2] = 5;
+    ranks[0].low_qualified[0] = 4; ranks[0].low[0][2] = 1;
+    ranks[0].low_qualified[1] = 2; ranks[0].low[1][1] = 1;
+    ranks[1] = ranks[0];
+    ranks[1].high[0][0] = 1; ranks[1].high[0][2] = 5;
+    ranks[1].high[1][0] = 5; ranks[1].high[1][2] = 1;
+    CHECK(!pe_mb_multi_create_ranked(&rules, deals, ranks, 2, 1, 1, NULL, NULL));
+    CHECK(!pe_mb_multi_create_ranked(&rules, deals, ranks, 2, 2, 0, NULL, NULL));
+    ranks[1].low_qualified[0] = 8;
+    CHECK(!pe_mb_multi_create_ranked(&rules, deals, ranks, 2, 2, 1, NULL, NULL));
+    ranks[1].low_qualified[0] = 4;
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_ranked(&rules, deals, ranks, 2, 2, 1, NULL, NULL);
+    CHECK(ctx);
+    /* The caller can release or modify the rank data after creation. */
+    memset(ranks, 0, sizeof(ranks));
+    const pe_external_game_t *g = pe_mb_multi_game(ctx);
+    for (int outcome = 0; outcome < 3; ++outcome) {
+        const void *s = g->apply_chance(g->root, outcome, g->user);
+        CHECK(g->acting_player(s, g->user) == 1);
+        s = g->apply_action(s, 0, g->user); /* Seat 1 checks. */
+        CHECK(g->acting_player(s, g->user) == 2);
+        s = g->apply_action(s, 1, g->user); /* Seat 2 jams. */
+        s = g->apply_action(s, 1, g->user); /* Seat 0 calls. */
+        s = g->apply_action(s, 1, g->user); /* Seat 1 calls short. */
+        CHECK(g->is_terminal(s, g->user));
+        /* Main pot 21 and side pot 10. The first deal awards 9, 5, 17.
+           The second awards 10, 5, 16. */
+        CHECK(fabs(g->terminal_value(s, 0, g->user) - (outcome == 0 ? -3 : -2)) < 1e-12);
+        CHECK(fabs(g->terminal_value(s, 1, g->user) + 2) < 1e-12);
+        CHECK(fabs(g->terminal_value(s, 2, g->user) - (outcome == 0 ? 5 : 4)) < 1e-12);
+    }
+    pe_mb_multi_destroy(ctx);
+    return 0;
+}
+
 /* A simple independent settlement for rule-boundary tests. Each contribution
    layer goes to the first eligible seat, or back to its sole contributor. */
 static int layer_settle(size_t deal, const int64_t *c, uint32_t folded, double *awards, void *user)
@@ -126,6 +168,7 @@ int main(void)
     fixture_t f0 = {rows_0, sizeof(rows_0)/sizeof(rows_0[0]), 3};
     fixture_t f1 = {rows_1, sizeof(rows_1)/sizeof(rows_1[0]), 5};
     fixture_t f2 = {rows_2, sizeof(rows_2)/sizeof(rows_2[0]), 6};
+    CHECK(!check_ranked_settlement());
     CHECK(!check_rules());
     {
         pe_mb_multi_context_t *ctx = pe_mb_multi_create(&r, deals_0, 3, settle, &f0, quarter_policy, NULL);
