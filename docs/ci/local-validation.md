@@ -106,11 +106,13 @@ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
 Run the quarantined tests in the same instrumented build with a longer
 timeout. The weekly job also compares the selected names with the JUnit results
 and fails if any selected test was skipped or did not run.
+The macOS command disables leak detection because that runtime aborts with it
+enabled. The Linux weekly workflow retains leak detection.
 Reconfigure with `-DPE_WEEKLY_SANITIZER_TIMEOUT=3600` to override the
 per-test limits for this label.
 
 ```sh
-ASAN_OPTIONS=halt_on_error=1:detect_leaks=1 \
+ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \
 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
   ctest --test-dir build/asan --output-on-failure --no-tests=error \
   --timeout 3600 -L sanitizer-skip --output-junit sanitizer-quarantine.xml
