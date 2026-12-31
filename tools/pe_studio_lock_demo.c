@@ -59,7 +59,8 @@ static double gap(const double p[4], const double locks[4], int constrained)
 {
     double best[2] = {-1e30,-1e30};
     for (int side=0; side<2; ++side) for (int bits=0; bits<4; ++bits) {
-        double q[4]; memcpy(q,p,sizeof(q));
+        double q[4];
+        for (int j=0; j<4; ++j) q[j]=p[j];
         for (int i=0; i<2; ++i) {
             int n=side*2+i;
             q[n] = constrained && locks[n]>=0 ? locks[n] : (double)((bits>>i)&1);
@@ -85,8 +86,8 @@ static int solve(cfr_game_t *game, const double locks[4], double out[4])
     for (int i=0; i<4; ++i) {
         double p[2] = {0};
         uint64_t k = i<2 ? 100u+(unsigned)i : 200u+(unsigned)(i-2);
-        if (locks[i]>=0) out[i]=locks[i];
-        else { cfr_storage_get_avg_strategy(s,k,2,p); out[i]=p[1]; }
+        cfr_storage_get_avg_strategy(s,k,2,p);
+        out[i]=p[1];
         if (!isfinite(out[i]) || out[i]<0 || out[i]>1) { cfr_storage_destroy(s); return -1; }
     }
     cfr_storage_destroy(s);
@@ -109,7 +110,7 @@ static void print_result(const double p[4], const double locks[4])
     for (int v=0; v<2; ++v) {
         double mass=p[0]+p[1], call=0;
         if (v) printf(",");
-        if (mass <= 1e-12) { printf("null"); continue; }
+        if (mass <= 0) { printf("null"); continue; }
         for (int h=0; h<2; ++h) call -= p[h]*payoff[h][v]*10;
         printf("[-5,%.12g]",call/mass);
     }
