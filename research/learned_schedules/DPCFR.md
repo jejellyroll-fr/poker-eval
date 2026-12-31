@@ -88,3 +88,36 @@ The pilot uses OpenSpiel 2.0.2 (Apache-2.0) for game rules and BR.
 Installed NumPy and SciPy package metadata declares BSD-compatible and
 additional permissive component licenses. No upstream model is redistributed
 by this pilot. Review the pinned dependency licenses before distribution.
+
+## Frozen-policy PLO4 transfer
+
+`plo4_transfer` applies the Kuhn-selected policy without retraining to five
+bounded, weighted PLO4 river games derived from the #284 board fixtures. Each
+player has eight sampled private hands, with incompatible deals removed.
+The tree permits check, one fixed bet, fold and call. It does not reproduce
+the full native #284 action trees or ranges.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m \
+  research.learned_schedules.plo4_transfer --horizon 50 --hands 8 \
+  --output /tmp/dpcfr-plo4.json
+python3 -m unittest tests.test_dpcfr_plo4_transfer -v
+```
+
+The frozen model hash is checked before evaluation. All four schedules share
+the same traversal and independent rational best-response oracle. The oracle
+reports NashConv divided by two as exploitability. Tests compare it against
+exhaustive pure responses on a smaller game and compare the first regret
+update with an independent action-difference traversal. Learned schedules are
+replayed and checked at every checkpoint.
+
+The [transfer report](results/dpcfr-plo4-transfer-v1.json) records setup,
+initial BR, solve, checkpoint BR, inference and end-to-end costs. Target times
+exclude setup and training and are sampled every ten iterations. Training
+cost is recorded in the original pilot report. Timing is a single host run.
+At 50 iterations the learned policy improves over fixed PCFR+ on two of five
+boards, ties on one and loses on two. Only the paired board reaches the
+0.001 target for the learned policy. There is no consistent advantage over
+the fixed and training-free comparators. No native promotion is justified.
+Full native PLO4 parity and time-to-target remain open.
+
