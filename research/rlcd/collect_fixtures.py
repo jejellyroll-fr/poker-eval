@@ -2,9 +2,11 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import random
-import subprocess
+import shutil
+import subprocess  # nosec B404
 import sys
 
 from .collect import ROOT, HERE, PROTOCOL, canonical_hash, digest, identity, write_json, label_pair
@@ -17,10 +19,14 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
     if fixture not in FIXTURES or not math.isfinite(seconds) or not 0 < seconds <= 30 or not 1 <= repeats <= 100 or memory <= 0:
         raise ValueError("invalid collection parameters")
     output = Path(output).resolve()
+    git = shutil.which("git")
+    if not git:
+        raise ValueError("git is required for source identity")
+    # nosemgrep
+    commit = subprocess.check_output([str(Path(git).resolve()), "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # nosec B603
+    # nosemgrep
+    clean = not subprocess.check_output([str(Path(git).resolve()), "status", "--porcelain", "--untracked-files=normal"], cwd=ROOT, text=True).strip()  # nosec B603
     output.mkdir(parents=True, exist_ok=False)
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    clean = not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"],
-                                       cwd=ROOT, text=True).strip()
     env = identity(cpu)
     env["fixture_sources"] = {name: digest(HERE / name) for name in SOURCE}
     env["fixture_dependencies"] = {str(path.relative_to(ROOT)): digest(path) for path in
@@ -34,7 +40,8 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
     obs["snapshot_sha256"] = canonical_hash({"observation": obs, "manifest": digest(manifest),
                                             "environment": canonical_hash(env)})
     records, pairs = [], []
-    rng = random.Random(seed)
+    # nosemgrep
+    rng = random.Random(seed)  # nosec B311
     for repeat in range(repeats):
         order = ["cfr", "cfr_plus"]
         rng.shuffle(order)
@@ -42,49 +49,57 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
         for action in order:
             directory = output / f"repeat-{repeat:03d}-{action}"
             directory.mkdir()
-            common = [sys.executable, str(HERE / "game_adapter.py")]
+            common = ["{python}", "{repo_root}/research/rlcd/game_adapter.py"]
             paths = ["--solver-output", "{solver_output}", "--strategy-artifact", "{strategy_artifact}"]
             spec = {"schema": "pe-benchmark-command/v1", "run_id": f"cars-{fixture}-{repeat}-{action}",
-                    "game_manifest": str(manifest),
+                    "game_manifest": os.path.relpath(manifest, directory),
                     "solver": {"name": action, "version": "cars-fixture-v1", "commit": commit,
                                "algorithm": action, "parameters": {"traversal_seconds": seconds}},
                     "conditions": {"hardware": {"cpu": cpu, "os": env["os"], "gpu": None, "memory_bytes": None},
                                    "threads": 1, "precision": "f64", "seed": seed+repeat,
-                                   "temperature": "cold", "environment_sha256": canonical_hash(env)},
+                                   "temperature": "warm", "environment_sha256": canonical_hash(env)},
                     "command": common + ["solve", "--fixture", fixture, "--algorithm", action,
-                                         "--seconds", str(seconds)] + paths,
+                                         "--seconds", str(seconds), "--game-manifest", "{game_manifest}"] + paths,
                     "solver_output": "solver-output.json", "strategy_artifact": "strategy.json",
-                    "verifier_command": common + ["verify"] + paths + ["--output", "{verifier_output}"],
+                    "verifier_command": common + ["verify", "--game-manifest", "{game_manifest}"] + paths + ["--output", "{verifier_output}"],
                     "verifier_output": "verification.json", "stop_cause": "traversal_time_horizon",
                     "timeout_seconds": max(60, seconds*4)}
             write_json(directory / "command.json", spec)
+            # nosemgrep
             process = subprocess.run([sys.executable, str(PROTOCOL / "run.py"), str(directory / "command.json"),
                         "--run-dir", str(directory), "--output", str(directory / "benchmark.json"),
-                        "--source-commit", commit], capture_output=True, text=True)
+                        "--source-commit", commit], capture_output=True, text=True)  # nosec B603
             (directory / "collector.log").write_text(process.stdout + process.stderr)
             row = {"repeat": repeat, "action": action, "order": order.index(action),
-                   "status": "failed", "report_sha256": None}
+                   "status": ("timeout" if "timed out" in process.stderr.lower() else
+                              "verification_failed" if (directory / "verifier.log").exists() else
+                              "solver_failed"), "report_sha256": None}
             if process.returncode == 0:
                 report = json.loads((directory / "benchmark.json").read_text())
                 raw = json.loads((directory / "solver-output.json").read_text())
                 replay = directory / "replay"
                 replay.mkdir()
-                cmd = common + ["solve", "--fixture", fixture, "--algorithm", action, "--seconds", str(seconds),
-                                "--replay-iterations", str(raw["iterations"]), "--solver-output",
+                cmd = [sys.executable, str(HERE / "game_adapter.py")] + ["solve", "--fixture", fixture, "--algorithm", action, "--seconds", str(seconds),
+                                "--game-manifest", str(manifest), "--replay-iterations", str(raw["iterations"]), "--solver-output",
                                 str(replay / "solver-output.json"), "--strategy-artifact", str(replay / "strategy.json")]
-                again = subprocess.run(cmd, capture_output=True, text=True)
+                # nosemgrep
+                again = subprocess.run(cmd, capture_output=True, text=True)  # nosec B603
                 (replay / "replay.log").write_text(again.stdout + again.stderr)
                 match = again.returncode == 0 and digest(replay / "strategy.json") == report["strategy_artifact_sha256"]
+                verification = json.loads((directory / "verification.json").read_text())
+                measured = verification["exploitability"]
+                if verification["status"] != "verified" or not math.isfinite(measured):
+                    match = False
                 budget = report["resources"]["peak_memory_bytes"] <= memory
                 row.update(status=("verified" if budget else "budget_exceeded") if match else "replay_failed",
                            report_sha256=digest(directory / "benchmark.json"), replay_matches=match,
-                           exploitability=report["quality"]["estimate"], iterations=raw["iterations"],
-                           target_reached=report["quality"]["estimate"] <= report["quality"]["target"],
+                           exploitability=measured, iterations=raw["iterations"],
+                           target_reached=measured <= report["quality"]["target"],
                            resources=report["resources"], strategy_sha256=report["strategy_artifact_sha256"],
                            verification_sha256=report["verification"]["report_sha256"])
             records.append(row)
             pair[action] = row
-        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"])})
+        pairs.append({"repeat": repeat, "label": label_pair(pair["cfr"], pair["cfr_plus"], horizon=seconds)})
     result = {"schema": "pe-cars-fixture-corpus/v1", "fixture": fixture, "source_commit": commit,
               "source_tree_clean": clean, "environment": env, "environment_sha256": canonical_hash(env),
               "horizon": {"kind": "traversal_wall_seconds", "seconds": seconds,

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -238,6 +239,8 @@ def main() -> int:
             "strategy_artifact": str(artifact_path),
             "verifier_output": str(verifier_output),
             "run_dir": str(run_dir),
+            "python": sys.executable,
+            "repo_root": str(Path(__file__).resolve().parents[3]),
         }
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
@@ -257,6 +260,11 @@ def main() -> int:
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")
+        if payload.get("quality_estimate_source") == "verifier":
+            measured = verifier.get("exploitability")
+            if type(measured) not in (int, float) or not math.isfinite(measured) or measured < 0:
+                raise ValueError("invalid verified quality estimate")
+            payload["quality"]["estimate"] = measured
         abstraction_model = payload.get("abstraction_model")
         if abstraction_model is not None and not isinstance(abstraction_model, dict):
             raise ValueError("solver output abstraction_model must be an object")
