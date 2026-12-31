@@ -57,25 +57,22 @@ static int real(const char *text, double *out)
     return errno || *end || !isfinite(*out) ? -1 : 0;
 }
 
-static int range(const char *text, pe_omaha_combo_t *out, size_t *count)
+static int range(char *text, pe_omaha_combo_t *out, size_t *count)
 {
-    char *copy = malloc(strlen(text) + 1), *entry;
-    if (!copy) return -1;
-    strcpy(copy, text);
+    char *entry;
     *count = 0;
-    for (entry = strtok(copy, ","); entry; entry = strtok(NULL, ",")) {
+    for (entry = strtok(text, ","); entry; entry = strtok(NULL, ",")) {
         char *sep = strchr(entry, ':');
         unsigned long long mask;
         double weight;
-        if (!sep || *count >= MAX_COMBOS) { free(copy); return -1; }
+        if (!sep || *count >= MAX_COMBOS) return -1;
         *sep++ = 0;
         if (integer(entry, &mask) || real(sep, &weight) || weight <= 0) {
-            free(copy); return -1;
+            return -1;
         }
         out[*count].cards = (mask_t)mask;
         out[(*count)++].weight = weight;
     }
-    free(copy);
     return *count ? 0 : -1;
 }
 
@@ -91,7 +88,7 @@ int main(int argc, char **argv)
     export_t output = {0};
     unsigned long long board, iterations, key;
     double probabilities[2 * MAX_COMBOS], stack;
-    char *mix, *entry;
+    char *entry;
     size_t n = 0, width;
     if (argc != 11 || integer(argv[1], &board) ||
         range(argv[2], combos[0], &ranges[0].count) ||
@@ -108,17 +105,13 @@ int main(int argc, char **argv)
     if (key == 4) {
         if (strcmp(argv[10], "-") != 0) goto invalid;
     } else {
-    mix = malloc(strlen(argv[10]) + 1);
-    if (!mix) goto invalid;
-    strcpy(mix, argv[10]);
-    for (entry = strtok(mix, ","); entry; entry = strtok(NULL, ",")) {
+    for (entry = strtok(argv[10], ","); entry; entry = strtok(NULL, ",")) {
         double p;
         if (n >= width || real(entry, &p) || p < 0 || p > 1) {
-            free(mix); goto invalid;
+            goto invalid;
         }
         probabilities[n] = p; probabilities[width + n] = 1 - p; ++n;
     }
-    free(mix);
     if (n != width) goto invalid;
     }
     lock.infoset_key = key; lock.probabilities = probabilities; lock.probability_count = 2 * width;
