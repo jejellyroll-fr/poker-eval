@@ -129,14 +129,18 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
         goto cleanup;
     for (group = 0u; group < groups; ++group)
     {
+        size_t regret_length = 0u, average_length = 0u;
         const double *regrets = storage_ops->values_const(storage, (pe_infoset_id_t)group,
-                                                           PE_VALUES_REGRET, NULL);
+                                                          PE_VALUES_REGRET, &regret_length);
         const double *averages = storage_ops->values_const(storage, (pe_infoset_id_t)group,
-                                                            PE_VALUES_AVERAGE, NULL);
-        if (regrets == NULL || averages == NULL)
+                                                           PE_VALUES_AVERAGE, &average_length);
+        if (regrets == NULL || averages == NULL || regret_length < SLOTS || average_length < SLOTS)
             goto cleanup;
-        memcpy(result->regrets + group * SLOTS, regrets, SLOTS * sizeof(double));
-        memcpy(result->averages + group * SLOTS, averages, SLOTS * sizeof(double));
+        for (slot = 0u; slot < SLOTS; ++slot)
+        {
+            result->regrets[group * SLOTS + slot] = regrets[slot];
+            result->averages[group * SLOTS + slot] = averages[slot];
+        }
         offsets[group] = (uint32_t)(group * ACTIONS);
         actions[group] = ACTIONS;
         for (slot = 0u; slot < ACTIONS; ++slot)
