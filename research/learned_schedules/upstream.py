@@ -2,6 +2,7 @@
 
 import importlib
 import io
+import shutil
 import subprocess  # nosec B404
 import sys
 import tarfile
@@ -35,9 +36,12 @@ class GameConfig:
 def load_solvers(checkout):
     global _isolated_checkout
     root = Path(checkout).resolve()
+    git = shutil.which("git")
+    if not git:
+        raise ValueError("git is required to verify the pinned checkout")
+    command = [str(Path(git).resolve()), "--no-replace-objects", "-C", str(root)]
     # nosemgrep
-    commit = subprocess.check_output(  # nosec B603,B607
-        ["git", "--no-replace-objects", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    commit = subprocess.check_output(command + ["rev-parse", "HEAD"], text=True).strip()  # nosec B603
     if commit != UPSTREAM_COMMIT:
         raise ValueError("upstream checkout does not match the pinned commit")
     if any(name == "ddcfr" or name.startswith("ddcfr.") for name in sys.modules):
@@ -47,8 +51,7 @@ def load_solvers(checkout):
     # Import only files from the pinned commit. Untracked and ignored files in
     # the supplied working tree never enter the Python import path.
     # nosemgrep
-    archive = subprocess.check_output(  # nosec B603,B607
-        ["git", "--no-replace-objects", "-C", str(root), "archive", "--format=tar", UPSTREAM_COMMIT])
+    archive = subprocess.check_output(command + ["archive", "--format=tar", UPSTREAM_COMMIT])  # nosec B603
     _isolated_checkout = tempfile.TemporaryDirectory(prefix="pe-ddcfr-")
     with tarfile.open(fileobj=io.BytesIO(archive)) as source:
         source.extractall(_isolated_checkout.name, filter="data")
