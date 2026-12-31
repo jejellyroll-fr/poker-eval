@@ -116,8 +116,105 @@ verified quality, without reduced attainment or budget breaches. Model
 overhead must be at most 5% of wall time. An insufficient sample is
 inconclusive. No production integration is authorized by this pilot.
 
+## Offline grouped calibration
+
+The additional Leduc and weighted PLO4 river adapters use the same benchmark
+protocol. Leduc uses OpenSpiel CFR/CFR+ and a separate OpenSpiel best-response
+evaluation of the serialized policy. The PLO4 fixture uses four hands per
+seat, weighted compatible deals and the existing rational river BR oracle.
+Both use fresh solves and a fixed traversal-time horizon. The PLO4 CFR+ variant
+uses simultaneous updates with clipping and linear averaging. It is not a
+claim of parity with the native solver.
+
+Use Python 3.11 and the optional pinned dependencies in
+`research/rlcd/requirements-calibration.txt`. LightGBM may also require the
+platform OpenMP runtime. Collect into new directories outside the checkout
+from a clean commit, for example
+
+```sh
+python3 -m research.rlcd.collect_fixtures --fixture leduc --output /tmp/cars-leduc \
+  --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
+python3 -m research.rlcd.collect_fixtures --fixture plo4 --output /tmp/cars-plo4 \
+  --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
+python3 -m unittest research.rlcd.test_calibration -v
+```
+
+A corpus list has schema `pe-cars-corpus-list/v1` and a `sources` array.
+Each entry supplies a corpus path relative to the list, its SHA-256, a
+family identifier and a split of `train`, `calibration` or `test`.
+Assign all related fixtures and repeats to the same split. The loader also
+rejects the same game digest appearing in multiple splits, unverified
+evidence, missing replay matches and over-budget runs. The original Kuhn
+pilot corpus is accepted as well.
+
+```sh
+python3 -m research.rlcd.calibration --manifest corpus-list.json --output /tmp/cars-model
+```
+
+Training compares logistic regression, a two-layer supervised MLP and
+LightGBM using fixed hyperparameters. Sigmoid calibration is fitted only on
+the calibration split. The report includes raw and calibrated Brier score,
+log loss, ten equal-width reliability bins, ECE, risk versus coverage,
+and test-family results. The LightGBM text model and metadata include
+feature ordering, calibration coefficients, training bounds and hashes.
+`calibration.predict` refuses inputs outside the training bounds. These
+bounds are a basic applicability check and carry no statistical guarantee.
+
+The small fixtures and repeated runs do not establish independent
+generalization. Training requires both outcomes in the training and
+calibration splits and distinct game digests across splits. Collect more
+independent families if these conditions are unmet. The test suite uses
+synthetic labels to check training mechanics. No trained model is shipped
+or connected to the native solver. RLCD objective experiments, broader
+weighted fixtures and end-to-end comparisons remain open.
+
+The checked-in [pilot corpus list](results/pilot-corpus-list.json) binds
+three paired runs per fixture to their benchmark, policy, verification and
+replay artifacts. On Apple M5 at a one-second traversal horizon, the
+candidate met the 10% improvement label in three of three PLO4 pairs and
+two of three Leduc pairs. The Kuhn pilot used a different horizon.
+The example split is refused because the historical Kuhn corpus lacks
+retained replay strategies. Even with those restored, its training labels
+contain only one class. These measurements do not support a calibrated policy.
 ## Research decision
 
 No production integration is authorized. The pilot has insufficient game diversity
 to establish calibration or a learned-policy advantage. Continue only with
 independently verified grouped data and the preregistered M4 gates above.
+
+The 10% exploitability reduction is an exploratory fixed-horizon label
+predeclared in the pilot, separate from the 20% time-to-target or 25% memory
+M4 gate. Pairs with solve times outside 5% of the horizon or differing by
+more than 5% of the horizon are recorded as unknown. The loader retains
+unknown reasons and rejects mismatched evidence. Historical reports remain
+unchanged. Regenerate command specs to use the portable runner placeholders
+{python}, {repo_root} and {game_manifest}.
+
+## Proper-score objective ablation
+
+`objective_ablation` compares a supervised Brier-loss MLP with two estimators
+of a Gaussian-logit exploration objective. All use the same 64-by-64 tanh
+network, initialization, minibatch order, Adam budget and grouped splits.
+The pathwise estimator differentiates the squared error of the sampled
+probability. The policy-gradient estimator multiplies that same loss by the
+Gaussian log-density derivative, subtracting a sample-independent baseline.
+Both estimate the gradient of the expected sampled Brier loss. The deployed
+probability for evaluation is the sigmoid of the mean logit. Exploration
+can therefore change calibration. This is an RLCD-inspired contextual
+experiment and does not implement a sequential solver policy.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m \
+  research.rlcd.objective_ablation --synthetic --output /tmp/ablation.json
+python3 -m unittest research.rlcd.test_objective_ablation -v
+```
+
+Use `--manifest corpus-list.json` to evaluate verified solver observations.
+The existing grouped split and class-diversity checks apply. The report
+contains raw and separately sigmoid-calibrated test metrics, per-family
+results and timings for three seeds. The checked-in synthetic report only
+demonstrates the mechanics. The test compares the expected policy gradient
+with the pathwise gradient and a finite difference by Gaussian quadrature.
+The current verified pilot lacks sufficient independent groups for a real
+ablation. No decision utility, speedup or production benefit is established.
+
