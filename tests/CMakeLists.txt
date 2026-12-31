@@ -1932,6 +1932,9 @@ set_tests_properties(test_plo4_weighted_native_response PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
 add_test(NAME test_plo4_weighted_native_lifecycle COMMAND test_plo4_weighted_native_full --lifecycle)
 add_test(NAME test_plo4_weighted_native_combo_legality COMMAND test_plo4_weighted_native_full --combo-legality)
+add_test(NAME test_plo4_weighted_native_river_raise COMMAND test_plo4_weighted_native_full --river-raise-smoke)
+set_tests_properties(test_plo4_weighted_native_river_raise PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 120)
 set_tests_properties(test_plo4_weighted_native_combo_legality PROPERTIES
     LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 120)
 set_tests_properties(test_plo4_weighted_native_lifecycle PROPERTIES

@@ -25,13 +25,13 @@ static const double folds[4]={.8,.2,.6,.4};
 static const char *flop[]={"Ks","9d","6d"};
 static char cards[49][3];
 static double shares[49][49][4][4];
-static int target_turn=-1, used, failures;
+static int target_turn=-1, used, failures, river_raises;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#c); ++failures; } } while (0)
 
 typedef struct tree_node {
-    int kind, street, actor, winner, target;
+    int kind, street, actor, winner, target, actions, raise_blocked;
     double pot, spent[2];
-    struct tree_node *child[2];
+    struct tree_node *child[3];
 } tree_node;
 typedef struct { tree_node *node; int t,r; } state;
 static tree_node tree[512];
@@ -58,6 +58,7 @@ static tree_node *decision(int street,int actor,int checks,double owed,double po
     char h[32];
     if (!n || strlen(hist)+2>=sizeof(h)) return NULL;
     n->actor=actor;
+    n->actions=2;
     n->target=street==2 && actor==0 && owed>0 && !strcmp(hist,"CCCCCB");
     if (owed>0) {
         n->child[0]=allocate(2,street,pot,a,b);
@@ -66,6 +67,28 @@ static tree_node *decision(int street,int actor,int checks,double owed,double po
         snprintf(h,sizeof(h),"%sK",hist);
         n->child[1]=close_street(street,pot+owed,a+(actor==0?owed:0),
                                   b+(actor==1?owed:0),h);
+        /* One full pot raise on the river. Its response is fold/call.
+         * The effective-stack bound keeps this abstraction fully matched. */
+        double payment=pot+2*owed;
+        double left=actor==0?100-a:100-b;
+        double other_left=actor==0?100-b:100-a;
+        if (street==2 && payment>left && strchr(hist,'K')) {
+            int bets=0;
+            for (const char *p=hist;*p;++p) if (*p=='B') ++bets;
+            n->raise_blocked=bets==2;
+        }
+        if (river_raises && street==2 && payment<=left && pot+owed<=other_left) {
+            double aa=a+(actor==0?payment:0),bb=b+(actor==1?payment:0);
+            tree_node *response=allocate(0,street,pot+payment,aa,bb);
+            if (!response) return NULL;
+            response->actor=1-actor; response->actions=2;
+            response->child[0]=allocate(2,street,pot+payment,aa,bb);
+            if (!response->child[0]) return NULL;
+            response->child[0]->winner=actor;
+            response->child[1]=close_street(street,pot+payment+pot+owed,
+                aa+(actor==1?pot+owed:0),bb+(actor==0?pot+owed:0),"");
+            n->child[2]=response; n->actions=3;
+        }
     } else {
         snprintf(h,sizeof(h),"%sC",hist);
         n->child[0]=checks?close_street(street,pot,a,b,h):
@@ -108,7 +131,7 @@ static int compatible(const void *s,uint8_t p,pe_combo_id_t h,
 static int terminal(const void *s,void *u) { (void)u;return ((const state *)s)->node->kind==2; }
 static int chance(const void *s,void *u) { (void)u;return ((const state *)s)->node->kind==1; }
 static int actor(const void *s,void *u) { (void)u;return ((const state *)s)->node->actor; }
-static uint16_t actions(const void *s,void *u) { (void)s;(void)u;return 2; }
+static uint16_t actions(const void *s,void *u) { (void)u;return (uint16_t)((const state *)s)->node->actions; }
 static uint16_t outcomes(const void *s,void *u) { (void)s;(void)u;return 49; }
 static double weight(const void *ptr,uint16_t o,void *u)
 {
@@ -129,7 +152,7 @@ static int live_action_legal(const void *ptr,uint8_t player,uint16_t action,
 {
     const state *s=ptr;(void)u;
     if (!s || s->node->kind!=0 || s->node->actor!=player || player>=2 ||
-        combo>=4 || action>=2) return -1;
+        combo>=4 || action>=s->node->actions) return -1;
     return available(s,player,combo,NULL)==1 || action==0;
 }
 static int keyed_action_legal(uint64_t k,uint16_t action,pe_combo_id_t combo,void *u)
@@ -153,7 +176,7 @@ static void target_policy(const state *s,double policy[8])
 static const void *step(const void *ptr,uint16_t a,void *u)
 {
     const state *s=ptr;(void)u;
-    return a<2?get(s->node->child[a],s->t,s->r):NULL;
+    return a<s->node->actions?get(s->node->child[a],s->t,s->r):NULL;
 }
 static const void *deal(const void *ptr,int o,void *u)
 {
@@ -659,6 +682,98 @@ done:
     return result;
 }
 
+/* One complete native flop iteration with a legal river pot raise. The
+ * target lock uses fold/call/raise rows, including blocked private hands. */
+static int river_raise_smoke(pe_vector_game_t game)
+{
+    full_solve_store store={pe_storage_ram_ops(),NULL};
+    pe_traversal_ctx_t ctx={0};
+    pe_update_batch_t batch={0};
+    const pe_traversal_ops_t *ops=pe_traversal_full_vector_ops();
+    int result=1, target=-1, river=-1, blocked=-1, raises=0, blocked_raises=0;
+    for (int k=0;k<used;++k) if (tree[k].kind==0) {
+        if (tree[k].actions==3) ++raises;
+        if (tree[k].target && tree[k].actions==3) target=k;
+        if (tree[k].raise_blocked) {
+            if (tree[k].actions!=2 || tree[k].child[2]) goto done;
+            ++blocked_raises;
+        }
+    }
+    if (!raises || !blocked_raises || target<0 || !tree[target].child[2]) goto done;
+    for (int r=0;r<49 && river<0;++r) if (r!=target_turn)
+        for (int h=0;h<4;++h)
+            if (!available(&(state){NULL,target_turn,r},0,(pe_combo_id_t)h,NULL)) {
+                river=r; blocked=h; break;
+            }
+    if (river<0 || store.ops->create(&store.storage,128) ||
+        pe_traversal_ctx_init(&ctx,&game) ||
+        pe_traversal_ctx_set_storage(&ctx,store.ops,store.storage)) goto done;
+    const state *target_state=get(&tree[target],target_turn,river);
+    uint64_t k=key(target_state,NULL);
+    pe_infoset_id_t id=store.ops->resolve(store.storage,k,3,4,PE_STREET_UNKNOWN);
+    if (id==PE_INFOSET_ID_INVALID) goto done;
+    double good[12]={0},bad[12]={0};
+    for (int h=0;h<4;++h) {
+        int live=available(target_state,0,(pe_combo_id_t)h,NULL);
+        good[h]=live?folds[h]-.1:1.;
+        good[4+h]=live?1.-folds[h]:0.;
+        good[8+h]=live?.1:0.;
+    }
+    memcpy(bad,good,sizeof(bad));
+    bad[blocked]=.5; bad[8+blocked]=.5;
+    if (!pe_traversal_set_lock_and_reset_checked(&ctx,k,bad,12,keyed_action_legal,NULL) ||
+        pe_traversal_set_lock_and_reset_checked(&ctx,k,good,12,keyed_action_legal,NULL) ||
+        ops->begin_iteration(&ctx,1) || pe_traversal_set_root_priors(&ctx) ||
+        ops->run_iteration(&ctx,&batch) || ops->end_iteration(&ctx,1)) goto done;
+    int found=0, three_actions=0, raise_updated=0, locked_raise_observed=0;
+    for (size_t g=0;g<batch.soa.group_count;++g) {
+        pe_update_group_t group=batch.soa.groups[g];
+        if (group.actions==3) {
+            ++three_actions;
+            if (group.infoset!=id)
+                for (int h=0;h<4;++h)
+                    if (fabs(batch.soa.deltas[group.offset+8+h])>1e-10) raise_updated=1;
+        }
+        if (group.infoset==id) {
+            if (group.actions!=3 || group.combos!=4) goto done;
+            for (int i=0;i<12;++i) if (batch.soa.deltas[group.offset+i]!=0.) goto done;
+            for (int h=0;h<4;++h) {
+                double mass=0.;
+                for (int a=0;a<3;++a) mass+=batch.soa.average_deltas[group.offset+4*a+h];
+                if (!available(target_state,0,(pe_combo_id_t)h,NULL)) {
+                    if (mass!=0.) goto done;
+                    continue;
+                }
+                if (mass<=1e-12) goto done;
+                for (int a=0;a<3;++a)
+                    if (fabs(batch.soa.average_deltas[group.offset+4*a+h]-mass*good[4*a+h])>1e-9)
+                        goto done;
+                if (good[8+h]>0) locked_raise_observed=1;
+            }
+            found=1;
+        }
+    }
+    /* Each public runout must update the fold/call response to the raise. */
+    for (int r=0;r<49;++r) if (r!=target_turn) {
+        uint64_t response_key=key(get(tree[target].child[2],target_turn,r),NULL);
+        pe_infoset_id_t response_id=store.ops->find(store.storage,response_key);
+        int observed=0;
+        for (size_t g=0;g<batch.soa.group_count;++g) {
+            pe_update_group_t group=batch.soa.groups[g];
+            if (group.infoset==response_id && group.actions==2 && group.combos==4)
+                observed=1;
+        }
+        if (response_id==PE_INFOSET_ID_INVALID || !observed) goto done;
+    }
+    if (found && three_actions && raise_updated && locked_raise_observed) result=0;
+done:
+    pe_update_batch_destroy(&batch); pe_traversal_ctx_destroy(&ctx);
+    if (store.storage) store.ops->destroy(store.storage);
+    printf("weighted full native river raise smoke: %s (%d raise branches)\n",
+           result?"failed":"passed",raises);
+    return result;
+}
+
 /* Opt-in long solve. A finite iteration budget never implies convergence. */
 static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned interval)
 {
@@ -955,6 +1070,7 @@ static int parse_budget(const char *text,unsigned *out)
 
 int main(int argc,char **argv)
 {
+    river_raises=argc==2 && !strcmp(argv[1],"--river-raise-smoke");
     init_cards();
     for (int h=0;h<4;++h)
         CHECK(fabs(expected_delta[0][h]-expected_delta[1][h])>1e-8);
@@ -970,6 +1086,7 @@ int main(int argc,char **argv)
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
     game.locked_action_legal=live_action_legal;
+    if (river_raises) return river_raise_smoke(game);
     if (argc==2 && !strcmp(argv[1],"--lifecycle")) return lifecycle(game);
     if (argc==2 && !strcmp(argv[1],"--response-check")) return response_check(game);
     if (argc==2 && !strcmp(argv[1],"--combo-legality")) return combo_legality(game);
