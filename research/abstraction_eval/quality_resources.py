@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -78,18 +79,58 @@ def summarize(rows):
 
 
 def phase_comparisons(rows):
-    references = {(r["repeat"], r["run"]["hole_cards"]): r for r in rows
-                  if r["run"]["abstraction"] == "identity"}
-    comparisons = []
+    references, seen = {}, set()
+
+    def targets(row):
+        result = {}
+        for cost in row["target_costs"]:
+            target = cost["target_original_nashconv_bb"]
+            if not isinstance(target, (int, float)) or not math.isfinite(target) or target <= 0:
+                raise ValueError("invalid quality target")
+            if target in result:
+                raise ValueError("duplicate quality target")
+            if cost["status"] == "observed":
+                seconds = cost.get("measured_phase_seconds")
+                if not isinstance(seconds, (int, float)) or not math.isfinite(seconds) or seconds <= 0:
+                    raise ValueError("invalid observed phase time")
+            elif cost["status"] != "censored":
+                raise ValueError("invalid target status")
+            result[target] = cost
+        if not result:
+            raise ValueError("missing quality targets")
+        if result.keys() != set(quality.TARGETS):
+            raise ValueError("target coverage mismatch")
+        return result
+
+    indexed = []
     for row in rows:
         run = row["run"]
-        reference = references[(row["repeat"], run["hole_cards"])]
+        key = (row["repeat"], run["hole_cards"])
+        identity = (*key, run["abstraction"])
+        if identity in seen:
+            raise ValueError("duplicate quality run")
+        seen.add(identity)
+        costs = targets(row)
+        indexed.append((row, key, costs))
+        if run["abstraction"] == "identity":
+            references[key] = (row, costs)
+    if not indexed:
+        raise ValueError("missing quality runs")
+    for key in {key for _, key, _ in indexed}:
+        if {mode for repeat, cards, mode in seen if (repeat, cards) == key} != set(quality.MODES):
+            raise ValueError("abstraction mode coverage mismatch")
+    comparisons = []
+    for row, key, costs in indexed:
+        run = row["run"]
+        if key not in references:
+            raise ValueError("missing identity reference")
+        reference, baseline_costs = references[key]
         if row["original_game_sha256"] != reference["original_game_sha256"]:
             raise ValueError("cannot compare different original games")
-        for candidate, baseline in zip(row["target_costs"], reference["target_costs"]):
-            target = candidate["target_original_nashconv_bb"]
-            if target != baseline["target_original_nashconv_bb"]:
-                raise ValueError("target mismatch")
+        if costs.keys() != baseline_costs.keys():
+            raise ValueError("target coverage mismatch")
+        for target, candidate in costs.items():
+            baseline = baseline_costs[target]
             matched = candidate["status"] == baseline["status"] == "observed"
             comparisons.append({
                 "repeat": row["repeat"], "hole_cards": run["hole_cards"],
