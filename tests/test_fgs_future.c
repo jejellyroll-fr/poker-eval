@@ -6,8 +6,54 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
 #define NEAR(a,b) (fabs((a)-(b))<1e-8)
 
+static int check_mystery(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, saved;
+    const pe_bounty_outcome_t first[]={{10,.5},{30,.5}}, second[]={{8,1}};
+    pe_bounty_conditional_distribution_t rows[6];
+    c.players=3; c.payouts=3; c.hands=1; c.button=0;
+    c.big_blind[0]=10; c.small_blind[0]=5;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.winner_weight[p]=1; }
+    c.winner_weight[0]=2;
+    size_t i=0;
+    for (int winner=0;winner<3;++winner) for (int victim=0;victim<3;++victim) if (winner!=victim) {
+        rows[i].event_state=pe_future_mystery_event(0,7,winner,victim);
+        rows[i].eligible_mask=1u<<winner; rows[i].recipient=winner;
+        rows[i].outcomes=victim==0?second:first;
+        rows[i].count=victim==0?1:2;
+        ++i;
+    }
+    CHECK(pe_future_mystery_event(0,7,0,0)==UINT64_MAX);
+    CHECK(!pe_future_evaluate_mystery(&c,rows,6,0,0,4,&exact));
+    /* Each victim has mean 20, except seat zero with mean 8. */
+    CHECK(NEAR(exact.bounty_ev[0],20) && NEAR(exact.bounty_ev[1],7) && NEAR(exact.bounty_ev[2],7));
+    CHECK(NEAR(exact.prize_ev[0],40) && NEAR(exact.prize_ev[1],30) && NEAR(exact.prize_ev[2],30));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,6,50000,123,100000,&mc));
+    for (int p=0;p<3;++p) CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery(&c,rows,5,0,0,4,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    rows[5]=rows[0];
+    CHECK(pe_future_evaluate_mystery(&c,rows,6,0,0,4,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    CHECK(pe_future_evaluate_mystery(&c,rows,0,0,0,4,&exact)!=0);
+    /* No elimination in hand zero. The rotated button changes hand one odds. */
+    memset(&c,0,sizeof(c));
+    c.players=2; c.payouts=2; c.hands=2; c.button=0;
+    c.stacks[0]=c.stacks[1]=15; c.prize[0]=100;
+    c.winner_weight[0]=3; c.winner_weight[1]=1;
+    c.big_blind[0]=c.big_blind[1]=10;
+    rows[0]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(1,3,0,1),1,0,first,2};
+    rows[1]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(1,3,1,0),2,1,second,1};
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,0,0,7,&exact));
+    CHECK(NEAR(exact.bounty_ev[0],3.75) && NEAR(exact.bounty_ev[1],1.5));
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!check_mystery());
     pe_future_config_t c={0};
     pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;
     c.players=2; c.payouts=2; c.button=0;
