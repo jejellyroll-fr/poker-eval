@@ -1,5 +1,6 @@
 """Unit and protocol integration tests for the bounded RLCD pilot."""
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -59,6 +60,18 @@ class GuardTests(unittest.TestCase):
 
 
 class PilotTests(unittest.TestCase):
+    def test_checked_in_evidence(self):
+        root = Path(__file__).parent / "results/kuhn-pilot-v1"
+        corpus = json.loads((root / "corpus.json").read_text())
+        for row in corpus["records"]:
+            directory = root / f"repeat-{row['repeat']:03d}-{row['action']}"
+            sha = lambda name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            self.assertEqual(sha("benchmark.json"), row["report_sha256"])
+            self.assertEqual(sha("strategy.json"), row["strategy_sha256"])
+            self.assertEqual(sha("verification.json"), row["verification_sha256"])
+            measured = exploitability(read_policy(json.loads((directory / "strategy.json").read_text())))
+            self.assertAlmostEqual(measured, row["exploitability"], places=12)
+
     def test_replay_and_oracle(self):
         for action in ("cfr", "cfr_plus"):
             policy, count, _ = solve(action, 1.0, replay_iterations=20)

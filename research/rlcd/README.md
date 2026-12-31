@@ -72,6 +72,20 @@ end-to-end improvement. An unavailable verifier is unknown quality. The
 features are limited to player count, information-set count, time horizon and
 memory budget. Hashes and future outcomes never enter the feature vector.
 
+## Measured pilot
+
+The checked-in `results/kuhn-pilot-v1` contains three paired runs on Apple M5
+with a 0.5-second traversal horizon. All six policies passed independent
+verification and iteration replay. Median exploitability was 0.00475 for CFR
+and 0.00217 for the clipped variant. Median process-plus-verification time
+was 0.572 and 0.573 seconds respectively. The corpus identifies the source
+revision and hashes. The retained files include the reports, frozen policies,
+verifier output and solver output. The collector can regenerate full run
+directories with commands, logs and replay artifacts.
+
+These six runs cover one game and one horizon. They cannot establish
+generalization, calibration or a benefit from a learned policy.
+
 ## Research plan
 
 The first pilot has a single game and no meaningful held-out diversity.
