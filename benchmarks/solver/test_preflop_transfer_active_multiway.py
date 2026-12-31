@@ -351,6 +351,19 @@ class ActiveMultiwayTreeTests(unittest.TestCase):
             for row in reach["combo_reaches"]
         ))
 
+    def test_positive_mass_underflow_is_not_reported_as_zero_reach(self) -> None:
+        hands = ("AsKd", "QhJc", "Tc9d", "8h7c", "6d5s", "3c2h")
+        profiles = [{"player": seat, "combos": [{"hand": hand, "weight": 1.0}]}
+                    for seat, hand in enumerate(hands)]
+        history = [{"actor": seat, "action": "fold", "probability_by_hand": {hands[seat]: 1e-200}}
+                   for seat in (2, 3)]
+        with self.assertRaisesRegex(RuntimeError, "history action reach underflowed"):
+            exact_range_conditioned_reach(profiles, history)
+        for profile in profiles:
+            profile["combos"][0]["weight"] = 1e-100
+        with self.assertRaisesRegex(RuntimeError, "joint range weight underflowed"):
+            exact_range_conditioned_reach(profiles, [])
+
     def test_missing_decision_combos_prevent_range_average(self) -> None:
         reach = {
             "status": "exact", "reason": None,

@@ -46,6 +46,26 @@ class MissingStrategyRows(RuntimeError):
     """The sampled solver did not retain a required average-policy row."""
 
 
+def checked_mass_product(values, label: str) -> float:
+    """Reject underflow rather than reporting positive reach as impossible."""
+    result = 1.0
+    for value in values:
+        previous = result
+        result *= value
+        if not math.isfinite(result):
+            raise RuntimeError(f"{label} overflowed finite precision")
+        if previous > 0 and value > 0 and result < sys.float_info.min:
+            raise RuntimeError(f"{label} underflowed normal precision")
+    return result
+
+
+def checked_mass_ratio(numerator: float, denominator: float) -> float:
+    result = numerator / denominator
+    if numerator > 0 and result < sys.float_info.min:
+        raise RuntimeError("normalized reach underflowed normal precision")
+    return result
+
+
 def hand_card_mask(hand: str) -> int:
     if not isinstance(hand, str) or len(hand) not in (4, 8):
         raise RuntimeError(f"invalid concrete hand {hand!r}")
@@ -170,13 +190,11 @@ def exact_range_conditioned_reach(
                for left in range(6) for right in range(left + 1, 6)):
             continue
         legal_assignments += 1
-        range_weight = math.prod(item[1] for item in assignment)
-        if not math.isfinite(range_weight):
-            raise RuntimeError("joint range weight overflowed finite precision")
+        range_weight = checked_mass_product((item[1] for item in assignment), "joint range weight")
         root_mass += range_weight
         if not math.isfinite(root_mass):
             raise RuntimeError("blocker-compatible joint range mass overflowed")
-        action_reach = 1.0
+        action_probabilities = []
         for actor, probabilities in action_maps:
             hand_mask = masks[actor]
             if hand_mask not in probabilities:
@@ -184,10 +202,9 @@ def exact_range_conditioned_reach(
                     f"history strategy is missing actor P{actor + 1} hand "
                     f"{assignment[actor][2]!r}"
                 )
-            action_reach *= probabilities[hand_mask]
-        reached_mass = range_weight * action_reach
-        if not math.isfinite(reached_mass):
-            raise RuntimeError("history-conditioned joint mass overflowed")
+            action_probabilities.append(probabilities[hand_mask])
+        action_reach = checked_mass_product(action_probabilities, "history action reach")
+        reached_mass = checked_mass_product((range_weight, action_reach), "history-conditioned joint mass")
         history_mass += reached_mass
         if not math.isfinite(history_mass):
             raise RuntimeError("history-conditioned joint mass overflowed")
@@ -216,9 +233,9 @@ def exact_range_conditioned_reach(
         combo_reaches.append({
             "hand": hand_names[mask],
             "history_conditioned_weight": (
-                reached_mass / history_mass if history_mass > 0.0 else None
+                checked_mass_ratio(reached_mass, history_mass) if history_mass > 0.0 else None
             ),
-            "root_joint_reach_weight": reached_mass / root_mass,
+            "root_joint_reach_weight": checked_mass_ratio(reached_mass, root_mass),
         })
     return {
         "status": "zero_reach" if history_mass <= 0.0 else "exact",
@@ -231,7 +248,7 @@ def exact_range_conditioned_reach(
         "legal_joint_assignments": legal_assignments,
         "range_joint_mass": root_mass,
         "history_joint_mass": history_mass,
-        "history_reach_probability": history_mass / root_mass,
+        "history_reach_probability": checked_mass_ratio(history_mass, root_mass),
         "combo_reaches": combo_reaches,
     }
 
