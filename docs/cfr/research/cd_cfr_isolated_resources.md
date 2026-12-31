@@ -19,6 +19,10 @@ evidence remain expensive in this implementation.
 These are synthetic finite games and heuristic selective updates. The
 measurements establish no convergence guarantee or production speedup.
 
+The recorded source hashes refer to revision
+`6e6c1d5779e36ab1421c5363ccb1c1508add4746`. Subsequent changes annotate
+local subprocess calls for static analysis without changing execution.
+
 Reproduce after building `poker_solver` with a new output path
 
 ```bash
