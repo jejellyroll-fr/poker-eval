@@ -1,7 +1,7 @@
 """Optional tests for the SD-CFR research runtime."""
 
 import json
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tempfile
 import unittest
@@ -23,9 +23,9 @@ class HistoryTests(unittest.TestCase):
         script = Path(__file__).with_name("reproduce.py")
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            subprocess.run([sys.executable, str(script), "--iterations", "4", "--traversals", "5",
-                            "--batch-size", "2", "--hidden-size", "8", "--output", str(output)],
-                           check=True, capture_output=True, text=True)
+            command = [sys.executable, str(script), "--iterations", "4", "--traversals", "5",
+                       "--batch-size", "2", "--hidden-size", "8", "--output", str(output)]
+            subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
             report = json.loads((output / "report.json").read_text())
             self.assertTrue(report["checkpoint_policy_verified"])
             self.assertFalse(report["strategy_network_trained"])

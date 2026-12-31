@@ -160,7 +160,7 @@ def main():
     checkpoint = args.output / "history.pt"
     torch.save([[net.state_dict() for net in player] for player in history], checkpoint)
     # Restore only the checkpoint just written by this process.
-    saved = torch.load(checkpoint, map_location="cpu")
+    saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     restored = [[], []]
     for player in range(2):
         for state_dict in saved[player]:
