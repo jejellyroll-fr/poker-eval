@@ -78,6 +78,9 @@ int main(void)
     bounds[1].infoset = 21; bounds[1].reach = NAN;
     CHECK(pe_cfr_gadget_create(&game, &sub, NULL, &gadget, &wrapped) == PE_CFR_RESOLVE_EINVAL,
           "nonfinite reach rejected");
+    bounds[0].reach = 1e308; bounds[1].reach = 1e308;
+    CHECK(pe_cfr_gadget_create(&game, &sub, NULL, &gadget, &wrapped) == PE_CFR_RESOLVE_EINVAL,
+          "overflowing total reach rejected");
     pe_cfr_boundary_t unreachable = {99, 0, 0};
     sub.boundary = &unreachable; sub.boundary_count = 1;
     cfr_storage_t *resolved = cfr_storage_create();

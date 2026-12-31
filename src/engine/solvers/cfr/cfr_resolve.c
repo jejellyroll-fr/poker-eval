@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <errno.h>
@@ -714,11 +715,14 @@ int pe_cfr_gadget_create(cfr_game_t *game,
         return PE_CFR_RESOLVE_UNSUPPORTED;
     if (subgame->resolve_player < 0 || subgame->resolve_player >= game->num_players)
         return PE_CFR_RESOLVE_EINVAL;
+    double total_reach = 0.0;
     for (size_t i = 0; i < subgame->boundary_count; ++i)
     {
         const pe_cfr_boundary_t *b = &subgame->boundary[i];
-        if (!isfinite(b->reach) || b->reach < 0.0 || !isfinite(b->cfv))
+        if (!isfinite(b->reach) || b->reach < 0.0 || !isfinite(b->cfv) ||
+            b->reach > DBL_MAX - total_reach)
             return PE_CFR_RESOLVE_EINVAL;
+        total_reach += b->reach;
         for (size_t j = 0; j < i; ++j)
             if (subgame->boundary[j].infoset == b->infoset)
                 return PE_CFR_RESOLVE_EINVAL;
@@ -946,7 +950,7 @@ int pe_cfr_resolve_subgame(cfr_game_t *game,
     g_gadget_active = NULL;
     g_gadget_active_game = NULL;
 
-    if (r < 0.0)
+    if (!isfinite(r) || !isfinite(expl) || r < 0.0)
     {
         pe_cfr_gadget_destroy(gadget);
         return PE_CFR_RESOLVE_ETREE;
