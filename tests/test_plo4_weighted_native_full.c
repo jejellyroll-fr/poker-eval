@@ -413,6 +413,10 @@ static int average_strategy(const void *state_ptr,uint64_t k,uint16_t a,
                             pe_value_vec_t *out,void *user)
 {
     full_solve_store *s=user;(void)state_ptr;
+    if (!k || (k-1)/2500>=(uint64_t)used) return -1;
+    size_t index=(size_t)((k-1)/2500);
+    int actions=tree[index].actions;
+    if (actions<2 || actions>3 || a>=actions) return -1;
     pe_infoset_id_t id=s->ops->find(s->storage,k);
     uint8_t flags=0;
     const double *v=NULL;
@@ -423,9 +427,10 @@ static int average_strategy(const void *state_ptr,uint64_t k,uint16_t a,
         if (!v && (flags&PE_INFOSET_LOCKED)) return -1;
     }
     for (int h=0;h<4;++h) {
-        double mass=v?v[h]+v[4+h]:0.;
+        double mass=0.;
+        if (v) for (int action=0;action<actions;++action) mass+=v[action*4+h];
         if (!isfinite(mass) || mass<0) return -1;
-        out->v[h]=mass>0?v[a*4+h]/mass:.5;
+        out->v[h]=mass>0?v[a*4+h]/mass:1./actions;
         if (!isfinite(out->v[h]) || out->v[h]<0 || out->v[h]>1) return -1;
     }
     return 0;
@@ -462,13 +467,13 @@ static int response_visit(tree_node *n,int t,int r,full_solve_store *store,
         }
         return 0;
     }
-    double probs[2][4]={{0}},q[2][4][4];
+    double probs[3][4]={{0}},q[3][4][4];
     state st={n,t,r};
-    if (n->actor==1) for (int a=0;a<2;++a) {
+    if (n->actor==1) for (int a=0;a<n->actions;++a) {
         pe_value_vec_t out={probs[a],4};
         if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return -1;
     }
-    for (int a=0;a<2;++a) {
+    for (int a=0;a<n->actions;++a) {
         double next[4][4];
         for (int i=0;i<4;++i) for (int j=0;j<4;++j)
             next[i][j]=reach[i][j]*(n->actor==1?probs[a][j]:1.);
@@ -476,15 +481,19 @@ static int response_visit(tree_node *n,int t,int r,full_solve_store *store,
     }
     if (n->actor==0) {
         for (int i=0;i<4;++i) {
-            double advantage=0;
-            for (int j=0;j<4;++j) advantage+=reach[i][j]*(q[1][i][j]-q[0][i][j]);
-            int a=advantage>0?1:0;
+            double best=-INFINITY;
+            int a=0;
+            for (int candidate=0;candidate<n->actions;++candidate) {
+                double value=0.;
+                for (int j=0;j<4;++j) value+=reach[i][j]*q[candidate][i][j];
+                if (value>best) { best=value; a=candidate; }
+            }
             (*policy)[n-tree][t+1][r+1][i]=(unsigned char)a;
             for (int j=0;j<4;++j) result[i][j]=q[a][i][j];
         }
     } else {
         for (int i=0;i<4;++i) for (int j=0;j<4;++j)
-            result[i][j]=probs[0][j]*q[0][i][j]+probs[1][j]*q[1][i][j];
+            for (int a=0;a<n->actions;++a) result[i][j]+=probs[a][j]*q[a][i][j];
     }
     return 0;
 }
@@ -502,7 +511,7 @@ static double build_response(tree_node *root,full_solve_store *store,response_po
 }
 
 typedef struct {
-    double mass, value, action_mass[2], action_value[2];
+    double mass, value, action_mass[3], action_value[3];
 } street_stats;
 typedef struct {
     street_stats street[2][3];
@@ -528,8 +537,8 @@ static double replay_pair(tree_node *n,int t,int r,int i,int j,
         return value;
     }
     state st={n,t,r};
-    double probabilities[2][4],q[2],value=0;
-    for (int a=0;a<2;++a) {
+    double probabilities[3][4],q[3],value=0;
+    for (int a=0;a<n->actions;++a) {
         if (response && n->actor==0) {
             for (int h=0;h<4;++h)
                 probabilities[a][h]=(*response)[n-tree][t+1][r+1][h]==a?1.:0.;
@@ -538,7 +547,7 @@ static double replay_pair(tree_node *n,int t,int r,int i,int j,
             if (average_strategy(&st,key(&st,NULL),(uint16_t)a,&out,store)) return NAN;
         }
     }
-    for (int a=0;a<2;++a) {
+    for (int a=0;a<n->actions;++a) {
         double p=probabilities[a][n->actor?j:i];
         q[a]=replay_pair(n->child[a],t,r,i,j,store,stats,reach*p,response);
         value+=p*q[a];
@@ -546,7 +555,7 @@ static double replay_pair(tree_node *n,int t,int r,int i,int j,
     street_stats *row=&stats->street[n->actor][n->street];
     double sign=n->actor?-1.:1.;
     row->mass+=reach;row->value+=reach*sign*value;
-    for (int a=0;a<2;++a) {
+    for (int a=0;a<n->actions;++a) {
         row->action_mass[a]+=reach*probabilities[a][n->actor?j:i];
         row->action_value[a]+=reach*sign*q[a];
     }
@@ -593,6 +602,9 @@ static void print_replay_stats(const replay_stats *stats)
         printf("street player=%d street=%d reach=%.17g EV=%.17g action0=%.17g Q0=%.17g Q1=%.17g\n",
                p,street,row->mass,row->value/row->mass,row->action_mass[0]/row->mass,
                row->action_value[0]/row->mass,row->action_value[1]/row->mass);
+        if (raise_scope==2)
+            printf("street raise player=%d street=%d frequency=%.17g Q=%.17g\n",
+                   p,street,row->action_mass[2]/row->mass,row->action_value[2]/row->mass);
     }
     printf("target reach %.17g",stats->target_mass);
     for (int p=0;p<2;++p) {
@@ -618,11 +630,21 @@ static int install_target(full_solve_store *store)
     for (int k=0;k<used;++k) if (tree[k].target)
         for (int r=0;r<49;++r) if (r!=target_turn) {
             const state *st=get(&tree[k],target_turn,r);
-            pe_infoset_id_t id=store->ops->resolve(store->storage,key(st,NULL),2,4,PE_STREET_UNKNOWN);
+            int actions=tree[k].actions;
+            pe_infoset_id_t id=store->ops->resolve(store->storage,key(st,NULL),
+                                                  (uint16_t)actions,4,PE_STREET_UNKNOWN);
             double *v=id==PE_INFOSET_ID_INVALID?NULL:
                 store->ops->values(store->storage,id,PE_VALUES_LOCKED,NULL);
             if (!v) return -1;
-            target_policy(st,v);
+            if (actions==2) target_policy(st,v);
+            else if (actions==3) {
+                for (int h=0;h<4;++h) {
+                    int live=available(st,0,(pe_combo_id_t)h,NULL);
+                    v[h]=live?folds[h]-.1:1.;
+                    v[4+h]=live?1.-folds[h]:0.;
+                    v[8+h]=live?.1:0.;
+                }
+            } else return -1;
             if (store->ops->set_flags(store->storage,id,PE_INFOSET_LOCKED,0)) return -1;
         }
     return 0;
@@ -639,8 +661,8 @@ static int advance_full(pe_traversal_ctx_t *ctx,full_solve_store *store,
         pe_update_group_t group=batch->soa.groups[g];
         double *reg=store->ops->values(store->storage,group.infoset,PE_VALUES_REGRET,NULL);
         double *avg=store->ops->values(store->storage,group.infoset,PE_VALUES_AVERAGE,NULL);
-        if (!reg || !avg || group.actions!=2 || group.combos!=4) return -1;
-        for (int k=0;k<8;++k) {
+        if (!reg || !avg || group.actions<2 || group.actions>3 || group.combos!=4) return -1;
+        for (int k=0;k<group.actions*4;++k) {
             reg[k]=fmax(0.,reg[k]+batch->soa.deltas[group.offset+k]);
             avg[k]+=batch->soa.average_deltas[group.offset+k];
         }
@@ -815,6 +837,7 @@ done:
 /* Opt-in long solve. A finite iteration budget never implies convergence. */
 static int full_solve(pe_vector_game_t game,int locked,unsigned limit,unsigned interval)
 {
+    puts(raise_scope==2 ? "fixture native-plo4-full-raises/v1" : "fixture native-plo4-full/v1");
     full_solve_store store={pe_storage_ram_ops(),NULL};
     pe_traversal_ctx_t ctx={0};pe_update_batch_t batch={0};
     pe_best_response_vector_config_t config=pe_best_response_vector_config_default();
@@ -1110,6 +1133,7 @@ int main(int argc,char **argv)
 {
     if (argc==2 && !strcmp(argv[1],"--river-raise-smoke")) raise_scope=1;
     if (argc==2 && !strcmp(argv[1],"--all-street-raise-smoke")) raise_scope=2;
+    if (argc>1 && !strcmp(argv[1],"--solve-raises")) raise_scope=2;
     init_cards();
     for (int h=0;h<4;++h)
         CHECK(fabs(expected_delta[0][h]-expected_delta[1][h])>1e-8);
@@ -1125,14 +1149,14 @@ int main(int argc,char **argv)
     game.combo_available=available;game.chance_weight_denominator=denominator;
     game.combo_prior=prior;
     game.locked_action_legal=live_action_legal;
-    if (raise_scope) return raise_smoke(game);
+    if (argc==2 && raise_scope) return raise_smoke(game);
     if (argc==2 && !strcmp(argv[1],"--lifecycle")) return lifecycle(game);
     if (argc==2 && !strcmp(argv[1],"--response-check")) return response_check(game);
     if (argc==2 && !strcmp(argv[1],"--combo-legality")) return combo_legality(game);
     if (argc>1) {
-        if (argc!=5 || strcmp(argv[1],"--solve") ||
+        if (argc!=5 || (strcmp(argv[1],"--solve") && strcmp(argv[1],"--solve-raises")) ||
             (strcmp(argv[2],"A") && strcmp(argv[2],"B"))) {
-            fprintf(stderr,"usage: %s --solve A|B max_iterations measure_interval\n",argv[0]);
+            fprintf(stderr,"usage: %s --solve|--solve-raises A|B max_iterations measure_interval\n",argv[0]);
             return 1;
         }
         unsigned limit,interval;

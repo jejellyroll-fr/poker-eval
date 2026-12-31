@@ -67,6 +67,31 @@ cards without further decisions. The test checks raise updates on all three
 streets and the locked river policy during a full native flop iteration.
 Short all-in raises and further raises remain outside this abstraction.
 
+## Native bounded-raise A/B/C
+
+Use the same full public support and weighted ranges with one full pot raise
+per street when effective stacks permit. A is unrestricted. B fixes OOP on
+the target river after five checks and a pot bet on turn 2d. For live hands,
+the raise probability is 0.1, the fold probability is the original fold
+weight minus 0.1, and the call probability is the remainder. Blocked hands
+use the inert action-0 placeholder. C is a legal OOP response to B's frozen
+IP policy, independently replayed and checked against the native response.
+
+```sh
+./build/tests/test_plo4_weighted_native_full --solve-raises A 4000 500 > A.log
+./build/tests/test_plo4_weighted_native_full --solve-raises B 4000 500 > B.log
+python3 tests/plo4_weighted_raised_compare.py A.log B.log
+```
+
+Exit 0 requires both admissible gains at or below 0.05 BB at a measurement.
+Exit 2 means the iteration budget was exhausted or the comparison found an
+out-of-tolerance residual. Exit 1 indicates an invocation or evaluation
+failure. The report includes the unrestricted OOP gain, target reach, range
+drift and street-level values and action frequencies. Street action values
+are averaged over all visits to the player's street, with absent third actions
+contributing zero. The fixture digest includes the bounded raise rules and
+the three-action lock. Further raises and short all-in raises are excluded.
+
 This path does not certify other backends, unrestricted raise rights, periodic relocking
 or aggregate constraints.
 
