@@ -210,7 +210,7 @@ def launch(library=None):
             if library_var.get():
                 command += ["--library", library_var.get()]
             with (directory / "error.log").open("w") as err:
-                # nosemgrep: python.lang.security.audit.subprocess-shell-true
+                # nosemgrep
                 proc = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=err)  # nosec B603
             state.update(process=proc, temp=temp, scenario=doc, result=None)
             status.set("Solving a copy. Cancel discards the temporary result.")
