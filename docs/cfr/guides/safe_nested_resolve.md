@@ -44,3 +44,33 @@ The tests cover finite synthetic fixtures. A general offline CFR-D
 decomposition solver, off-tree action translation, checkpointed nested
 solving and bounded NLHE/PLO turn and river certification remain separate
 work. Do not infer safety for those cases from these tests.
+
+## Bounded PLO4 turn-root river replacement
+
+`research.cd_cfr.plo4_nested_boundary` uses the existing restricted
+flop/turn/river sequence-form game. It replaces P0's subtree at one public
+river history, preserving every policy outside that boundary. An outer
+replacement can be followed by a nested replacement using the resulting
+policy as its new blueprint.
+
+The LP uses local P0 realization flows. For each P1 hand, it enumerates all
+pure continuation plans and caps their counterfactual values at the maximum
+under the current blueprint. Prefix reach includes chance and P0's actions
+and excludes P1's own actions. Optional positive slack relaxes the cap and
+does not carry the zero-slack safety guarantee. The objective maximizes P0's
+value against the frozen P1 policy.
+
+The independent whole-game sequence-form BR checks the stitched strategy.
+Tests include an unsafe replacement that increases P1's whole-game BR,
+outer and nested replacements, invalid inputs and a matrix budget rejection.
+The numerical checks use a 1e-8 tolerance. The cap of 4,096 plans per hand
+and 64 MiB per dense matrix estimate limits this offline experiment. It does
+not cover LP solver overhead or total process memory.
+
+```sh
+python3 -m unittest research.cd_cfr.test_plo4_nested_boundary -v
+```
+
+This is a finite restricted game, not a full-deck turn certificate or a
+production CFR-D implementation. Checkpointed resume and off-tree action
+translation remain outside this experiment.
