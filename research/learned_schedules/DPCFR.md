@@ -56,12 +56,12 @@ time is censored. Peak RSS is for the entire process. A single run is not
 evidence of a stable speedup.
 
 The fixed PCFR+ comparator uses the same predictive updates and gamma 2.
-HS15/30 use the same game traversal and BR evaluator with nonpredictive
-discounted CFR updates, alpha 1.5, beta 0 and a decreasing gamma schedule.
-Historical pilot results below predate these corrected comparators and
-weighting and require rerunning before comparison. The native solver remains unchanged. This pilot does not
+The small-game pilot uses nonpredictive discounted updates for its HS15/30
+comparators. The historical PLO4 transfer uses predictive updates with
+decreasing gamma for those labels. The matched experiment below separates
+HS-PCFR+ from HS-DCFR explicitly. The native solver remains unchanged. This pilot does not
 establish native dynamic-gamma support, native parity, or a gain on PLO4.
-A matched PLO4 study and independent native validation remain necessary.
+Independent native validation remains necessary.
 
 ## Measured pilot
 
@@ -120,4 +120,41 @@ boards, ties on one and loses on two. Only the paired board reaches the
 0.001 target for the learned policy. There is no consistent advantage over
 the fixed and training-free comparators. No native promotion is justified.
 Full native PLO4 parity and time-to-target remain open.
+
+## Matched DDCFR and DPCFR+ evaluation
+
+The [matched report](results/plo4-matched-v1.json) compares frozen DDCFR,
+frozen DPCFR+, CFR+, PCFR+, DCFR, HS-PCFR+ 15/30 and HS-DCFR 15/30 on
+the same five restricted weighted river fixtures. Each player has eight
+hands. All modes share the tree, alternating updates and independent exact
+best-response oracle. The HS variants are training-free and explicitly
+separate predictive and nonpredictive updates. DDCFR uses the pinned upstream
+ES network with deterministic argmax actions and its chosen action duration;
+DPCFR+ holds its selected gamma for ten iterations. No policy is trained on
+these boards. Each first sample is replayed with quality checks.
+
+```sh
+git clone https://github.com/rpSebastian/DDCFR /tmp/DDCFR
+git -C /tmp/DDCFR checkout 0e4de9b3015640b3abceb431a9ff45cb18bbcd75
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -m unittest tests.test_plo4_matched_schedules tests.test_dpcfr_plo4_transfer -v
+python3 -m research.learned_schedules.plo4_matched --hands 8 --horizon 100 \
+  --repeats 3 --ddcfr-upstream /tmp/DDCFR --output /tmp/plo4-matched.json
+```
+
+Install the research dependencies from `requirements-dpcfr.txt` first. The
+upstream model digest is checked by the restricted loader. The report records
+the source and model digests, fixture identities, schedules, checkpoint curves,
+three rotated timing samples, process peak RSS and model sizes. Target is
+exploitability at most 0.5% of the pot, checked every ten iterations.
+Time-to-target includes setup and initial BR. Model loading and training are
+shown separately and included in the cost summaries where known. DPCFR+
+uses the recorded pilot training cost, amortized over five boards. The upstream
+DDCFR training cost is unavailable, so its training-inclusive costs are null.
+
+At iteration 100 DPCFR+ beats fixed PCFR+ on two of five boards. DDCFR
+beats fixed DCFR on four of five, but its median solver time to target is
+longer on all five. All modes reach the target on this restricted set.
+These results do not establish a repeatable net benefit. Keep both policies
+experimental. Full native ranges, action trees and parity remain unverified.
 
