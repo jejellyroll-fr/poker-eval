@@ -29,6 +29,10 @@ typedef struct {
        Set to zero for separate memory. UINT64_MAX means unknown. */
     uint64_t shared_bytes;
     int device_available, unified_memory;
+    /* Separate disk budget for the declared checkpoint bytes, including any
+       temporary copies the caller needs. 0 means unlimited. These bytes are
+       not charged to host memory. */
+    uint64_t checkpoint_budget_bytes;
 } pe_river_preflight_config_t;
 
 typedef struct {
