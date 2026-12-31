@@ -1,0 +1,208 @@
+{
+  "environment": {
+    "cpu": "Apple M5",
+    "fixture_dependencies": {
+      "research/cd_cfr/plo_river_campaign.py": "348cdec373bd585813a93093e561d5db98279a548bdd87ff814eb1f9fdd5b2bf",
+      "research/sequence_form/plo_reference.py": "d9bad0374f86a5e347711dc27a91d9945ac87be79cd1be6bf88c1a90404587ba"
+    },
+    "fixture_sha256": "156f7684291bac8edb7b7f53fbe9eedae15008d618798f660f12516897c3dda1",
+    "fixture_sources": {
+      "calibration.py": "683dff54a0516761be5db6ff238e3928296a5aab098330b76ffe4e2de0fc77b2",
+      "collect_fixtures.py": "ed9152708c0dbd0eb8747b8dcfb31fce3110698ca0a57a06db2d533905c7db72",
+      "game_adapter.py": "9d9c716a03ccf614845f20cfaf083d905e83a6aba04dfcad7881335fb9d6b397"
+    },
+    "os": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.15",
+    "source_files": {
+      "benchmarks/protocol/v1/examples/kuhn-track-a.json": "b1c5f893d4619ec8654e26a7dc594d16cadb0b6d6317ca729009cbf800589fb3",
+      "benchmarks/protocol/v1/run.py": "2351b6d6e037ab85f5f09cd8d830c7e3eda98de26803a3cff7b692357b22238d",
+      "benchmarks/protocol/v1/validate.py": "d9ed539bc8e3d34d5191d4ad8131c15dccd526363b301cb90cca8a2b51d8809c",
+      "research/cd_cfr/kuhn_campaign.py": "7314b98f8c489ae105f47d83625ea5cbc4083ad23053854c6c924dff93fb82c9",
+      "research/fixtures/kuhn_poker_v1.json": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+      "research/rlcd/collect.py": "735f60b90dc8c60991276cc16058b80ec4e7f541a5929a5d4ef5e42a2d53d4c7",
+      "research/rlcd/guard.py": "4ae7c4464dbf369ab60e84227bb94f3ec012226ca9c348e3a673e6784eaf2b63",
+      "research/rlcd/kuhn_adapter.py": "77d0b32517849d3f9e9ed47f03830695350b63e2f56c46578cf6df40ba487a0b",
+      "research/rlcd/verify_kuhn.py": "6aa816b8fcbaf40de6ee30254ece1eb286106ce3e4f436ade7855d6d1d9270f6"
+    },
+    "threads": 1
+  },
+  "environment_sha256": "0ca582262f4e56c6adf1737e42e1946502103ae90efaefd41090f49c1b67eaf7",
+  "fixture": "leduc",
+  "horizon": {
+    "kind": "traversal_wall_seconds",
+    "label": "at least 10% lower verified exploitability vs CFR",
+    "seconds": 1.0
+  },
+  "observation": {
+    "feature_schema": "pe-cars-numeric/v1",
+    "features": {
+      "information_sets": 936,
+      "memory_budget_bytes": 1073741824,
+      "players": 2,
+      "traversal_seconds": 1.0
+    },
+    "schema": "pe-rlcd-observation/v2",
+    "snapshot_sha256": "8395cd70a6c6523ff364b1d15c07f4aea45397e3c71e2cc37f66f455b8f8d16e"
+  },
+  "order_seed": 20261130,
+  "pairs": [
+    {
+      "label": {
+        "baseline_exploitability": 1.4713245596865683,
+        "candidate_exploitability": 1.0111540725260255,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 0
+    },
+    {
+      "label": {
+        "baseline_exploitability": 1.4713245596865683,
+        "candidate_exploitability": 1.1951131391231191,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 1
+    },
+    {
+      "label": {
+        "baseline_exploitability": 1.3046625366898728,
+        "candidate_exploitability": 1.6096550821219533,
+        "status": "observed",
+        "success": false
+      },
+      "repeat": 2
+    }
+  ],
+  "records": [
+    {
+      "action": "cfr_plus",
+      "exploitability": 1.0111540725260255,
+      "iterations": 7,
+      "order": 0,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "edbce1c4322a2041a2696f7c38f87c96304efde16e886998b6e14ad1cb5b40e5",
+      "resources": {
+        "disk_bytes": 48717,
+        "peak_memory_bytes": 75268096,
+        "solve_seconds": 1.1020958749868441,
+        "solver_process_seconds": 2.064100834017154,
+        "verification_seconds": 0.7182563749956898,
+        "wall_seconds": 2.7823572090128437
+      },
+      "status": "verified",
+      "strategy_sha256": "907982a4edaeecfe8c8786f5131ea82e5fe2fade869d8cc54de49e1631055f15",
+      "target_reached": false,
+      "verification_sha256": "2c4d3d85775fc9d48135b80b8a5030e8e2586eed85c8bf04aae47b5b0fd03479"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 1.4713245596865683,
+      "iterations": 5,
+      "order": 1,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "ba8edfd0de2fbff0285e8ddaee98a256fb3dfd6194ae9ecd7b6ac34a1ef460f6",
+      "resources": {
+        "disk_bytes": 42651,
+        "peak_memory_bytes": 75153408,
+        "solve_seconds": 1.034919625002658,
+        "solver_process_seconds": 2.055850000004284,
+        "verification_seconds": 1.0386599579942413,
+        "wall_seconds": 3.0945099579985254
+      },
+      "status": "verified",
+      "strategy_sha256": "4839331a8332d4f060f19bc2f1c3f4e15a0d5cafc5aa0647c34183ce3db08614",
+      "target_reached": false,
+      "verification_sha256": "8913a09794ae6afa5be013e2a8e415c91ce79cb3531fe738dcb035fc94e6228b"
+    },
+    {
+      "action": "cfr_plus",
+      "exploitability": 1.1951131391231191,
+      "iterations": 6,
+      "order": 0,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "513f800e050e0ce972233756c634e611077d554835bf4c238ede98f73c913275",
+      "resources": {
+        "disk_bytes": 47627,
+        "peak_memory_bytes": 75399168,
+        "solve_seconds": 1.136656790971756,
+        "solver_process_seconds": 1.8486057499831077,
+        "verification_seconds": 0.4483249170007184,
+        "wall_seconds": 2.296930666983826
+      },
+      "status": "verified",
+      "strategy_sha256": "f3b74c894c3e86b4eaf0f3c3886958a534ba03e19c0215f0805b2df91fb8d0da",
+      "target_reached": false,
+      "verification_sha256": "ccc06fedfbe49a85d22111ad019bd3cd4aafbba79b32970a495d0b58cd7a76de"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 1.4713245596865683,
+      "iterations": 5,
+      "order": 1,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "07011e0a5eb266ee98ef646600d632a4d07d5df84a7190ef44d61b07759b5a21",
+      "resources": {
+        "disk_bytes": 42651,
+        "peak_memory_bytes": 75841536,
+        "solve_seconds": 1.1531495419912972,
+        "solver_process_seconds": 2.3160315830027685,
+        "verification_seconds": 0.6021417920128442,
+        "wall_seconds": 2.9181733750156127
+      },
+      "status": "verified",
+      "strategy_sha256": "4839331a8332d4f060f19bc2f1c3f4e15a0d5cafc5aa0647c34183ce3db08614",
+      "target_reached": false,
+      "verification_sha256": "8913a09794ae6afa5be013e2a8e415c91ce79cb3531fe738dcb035fc94e6228b"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 1.3046625366898728,
+      "iterations": 6,
+      "order": 0,
+      "repeat": 2,
+      "replay_matches": true,
+      "report_sha256": "118cfde46af1b4bd212c5812ad9d1086f4bc976c71553f8cf2a367a870d2e757",
+      "resources": {
+        "disk_bytes": 44793,
+        "peak_memory_bytes": 75300864,
+        "solve_seconds": 1.040380374994129,
+        "solver_process_seconds": 1.7608506669930648,
+        "verification_seconds": 0.6087298750062473,
+        "wall_seconds": 2.369580541999312
+      },
+      "status": "verified",
+      "strategy_sha256": "7e43d2cbca6f56c0abbd189f218680e8d0916d8af2f0b1739c561873fb93c8c4",
+      "target_reached": false,
+      "verification_sha256": "0b7553daf1773cfdecf00f74a3a7ac4c34d2320046afcb5562c1ab6a25cfd00d"
+    },
+    {
+      "action": "cfr_plus",
+      "exploitability": 1.6096550821219533,
+      "iterations": 4,
+      "order": 1,
+      "repeat": 2,
+      "replay_matches": true,
+      "report_sha256": "a5165e78d1d5fa28274234d2c81f5a77ce34aa2113f9793ca550dfb2a7907405",
+      "resources": {
+        "disk_bytes": 43161,
+        "peak_memory_bytes": 76234752,
+        "solve_seconds": 1.1873459999915212,
+        "solver_process_seconds": 1.817487333988538,
+        "verification_seconds": 0.44672454200917855,
+        "wall_seconds": 2.2642118759977166
+      },
+      "status": "verified",
+      "strategy_sha256": "87eb158c6a027ecbddbaab5b4cea13fa39fa0db7d6001ebab548c55d9124a330",
+      "target_reached": false,
+      "verification_sha256": "34a72c8f21dfcc4623798b821ee0765d6c459fbade08173200967016dfecebe3"
+    }
+  ],
+  "schema": "pe-cars-fixture-corpus/v1",
+  "source_commit": "ea1c38b454b0ecd58e4468190163eeab60a0584f",
+  "source_tree_clean": true
+}

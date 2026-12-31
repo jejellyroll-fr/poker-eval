@@ -1,0 +1,58 @@
+{
+  "command": [
+    "/tmp/poker-415-venv/bin/python",
+    "/private/tmp/poker-p2-415-calibration/research/rlcd/game_adapter.py",
+    "solve",
+    "--fixture",
+    "plo4",
+    "--algorithm",
+    "cfr_plus",
+    "--seconds",
+    "1.0",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}"
+  ],
+  "conditions": {
+    "environment_sha256": "4dc9074676689e48fbb7284a913201d1dcac56c9835aa6e176d21da102d51385",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit"
+    },
+    "precision": "f64",
+    "seed": 20261130,
+    "temperature": "cold",
+    "threads": 1
+  },
+  "game_manifest": "/private/tmp/poker-p2-415-calibration/research/rlcd/fixtures/plo4-game.json",
+  "run_id": "cars-plo4-0-cfr_plus",
+  "schema": "pe-benchmark-command/v1",
+  "solver": {
+    "algorithm": "cfr_plus",
+    "commit": "ea1c38b454b0ecd58e4468190163eeab60a0584f",
+    "name": "cfr_plus",
+    "parameters": {
+      "traversal_seconds": 1.0
+    },
+    "version": "cars-fixture-v1"
+  },
+  "solver_output": "solver-output.json",
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact": "strategy.json",
+  "timeout_seconds": 60,
+  "verifier_command": [
+    "/tmp/poker-415-venv/bin/python",
+    "/private/tmp/poker-p2-415-calibration/research/rlcd/game_adapter.py",
+    "verify",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}",
+    "--output",
+    "{verifier_output}"
+  ],
+  "verifier_output": "verification.json"
+}

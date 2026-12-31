@@ -1,0 +1,197 @@
+{
+  "environment": {
+    "cpu": "Apple M5",
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3",
+    "source_files": {
+      "benchmarks/protocol/v1/examples/kuhn-track-a.json": "b1c5f893d4619ec8654e26a7dc594d16cadb0b6d6317ca729009cbf800589fb3",
+      "benchmarks/protocol/v1/run.py": "2351b6d6e037ab85f5f09cd8d830c7e3eda98de26803a3cff7b692357b22238d",
+      "benchmarks/protocol/v1/validate.py": "d9ed539bc8e3d34d5191d4ad8131c15dccd526363b301cb90cca8a2b51d8809c",
+      "research/cd_cfr/kuhn_campaign.py": "7314b98f8c489ae105f47d83625ea5cbc4083ad23053854c6c924dff93fb82c9",
+      "research/fixtures/kuhn_poker_v1.json": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+      "research/rlcd/collect.py": "735f60b90dc8c60991276cc16058b80ec4e7f541a5929a5d4ef5e42a2d53d4c7",
+      "research/rlcd/guard.py": "4ae7c4464dbf369ab60e84227bb94f3ec012226ca9c348e3a673e6784eaf2b63",
+      "research/rlcd/kuhn_adapter.py": "77d0b32517849d3f9e9ed47f03830695350b63e2f56c46578cf6df40ba487a0b",
+      "research/rlcd/verify_kuhn.py": "6aa816b8fcbaf40de6ee30254ece1eb286106ce3e4f436ade7855d6d1d9270f6"
+    },
+    "threads": 1
+  },
+  "environment_sha256": "5b98efa79f45a9b8a3835e4174165013f5886d5cd46d15a0cdb67a226f470258",
+  "horizon": {
+    "kind": "traversal_wall_seconds",
+    "label": "at least 10% lower verified exploitability vs CFR",
+    "seconds": 0.5
+  },
+  "observation": {
+    "feature_schema": "pe-rlcd-kuhn-features/v1",
+    "features": {
+      "information_sets": 12,
+      "memory_budget_bytes": 1073741824,
+      "players": 2,
+      "traversal_seconds": 0.5
+    },
+    "schema": "pe-rlcd-observation/v1",
+    "snapshot_sha256": "3a96ab81455953eae7d47b9bcbd90baec1efc1581976b900aab45d87f075bdb7"
+  },
+  "order_seed": 20261130,
+  "pairs": [
+    {
+      "label": {
+        "baseline_exploitability": 0.004750290331899719,
+        "candidate_exploitability": 0.0020280840490821996,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 0
+    },
+    {
+      "label": {
+        "baseline_exploitability": 0.004622754083702297,
+        "candidate_exploitability": 0.002166798673879008,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 1
+    },
+    {
+      "label": {
+        "baseline_exploitability": 0.004828858645223681,
+        "candidate_exploitability": 0.0021745905129384423,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 2
+    }
+  ],
+  "records": [
+    {
+      "action": "cfr_plus",
+      "exploitability": 0.0020280840490821996,
+      "iterations": 2024,
+      "order": 0,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "ffcbb07cdeeccd454e6abbcdf3e80bb0678b46aca66c0cb10a5dc02ad3b5711e",
+      "resources": {
+        "disk_bytes": 843,
+        "peak_memory_bytes": 23298048,
+        "solve_seconds": 0.5000210419821087,
+        "solver_process_seconds": 0.5462925829924643,
+        "verification_seconds": 0.028441208007279783,
+        "wall_seconds": 0.5747337909997441
+      },
+      "status": "verified",
+      "strategy_sha256": "cea64c0242e45ab819154d3d1677f5f470840a865051ca770a0b63d1e4b3b10c",
+      "target_reached": true,
+      "verification_sha256": "a7b7b6207dd576f679c3dff705128382fcc21a366111f3906caf5df2a4b23bfa"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 0.004750290331899719,
+      "iterations": 2327,
+      "order": 1,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "bfaab9f61e5f6f23df60ef0b0d08826b0700dc30fb76db3b813a147053141906",
+      "resources": {
+        "disk_bytes": 842,
+        "peak_memory_bytes": 23232512,
+        "solve_seconds": 0.500025875022402,
+        "solver_process_seconds": 0.546676583995577,
+        "verification_seconds": 0.03027487499639392,
+        "wall_seconds": 0.5769514589919709
+      },
+      "status": "verified",
+      "strategy_sha256": "2966507bbb9348e7cf5a6dfa6e4ff1304a811d0b9e4276156808c7abde1eaab7",
+      "target_reached": true,
+      "verification_sha256": "e1c550ed3b0f45ed98c5d4506410362552f9d0086cebe42e792675bacbb0d918"
+    },
+    {
+      "action": "cfr_plus",
+      "exploitability": 0.002166798673879008,
+      "iterations": 2101,
+      "order": 0,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "172561105021b1a6f58436c2c055799251e75828b7df6154e29f4f8966f1c5a4",
+      "resources": {
+        "disk_bytes": 841,
+        "peak_memory_bytes": 23166976,
+        "solve_seconds": 0.5000329169852193,
+        "solver_process_seconds": 0.5446723339846358,
+        "verification_seconds": 0.02869775000726804,
+        "wall_seconds": 0.5733700839919038
+      },
+      "status": "verified",
+      "strategy_sha256": "9636d07b452fc5dc1438a673c8f350e74f093a862ab2b65118e12f3ee75b17cb",
+      "target_reached": true,
+      "verification_sha256": "04906ccda884fe05f1b6ef3641bce2f08979f06fbff43868e3f78652f1cac6f5"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 0.004622754083702297,
+      "iterations": 2499,
+      "order": 1,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "ecad38feac75135a76e8d3a2318b0ea53c5ccbcb4a75ff99d5e3fc429ab257db",
+      "resources": {
+        "disk_bytes": 845,
+        "peak_memory_bytes": 23150592,
+        "solve_seconds": 0.5000798749970272,
+        "solver_process_seconds": 0.5418273749819491,
+        "verification_seconds": 0.025902084016706795,
+        "wall_seconds": 0.5677294589986559
+      },
+      "status": "verified",
+      "strategy_sha256": "87244c222e556948db39a9645e71b29da0cfa38328ab8bdb6135b8294dd5c456",
+      "target_reached": true,
+      "verification_sha256": "e8badbd6601189fc76d065f85cb363a766993b1650b883f4ec3d75d02a72ef48"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 0.004828858645223681,
+      "iterations": 2369,
+      "order": 0,
+      "repeat": 2,
+      "replay_matches": true,
+      "report_sha256": "45ed4404a06680d1d753754d75bbeca4c481775cbe7acf5a8701da8fd21cc8c5",
+      "resources": {
+        "disk_bytes": 842,
+        "peak_memory_bytes": 23085056,
+        "solve_seconds": 0.5000749169848859,
+        "solver_process_seconds": 0.5435863339807838,
+        "verification_seconds": 0.028476541017880663,
+        "wall_seconds": 0.5720628749986645
+      },
+      "status": "verified",
+      "strategy_sha256": "13df4343c48f76fce4738120f4bd5d6a18fea91b6833be36b7f1363790322841",
+      "target_reached": true,
+      "verification_sha256": "7970072dbdf8516a9d477d10f0eb1a321db55e178bd62d8e811faf82e55bd448"
+    },
+    {
+      "action": "cfr_plus",
+      "exploitability": 0.0021745905129384423,
+      "iterations": 2183,
+      "order": 1,
+      "repeat": 2,
+      "replay_matches": true,
+      "report_sha256": "4136537377533abec5d093d9f0e67e8c6d9686b557509a1b257d3fd4091978f1",
+      "resources": {
+        "disk_bytes": 844,
+        "peak_memory_bytes": 23265280,
+        "solve_seconds": 0.5003232910239603,
+        "solver_process_seconds": 0.5429755420191213,
+        "verification_seconds": 0.028183541988255456,
+        "wall_seconds": 0.5711590840073768
+      },
+      "status": "verified",
+      "strategy_sha256": "c1d09a0b6efa0b3ca602edf35fde07f887eed5962074576ad047994002053b2d",
+      "target_reached": true,
+      "verification_sha256": "6e2294e6145e3c9d2079fe63d190ce216683a28927a5568c4de2be174dd34ba8"
+    }
+  ],
+  "schema": "pe-rlcd-kuhn-corpus/v1",
+  "source_commit": "e0bfd0f99cd7c710d28775baf1134057ba958ad6",
+  "source_tree_clean": true
+}
