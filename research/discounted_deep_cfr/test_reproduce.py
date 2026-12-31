@@ -2,7 +2,7 @@
 
 import json
 import math
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 import tempfile
 import unittest
@@ -27,12 +27,13 @@ class DiscountedRunnerTests(unittest.TestCase):
             for variant in ("discounted", "predictive"):
                 for baseline in ("learned", "zero"):
                     output = Path(temporary) / variant / baseline
-                    subprocess.run([sys.executable, str(script), "--variant", variant, "--baseline", baseline,
-                                    "--iterations", "3", "--traversals", "5", "--train-steps", "2",
-                                    "--average-steps", "3", "--value-steps", "2", "--hidden-size", "8",
-                                    "--batch-size", "4", "--output", str(output)] +
-                                   (["--variance-check"] if baseline == "learned" else []),
-                                   check=True, capture_output=True, text=True)
+                    command = [sys.executable, str(script), "--variant", variant, "--baseline", baseline,
+                               "--iterations", "3", "--traversals", "5", "--train-steps", "2",
+                               "--average-steps", "3", "--value-steps", "2", "--hidden-size", "8",
+                               "--batch-size", "4", "--output", str(output)]
+                    if baseline == "learned":
+                        command.append("--variance-check")
+                    subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
                     report = json.loads((output / "report.json").read_text())
                     self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])

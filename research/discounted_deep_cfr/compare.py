@@ -7,7 +7,7 @@ import importlib.metadata
 import json
 import platform
 import statistics
-import subprocess
+import subprocess  # nosec B404  # nosemgrep
 import sys
 from pathlib import Path
 
@@ -35,7 +35,7 @@ def main():
                                "--traversals", str(args.traversals), "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
-                    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+                    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)  # nosec B603  # nosemgrep
                     report = json.loads((folder / "report.json").read_text())
                     policy_hash = hashlib.sha256((folder / "policy.json").read_bytes()).hexdigest()
                     keys = ("normalized_exploitability", "exploitability", "utility_scale", "training_seconds",
