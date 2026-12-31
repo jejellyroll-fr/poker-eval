@@ -14,10 +14,10 @@ import numpy as np
 import torch
 from torch import nn
 from open_spiel.python import policy
-from open_spiel.python.algorithms import exploitability
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from research.common.fixture import load_game
+from research.common.chance_cache import CachedChanceGame, exact_exploitability
+from research.sequence_form.fixture import load_sequence_form_game as load_game
 from research.discounted_deep_cfr.kernels import (
     bootstrap_target, predictive_strategy, regret_match, strategy_loss_weight,
 )
@@ -96,7 +96,8 @@ class FrozenPolicy(policy.Policy):
 def run(game, args):
     rng = np.random.default_rng(args.seed)
     regret_fallback = getattr(args, "regret_fallback", "uniform")
-    histories, states = index_histories(game, args.max_nodes)
+    tree = CachedChanceGame(game)
+    histories, states = index_histories(tree, args.max_nodes)
     size = game.information_state_tensor_size()
     actions = game.num_distinct_actions()
     utility_scale = max(abs(game.min_utility()), abs(game.max_utility()))
@@ -146,7 +147,7 @@ def run(game, args):
         for player in range(2):
             samples = []
             for _ in range(args.traversals):
-                traverse(game.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
+                traverse(tree.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
                          histories, samples, store_strategy, value_buffer, iteration, utility_scale)
             targets = []
             for tensor, legal, observed in samples:
@@ -197,7 +198,7 @@ def run(game, args):
         for player in range(2):
             variance[str(player)] = {}
             for name, baseline in (("zero", zero_q), ("learned", learned_q)):
-                mean, spread = estimator_moments(game.new_initial_state(), player, args.epsilon,
+                mean, spread = estimator_moments(tree.new_initial_state(), player, args.epsilon,
                                                  strategy, baseline, histories, utility_scale)
                 variance[str(player)][name] = {"mean": mean, "variance": spread}
     variance_seconds = time.perf_counter() - started
@@ -221,6 +222,9 @@ def run(game, args):
             opt_a[player].zero_grad()
             loss.backward()
             opt_a[player].step()
+    average_training_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    forward_seconds = 0.0
     rows = {}
     for state in states:
         player = state.current_player()
@@ -228,18 +232,23 @@ def run(game, args):
         if key in rows:
             continue
         legal = state.legal_actions(player)
-        logits = torch.tensor(predict(average[player], state.information_state_tensor(player), legal))
+        tensor = state.information_state_tensor(player)
+        forward_started = time.perf_counter()
+        logits = torch.tensor(predict(average[player], tensor, legal))
+        forward_seconds += time.perf_counter() - forward_started
         rows[key] = dict(zip(legal, torch.softmax(logits, dim=0).tolist()))
-    average_seconds = time.perf_counter() - started
+    export_seconds = time.perf_counter() - started
     started = time.perf_counter()
-    quality = float(exploitability.exploitability(game, FrozenPolicy(game, rows)))
+    quality = exact_exploitability(game, FrozenPolicy(game, rows))
     br_seconds = time.perf_counter() - started
     models = {"cumulative": [n.state_dict() for n in cumulative],
               "instant": [n.state_dict() for n in instant], "average": [n.state_dict() for n in average],
               "history_value": value.state_dict(), "history_keys": [list(s.history()) for s in states]}
     report = {"algorithm": "deep_pdcfr_plus" if args.variant == "predictive" else "deep_dcfr_plus",
               "variance_reduction": args.baseline == "learned",
-              "training_seconds": training, "average_and_export_seconds": average_seconds,
+              "training_seconds": training, "average_and_export_seconds": average_training_seconds + export_seconds,
+              "average_training_seconds": average_training_seconds, "policy_export_seconds": export_seconds,
+              "policy_forward_seconds": forward_seconds,
               "exact_br_seconds": br_seconds, "exploitability": quality, "losses": losses,
               "utility_scale": utility_scale, "normalized_exploitability": quality / utility_scale,
               "root_estimator_moments": variance,
