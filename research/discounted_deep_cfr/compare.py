@@ -12,18 +12,31 @@ import sys
 from pathlib import Path
 
 
+def open_spiel_identity():
+    import pyspiel
+
+    try:
+        version = importlib.metadata.version("open_spiel")
+    except importlib.metadata.PackageNotFoundError:
+        version = None
+    binary = Path(pyspiel.__file__)
+    return {"version": version, "module_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--iterations", type=int, default=10)
     parser.add_argument("--traversals", type=int, default=20)
+    parser.add_argument("--alpha", type=float, default=2.0, help="shared discount exponent for both variants")
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     games = ["kuhn_poker", "leduc_poker", "liars_dice(numdice=1,dice_sides=3,players=2)"]
     results = []
     environment = {"platform": platform.platform(), "python": platform.python_version(),
-                   "torch": importlib.metadata.version("torch")}
+                   "torch": importlib.metadata.version("torch"),
+                   "open_spiel": open_spiel_identity()}
     runner = Path(__file__).with_name("reproduce.py")
     for game_index, game in enumerate(games):
         for variant in ("discounted", "predictive"):
@@ -32,7 +45,8 @@ def main():
                     folder = args.output / f"game-{game_index}-{variant}-{baseline}-{seed}"
                     command = [sys.executable, str(runner), "--game", game, "--variant", variant,
                                "--baseline", baseline, "--iterations", str(args.iterations),
-                               "--traversals", str(args.traversals), "--seed", str(seed), "--output", str(folder)]
+                               "--traversals", str(args.traversals), "--alpha", str(args.alpha),
+                               "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
                     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)  # nosec B603  # nosemgrep
@@ -45,7 +59,7 @@ def main():
                                     "policy_sha256": policy_hash, **{k: report[k] for k in keys}})
                     (args.output / "summary.json").write_text(json.dumps({
                         "iterations": args.iterations, "traversals": args.traversals,
-                        "seeds": args.seeds, "environment": environment, "runs": results},
+                        "seeds": args.seeds, "alpha": args.alpha, "environment": environment, "runs": results},
                         indent=2, sort_keys=True) + "\n")
     for game in games:
         for variant in ("discounted", "predictive"):
