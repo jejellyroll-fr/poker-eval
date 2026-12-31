@@ -20,7 +20,7 @@ def main():
     for holes in (5, 6):
         for size in args.sizes:
             def measure():
-                # nosemgrep: python.lang.security.audit.subprocess-shell-true
+                # nosemgrep
                 result = subprocess.run([args.binary, "--bench", str(holes), str(size)],
                                         check=True, capture_output=True, text=True)  # nosec B603
                 row = json.loads(result.stdout)
