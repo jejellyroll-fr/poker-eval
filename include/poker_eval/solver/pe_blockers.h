@@ -87,6 +87,39 @@ pe_solver_status_t pe_blockers_compatible_sum_pairwise(const mask_t *hero_masks,
                                                        mask_t dead,
                                                        double *out);
 
+/** Upper bound for the opt-in wide-hand subset table (four to six cards).
+ * Returns BUDGET_EXCEEDED if the supported table capacity would be exceeded.
+ */
+pe_solver_status_t pe_blockers_wide_workspace_bytes(size_t opp_n,
+                                                     unsigned hole_cards,
+                                                     size_t *out_bytes);
+
+typedef struct {
+    size_t workspace_bytes;
+    size_t pairwise_rows;
+    /** Process CPU seconds, including allocation in build. */
+    double build_cpu_seconds;
+    double query_cpu_seconds;
+} pe_blockers_wide_stats_t;
+
+/** Compatible opponent reach using a sparse subset index. Supports HU hands
+ * of four to six cards. Each call accepts one action's nonnegative reach.
+ * The table is bounded by max_workspace_bytes. Near cancellation, individual
+ * results are recomputed by direct legal-pair enumeration. The caller may use
+ * the pairwise API when the table does not fit. Optional stats measure CPU
+ * time for construction and queries separately. No solver path selects this
+ * implementation automatically.
+ */
+pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
+                                                  size_t hero_n,
+                                                  const mask_t *opp_masks,
+                                                  const double *opp_reach,
+                                                  size_t opp_n,
+                                                  mask_t dead,
+                                                  size_t max_workspace_bytes,
+                                                  double *out,
+                                                  pe_blockers_wide_stats_t *stats);
+
 /**
  * Fold payoff for the remaining player, per hero combo.
  *
