@@ -231,18 +231,26 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
     native_receipts = {}
     if native_bindings is not None:
-        from .native_projection import verify_native_ranges, verify_native_river_projection
+        from .native_projection import (prepare_native_river_projection,
+                                        verify_prepared_native_river_projection,
+                                        verify_native_ranges)
         if set(native_bindings) != set(projections):
             raise ValueError("native bindings must cover exactly the projected states")
+        prepared = {}
         for state, binding in native_bindings.items():
-            native_receipts[state] = verify_native_river_projection(
-                binding.manifest, flop, projections[state], binding.seats,
-                manifest_digest=binding.manifest_digest)
+            key = (id(binding.manifest), binding.manifest_digest)
+            if key not in prepared:
+                prepared[key] = prepare_native_river_projection(
+                    binding.manifest, binding.manifest_digest)
+            native_receipts[state] = verify_prepared_native_river_projection(
+                prepared[key], flop, projections[state], binding.seats)
+            # Range weights can vary without changing the betting tree.
+            del native_receipts[state]["manifest_digest"]
             if (binding.ranges is None) != (binding.combo_indices is None):
                 raise ValueError("native ranges and combo indices must be supplied together")
             if binding.ranges is not None:
                 native_receipts[state]["ranges"] = verify_native_ranges(
-                    binding.manifest, projections[state], binding.seats,
+                    prepared[key][0], projections[state], binding.seats,
                     binding.ranges, binding.combo_indices)
     decisions = []
     # Ordered histories are shared by many runouts. Walk the port once per
