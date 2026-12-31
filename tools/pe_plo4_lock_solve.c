@@ -87,6 +87,7 @@ int main(int argc, char **argv)
     pe_plo4_cert_spec_t spec = {0};
     pe_plo4_cert_solve_result_t result;
     pe_plo4_cert_result_t measured;
+    pe_solver_status_t status;
     pe_solver_config_t config = pe_solver_config_default();
     pe_plo4_cert_range_lock_t locks[4];
     export_t output = {0};
