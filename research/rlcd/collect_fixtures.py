@@ -10,9 +10,9 @@ import subprocess  # nosec B404
 import sys
 
 from .collect import ROOT, HERE, PROTOCOL, canonical_hash, digest, identity, write_json, label_pair
+from .fixture_registry import FIXTURES, validate_manifest
 
-FIXTURES = ("leduc", "plo4")
-SOURCE = ("game_adapter.py", "collect_fixtures.py", "calibration.py")
+SOURCE = ("game_adapter.py", "collect_fixtures.py", "calibration.py", "fixture_registry.py")
 
 
 def collect(output, fixture, seconds, repeats, seed, cpu, memory):
@@ -33,6 +33,7 @@ def collect(output, fixture, seconds, repeats, seed, cpu, memory):
         (ROOT / "research/cd_cfr/plo_river_campaign.py", ROOT / "research/sequence_form/plo_reference.py")}
     env["fixture_sha256"] = digest(HERE / "fixtures" / (fixture + ".json"))
     manifest = HERE / "fixtures" / (fixture + "-game.json")
+    validate_manifest(manifest, fixture)
     count = 936 if fixture == "leduc" else 16
     obs = {"schema": "pe-rlcd-observation/v2", "feature_schema": "pe-cars-numeric/v1",
            "features": {"players": 2, "information_sets": count, "traversal_seconds": seconds,

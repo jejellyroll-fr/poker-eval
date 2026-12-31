@@ -1,0 +1,92 @@
+{
+  "generator": "research.cd_cfr.plo_river_campaign.fixture",
+  "hands": 4,
+  "identity": {
+    "bet": "72",
+    "board": [
+      "Qh",
+      "Jh",
+      "Th",
+      "9c",
+      "8d"
+    ],
+    "pot": "72",
+    "ranges": [
+      [
+        [
+          "2c",
+          "2d",
+          "4s",
+          "Jd"
+        ],
+        [
+          "2s",
+          "5h",
+          "9d",
+          "Kc"
+        ],
+        [
+          "5c",
+          "Kc",
+          "Ks",
+          "Qd"
+        ],
+        [
+          "8s",
+          "9h",
+          "Kd",
+          "Qc"
+        ]
+      ],
+      [
+        [
+          "2c",
+          "2d",
+          "5c",
+          "Ac"
+        ],
+        [
+          "2d",
+          "3d",
+          "9s",
+          "Jd"
+        ],
+        [
+          "3c",
+          "7h",
+          "9h",
+          "Ts"
+        ],
+        [
+          "3s",
+          "5s",
+          "7s",
+          "Ks"
+        ]
+      ]
+    ],
+    "tree": "check-bet-fold-call-v1",
+    "weights": [
+      [
+        3,
+        2,
+        1,
+        3
+      ],
+      [
+        1,
+        3,
+        2,
+        3
+      ]
+    ]
+  },
+  "spot": {
+    "bet_size": 72.0,
+    "board": "QhJhTh9c8d",
+    "id": "qj_wet",
+    "note": "four to a straight, three hearts on board",
+    "pot": 72.0,
+    "stack": 90.0
+  }
+}

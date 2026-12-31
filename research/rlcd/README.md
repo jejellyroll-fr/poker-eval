@@ -126,6 +126,15 @@ Both use fresh solves and a fixed traversal-time horizon. The PLO4 CFR+ variant
 uses simultaneous updates with clipping and linear averaging. It is not a
 claim of parity with the native solver.
 
+The PLO4 registry includes the certified K9 river and four additional boards
+from the time-to-target spot list. Each fixture pins its generated weighted
+private ranges and protocol manifest by SHA-256. These five bounded games
+provide distinct board groups for splitting, with suit-isomorphic boards kept
+together. They do not establish coverage of full PLO4. Available names are
+`plo4`, `plo4_a7_dry`, `plo4_qj_wet`, `plo4_77_paired` and
+`plo4_t9_coordinated`. Assign entire board groups to splits before collection.
+If training or calibration lacks either outcome, the trainer refuses to fit.
+
 Use Python 3.11 and the optional pinned dependencies in
 `research/rlcd/requirements-calibration.txt`. LightGBM may also require the
 platform OpenMP runtime. Collect into new directories outside the checkout
@@ -135,6 +144,8 @@ from a clean commit, for example
 python3 -m research.rlcd.collect_fixtures --fixture leduc --output /tmp/cars-leduc \
   --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
 python3 -m research.rlcd.collect_fixtures --fixture plo4 --output /tmp/cars-plo4 \
+  --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
+python3 -m research.rlcd.collect_fixtures --fixture plo4_a7_dry --output /tmp/cars-a7 \
   --seconds 1 --repeats 3 --cpu-model "YOUR CPU MODEL"
 python3 -m unittest research.rlcd.test_calibration -v
 ```

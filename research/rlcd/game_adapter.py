@@ -9,19 +9,13 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from research.rlcd.fixture_registry import FIXTURES, PLO_FIXTURES, validate_manifest
 
 
 def fixture_spec(name):
-    if name not in ("leduc", "plo4"):
+    if name not in FIXTURES:
         raise ValueError("unsupported fixture")
     return json.loads((HERE / "fixtures" / (name + ".json")).read_text())
-
-
-def validate_manifest(path, fixture):
-    expected = {"leduc": "12386bea14227932b79a626897b4e0339873c5c77b31ac90e7f3669c19240e71",
-                "plo4": "4b7dfcaa26531ee0b8e5ce41ba0232a9857cfe44d85d3384c8ee6820d766eade"}
-    if fixture not in expected or hashlib.sha256(path.read_bytes()).hexdigest() != expected[fixture]:
-        raise ValueError("fixture manifest identity mismatch")
 
 
 def leduc_game():
@@ -53,7 +47,7 @@ def solve(name, action, seconds, replay=None):
         elapsed = time.perf_counter()-tick
         artifact = {"fixture": name, "infosets_sha256": identity,
                     "probabilities": solver.average_policy().action_probability_array.tolist()}
-    elif name == "plo4":
+    elif name in PLO_FIXTURES:
         from research.cd_cfr.plo_river_campaign import fixture, traversal
         spec = fixture_spec(name)
         game = fixture(spec["spot"], hands=spec["hands"])
@@ -104,7 +98,7 @@ def verify(artifact):
             raise ValueError("illegal Leduc action")
         policy.action_probability_array[:] = matrix
         return float(exploitability.exploitability(game, policy))
-    if name == "plo4":
+    if name in PLO_FIXTURES:
         from research.cd_cfr.plo_river_campaign import fixture, exact_gap
         spec = fixture_spec(name)
         game = fixture(spec["spot"], hands=spec["hands"])
@@ -121,7 +115,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("solve", "verify"))
     parser.add_argument("--game-manifest", type=Path, required=True)
-    parser.add_argument("--fixture", choices=("leduc", "plo4"))
+    parser.add_argument("--fixture", choices=FIXTURES)
     parser.add_argument("--algorithm", choices=("cfr", "cfr_plus"))
     parser.add_argument("--seconds", type=float)
     parser.add_argument("--replay-iterations", type=int)
