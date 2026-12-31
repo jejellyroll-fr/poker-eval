@@ -16,6 +16,23 @@ The method follows [Steinberger 2019](https://arxiv.org/abs/1901.07621), particu
 
 This is a research baseline for #353. It does not establish convergence, held-out generalization or PLO performance. Checkpoint history contains network weights and needs the reported architecture to reconstruct the models.
 
+## Weighted NLHE fixture
+
+For `universal_poker`, build OpenSpiel 1.2 with ACPC using the local research
+dependencies. The stock Docker image does not include this native build.
+
+```sh
+PYTHON_EXECUTABLE="$(command -v python3)" sh research/sequence_form/build_open_spiel_acpc.sh /tmp/open-spiel-acpc
+PYTHONPATH=/tmp/open-spiel-acpc/python python3 research/sd_cfr/reproduce.py \
+  --fixture research/sequence_form/fixtures/weighted_nlhe_river_v1.json \
+  --iterations 3 --traversals 2 --train-steps 1 --batch-size 2 --hidden-size 16 \
+  --output /tmp/sd-cfr-nlhe
+```
+
+Traversal and export cache positive chance outcomes by history. Exact evaluation
+uses Python best responses over the positive-mass tree. The river smoke run
+checks the checkpoint and export only. It does not measure held-out performance.
+
 ## Local Kuhn smoke comparison
 
 On Apple M5 arm64 with OpenSpiel 1.2, PyTorch 2.7.1 and NumPy 1.26.4, the command above produced the following results. The pinned Docker runtime was not available for this local test.

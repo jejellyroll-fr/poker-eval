@@ -13,11 +13,11 @@ from pathlib import Path
 import numpy as np
 import torch
 from open_spiel.python import policy
-from open_spiel.python.algorithms import exploitability
 from open_spiel.python.pytorch import deep_cfr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from research.common.fixture import load_game
+from research.sequence_form.fixture import load_sequence_form_game as load_game
+from research.common.chance_cache import CachedChanceState, PositiveChanceCache, exact_exploitability
 
 
 def regret_policy(network, tensor, legal):
@@ -68,7 +68,7 @@ def freeze_average(game, networks, max_nodes):
         raise ValueError("both players need the same nonzero history length")
     rows, reaches, strategies = {}, {}, {}
     initial = np.ones(len(weights), dtype=np.float64)
-    stack = [(game.new_initial_state(), (initial, initial))]
+    stack = [(CachedChanceState(game.new_initial_state(), PositiveChanceCache()), (initial, initial))]
     nodes = 0
     while stack:
         state, reach = stack.pop()
@@ -78,7 +78,8 @@ def freeze_average(game, networks, max_nodes):
         if state.is_terminal():
             continue
         if state.is_chance_node():
-            stack.extend((state.child(action), reach) for action, _ in state.chance_outcomes())
+            stack.extend((state.child(action), reach) for action, probability in state.chance_outcomes()
+                         if probability > 0)
             continue
         player = state.current_player()
         legal = state.legal_actions(player)
@@ -108,6 +109,7 @@ def train(game, args):
         batch_size_advantage=args.batch_size, advantage_network_train_steps=args.train_steps,
     )
     solver._strategy_memories = DiscardStrategySamples()
+    solver._root_node = CachedChanceState(solver._root_node, PositiveChanceCache())
     history = [[], []]
     losses = [[], []]
     for _ in range(args.iterations):
@@ -154,7 +156,7 @@ def main():
     rows, nodes = freeze_average(game, history, args.max_nodes)
     freeze_seconds = time.perf_counter() - started
     started = time.perf_counter()
-    value = float(exploitability.exploitability(game, FrozenPolicy(game, rows)))
+    value = exact_exploitability(game, FrozenPolicy(game, rows))
     br_seconds = time.perf_counter() - started
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoint = args.output / "history.pt"
