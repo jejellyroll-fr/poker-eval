@@ -82,3 +82,36 @@ uses sparse moments for a particular compatibility sum. It does not claim
 a new general convolution algorithm or an efficient dense 52-card transform.
 Square-free polynomial multiplication also eliminates overlapping cards,
 but its intermediate support can grow with the number of disjoint unions.
+
+## Counterfactual betting feedback
+
+`feedback.py` extends the bounded operator to a three-player river tree.
+Players can check or make one fixed bet, and each other player can fold or
+call. All begin with one unit invested. There are no raises, side pots or
+high/low splits. Folded cards still block other hands.
+
+For each public decision and private hand, the counterfactual action value
+sums terminal utility over legal joint deals and all other players' action
+probabilities. The acting player's earlier actions and the forced action are
+excluded. Any later decisions by that player follow the supplied policy.
+The joint prior is normalized once over compatible triples. Regret is the
+action value minus the policy-weighted value. The sparse operator omits the
+hero prior in its per-hand output, so the feedback layer applies it explicitly.
+
+The exhaustive reference enumerates legal private triples and complete
+terminal paths. Tests compare counterfactual reach, action values, regrets
+and synchronous regret-matching policies across iterations. The tests include
+asymmetric weights, ties, collisions, zero support and folding. Run
+
+```sh
+python3 -m unittest research.dsas.test_operator research.dsas.test_feedback -v
+```
+
+This is an offline traversal control. It does not enable a multiway solver
+shortcut or imply a two-player equilibrium guarantee. The sparse benchmark
+still fails its speed gate, so production integration remains disabled.
+
+Feedback converts float inputs to exact binary rational values and normalizes
+action mixes after validation. This avoids underflow of joint support and
+overflow in regret normalization. The default work limit bounds the number
+of hero/leaf sparse calls. Float input tolerance is 1e-12 before normalization.
