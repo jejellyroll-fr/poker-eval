@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Bounded neural discounted CFR experiment for small zero-sum games."""
+
+import argparse
+import collections
+import json
+import random
+import resource
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+from open_spiel.python import policy
+from open_spiel.python.algorithms import exploitability
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.common.fixture import load_game
+from research.discounted_deep_cfr.kernels import (
+    bootstrap_target, predictive_strategy, regret_match, strategy_loss_weight,
+)
+from research.discounted_deep_cfr.traversal import estimator_moments, index_histories, traverse
+
+
+def mlp(inputs, hidden, outputs, zero=False):
+    network = nn.Sequential(nn.Linear(inputs, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
+                            nn.ReLU(), nn.Linear(hidden, outputs))
+    if zero:
+        nn.init.zeros_(network[-1].weight)
+        nn.init.zeros_(network[-1].bias)
+    return network
+
+
+class HistoryValue(nn.Module):
+    def __init__(self, histories, hidden, actions):
+        super().__init__()
+        self.embedding = nn.Embedding(histories, hidden)
+        self.head = mlp(hidden, hidden, actions, zero=True)
+
+    def forward(self, history):
+        return self.head(self.embedding(history))
+
+
+class Reservoir:
+    def __init__(self, capacity, rng):
+        self.capacity, self.rng = capacity, rng
+        self.samples, self.seen = [], 0
+
+    def add(self, item):
+        self.seen += 1
+        if len(self.samples) < self.capacity:
+            self.samples.append(item)
+        else:
+            index = int(self.rng.integers(self.seen))
+            if index < self.capacity:
+                self.samples[index] = item
+
+
+def masked_batch(samples, actions):
+    states = torch.tensor(np.asarray([s[0] for s in samples]), dtype=torch.float32)
+    mask = torch.zeros((len(samples), actions), dtype=torch.bool)
+    targets = torch.zeros((len(samples), actions))
+    for row, (_, legal, values) in enumerate(samples):
+        mask[row, legal] = True
+        targets[row, legal] = torch.tensor(values, dtype=torch.float32)
+    return states, mask, targets
+
+
+def fit_vectors(network, optimizer, samples, actions, steps, batch, rng):
+    if not samples:
+        return None
+    last = None
+    for _ in range(steps):
+        chosen = [samples[int(i)] for i in rng.integers(len(samples), size=min(batch, len(samples)))]
+        states, mask, target = masked_batch(chosen, actions)
+        loss = ((network(states) - target).square() * mask).sum() / mask.sum()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        last = float(loss.detach())
+    return last
+
+
+class FrozenPolicy(policy.Policy):
+    def __init__(self, game, rows):
+        super().__init__(game, [0, 1])
+        self.rows = rows
+
+    def action_probabilities(self, state, player_id=None):
+        player = state.current_player() if player_id is None else player_id
+        return self.rows[player, state.information_state_string(player)]
+
+
+def run(game, args):
+    rng = np.random.default_rng(args.seed)
+    histories, states = index_histories(game, args.max_nodes)
+    size = game.information_state_tensor_size()
+    actions = game.num_distinct_actions()
+    utility_scale = max(abs(game.min_utility()), abs(game.max_utility()))
+    if utility_scale <= 0:
+        raise ValueError("game must have nonzero utility bounds")
+    cumulative = [mlp(size, args.hidden_size, actions, zero=True) for _ in range(2)]
+    instant = [mlp(size, args.hidden_size, actions, zero=True) for _ in range(2)]
+    average = [mlp(size, args.hidden_size, actions) for _ in range(2)]
+    value = HistoryValue(len(states), args.hidden_size, actions)
+    optim = lambda net: torch.optim.Adam(net.parameters(), lr=args.learning_rate)
+    opt_r, opt_i, opt_a = [[optim(net) for net in group] for group in (cumulative, instant, average)]
+    opt_q = optim(value)
+    strategy_buffer = Reservoir(args.capacity, rng)
+    value_buffer = collections.deque(maxlen=args.capacity)
+    policy_iteration = [1, 1]
+    losses = []
+
+    def predict(net, tensor, legal):
+        with torch.no_grad():
+            return net(torch.tensor([tensor], dtype=torch.float32))[0, legal].tolist()
+
+    def strategy(state, player):
+        legal = state.legal_actions(player)
+        tensor = state.information_state_tensor(player)
+        previous = predict(cumulative[player], tensor, legal)
+        if args.variant == "predictive":
+            predicted = predict(instant[player], tensor, legal)
+            return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha)
+        return regret_match(previous)
+
+    def store_strategy(t, player, tensor, legal, sigma, importance):
+        strategy_buffer.add((t, player, tensor, legal, sigma, importance))
+
+    started = time.perf_counter()
+    for iteration in range(1, args.iterations + 1):
+        q_cache = {}
+
+        def baseline(history, legal):
+            if args.baseline == "zero":
+                return [0.0] * len(legal)
+            if history not in q_cache:
+                with torch.no_grad():
+                    q_cache[history] = value(torch.tensor([history]))[0].tolist()
+            return [q_cache[history][action] for action in legal]
+
+        iteration_losses = []
+        for player in range(2):
+            samples = []
+            for _ in range(args.traversals):
+                traverse(game.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
+                         histories, samples, store_strategy, value_buffer, iteration, utility_scale)
+            targets = []
+            for tensor, legal, observed in samples:
+                old = predict(cumulative[player], tensor, legal)
+                targets.append((tensor, legal, bootstrap_target(old, observed, iteration, args.alpha)))
+            loss_r = fit_vectors(cumulative[player], opt_r[player], targets, actions,
+                                 args.train_steps, args.batch_size, rng)
+            loss_i = None
+            if args.variant == "predictive":
+                loss_i = fit_vectors(instant[player], opt_i[player], samples, actions,
+                                     args.train_steps, args.batch_size, rng)
+            policy_iteration[player] = iteration + 1
+            iteration_losses.append([loss_r, loss_i, len(samples)])
+        # Off-policy history-value targets use the frozen pre-update Q estimates.
+        q_targets = []
+        if args.baseline == "learned":
+            for history, action, next_id, terminal in value_buffer:
+                if next_id is None:
+                    target = terminal
+                else:
+                    state = states[next_id]
+                    legal = state.legal_actions()
+                    target = sum(p * q for p, q in zip(strategy(state, state.current_player()), baseline(next_id, legal)))
+                q_targets.append((history, action, target))
+        for _ in range(args.value_steps):
+            if not q_targets:
+                break
+            batch = [q_targets[int(i)] for i in rng.integers(len(q_targets), size=min(args.batch_size, len(q_targets)))]
+            ids, acts, target = zip(*batch)
+            q = value(torch.tensor(ids))[torch.arange(len(batch)), torch.tensor(acts)]
+            loss = (q - torch.tensor(target, dtype=torch.float32)).square().mean()
+            opt_q.zero_grad()
+            loss.backward()
+            opt_q.step()
+        losses.append(iteration_losses)
+
+    training = time.perf_counter() - started
+    started = time.perf_counter()
+    variance = None
+    if args.variance_check:
+        with torch.no_grad():
+            q_values = value(torch.arange(len(states))).tolist()
+        def learned_q(history, legal):
+            return [q_values[history][action] for action in legal]
+        def zero_q(history, legal):
+            return [0.0] * len(legal)
+        variance = {}
+        for player in range(2):
+            variance[str(player)] = {}
+            for name, baseline in (("zero", zero_q), ("learned", learned_q)):
+                mean, spread = estimator_moments(game.new_initial_state(), player, args.epsilon,
+                                                 strategy, baseline, histories, utility_scale)
+                variance[str(player)][name] = {"mean": mean, "variance": spread}
+    variance_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    for player in range(2):
+        samples = [s for s in strategy_buffer.samples if s[1] == player]
+        if not samples:
+            raise ValueError(f"no average-strategy samples for player {player}")
+        for _ in range(args.average_steps):
+            if not samples:
+                break
+            batch = [samples[int(i)] for i in rng.integers(len(samples), size=min(args.batch_size, len(samples)))]
+            vectors = [(tensor, legal, sigma) for _, _, tensor, legal, sigma, _ in batch]
+            inputs, mask, target = masked_batch(vectors, actions)
+            weights = torch.tensor([strategy_loss_weight(s[0], args.iterations, args.gamma) * s[5] for s in batch])
+            if not torch.isfinite(weights).all():
+                raise ValueError("non-finite strategy importance weight")
+            logits = average[player](inputs).masked_fill(~mask, -1e9)
+            probs = torch.softmax(logits, dim=1)
+            loss = (weights * (probs - target).square().sum(dim=1)).mean()
+            opt_a[player].zero_grad()
+            loss.backward()
+            opt_a[player].step()
+    rows = {}
+    for state in states:
+        player = state.current_player()
+        key = (player, state.information_state_string(player))
+        if key in rows:
+            continue
+        legal = state.legal_actions(player)
+        logits = torch.tensor(predict(average[player], state.information_state_tensor(player), legal))
+        rows[key] = dict(zip(legal, torch.softmax(logits, dim=0).tolist()))
+    average_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    quality = float(exploitability.exploitability(game, FrozenPolicy(game, rows)))
+    br_seconds = time.perf_counter() - started
+    models = {"cumulative": [n.state_dict() for n in cumulative],
+              "instant": [n.state_dict() for n in instant], "average": [n.state_dict() for n in average],
+              "history_value": value.state_dict(), "history_keys": [list(s.history()) for s in states]}
+    report = {"algorithm": "deep_pdcfr_plus" if args.variant == "predictive" else "deep_dcfr_plus",
+              "variance_reduction": args.baseline == "learned",
+              "training_seconds": training, "average_and_export_seconds": average_seconds,
+              "exact_br_seconds": br_seconds, "exploitability": quality, "losses": losses,
+              "utility_scale": utility_scale, "normalized_exploitability": quality / utility_scale,
+              "root_estimator_moments": variance,
+              "variance_check_seconds": variance_seconds,
+              "strategy_sampling_correction": "inverse_traverser_prefix_reach",
+              "history_count": len(states), "strategy_samples_seen": strategy_buffer.seen,
+              "strategy_samples_retained": len(strategy_buffer.samples), "value_samples_retained": len(value_buffer),
+              "peak_rss_native": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+              "peak_rss_unit": "bytes" if sys.platform == "darwin" else "KiB"}
+    return report, rows, models
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant", choices=("discounted", "predictive"), required=True)
+    parser.add_argument("--baseline", choices=("learned", "zero"), default="learned")
+    parser.add_argument("--variance-check", action="store_true", help="enumerate root estimator moments")
+    parser.add_argument("--game")
+    parser.add_argument("--fixture")
+    parser.add_argument("--iterations", type=int, default=20)
+    parser.add_argument("--traversals", type=int, default=20)
+    parser.add_argument("--train-steps", type=int, default=5)
+    parser.add_argument("--value-steps", type=int, default=5)
+    parser.add_argument("--average-steps", type=int, default=100)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--capacity", type=int, default=10000)
+    parser.add_argument("--hidden-size", type=int, default=64)
+    parser.add_argument("--learning-rate", type=float, default=0.001)
+    parser.add_argument("--epsilon", type=float, default=0.2)
+    parser.add_argument("--alpha", type=float)
+    parser.add_argument("--gamma", type=float, default=2.0)
+    parser.add_argument("--max-nodes", type=int, default=200000)
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.variance_check and args.baseline == "zero":
+        parser.error("--variance-check requires a learned baseline")
+    if args.alpha is None:
+        args.alpha = 2.3 if args.variant == "predictive" else 2.0
+    if min(args.iterations, args.traversals, args.train_steps, args.value_steps, args.average_steps,
+           args.batch_size, args.capacity, args.hidden_size, args.max_nodes) <= 0:
+        parser.error("budgets must be positive")
+    if not (0 < args.epsilon <= 1 and np.isfinite(args.alpha) and args.alpha > 0 and
+            np.isfinite(args.gamma) and args.gamma >= 0 and np.isfinite(args.learning_rate) and
+            args.learning_rate > 0):
+        parser.error("invalid exploration, discount or learning rate")
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    torch.set_num_threads(1)
+    game, fixture = load_game(args.game, args.fixture)
+    if not game.get_type().provides_information_state_tensor:
+        parser.error("game must provide information-state tensors")
+    report, rows, models = run(game, args)
+    args.output.mkdir(parents=True, exist_ok=True)
+    checkpoint = args.output / "models.pt"
+    torch.save(models, checkpoint)
+    restored = torch.load(checkpoint, map_location="cpu", weights_only=True)
+    if restored["history_keys"] != models["history_keys"]:
+        raise ValueError("history index checkpoint mismatch")
+    for group in ("cumulative", "instant", "average"):
+        for original, loaded in zip(models[group], restored[group]):
+            if any(not torch.equal(original[key], loaded[key]) for key in original):
+                raise ValueError("checkpoint tensor mismatch")
+    if any(not torch.equal(models["history_value"][key], restored["history_value"][key])
+           for key in models["history_value"]):
+        raise ValueError("history value checkpoint mismatch")
+    exported = [{"player": p, "information_state": info,
+                 "actions": [{"action": a, "probability": v} for a, v in rows[p, info].items()]}
+                for p, info in sorted(rows)]
+    (args.output / "policy.json").write_text(json.dumps(exported, indent=2) + "\n")
+    report.update({"reference": "Xu et al. arXiv:2511.08174v1", "fixture": fixture,
+                   "game": game.get_type().short_name, "torch_version": torch.__version__, "device": "cpu",
+                   "config": {k: v for k, v in vars(args).items() if k != "output"},
+                   "checkpoint_bytes": checkpoint.stat().st_size, "optimizer": "adam",
+                   "checkpoint_resume_training": False, "checkpoint_verified": True})
+    (args.output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({key: value for key, value in report.items() if key != "losses"}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
