@@ -120,6 +120,28 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
                                                   double *out,
                                                   pe_blockers_wide_stats_t *stats);
 
+/** Borrowed heads-up ranges for a vector game's combo_mass callback.
+ * Both ranges have combo_count entries. The caller owns the masks and context
+ * for the lifetime of the game. A game with its own user context can forward
+ * to pe_blockers_hu_combo_mass with this structure from a wrapper callback.
+ */
+typedef struct {
+    const mask_t *masks[2];
+    size_t combo_count;
+    size_t max_workspace_bytes;
+    /* Return zero and set dead to the cards unavailable in this state. */
+    int (*dead_cards)(const void *state, mask_t *dead, void *user);
+    void *dead_user;
+} pe_blockers_hu_mass_t;
+
+/** Opt-in pe_vector_game_t.combo_mass callback for HU 4–6 card ranges.
+ * Returns zero on success and -1 on invalid input or resource failure.
+ * Budget failures propagate to the solver. Callers may explicitly select a
+ * different callback when pairwise evaluation is appropriate.
+ */
+int pe_blockers_hu_combo_mass(const void *state, const pe_reach_vec_t *reach,
+                              uint8_t player, pe_value_vec_t *out_mass, void *user);
+
 /**
  * Fold payoff for the remaining player, per hero combo.
  *

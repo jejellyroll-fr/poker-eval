@@ -25,6 +25,28 @@
 
 #define PE_DECK 52
 
+int pe_blockers_hu_combo_mass(const void *state, const pe_reach_vec_t *reach,
+                              uint8_t player, pe_value_vec_t *out_mass, void *user)
+{
+    const pe_blockers_hu_mass_t *context = (const pe_blockers_hu_mass_t *)user;
+    mask_t dead;
+    uint8_t opponent;
+
+    if (!context || !reach || !out_mass || !context->dead_cards || player > 1u ||
+        !context->combo_count || !context->masks[0] || !context->masks[1] ||
+        !out_mass->v || !reach[0].v || !reach[1].v ||
+        out_mass->n != context->combo_count ||
+        reach[0].n != context->combo_count || reach[1].n != context->combo_count ||
+        context->dead_cards(state, &dead, context->dead_user) != 0)
+        return -1;
+    opponent = (uint8_t)(1u - player);
+    return pe_blockers_compatible_sum_wide(
+               context->masks[player], context->combo_count,
+               context->masks[opponent], reach[opponent].v, context->combo_count,
+               dead, context->max_workspace_bytes, out_mass->v, NULL) == PE_SOLVER_OK
+               ? 0 : -1;
+}
+
 /* Neumaier accumulation, same reasoning as pe_vec_sum. */
 typedef struct { double sum; double c; } pe_acc_t;
 
