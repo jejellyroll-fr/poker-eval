@@ -23,7 +23,11 @@ static int capture(const pe_plo4_cert_average_strategy_row_t *row, void *user)
     out->seen |= 1u << k;
     out->width[k] = row->combo_count;
     for (size_t c = 0; c < row->combo_count; ++c) {
-        if (!row->combo_present[c]) return -1;
+        /* A zero-reach hand still has a valid exported fallback policy. */
+        double p = row->action_probabilities[c];
+        double q = row->action_probabilities[row->combo_count + c];
+        if (!isfinite(p) || !isfinite(q) || p < 0. || q < 0. ||
+            p > 1. || q > 1. || fabs(p + q - 1.) > 1e-9) return -1;
         for (size_t a = 0; a < 2; ++a)
             out->values[k][a][c] = row->action_probabilities[a * row->combo_count + c];
     }
@@ -89,6 +93,7 @@ int main(int argc, char **argv)
     unsigned long long board, iterations, key;
     double probabilities[4][2 * MAX_COMBOS], stack;
     char *entry;
+    pe_solver_status_t status;
     size_t lock_count = 0;
     unsigned seen = 0;
     if (argc < 11 || argc > 17 || (argc - 9) % 2 || integer(argv[1], &board) ||
@@ -131,7 +136,7 @@ int main(int argc, char **argv)
     config.exploitability_interval = iterations;
     config.execution.big_blind = spec.big_blind;
     config.br_mode = PE_BR_EXACT;
-    pe_solver_status_t status = !lock_count
+    status = !lock_count
         ? pe_plo4_cert_solve_export(&spec, &config, capture, &output, &result)
         : pe_plo4_cert_solve_locked_combos(&spec, &config, locks, lock_count, capture, &output, &result);
     if (status != PE_SOLVER_OK || output.seen != 15u) {

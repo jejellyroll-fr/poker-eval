@@ -74,6 +74,17 @@ class NativeBridgeTests(unittest.TestCase):
                             b["body"]["native"]["rows"][1]["action0"])
 
     @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native bridge executable not supplied")
+    def test_pure_bet_allows_zero_reach_policy_export(self):
+        c = config(os.environ["PE_PLO4_LOCK_SOLVE"])
+        baseline = native.run(c)
+        for mix in ([0., .5], [0., 0.]):
+            with self.subTest(mix=mix):
+                result = native.resolve(c, baseline, native.scenario(c, baseline, 0, mix))
+                rows = result["body"]["native"]["rows"]
+                self.assertEqual(rows[0]["action0"], mix)
+                self.assertEqual(len(rows[1]["action0"]), 2)
+
+    @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native bridge executable not supplied")
     def test_multiple_native_locks(self):
         c = config(os.environ["PE_PLO4_LOCK_SOLVE"])
         baseline = native.run(c)
