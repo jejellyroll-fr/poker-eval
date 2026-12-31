@@ -1,0 +1,66 @@
+# Counterexample-guided card refinement on Kuhn poker
+
+Issue #359 starts with a bounded, offline experiment. It merges the two
+lowest cards for each player, keeping the betting tree unchanged. A card
+has the same bucket at all of a player's histories. This preserves the
+player's earlier information in this game. The mapping must cover every
+original information set and use the lowest member card as its bucket ID.
+
+## Procedure
+
+Solve the abstract game with synchronous CFR, lift the policy, and enumerate
+pure best responses in the original game. Report the restricted abstract
+NashConv separately. For witness selection, use the two original-game best
+responses and a uniform profile. At each information set, compute action
+values weighted by opponent and chance reach, then divide by that reach.
+Zero-reach entries are excluded. Compare the action vectors for cards in the
+same bucket at the same history. The largest observed difference selects
+the next card split. This score is a heuristic and gives no error bound.
+
+Split the selected card at all histories for that player and restart
+regret state. Each frozen candidate has its mapping, game identity, policy
+and original-game certificate recorded. Retain the candidate with the
+lowest original NashConv for rollback. A refinement can worsen the
+original-game policy, so the latest candidate is not automatically best.
+No accumulated regret is transferred across mappings.
+
+The separate blocker test constructs two equal-equity hands that block
+different opponents. Their frozen call probabilities give an action-value
+difference of 0.8. The Kuhn experiment itself has no Omaha card blockers.
+
+## Measurements
+
+Run from the repository root
+
+```bash
+python3 -m unittest research.cgar.test_kuhn
+python3 -m research.cgar.kuhn --rounds 300 > snapshots.json
+python3 -m research.cgar.benchmark > paired_results.json
+```
+
+[Paired results](paired_results.json) use five rotated runs, a target original
+NashConv of 0.03 and 300 CFR rounds per candidate. Bet size 1 is the
+development case. Sizes 0.5 and 2 are held out. Time to target includes
+earlier solves, witness generation and original-game certification. Peak
+traced Python memory is measured separately over the entire run. The
+uniform baseline starts with one bucket per card. The random baseline
+uses a fixed seed and the same possible splits.
+
+| Bet | Witness time to target | Uniform time to target | Witness peak | Uniform peak |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 487 ms | 211 ms | 436 KiB | 385 KiB |
+| 0.5 | 310 ms | 113 ms | 436 KiB | 385 KiB |
+| 2 | 78 ms | 64 ms | 436 KiB | 385 KiB |
+
+The 20% time or memory gate fails on the held-out cases. Do not promote the
+selector. The fixed coarse baseline reaches the target for bet 2 but misses
+it for the other cases. Results are small-game Python measurements and do
+not establish PLO4 performance. Independent PLO4 witness tests, action
+abstraction and justified warm starts remain open.
+
+## Prior work
+
+[Abstraction Pathologies in Extensive Games](https://www.cs.cmu.edu/~kwaugh/publications/aamas09.pdf)
+shows why refinement need not improve the lifted strategy. The experiment
+uses exhaustive best responses for evaluation and a separate rational Kuhn
+oracle in tests. It does not claim a new general refinement guarantee.
