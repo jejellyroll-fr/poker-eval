@@ -114,7 +114,7 @@ double cfr_chance_weight(cfr_game_t *game, uint64_t state_key, int outcome,
     if (!game || !game->get_chance_weight)
         return 1.0;
     double w = game->get_chance_weight(game, state_key, outcome, user_data);
-    if (!(w > 0.0))
+    if (!pe_finite_double(w) || !(w > 0.0))
         return 0.0;
     return w;
 }
@@ -157,6 +157,7 @@ void cfr_walk_ctx_init(cfr_walk_ctx_t *walk)
     walk->node_count = 0;
     walk->use_flow_focus = 0;
     walk->flow_pow = 1.0;
+    walk->strategy_cache = NULL;
     walk->telemetry = pe_telemetry_stderr();
 }
 
@@ -511,8 +512,21 @@ double cfr_solve(
                iteration, exactly once — R_t = R_(t-1) * d(t) + r_t. Doing it
                here rather than inside the recursion is the whole correction. */
             cfr_storage_scale_regrets(storage, algo.regret_discount(&algo, it));
+            /* A shared infoset must use one strategy throughout the walk.
+               Otherwise later chance histories see earlier regret updates. */
+            if (game->is_chance)
+            {
+                walk.strategy_cache = cfr_storage_create_strategy_cache();
+                if (!walk.strategy_cache)
+                {
+                    free(scratch);
+                    return -1.0;
+                }
+            }
             cfr_traverse_recursive(game, storage, config, &algo, root_key, reach, num_players, it, util, NULL,
-                                   scratch, depth_limit, &walk);
+                                   scratch, depth_limit, 1.0, &walk);
+            cfr_storage_destroy(walk.strategy_cache);
+            walk.strategy_cache = NULL;
         }
 
         if (walk.utility_failed) {

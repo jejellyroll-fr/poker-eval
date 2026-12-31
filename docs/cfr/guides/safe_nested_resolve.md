@@ -23,10 +23,11 @@ supplied positive reaches as direct chance weights. Duplicate or nonfinite
 boundary entries are rejected. A resolve with no positive boundary reach is
 rejected. Zero-reach entries do not participate in the chance fan.
 
-The general scalar CFR traversal has separate chance-reach handling for
-regret and averaging that requires further validation for shared information
-sets with nonuniform chance. The weighted-boundary test covers the CFV walk
-and gadget distribution, not a general convergence guarantee for that case.
+The scalar traversal carries normalized chance reach into regret and average
+updates. It freezes the strategy at each information set for the duration
+of a chance-containing walk, so shared histories use the same policy.
+Zero-weight outcomes are skipped. The shared-information-set regression checks
+two iterations with unequal weights in both outcome orders.
 
 ## Independent checks
 
@@ -35,6 +36,8 @@ two-player full game. It compares a blueprint, a deliberately unsafe
 replacement, an outer resolve and a nested resolve using whole-game NashConv.
 `test_cfr_resolve_weighted_boundary` checks a shared information set with
 unequal and zero chance weights and checks rare gadget outcomes.
+The `test_cfr_weighted_shared_infoset` regression independently checks
+the scalar regret and average masses for a shared information set.
 
 The tests cover finite synthetic fixtures. A general offline CFR-D
 decomposition solver, off-tree action translation, checkpointed nested
