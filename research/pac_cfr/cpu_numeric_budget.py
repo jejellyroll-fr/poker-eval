@@ -116,9 +116,7 @@ def build_and_run(compiler="cc"):
         flags = ["-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math"]
         # The compiler is explicitly selected by the local caller.
         # nosemgrep
-        subprocess.run(  # nosec B603  # nosemgrep
-            [compiler, *flags, "-I", str(ROOT / "include"), str(SOURCE),
-                        str(KERNEL), "-lm", "-o", str(binary)], check=True)
+        subprocess.run([compiler, *flags, "-I", str(ROOT / "include"), str(SOURCE), str(KERNEL), "-lm", "-o", str(binary)], check=True)  # nosec B603  # nosemgrep
         cases = {}
         for name, (left, right) in CASES.items():
             data = str(len(left)) + "\n" + "\n".join(
@@ -131,8 +129,7 @@ def build_and_run(compiler="cc"):
                            **evaluate(left, right, observed)}
         # Query the explicitly selected local compiler without a shell.
         # nosemgrep
-        version = subprocess.check_output(  # nosec B603  # nosemgrep
-            [compiler, "--version"], text=True).splitlines()[0]
+        version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]  # nosec B603  # nosemgrep
         return {"schema": "pac-cpu-numeric-probe/v1", "platform": platform.platform(),
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
