@@ -111,18 +111,18 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_t
   --rank-library /tmp/plo-wide-rank.so \
   --output /tmp/plo-predictive.json --fixtures /tmp/plo-predictive.json.gz \
   --sizes 512 --widths 5 6 --methods pcfr+ hs-pcfr+-15 hs-pcfr+-30 pdcfr+ \
-  --checkpoints 8 32 128 512 --repeats 1 --max-pair-visits 30000000000
+  --checkpoints 8 32 128 512 --repeats 3 --max-pair-visits 30000000000
 ```
 
 The example is a short exploratory horizon. A missing target remains
-censored, and one repetition does not establish a timing distribution.
+censored. Three repetitions report the observed timing range and median.
 Use identical fixture digests and checkpoints when comparing methods.
 
 The recorded six-case campaign uses the same fixture digest as the CFR+
 study. At 512 iterations PCFR+ and PDCFR+ each observed the 0.01% pot target
 in six cases. HS-PCFR+(15) and HS-PCFR+(30) each reached it in five cases.
 Both scheduled methods missed the paired-board PLO5 case. These are
-checkpoint observations from one timing repetition. The longer CFR+ and
+checkpoint observations across three timing repetitions. The longer CFR+ and
 DCFR campaigns have different horizons, so compare only common checkpoints.
 The report is in
 `benchmarks/solver/experiments/issue284_tiled/poker-284-tiled-predictive.json`.

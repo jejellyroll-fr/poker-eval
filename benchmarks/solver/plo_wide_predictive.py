@@ -87,4 +87,5 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
             "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
                               "averages": sum(a.nbytes for a in averages),
                               "regrets": sum(r.nbytes for r in regrets),
-                              "predictions": sum(p.nbytes for p in predictions)}}
+                              "predictions": sum(p.nbytes for p in predictions),
+                              "previous_policies": sum(p.nbytes for p in previous)}}

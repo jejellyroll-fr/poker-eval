@@ -190,7 +190,8 @@ def main():
               "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
-              "schedule_horizons": {m: hs.HORIZON for m in args.methods if m.startswith(("hs-dcfr-", "hs-pcfr+-"))},
+              "schedule_horizons": {m: (predictive.HORIZON if m in predictive.METHODS else hs.HORIZON)
+                                    for m in args.methods if m.startswith(("hs-dcfr-", "hs-pcfr+-"))},
               "predictive_parameters": {"pdcfr_alpha": 2.3, "pdcfr_gamma": 5.0,
                   "prediction": "previous utility advantage, with sign inverted for loss matching"}
                   if any(m in predictive.METHODS for m in args.methods) else None,
