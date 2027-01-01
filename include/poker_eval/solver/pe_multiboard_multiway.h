@@ -16,6 +16,8 @@ extern "C" {
 #define PE_MB_MULTI_MAX_TYPES 16
 #define PE_MB_MULTI_MAX_WEIGHT 4096
 #define PE_MB_MULTI_MAX_NODES 1024
+#define PE_MB_MULTI_STREET_MAX_NODES 16384
+#define PE_MB_MULTI_STREET_MAX_BYTES ((size_t)256 * 1024 * 1024)
 
 typedef enum { PE_MB_MULTI_NL, PE_MB_MULTI_PL, PE_MB_MULTI_FL } pe_mb_multi_limit_t;
 typedef struct {
@@ -38,6 +40,30 @@ typedef int (*pe_mb_multi_settle_fn)(size_t deal, const int64_t *contributions,
 typedef double (*pe_mb_multi_policy_fn)(int player, uint8_t type, uint64_t history, void *user);
 typedef struct pe_mb_multi_context pe_mb_multi_context_t;
 
+/* Ordered public cards for the two boards, in StdDeck card IDs. The flop
+   and private types are fixed by the caller. Each deal must be validated
+   against all private, flop and dead cards before construction. */
+typedef struct {
+    uint8_t turn[2], river[2];
+} pe_mb_multi_runout_t;
+
+/* Visible cards are ordered turn-board-0, turn-board-1, river-board-0,
+   river-board-1. Unrevealed entries are 255. History contains betting actions
+   only, starting at 1. The callback runs during construction only. */
+typedef double (*pe_mb_multi_street_policy_fn)(int player, uint8_t type,
+    uint64_t history, int street, const uint8_t visible[4], void *user);
+
+/* Opt-in three-street check/jam, fold/call game. Joint deals are selected
+   at the root, but only revealed public cards enter information sets.
+   The settlement callback receives final contributions for the full deal.
+   The public flop is identical across deals. Construction fails on exceeding
+   PE_MB_MULTI_STREET_MAX_NODES or PE_MB_MULTI_STREET_MAX_BYTES budget.
+   NULL policy means uniform legal actions. */
+pe_mb_multi_context_t *pe_mb_multi_create_streets(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_runout_t *runouts,
+    size_t count, pe_mb_multi_settle_fn settle, void *settle_user,
+    pe_mb_multi_street_policy_fn policy, void *policy_user);
+
 /* Builds a bounded immutable public betting tree. Callbacks are used only
    during creation. Private types and joint weights are caller supplied. */
 pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *rules,
@@ -51,6 +77,12 @@ typedef struct {
     uint64_t low[PE_MB_SETTLE_BOARDS][PE_MB_MULTI_MAX_PLAYERS];
     uint32_t low_qualified[PE_MB_SETTLE_BOARDS];
 } pe_mb_multi_ranks_t;
+
+/* Ranked settlement variant of the three-street constructor. */
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_runout_t *runouts,
+    const pe_mb_multi_ranks_t *ranks, size_t count, int hilo,
+    pe_mb_multi_street_policy_fn policy, void *policy_user);
 
 /* Settle each terminal using native integer side pots. ranks has one entry per
    deal and is only read during creation. Boards must be 2..4. */

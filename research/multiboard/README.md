@@ -339,3 +339,33 @@ The replay supports NLHE, PLO4 high and PLO4 HiLo8 settlement. Betting is
 limited to the existing check/jam, fold/call abstraction with one aggression
 per street. The supplied deal is fixed, so the trace provides no chance
 probabilities, strategy optimization or multi-street best-response certificate.
+
+## Native three-street game
+
+`pe_mb_multi_create_street_cards` connects complete, weighted joint deals to
+the external solver port for two boards. It validates each deal's private,
+dead and public cards, requires identical visible flops and derives private
+types per seat. Turn and river order is preserved. The lower-level
+`pe_mb_multi_create_streets_ranked` accepts derived types, ordered runout
+cards and ranks, and `pe_mb_multi_create_streets` accepts a settlement
+callback. Callers of the lower-level APIs must validate card compatibility.
+
+The root selects a complete joint deal. Information keys include the public
+betting history, the acting seat's private type, and only the revealed board
+cards. The optional policy callback receives 255 for unrevealed cards.
+Betting advances through flop, turn and river, with one opening jam per
+street and fold/call responses. Unmatched chips are refunded at each street
+close. A fold to one player or an all-in runout ends betting early. The
+existing flop-only constructors retain their original behavior.
+
+The constructor accepts two to six players, at most 256 distinct supplied
+deals and total weight 4,096. It refuses trees above 16,384 nodes or
+256 MiB of adapter storage. These are construction limits, not guarantees
+that a particular game fits. Exact best responses apply to the supplied
+finite distribution. A sampled deal set does not certify the full deck.
+
+Build the matching target and run
+`ctest --test-dir build -R '^test_multiboard_streets$' --output-on-failure`.
+The test compares exact best responses against an independent belief-tree
+recursion over multiple deals, checks that hidden runouts share information
+keys, and compares card-based check-through settlement with the flop-only port.
