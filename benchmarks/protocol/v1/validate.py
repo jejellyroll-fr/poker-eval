@@ -26,6 +26,12 @@ def validate_schema(value: Any, schema: dict[str, Any], path: str = "$", root: d
             target = target[part]
         return validate_schema(value, target, path, root)
     errors: list[str] = []
+    if "if" in schema:
+        branch = "else" if validate_schema(value, schema["if"], path, root) else "then"
+        if branch in schema:
+            errors.extend(validate_schema(value, schema[branch], path, root))
+    if "not" in schema and not validate_schema(value, schema["not"], path, root):
+        errors.append(f"{path} matches a forbidden schema")
     expected = schema.get("type")
     types = {
         "object": lambda item: isinstance(item, dict),

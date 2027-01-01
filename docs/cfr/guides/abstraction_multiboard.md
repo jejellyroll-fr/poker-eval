@@ -27,6 +27,10 @@ This sweep does not measure texture merging across boards or the quality of
 a trained CFR strategy. It also does not certify PLO5/6. Compare the rows
 within each board and retain the original-game scope.
 
+The report validator checks policy IDs and lossiness, model fingerprint format,
+finite nonnegative quality measurements, and bucket counts before summarizing.
+It rejects invalid records instead of treating them as successful comparisons.
+
 Reproduce after building `pe-abstraction-policy-tradeoff`
 
 ```bash
