@@ -14,11 +14,14 @@ Build Studio and the two native tools in the same build directory.
 cmake --build build --target poker-eval-studio pe-plo4-lane-a pe-plo4-certify
 ```
 
-The window requires Python 3 with Tk and POSIX process groups. Studio uses
-`/usr/bin/python3` on macOS and `python3` on Linux. Set
+The window requires Python 3 with Tk. Studio uses
+`/usr/bin/python3` on macOS and `python3` on Linux and Windows. Set
 `PE_STUDIO_PYTHON` to an absolute interpreter path to override it. The
-source checkout must remain available to the Studio build. Windows launching
-is disabled until owned-process cancellation is supported there.
+source checkout must remain available to the Studio build. On Windows, use
+the directory containing the native `.exe` files. The worker is assigned to
+a Windows job before it can launch descendants. Cancellation closes that
+job, stopping only its processes. If job assignment is denied, the study
+fails without starting the worker.
 
 Copy `tools/examples/studio-board-plan.json` and replace the example
 `source_commit` with the full revision used to build the binaries. Each
@@ -54,3 +57,5 @@ The native integration test exercises a success, a retry, an interruption,
 resume, and comparison with the batch API. It also checks that a separate
 process stays alive. The test requires the two native binaries in the
 specified directory. Run the study only with synthetic offline inputs.
+On Windows the unit suite also checks job ownership and descendant cleanup.
+The native integration fixture currently uses POSIX executable scripts.

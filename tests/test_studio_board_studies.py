@@ -9,7 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -28,7 +28,7 @@ class StudyTests(unittest.TestCase):
         self.bins = self.root / "bin"
         self.bins.mkdir()
         for name in ("pe-plo4-lane-a", "pe-plo4-certify"):
-            (self.bins / name).write_text("fixture")
+            (self.bins / native.binary_name(name)).write_text("fixture")
 
     def save_plan(self):
         native.write(self.plan, self.document)
@@ -72,6 +72,7 @@ class StudyTests(unittest.TestCase):
             study.batch._write_exclusive(path, {"ok": False})
         self.assertEqual(native.read(path), {"ok": True})
 
+    @unittest.skipUnless(os.name == "posix", "uses a shell script fixture")
     def test_cancelled_preflight_stops(self):
         lane = self.bins / "pe-plo4-lane-a"
         lane.write_text("#!" + sys.executable + "\nimport time\ntime.sleep(30)\n")
@@ -91,6 +92,66 @@ class StudyTests(unittest.TestCase):
         study.stop_tree(process)
         time.sleep(2.1)
         self.assertFalse(marker.exists())
+
+    def test_windows_worker_gate_and_assignment_failure(self):
+        job, process = MagicMock(), MagicMock()
+        process.pid = 123
+        process.poll.return_value = None
+        module = MagicMock()
+        module.WindowsJob.return_value = job
+        with patch.dict(sys.modules, {"studio_windows_job": module}), \
+             patch.object(study.os, "name", "nt"), \
+             patch.object(study.subprocess, "Popen", return_value=process) as launch:
+            worker = study.start_worker(["python", "study.py", "_worker", "campaign", "root"])
+            launch.assert_called_once_with(
+                ["python", "study.py", "_worker_wait", "campaign", "root"], stdin=subprocess.PIPE)
+            job.assign.assert_called_once_with(123)
+            process.stdin.write.assert_called_once_with(b"1")
+            study.stop_tree(worker)
+            study.stop_tree(worker)
+            job.close.assert_called_once()
+            job.reset_mock()
+            process.reset_mock()
+            job.assign.side_effect = OSError("assignment refused")
+            with self.assertRaises(OSError):
+                study.start_worker(["python", "study.py", "_worker", "campaign", "root"])
+            process.stdin.write.assert_not_called()
+            process.kill.assert_called_once()
+            job.close.assert_called_once()
+
+    @unittest.skipUnless(os.name == "nt", "requires Windows job objects")
+    def test_windows_job_stops_descendants_only(self):
+        from studio_windows_job import WindowsJob
+        marker = self.root / "survived"
+        ready = self.root / "ready"
+        child = ("import time; from pathlib import Path; time.sleep(3); "
+                 "Path(" + repr(str(marker)) + ").touch()")
+        code = ("import subprocess,sys,time; from pathlib import Path; "
+                "sys.stdin.buffer.read(1); subprocess.Popen([sys.executable,'-c'," + repr(child) + "]); "
+                "Path(" + repr(str(ready)) + ").touch(); time.sleep(30)")
+        job = WindowsJob()
+        process = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE)
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+        try:
+            job.assign(process.pid)
+            process.stdin.write(b"1")
+            process.stdin.close()
+            deadline = time.monotonic() + 10
+            while not ready.exists() and time.monotonic() < deadline:
+                time.sleep(.05)
+            self.assertTrue(ready.exists())
+            job.close()
+            process.wait(timeout=10)
+            time.sleep(3.2)
+            self.assertFalse(marker.exists())
+            self.assertIsNone(other.poll())
+        finally:
+            job.close()
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            other.terminate()
+            other.wait()
 
     @unittest.skipUnless(os.environ.get("PE_STUDIO_TEST_BIN") and os.name == "posix",
                          "requires native PLO4 binaries and POSIX")

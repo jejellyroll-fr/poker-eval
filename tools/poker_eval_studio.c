@@ -10461,8 +10461,13 @@ static uint32_t i_board_studies_main(App *app)
     }
     /* bproc_exec accepts a command string. Refuse shell metacharacters in
      * the build path before quoting it. */
+#if defined(_WIN32)
+    if (strpbrk(script, "\"%&|<>^!\n\r") != NULL ||
+        strpbrk(python, "\"%&|<>^!\n\r") != NULL ||
+#else
     if (strpbrk(script, "\"$`\\\n\r") != NULL ||
         strpbrk(python, "\"$`\\\n\r") != NULL ||
+#endif
         snprintf(command, sizeof(command), "\"%s\" \"%s\"", python, script) >= (int)sizeof(command))
         return code;
     proc = bproc_exec(command, &error);
@@ -10493,15 +10498,10 @@ static void i_on_board_studies(App *app, Event *event)
     unref(event);
     if (app->board_studies_open)
         return;
-#if defined(_WIN32)
-    label_text(app->board_studies_status,
-               "Local study cancellation currently requires macOS or Linux.");
-#else
     app->board_studies_open = 1;
     label_text(app->board_studies_status, "Study window open.");
     osapp_task(app, .25f, i_board_studies_main, i_board_studies_update,
                i_board_studies_end, App);
-#endif
 }
 
 static Panel *i_board_studies_panel(App *app)
