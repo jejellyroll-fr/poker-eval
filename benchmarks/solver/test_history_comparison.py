@@ -6,13 +6,15 @@ import copy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PROTOCOL = Path(__file__).resolve().parents[1] / "protocol" / "v1"
 sys.path.insert(0, str(PROTOCOL))
 
-from history import build_history, load_entry  # noqa: E402
+from history import build_history, load_entry, publish_history  # noqa: E402
 from run import require_fresh_outputs  # noqa: E402
 from validate import canonical_hash, load, validate_document  # noqa: E402
 
@@ -60,6 +62,23 @@ def make_report(manifest: dict, commit: str, seed: int, run_id: str,
 
 
 class HistoryComparisonTests(unittest.TestCase):
+    def test_publication_is_atomic_and_never_follows_final_symlink(self):
+        output = self.root / "history.json"
+        with patch("history.os.fsync", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                publish_history(output, {"ok": True})
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".history.json.*.tmp")), [])
+        target = self.root / "unexpected.json"
+        try:
+            output.symlink_to(target)
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        with self.assertRaises(FileExistsError):
+            publish_history(output, {"ok": True})
+        self.assertFalse(target.exists())
+        self.assertTrue(output.is_symlink())
+
     def setUp(self) -> None:
         self.manifest = load(MANIFEST_PATH)
         self.temp = tempfile.TemporaryDirectory()
@@ -143,6 +162,34 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertEqual(document["comparisons"], [])
         self.assertTrue(any("baseline commit is absent" in row["reason"]
                             for row in document["excluded"]))
+
+    def test_history_refuses_existing_output(self) -> None:
+        output = self.root / "history.json"
+        output.write_text("immutable", encoding="utf-8")
+        process = subprocess.run([sys.executable, str(PROTOCOL / "history.py"),
+            "--entry", "missing.json", "missing-manifest.json",
+            "--baseline-commit", BASE_COMMIT, "--output", str(output)],
+            capture_output=True, text=True)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("refusing to overwrite", process.stderr)
+        self.assertEqual(output.read_text(encoding="utf-8"), "immutable")
+
+    def test_publish_rejects_late_symlink_and_cleans_failed_writes(self):
+        from unittest.mock import patch
+        output = self.root / "late.json"
+        target = self.root / "missing.json"
+        output.symlink_to(target)
+        with self.assertRaises(FileExistsError):
+            publish_history(output, {"ok": True})
+        self.assertFalse(target.exists())
+        output.unlink()
+        with patch("history.json.dump", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                publish_history(output, {"ok": True})
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".history-*")), [])
+        publish_history(output, {"ok": True})
+        self.assertEqual(json.loads(output.read_text()), {"ok": True})
 
     def test_deterministic_replicates_pair_without_fabricated_seeds(self) -> None:
         entries = []
