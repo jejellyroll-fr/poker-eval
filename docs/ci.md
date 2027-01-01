@@ -605,6 +605,29 @@ request without the label merges on the other seven checks.
 Adding or removing the label re-runs the workflow (`labeled`/`unlabeled`), so
 neither action needs a push.
 
+## Validate a release candidate
+
+The four release validation workflows can be dispatched on a candidate branch,
+including when its last commit changes only documentation. Once the dispatch
+triggers are on the default branch and the candidate contains them, run the
+following commands with `CANDIDATE_BRANCH` set to the candidate branch name.
+
+```sh
+gh workflow run ci.yml --ref "$CANDIDATE_BRANCH"
+gh workflow run cmake.yml --ref "$CANDIDATE_BRANCH"
+gh workflow run install-test.yml --ref "$CANDIDATE_BRANCH"
+gh workflow run macos-arm64.yml --ref "$CANDIDATE_BRANCH"
+```
+
+Record the candidate SHA before dispatching and verify each run's `headSha`
+and conclusion. A successful run for an earlier SHA does not validate the
+candidate. A branch update during dispatch can change the SHA a run uses.
+
+```sh
+gh run list --commit "$CANDIDATE_SHA" --json databaseId,workflowName,headSha,status,conclusion
+gh run view "$RUN_ID" --json workflowName,headSha,status,conclusion
+```
+
 ## The weekly release-check run
 
 `release-check.yml` runs on every pull request, on `workflow_dispatch`, and on a
