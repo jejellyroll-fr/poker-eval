@@ -23,7 +23,10 @@ MAGICS = {
 
 
 def run(*args):
-    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=60).stdout  # nosec B603
+    # Only these fixed macOS inspection and signing tools may be executed.
+    if not args or args[0] not in {"otool", "install_name_tool", "codesign"}:
+        raise ValueError("unsupported macOS tool")
+    return subprocess.run(args, check=True, capture_output=True, text=True, timeout=60).stdout  # nosec B603  # nosemgrep
 
 
 def is_macho(path):

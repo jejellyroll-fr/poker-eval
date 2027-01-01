@@ -17,6 +17,11 @@ SPEC.loader.exec_module(bundle)
 
 
 class BundleTests(unittest.TestCase):
+    def test_rejects_unlisted_tools(self):
+        for args in ((), ("sh", "-c", "echo unsafe")):
+            with self.assertRaisesRegex(ValueError, "unsupported macOS tool"):
+                bundle.run(*args)
+
     def test_dependency_lines_and_runtime_allowlist(self):
         output = "image:\n\t@rpath/libproject.dylib (compatibility version 1.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
         self.assertEqual(bundle.dependencies(output), [
