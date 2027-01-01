@@ -13,6 +13,24 @@ can explicitly select `pe_blockers_compatible_sum_pairwise` if the table
 exceeds its budget. Invalid widths, masks and nonfinite or negative reaches
 are rejected. This operator is not selected by the production solver.
 
+## Vector traversal and best response
+
+`pe_blockers_hu_combo_mass` adapts the operator to the vector game's
+`combo_mass` callback. Supply a `pe_blockers_hu_mass_t` as the callback's
+user data, or forward to it from the game's own callback. The two borrowed
+mask arrays share the game's combo count. The required `dead_cards` function
+returns the board and other public dead cards for the current state. Each
+call uses the opponent's current reach, including action-weighted reach.
+The caller supplies the workspace budget. An insufficient budget fails the
+iteration or best-response measurement; no approximate or unbounded fallback
+is selected automatically.
+
+The vector regression tests compare regret and average updates, policy values
+and best responses against pairwise traversal for four-, five- and six-card
+synthetic ranges. Separate tests exercise different player ranges, public
+dead cards, invalid inputs and budget rejection. This adapter does not provide
+a PLO5/PLO6 terminal evaluator or certify a complete wide-hand poker solve.
+
 ## Measurements
 
 Historical exploratory measurements on Apple M5 arm64, 16 GiB RAM, Release
@@ -84,3 +102,25 @@ elapsed clock time and omits CPU breakdowns. Memory for the operator is
 reported as allocated workspace. Solve and BR memory and end-to-end time remain
 unmeasured. No solver feasibility decision is made without those measurements
 and an explicit end-to-end time budget.
+
+## Bounded wide-hand river solve and BR
+
+The [Python reference report](../../../research/cd_cfr/wide_river_reference_results.json)
+uses exact Omaha high ranks and weighted compatible private deals on two
+boards. PLO5 and PLO6 each run at 4, 8, 16 and 32 hands per seat for 50
+synchronous CFR rounds. A rational best-response calculation checks each
+serialized policy in the declared check/bet/fold/call tree. The report
+includes the frozen policies and their identities.
+
+```sh
+python3 -m unittest research.cd_cfr.test_wide_river_reference
+python3 -m research.cd_cfr.wide_river_reference > /tmp/wide-river-reference.json
+python3 -m research.cd_cfr.wide_river_reference --verify-report /tmp/wide-river-reference.json
+```
+
+Each measurement runs in a fresh process. Peak RSS includes the interpreter,
+rank generation, solve and BR. Setup, solve and verification times are
+reported separately. All 16 cases missed the 1% pot NashConv target at the
+fixed horizon. This reference establishes bounded correctness and costs,
+including pure-response checks on two-hand games. It does not measure native
+wide traversal or establish feasibility at 512 hands and above.

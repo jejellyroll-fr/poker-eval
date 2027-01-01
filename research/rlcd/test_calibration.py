@@ -24,6 +24,35 @@ def synthetic():
 
 
 class DataTests(unittest.TestCase):
+    def test_board_group_corpus_is_verified_but_not_trainable(self):
+        from unittest.mock import patch
+        manifest = Path(__file__).parent / "results/plo4-board-groups-v1/sources.json"
+        with patch("research.rlcd.calibration.validate"):
+            rows = prepare(manifest)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(len({r["board_group_sha256"] for r in rows}), 4)
+        self.assertEqual({r["success"] for r in rows}, {1})
+        with self.assertRaisesRegex(ValueError, "both outcomes"):
+            prepare(manifest)
+
+    def test_registered_plo_fixtures_are_distinct_and_pinned(self):
+        from research.rlcd.fixture_registry import DIRECTORY, PLO_FIXTURES, validate_manifest
+        from research.rlcd.game_adapter import solve, verify
+        groups = set()
+        for name in PLO_FIXTURES:
+            manifest = DIRECTORY / (name + "-game.json")
+            validate_manifest(manifest, name)
+            groups.add(plo_board_group(json.loads(manifest.read_text())["state"]["board"]))
+            artifact, count, _ = solve(name, "cfr_plus", 1, replay=3)
+            self.assertEqual(count, 3)
+            self.assertGreaterEqual(verify(artifact), 0)
+        self.assertEqual(len(groups), len(PLO_FIXTURES))
+        with tempfile.TemporaryDirectory() as tmp:
+            wrong = Path(tmp) / "game.json"
+            wrong.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "manifest identity"):
+                validate_manifest(wrong, PLO_FIXTURES[0])
+
     def test_suit_isomorphic_boards_cannot_cross_splits(self):
         board = ["Ks", "9d", "4c", "2h", "Ts"]
         suits = "cdhs"

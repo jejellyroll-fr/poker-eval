@@ -1,0 +1,162 @@
+{
+  "decision": "NO_GO",
+  "evidence_sha256": {
+    "time_fixture": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+    "time_policies": "8df78c18d95f114e6de8ee590a733bf2bddadcf4f4fec65f4ce9458b6809f80c",
+    "time_summary": "ee7cfe62a18b18c992781be37b1c11d32735628254a9a73933f29bf43d825d20",
+    "transfer": "fa86ec3e16b3533dc2da2afdecf09b93dec888b46a921ebb13d6cb307cc1b569",
+    "transfer_fixture": "02802e7aa4e1f708591fdcee5b5d91f5b515db1e647afb0b64df6daae5abea56"
+  },
+  "gates": {
+    "all_runs_reach_five_percent_pot": "FAIL",
+    "native_cross_solver_comparison": "NOT_EVALUATED",
+    "prospective_full_game_generalization": "NOT_EVALUATED"
+  },
+  "groups": [
+    {
+      "baseline": "learned",
+      "mean_joint_minus_source_pot_fraction": 0.16157888195389158,
+      "median_process_wall_seconds": 2.3051487499906216,
+      "runs": [
+        {
+          "final_pot_fraction": 0.0904618091876044,
+          "joint_minus_source_pot_fraction": 0.1632501343249383,
+          "peak_rss_bytes": 393248768,
+          "process_wall_seconds": 2.2416372080042493,
+          "seed": 1,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.1413060830587592,
+          "joint_minus_source_pot_fraction": 0.1542896512135532,
+          "peak_rss_bytes": 392937472,
+          "process_wall_seconds": 2.3051487499906216,
+          "seed": 2,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.12377421894451798,
+          "joint_minus_source_pot_fraction": 0.16719686032318326,
+          "peak_rss_bytes": 392658944,
+          "process_wall_seconds": 2.307829750003293,
+          "seed": 3,
+          "target_reached": false
+        }
+      ],
+      "target_hits": 0,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "mean_joint_minus_source_pot_fraction": 0.15243831548736367,
+      "median_process_wall_seconds": 1.774604415986687,
+      "runs": [
+        {
+          "final_pot_fraction": 0.1393409885831875,
+          "joint_minus_source_pot_fraction": 0.13431684798053078,
+          "peak_rss_bytes": 396427264,
+          "process_wall_seconds": 1.8364346669986844,
+          "seed": 1,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.1407035500408877,
+          "joint_minus_source_pot_fraction": 0.15428053997291558,
+          "peak_rss_bytes": 391102464,
+          "process_wall_seconds": 1.774604415986687,
+          "seed": 2,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.11890468194368171,
+          "joint_minus_source_pot_fraction": 0.16871755850864462,
+          "peak_rss_bytes": 390742016,
+          "process_wall_seconds": 1.7051002499938477,
+          "seed": 3,
+          "target_reached": false
+        }
+      ],
+      "target_hits": 0,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "mean_joint_minus_source_pot_fraction": 0.1614889589883901,
+      "median_process_wall_seconds": 2.8486280420038383,
+      "runs": [
+        {
+          "final_pot_fraction": 0.09233216995444427,
+          "joint_minus_source_pot_fraction": 0.16095926580956374,
+          "peak_rss_bytes": 392183808,
+          "process_wall_seconds": 2.798384833004093,
+          "seed": 1,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.14022630675953124,
+          "joint_minus_source_pot_fraction": 0.15592625818788317,
+          "peak_rss_bytes": 393035776,
+          "process_wall_seconds": 2.9149839589954354,
+          "seed": 2,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.1301513042258921,
+          "joint_minus_source_pot_fraction": 0.16758135296772342,
+          "peak_rss_bytes": 392167424,
+          "process_wall_seconds": 2.8486280420038383,
+          "seed": 3,
+          "target_reached": false
+        }
+      ],
+      "target_hits": 0,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "mean_joint_minus_source_pot_fraction": 0.16094067826691824,
+      "median_process_wall_seconds": 1.8469041670032311,
+      "runs": [
+        {
+          "final_pot_fraction": 0.09103953388975079,
+          "joint_minus_source_pot_fraction": 0.16167168354523354,
+          "peak_rss_bytes": 390725632,
+          "process_wall_seconds": 1.8469041670032311,
+          "seed": 1,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.14131737348506673,
+          "joint_minus_source_pot_fraction": 0.1547094288451683,
+          "peak_rss_bytes": 391036928,
+          "process_wall_seconds": 1.8612723750120495,
+          "seed": 2,
+          "target_reached": false
+        },
+        {
+          "final_pot_fraction": 0.12481204572360652,
+          "joint_minus_source_pot_fraction": 0.16644092241035285,
+          "peak_rss_bytes": 392790016,
+          "process_wall_seconds": 1.8323673330014572,
+          "seed": 3,
+          "target_reached": false
+        }
+      ],
+      "target_hits": 0,
+      "variant": "predictive"
+    }
+  ],
+  "limitations": [
+    "Certificates were checked for recorded agreement, not recomputed by this gate.",
+    "The two campaigns use different fixtures and cannot establish a speed comparison.",
+    "No full-game, GPU or native cross-solver performance claim is supported.",
+    "The gate never authorizes production integration automatically."
+  ],
+  "schema": "pe-plo4-neural-integration-gate/v1",
+  "scope": "bounded synthetic PLO4 river pilot only",
+  "target_pot_fraction": 0.05,
+  "verified_policy_hash_counts": {
+    "time": 48,
+    "transfer": 84
+  }
+}

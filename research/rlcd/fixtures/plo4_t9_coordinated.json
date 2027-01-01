@@ -1,0 +1,92 @@
+{
+  "generator": "research.cd_cfr.plo_river_campaign.fixture",
+  "hands": 4,
+  "identity": {
+    "bet": "60",
+    "board": [
+      "Ts",
+      "9s",
+      "8d",
+      "7d",
+      "6h"
+    ],
+    "pot": "80",
+    "ranges": [
+      [
+        [
+          "2c",
+          "7s",
+          "8h",
+          "Kh"
+        ],
+        [
+          "3s",
+          "6c",
+          "9h",
+          "Jc"
+        ],
+        [
+          "5d",
+          "Ac",
+          "Jd",
+          "Qh"
+        ],
+        [
+          "7h",
+          "Ah",
+          "As",
+          "Th"
+        ]
+      ],
+      [
+        [
+          "2c",
+          "5s",
+          "6s",
+          "7s"
+        ],
+        [
+          "4s",
+          "9h",
+          "Ah",
+          "Td"
+        ],
+        [
+          "5h",
+          "9d",
+          "As",
+          "Td"
+        ],
+        [
+          "7s",
+          "9d",
+          "Jc",
+          "Qh"
+        ]
+      ]
+    ],
+    "tree": "check-bet-fold-call-v1",
+    "weights": [
+      [
+        3,
+        1,
+        3,
+        1
+      ],
+      [
+        2,
+        1,
+        2,
+        2
+      ]
+    ]
+  },
+  "spot": {
+    "bet_size": 60.0,
+    "board": "Ts9s8d7d6h",
+    "id": "t9_coordinated",
+    "note": "five-card straight on board and two flush suits",
+    "pot": 80.0,
+    "stack": 100.0
+  }
+}

@@ -74,6 +74,22 @@ class RiverPreflightCliTests(unittest.TestCase):
             self.assertEqual(implicit[key], explicit[key])
         self.assertEqual(implicit["thread_bytes"], 0)
 
+    def test_checkpoint_disk_budget_is_separate(self):
+        _, baseline = self.run_cli("--combos", 8)
+        args = ("--combos", 8, "--checkpoint-bytes", 4096)
+        result, fits = self.run_cli(*args, "--checkpoint-budget-bytes", 4096)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(fits["budgeted_host_bytes"], baseline["budgeted_host_bytes"])
+        self.assertEqual(fits["checkpoint_budget_bytes"], 4096)
+        result, refused = self.run_cli(*args, "--checkpoint-budget-bytes", 4095)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotEqual(fits["estimate_hash"], refused["estimate_hash"])
+        self.assertEqual(refused["verdict"], "exceeds")
+        result, unknown = self.run_cli("--checkpoint-bytes", 2**64 - 1,
+                                       "--checkpoint-budget-bytes", 4096)
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(unknown["verdict"], "indeterminate")
+
     def test_extra_bet_and_raise_sizes_follow_budget(self):
         _, basic = self.run_cli("--model", "plo4", "--combos", 8)
         args = ("--model", "plo4", "--combos", 8, "--bet", .5, "--bet", 1,

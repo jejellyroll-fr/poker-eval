@@ -8,6 +8,44 @@
 #include <time.h>
 
 static uint64_t state = UINT64_C(0x9e3779b97f4a7c15);
+
+static int state_dead(const void *public_state, mask_t *dead, void *user)
+{
+    (void)user;
+    if (!public_state) return -1;
+    *dead = *(const mask_t *)public_state;
+    return 0;
+}
+
+static int check_vector_callback(void)
+{
+    mask_t masks0[3] = {31u, 992u, 31744u};
+    mask_t masks1[3] = {992u, 1015808u, 31u};
+    mask_t dead = 1u;
+    double r0[3] = {0.5, 0.0, 0.75}, r1[3] = {0.25, 0.8, 0.15};
+    double output[3], expected[3];
+    pe_reach_vec_t reach[2] = {{r0, 3u}, {r1, 3u}};
+    pe_value_vec_t out = {output, 3u};
+    pe_blockers_hu_mass_t context = {{masks0, masks1}, 3u, 0u, state_dead, NULL};
+    int failed = 0;
+    if (pe_blockers_wide_workspace_bytes(3u, 5u, &context.max_workspace_bytes) != PE_SOLVER_OK)
+        return 1;
+    for (uint8_t player = 0u; player < 2u; ++player)
+    {
+        if (pe_blockers_hu_combo_mass(&dead, reach, player, &out, &context) != 0 ||
+            pe_blockers_compatible_sum_pairwise(context.masks[player], 3u,
+                context.masks[1u - player], reach[1u - player].v, 3u, dead, expected) != PE_SOLVER_OK)
+            return 1;
+        for (size_t i = 0u; i < 3u; ++i)
+            if (fabs(output[i] - expected[i]) > 1e-12) failed = 1;
+    }
+    if (pe_blockers_hu_combo_mass(NULL, reach, 0u, &out, &context) == 0 ||
+        pe_blockers_hu_combo_mass(&dead, reach, 2u, &out, &context) == 0)
+        failed = 1;
+    out.n = 2u;
+    if (pe_blockers_hu_combo_mass(&dead, reach, 0u, &out, &context) == 0) failed = 1;
+    return failed;
+}
 static uint64_t random_word(void)
 {
     state ^= state >> 12;
@@ -109,7 +147,7 @@ static int check(unsigned holes, size_t n, size_t m, int bench)
 int main(int argc, char **argv)
 {
     unsigned holes;
-    int failed = 0;
+    int failed = check_vector_callback();
     if (argc == 4 && strcmp(argv[1], "--bench") == 0)
     {
         unsigned width = (unsigned)strtoul(argv[2], NULL, 10);

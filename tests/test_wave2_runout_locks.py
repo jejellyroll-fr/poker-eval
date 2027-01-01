@@ -77,6 +77,49 @@ def test_native_layout_and_idempotence(store):
     assert again["revision"] == result["revision"]
 
 
+def test_batch_matches_serial_and_replays_in_any_order(store):
+    _, selection = example()
+    one = replace(selection, mode="single", runouts=(("As", "Kh"),))
+    two = replace(selection, mode="single", runouts=(("Kh", "As"),))
+    requests = [(one, policy(("first",))), (two, policy(("second",)))]
+    result = store.apply_batch(requests + requests[:1])
+    assert result["applied_infosets"] == 2
+    assert result["applied_combos"] == 4
+    assert result["revision"] == 1
+    assert result["live_cfr"] is False
+    assert set(store.native_locks()) == {"first", "second"}
+    snapshot, _ = example()
+    with NativeLockStore(os.environ["POKER_EVAL_SOLVER_LIBRARY"], snapshot, allow_synthetic=True) as serial:
+        for request, instruction in requests:
+            serial.apply(request, instruction)
+        assert store.native_locks() == serial.native_locks()
+    replay = store.apply_batch(list(reversed(requests + requests[:1])))
+    assert replay["batch_digest"] == result["batch_digest"]
+    assert replay["entries"] == result["entries"]
+    assert replay["applied_infosets"] == 0
+    assert replay["revision"] == 1
+
+
+def test_batch_conflict_and_cancellation_publish_nothing(store):
+    _, selection = example()
+    one = replace(selection, mode="single", runouts=(("As", "Kh"),))
+    two = replace(selection, mode="single", runouts=(("Kh", "As"),))
+    different = NodePolicy("different", {"first": PartialNode({"fold": .8}, "uniform_unfixed")})
+    with pytest.raises(LockConflict):
+        store.apply_batch([(two, policy(("second",))), (one, policy(("first",))), (one, different)])
+    assert store.native_locks() == {}
+    calls = 0
+    def cancel():
+        nonlocal calls
+        calls += 1
+        return calls == 5
+    with pytest.raises(TransactionCancelled):
+        store.apply_batch([(one, policy(("first",))), (two, policy(("second",)))], cancel=cancel)
+    assert store.native_locks() == {}
+    with pytest.raises(ValueError, match="empty"):
+        store.apply_batch([])
+
+
 def test_preserve_other_locks_and_reject_conflict(store):
     _, selection = example()
     one = replace(selection, mode="single", runouts=(("As", "Kh"),))

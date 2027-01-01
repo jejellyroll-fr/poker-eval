@@ -13,12 +13,12 @@ from .benchmark import fixture, clear_caches, P
 from .estimator import estimate, moments, summarize
 
 
-def run(n, draws, mode, seed):
+def run(n, draws, mode, seed, costs=(1., 4.)):
     clear_caches()
     level = fixture(n)
     # nosemgrep
     deals, choices = random.Random(seed), random.Random(seed+1)  # nosec B311
-    allocator = Allocator()
+    allocator = Allocator(costs=costs)
     used, samples = Counter(), []
     tick = time.perf_counter()
     for _ in range(draws):

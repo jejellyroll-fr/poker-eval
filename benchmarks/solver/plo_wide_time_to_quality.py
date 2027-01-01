@@ -49,12 +49,16 @@ def board_cards(board):
     return tuple(board[i:i+2] for i in range(0, len(board), 2))
 
 
+def fixture_seed(board, width, seat):
+    return 284000 + width * 100 + BOARDS.index(board) * 2 + seat
+
+
 def fixture(board, width, count):
     dead = mask(board_cards(board))
     deck = [i for i in range(52) if not dead >> i & 1]
     seats = []
     for seat in range(2):
-        rng = random.Random(284000 + width * 100 + BOARDS.index(board) * 2 + seat)
+        rng = random.Random(fixture_seed(board, width, seat))
         hands, seen = [], set()
         while len(hands) < count:
             hand = sum(1 << i for i in rng.sample(deck, width))
@@ -127,10 +131,34 @@ def quality(j, m, p):
             "exploitability_mbb_per_game": 1000 * exploitability}
 
 
+class CountingOperator:
+    """Count actual terminal products, including transposed products."""
+    def __init__(self, operator, counter):
+        self.operator, self.counter = operator, counter
+
+    def __len__(self):
+        return len(self.operator)
+
+    @property
+    def nbytes(self):
+        return self.operator.nbytes
+
+    @property
+    def T(self):
+        return CountingOperator(self.operator.T, self.counter)
+
+    def __matmul__(self, vector):
+        self.counter[0] += 1
+        return self.operator @ vector
+
+
 def solve(j, m, method, checkpoints=CHECKPOINTS):
     if method not in METHODS or not checkpoints or checkpoints[0] < 1:
         raise ValueError("unsupported method or checkpoints")
-    n = j.shape[0]
+    counter = [0]
+    j, m = CountingOperator(j, counter), CountingOperator(m, counter)
+    solve_products = 0
+    n = len(j)
     regrets = [np.zeros((2, n)) for _ in range(4)]
     averages = [np.zeros((2, n)) for _ in range(4)]
     records, solve_seconds, verify_seconds = [], 0., 0.
@@ -157,15 +185,18 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
                 r[0] = np.maximum(0, r[0]+a-v)
                 r[1] = np.maximum(0, r[1]+b-v)
         solve_seconds += time.perf_counter()-start
+        solve_products = counter[0] - sum(r["verification_matvecs"] for r in records)
         if t in checkpoints:
             start = time.perf_counter()
             avg = [np.divide(a[0], a.sum(axis=0), out=np.full(n, .5),
                              where=a.sum(axis=0)>0) for a in averages]
+            before_quality = counter[0]
             q = quality(j, m, avg)
+            verification_matvecs = counter[0] - before_quality
             verify_seconds += time.perf_counter()-start
             records.append({"iteration": t, "solve_seconds": solve_seconds,
                             "verification_seconds": verify_seconds,
-                            "dense_matvecs": 12*t + 11*(len(records)+1), **q})
+                            "dense_matvecs": counter[0], "verification_matvecs": verification_matvecs, **q})
     targets = {}
     for target in TARGETS:
         hit = next((r for r in records if r["exploitability_bb"] <= 10*target), None)
@@ -178,7 +209,8 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
             "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
                               "averages": sum(a.nbytes for a in averages),
                               "regrets": sum(r.nbytes for r in regrets)},
-            "terminal_evaluations_during_solve": 0}
+            "terminal_evaluations_during_solve": 0,
+            "terminal_matvecs_during_solve": solve_products}
 
 
 def summarize(runs):

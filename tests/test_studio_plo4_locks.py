@@ -10,7 +10,7 @@ import unittest
 
 from tools.studio_plo4_locks import Study, TURNS, RIVERS, digest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from studio_plo4_editor import save_pair, stop_worker
+from studio_plo4_editor import reset_selection, save_pair, stop_worker
 
 
 class Texture:
@@ -18,6 +18,23 @@ class Texture:
 
     def __call__(self, board):
         return 1 if board[3] == TURNS[0] else 2
+
+
+class SelectionResetTests(unittest.TestCase):
+    def test_selection_cannot_change_with_active_locks_or_worker(self):
+        state = {"preview": {"selection": "single"}, "locks": {"hand": [1, 0, 0]},
+                 "process": None, "undo": [{"old": "lock"}], "result": "result", "scenario": "scenario"}
+        self.assertFalse(reset_selection(state))
+        self.assertEqual(state["preview"], {"selection": "single"})
+        state["locks"].clear()
+        state["process"] = object()
+        self.assertFalse(reset_selection(state))
+        state["process"] = None
+        self.assertTrue(reset_selection(state))
+        self.assertIsNone(state["preview"])
+        self.assertIsNone(state["result"])
+        self.assertIsNone(state["scenario"])
+        self.assertEqual(state["undo"], [])
 
 
 @unittest.skipUnless(importlib.util.find_spec("scipy"), "optional SciPy unavailable")

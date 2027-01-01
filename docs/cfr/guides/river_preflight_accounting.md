@@ -1,0 +1,31 @@
+# River preflight accounting
+
+The bounded preflight reports a rectangular solver storage estimate and
+additional declared allocations. A fits verdict uses the supplied budgets
+and known inputs. Process RSS includes the executable, libraries, allocator
+behavior and other allocations outside the solver accounting.
+
+The [attribution run](../../../benchmarks/solver/river_runtime_memory_attribution_macos_arm64.json)
+compares two synthetic PLO4 river trees at 32, 128 and 256 combos per seat
+and four precisions. The independent tree counts are 9 nodes, 4 decisions and
+8 actions for half-pot without raises, and 27 nodes, 10 decisions and 26 actions
+for half-pot and pot with a half-pot raise. Slots equal actions times the
+common seat width in these fixtures.
+
+Estimated components sum to the preflight host estimate. Live storage reports
+retained strategy, staging, allocator overhead and the remaining storage
+object bytes. Metadata is included in retained strategy. The storage allowance
+includes the estimated peak staging span. RSS minus the host estimate is
+reported separately and may be positive. The estimate is not an RSS bound.
+The test also checks the exact budget boundary and refusal before solving.
+
+Reproduce with a built `pe-plo4-lane-a` and a new output path
+
+```bash
+python3 benchmarks/solver/river_runtime_memory.py \
+  --binary /path/to/pe-plo4-lane-a --source-revision <binary-commit> \
+  --output /path/to/new-report.json
+```
+
+The report records the binary hash and source revision. The older v1
+measurements remain available for historical comparison.

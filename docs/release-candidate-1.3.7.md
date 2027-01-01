@@ -368,8 +368,7 @@ cancelled snapshot is retained, and no release is authorized by this retry.
 
 The [January 1 snapshot](release-candidate-1.3.7-00f07d91-workflows-20270101.json)
 records all 36 runs returned for the same pinned revision. The required
-macOS arm64 workflow completed with failure. Its native tests, CMake release
-and wheel jobs were cancelled. CI Pipeline, CMake Build and Install Test
+macOS arm64 workflow completed with failure. CI Pipeline, CMake Build and Install Test
 (Matrix) also completed with cancellation. Subsequent capacity and stall
 checks were skipped and provide no build evidence.
 

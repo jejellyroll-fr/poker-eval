@@ -1,0 +1,96 @@
+{
+  "abstraction": {
+    "description": "bounded declared game",
+    "kind": "none"
+  },
+  "action_tree": {
+    "artifact": "plo4_t9_coordinated.json",
+    "format": "fixture reference",
+    "sha256": "c66f03df6b35fa17b384f29306bd6341c274d07e6decb33cef4fada4e53c03df"
+  },
+  "game_id": "plo4_t9_coordinated_cars_v1",
+  "normalization": {
+    "range_weights": "raw",
+    "utility": "chips"
+  },
+  "oracle": {
+    "available": true,
+    "method": "exact rational weighted BR"
+  },
+  "payoff": {
+    "rake": 0,
+    "units": "chips",
+    "zero_sum": true
+  },
+  "players": [
+    {
+      "position": "P0",
+      "stack": 100.0
+    },
+    {
+      "position": "P1",
+      "stack": 100.0
+    }
+  ],
+  "precision": "f64",
+  "ranges": [
+    [
+      {
+        "hand": "2c 7s 8h Kh",
+        "weight": 3
+      },
+      {
+        "hand": "3s 6c 9h Jc",
+        "weight": 1
+      },
+      {
+        "hand": "5d Ac Jd Qh",
+        "weight": 3
+      },
+      {
+        "hand": "7h Ah As Th",
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "hand": "2c 5s 6s 7s",
+        "weight": 2
+      },
+      {
+        "hand": "4s 9h Ah Td",
+        "weight": 1
+      },
+      {
+        "hand": "5h 9d As Td",
+        "weight": 2
+      },
+      {
+        "hand": "7s 9d Jc Qh",
+        "weight": 2
+      }
+    ]
+  ],
+  "rules": {
+    "betting_structure": "check/pot bet/fold/call, no raises",
+    "board_cards": 5,
+    "deck": "standard 52 cards",
+    "hole_cards": 4,
+    "variant": "PLO4 high"
+  },
+  "schema": "pe-benchmark-game/v1",
+  "state": {
+    "board": [
+      "Ts",
+      "9s",
+      "8d",
+      "7d",
+      "6h"
+    ],
+    "chance_model": "weighted compatible private deals",
+    "next_to_act": 0,
+    "pot": 80.0,
+    "street": "river"
+  },
+  "track": "A"
+}
