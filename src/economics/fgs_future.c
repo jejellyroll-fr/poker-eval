@@ -22,11 +22,54 @@ typedef struct {
     void *user;
 } future_policy;
 
+/* Keep path probabilities in binary scientific notation. A path can have
+   representable weighted payoffs even when its probability underflows. */
+typedef struct { double fraction; int exponent; } scaled_mass;
+
+static scaled_mass mass_normalize(double fraction, int exponent)
+{
+    int shift=0;
+    fraction=frexp(fraction,&shift);
+    return (scaled_mass){fraction,exponent+shift};
+}
+
+static scaled_mass mass_product(scaled_mass a, scaled_mass b)
+{
+    return mass_normalize(a.fraction*b.fraction,a.exponent+b.exponent);
+}
+
+static scaled_mass mass_sum(scaled_mass a, scaled_mass b)
+{
+    if (a.fraction <= 0.) return b;
+    if (b.fraction <= 0.) return a;
+    if (a.exponent<b.exponent) { scaled_mass tmp=a; a=b; b=tmp; }
+    return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
+}
+
+static scaled_mass mass_ratio(scaled_mass a, scaled_mass b)
+{
+    return mass_normalize(a.fraction/b.fraction,a.exponent-b.exponent);
+}
+
+static scaled_mass mass_root(scaled_mass a)
+{
+    if (a.exponent % 2) { a.fraction*=2; --a.exponent; }
+    return mass_normalize(sqrt(a.fraction),a.exponent/2);
+}
+
+static double mass_times(scaled_mass a, double value)
+{
+    int exponent=0;
+    double fraction=frexp(value,&exponent);
+    return scalbn(a.fraction*fraction,a.exponent+exponent);
+}
+
 typedef struct {
     /* Payoffs are stored at half scale so prize + bounty need not fit in
        double. Deviations are stored as square roots of population variances. */
     double weight, mean[PE_FUTURE_MAX_PLAYERS], sd[PE_FUTURE_MAX_PLAYERS];
     double reward_sd[PE_FUTURE_MAX_PLAYERS];
+    scaled_mass exact_weight;
 } moment_accumulator;
 
 static void add_moments(moment_accumulator *a, int n, double weight,
@@ -45,6 +88,26 @@ static void add_moments(moment_accumulator *a, int n, double weight,
                                       a->mean[p]+delta*new_fraction;
     }
     a->weight=total;
+}
+
+static void add_exact_moments(moment_accumulator *a, int n, scaled_mass weight,
+                              const double *prize, const double *bounty, const future_state *s)
+{
+    if (!a || weight.fraction <= 0.) return;
+    scaled_mass total=mass_sum(a->exact_weight,weight);
+    scaled_mass old=mass_ratio(a->exact_weight,total), next=mass_ratio(weight,total);
+    scaled_mass old_root=mass_root(old), new_root=mass_root(next);
+    scaled_mass cross=mass_root(mass_product(old,next));
+    for (int p=0;p<n;++p) {
+        double x=prize[p]*0.5+bounty[p]*0.5, delta=x-a->mean[p];
+        a->sd[p]=hypot(mass_times(old_root,a->sd[p]),mass_times(cross,fabs(delta)));
+        a->reward_sd[p]=hypot(mass_times(old_root,a->reward_sd[p]),
+                              mass_times(new_root,s->reward_sd[p]));
+        a->mean[p]=next.exponent>=0 ? x-mass_times(old,delta) :
+                                     a->mean[p]+mass_times(next,delta);
+    }
+    a->exact_weight=total;
+    a->weight=mass_times(total,1.);
 }
 
 uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim)
@@ -231,7 +294,7 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
     return 0;
 }
 
-static int exact(const pe_future_config_t *c,const future_state *s,int hand,double mass,
+static int exact(const pe_future_config_t *c,const future_state *s,int hand,scaled_mass mass,
                  uint64_t limit,pe_future_result_t *r,const mystery_table *mystery,
                  moment_accumulator *moments,
                  const future_policy *policy)
@@ -241,9 +304,9 @@ static int exact(const pe_future_config_t *c,const future_state *s,int hand,doub
     ++r->nodes;
     if (hand==c->hands || active_count(s,c->players)==1) {
         if (terminal(c,s,prize,bounty)) return -1;
-        add_moments(moments,c->players,mass,prize,bounty,s);
+        add_exact_moments(moments,c->players,mass,prize,bounty,s);
         for (int p=0;p<c->players;++p) {
-            r->prize_ev[p]+=mass*prize[p]; r->bounty_ev[p]+=mass*bounty[p];
+            r->prize_ev[p]+=mass_times(mass,prize[p]); r->bounty_ev[p]+=mass_times(mass,bounty[p]);
         }
         return 0;
     }
@@ -252,7 +315,7 @@ static int exact(const pe_future_config_t *c,const future_state *s,int hand,doub
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
         if (transition(c,s,hand,p,&next,mystery) ||
-            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery,moments,policy)) return -1;
+            exact(c,&next,hand+1,mass_product(mass,mass_normalize(prob[p],0)),limit,r,mystery,moments,policy)) return -1;
     }
     return 0;
 }
@@ -279,7 +342,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
     }
     if (!samples) {
-        if (exact(c,&initial,0,1,max_nodes,&r,mystery,moments,policy)) return -1;
+        if (exact(c,&initial,0,mass_normalize(1.,0),max_nodes,&r,mystery,moments,policy)) return -1;
     } else {
         uint64_t rng=seed;
         moment_accumulator path_moments={0};
@@ -346,14 +409,15 @@ int pe_future_evaluate_mystery(const pe_future_config_t *c,
     return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
 }
 
-int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+static int mystery_moments(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
-    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result,
+    const future_policy *policy)
 {
     mystery_table table={distributions,count,1};
     moment_accumulator moments={0};
     pe_future_mystery_moments_t out={0};
-    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,NULL) ||
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,policy) ||
         !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
     for (int p=0;p<c->players;++p) {
         double path_sd=moments.sd[p]*2;
@@ -368,4 +432,21 @@ int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
     }
     *result=out;
     return 0;
+}
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *c,
+    pe_future_policy_fn callback,void *user,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,&policy);
 }
