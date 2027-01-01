@@ -82,8 +82,10 @@ extern POKEREVAL_EXPORT HandVal StdDeck_BadaceyRules_EVAL_5(StdDeck_CardMask car
 
 /* Badeucy evaluation functions (Badugi + 2-7 lowball).  Both halves play
  * aces high: the Badugi part ranks 5-4-3-2 best and the ace worst, as
- * BadugiEval_RankAceHigh does.  Releases up to 1.3.7 ranked the Badugi part
- * ace low, so their values differ for many holdings (issue #985). */
+ * BadugiEval_RankAceHigh does.  Builds without the #985 fix (the v1.3.7 tag
+ * and earlier) ranked the Badugi part ace low, so their values differ for many
+ * holdings; BadugiEval_RankAceHigh marks a fixed build.  A lone ace, the worst
+ * one-card Badugi, sets the fifth-card field so it never equals HandVal_NOTHING. */
 extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask cards, int n_cards);
 extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_5(StdDeck_CardMask cards);
 

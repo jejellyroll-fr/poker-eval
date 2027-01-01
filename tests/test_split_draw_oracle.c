@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include <poker_eval/games/split_draw.h>
+#include <poker_eval/games/rules_badugi.h>
 #include <poker_eval/equity/draw_optimizer.h>
 #include <poker_eval/core/enumdefs.h>
 #include <poker_eval/core/pcg_rng.h>
@@ -533,6 +534,36 @@ static void ace_conventions(void)
           StdDeck_BadeucyRules_EVAL_5(parse_mask("Ad 2c 3s 4h 6h")));
     CHECK(StdDeck_BadaceyRules_EVAL_5(parse_mask("As 2h 3d 4c Ks")) >
           StdDeck_BadaceyRules_EVAL_5(parse_mask("2s 3c 4d 5h Kd")));
+
+    /* The public Badeucy formatter decodes the ace-high scalar fields. */
+    {
+        char text[64];
+        StdDeck_CardMask empty;
+        HandVal ace, king, none;
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("2s 3c 4d 5h Kd")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "Badugi (5432)") == 0);
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("As 2h 3d 4c Ks")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "Badugi (K432)") == 0);
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("As Ks Qs Js 9s")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "One-card (9)") == 0);
+
+        /* A lone ace is the worst one-card Badugi, yet not HandVal_NOTHING. */
+        StdDeck_CardMask_RESET(empty);
+        none = StdDeck_BadeucyRules_EVAL_N(empty, 0);
+        ace = StdDeck_BadeucyRules_EVAL_N(parse_mask("As Ah"), 2);
+        king = StdDeck_BadeucyRules_EVAL_N(parse_mask("Ks"), 1);
+        CHECK(ace != HandVal_NOTHING && ace != none);
+        CHECK(HandVal_HANDTYPE(ace) == BadeucyRules_HandType_ONE);
+        CHECK(ace < king);
+        CHECK(HandVal_HANDTYPE(king) == BadeucyRules_HandType_ONE);
+        BadeucyRules_HandVal_toString_n(ace, text, sizeof(text));
+        CHECK(strcmp(text, "One-card (A)") == 0);
+        BadeucyRules_HandVal_toString_n(king, text, sizeof(text));
+        CHECK(strcmp(text, "One-card (K)") == 0);
+    }
 
     /* The draw optimizer scores game_badeucy with the same scalar: the
      * 5-4-3-2 Badugi is stronger than A-2-3-4 there, and weaker in Badugi. */

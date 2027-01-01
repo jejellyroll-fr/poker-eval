@@ -25,12 +25,16 @@ components with values, directions, selected cards and ace conventions, and
 Values from different components cannot be compared, and Badugi values of the
 two profiles cannot be compared with each other.
 
-Compatibility: releases up to 1.3.7 ranked the Badeucey Badugi half with the
-ace low (issue #985). Badeucey Badugi values, selected Badugi cards, Badugi
-awards and equity shares can therefore differ from those releases, for
-example `As 2h 3d 4c Ks` (now K-4-3-2) against `2s 3c 4d 5h Kd` (5-4-3-2),
-where the second seat now scoops. Values stored from older releases must not
-be compared with new ones. Badacey results are unchanged. The historical
+Compatibility: builds without the #985 fix, the `v1.3.7` tag and every
+earlier release included, ranked the Badeucey Badugi half with the ace low.
+Badeucey Badugi values, selected Badugi cards, Badugi awards and equity shares
+can therefore differ from those builds, for example `As 2h 3d 4c Ks` (now
+K-4-3-2) against `2s 3c 4d 5h Kd` (5-4-3-2), where the second seat now scoops.
+Values stored from older builds must not be compared with new ones. The
+version number alone does not tell the two apart, because a build from the
+fixed sources can still report 1.3.7: check that
+`ranking_capabilities()["rules"]["badeucey_27_v1"]["profile"]["badugi_ace"]`
+is `"high"`. C callers can test for the `BadugiEval_RankAceHigh` symbol. Badacey results are unchanged. The historical
 `game_badeucy` scalar evaluator, draw optimizer and legacy enumeration use the
 same ace-high Badugi ranking.
 `rank` also accepts these rule names. Incomplete rankings return

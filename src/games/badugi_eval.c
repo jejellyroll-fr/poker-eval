@@ -410,7 +410,15 @@ HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
     if (badugi_type >= BadugiRules_HandType_ONE &&
         badugi_type <= BadugiRules_HandType_BADUGI)
     {
-        return badugi_to_handval(badugi_val, badugi_type);
+        HandVal retval = badugi_to_handval(badugi_val, badugi_type);
+
+        /* A lone ace is the worst one-card Badugi: its type and card fields
+         * are all zero, which is HandVal_NOTHING.  Mark it in the unused
+         * fifth-card field so it still ranks below every other one-card
+         * Badugi but stays distinct from an empty holding. */
+        if (retval == HandVal_NOTHING)
+            retval = HandVal_FIFTH_CARD_VALUE(1);
+        return retval;
     }
 
     /* Preserve the scalar fallback for an absent Badugi. The low half
