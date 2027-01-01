@@ -173,6 +173,8 @@ def advantage_distance(a, b):
 
 
 def propose(game, mapping, policy, strategy, rng, witness_set="all", min_reach=1e-12):
+    if strategy not in ("random", "witness", "advantage"):
+        raise ValueError("unknown split strategy")
     n = game["hands"]
     candidates = []
     if witness_set not in ("all", "policy", "uniform", "best_response") or not math.isfinite(min_reach) or min_reach < 0:
@@ -218,6 +220,8 @@ def propose(game, mapping, policy, strategy, rng, witness_set="all", min_reach=1
 def run(game, mode, rounds=200, seed=359, target=None, witness_set="all", min_reach=1e-12):
     if mode not in ("fixed", "witness", "advantage", "random", "uniform"):
         raise ValueError("invalid mode")
+    if target is not None and (not math.isfinite(target) or target < 0):
+        raise ValueError("invalid target")
     start = time.perf_counter()
     n = game["hands"]
     mapping = initial_mapping(game, n if mode == "uniform" else 2)
