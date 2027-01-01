@@ -19,6 +19,9 @@ rake. The lock point is the river decision after five checks and an IP pot bet.
    and an IP best response to the frozen OOP policy with those locks. Results
    include root EV, constrained and unrestricted NashConv, conditional decision
    EVs by street, selected action EVs and an audit of the applied mixes.
+   The comparison shows root EV deltas against the baseline and requested and
+   applied action frequencies for each locked hand. Conditional action EVs are
+   marked unavailable when no decision reach is recorded for that mode.
 5. Save the immutable scenario and result in a dedicated directory. Reopen
    validates the scenario against the current tree and baseline. Cancel stops
    the isolated worker and discards its temporary files.

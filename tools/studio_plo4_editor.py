@@ -37,6 +37,36 @@ def save_pair(directory, name, scenario, result):
         raise
 
 
+def format_comparison(result):
+    """Render root and selected-hand comparisons using only published metrics."""
+    modes = result["modes"]
+    baseline = modes["baseline"]["root_oop_ev_bb"]
+    lines = []
+    for name in ("baseline", "flop_resolve", "frozen_oop_response"):
+        row = modes[name]
+        root = row["root_oop_ev_bb"]
+        lines.append(f"{name}: root OOP {root:.6g} bb · delta {root - baseline:+.6g} bb · "
+                     f"locked NashConv {row['oop_locked_nashconv_bb']:.6g} · "
+                     f"unrestricted {row['unrestricted_nashconv_bb']:.6g} · {row['quality_status']}")
+        for street, value in row["street_decision_values"].items():
+            lines.append(f"  {street} conditional decision EV {value['conditional_decision_ev_bb']:.5g} bb")
+    for lock in result["lock_audit"]:
+        actions = lock["actions"]
+        def mix(values):
+            return " / ".join(f"{action} {100 * p:.4g}%" for action, p in zip(actions, values))
+        lines.append(f"{lock['turn']} {lock['river']} · {' '.join(lock['hand'])} · "
+                     f"requested {mix(lock['requested'])}")
+        for name in ("baseline", "flop_resolve", "frozen_oop_response"):
+            decision = next((r for r in modes[name]["selected_rows"]
+                             if r["turn"] == lock["turn"] and r["river"] == lock["river"]
+                             and tuple(r["hand"]) == tuple(lock["hand"])), None)
+            ev = "unavailable" if decision is None else " / ".join(
+                f"{action} {value:.5g} bb" for action, value in
+                zip(actions, decision["conditional_action_ev"]))
+            lines.append(f"  {name}: {mix(lock[name])} · conditional action EV {ev}")
+    return "\n".join(lines) + "\n"
+
+
 def stop_worker(proc):
     if proc.poll() is None:
         proc.terminate()
@@ -208,18 +238,7 @@ def launch(library=None):
                 raise ValueError("Result identity mismatch")
             state["result"] = result
             log.delete("1.0", "end")
-            for name, row in result["modes"].items():
-                log.insert("end", f"{name}: root OOP {row['root_oop_ev_bb']:.6g} bb · "
-                           f"locked NashConv {row['oop_locked_nashconv_bb']:.6g} · "
-                           f"unrestricted {row['unrestricted_nashconv_bb']:.6g} · "
-                           f"{row['quality_status']}\n")
-                for street, value in row["street_decision_values"].items():
-                    log.insert("end", f"  {street} conditional decision EV "
-                               f"{value['conditional_decision_ev_bb']:.5g} bb\n")
-                for decision in row["selected_rows"]:
-                    values = " / ".join(f"{v:.5g}" for v in decision["conditional_action_ev"])
-                    log.insert("end", f"  {decision['turn']} {decision['river']} "
-                               f"{' '.join(decision['hand'])} · action EVs {values} bb\n")
+            log.insert("end", format_comparison(result))
             status.set("Completed. Flop re-solve permits both seats to change except explicit locks. "
                        "Frozen response fixes all OOP baseline decisions with the locks applied.")
         except (ValueError, OSError, KeyError) as exc:

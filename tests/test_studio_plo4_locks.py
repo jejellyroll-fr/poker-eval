@@ -10,7 +10,7 @@ import unittest
 
 from tools.studio_plo4_locks import Study, TURNS, RIVERS, digest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from studio_plo4_editor import reset_selection, save_pair, stop_worker
+from studio_plo4_editor import format_comparison, reset_selection, save_pair, stop_worker
 
 
 class Texture:
@@ -21,6 +21,21 @@ class Texture:
 
 
 class SelectionResetTests(unittest.TestCase):
+    def test_comparison_marks_unavailable_action_values(self):
+        mode = {"root_oop_ev_bb": 2., "oop_locked_nashconv_bb": 0.,
+                "unrestricted_nashconv_bb": 1., "quality_status": "within_lp_tolerance",
+                "street_decision_values": {}, "selected_rows": []}
+        lock = {"turn": "2c", "river": "3d", "hand": ["Ac", "Ad", "Kh", "Ks"],
+                "actions": ["fold", "call", "raise_pot"], "requested": [.38, .62, 0],
+                "baseline": [1, 0, 0], "flop_resolve": [.38, .62, 0],
+                "frozen_oop_response": [.38, .62, 0]}
+        result = {"modes": {"baseline": mode, "flop_resolve": {**mode, "root_oop_ev_bb": 3.},
+                            "frozen_oop_response": mode}, "lock_audit": [lock]}
+        text = format_comparison(result)
+        self.assertIn("delta +1 bb", text)
+        self.assertIn("call 62%", text)
+        self.assertEqual(text.count("conditional action EV unavailable"), 3)
+
     def test_selection_cannot_change_with_active_locks_or_worker(self):
         state = {"preview": {"selection": "single"}, "locks": {"hand": [1, 0, 0]},
                  "process": None, "undo": [{"old": "lock"}], "result": "result", "scenario": "scenario"}
@@ -130,6 +145,10 @@ class PloStudioTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.scenario(preview, {key: (0.4, 0.5, 0.)})
         result = study.solve(preview, doc)
+        comparison = format_comparison(result)
+        self.assertIn("requested fold 38% / call 62%", comparison)
+        self.assertIn("flop_resolve: fold 38% / call 62%", comparison)
+        self.assertIn("conditional action EV", comparison)
         self.assertEqual(set(result["modes"]), {"baseline", "flop_resolve", "frozen_oop_response"})
         self.assertEqual(len(result["lock_audit"]), 1)
         self.assertEqual(tuple(result["lock_audit"][0]["flop_resolve"]), (0.38, 0.62, 0.))
