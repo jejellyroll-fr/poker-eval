@@ -61,7 +61,7 @@ def verify_checkpoint_metadata(game, run, gap, version):
             raise ValueError("target checkpoint mismatch")
 
 
-def verify_run(game, run):
+def verify_policy(game, run):
     policy = run["best_policy"]
     if (len(policy) != 4 * game["hands"] or
             any(type(p) not in (int, float) or not math.isfinite(p) or not 0 <= p <= 1
@@ -78,7 +78,12 @@ def verify_run(game, run):
     gap = best_response_gap(game, policy)
     if gap != Fraction(run["best_nashconv"]):
         raise ValueError("frozen policy certificate mismatch")
-    verify_checkpoint_metadata(game, run, gap, version)
+    return gap
+
+
+def verify_run(game, run):
+    gap = verify_policy(game, run)
+    verify_checkpoint_metadata(game, run, gap, run["best_snapshot"]["policy_version"])
     return gap
 
 

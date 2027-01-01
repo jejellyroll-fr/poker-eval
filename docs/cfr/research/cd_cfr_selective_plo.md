@@ -54,3 +54,22 @@ python3 -m unittest research.cd_cfr.test_selective_plo
 
 Set `PE_CD_CFR_LIBRARY` to the same library to include native scheduler tests.
 The recorded-policy test independently recomputes all saved best responses.
+
+## Replay selective campaign reports
+
+The selective campaigns can also be checked without the native scheduler.
+The replay verifies the saved best policy against the independent rational
+response oracle, checks game and snapshot identities, and validates update
+counts, pair visits, checkpoint ordering and target summaries.
+
+```sh
+python3 -m research.cd_cfr.replay_selective_plo \
+  benchmarks/baseline/pe_cd_cfr_selective_plo_macos_arm64.json.gz
+python3 -m research.cd_cfr.replay_selective_plo \
+  benchmarks/baseline/pe_cd_cfr_selective_plo_64_macos_arm64.json.gz
+python3 -m unittest research.cd_cfr.test_replay_selective_plo
+```
+
+Both reports contain 30 saved policies. Historical checkpoint policies are
+unavailable for replay, and elapsed times and scheduler decisions are not
+independently verified by this command.
