@@ -1,5 +1,45 @@
 # 1.3.8 candidate
 
+## Candidate ac1f69df
+
+The candidate `ac1f69df548c19b8ea80b645d97ca2f7e9046dee` includes the
+manual workflow triggers from #1149. On macOS ARM64 with CPython 3.13,
+the [installed evidence](release-candidate-1.3.8-ac1f69df.json) records
+55 cases, 1,716 subtests, no failures or errors, and one optional skip.
+The independent probe and pinned FPDB trial passed. The repaired wheel SHA-256
+is `5bc9a34c7dfb2dfce53fa02cb6dfc02fb40042a45416dc6eb63368ddf24409ff`.
+
+The [native rehearsal](release-candidate-1.3.8-ac1f69df-native.json) passed
+strict portability, runtime provenance, extracted `pokenum` and the copy-failure
+control. Its archive SHA-256 is
+`226adcfc2086a2eddd0d4b38768a54bf23058676be7c367315a594d2f060ebe5`.
+
+The [hosted snapshot](release-candidate-1.3.8-ac1f69df-workflows.json) at
+2027-01-01 16:19 UTC shows all four required workflows queued. The macOS arm64
+run was cancelled and retried on the same SHA, with attempt 2 queued. No
+hosted gate has passed yet. No tag or release was created.
+
+## Current master rehearsal at a9b8efc6
+
+The candidate `a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29` was rebuilt on
+macOS ARM64 with CPython 3.13.13. The [installed evidence](release-candidate-1.3.8-a9b8efc6.json)
+records 55 cases, 1,716 subtests, zero failures or errors, and one optional
+oracle skip. The independent probe and pinned FPDB trial passed. The repaired
+wheel SHA-256 is `07611b15be7e0736d3d89255e458fd4a4955b0e71436dc6be749372cb0045a84`.
+
+The [native rehearsal](release-candidate-1.3.8-a9b8efc6-native.json) passed
+strict portability, runtime provenance, extracted `pokenum` and the injected
+copy-failure control. Its archive SHA-256 is
+`2647c26e608fec64f8dcc1fe544b08505184f342aab613d55b3ab564fca64475`.
+
+The [hosted snapshot](release-candidate-1.3.8-a9b8efc6-workflows.json) queried
+all pages of each required workflow for this SHA. At 2027-01-01 15:57 UTC
+none of the four had a run for this documentation-only merge. The hosted gate
+remains unpassed. No tag or release was created.
+
+These are local ARM64 results. Require the hosted gate on the exact candidate
+before any publication decision.
+
 This is preparation evidence for #796. 1.3.8 ships the Badeucey ace-high fix
 (#985) and the Badugi hand-type table fix (#1101). v1.3.7 ranks the Badeucey
 Badugi half ace low. No tag or release has been published for 1.3.8.
