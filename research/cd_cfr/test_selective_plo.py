@@ -42,7 +42,7 @@ class SelectiveTests(unittest.TestCase):
     def test_selected_differences_match_full_and_exact(self):
         game = small_game()
         index = selective.index_pairs(game)
-        rng = random.Random(356)
+        rng = random.Random(356)  # nosec B311  # nosemgrep
         for _ in range(20):
             policy = [F(rng.randrange(9), 8) for _ in range(8)]
             expected = selective.river.traversal(game, policy, exact=True)
