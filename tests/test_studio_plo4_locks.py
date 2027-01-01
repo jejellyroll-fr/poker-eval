@@ -43,6 +43,16 @@ class PloStudioTests(unittest.TestCase):
     def setUpClass(cls):
         cls.study = Study()
 
+    def test_texture_library_cancel_and_reuse(self):
+        from studio_plo4_editor import load_texture_provider
+        def unexpected():
+            self.fail("existing library should not prompt")
+        self.assertEqual(load_texture_provider("existing", unexpected, lambda path: "texture:" + path),
+                         ("existing", "texture:existing"))
+        self.assertEqual(load_texture_provider("", lambda: "chosen", lambda path: path),
+                         ("chosen", "chosen"))
+        self.assertEqual(load_texture_provider("", lambda: "", lambda path: path), (None, None))
+
     def test_selection_and_sibling(self):
         study = self.study
         pair = (TURNS[0], RIVERS[0])
