@@ -73,7 +73,8 @@ class DataTests(unittest.TestCase):
     def test_metrics_reject_invalid_probabilities_and_labels(self):
         for labels, probabilities in (([], []), ([0, 1], [.5]), ([0], [float("inf")]),
                                       ([0], [float("nan")]), ([1], [1.01]), ([0], [-.1]),
-                                      ([2], [.5]), ([[0]], [[.5]])):
+                                      ([2], [.5]), ([[0]], [[.5]]), ([True], [.5]),
+                                      ([0, True], [.2, .8]), (["1"], [.5]), ([1.0], [.5])):
             with self.subTest(labels=labels, probabilities=probabilities):
                 with self.assertRaisesRegex(ValueError, "metric input"):
                     metrics(labels, probabilities)
