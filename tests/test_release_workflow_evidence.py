@@ -22,7 +22,7 @@ def report(runs, required=("macOS arm64",)):
 class WorkflowEvidence(unittest.TestCase):
     def test_current_candidate_evidence_is_consistent(self):
         for prefix in ("release-candidate-1.3.7-0e9d140d", "release-candidate-1.3.8-bce149b3",
-                       "release-candidate-1.3.8-a6e54f4d"):
+                       "release-candidate-1.3.8-a9b8efc6"):
             with self.subTest(prefix=prefix):
                 self.check_candidate_evidence(prefix)
 
@@ -55,6 +55,8 @@ class WorkflowEvidence(unittest.TestCase):
             self.assertEqual(set(collection["counts"]), set(workflows["required_workflows"]))
             self.assertEqual(set(collection["workflow_files"]), set(collection["counts"]))
             self.assertEqual(sum(collection["counts"].values()), len(workflows["runs"]))
+            for name, count in collection["counts"].items():
+                self.assertEqual(count, sum(run["name"] == name for run in workflows["runs"]))
         self.assertEqual(replay, workflows)
 
     def test_only_completed_success_passes(self):
