@@ -2023,13 +2023,13 @@ static int write_sampled_preflight(const options_t *options,
     i_format_hex64(identity, fingerprint);
     printf("preflight={\"schema\":\"pe-sampled-preflight/v1\",\"game_fingerprint\":\"%s\","
            "\"verdict\":\"indeterminate\",\"reason\":\"sampled infoset growth is unknown\","
-           "\"precision\":\"%s\",\"memory_policy\":\"%s\",\"iterations\":%" PRIu64 ","
-           "\"host_budget_bytes\":%" PRIu64 ",\"adapter_recorded_bytes\":%zu,"
+           "\"precision\":\"%s\",\"memory_policy\":\"%s\",\"iterations\":%llu,"
+           "\"host_budget_bytes\":%llu,\"adapter_recorded_bytes\":%zu,"
            "\"peak_host_bytes\":null,\"infosets\":null,\"slots\":null,"
            "\"checkpoint_bytes\":null,\"imported_tree\":",
            identity, pe_precision_name(options->precision),
-           pe_storage_policy_name(options->memory_policy), options->iterations,
-           options->max_ram_bytes, adapter_bytes);
+           pe_storage_policy_name(options->memory_policy), (unsigned long long)options->iterations,
+           (unsigned long long)options->max_ram_bytes, adapter_bytes);
     if (tree)
         printf("{\"nodes\":%d,\"decision_nodes\":%zu,\"action_edges\":%zu}",
                tree->node_count, decisions, actions);
@@ -2045,11 +2045,11 @@ static int write_sampled_preflight(const options_t *options,
     }
     printf("],\"probe\":{\"root_draws_completed\":%zu,\"nodes_visited\":%zu,"
            "\"node_limit\":%u,\"depth_limit\":%u,\"limited\":%s,\"failed\":%s,"
-           "\"observed_infosets\":%zu,\"observed_slots\":%" PRIu64 ","
+           "\"observed_infosets\":%zu,\"observed_slots\":%llu,"
            "\"storage_arrays\":2,\"observed_storage_estimate_bytes\":",
            probe.roots, probe.visited, PREFLIGHT_NODE_LIMIT, PREFLIGHT_DEPTH_LIMIT,
-           probe.limited ? "true" : "false", probe.failed ? "true" : "false", unique, slots);
-    if (estimated) printf("%" PRIu64, observed_bytes); else printf("null");
+           probe.limited ? "true" : "false", probe.failed ? "true" : "false", unique, (unsigned long long)slots);
+    if (estimated) printf("%llu", (unsigned long long)observed_bytes); else printf("null");
     printf("},");
     write_report_root(stdout, options, rules, game);
     printf("\"training_started\":false,\"units\":\"bytes\"}\n");

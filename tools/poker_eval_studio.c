@@ -370,6 +370,8 @@ struct _app_t
     int solve_preview_requested;
     int solve_preview_running;
     char solve_preview_saved_command[8192];
+    char solve_preview_output[16384];
+    size_t solve_preview_output_length;
     int solve_cancel_requested;
     uint32_t solve_exit_code;
     size_t solve_output_total;
@@ -7149,6 +7151,16 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
     size_t current;
     if (!app || !data || length == 0u) return;
     bmutex_lock(app->solve_mutex);
+    if (app->solve_preview_running)
+    {
+        size_t available = sizeof(app->solve_preview_output) - 1u - app->solve_preview_output_length;
+        size_t copied = length < available ? length : available;
+        memcpy(app->solve_preview_output + app->solve_preview_output_length, data, copied);
+        app->solve_preview_output_length += copied;
+        app->solve_preview_output[app->solve_preview_output_length] = 0;
+        bmutex_unlock(app->solve_mutex);
+        return;
+    }
     i_solve_capture_report(app, data, length);
     i_solve_scan_output(app, data, length);
     app->solve_output_total += length;
@@ -7256,7 +7268,7 @@ static uint32_t i_solve_main(App *app)
     }
     exit_code = bproc_wait(proc);
     bmutex_lock(app->solve_mutex);
-    if (app->solve_line_length > 0u)
+    if (!app->solve_preview_running && app->solve_line_length > 0u)
     {
         app->solve_line_buffer[app->solve_line_length] = '\0';
         i_solve_scan_line(app, app->solve_line_buffer);
@@ -7456,9 +7468,7 @@ static void i_solve_end(App *app, const uint32_t exit_code)
         app->solve_preview_running = 0;
         snprintf(app->solve_command, sizeof(app->solve_command), "%s",
                  app->solve_preview_saved_command);
-        output = report_scratch(app);
-        if (!output) return;
-        i_solve_copy_output(app, output, sizeof(app->solve_output));
+        output = app->solve_preview_output;
         button_text(app->solve_button, has_checkpoint ? "Resume this spot" : "Solve this spot");
         status(app, "%s\nexit_code=%u\nNo training was started. Peak memory remains unknown.\n%s",
                cancelled ? "PREFLIGHT STOPPED" :
@@ -7613,6 +7623,21 @@ static int i_start_solve(App *app, const char *command)
      * call i_start_solve(app, app->solve_command). Guard it. */
     if ((const void *)command != (const void *)app->solve_command)
         snprintf(app->solve_command, sizeof(app->solve_command), "%s", command);
+    if (app->solve_preview_running)
+    {
+        app->solve_preview_output[0] = 0;
+        app->solve_preview_output_length = 0u;
+        app->solve_cancel_requested = 0;
+        app->solve_terminate_sent = 0;
+        app->solve_running = 1;
+        bmutex_unlock(app->solve_mutex);
+        button_text(app->solve_button, "Stop inspection");
+        tabs_selected(app->tabs, 1u);
+        panel_visible_layout(app->pages, 1u);
+        panel_update(app->pages);
+        osapp_task(app, .10f, i_solve_main, i_solve_update, i_solve_end, App);
+        return 0;
+    }
     app->solve_output[0] = '\0';
     app->solve_output_total = 0u;
     app->solve_line_length = 0u;
@@ -8453,16 +8478,19 @@ static void i_on_solve(App *app, Event *event)
                    backend_display, pe_runtime_simd_name(runtime.simd),
                    threads, parallel_note, stop_note, scope_note, root_note, ram_note);
         }
-        app->solve_has_resolved = 1;
-        app->solve_root_street = (int)header.street;
-        app->solve_board_abstraction = (int)combo_get_selected(
-            app->board_abstraction_combo);
-        app->solve_resolved_threads = (int)threads;
-        snprintf(app->solve_resolved_backend, sizeof(app->solve_resolved_backend),
-                 "%s", pe_compute_kind_name(backend));
-        app->solve_stop_mode = stop_mode;
-        app->solve_run_iterations = iterations;
-        app->solve_run_target = target_mbb;
+        if (!app->solve_preview_requested)
+        {
+            app->solve_has_resolved = 1;
+            app->solve_root_street = (int)header.street;
+            app->solve_board_abstraction = (int)combo_get_selected(
+                app->board_abstraction_combo);
+            app->solve_resolved_threads = (int)threads;
+            snprintf(app->solve_resolved_backend, sizeof(app->solve_resolved_backend),
+                     "%s", pe_compute_kind_name(backend));
+            app->solve_stop_mode = stop_mode;
+            app->solve_run_iterations = iterations;
+            app->solve_run_target = target_mbb;
+        }
         app->solve_preview_running = app->solve_preview_requested;
         if (app->solve_preview_running)
             snprintf(app->solve_preview_saved_command, sizeof(app->solve_preview_saved_command),
