@@ -185,6 +185,44 @@ def next_card_report(board, dead, template, rows, chance_weights=None):
     return report
 
 
+def ordered_runout_report(board, dead, template, rows, turn_weights=None, river_weights=None):
+    """Report river decisions from a flop, preserving turn/river order.
+
+    Optional river weights are conditional on each turn. Decision reach is
+    conditional on the complete ordered board and excludes both chance factors.
+    """
+    board, dead = _cards(board), _cards(dead)
+    if len(board) != 3 or template.board != board or template.street != "river":
+        raise ValueError("expected a flop and a river decision template")
+    turns = [p[0] for p in ordered_runouts(board, dead)]
+    if not turns or len(turns) < 2:
+        raise ValueError("at least two legal cards are required")
+
+    def distribution(cards, supplied):
+        if supplied is None:
+            return {card: 1 / len(cards) for card in cards}
+        weights = dict(supplied)
+        if (set(weights) != set(cards) or any(not isfinite(w) or w < 0 for w in weights.values())
+                or abs(fsum(weights.values()) - 1) > 1e-9):
+            raise ValueError("chance weights must cover legal cards and sum to one")
+        return weights
+
+    tw = distribution(turns, turn_weights)
+    if river_weights is not None and set(river_weights) != set(turns):
+        raise ValueError("river weights must cover every legal turn")
+    targets = {}
+    for turn in turns:
+        rivers = [card for card in turns if card != turn]
+        rw = distribution(rivers, None if river_weights is None else river_weights[turn])
+        for river in rivers:
+            targets[(turn, river)] = (board + (turn, river), tw[turn] * rw[river])
+    report = _aggregate(targets, rows, _semantics(template), template.tree, template.generation)
+    report["mode"] = "ordered_runout"
+    report["chance_model"] = ("uniform_given_dead" if turn_weights is None and river_weights is None
+                              else "declared_conditional")
+    return report
+
+
 def flop_jobs_report(targets, template, records):
     """Targets map job IDs to (ordered flop, declared weight).
 

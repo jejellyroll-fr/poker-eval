@@ -52,15 +52,20 @@ typedef struct
        best-response walks it triggers share it, so a runaway tree is reported
        once per iteration rather than once per walk. */
     int depth_exceeded;
+    int utility_failed;
     long node_count;
     int use_flow_focus;
     double flow_pow;
+    /* Frozen strategy cache for a weighted-chance iteration. */
+    cfr_storage_t *strategy_cache;
     /* Where this walk's messages go. Resolved once by cfr_solve so no call
        site has to test for NULL. */
     const pe_telemetry_ops_t *telemetry;
 } cfr_walk_ctx_t;
 
 void cfr_walk_ctx_init(cfr_walk_ctx_t *walk);
+/* Small initial table, growing with the number of visited information sets. */
+cfr_storage_t *cfr_storage_create_strategy_cache(void);
 
 
 /* Helpers shared with cfr_core.c. External linkage only so the traversal can
@@ -96,6 +101,7 @@ void cfr_traverse_recursive(cfr_game_t *game,
                             void *user_data,
                             double *scratch,
                             int depth_limit,
+                            double chance_reach,
                             cfr_walk_ctx_t *walk);
 
 #ifdef __cplusplus

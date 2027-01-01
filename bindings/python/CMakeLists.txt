@@ -5,7 +5,7 @@ if(Python3_FOUND)
     message(STATUS "Python ${Python3_VERSION} found")
 
     # Create Python module
-    Python3_add_library(pypokereval MODULE pypokereval.c)
+    Python3_add_library(pypokereval MODULE pypokereval.c weighted_omaha_sample.c)
 
     # Link with poker-eval library
     if(TARGET poker_eval_modular)
@@ -96,6 +96,11 @@ if(Python3_FOUND)
         set_tests_properties(test_python_solver_v3 PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
+
+        add_test(NAME test_python_persistent_side_games
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_persistent_side_games.py)
+        set_tests_properties(test_python_persistent_side_games PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 60)
 
         add_test(NAME test_python_strategic_constraints
             COMMAND ${Python3_EXECUTABLE}

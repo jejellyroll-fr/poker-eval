@@ -49,7 +49,7 @@ static double measure(const node *root,int hero,int response,int constrained,int
 }
 static int fixed_node(const node *n,int mode)
 { return n->kind==0 && n->actor==0 && ((mode==1 && n->target) || mode==2); }
-static void snapshot(const pe_storage_ops_t *store,void *storage,int mode)
+static void snapshot_solve_profile(const pe_storage_ops_t *store,void *storage,int mode)
 {
     for (int i=0;i<used;++i) {
         if (nodes[i].kind!=0) continue;
@@ -154,13 +154,13 @@ static int solve(pe_vector_game_t game,node *root,int mode)
             }
         }
         if (iter%25==0) {
-            snapshot(store,storage,mode);
+            snapshot_solve_profile(store,storage,mode);
             for (int p=0;p<2;++p)
                 gap[p]=measure(root,p,1,1,mode)-measure(root,p,0,1,mode);
             if (gap[0]<=.05 && gap[1]<=.05) { ok=1; break; }
         }
     }
-    snapshot(store,storage,mode);
+    snapshot_solve_profile(store,storage,mode);
     export_profile(mode);
     printf("mode %c iterations %d root %.9f constrained gaps %.9f %.9f unrestricted gaps %.9f %.9f %s\n",
         'A'+mode,iter,measure(root,0,0,0,mode),gap[0],gap[1],
@@ -178,6 +178,7 @@ done:
     pe_update_batch_destroy(&batch);pe_traversal_ctx_destroy(&ctx);store->destroy(storage);
     return ok?0:1;
 }
+#ifndef PE_WAVE1_EMBEDDED_SOLVE
 int main(void)
 {
     pe_vector_game_t game={0};
@@ -201,3 +202,4 @@ int main(void)
     int a=solve(game,root,0),b=solve(game,root,1),c=solve(game,root,2);
     return a||b||c;
 }
+#endif

@@ -29,6 +29,10 @@ typedef struct {
        Set to zero for separate memory. UINT64_MAX means unknown. */
     uint64_t shared_bytes;
     int device_available, unified_memory;
+    /* Separate disk budget for the declared checkpoint bytes, including any
+       temporary copies the caller needs. 0 means unlimited. These bytes are
+       not charged to host memory. */
+    uint64_t checkpoint_budget_bytes;
 } pe_river_preflight_config_t;
 
 typedef struct {
@@ -41,6 +45,10 @@ typedef struct {
     uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;
     uint64_t thread_scratch_bytes, locked_bytes, terminal_bytes;
     uint64_t budgeted_host_bytes; /* union of allocations on unified memory */
+    /* SHA-256 of the versioned estimate inputs, including the tree identity,
+       range widths, resolved plan, budgets and declared extra allocations.
+       Empty if no valid bounded tree could be identified. */
+    char estimate_hash[72];
 } pe_river_preflight_report_t;
 
 /* Returns 0 for a report, -1 for invalid pointers. Incomplete trees, unknown

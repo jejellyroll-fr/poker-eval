@@ -681,6 +681,13 @@ static void test_three_action_best_response_uses_current_best(void)
           result.value);
 }
 
+static int fixed_mask(const uint64_t key, uint8_t player, uint32_t combo, void *user)
+{
+    (void)key;
+    (void)player;
+    return *(const int *)user && combo == 0u;
+}
+
 static void test_shared_infoset_and_convergence(void)
 {
     pe_vector_game_t game;
@@ -724,6 +731,19 @@ static void test_shared_infoset_and_convergence(void)
     CHECK(fabs(result.value - 19.0 / 12.0) <= 1e-12,
           "chance-weighted value %.17g, expected %.17g", result.value,
           19.0 / 12.0);
+    {
+        int fix = 0;
+        pe_best_response_vector_result_t fixed_result = {0};
+        CHECK(pe_best_response_vector_fixed(&game, 0u, &config, fixed_mask,
+                                           &fix, &fixed_result) == PE_SOLVER_OK,
+              "empty fixed mask must preserve shared-action response");
+        CHECK(fabs(fixed_result.value - 19.0 / 12.0) <= 1e-12,
+              "empty fixed mask changed shared response: %.17g", fixed_result.value);
+        fix = 1;
+        CHECK(pe_best_response_vector_fixed(&game, 0u, &config, fixed_mask,
+                                           &fix, &fixed_result) == PE_SOLVER_ERR_INVALID_STATE,
+              "shared-action adapter must reject per-combo fixed policies");
+    }
 
     chance_enabled = 1;
     scalar_value = cfr_best_response_value_infoset(

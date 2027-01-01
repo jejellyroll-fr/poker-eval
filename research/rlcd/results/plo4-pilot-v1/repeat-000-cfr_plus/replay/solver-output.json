@@ -1,0 +1,1 @@
+{"algorithm": "cfr_plus", "iterations": 31964, "quality": {"direction": "lower_is_better", "estimate": 1.7511971857040232e-07, "method": "independent best response", "metric": "exploitability", "target": 0.05}, "solve_seconds": 0.8879742090066429}

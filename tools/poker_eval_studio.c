@@ -14,6 +14,7 @@
 #include <poker_eval/solver/pe_monker.h>
 #include <poker_eval/solver/pe_monker_classes.h>
 #include <poker_eval/solver/pe_runtime.h>
+#include <poker_eval/solver/pe_river_preflight.h>
 #include "pe_analysis_model.h"
 #include <poker_eval/solver/pe_solver_plan.h>
 #include <poker_eval/solver/pe_solver_config.h>
@@ -27,6 +28,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <errno.h>
+#include <ctype.h>
 #include <inttypes.h>
 #include <math.h>
 #include <stdlib.h>
@@ -150,12 +152,22 @@ typedef struct _decision_step_t
 
 struct _app_t
 {
+    int strategy_locks_open;
+    int strategy_locks_plo4;
+    Label *strategy_locks_status;
+    int board_studies_open;
+    Label *board_studies_status;
     Window *window;
     Combo *game_combo;
     Combo *players_combo;
     Edit *tree_edit;
     Edit *mkr_edit;
     Edit *board_edit;
+    Edit *river_preview_combos;
+    Edit *river_preview_bets;
+    Edit *river_preview_raises;
+    Edit *river_preview_budget;
+    Label *river_preview_result;
     Edit *board_edit_quick;
     Edit *range0_edit;
     Edit *range1_edit;
@@ -164,6 +176,7 @@ struct _app_t
     Edit *target_edit;
     Edit *interval_edit;
     Edit *threads_edit;
+    Edit *ram_budget_edit;
     Combo *algorithm_combo;
     Combo *policy_combo;
     Edit *lambda_edit;
@@ -482,6 +495,7 @@ struct _app_t
      * rule the solver keyed them with: comparing exact canonical boards
      * against a run that merged them by texture finds almost nothing. */
     int solve_board_abstraction;
+    int solve_root_street;
 
     /* The solver stays alive after its report and answers "query <board>" on
      * stdin.  It has to: the infoset DESCRIPTIONS (key -> hand/board/node)
@@ -657,10 +671,10 @@ static int card_count(const char *text)
     {
         while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') ++cursor;
         if (!*cursor) break;
-        if (cursor[0] == '\0' || cursor[1] == '\0') return -1;
+        if (!cursor[1] || !strchr("23456789TJQKA", cursor[0]) ||
+            !strchr("cdhs", cursor[1])) return -1;
         ++count;
         cursor += 2;
-        while (*cursor && *cursor != ' ' && *cursor != '\t' && *cursor != ',') ++cursor;
     }
     return count;
 }
@@ -3510,7 +3524,8 @@ static void i_on_click_board_matrix(App *app, Event *event)
          * the solver can answer; a partial pick stays a filter. */
         {
             int cards = card_count(app->result_board_cards);
-            if (cards >= 3 && cards <= 5)
+            if (cards >= 3 && cards <= 5 &&
+                cards >= street_cards(app->solve_root_street))
             {
                 char command[96];
                 snprintf(command, sizeof(command), "query %s\n",
@@ -3531,6 +3546,47 @@ static void i_on_click_board_matrix(App *app, Event *event)
 /* =========================================================================
  * Graphical Poker Table Custom View
  * ========================================================================= */
+/* The tree snapshot contains only the root board. Extend it with the selected
+ * runout when displaying a later decision, preserving the root card order. */
+static void result_table_board(const char *root, const char *selected, int wanted,
+                               char *out, size_t capacity)
+{
+    char compact[16] = {0};
+    size_t n = 0u;
+    if (!out || capacity == 0u) return;
+    out[0] = '\0';
+    if (!root || card_count(root) < 0 || wanted < 1 || wanted > 5) return;
+    for (const char *p = root; *p && n + 2u < sizeof(compact); ++p)
+    {
+        if (*p != ' ' && *p != '\t' && *p != ',') compact[n++] = *p;
+    }
+    compact[n] = '\0';
+    if (selected && card_count(selected) >= wanted && strlen(compact) <= (size_t)wanted * 2u)
+    {
+        int contains_root = 1;
+        for (size_t i = 0u; i + 1u < n; i += 2u)
+        {
+            char card[3] = {compact[i], compact[i + 1u], '\0'};
+            if (!strstr(selected, card)) contains_root = 0;
+        }
+        if (contains_root)
+        {
+            for (size_t i = 0u; selected[i] && selected[i + 1u] &&
+                 n < (size_t)wanted * 2u; i += 2u)
+            {
+                char card[3] = {selected[i], selected[i + 1u], '\0'};
+                if (!strstr(compact, card))
+                {
+                    compact[n++] = card[0];
+                    compact[n++] = card[1];
+                    compact[n] = '\0';
+                }
+            }
+        }
+    }
+    snprintf(out, capacity, "%s", compact);
+}
+
 static void i_on_draw_poker_table(App *app, Event *event)
 {
     const EvDraw *params = event_params(event, EvDraw);
@@ -3599,6 +3655,15 @@ static void i_on_draw_poker_table(App *app, Event *event)
     if (app->board_edit)
     {
         const char *board = edit_get_text(app->board_edit);
+        char displayed[16];
+        if (app->active_step_index >= 0 &&
+            app->active_step_index < (int)app->decision_step_count)
+        {
+            result_table_board(board, app->result_board_cards,
+                               street_cards(app->decision_steps[app->active_step_index].street),
+                               displayed, sizeof(displayed));
+            board = displayed;
+        }
         if (board && *board && strncmp(board, "No board", 8u) != 0)
         {
             int cards = card_count(board);
@@ -3839,7 +3904,9 @@ static void i_on_draw_strategy_grid(App *app, Event *event)
             draw_text(ctx, freq_txt, cx + col_w * 0.54f, y + row_h * 0.5f);
 
             /* EV text */
-            if (fabs(ev) > 1e-4)
+            if (!pe_finite_double(ev))
+                snprintf(ev_txt, sizeof(ev_txt), "—");
+            else if (fabs(ev) > 1e-4)
                 snprintf(ev_txt, sizeof(ev_txt), "%+.2f", ev);
             else
                 snprintf(ev_txt, sizeof(ev_txt), "0");
@@ -3905,12 +3972,12 @@ static int compare_hand_ev(const void *a, const void *b)
 {
     const MonkerHandEntry *ha = (const MonkerHandEntry *)a;
     const MonkerHandEntry *hb = (const MonkerHandEntry *)b;
-    double max_eva = ha->evs[0];
-    double max_evb = hb->evs[0];
-    for (uint32_t i = 1; i < STRATEGY_TABLE_ACTIONS; ++i)
+    double max_eva = -INFINITY;
+    double max_evb = -INFINITY;
+    for (uint32_t i = 0; i < STRATEGY_TABLE_ACTIONS; ++i)
     {
-        if (ha->evs[i] > max_eva) max_eva = ha->evs[i];
-        if (hb->evs[i] > max_evb) max_evb = hb->evs[i];
+        if (pe_finite_double(ha->evs[i]) && ha->evs[i] > max_eva) max_eva = ha->evs[i];
+        if (pe_finite_double(hb->evs[i]) && hb->evs[i] > max_evb) max_evb = hb->evs[i];
     }
     if (max_eva > max_evb) return -1;
     if (max_eva < max_evb) return 1;
@@ -6256,6 +6323,59 @@ static uint32_t parse_action_tokens(const char *source,
     return count;
 }
 
+/* Match EVs by action name. The solver appends uncertainty and sample counts
+ * to measured values, and emits "pending" for unavailable estimates. */
+static void strategy_row_set_evs(StrategyTableRow *row, MonkerHandEntry *hand,
+                                 const char *source)
+{
+    unsigned seen[STRATEGY_TABLE_ACTIONS] = {0u};
+    const char *cursor = source;
+    for (uint32_t a = 0u; a < row->action_count; ++a)
+    {
+        hand->evs[a] = NAN;
+        snprintf(row->ev[a], sizeof(row->ev[a]), "pending");
+        snprintf(hand->ev_strs[a], sizeof(hand->ev_strs[a]), "pending");
+    }
+    while (cursor && *cursor)
+    {
+        const char *end = strchr(cursor, ',');
+        const char *equal = strchr(cursor, '=');
+        size_t length = end ? (size_t)(end - cursor) : strlen(cursor);
+        if (equal && equal > cursor && (size_t)(equal - cursor) < length)
+        {
+            size_t key_length = (size_t)(equal - cursor);
+            for (uint32_t a = 0u; a < row->action_count; ++a)
+            {
+                const char *colon = strchr(row->actions[a], ':');
+                if (!colon || (size_t)(colon - row->actions[a]) != key_length ||
+                    strncmp(row->actions[a], cursor, key_length) != 0)
+                    continue;
+                if (seen[a]++)
+                {
+                    hand->evs[a] = NAN;
+                    snprintf(row->ev[a], sizeof(row->ev[a]), "ambiguous");
+                }
+                else
+                {
+                    size_t n = length - key_length - 1u;
+                    char *tail = NULL;
+                    if (n >= sizeof(row->ev[a])) n = sizeof(row->ev[a]) - 1u;
+                    memcpy(row->ev[a], equal + 1u, n);
+                    row->ev[a][n] = '\0';
+                    double value = strtod(row->ev[a], &tail);
+                    if (tail != row->ev[a] && pe_finite_double(value) &&
+                        (*tail == '\0' || strncmp(tail, "+/-", 3u) == 0))
+                        hand->evs[a] = value;
+                }
+                snprintf(hand->ev_strs[a], sizeof(hand->ev_strs[a]),
+                         "%s", row->ev[a]);
+                break;
+            }
+        }
+        cursor = end ? end + 1u : NULL;
+    }
+}
+
 static void strategy_table_clear(App *app)
 {
     if (!app)
@@ -6295,7 +6415,6 @@ static void strategy_table_add_row(App *app, const char *line)
     StrategyTableRow *row;
     MonkerHandEntry *mhand;
     char hand[128], node[32], actor[32], frequencies[640], ev[640];
-    uint32_t ev_count;
     int fields;
     if (!app || !line || app->strategy_row_count >= STRATEGY_TABLE_MAX_ROWS)
         return;
@@ -6311,9 +6430,6 @@ static void strategy_table_add_row(App *app, const char *line)
     snprintf(row->player, sizeof(row->player), "%s", actor);
     row->action_count = parse_action_tokens(frequencies, row->actions,
                                             STRATEGY_TABLE_ACTIONS, 1);
-    ev_count = parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
-    if (ev_count > row->action_count)
-        row->action_count = ev_count;
 
     /* Populate Monker Hand Item */
     mhand = &app->monker_hands[app->strategy_row_count];
@@ -6328,7 +6444,6 @@ static void strategy_table_add_row(App *app, const char *line)
     for (uint32_t a = 0u; a < row->action_count; ++a)
     {
         const char *pct_str = strchr(row->actions[a], ':');
-        const char *ev_str = row->ev[a];
         if (pct_str)
         {
             mhand->freqs[a] = strtod(pct_str + 1, NULL) / 100.0;
@@ -6339,21 +6454,13 @@ static void strategy_table_add_row(App *app, const char *line)
             mhand->freqs[a] = 0.333;
             snprintf(mhand->freq_strs[a], sizeof(mhand->freq_strs[a]), "33.3%%");
         }
-        if (ev_str && *ev_str)
-        {
-            char *end = NULL;
-            mhand->evs[a] = strtod(ev_str, &end);
-            if (end == ev_str || (end && *end != '\0'))
-                snprintf(mhand->ev_strs[a], sizeof(mhand->ev_strs[a]), "%s", ev_str);
-            else
-                snprintf(mhand->ev_strs[a], sizeof(mhand->ev_strs[a]), "%.2f", mhand->evs[a]);
-        }
         if (mhand->freqs[a] > mhand->max_freq)
         {
             mhand->max_freq = mhand->freqs[a];
             mhand->primary_action = (int)a;
         }
     }
+    strategy_row_set_evs(row, mhand, ev);
 
     ++app->strategy_row_count;
     app->monker_hand_count = app->strategy_row_count;
@@ -6387,20 +6494,8 @@ static void strategy_table_apply_ev_update_at(App *app, uint32_t row_index,
     if (strcmp(row->hand, hand) != 0 || strcmp(row->node, node) != 0 ||
         strcmp(row->player, actor) != 0)
         return;
-    row->action_count = row->action_count > 0u ? row->action_count :
-                        parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
-    (void)parse_action_tokens(ev, row->ev, STRATEGY_TABLE_ACTIONS, 0);
     mhand = &app->monker_hands[row_index];
-    for (uint32_t action = 0u; action < row->action_count &&
-         action < STRATEGY_TABLE_ACTIONS; ++action)
-    {
-        char *end = NULL;
-        mhand->evs[action] = strtod(row->ev[action], &end);
-        if (end == row->ev[action] || (end && *end != '\0'))
-            mhand->evs[action] = 0.0;
-        snprintf(mhand->ev_strs[action], sizeof(mhand->ev_strs[action]),
-                 "%s", row->ev[action]);
-    }
+    strategy_row_set_evs(row, mhand, ev);
 }
 
 static void i_on_strategy_table(App *app, Event *event)
@@ -6969,14 +7064,12 @@ static void i_solve_scan_output(App *app, const char *data, size_t length)
     }
 }
 
-static void i_solve_append_output(App *app, const char *data, size_t length)
+static void i_solve_capture_report(App *app, const char *data, size_t length)
 {
-    size_t current;
     static const char marker[] = "STRATEGY REPORT";
     const size_t marker_length = sizeof(marker) - 1u;
     if (!app || !data || length == 0u)
         return;
-    bmutex_lock(app->solve_mutex);
     /* Capture only the report, never the potentially megabytes of telemetry
      * preceding it.  The marker can be split across two pipe reads, hence the
      * short probe carried between calls.
@@ -7006,7 +7099,6 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             if (memcmp(combined + i, marker, marker_length) == 0)
             {
                 marker_at = i;
-                break;
             }
         }
         if (marker_at != SIZE_MAX)
@@ -7019,7 +7111,6 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             app->strategy_output[captured] = '\0';
             app->strategy_capture_started = 1;
             app->strategy_capture_truncated = 0;
-            app->strategy_marker_probe_length = 0u;
         }
         else if (app->strategy_capture_started)
         {
@@ -7037,29 +7128,25 @@ static void i_solve_append_output(App *app, const char *data, size_t length)
             }
             else
                 app->strategy_capture_truncated = 1;
-            /* A marker split across this chunk and the next still has to be
-             * found, so keep probing while capturing. */
-            {
-                size_t keep = combined_length < marker_length - 1u
-                    ? combined_length : marker_length - 1u;
-                if (keep > sizeof(app->strategy_marker_probe) - 1u)
-                    keep = sizeof(app->strategy_marker_probe) - 1u;
-                memcpy(app->strategy_marker_probe,
-                       combined + combined_length - keep, keep);
-                app->strategy_marker_probe_length = keep;
-            }
         }
-        else
+        /* A marker can start after a complete marker in this same read. */
         {
             size_t keep = combined_length < marker_length - 1u
                 ? combined_length : marker_length - 1u;
             if (keep > sizeof(app->strategy_marker_probe) - 1u)
                 keep = sizeof(app->strategy_marker_probe) - 1u;
-            memcpy(app->strategy_marker_probe,
-                   combined + combined_length - keep, keep);
+            memcpy(app->strategy_marker_probe, combined + combined_length - keep, keep);
             app->strategy_marker_probe_length = keep;
         }
     }
+}
+
+static void i_solve_append_output(App *app, const char *data, size_t length)
+{
+    size_t current;
+    if (!app || !data || length == 0u) return;
+    bmutex_lock(app->solve_mutex);
+    i_solve_capture_report(app, data, length);
     i_solve_scan_output(app, data, length);
     app->solve_output_total += length;
     current = strlen(app->solve_output);
@@ -7098,8 +7185,7 @@ static void i_solve_request_stop(App *app)
         return;
     }
     int escalate;
-    /* Decide under the lock, act OUTSIDE it.  bproc_terminate and especially
-     * bproc_cancel touch the process and its pipes and can block; holding
+    /* Decide under the lock, act OUTSIDE it. bproc_cancel can block; holding
      * solve_mutex across them deadlocked all three parties: the reader thread
      * waited for the mutex inside i_solve_append_output, so it stopped
      * draining the pipe, so the solver blocked writing to a full pipe, so the
@@ -7113,14 +7199,12 @@ static void i_solve_request_stop(App *app)
         app->solve_terminate_sent = 1;
     bmutex_unlock(app->solve_mutex);
 
-    /* First click: SIGTERM so the solver can flush a checkpoint and a partial
-     * report.  A subsequent click escalates when it has not exited yet. */
+    /* The SDK exposes bproc_cancel for forced termination. The graceful
+     * protocol request above has already failed in this path. */
     if (proc)
     {
-        if (!escalate)
-            (void)bproc_terminate(proc);
-        else
-            (void)bproc_cancel(proc);
+        (void)escalate;
+        (void)bproc_cancel(proc);
     }
     button_text(app->solve_button,
                 app->solve_terminate_sent ? "Force kill" : "Stopping...");
@@ -7712,6 +7796,8 @@ static void i_on_solve(App *app, Event *event)
     double dcfr_beta;
     double dcfr_gamma;
     uint64_t threads;
+    uint64_t ram_mib = 0u;
+    int ram_budget_explicit = 0;
     char algorithm_options[320];
     char config_text[512];
     char algorithm_axes[192];
@@ -7880,6 +7966,21 @@ static void i_on_solve(App *app, Event *event)
         status(app, "SOLVE BLOCKED\nCPU threads must be a positive integer.");
         unref(event);
         return;
+    }
+    {
+        const char *budget = edit_get_text(app->ram_budget_edit);
+        if (strcmp(budget, "auto") != 0)
+        {
+            if (!*budget || strspn(budget, "0123456789") != strlen(budget) ||
+                (strcmp(budget, "0") != 0 && parse_ui_u64(budget, &ram_mib) != 0) ||
+                ram_mib > UINT64_MAX / (1024u * 1024u))
+            {
+                status(app, "SOLVE BLOCKED\nRAM budget must be auto or an integer in MiB (0 disables the guard).");
+                unref(event);
+                return;
+            }
+            ram_budget_explicit = 1;
+        }
     }
     /* The combo lists every preset the library knows, and the sampled driver
      * refuses the full-tree ones outright.  Saying so here beats launching a
@@ -8151,6 +8252,18 @@ static void i_on_solve(App *app, Event *event)
             used += (size_t)snprintf(command + used, sizeof(command) - used,
                                      " --range%u %s", player, range);
         }
+        if (ram_budget_explicit)
+        {
+            if (used >= sizeof(command) ||
+                (size_t)snprintf(command + used, sizeof(command) - used,
+                                 " --max-ram %" PRIu64, ram_mib) >= sizeof(command) - used)
+            {
+                status(app, "SOLVE ERROR\nCommand is too long.");
+                unref(event);
+                return;
+            }
+            used = strlen(command);
+        }
 
         /* Append --checkpoint <spot>.ckpt (and --resume if applicable).
          * The solver writes its checkpoint next to the tree so a stopped
@@ -8170,8 +8283,15 @@ static void i_on_solve(App *app, Event *event)
                 unref(event);
                 return;
             }
-            used += (size_t)snprintf(command + used, sizeof(command) - used,
-                                     " --checkpoint %s", ckpt_quoted);
+            if (used >= sizeof(command) ||
+                (size_t)snprintf(command + used, sizeof(command) - used,
+                                 " --checkpoint %s", ckpt_quoted) >= sizeof(command) - used)
+            {
+                status(app, "SOLVE ERROR\nCommand is too long for the checkpoint path.");
+                unref(event);
+                return;
+            }
+            used = strlen(command);
             if (app->solve_resume_mode && app->solve_checkpoint_available &&
                 app->solve_checkpoint_path[0] != '\0')
             {
@@ -8179,14 +8299,24 @@ static void i_on_solve(App *app, Event *event)
                 if (quote_argument(app->solve_checkpoint_path, resume_quoted,
                                    sizeof(resume_quoted)) == 0)
                 {
-                    used += (size_t)snprintf(command + used, sizeof(command) - used,
-                                             " --resume %s", resume_quoted);
+                    if ((size_t)snprintf(command + used, sizeof(command) - used,
+                                         " --resume %s", resume_quoted) >= sizeof(command) - used)
+                    {
+                        status(app, "SOLVE ERROR\nCommand is too long for the resume path.");
+                        unref(event);
+                        return;
+                    }
                 }
             }
         }
 
-        (void)snprintf(command + strlen(command), sizeof(command) - strlen(command),
-                       " 2>&1");
+        if (strlen(command) + sizeof(" 2>&1") > sizeof(command))
+        {
+            status(app, "SOLVE ERROR\nCommand is too long.");
+            unref(event);
+            return;
+        }
+        strcat(command, " 2>&1");
 
         /* Set OMP_NUM_THREADS for the spawned shell so any parallel region
          * (per-batch kernel, terminal-eval microbench, future host-side
@@ -8196,7 +8326,7 @@ static void i_on_solve(App *app, Event *event)
             /* "exec env VAR=..." makes the shell REPLACE itself with the
              * solver.  Without it bash keeps running as a parent (the
              * trailing redirection stops it from exec-ing on its own), so
-             * bproc_terminate signalled bash and left the solver orphaned:
+             * signalling bash could leave the solver orphaned:
              * it kept writing to the pipe, the reader never saw EOF, and the
              * run stayed "running" forever with no way back. */
             char env_prefix[64];
@@ -8208,6 +8338,12 @@ static void i_on_solve(App *app, Event *event)
             {
                 memmove(command + prefix_len, command, cmd_len + 1u);
                 memcpy(command, env_prefix, (size_t)prefix_len);
+            }
+            else
+            {
+                status(app, "SOLVE ERROR\nCommand is too long.");
+                unref(event);
+                return;
             }
         }
         snprintf(config_text, sizeof(config_text),
@@ -8249,7 +8385,14 @@ static void i_on_solve(App *app, Event *event)
              * walks backwards. */
             char scope_note[256];
             char root_note[192];
+            char ram_note[96];
             uint32_t unreachable = 0u;
+            if (!ram_budget_explicit)
+                snprintf(ram_note, sizeof(ram_note), "Driver default RAM limit");
+            else if (!ram_mib)
+                snprintf(ram_note, sizeof(ram_note), "RAM guard disabled");
+            else
+                snprintf(ram_note, sizeof(ram_note), "Runtime RAM limit: %" PRIu64 " MiB", ram_mib);
             scope_note[0] = '\0';
             for (uint32_t street = 0u; street < header.street; ++street)
                 unreachable += app->tree_street_nodes[street];
@@ -8273,13 +8416,14 @@ static void i_on_solve(App *app, Event *event)
             status(app,
                    "SOLVING %s\n%s\n\nAlgorithm: %s\nAxes: %s\nBackend: %s\n"
                    "SIMD detected: %s (CFR traversal scalar)\nOMP_NUM_THREADS=%" PRIu64 "\n"
-                   "%s%s%s\n%s",
+                   "%s%s%s\n%s\n%s",
                    street_name_upper((int)header.street),
                    command, pe_preset_name(algorithm), algorithm_axes,
                    backend_display, pe_runtime_simd_name(runtime.simd),
-                   threads, parallel_note, stop_note, scope_note, root_note);
+                   threads, parallel_note, stop_note, scope_note, root_note, ram_note);
         }
         app->solve_has_resolved = 1;
+        app->solve_root_street = (int)header.street;
         app->solve_board_abstraction = (int)combo_get_selected(
             app->board_abstraction_combo);
         app->solve_resolved_threads = (int)threads;
@@ -8457,6 +8601,104 @@ static void i_on_convergence_preset(App *app, Event *event)
     setup_update_context(app);
 }
 
+/* The bounded preview is a separate river fixture. Studio's imported-tree
+ * runner uses sampled traversal and cannot use this estimate as its budget. */
+static int river_preview_sizes(const char *text, double *sizes, size_t *count)
+{
+    const char *p=text;
+    size_t n=0;
+    if (!p || !strcmp(p,"none")) { *count=0; return 0; }
+    while (*p)
+    {
+        char *end=NULL;
+        double value;
+        while (*p==' ' || *p=='\t' || *p==',') ++p;
+        if (!*p) break;
+        if (n>=PE_PLO4_RIVER_TREE_MAX_SIZES) return -1;
+        errno=0; value=strtod(p,&end);
+        if (errno || end==p || !pe_finite_double(value) || value<=0) return -1;
+        sizes[n++]=value; p=end;
+        if (*p && *p!=' ' && *p!='\t' && *p!=',') return -1;
+    }
+    *count=n;
+    return 0;
+}
+
+static void i_on_river_preview(App *app, Event *event)
+{
+    pe_river_preflight_config_t cfg={0};
+    pe_river_preflight_report_t report;
+    pe_solver_config_t solver=pe_solver_config_default();
+    pe_execution_plan_t plan;
+    enum_game_t game=selected_game(app);
+    uint64_t combos=0,budget=0;
+    char summary[256];
+    unref(event);
+    if (game!=game_holdem && game!=game_omaha)
+    {
+        label_text(app->river_preview_result,"Preview requires Hold'em or PLO4.");
+        return;
+    }
+    if (strspn(edit_get_text(app->river_preview_combos),"0123456789") !=
+            strlen(edit_get_text(app->river_preview_combos)) ||
+        strspn(edit_get_text(app->river_preview_budget),"0123456789") !=
+            strlen(edit_get_text(app->river_preview_budget)) ||
+        parse_ui_u64(edit_get_text(app->river_preview_combos),&combos) ||
+        (strcmp(edit_get_text(app->river_preview_budget),"0") &&
+         parse_ui_u64(edit_get_text(app->river_preview_budget),&budget)) ||
+        combos>(game==game_holdem?1326u:PE_PLO4_RIVER_RANGE_MAX_COMBOS))
+    {
+        label_text(app->river_preview_result,"Invalid combo count or host budget.");
+        return;
+    }
+    cfg.model=game==game_holdem?PE_RIVER_NLHE:PE_RIVER_PLO4;
+    pe_plo4_river_tree_config_default(&cfg.betting);
+    cfg.betting.pot_limit=cfg.model==PE_RIVER_PLO4;
+    cfg.betting.all_in_action=0;
+    if (river_preview_sizes(edit_get_text(app->river_preview_bets),
+                            cfg.betting.bet_fractions,&cfg.betting.bet_fraction_count) ||
+        river_preview_sizes(edit_get_text(app->river_preview_raises),
+                            cfg.betting.raise_fractions,&cfg.betting.raise_fraction_count) ||
+        !cfg.betting.bet_fraction_count)
+    {
+        label_text(app->river_preview_result,"Invalid bet or raise fractions.");
+        return;
+    }
+    for (size_t i=0;i<cfg.betting.bet_fraction_count;++i)
+        if (cfg.betting.bet_fractions[i]>(cfg.model==PE_RIVER_PLO4?1.0:1000.0))
+        { label_text(app->river_preview_result,"Bet exceeds model limit."); return; }
+    for (size_t i=0;i<cfg.betting.raise_fraction_count;++i)
+        if (cfg.betting.raise_fractions[i]>(cfg.model==PE_RIVER_PLO4?1.0:1000.0))
+        { label_text(app->river_preview_result,"Raise exceeds model limit."); return; }
+    cfg.combos[0]=cfg.combos[1]=(uint32_t)combos;
+    cfg.max_nodes=PE_PLO4_RIVER_TREE_MAX_NODES;
+    cfg.host_budget_bytes=budget;
+    solver.execution.precision=selected_precision(app);
+    if (pe_plan_resolve(&solver,PE_CAP_ALL,&plan,NULL)==PE_VALID_ERROR ||
+        pe_river_preflight(&cfg,&plan,&report))
+    {
+        label_text(app->river_preview_result,"Cannot resolve the selected plan.");
+        return;
+    }
+    snprintf(summary,sizeof(summary),"%s | %s | host %llu bytes",
+             report.verdict==PE_PREFLIGHT_FITS?"Fits":
+             report.verdict==PE_PREFLIGHT_EXCEEDS?"Exceeds":"Indeterminate",
+             report.reason,(unsigned long long)report.host_peak_bytes);
+    label_text(app->river_preview_result,summary);
+    status(app,"BOUNDED RIVER FIXTURE PREVIEW\n%s\n"
+           "Model %s | tree %s\nEstimate %s\nNodes %zu | decisions %zu | actions %llu | slots %llu\n"
+           "Bytes per slot %u | storage %llu | scratch %llu\n"
+           "Host %llu | device %llu | checkpoint disk %llu bytes\n"
+           "Fixture pot 20, stacks 80, blinds 2. Additional allocations assumed zero.\n"
+           "This preview does not describe the imported sampled solve.",
+           summary,cfg.model==PE_RIVER_NLHE?"NLHE":"PLO4",report.tree_hash,report.estimate_hash,
+           report.nodes,report.decisions,(unsigned long long)report.actions,
+           (unsigned long long)report.slots,report.plan.bytes_per_slot,
+           (unsigned long long)report.plan.storage_bytes,(unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)report.host_peak_bytes,(unsigned long long)report.device_peak_bytes,
+           (unsigned long long)report.checkpoint_bytes);
+}
+
 static Panel *i_setup_panel(App *app)
 {
     /* The form is taller than any window it is likely to open in -- 34 rows of
@@ -8466,7 +8708,7 @@ static Panel *i_setup_panel(App *app)
     Panel *panel = panel_scroll(FALSE, TRUE);
     Panel *form_panel = panel_create();
     Layout *root = layout_create(1, 1);
-    Layout *layout = layout_create(2, 35);
+    Layout *layout = layout_create(2, 42);
     Label *title = label_create();
     Label *game_label = label_create();
     Label *players_label = label_create();
@@ -8494,6 +8736,7 @@ static Panel *i_setup_panel(App *app)
     Label *dcfr_beta_label = label_create();
     Label *dcfr_gamma_label = label_create();
     Label *threads_label = label_create();
+    Label *ram_label = label_create();
     app->game_combo = combo_create();
     app->players_combo = combo_create();
     Button *browse_tree = button_push();
@@ -8501,11 +8744,19 @@ static Panel *i_setup_panel(App *app)
     Button *load = button_push();
     Button *solve = button_push();
     Button *stop = button_push();
+    Button *river_preview = button_push();
+    Label *river_preview_title = label_create();
+    Label *river_preview_inputs = label_create();
     app->solve_button = solve;
     app->stop_button = stop;
     app->tree_edit = edit_create();
     app->mkr_edit = edit_create();
     app->board_edit = edit_create();
+    app->river_preview_combos = edit_create();
+    app->river_preview_bets = edit_create();
+    app->river_preview_raises = edit_create();
+    app->river_preview_budget = edit_create();
+    app->river_preview_result = label_create();
     app->setup_pot_edit = edit_create();
     app->range0_edit = edit_create();
     app->range1_edit = edit_create();
@@ -8514,6 +8765,7 @@ static Panel *i_setup_panel(App *app)
     app->target_edit = edit_create();
     app->interval_edit = edit_create();
     app->threads_edit = edit_create();
+    app->ram_budget_edit = edit_create();
     app->algorithm_combo = combo_create();
     app->policy_combo = combo_create();
     app->lambda_edit = edit_create();
@@ -8553,6 +8805,7 @@ static Panel *i_setup_panel(App *app)
     label_text(dcfr_beta_label, "DCFR BETA");
     label_text(dcfr_gamma_label, "DCFR GAMMA");
     label_text(threads_label, "CPU THREADS (1+)");
+    label_text(ram_label, "RUNTIME RAM LIMIT (MiB, auto or 0)");
     label_text(iterations_label, "MAX ITERATIONS (HARD STOP)");
     label_text(target_label, "EXPLOITABILITY TARGET (mBB)");
     label_text(interval_label, "CONVERGENCE CHECK EVERY");
@@ -8627,6 +8880,14 @@ static Panel *i_setup_panel(App *app)
     button_text(load, "Load and inspect tree");
     button_text(solve, "Solve this spot");
     button_text(stop, "Stop run");
+    button_text(river_preview, "Preview river fixture");
+    label_text(river_preview_title, "BOUNDED RIVER FIXTURE | synthetic preview only");
+    label_text(river_preview_inputs, "Combos per seat / host budget bytes (0 = unlimited)");
+    label_text(app->river_preview_result, "No preview requested");
+    edit_text(app->river_preview_combos, "100");
+    edit_text(app->river_preview_bets, "0.5");
+    edit_text(app->river_preview_raises, "none");
+    edit_text(app->river_preview_budget, "1073741824");
     combo_add_elem(app->spot_preset_combo, "Custom (leave settings alone)", NULL);
     combo_add_elem(app->spot_preset_combo, "Preflop only - exact boards", NULL);
     combo_add_elem(app->spot_preset_combo,
@@ -8671,7 +8932,9 @@ static Panel *i_setup_panel(App *app)
     edit_text(app->iterations_edit, "1000");
     edit_text(app->target_edit, "1.0");
     edit_text(app->interval_edit, "256");
+    edit_text(app->br_samples_edit, "256");
     edit_text(app->threads_edit, "1");
+    edit_text(app->ram_budget_edit, "auto");
     edit_text(app->lambda_edit, "1.0");
     edit_text(app->dcfr_alpha_edit, "1.5");
     edit_text(app->dcfr_beta_edit, "0.0");
@@ -8686,6 +8949,7 @@ static Panel *i_setup_panel(App *app)
     button_OnClick(load, listener(app, i_on_load, App));
     button_OnClick(solve, listener(app, i_on_solve, App));
     button_OnClick(stop, listener(app, i_on_stop, App));
+    button_OnClick(river_preview, listener(app, i_on_river_preview, App));
     combo_OnSelect(app->players_combo,
                    listener(app, i_on_setup_players_select, App));
     combo_OnSelect(app->game_combo,
@@ -8751,7 +9015,9 @@ static Panel *i_setup_panel(App *app)
     layout_label(layout, interval_label, 1, 27);
     layout_edit(layout, app->target_edit, 0, 28);
     layout_edit(layout, app->interval_edit, 1, 28);
-    layout_button(layout, stop, 1, 29);
+    layout_label(layout, ram_label, 0, 29);
+    layout_edit(layout, app->ram_budget_edit, 1, 29);
+    layout_button(layout, stop, 1, 30);
     layout_label(layout, app->runtime_label, 0, 30);
     layout_label(layout, app->setup_run_state, 0, 31);
     layout_label(layout, app->setup_run_progress, 1, 31);
@@ -8761,6 +9027,22 @@ static Panel *i_setup_panel(App *app)
     layout_label(layout, br_samples_label, 1, 33);
     layout_combo(layout, app->board_abstraction_combo, 0, 34);
     layout_edit(layout, app->br_samples_edit, 1, 34);
+    layout_label(layout, river_preview_title, 0, 35);
+    layout_label(layout, river_preview_inputs, 0, 36);
+    layout_edit(layout, app->river_preview_combos, 0, 37);
+    layout_edit(layout, app->river_preview_budget, 1, 37);
+    /* Fractions are multiples of the pot, comma separated. */
+    {
+        Label *bets = label_create(), *raises = label_create();
+        label_text(bets, "Bet fractions");
+        label_text(raises, "Raise fractions or none");
+        layout_label(layout, bets, 0, 38);
+        layout_label(layout, raises, 1, 38);
+    }
+    layout_edit(layout, app->river_preview_bets, 0, 39);
+    layout_edit(layout, app->river_preview_raises, 1, 39);
+    layout_button(layout, river_preview, 0, 40);
+    layout_label(layout, app->river_preview_result, 0, 41);
 
     layout_hsize(layout, 0, 460);
     layout_hsize(layout, 1, 150);
@@ -8782,6 +9064,9 @@ static Panel *i_setup_panel(App *app)
     layout_vmargin(layout, 29, 8);
     layout_vmargin(layout, 32, 8);
     layout_vmargin(layout, 3, 8);
+    layout_vmargin(layout, 35, 8);
+    layout_vmargin(layout, 37, 8);
+    layout_vmargin(layout, 39, 8);
     panel_layout(form_panel, layout);
     layout_panel(root, form_panel, 0, 0);
     layout_margin(root, 10.0f);
@@ -10232,6 +10517,187 @@ static Panel *i_analysis_panel(App *app)
     return panel;
 }
 
+/* The offline lock editor owns its subprocess and publishes only completed
+ * scenarios. Keep its lifecycle separate from the active Studio solve. */
+static uint32_t i_strategy_locks_main(App *app)
+{
+    char command[8192];
+    byte_t buffer[1024];
+    uint32_t size = 0u, code = 1u;
+    int command_length;
+    perror_t error = ekPOK;
+    Proc *proc;
+    const char *python = getenv("PE_STUDIO_PYTHON");
+    const char *script = app->strategy_locks_plo4 ? PE_STUDIO_PLO4_SCRIPT : PE_STUDIO_LOCK_SCRIPT;
+    const char *solver = PE_STUDIO_LOCK_SOLVER;
+    if (!python || !*python)
+    {
+#if defined(__APPLE__)
+        python = "/usr/bin/python3";
+#else
+        python = "python3";
+#endif
+    }
+    if (strpbrk(python, "\"$`\\\n\r") || strpbrk(script, "\"$`\\\n\r") ||
+        strpbrk(solver, "\"$`\\\n\r"))
+        return code;
+    command_length = app->strategy_locks_plo4
+        ? snprintf(command, sizeof(command), "\"%s\" \"%s\" --gui", python, script)
+        : snprintf(command, sizeof(command), "\"%s\" \"%s\" --solver \"%s\"", python, script, solver);
+    if (command_length < 0 || command_length >= (int)sizeof(command)) return code;
+    proc = bproc_exec(command, &error);
+    if (!proc) return code;
+    while (bproc_read(proc, buffer, sizeof(buffer), &size, &error)) size = 0u;
+    code = bproc_wait(proc);
+    bproc_close(&proc);
+    return code;
+}
+
+static void i_strategy_locks_update(App *app) { unref(app); }
+static void i_strategy_locks_end(App *app, const uint32_t code)
+{
+    app->strategy_locks_open = 0;
+    label_text(app->strategy_locks_status, code == 0u ? "Lock editor closed."
+        : "Could not open editor. Check Python, Tk and the study dependencies.");
+}
+static void i_open_strategy_locks(App *app)
+{
+    if (app->strategy_locks_open) return;
+#if defined(_WIN32)
+    label_text(app->strategy_locks_status, "The offline editor currently requires macOS or Linux.");
+#else
+    app->strategy_locks_open = 1;
+    label_text(app->strategy_locks_status, "Lock editor open.");
+    osapp_task(app, .25f, i_strategy_locks_main, i_strategy_locks_update,
+               i_strategy_locks_end, App);
+#endif
+}
+static void i_on_strategy_locks(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open) return;
+    app->strategy_locks_plo4 = 0;
+    i_open_strategy_locks(app);
+}
+static Panel *i_strategy_locks_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout = layout_create(1, 3);
+    Label *title = label_create();
+    Button *open = button_push();
+    app->strategy_locks_status = label_create();
+    label_text(title, "Offline HU strategy locks");
+    label_text(app->strategy_locks_status, "Edit explicit synthetic hands and compare a fresh solve with the baseline.");
+    button_text(open, "Open strategy lock editor");
+    button_OnClick(open, listener(app, i_on_strategy_locks, App));
+    layout_label(layout, title, 0, 0);
+    layout_button(layout, open, 0, 1);
+    layout_label(layout, app->strategy_locks_status, 0, 2);
+    layout_vmargin(layout, 0, 8.0f);
+    layout_vmargin(layout, 1, 8.0f);
+    layout_margin(layout, 12.0f);
+    panel_layout(panel, layout);
+    return panel;
+}
+
+/* The study window owns its worker and cancels it before it closes. Keep
+ * this task alive independently of the solver task and never stop a solve
+ * through the study controls. */
+static uint32_t i_board_studies_main(App *app)
+{
+    char command[8192];
+    byte_t buffer[1024];
+    uint32_t size = 0u, code = 1u;
+    perror_t error = ekPOK;
+    Proc *proc;
+    const char *script = PE_STUDIO_BOARD_SCRIPT;
+    const char *python = getenv("PE_STUDIO_PYTHON");
+    unref(app);
+    if (!python || !*python)
+    {
+#if defined(__APPLE__)
+        python = "/usr/bin/python3";
+#elif defined(_WIN32)
+        python = "python";
+#else
+        python = "python3";
+#endif
+    }
+    /* bproc_exec accepts a command string. Refuse shell metacharacters in
+     * the build path before quoting it. */
+#if defined(_WIN32)
+    if (strpbrk(script, "\"%&|<>^!\n\r") != NULL ||
+        strpbrk(python, "\"%&|<>^!\n\r") != NULL ||
+#else
+    if (strpbrk(script, "\"$`\\\n\r") != NULL ||
+        strpbrk(python, "\"$`\\\n\r") != NULL ||
+#endif
+        snprintf(command, sizeof(command), "\"%s\" \"%s\"", python, script) >= (int)sizeof(command))
+        return code;
+    proc = bproc_exec(command, &error);
+    if (!proc)
+        return code;
+    while (bproc_read(proc, buffer, sizeof(buffer), &size, &error))
+        size = 0u;
+    code = bproc_wait(proc);
+    bproc_close(&proc);
+    return code;
+}
+
+static void i_board_studies_update(App *app)
+{
+    unref(app);
+}
+
+static void i_board_studies_end(App *app, const uint32_t code)
+{
+    app->board_studies_open = 0;
+    label_text(app->board_studies_status, code == 0u
+        ? "Study window closed."
+        : "Could not open study window. Check Python 3 and Tk, or set PE_STUDIO_PYTHON to the interpreter path.");
+}
+
+static void i_on_board_studies(App *app, Event *event)
+{
+    unref(event);
+    if (app->strategy_locks_open)
+    {
+        label_text(app->strategy_locks_status, "Close the strategy lock editor first.");
+        tabs_selected(app->tabs, 5u);
+        panel_visible_layout(app->pages, 5u);
+        unref(event);
+        return;
+    }
+    if (app->board_studies_open)
+        return;
+    app->board_studies_open = 1;
+    label_text(app->board_studies_status, "Study window open.");
+    osapp_task(app, .25f, i_board_studies_main, i_board_studies_update,
+               i_board_studies_end, App);
+}
+
+static Panel *i_board_studies_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout = layout_create(1, 3);
+    Label *title = label_create();
+    Button *open = button_push();
+    app->board_studies_status = label_create();
+    label_text(title, "Local board studies");
+    label_text(app->board_studies_status,
+               "Open the study window to preview, run or resume a local campaign.");
+    button_text(open, "Open board studies");
+    button_OnClick(open, listener(app, i_on_board_studies, App));
+    layout_label(layout, title, 0, 0);
+    layout_button(layout, open, 0, 1);
+    layout_label(layout, app->board_studies_status, 0, 2);
+    layout_vmargin(layout, 0, 8.0f);
+    layout_vmargin(layout, 1, 8.0f);
+    layout_margin(layout, 12.0f);
+    panel_layout(panel, layout);
+    return panel;
+}
+
 static App *i_create(void)
 {
     App *app = heap_new0(App);
@@ -10247,6 +10713,8 @@ static App *i_create(void)
     Layout *editor_layout = layout_create(1, 1);
     Layout *analysis_layout = layout_create(1, 1);
     Layout *icm_layout = layout_create(1, 1);
+    Layout *locks_layout = layout_create(1, 1);
+    Layout *studies_layout = layout_create(1, 1);
     Tabs *tabs = tabs_create((gui_pos_t)ekTABS_TOP);
     Panel *pages = panel_create();
 
@@ -10276,17 +10744,23 @@ static App *i_create(void)
     tabs_add_elem(tabs, "TREE BUILDER", NULL);
     tabs_add_elem(tabs, "ANALYSIS", NULL);
     tabs_add_elem(tabs, "ICM", NULL);
+    tabs_add_elem(tabs, "STRATEGY LOCKS", NULL);
+    tabs_add_elem(tabs, "BOARD STUDIES", NULL);
     tabs_OnSelect(tabs, listener(app, i_on_tab, App));
     layout_panel(setup_layout, setup, 0, 0);
     layout_panel(result_layout, result, 0, 0);
     layout_panel(editor_layout, editor, 0, 0);
     layout_panel(analysis_layout, analysis, 0, 0);
     layout_panel(icm_layout, icm, 0, 0);
+    layout_panel(locks_layout, i_strategy_locks_panel(app), 0, 0);
+    layout_panel(studies_layout, i_board_studies_panel(app), 0, 0);
     panel_layout(pages, setup_layout);
     panel_layout(pages, result_layout);
     panel_layout(pages, editor_layout);
     panel_layout(pages, analysis_layout);
     panel_layout(pages, icm_layout);
+    panel_layout(pages, locks_layout);
+    panel_layout(pages, studies_layout);
     panel_visible_layout(pages, 0u);
     app->solve_mutex = bmutex_create();
     app->icm_matrix_mutex = bmutex_create();
@@ -10332,6 +10806,14 @@ static App *i_create(void)
 static void i_on_close(App *app, Event *event)
 {
     int icm_running = 0;
+    if (app->board_studies_open)
+    {
+        label_text(app->board_studies_status, "Close the board studies window first.");
+        tabs_selected(app->tabs, 6u);
+        panel_visible_layout(app->pages, 6u);
+        unref(event);
+        return;
+    }
     bmutex_lock(app->solve_mutex);
     if (app->solve_running)
     {
@@ -10433,4 +10915,6 @@ static void i_destroy(App **app)
 }
 
 #include <osapp/osmain.h>
+#ifndef PE_STUDIO_REPORT_TEST
 osmain(i_create, i_destroy, "", App)
+#endif

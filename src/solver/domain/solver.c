@@ -107,6 +107,7 @@ struct pe_solver_t {
     int runtime_probed;
     int state;
     int checkpoint_loaded;
+    int weighted_priors;
     /* Issue #256: what the adaptive-variance policy has learned, kept current
        after every sampled iteration and restored when a run starts, so a
        checkpoint can carry it across a resume. */
@@ -692,14 +693,60 @@ static int pe_solver_vector_strategy_from_storage(
 
     if (!adapter->storage || !adapter->storage->find ||
         !adapter->storage->shape || !adapter->storage->values_const)
-        return 0;
+        return adapter->game->strategy
+            ? adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user) : 0;
     id = adapter->storage->find(adapter->storage_self, infoset_key);
     if (id == PE_INFOSET_ID_INVALID)
-        return 0;
+        return adapter->game->strategy
+            ? adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user) : 0;
     if (adapter->storage->shape(adapter->storage_self, id, &action_count,
                                 &combo_count, NULL) != 0 ||
         action >= action_count || combo_count != out->n)
         return -1;
+    const double *partial = NULL;
+    if (pe_storage_serves(adapter->storage, PE_VALUES_LOCKED) &&
+        adapter->storage->get_flags)
+    {
+        uint8_t flags = 0u;
+        if (adapter->storage->get_flags(adapter->storage_self, id, &flags))
+            return -1;
+        if (flags & PE_INFOSET_LOCKED)
+        {
+            const double *locked = adapter->storage->values_const(
+                adapter->storage_self, id, PE_VALUES_LOCKED, &length);
+            if (!locked || length != (size_t)action_count * combo_count)
+                return -1;
+            for (combo = 0u; combo < combo_count; ++combo)
+            {
+                double total = 0.0;
+                for (uint16_t a = 0u; a < action_count; ++a)
+                {
+                    double p = locked[pe_storage_slot_at(
+                        combo_count, a, (pe_combo_id_t)combo)];
+                    if (!finite_double(p) || p < 0.0 || p > 1.0)
+                        return -1;
+                    total += p;
+                }
+                if (!finite_double(total) || total <= 0.0 ||
+                    fabs(total - 1.0) > fmin(1e-3, 1e-9 + action_count * 2e-5))
+                    return -1;
+                out->v[combo] = locked[pe_storage_slot_at(
+                    combo_count, action, (pe_combo_id_t)combo)] / total;
+            }
+            return 0;
+        }
+        if (flags & PE_INFOSET_PARTIAL_LOCKED)
+        {
+            partial = adapter->storage->values_const(adapter->storage_self, id,
+                                                      PE_VALUES_LOCKED, &length);
+            if (!partial || length != (size_t)action_count * combo_count) return -1;
+        }
+    }
+    if (adapter->game->strategy)
+        return adapter->game->strategy(state, infoset_key, action, out,
+                                      adapter->game->user);
     average = adapter->storage->values_const(
         adapter->storage_self, id, PE_VALUES_AVERAGE, &length);
     if (!average || length < (size_t)action_count * combo_count)
@@ -707,9 +754,21 @@ static int pe_solver_vector_strategy_from_storage(
     for (combo = 0u; combo < combo_count; ++combo)
     {
         double total = 0.0;
+        uint16_t candidate;
+        if (partial && partial[combo] >= 0.0)
+        {
+            for (candidate = 0u; candidate < action_count; ++candidate)
+            {
+                double p = partial[pe_storage_slot_at(combo_count, candidate, (pe_combo_id_t)combo)];
+                if (!finite_double(p) || p < 0.0 || p > 1.0) return -1;
+                total += p;
+            }
+            if (fabs(total - 1.0) > 1e-9) return -1;
+            out->v[combo] = partial[pe_storage_slot_at(combo_count, action, (pe_combo_id_t)combo)] / total;
+            continue;
+        }
         double value = average[pe_storage_slot_at(
             combo_count, action, (pe_combo_id_t)combo)];
-        uint16_t candidate;
         for (candidate = 0u; candidate < action_count; ++candidate)
         {
             double candidate_value = average[pe_storage_slot_at(
@@ -847,6 +906,22 @@ static int pe_solver_vector_measure_combo_prior(
         (pe_solver_vector_strategy_adapter_t *)user;
     return adapter->game->combo_prior(player, combo, out_weight,
                                       adapter->game->user);
+}
+
+static int pe_solver_vector_measure_combo_available(
+    const void *state, uint8_t player, pe_combo_id_t combo, void *user)
+{
+    pe_solver_vector_strategy_adapter_t *adapter =
+        (pe_solver_vector_strategy_adapter_t *)user;
+    return adapter->game->combo_available(state, player, combo, adapter->game->user);
+}
+
+static double pe_solver_vector_measure_chance_denominator(
+    const void *state, void *user)
+{
+    pe_solver_vector_strategy_adapter_t *adapter =
+        (pe_solver_vector_strategy_adapter_t *)user;
+    return adapter->game->chance_weight_denominator(state, adapter->game->user);
 }
 
 static void pe_solver_drop_recomputable(const pe_solver_t *solver);
@@ -1007,6 +1082,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                 pe_solver_uses_alternating_predictive_updates(plan)
                 ? (int)update_pass : -1;
             rc = ops->begin_iteration(&traversal, iteration);
+            if (rc == 0 && solver->weighted_priors)
+                rc = pe_traversal_set_root_priors(&traversal);
             if (rc == 0)
                 rc = ops->run_iteration(&traversal, &batch);
             if (rc == 0)
@@ -1099,7 +1176,6 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                 pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
                 return PE_SOLVER_ERR_EXECUTION;
             }
-            if (!measured_game.strategy)
             {
                 strategy_adapter.game = solver->deps.vector_game;
                 strategy_adapter.storage = solver->storage;
@@ -1137,6 +1213,11 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                     ? pe_solver_vector_measure_combo_mass : NULL;
                 measured_game.combo_prior = measured_game.combo_prior
                     ? pe_solver_vector_measure_combo_prior : NULL;
+                measured_game.combo_available = measured_game.combo_available
+                    ? pe_solver_vector_measure_combo_available : NULL;
+                measured_game.chance_weight_denominator =
+                    measured_game.chance_weight_denominator
+                    ? pe_solver_vector_measure_chance_denominator : NULL;
                 measured_game.user = &strategy_adapter;
             }
             if (pe_exploitability_vector(&measured_game,
@@ -1179,10 +1260,25 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
                                          run_start_seconds;
                 br_seconds_total += br_seconds;
                 if (solver->deps.on_measurement)
+                {
+                    pe_metrics_t checkpoint_metrics;
+
+                    /* The running metrics contain BR results, while storage
+                       attribution is normally filled only by this query.
+                       Snapshot it while the storage is still live. */
+                    if (pe_solver_metrics(solver, &checkpoint_metrics) != PE_SOLVER_OK)
+                    {
+                        pe_update_batch_destroy(&batch);
+                        pe_traversal_ctx_destroy(&traversal);
+                        compute_ops->destroy(compute_self);
+                        pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
+                        return PE_SOLVER_ERR_EXECUTION;
+                    }
                     solver->deps.on_measurement(
                         iteration, elapsed_seconds,
                         elapsed_seconds - br_seconds_total, br_seconds,
-                        &solver->metrics, solver->deps.measurement_user);
+                        &checkpoint_metrics, solver->deps.measurement_user);
+                }
             }
         }
         /* Full-tree traversal can spend substantial time between BR checks.
@@ -1202,6 +1298,13 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
             pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
             return PE_SOLVER_ERR_EXECUTION;
         }
+        /* Preserve a budget stop already recorded at the iteration boundary.
+           A caller-requested stop must also be visible in progress reports. */
+        pthread_mutex_lock(&solver->lifecycle_lock);
+        if (solver->stop_cause == PE_STOP_NONE)
+            solver->stop_cause = solver->state == PE_SOLVER_STATE_PAUSED
+                ? PE_STOP_PAUSED : PE_STOP_REQUESTED;
+        pthread_mutex_unlock(&solver->lifecycle_lock);
         pe_update_batch_destroy(&batch);
         pe_traversal_ctx_destroy(&traversal);
         compute_ops->destroy(compute_self);
@@ -2276,6 +2379,27 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
  * Execution
  * ------------------------------------------------------------------ */
 
+pe_solver_status_t pe_solver_set_weighted_priors(pe_solver_t *solver, int enabled)
+{
+    pe_execution_plan_t plan;
+    if (!solver) return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (enabled != 0 && enabled != 1) return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (enabled && (!solver->deps.vector_game || !solver->deps.vector_game->combo_prior ||
+        pe_solver_plan(solver, &plan) != PE_SOLVER_OK ||
+        plan.traversal != PE_TRAVERSAL_FULL_VECTOR))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    pthread_mutex_lock(&solver->lifecycle_lock);
+    if (solver->state != PE_SOLVER_STATE_CREATED || solver->runner_active ||
+        solver->checkpoint_loaded)
+    {
+        pthread_mutex_unlock(&solver->lifecycle_lock);
+        return PE_SOLVER_ERR_INVALID_STATE;
+    }
+    solver->weighted_priors = enabled;
+    pthread_mutex_unlock(&solver->lifecycle_lock);
+    return PE_SOLVER_OK;
+}
+
 pe_solver_status_t pe_solver_run(pe_solver_t *solver)
 {
     pe_solver_status_t validation;
@@ -2462,8 +2586,22 @@ static pe_solver_status_t pe_solver_strategy_read(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     const double *average = solver->storage->values_const(
         solver->storage_self, query->infoset, PE_VALUES_AVERAGE, &out->count);
+    const double *partial = NULL;
+    uint8_t flags = 0u;
     if (average == NULL)
         return PE_SOLVER_ERR_INVALID_STATE;
+    if (solver->storage->get_flags && solver->storage->get_flags(
+            solver->storage_self, query->infoset, &flags))
+        return PE_SOLVER_ERR_EXECUTION;
+    if (flags & PE_INFOSET_PARTIAL_LOCKED)
+    {
+        size_t length = 0u;
+        if (!solver->storage->values_const || !pe_storage_serves(solver->storage, PE_VALUES_LOCKED) ||
+            !(partial = solver->storage->values_const(solver->storage_self, query->infoset,
+                                                      PE_VALUES_LOCKED, &length)) ||
+            length != (size_t)out->action_count * out->combo_count)
+            return PE_SOLVER_ERR_EXECUTION;
+    }
     if (collect_presence &&
         (combo_presence == NULL ||
          combo_presence_capacity < (size_t)out->combo_count))
@@ -2483,6 +2621,25 @@ static pe_solver_status_t pe_solver_strategy_read(
     for (pe_combo_id_t combo = 0u; combo < out->combo_count; ++combo)
     {
         double total = 0.0;
+        if (partial && partial[combo] >= 0.0)
+        {
+            for (uint16_t action = 0u; action < out->action_count; ++action)
+            {
+                size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
+                double p = partial[slot];
+                if (!finite_double(p) || p < 0.0 || p > 1.0)
+                    return PE_SOLVER_ERR_EXECUTION;
+                total += p;
+            }
+            if (fabs(total - 1.0) > 1e-9) return PE_SOLVER_ERR_EXECUTION;
+            if (collect_presence) combo_presence[combo] = 1u;
+            for (uint16_t action = 0u; action < out->action_count; ++action)
+            {
+                size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
+                solver->strategy_cache->values[slot] = partial[slot] / total;
+            }
+            continue;
+        }
         for (uint16_t action = 0u; action < out->action_count; ++action)
         {
             size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
@@ -2623,6 +2780,17 @@ pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
     return PE_SOLVER_OK;
 }
 
+pe_solver_status_t pe_solver_adaptive_usage(
+    const pe_solver_t *solver, pe_storage_adaptive_usage_t *out)
+{
+    if (!solver || !out)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (solver->storage != pe_storage_ram_ops())
+        return PE_SOLVER_ERR_NOT_IMPLEMENTED;
+    return pe_storage_adaptive_usage((const pe_storage_t *)solver->storage_self, out) == 0
+        ? PE_SOLVER_OK : PE_SOLVER_ERR_INVALID_CONFIG;
+}
+
 /* Issue #235 (phase 6): drop the derived decoded state a solver pass just
  * applied, at the one point that guarantees no caller anywhere holds a span
  * pointer: the iteration boundary, between the batch apply and the next
@@ -2666,6 +2834,7 @@ pe_solver_status_t pe_solver_save(const pe_solver_t *solver,
         /* Issue #256: carry the adaptive policy's learned state. */
         pe_persist_target_t with_state = *target;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         if (solver->adaptive_state_valid &&
             solver->config.algorithm.sampling_policy ==
                 PE_SAMPLING_ADAPTIVE_VARIANCE)
@@ -2701,6 +2870,7 @@ pe_solver_status_t pe_solver_load(pe_solver_t *solver,
         pe_persist_source_t with_state = *source;
         unsigned char state_bytes[PE_ADAPTIVE_STATE_BYTES];
         size_t state_size = 0u;
+        with_state.weighted_priors = solver->weighted_priors ? 1u : 0u;
         with_state.sampler_state = state_bytes;
         with_state.sampler_state_capacity = sizeof(state_bytes);
         with_state.sampler_state_size = &state_size;

@@ -1,0 +1,172 @@
+{
+  "schema": "plo4-nested-protocol-summary/v1",
+  "environment": {
+    "cpu": "Apple M5",
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3",
+    "threads": 1,
+    "source_commit": "c3cf867974fbc334ac9c5d1ac6d3fc8e8720c623"
+  },
+  "modes": {
+    "baseline": {
+      "game_sha256": "d02189103671da4c837af756ac19270420eb216cff8892497b222fce275bde5a",
+      "quality": {
+        "direction": "lower_is_better",
+        "estimate": 24.494593566255762,
+        "method": "independent full-game sequence-form BR",
+        "metric": "whole_game_nashconv",
+        "target": 0.01
+      },
+      "resources": {
+        "disk_bytes": 72464,
+        "peak_memory_bytes": 25280512,
+        "solver_process_seconds": 0.06923029100289568,
+        "verification_seconds": 0.2556918750051409,
+        "wall_seconds": 0.3249221660080366
+      },
+      "verification": {
+        "exploitability": 24.494593566255762,
+        "limitations": [
+          "restricted finite PLO4 game",
+          "numerical LP tolerance 1e-8"
+        ],
+        "safety_checked": true,
+        "status": "verified",
+        "whole_game_stages": [
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.235878909481111
+          }
+        ]
+      }
+    },
+    "outer": {
+      "game_sha256": "d02189103671da4c837af756ac19270420eb216cff8892497b222fce275bde5a",
+      "quality": {
+        "direction": "lower_is_better",
+        "estimate": 24.494593566255762,
+        "method": "independent full-game sequence-form BR",
+        "metric": "whole_game_nashconv",
+        "target": 0.01
+      },
+      "resources": {
+        "disk_bytes": 144562,
+        "peak_memory_bytes": 80740352,
+        "solver_process_seconds": 0.2674976249982137,
+        "verification_seconds": 0.2715469170070719,
+        "wall_seconds": 0.5390445420052856
+      },
+      "verification": {
+        "exploitability": 24.494593566255762,
+        "limitations": [
+          "restricted finite PLO4 game",
+          "numerical LP tolerance 1e-8"
+        ],
+        "safety_checked": true,
+        "status": "verified",
+        "whole_game_stages": [
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.235878909481111
+          },
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.443838033084119
+          }
+        ]
+      }
+    },
+    "nested": {
+      "game_sha256": "d02189103671da4c837af756ac19270420eb216cff8892497b222fce275bde5a",
+      "quality": {
+        "direction": "lower_is_better",
+        "estimate": 24.494593566255762,
+        "method": "independent full-game sequence-form BR",
+        "metric": "whole_game_nashconv",
+        "target": 0.01
+      },
+      "resources": {
+        "disk_bytes": 216665,
+        "peak_memory_bytes": 81707008,
+        "solver_process_seconds": 0.29052254199632443,
+        "verification_seconds": 0.27716829100972973,
+        "wall_seconds": 0.5676908330060542
+      },
+      "verification": {
+        "exploitability": 24.494593566255762,
+        "limitations": [
+          "restricted finite PLO4 game",
+          "numerical LP tolerance 1e-8"
+        ],
+        "safety_checked": true,
+        "status": "verified",
+        "whole_game_stages": [
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.235878909481111
+          },
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.443838033084119
+          },
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.44383803308412
+          }
+        ]
+      }
+    },
+    "relaxed": {
+      "game_sha256": "d02189103671da4c837af756ac19270420eb216cff8892497b222fce275bde5a",
+      "quality": {
+        "direction": "lower_is_better",
+        "estimate": 24.50218606486973,
+        "method": "independent full-game sequence-form BR",
+        "metric": "whole_game_nashconv",
+        "target": 0.01
+      },
+      "resources": {
+        "disk_bytes": 144689,
+        "peak_memory_bytes": 80281600,
+        "solver_process_seconds": 0.26125083400984295,
+        "verification_seconds": 0.2639086249982938,
+        "wall_seconds": 0.5251594590081368
+      },
+      "verification": {
+        "exploitability": 24.50218606486973,
+        "limitations": [
+          "restricted finite PLO4 game",
+          "numerical LP tolerance 1e-8"
+        ],
+        "safety_checked": false,
+        "status": "verified",
+        "whole_game_stages": [
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.323610757586823,
+            "nashconv": 24.494593566255762,
+            "value": 5.235878909481111
+          },
+          {
+            "br0": 18.17098280866894,
+            "br1": 6.33120325620079,
+            "nashconv": 24.50218606486973,
+            "value": 5.313015585589688
+          }
+        ]
+      }
+    }
+  }
+}

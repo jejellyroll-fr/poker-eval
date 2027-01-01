@@ -208,6 +208,19 @@ void pe_plo4_mass_index_get_metrics(
     out_metrics->last_total_seconds = index->last_total_seconds;
 }
 
+int pe_plo4_mass_index_estimate(size_t combo_count, uint64_t *out_bytes)
+{
+    uint64_t fixed = sizeof(pe_plo4_mass_index_t) +
+        (uint64_t)PLO4_MI_SLOTS * (sizeof(double) + sizeof(uint32_t)) +
+        8u * 16u; /* allocator overhead estimate, including the index */
+    uint64_t per_combo = 2u * PLO4_MI_SUBSETS * sizeof(uint32_t) +
+        2u * sizeof(mask_t) + sizeof(uint32_t);
+    if (!out_bytes || !combo_count || combo_count > (UINT64_MAX - fixed) / per_combo)
+        return -1;
+    *out_bytes = fixed + (uint64_t)combo_count * per_combo;
+    return 0;
+}
+
 pe_solver_status_t pe_plo4_mass_index_create(
     pe_plo4_mass_index_t **out,
     const mask_t *player0_masks,

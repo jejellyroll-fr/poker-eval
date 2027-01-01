@@ -117,6 +117,8 @@ rules:
     match:
       - "tests/test_python_*.py"
       - "tests/test_explicit_ranking_oracles.py"
+      - "tests/test_multiway_equity.py"
+      - "tests/test_range_equity.py"
       - "tests/fixtures/**"  # read by the wheel tests
     inputs: [wheel-tests]
     domains: [python-bindings, packaging]
@@ -183,6 +185,10 @@ rules:
     match: ["scripts/benchmarks/**"]
     domains: [benchmarks]
     references: true
+  - name: equity-benchmarks
+    match: ["benchmarks/equity/**"]
+    domains: [benchmarks]
+    references: true
 
   # --- Scripts with a known consumer ----------------------------------------
   - name: ctest-generators
@@ -247,7 +253,7 @@ jobs:
      consumes: [native-library, ctest-data]}
   - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (ubuntu-24.04-arm)",
      consumes: [native-library, ctest-data]}
-  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (macos-15-intel)",
+  - {workflow: ci.yml, job: test-native-multiarch, check: "Native Tests (macos-26-intel)",
      consumes: [native-library, ctest-data]}
   - {workflow: ci.yml, job: test-portable-dispatch, check: "Portable Build & SIMD Dispatch",
      consumes: [native-library, test-source]}
@@ -287,19 +293,19 @@ jobs:
   # entry is ignored in a tree that does not have it.
   - {workflow: examples-build.yml, job: examples-build, check: "examples-build (ubuntu-latest)",
      consumes: [native-library, examples], optional: true}
-  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-15-intel)",
+  - {workflow: examples-build.yml, job: examples-build, check: "examples-build (macos-26-intel)",
      consumes: [native-library, examples], optional: true}
 
   - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (ubuntu-latest)",
      consumes: [native-library, gpu]}
-  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (macos-15-intel)",
+  - {workflow: gpu-build.yml, job: gpu-build, check: "gpu-build (macos-26-intel)",
      consumes: [native-library, gpu]}
   - {workflow: gpu-cuda-build.yml, job: cuda-build, check: "cuda-build",
      consumes: [native-library, gpu]}
 
   - {workflow: gui-build.yml, job: gui-build, check: "gui-build (ubuntu-latest)",
      consumes: [native-library, gui]}
-  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (macos-15-intel)",
+  - {workflow: gui-build.yml, job: gui-build, check: "gui-build (macos-26-intel)",
      consumes: [native-library, gui]}
   # The Windows preset configures tests/ too (BUILD_TESTS stays ON).
   - {workflow: gui-build.yml, job: gui-build, check: "gui-build (windows-2022)",
@@ -308,24 +314,28 @@ jobs:
   # These two also take over the examples build when examples-build is removed.
   - {workflow: install-test.yml, job: install-test, check: "install-test (ubuntu-latest)",
      consumes: [native-library, installed-notices, examples]}
-  - {workflow: install-test.yml, job: install-test, check: "install-test (macos-15-intel)",
+  - {workflow: install-test.yml, job: install-test, check: "install-test (macos-26-intel)",
      consumes: [native-library, installed-notices, examples]}
   - {workflow: install-test.yml, job: install-test-openmp, check: "install-test-openmp",
      consumes: [native-library, installed-notices]}
   - {workflow: install-test-static.yml, job: install-test-static,
      check: "install-test-static (ubuntu-latest)", consumes: [native-library, installed-notices]}
   - {workflow: install-test-static.yml, job: install-test-static,
-     check: "install-test-static (macos-15-intel)", consumes: [native-library, installed-notices]}
+     check: "install-test-static (macos-26-intel)", consumes: [native-library, installed-notices]}
 
   # Release Build Check
   - {workflow: release-check.yml, job: wheels, check: "Wheel (ubuntu-latest)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
-  - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-15-intel)",
+  - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-26-intel)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
   - {workflow: release-check.yml, job: freebsd, check: "Build (FreeBSD x86_64)",
      consumes: [native-library, gpu, python-binding, c-api, installed-notices]}
 
   - {workflow: licensing-inventory.yml, job: inventory, check: "inventory", always: true}
+  - {workflow: bounded-omaha.yml, job: installed-wheel, check: "installed-wheel"}
+  - {workflow: multiway-oracle.yml, job: installed-wheel, check: "installed-wheel"}
+  - {workflow: release-check.yml, job: linux-release-candidate,
+     check: "Linux x86_64 release candidate evidence", always: true}
 
   # Path-filtered workflows: selected by their own filter.
   - {workflow: arm64-stall-check-tests.yml, job: fixtures, check: "Script verdicts"}
@@ -341,9 +351,11 @@ jobs:
   - {workflow: solver-oracle-mutations.yml, job: mutation-campaign,
      check: "Detect solver oracle mutations", extra_paths: ["include/poker_eval/solver/**"]}
 
-  # Opt-in on pull requests.
+  # Metal parity runs on every PR. Other Apple Silicon jobs are opt-in.
   - {workflow: macos-arm64.yml, job: build, check: "CMake Release (arm64)", when: label,
      label: macos-arm64, consumes: [native-library, gpu, examples, ctest-data, python-binding, c-api]}
+  - {workflow: macos-arm64.yml, job: metal-parity, check: "Metal parity (arm64)",
+     always: true, consumes: [native-library, gpu, ctest-data]}
   - {workflow: macos-arm64.yml, job: native-tests, check: "Native Tests (arm64)", when: label,
      label: macos-arm64, consumes: [native-library, ctest-data]}
   - {workflow: macos-arm64.yml, job: wheels, check: "Wheel (arm64)", when: label,

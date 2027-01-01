@@ -23,8 +23,9 @@ whether same-variant multi-street and cross-variant mappings are supported.
 | `STRENGTH_EHS_EHS2` | Yes | Existing EHS/EHS2 strength buckets, with no texture component. |
 | `LOSSLESS_SUIT` | Yes | Exact suit-orbit buckets under permutations that leave the training board unchanged. It preserves the board context and is marked lossless. |
 
-Strength and lossless suit policies currently accept the standard deck with
-high-hand rules, two or four hole cards, and flop, turn, or river boards. The
+Strength policies accept the standard deck with high-hand rules and two or
+four hole cards. Lossless suit policies also accept five and six hole cards.
+Both support flop, turn, and river boards. The
 identity policy accepts valid card masks in a deck declared by the evaluation
 context, including larger private hands when that context permits them. All
 policies are trained for one exact postflop board. Lookup rejects a different
@@ -33,6 +34,11 @@ PLO5/PLO6, lowball abstraction, custom card/board/action abstraction, and
 cross-variant lifting are not declared as supported by this adapter. Suit canonicalization is constrained to suit
 permutations that preserve the exact training board, so it never merges hands
 across different board states.
+
+The identity and suit policies support PLO5 and PLO6 hand masks. The
+street-plan test checks their per-hand crosswalks on nested flop, turn and
+river boards and verifies that strength policies reject those widths. This
+test does not certify PLO5/6 strength clustering or strategy quality.
 
 ## Per-hand multi-street mapping
 
@@ -139,7 +145,81 @@ inconsistent policy metadata. Existing raw
 `.pe_sbk` files remain loadable as legacy strength-only models; their missing
 deck/rules/training provenance is reported as unavailable.
 
-The current port does not estimate peak training memory, implement cross-
-variant lifting, aggregate strategy values across split buckets, or provide
-configurable card/board/action abstractions. Those lanes remain unsupported
-and are rejected or absent from the capability descriptors.
+The port does not estimate peak training memory or implement arbitrary
+card/board/action combinations. Unsupported combinations are rejected by
+the plan resolver. Cross-variant mapping and strategy lifting remain subject
+to the restrictions documented by their respective APIs.
+
+## Independent plans by street
+
+Use `pe_abstraction_train_streets()` to train selected flop, turn and river
+models with independent existing plans and strength parameters. Supply
+three specs indexed by street and a mask of the selected streets. Boards
+must be nested and the private-card count must agree. Each selected model
+can be saved, loaded and inspected through the existing abstraction port.
+The caller owns successful outputs and destroys them through that port.
+On failure the function destroys partial results and returns empty slots.
+
+This helper preserves the game and exact action tree. It supports the
+existing identity, suit-orbit and strength/texture plan combinations.
+It does not train a joint model or make policies equivalent across streets.
+Use the existing hand and strategy lifting APIs when comparing mappings.
+
+## Seat-weighted policy sweep
+
+Run `pe-abstraction-policy-tradeoff --sweep` to compare identity,
+the suit-orbit and strength policies on the fixed weighted PLO4 river
+fixture. The strength sweep uses 2, 4, 8 and 16 buckets and three training
+seeds. The JSON Lines output includes model and policy-table bytes,
+preprocessing time, fingerprints, bucket distributions and original-game
+exploitability. The checked-in result is
+`benchmarks/baseline/pe_abstraction_policy_sweep.jsonl`.
+
+The input is a deterministic synthetic per-hand policy, projected into
+each seat's buckets with that seat's combo prior. Rows with no combo in
+that seat's declared range are counted as unused. The experiment measures
+policy projection, not the quality of a trained CFR strategy. A suit
+mapping can change this synthetic policy when its input is not suit
+invariant. The model's `lossy` field describes its mapping. The separate
+`projection_lossless` field checks the maximum per-hand policy probability
+error against 1e-12. The suit row fails that check on this fixture.
+
+The sweep records model reload time and `solve_nanoseconds` for the
+original-game best-response evaluation. It does not train a CFR strategy.
+The EHS strength rows vary cards with exact actions, and the texture rows
+also vary the board mapping. Action-only abstraction is unsupported by
+the current port. The single board does not measure texture merging across
+boards. The PLO5/6 mapping-only measurement is described below. Turn and PLO5/6
+original-game certification remain outstanding.
+The results do not establish a general abstraction-error bound.
+
+## PLO5 and PLO6 suit orbits
+
+The suit-orbit policy supports two-, four-, five- and six-card hands on
+standard high-only boards. It canonicalizes each private hand using only
+permutations that leave the public board unchanged. Training, lookup and
+model loading use the same mapping. PLO5/6 support does not enable the
+strength-clustering policies for those games.
+
+Suit-orbit equivalence is a property of the card representation. Using it as
+a lossless game abstraction also requires the joint ranges, chance model,
+payoffs, action tree and any locks to be invariant under the relevant suit
+permutations. Asymmetric inputs can break that condition. Validate the lifted
+strategy in the original game before relying on a game-level quality claim.
+
+## PLO5/6 mapping measurements
+
+Run `pe-abstraction-policy-tradeoff --wide-mapping` to measure identity
+and suit-orbit models on 32 weighted hands per seat for PLO5 and PLO6.
+The fixed river board contains clubs. The fixture pairs diamond/heart
+swaps and gives them asymmetric weights. Each row reports model size,
+fingerprint, preprocessing and load time, and cold/warm projection time.
+Projection error is the absolute change in a synthetic binary action
+probability, averaged with the seat hand weights. The maximum is reported
+separately. Times include projection work and are machine dependent.
+
+The [recorded output](../../../benchmarks/baseline/pe_abstraction_wide_mapping.jsonl)
+shows 64 identity buckets and 32 suit buckets for both widths. The synthetic
+policy is not suit invariant, so the projection changes it. Original-game
+BR is unavailable for these widths in this tool. The measurements do not
+establish equilibrium quality or a game-level lossless abstraction.

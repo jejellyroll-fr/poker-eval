@@ -30,3 +30,28 @@ For each eligible `calibration_v1` object, pass
 `pe-population-calibrate` CLI through a separate TSV file. The adapter
 does not export locks or infer private cards. Paired root impact and
 held-out model scoring require separately supplied candidate policies.
+
+## FPDB synthetic export
+
+The separate audit reads the synthetic example from
+[FPDB PR #1696](https://github.com/jejellyroll-fr/fpdb-3/pull/1696), merged at
+`f3d8c5605764d1de4c6e29de1b78f742a3ad4df3`. The original file and
+SHA-256 sidecar are pinned under `fixtures/fpdb_1694`. The audit verifies
+both the file digest and each population's canonical manifest digest.
+
+```sh
+python3 -m research.population_calibration.fpdb_observation_audit
+python3 -m unittest discover -s tests -p test_fpdb_plo4_observation_audit.py -v
+```
+
+The example has two postflop players at a six-seat table. It supplies
+texture groups, depth bands and aggregate pot exposure. It lacks ordered
+boards, rake, exact effective stacks and pot sizes, and per-decision raise
+rights. The audit preserves each group and its source intervals, separates
+R1 from river leads in R2, and records the reasons each row cannot map to
+the exact decision contract. It emits no calibration dataset or policy.
+The source window is unspecified and remains so.
+
+For R1, H and U both have 400 folds in 500 decisions. Their texture rates
+are 40%/90% and 80%/80%. At equal texture exposure they yield 65% and 80%.
+This comparison uses synthetic weights and provides no hand-level policy.

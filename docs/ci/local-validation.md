@@ -103,6 +103,25 @@ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
   -LE sanitizer-skip
 ```
 
+Run the quarantined tests in the same instrumented build with a longer
+timeout. The weekly job also compares the selected names with the JUnit results
+and fails if any selected test was skipped or did not run.
+The macOS command disables leak detection because that runtime aborts with it
+enabled. The Linux weekly workflow retains leak detection.
+Reconfigure with `-DPE_WEEKLY_SANITIZER_TIMEOUT=3600` to override the
+per-test limits for this label.
+The instrumented preflop-to-flop solve receives twice that limit, including
+when the cache value is overridden. With 3600 seconds it receives 7200 seconds
+because a local ASan/UBSan run exceeded 3600 seconds. The weekly job retains
+its overall 360-minute limit.
+
+```sh
+ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \
+UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 \
+  ctest --test-dir build/asan --output-on-failure --no-tests=error \
+  --timeout 3600 -L sanitizer-skip --output-junit sanitizer-quarantine.xml
+```
+
 Prove the instrumentation
 works before trusting a clean run: a small use-after-free built with the same
 flags must report `AddressSanitizer: heap-use-after-free`. `test_wide_sweep`

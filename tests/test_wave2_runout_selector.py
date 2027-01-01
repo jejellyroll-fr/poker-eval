@@ -13,6 +13,7 @@ from research.runout_locks.selector import (
     Selection,
     Snapshot,
     projection_digest,
+    exposure_digest,
     resolve,
     snapshot_from_port,
 )
@@ -256,3 +257,87 @@ def test_all_in_without_stack_contract_is_rejected():
 
     with pytest.raises(ValueError, match="explicit stack contract"):
         _port_action(Action("BB", "river", "all_in_bet:50chips:no_reopen", "all_in", 50, 100))
+
+
+def test_port_tree_is_stable_across_bound_study_weights():
+    from research.runout_strategy_reports.lock_reconciliation import WEIGHT_DEFINITION
+    port, decision, _ = _port_example()
+    changed = replace(decision, combos=(replace(decision.combos[0], weight=0.05),))
+    assert projection_digest(FLOP, decision) == projection_digest(FLOP, changed)
+    def strategy(d):
+        return {"ordered_river_exposure_digests": {
+            "node": exposure_digest(FLOP, d, WEIGHT_DEFINITION)}}
+    baseline = strategy(decision)
+    scenario = strategy(changed)
+    a = snapshot_from_port(port, FLOP, {"node": decision}, baseline, baseline, 4,
+                           weight_definition=WEIGHT_DEFINITION)
+    b = snapshot_from_port(port, FLOP, {"node": changed}, baseline, scenario, 5,
+                           weight_definition=WEIGHT_DEFINITION)
+    assert a.tree_digest == b.tree_digest
+    assert a.strategy_digest == b.baseline_digest != b.strategy_digest
+    with pytest.raises(ValueError, match="exposure"):
+        snapshot_from_port(port, FLOP, {"node": changed}, baseline, baseline, 5,
+                           weight_definition=WEIGHT_DEFINITION)
+
+
+def test_bound_port_reconciles_different_exposures():
+    from research.runout_strategy_reports.lock_reconciliation import (
+        WEIGHT_DEFINITION, _card_index, reconcile_paired)
+    from research.runout_strategy_reports.paired import DecisionKey, Evidence, Study
+    port, decision, _ = _port_example()
+    changed = replace(decision, combos=(replace(decision.combos[0], weight=0.05),))
+    def strategy(d):
+        return {"ordered_river_exposure_digests": {
+            "node": exposure_digest(FLOP, d, WEIGHT_DEFINITION)}}
+    base_strategy, scenario_strategy = strategy(decision), strategy(changed)
+    a = snapshot_from_port(port, FLOP, {"node": decision}, base_strategy, base_strategy, 4,
+                           weight_definition=WEIGHT_DEFINITION)
+    b = snapshot_from_port(port, FLOP, {"node": changed}, base_strategy, scenario_strategy, 5,
+                           weight_definition=WEIGHT_DEFINITION)
+    selection = Selection("BB", HISTORY, a.tree_digest, a.strategy_digest, 4, a.baseline_digest,
+                          mode="single", runouts=(("As", "Kh"),))
+    key = DecisionKey(tuple((0 if x.seat == "BB" else 1, x.id) for x in HISTORY), 0,
+                      tuple(map(_card_index, (*FLOP, "As", "Kh"))),
+                      tuple(x.id for x in decision.actions))
+    base = Study(a.tree_digest, a.strategy_digest, a.game, "chips", "average_policy",
+                 (Evidence(key, 1, .1, 1, (.4, .6)),))
+    scenario = replace(base, generation=b.strategy_digest,
+                       rows=(Evidence(key, 1, .05, 1, (.4, .6)),))
+    result = reconcile_paired(base, scenario, [key], a, b, selection, {"BB": 0, "BTN": 1},
+                              complete_keys=[key])
+    assert result["decisions"][0]["baseline"]["projected_exposure"] == .1
+    assert result["decisions"][0]["scenario"]["projected_exposure"] == .05
+
+
+def test_batched_port_history_matches_individual_bindings(monkeypatch):
+    from research.runout_locks import selector
+
+    port, first, game = _port_example()
+    second = replace(first, turn="Kh", river="As", infoset="river-b")
+    game["nodes"]["other"] = {
+        **game["nodes"]["node"], "infoset": second.infoset,
+        "ordered_board": [*FLOP, second.turn, second.river],
+        "ordered_river_projection_digest": projection_digest(FLOP, second),
+    }
+    game["nodes"]["runouts"] = {"kind": "chance", "outcomes": [
+        {"probability": .5, "child": "node"}, {"probability": .5, "child": "other"}]}
+    game["nodes"]["step5"]["actions"][0]["child"] = "runouts"
+    port = CampaignSolverV3Port({"game": game, "optimizer": {}})
+    original = selector._port_history_targets
+    calls = []
+
+    def counted(p, history):
+        calls.append(history)
+        return original(p, history)
+
+    monkeypatch.setattr(selector, "_port_history_targets", counted)
+    batch = snapshot_from_port(port, FLOP, {"node": first, "other": second}, {}, {}, 4)
+    assert calls == [HISTORY]
+    calls.clear()
+    singles = [snapshot_from_port(port, FLOP, {name: decision}, {}, {}, 4)
+               for name, decision in (("node", first), ("other", second))]
+    assert set(batch.decisions) == {s.decisions[0] for s in singles}
+    assert calls == [HISTORY, HISTORY]
+    assert original(port, HISTORY[:4]) == frozenset({"step4"})
+    with pytest.raises(ValueError, match="history"):
+        snapshot_from_port(port, FLOP, {"other": replace(second, history=HISTORY[:4])}, {}, {}, 4)

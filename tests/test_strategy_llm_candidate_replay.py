@@ -345,6 +345,14 @@ class LlmCandidateReplayTests(unittest.TestCase):
                 with self.assertRaisesRegex(ReplayError, "identical exported row"):
                     validate_fixture(leaked)
 
+    def test_numeric_representation_cannot_hide_split_leakage(self):
+        leaked = copy.deepcopy(self.fixture)
+        row = copy.deepcopy(leaked["training_rows"][0])
+        row["reach_weight"] = float(row["reach_weight"])
+        leaked["heldout_rows"].append(row)
+        with self.assertRaisesRegex(ReplayError, "identical exported row"):
+            validate_fixture(leaked)
+
     def test_same_features_with_different_labels_are_not_exact_duplicates(self) -> None:
         distinct = copy.deepcopy(self.fixture)
         row = copy.deepcopy(distinct["training_rows"][0])

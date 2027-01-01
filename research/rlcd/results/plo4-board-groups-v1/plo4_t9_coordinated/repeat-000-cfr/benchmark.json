@@ -1,0 +1,53 @@
+{
+  "conditions": {
+    "environment_sha256": "a367ed1519fb01ef5d26be5d5ba9886419648f83ef057cc2b8c70141edf6937c",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+    },
+    "precision": "f64",
+    "seed": 20261130,
+    "temperature": "warm",
+    "threads": 1
+  },
+  "game_sha256": "0f5f9b8497d05c2856d1e26640c11262eaaa124545cc597fba71b3027c1e0c6d",
+  "quality": {
+    "direction": "lower_is_better",
+    "estimate": 0.0007297329551866065,
+    "method": "independent best response",
+    "metric": "exploitability",
+    "target": 0.05
+  },
+  "resources": {
+    "disk_bytes": 389,
+    "peak_memory_bytes": 23609344,
+    "solve_seconds": 0.5000030829978641,
+    "solver_process_seconds": 0.5372167080058716,
+    "verification_seconds": 0.03711179198580794,
+    "wall_seconds": 0.5743284999916796
+  },
+  "run_id": "cars-plo4_t9_coordinated-0-cfr",
+  "schema": "pe-benchmark-run/v1",
+  "solver": {
+    "algorithm": "cfr",
+    "commit": "b1b49e758d724aebc165a77d566fa2cc95b0db97",
+    "name": "cfr",
+    "parameters": {
+      "traversal_seconds": 0.5
+    },
+    "version": "cars-fixture-v1"
+  },
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact_sha256": "9d64bea113239e54f88ea96f9f194731a21a0dd91acf09ceb2a14a0dcee78026",
+  "track": "A",
+  "verification": {
+    "limitations": [
+      "bounded fixture only"
+    ],
+    "report_sha256": "12a60e2aa552fd7bd6dfe09fd3f634ebe42043c369bef95a05b031a028af1121",
+    "status": "verified",
+    "verifier": "exact rational weighted PLO4 BR"
+  }
+}

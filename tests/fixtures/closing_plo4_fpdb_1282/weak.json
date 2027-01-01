@@ -1,0 +1,24 @@
+{
+  "conditioning": "at_node_posterior",
+  "joint_deals": [
+    {
+      "folded": [
+        "7c8cTc9c"
+      ],
+      "live": [
+        "AhKhQdJc",
+        "2c3c4c5c"
+      ],
+      "weight": "1"
+    }
+  ],
+  "payoff": "high_only",
+  "prefix_sha256": "926d6cdfdef1915094aae853d82f0abba99239d4b853ee8b82c7524ac6223b65",
+  "rake": {
+    "cap": "0",
+    "fraction": "0"
+  },
+  "revision": "synthetic-fpdb-weak/v1",
+  "schema": "closing-plo4-model/v1",
+  "units": "BB"
+}

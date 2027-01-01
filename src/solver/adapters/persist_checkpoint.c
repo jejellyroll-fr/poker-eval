@@ -21,8 +21,9 @@
    a full PLO4 river range of 178,365 combos round-trips intact. Version 3
    keeps its 16-bit combo field. The magic is unchanged because the version
    field, not the magic, selects the record layout. Version 5 appends
-   per-array adaptive controller state to each entry. */
-#define PE_CHECKPOINT_VERSION 5u
+   per-array adaptive controller state to each entry. Version 6 records the
+   root reach mode explicitly after the fixed header. */
+#define PE_CHECKPOINT_VERSION 6u
 #define PE_CHECKPOINT_MAX_SAMPLER_STATE (1u << 20)
 #define PE_CHECKPOINT_ENDIAN  0x01020304u
 #define PE_CHECKPOINT_MAX_ENTRIES 10000000u
@@ -525,6 +526,9 @@ static int checkpoint_save_version(void *self,
         !storage || !storage_self || !storage->count || !storage->key_at ||
         !storage->shape || !storage->values_const)
         return -1;
+    if (target->weighted_priors > 1u ||
+        (version < 6u && target->weighted_priors != 0u))
+        return -1;
     /* Versions before 5 do not carry the controller state required to resume
        adaptive precision without resetting its error certificate. */
     if (config->execution.precision == PE_PREC_ADAPTIVE &&
@@ -552,7 +556,8 @@ static int checkpoint_save_version(void *self,
         write_u64(file, hash) != 0 ||
         write_u64(file, target->game_hash) != 0 ||
         write_u64(file, target->tree_hash) != 0 ||
-        write_u64(file, rng.state) != 0)
+        write_u64(file, rng.state) != 0 ||
+        (version >= 6u && write_u32(file, target->weighted_priors) != 0))
         goto fail;
 
     for (id = 0u; id < count; ++id)
@@ -730,6 +735,8 @@ static int checkpoint_load(void *self, const pe_persist_source_t *source,
         !storage || !storage_self || !storage->resolve || !storage->shape ||
         !storage->values || !storage->set_flags)
         return -1;
+    if (source->weighted_priors > 1u)
+        return -1;
     /* Adaptive mode needs a v5 record and an adapter that can restore its
        representation and policy state through the storage port. */
     if (config->execution.precision == PE_PREC_ADAPTIVE &&
@@ -743,7 +750,8 @@ static int checkpoint_load(void *self, const pe_persist_source_t *source,
         goto fail;
     if (memcmp(magic, "CFRCHKPT", sizeof(magic)) == 0)
     {
-        if (config->execution.precision == PE_PREC_ADAPTIVE)
+        if (config->execution.precision == PE_PREC_ADAPTIVE ||
+            source->weighted_priors != 0u)
             goto fail;
         return checkpoint_load_legacy(file, config, storage, storage_self,
                                       out_iteration);
@@ -763,6 +771,12 @@ static int checkpoint_load(void *self, const pe_persist_source_t *source,
         stored_tree_hash != source->tree_hash ||
         count64 > PE_CHECKPOINT_MAX_ENTRIES || count64 > SIZE_MAX)
         goto fail;
+    {
+        uint32_t weighted_priors = 0u;
+        if ((version >= 6u && read_u32(file, &weighted_priors) != 0) ||
+            weighted_priors != source->weighted_priors)
+            goto fail;
+    }
     {
         pe_rng_t expected_rng = pe_solver_rng_stream(
             config->seed, 0u, iteration, 0u, 0u);

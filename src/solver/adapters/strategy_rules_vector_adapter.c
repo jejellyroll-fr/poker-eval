@@ -280,6 +280,20 @@ static int rule_vector_combo_prior(uint8_t player, pe_combo_id_t combo,
         player, combo, out_weight, a->source_game->user);
 }
 
+static int rule_vector_combo_available(const void *state, uint8_t player,
+                                       pe_combo_id_t combo, void *user)
+{
+    pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    return a ? a->source_game->combo_available(
+        state, player, combo, a->source_game->user) : -1;
+}
+
+static double rule_vector_chance_denominator(const void *state, void *user)
+{
+    pe_strategy_rule_vector_adapter_v1_t *a = adapter_from_user(user);
+    return a ? a->source_game->chance_weight_denominator(state, a->source_game->user) : 0.0;
+}
+
 static uint64_t rule_vector_response_group(const void *state,
                                            uint64_t infoset_key,
                                            uint8_t player, pe_combo_id_t combo,
@@ -352,6 +366,10 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_vector_adapter_init_v1(
         ? rule_vector_combo_mass : NULL;
     adapter.game.combo_prior = source_game->combo_prior
         ? rule_vector_combo_prior : NULL;
+    adapter.game.combo_available = source_game->combo_available
+        ? rule_vector_combo_available : NULL;
+    adapter.game.chance_weight_denominator = source_game->chance_weight_denominator
+        ? rule_vector_chance_denominator : NULL;
     adapter.game.response_group = source_game->response_group
         ? rule_vector_response_group : NULL;
     adapter.game.response_group_user = source_game->response_group
@@ -437,6 +455,10 @@ pe_strategy_rule_status_v1_t pe_strategy_rules_vector_adapter_init_v2(
         ? rule_vector_combo_mass : NULL;
     adapter.game.combo_prior = source_game->combo_prior
         ? rule_vector_combo_prior : NULL;
+    adapter.game.combo_available = source_game->combo_available
+        ? rule_vector_combo_available : NULL;
+    adapter.game.chance_weight_denominator = source_game->chance_weight_denominator
+        ? rule_vector_chance_denominator : NULL;
     adapter.game.response_group = source_game->response_group
         ? rule_vector_response_group : NULL;
     adapter.game.response_group_user = source_game->response_group

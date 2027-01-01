@@ -1,6 +1,6 @@
 """Join explicit baseline and lock-scenario decisions without inferring reach."""
 from dataclasses import dataclass
-from math import fsum, isfinite
+from math import fsum, isclose, isfinite
 
 from .report import _cards
 
@@ -79,11 +79,13 @@ def _index(study):
     return rows
 
 
-def paired_report(baseline, scenario, selection):
+def paired_report(baseline, scenario, selection, *, reference=None):
     """Compare only declared keys. Each study uses its own reach and bet exposure."""
     if (baseline.tree, baseline.game, baseline.utility, baseline.averaging) != (
             scenario.tree, scenario.game, scenario.utility, scenario.averaging):
         raise ValueError("incompatible study semantics")
+    if reference not in (None, "baseline", "scenario"):
+        raise ValueError("reference must be baseline or scenario")
     selected = set(selection)
     if len(selected) != len(selection):
         raise ValueError("duplicate selection")
@@ -93,7 +95,7 @@ def paired_report(baseline, scenario, selection):
     joined, missing = [], []
     for key in sorted(selected):
         a, b = (idx.get(key) for idx in indexes)
-        if a is not None and b is not None and abs(a.chance - b.chance) > 1e-12:
+        if a is not None and b is not None and not isclose(a.chance, b.chance, rel_tol=1e-9, abs_tol=0):
             raise ValueError("paired chance weights differ")
         if a is None or b is None:
             missing.append(key)
@@ -124,6 +126,34 @@ def paired_report(baseline, scenario, selection):
                 "excluded_lock_exposure": locks["excluded"],
                 "excluded_locks": [{"key": r.key, "reason": r.reason} for r in rows if r.lock == "excluded"] + outside}
 
+    common = None
+    if reference is not None:
+        ref_index = 1 if reference == "scenario" else 0
+        weighted = [(pair[ref_index].exposure, pair) for _, *pair in joined
+                    if pair[ref_index] is not None]
+        matched = [(weight, pair) for weight, pair in weighted
+                   if all(row is not None and row.frequencies is not None for row in pair)]
+        total = fsum(weight for weight, _ in weighted)
+        covered = fsum(weight for weight, _ in matched)
+        # A missing reference row has unknown weight, so coverage cannot be complete.
+        complete = (all((a, b)[ref_index] is not None for _, a, b in joined)
+                    and all(weight == 0 or all(r is not None and r.frequencies is not None for r in pair)
+                            for weight, pair in weighted))
+
+        def reweight(index, attribute):
+            positive = [(weight, pair[index]) for weight, pair in matched if weight > 0]
+            if not covered or any(getattr(row, attribute) is None for _, row in positive):
+                return None
+            return tuple(fsum(weight * getattr(row, attribute)[i] for weight, row in positive) / covered
+                         for i in range(len(positive[0][1].key.actions)))
+
+        common = {"reference": reference, "reference_exposure": total,
+                  "matched_exposure": covered, "complete": complete,
+                  "scope": "matched policies under reference exposure",
+                  **{label: {"frequencies": reweight(i, "frequencies"),
+                             "conditional_action_ev": reweight(i, "ev")}
+                     for i, label in enumerate(("baseline", "scenario"))}}
+
     return {"schema": "pe-paired-reach/v1", "certified": False,
             "weight_definition": "board chance * conditional decision reach * exact bet probability",
             "utility": baseline.utility, "averaging": baseline.averaging,
@@ -132,10 +162,11 @@ def paired_report(baseline, scenario, selection):
             "warnings": (["missing_pairs"] if missing else []) +
                         (["missing_policy"] if any(r is not None and r.frequencies is None
                                                   for _, a, b in joined for r in (a, b)) else []),
+            "common_reference": common,
             "rows": [{"key": k, "baseline": a, "scenario": b} for k, a, b in joined]}
 
 
-def from_document(document):
+def from_document(document, *, reference=None):
     if document.get("schema") != "pe-paired-input/v1":
         raise ValueError("unsupported paired input schema")
 
@@ -155,7 +186,7 @@ def from_document(document):
                      raw["averaging"], tuple(rows), raw.get("root_ev"), raw.get("root_ev_source"))
 
     return paired_report(study(document["baseline"]), study(document["scenario"]),
-                         [key(k) for k in document["selection"]])
+                         [key(k) for k in document["selection"]], reference=reference)
 
 
 if __name__ == "__main__":
@@ -165,7 +196,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="paired input JSON file")
+    parser.add_argument("--reference", choices=("baseline", "scenario"),
+                        help="also pool both policies using this study's exposure")
     args = parser.parse_args()
     with open(args.input, encoding="utf-8") as source:
-        result = from_document(json.load(source))
+        result = from_document(json.load(source), reference=args.reference)
     print(json.dumps(result, default=asdict, allow_nan=False, sort_keys=True, indent=2))

@@ -334,6 +334,10 @@ Examples:
         """
         game = game_name.lower()
         omaha = "omaha" in game
+        extended = {"omaha5": 5, "o5": 5, "omaha85": 5, "o85": 5,
+                    "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
+                    "o86": 6, "omaha68": 6}.get(
+                        re.sub(r"[-_\s]", "", game))
         stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
         blocked = {c.lower() for c in board_card_strings + dead_card_strings}
         suits = "hdcs"
@@ -353,7 +357,11 @@ Examples:
                 weight = float(weight_text) / (100 if percent else 1) if weight_text else 1.0
                 if not math.isfinite(weight) or weight < 0:
                     raise ValueError(f"Invalid weight in {definition!r}")
-                if omaha:
+                if extended:
+                    if not re.fullmatch(rf"(?:[2-9TJQKA][hdcs]){{{extended}}}", expression, re.I):
+                        raise ValueError(f"{game_name} requires an explicit {extended}-card pocket")
+                    generated = [[expression[i:i+2] for i in range(0, 2 * extended, 2)]]
+                elif omaha:
                     generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
                 elif stud:
                     if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", expression, re.I) and game in ("soko", "sökö"):
@@ -888,6 +896,55 @@ Returns:
         # The C extension py_stud_hand_instantiate is defined to handle
         # the dead_cards argument being None or a list.
         return _pokereval.stud_hand_instantiate(stud_hand_str, game_total_cards, dead_cards)
+
+    def sample_weighted_omaha(self, game_name, ranges, board=(), dead=(),
+                              samples=20000, max_attempts=None, seed=0, profile=False):
+        """Sample legal joint deals from explicit weighted Omaha pockets.
+
+        Each seat is a list of (cards, weight) pairs. Cards may be a string
+        such as "AsKdQhJc" or a sequence of card strings. A partial result
+        has status "attempt_limit"; equity is None when no deal was accepted.
+        """
+        def cards_mask(cards):
+            if isinstance(cards, str):
+                if not re.fullmatch(r"(?:[2-9TJQKA][hdcs])*", cards, re.I):
+                    raise ValueError("Invalid card string")
+                cards = [cards[i:i+2] for i in range(0, len(cards), 2)]
+            normalized = []
+            for card in cards:
+                if not isinstance(card, str) or not re.fullmatch(r"[2-9TJQKA][hdcs]", card, re.I):
+                    raise ValueError("Invalid card")
+                normalized.append(card[0].upper() + card[1].lower())
+            if len(set(normalized)) != len(normalized):
+                raise ValueError("Duplicate card")
+            return _pokereval.convert_card_strings_to_mask_value(normalized)
+
+        aliases = {"omaha5_8": "omaha85", "omaha6_8": "omaha86"}
+        game_name = aliases.get(game_name.lower(), game_name.lower())
+        masks = []
+        for seat in ranges:
+            entries, seen = [], set()
+            for cards, weight in seat:
+                mask = cards_mask(cards)
+                weight = float(weight)
+                if not math.isfinite(weight) or weight < 0:
+                    raise ValueError("Weights must be finite and nonnegative")
+                if mask in seen:
+                    raise ValueError("Duplicate pocket in range")
+                seen.add(mask)
+                if weight:
+                    entries.append((mask, weight))
+            masks.append(entries)
+        if not isinstance(samples, int) or isinstance(samples, bool) or samples < 1:
+            raise ValueError("samples must be a positive integer")
+        if max_attempts is None:
+            max_attempts = min(samples * 50, 2**31 - 1)
+        if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
+            raise ValueError("max_attempts must be an integer")
+        if not isinstance(seed, int) or isinstance(seed, bool) or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        return _pokereval.sample_weighted_omaha(
+            game_name, masks, cards_mask(board), cards_mask(dead), samples, max_attempts, seed, profile)
 
     def calculate_range_equity(self, game_name, list_of_player_range_definitions, 
                                board_card_strings=None, dead_card_strings=None, 

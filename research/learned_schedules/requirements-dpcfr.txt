@@ -1,0 +1,7 @@
+absl-py==2.5.0
+attrs==26.1.0
+ml-collections==1.1.0
+numpy==2.4.6
+open-spiel==2.0.2
+pyyaml==6.0.3
+scipy==1.17.1

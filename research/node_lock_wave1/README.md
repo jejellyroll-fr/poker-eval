@@ -75,6 +75,34 @@ summary includes a digest of those rows and the reached lock rows. These
 values describe this restricted game and do not establish full PLO4
 equilibrium or v3 lock propagation.
 
+## Expanded strategic coverage
+
+The independent reference also solves four bounded games in
+`plo4_coverage.py`. The progression adds earlier pot raises, a third turn
+and river card, then half-pot bets. The original game has 44 legal private
+and ordered-public scenarios. The expanded chance law has 102. Each scenario
+is weighted by the compatible private-pair mass and the legal conditional
+turn and river probabilities.
+
+The report in `coverage.json` records A/B/C values, residuals, decision-visit
+weighted street values and action frequencies. Range drift is the total
+variation of the acting player's conditional hand distribution at a common
+public decision. A decision with zero reach in either policy is undefined.
+The compact report lists the five largest defined drifts and a digest of all
+rows. The full command includes every row.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m research.node_lock_wave1.plo4_coverage
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m research.node_lock_wave1.plo4_coverage --full
+python3 -m unittest discover -s tests -p 'test_node_lock_plo4*.py' -v
+```
+
+The expanded game still restricts public cards, bet sizes and raises to one
+pot raise per street. It does not certify full-deck strategic play, all
+legal pot-limit sizes, under-raises, or the production traversal on the
+expanded menu. Full ordered showdown enumeration above remains separate
+from this strategic LP.
+
 ## Product evaluator comparison
 
 The adapter calls the repository's `StdDeck_OmahaHi_EVAL` solely for

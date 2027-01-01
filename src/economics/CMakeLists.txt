@@ -4,11 +4,14 @@ set(ECONOMICS_SOURCES
     rake.c
     icm.c
     pko.c
+    bounty.c
+    tournament_utility.c
     pko_ranges.c
     pko_showdown.c
     hrc.c
     hrc_import.c
     fgs.c
+    fgs_future.c
     push_fold.c
     push_fold_multiway.c
     tournament.c
