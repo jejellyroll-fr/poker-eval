@@ -21,6 +21,13 @@ and one repetition. At 40,000 hands, measured worker peak RSS was about
 only. They do not reach a quality target or establish a speed comparison
 across providers.
 
+The separate target study runs fixed DCFR for 8,192 iterations on three
+boards per width at 512 hands, with three timing repetitions. All six cases
+observed the 0.1% and 0.05% pot targets by the 8,192 checkpoint. None
+observed the 0.01% target. The reported first crossing is a checkpoint
+observation, not an interpolated crossing time. The repetitions use identical
+deterministic fixtures.
+
 Build the rank adapter as described in
 [the dense benchmark guide](plo_wide_time_to_quality.md), then run from the
 repository root. Both output paths must be new.

@@ -16,7 +16,7 @@ from benchmarks.solver import plo_wide_time_to_quality as wide
 class TiledTests(unittest.TestCase):
     def test_recorded_stages_and_fixture_hashes(self):
         directory = Path(__file__).parent / "experiments/issue284_tiled"
-        for stage in ("frontier", "wide", "plo6"):
+        for stage in ("frontier", "wide", "plo6", "targets"):
             stem = directory / f"poker-284-tiled-{stage}.json"
             report = json.loads(stem.read_text())
             with gzip.open(str(stem) + ".gz", "rb") as source:
