@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
-import subprocess
-import sys
+from contextlib import redirect_stdout
+from io import StringIO
 import unittest
+from unittest.mock import patch
 
+import settlement
 from settlement import ModelError, allocate_boards, settle_hilo_pots, settle_pots
 from showdown import showdown
 from hand_replay import replay
@@ -47,9 +49,10 @@ class BoardAllocationTests(unittest.TestCase):
         self.assertEqual(result["awards"], [23, 27, 10])
         self.assertEqual(result["refunds"], [0, 0, 10])
         here = Path(__file__).parent
-        output = subprocess.check_output([sys.executable, str(here / "settlement.py"),
-                                          str(here / "weighted-boards-v1.json")], text=True)
-        self.assertEqual(json.loads(output)["awards"], [8, 3])
+        output = StringIO()
+        with patch("sys.argv", ["settlement", str(here / "weighted-boards-v1.json")]), redirect_stdout(output):
+            self.assertEqual(settlement.main(), 0)
+        self.assertEqual(json.loads(output.getvalue())["awards"], [8, 3])
 
     def test_replay_passes_weights_to_settlement(self):
         source = json.loads(Path(__file__).with_name("three-street-replay-v1.json").read_text())
