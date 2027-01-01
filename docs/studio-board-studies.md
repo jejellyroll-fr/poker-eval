@@ -53,9 +53,10 @@ python3 -m unittest -v tests/test_studio_board_studies.py
 PE_STUDIO_TEST_BIN="$PWD/build/tools" python3 -m unittest -v tests/test_studio_board_studies.py
 ```
 
-The native integration test exercises a success, a retry, an interruption,
-resume, and comparison with the batch API. It also checks that a separate
-process stays alive. The test requires the two native binaries in the
-specified directory. Run the study only with synthetic offline inputs.
-On Windows the unit suite also checks job ownership and descendant cleanup.
-The native integration fixture currently uses POSIX executable scripts.
+The portable integration fixture exercises success, retry, interruption,
+resume, the reference CLI and two independent output roots using synthetic
+Python solvers. Window-close callbacks and worker failures are also tested.
+The optional native integration test requires the two native binaries in the
+specified directory and uses POSIX executable scripts. On Windows the suite
+also checks job ownership and descendant cleanup. Run studies only with
+synthetic offline inputs.

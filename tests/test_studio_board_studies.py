@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import studio_board_studies as study
+import studio_board_studies_ui as study_ui
 import studio_plo4_adapter as native
 
 
@@ -217,6 +218,62 @@ class StudyTests(unittest.TestCase):
                     with self.assertRaises(error):
                         study.run_study(self.plan, self.bins, preview, dest, False, lambda: False, lambda _: None)
                 self.assertFalse((dest / ".studio-running").exists())
+
+    def test_closing_window_cancels_active_study(self):
+        # Drive the actual window callbacks without requiring a display.
+        tk = MagicMock()
+        root = tk.Tk.return_value
+        buttons = {}
+        running = threading.Event()
+        values = iter((str(self.plan), str(self.bins), str(self.root / "run"), "1"))
+
+        def variable(**_):
+            item = MagicMock()
+            item.get.return_value = next(values)
+            return item
+
+        def button(*_, **kwargs):
+            buttons[kwargs["text"]] = kwargs["command"]
+            return MagicMock()
+
+        def run(*args):
+            cancelled = args[-2]
+            running.set()
+            deadline = time.monotonic() + 5
+            while not cancelled() and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertTrue(cancelled())
+
+        def drive():
+            poll = root.after.call_args.args[1]
+            buttons["Preview"]()
+            deadline = time.monotonic() + 5
+            # Wait for the preview thread to publish its event.
+            while time.monotonic() < deadline:
+                poll()
+                if tk.Text.return_value.insert.called:
+                    break
+                time.sleep(.01)
+            self.assertTrue(tk.Text.return_value.insert.called)
+            buttons["Run fresh"]()
+            self.assertTrue(running.wait(5))
+            root.protocol.call_args.args[1]()
+            root.destroy.assert_not_called()
+            while time.monotonic() < deadline:
+                poll()
+                if root.destroy.called:
+                    break
+                time.sleep(.01)
+            root.destroy.assert_called_once()
+
+        tk.StringVar.side_effect = variable
+        tk.ttk.Button.side_effect = button
+        tk.messagebox.askyesno.return_value = True
+        root.mainloop.side_effect = drive
+        with patch.dict(sys.modules, {"tkinter": tk}), \
+             patch.object(study, "preview", return_value={"identity": "fixture"}), \
+             patch.object(study, "run_study", side_effect=run):
+            study_ui.launch()
 
     @unittest.skipUnless(os.name == "nt", "requires Windows job objects")
     def test_windows_job_stops_descendants_only(self):
