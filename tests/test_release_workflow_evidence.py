@@ -20,6 +20,26 @@ def report(runs, required=("macOS arm64",)):
 
 
 class WorkflowEvidence(unittest.TestCase):
+    def test_current_candidate_evidence_is_consistent(self):
+        root = Path(__file__).resolve().parents[1] / "docs"
+        prefix = "release-candidate-1.3.7-0e9d140d"
+        installed = json.loads((root / (prefix + ".json")).read_text())
+        native = json.loads((root / (prefix + "-native.json")).read_text())
+        workflows = json.loads((root / (prefix + "-workflows.json")).read_text())
+        sha = installed["candidate_sha"]
+        self.assertEqual(sha, native["candidate_sha"])
+        self.assertEqual(sha, workflows["revision"])
+        self.assertEqual(sha, installed["junit"]["binding"]["candidate_sha"])
+        self.assertEqual(installed["trial"]["wheel_sha256"],
+                         installed["junit"]["binding"]["wheel_sha256"])
+        self.assertEqual((installed["junit"]["errors"], installed["junit"]["failures"]), (0, 0))
+        self.assertTrue(native["copy_failure_control"]["detected"])
+        self.assertFalse(native["copy_failure_control"]["archive_created"])
+        self.assertEqual(native["portable_macos_dependencies"], "passed")
+        replay = summarize(dict(total_count=len(workflows["runs"]), workflow_runs=workflows["runs"]),
+                           sha, list(workflows["required_workflows"]), workflows["observed_at"])
+        self.assertEqual(replay, workflows)
+
     def test_only_completed_success_passes(self):
         self.assertTrue(report([run()])["workflow_gate_passed"])
         for status, conclusion in (("queued", None), ("completed", "cancelled"),

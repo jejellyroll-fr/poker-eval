@@ -421,6 +421,30 @@ This evidence applies to the local repaired wheel and loaded extension only.
 Hosted platform gates, native archive checks and the release decision remain
 outstanding. No tag or release was published.
 
+## Installed and native rehearsal for 0e9d140d
+
+The [installed evidence](release-candidate-1.3.7-0e9d140d.json) binds the
+repaired wheel and FPDB trial to `0e9d140d481f812ec6954b0d1cbbfaf8f2574f9c`.
+On macOS ARM64 with CPython 3.13, 55 cases were collected, with one optional
+oracle skipped and 1,716 subtests. The same cases on v1.3.6 produced 20 passes,
+29 failures, five crashes and one skip. The wheel SHA-256 is
+`fd465b6a41beac0c7e66bcc7c76c8f06816f5f55261ee156c60a9ce50ff795da`.
+The pinned FPDB equity trial passed exact and weighted checks. Explicit wide
+Omaha routes were evaluated by the independent probe on this candidate.
+
+The [native rehearsal](release-candidate-1.3.7-0e9d140d-native.json) used
+the release CMake flags with OpenMP, zstd and SDL2 enabled on this host.
+Strict portability, runtime provenance and the extracted `pokenum` passed.
+The binary-copy failure control returned nonzero without creating an archive.
+The archive SHA-256 is
+`e2f75bea96774e1858742b1c99916277a5de700959041ae185668a271629ef67`.
+
+The [hosted snapshot](release-candidate-1.3.7-0e9d140d-workflows.json) records
+three queued required workflows and a cancelled macOS ARM64 run. The hosted
+gate remains unpassed. These local artifacts do not authorize a release,
+an FPDB dependency change or support for other platforms. Re-run the hosted
+gate and check the release notice and provenance requirements before deciding.
+
 ## Native archive rehearsal for 128280f1
 
 The [local native evidence](release-candidate-1.3.7-128280f1-native.json)

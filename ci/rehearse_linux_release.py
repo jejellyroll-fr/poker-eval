@@ -23,11 +23,13 @@ def release_step(root, suffix="linux-x86_64.tar.gz"):
     return script
 
 
-def package(script, root, tag, env_file, runner_os=None):
+def package(script, root, tag, env_file, runner_os=None, extra_env=None):
     env = os.environ.copy()
     env.update(RELEASE_TAG=tag, GITHUB_ENV=str(env_file))
     if runner_os is not None:
         env["RUNNER_OS"] = runner_os
+    if extra_env is not None:
+        env.update(extra_env)
     # Execute the checked-in release workflow itself, as CI does. No user input
     # is interpolated into the script and the negative control uses a private tree.
     return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=root,  # nosec B602, B603, B607  # nosemgrep

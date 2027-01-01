@@ -1,4 +1,7 @@
 import tempfile
+import importlib.util
+import os
+import shutil
 import unittest
 from pathlib import Path
 
@@ -6,6 +9,16 @@ from ci.verify_release_native import macos_dependency_issues
 
 
 class MacosDependencyTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix" and shutil.which("cp") and shutil.which("bash")
+                         and importlib.util.find_spec("yaml"), "Unix packaging tools and PyYAML required")
+    def test_binary_copy_failure_prevents_archive(self):
+        from ci.rehearse_macos_release import copy_failure_control
+        root = Path(__file__).resolve().parents[1]
+        result = copy_failure_control(root)
+        self.assertTrue(result["detected"])
+        self.assertNotEqual(result["exit_code"], 0)
+        self.assertFalse(result["archive_created"])
+
     def test_system_and_packaged_dependencies(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
