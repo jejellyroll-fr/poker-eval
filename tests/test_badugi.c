@@ -3,6 +3,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <assert.h>
 #include <string.h>
 
@@ -395,6 +396,77 @@ static void test_string_representation(void)
     }
 }
 
+/* Build a mask from text such as "As 2h 3d 4c Ks". */
+static StdDeck_CardMask mask_from_text(const char *text)
+{
+    const char *ranks = "23456789TJQKA", *suits = "hdcs";
+    StdDeck_CardMask m;
+    StdDeck_CardMask_RESET(m);
+    while (*text)
+    {
+        const char *r, *u;
+        if (*text == ' ') { text++; continue; }
+        r = strchr(ranks, text[0]);
+        u = text[1] ? strchr(suits, text[1]) : NULL;
+        if (!r || !u) { fprintf(stderr, "bad card text %s\n", text); exit(1); }
+        StdDeck_CardMask_SET(m, StdDeck_MAKE_CARD((int)(r - ranks), (int)(u - suits)));
+        text += 2;
+    }
+    return m;
+}
+
+/* Fails in every build type: assert() is compiled out under NDEBUG. */
+static void expect_text(int (*fn)(HandVal, char *, size_t), HandVal hv,
+                        const char *expected)
+{
+    char buf[80];
+    int n = fn(hv, buf, sizeof(buf));
+    if (strcmp(buf, expected) != 0 || n != (int)strlen(buf))
+    {
+        fprintf(stderr, "HandVal text \"%s\" (%d), expected \"%s\"\n", buf, n, expected);
+        exit(1);
+    }
+}
+
+/* The HandVal formatters name the hand type and decode the inverted ace-low
+ * card codes, highest card first. */
+static void test_handval_strings(void)
+{
+    printf("\nTesting HandVal strings...\n");
+
+    /* Tables are indexed by hand type. */
+    if (strcmp(BadugiRules_handTypeNames[BadugiRules_HandType_BADUGI], "Badugi") != 0 ||
+        strcmp(BadugiRules_handTypeNames[BadugiRules_HandType_ONE], "One-card") != 0 ||
+        strcmp(BadaceyRules_handTypeNames[BadaceyRules_HandType_THREE], "Three-card") != 0 ||
+        strcmp(BadaceyRules_handTypeNames[BadaceyRules_HandType_A5_LOW], "A-5 Low") != 0 ||
+        strcmp(BadeucyRules_handTypeNames[BadeucyRules_HandType_TWO], "Two-card") != 0 ||
+        strcmp(BadeucyRules_handTypeNames[BadeucyRules_HandType_27_LOW], "2-7 Low") != 0 ||
+        strcmp(BadugiRules_handTypeNamesPadded[BadugiRules_HandType_BADUGI], "Badugi    ") != 0 ||
+        BadugiRules_nSigCards[BadugiRules_HandType_BADUGI] != 4 ||
+        BadugiRules_nSigCards[BadugiRules_HandType_ONE] != 1 ||
+        BadaceyRules_nSigCards[BadaceyRules_HandType_A5_LOW] != 5 ||
+        BadeucyRules_nSigCards[BadeucyRules_HandType_THREE] != 3)
+    {
+        fprintf(stderr, "hand type tables are not indexed by hand type\n");
+        exit(1);
+    }
+
+    expect_text(BadaceyRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("As 2h 3d 4c Ks")), "Badugi (432A)");
+    expect_text(BadaceyRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("Ks Qh Jd Tc Kh")), "Badugi (KQJT)");
+    expect_text(BadaceyRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("As 2h 3d 3s 2s")), "Three-card (32A)");
+    expect_text(BadaceyRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("As 2s 3s 4h 5h")), "Two-card (4A)");
+    expect_text(BadaceyRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("As 2s 3s 4s 5s")), "One-card (A)");
+    /* The Badugi formatter reads the same fields. */
+    expect_text(BadugiRules_HandVal_toString_n,
+                StdDeck_BadaceyRules_EVAL_5(mask_from_text("6d 6s 9h 7s 9d")), "Three-card (976)");
+    printf("✓ Badugi and Badacey HandVal strings\n");
+}
+
 /* Test helper functions */
 static void test_helper_functions(void)
 {
@@ -433,6 +505,7 @@ int main(void)
     test_badacey();
     test_badeucy();
     test_string_representation();
+    test_handval_strings();
     test_helper_functions();
 
     printf("\n🎉 All Badugi tests passed!\n");
