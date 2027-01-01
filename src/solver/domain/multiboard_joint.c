@@ -51,7 +51,7 @@ static int sample(draw_ctx_t *ctx, uint64_t count, uint64_t seed)
 {
     for (uint64_t i=0;i<count;++i) {
         uint8_t remaining[PE_MB_JOINT_CARDS];
-        memcpy(remaining,ctx->remaining,ctx->remaining_count);
+        for (unsigned j=0;j<ctx->remaining_count;++j) remaining[j]=ctx->remaining[j];
         for (unsigned d=0;d<ctx->slots;++d) {
             unsigned pick=d+random_below(&seed,ctx->remaining_count-d);
             uint8_t card=remaining[pick];
@@ -101,7 +101,7 @@ static int enumerate(const pe_mb_joint_config_t *c, const uint8_t *schedule,
         uint8_t next[PE_MB_JOINT_BOARDS];
         if (schedule_count != ctx.slots || (schedule_count && !schedule))
             return PE_MB_JOINT_INVALID;
-        memcpy(next, c->prefix_count, sizeof(next));
+        for (size_t i = 0; i < sizeof(next); ++i) next[i] = c->prefix_count[i];
         for (size_t i = 0; i < schedule_count; ++i) {
             unsigned board = schedule[i];
             if (board >= c->board_count || next[board] >= ctx.boards.count[board])
