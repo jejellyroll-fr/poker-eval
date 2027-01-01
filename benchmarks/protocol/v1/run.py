@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 
+from job_identity import compute_job_id
 from validate import (
     canonical_hash,
     load,
@@ -190,6 +191,7 @@ def main() -> int:
     parser.add_argument("--source-commit", help="immutable source commit for solver metadata")
     parser.add_argument("--working-directory", type=Path,
                         help="working directory for commands (defaults to the spec directory)")
+    parser.add_argument("--expected-job-id", help="require the admitted semantic job identity")
     args = parser.parse_args()
     try:
         spec_path = args.spec.resolve()
@@ -203,6 +205,8 @@ def main() -> int:
         errors = validate_manifest(manifest, manifest_path)
         if errors:
             raise ValueError("invalid game manifest: " + "; ".join(errors))
+        if args.expected_job_id and compute_job_id(spec, canonical_hash(manifest)) != args.expected_job_id:
+            raise ValueError("command spec or game manifest differs from the admitted job_id")
         if spec["conditions"]["precision"] != manifest["precision"]:
             raise ValueError("command precision does not match the game manifest")
         if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
