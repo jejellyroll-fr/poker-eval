@@ -71,6 +71,12 @@ def regret_match(values, fallback="uniform"):
         raise ValueError("unknown regret matching fallback")
     positive = tuple(max(0.0, value) for value in values)
     total = sum(positive)
+    if not math.isfinite(total):
+        # Scale only on overflow so ordinary research runs retain their
+        # existing numerical results.
+        scale = max(positive)
+        positive = tuple(value / scale for value in positive)
+        total = sum(positive)
     if total:
         return tuple(value / total for value in positive)
     if fallback == "argmax":

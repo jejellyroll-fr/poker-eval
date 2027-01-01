@@ -1,0 +1,844 @@
+{
+  "baseline_comparison": {
+    "cases": [
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_best_five_razz_and_legacy"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_explicit_27_best_five"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_invalid_and_unsupported"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_native_a5_and_eight_exhaustive"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_native_badugi_exhaustive"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_omaha_eight_qualifier"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_versioned_consumer_vectors"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ExplicitRankingTest",
+        "name": "test_winners_match_references_and_ties"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ReferenceCounts",
+        "name": "test_a5_and_eight_qualifier_exhaustive"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ReferenceCounts",
+        "name": "test_badugi_exhaustive"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ReferenceCounts",
+        "name": "test_reference_boundaries"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_explicit_ranking_oracles.ReferenceCounts",
+        "name": "test_short_deck_consumer_vectors"
+      },
+      {
+        "baseline": "crash",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_exact_omaha_hilo_turn_three_way"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_exact_weighted_flop_three_way"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_exact_weighted_payout"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_invalid_ranges_are_rejected"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_simple_sidepot"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_tie_distribution"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_multiway_equity.TestMultiwayEquityPython",
+        "name": "test_weighted_range"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.DrawReferenceTest",
+        "name": "test_27_lowball"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.DrawReferenceTest",
+        "name": "test_a5_lowball"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.DrawReferenceTest",
+        "name": "test_badugi"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.DrawReferenceTest",
+        "name": "test_badugi_when_the_lowest_card_of_a_suit_shares_its_rank_with_another"
+      },
+      {
+        "baseline": "skipped",
+        "candidate": "skipped",
+        "class": "test_python_draw_oracles.ExternalOracleTest",
+        "name": "test_winners_agree"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.Low27ReferenceTest",
+        "name": "test_best_five_reference_and_permutations"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.Low27ReferenceTest",
+        "name": "test_category_distribution"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.Low27ReferenceTest",
+        "name": "test_real_binding_against_reference"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.Low27ReferenceTest",
+        "name": "test_seeded_rank_comparisons"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_draw_oracles.Low27ReferenceTest",
+        "name": "test_wheel_and_kickers"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_low27_routing.Low27RoutingTest",
+        "name": "test_complete_hands_and_seats"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_low27_routing.Low27RoutingTest",
+        "name": "test_exhaustive_and_sampling_respect_dead_and_unknown"
+      },
+      {
+        "baseline": "crash",
+        "candidate": "passed",
+        "class": "test_python_low27_routing.Low27RoutingTest",
+        "name": "test_invalid_inputs"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_python_low27_routing.Low27RoutingTest",
+        "name": "test_seeded_complete_hands"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_board_and_sampling"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_capabilities_and_player_limit"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_invalid"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_native_sampling_arguments"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_rank_and_capabilities"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_shortdeck_profiles.ShortDeckProfiles",
+        "name": "test_reference_equities"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitCapabilities",
+        "name": "test_legacy_winners_not_advertised"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_ace_convention_issue_985"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_components"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_equity"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_incomplete_and_dead"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_invalid"
+      },
+      {
+        "baseline": "failed",
+        "candidate": "passed",
+        "class": "test_python_split_draw.SplitDrawProfiles",
+        "name": "test_native_sampling_arguments"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_01_hand_vs_hand_holdem_exact"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_02_hand_vs_range_holdem_simple"
+      },
+      {
+        "baseline": "crash",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_03_omaha_hand_vs_small_range"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_04_range_vs_range_holdem_simple"
+      },
+      {
+        "baseline": "crash",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_05_omaha_range_expansion"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_06_conflict_handling_holdem"
+      },
+      {
+        "baseline": "crash",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_07_dead_card_impact_omaha"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_08_stud_7card_hand_vs_range"
+      },
+      {
+        "baseline": "passed",
+        "candidate": "passed",
+        "class": "test_range_equity.TestRangeEquity",
+        "name": "test_09_montecarlo_vs_exhaustive_simple_holdem"
+      }
+    ],
+    "fpdb": {
+      "diagnostic": "RuntimeError: game omaha5 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, ",
+      "exit_code": 1,
+      "verdict": "failed"
+    },
+    "identity": {
+      "abi": "cpython-313-darwin",
+      "architecture": "arm64",
+      "candidate_sha": "e2ac55be773486728185649839ade7d296b48d24",
+      "extension_path": "/private/tmp/poker-review-136-venv/lib/python3.13/site-packages/pypokereval.so",
+      "extension_sha256": "8351086e1b07d4369d65df9cdf9bebf544f2664d9016ff5c0682d9b398bf3644",
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "wheel": "pypoker_eval-1.3.6-cp313-cp313-macosx_27_0_arm64.whl",
+      "wheel_sha256": "003c33b47d6b90a7b926d7e923dd0c9c82e7c1139ee1a33f31807cc3d0d91c93",
+      "wrapper_path": "/private/tmp/poker-review-136-venv/lib/python3.13/site-packages/pokereval.py"
+    },
+    "probe": {
+      "diagnostic": "ValueError: Player range at index 0 cannot be empty.",
+      "exit_code": 1,
+      "verdict": "failed"
+    }
+  },
+  "candidate_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+  "fpdb_weighted_checks": {
+    "190": {
+      "normalized": [
+        0.22394789579158317,
+        0.5388276553106212,
+        0.2372244488977956
+      ],
+      "raw_mass": 0.998
+    },
+    "291": {
+      "normalized": [
+        0.22172172172172172,
+        0.5405405405405406,
+        0.23773773773773774
+      ],
+      "raw_mass": 0.999
+    },
+    "89": {
+      "normalized": [
+        0.2252252252252252,
+        0.5405405405405406,
+        0.23423423423423423
+      ],
+      "raw_mass": 0.9990000000000001
+    }
+  },
+  "junit": {
+    "binding": {
+      "abi": "cpython-313-darwin",
+      "architecture": "arm64",
+      "candidate_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+      "extension_path": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pypokereval.so",
+      "extension_sha256": "743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a",
+      "junit_sha256": "215f98e9bef68ddf2c8ea0fbd339836df60b2d4d2e647e12575a305ee8c91066",
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "pytest_exit_code": 0,
+      "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "wheel": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
+      "wheel_sha256": "5bc9a34c7dfb2dfce53fa02cb6dfc02fb40042a45416dc6eb63368ddf24409ff",
+      "wrapper_path": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pokereval.py"
+    },
+    "errors": 0,
+    "failures": 0,
+    "modules": {
+      "test_explicit_ranking_oracles": 12,
+      "test_multiway_equity": 7,
+      "test_python_draw_oracles": 10,
+      "test_python_low27_routing": 4,
+      "test_python_shortdeck_profiles": 6,
+      "test_python_split_draw": 7,
+      "test_range_equity": 9
+    },
+    "sha256": "215f98e9bef68ddf2c8ea0fbd339836df60b2d4d2e647e12575a305ee8c91066",
+    "skipped": [
+      {
+        "class": "test_python_draw_oracles.ExternalOracleTest",
+        "name": "test_winners_agree"
+      }
+    ],
+    "subtest_count": 1716,
+    "suite_test_count": 1771,
+    "test_cases": 55
+  },
+  "probe": {
+    "extension": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pypokereval.so",
+    "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "routes": {
+      "omaha/4": {
+        "eval_ev": [
+          0,
+          1000,
+          0
+        ],
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            1
+          ]
+        }
+      },
+      "omaha/5": {
+        "eval_ev": [
+          0,
+          1000,
+          0
+        ],
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            1
+          ]
+        }
+      },
+      "omaha/6": {
+        "eval_ev": [
+          1000,
+          0,
+          0
+        ],
+        "reference": [
+          "1",
+          "0",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            0
+          ]
+        }
+      },
+      "omaha5/5": {
+        "eval_ev": [
+          0,
+          1000,
+          0
+        ],
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            1
+          ]
+        }
+      },
+      "omaha5_8/5": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha6/6": {
+        "eval_ev": [
+          1000,
+          0,
+          0
+        ],
+        "reference": [
+          "1",
+          "0",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            0
+          ]
+        }
+      },
+      "omaha6_8/6": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha8/4": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha8/5": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha8/6": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha85/5": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha86/6": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "schema": "pe-stabilization-probe/v1",
+    "weighted": {
+      "holdem": {
+        "exact": [
+          0.08970099667774087,
+          0.9094684385382059,
+          0.0008305647840531562
+        ],
+        "iterations": 40000,
+        "reference": [
+          "27/301",
+          "1095/1204",
+          "1/1204"
+        ],
+        "runouts_per_assignment": [
+          903,
+          903,
+          903
+        ],
+        "sample_tolerance": 0.011451677943339922,
+        "samples": [
+          {
+            "equity": [
+              0.08994375,
+              0.9093437499999999,
+              0.0007125
+            ],
+            "seed": 89
+          },
+          {
+            "equity": [
+              0.08845625,
+              0.91095,
+              0.00059375
+            ],
+            "seed": 190
+          },
+          {
+            "equity": [
+              0.09048750000000001,
+              0.9086687499999999,
+              0.00084375
+            ],
+            "seed": 291
+          }
+        ]
+      },
+      "omaha": {
+        "exact": [
+          0.22484984984984985,
+          0.5388513513513514,
+          0.2362987987987988
+        ],
+        "iterations": 40000,
+        "reference": [
+          "599/2664",
+          "319/592",
+          "1259/5328"
+        ],
+        "runouts_per_assignment": [
+          666,
+          666,
+          666
+        ],
+        "sample_tolerance": 0.011451677943339922,
+        "samples": [
+          {
+            "equity": [
+              0.2241125,
+              0.541390625,
+              0.23449687500000002
+            ],
+            "seed": 89
+          },
+          {
+            "equity": [
+              0.22225625,
+              0.540959375,
+              0.23678437500000002
+            ],
+            "seed": 190
+          },
+          {
+            "equity": [
+              0.22598125,
+              0.5368625,
+              0.23715625000000004
+            ],
+            "seed": 291
+          }
+        ]
+      }
+    },
+    "wrapper": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pokereval.py"
+  },
+  "schema": "pe-installed-candidate-evidence/v2",
+  "scope": "local installed wheel and isolated FPDB equity adapter",
+  "trial": {
+    "candidate_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+    "exact": {
+      "27_triple_draw": [
+        1.0,
+        0.0
+      ],
+      "holdem": [
+        1.0,
+        0.0
+      ],
+      "lowball27": [
+        1.0,
+        0.0
+      ],
+      "omaha": [
+        0.0,
+        1.0
+      ]
+    },
+    "extended_exact": {
+      "omaha5": [
+        0.0,
+        1.0
+      ],
+      "omaha5_8": [
+        0.5,
+        0.5
+      ],
+      "omaha6": [
+        0.0,
+        1.0
+      ]
+    },
+    "extension_path": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pypokereval.so",
+    "extension_sha256": "743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a",
+    "fpdb_equity_sha256": "d88d7e86c50e50fa67846d920cbb7fdd4f6c079f00e6797b50483945eb130110",
+    "fpdb_revision": "f994fa512a4af6fda0c33a08413096a0b6d0c197",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "refusals": {
+      "duplicate_card": "ValueError",
+      "unknown_game": "ValueError",
+      "unsupported_game": "ValueError"
+    },
+    "sample_absolute_tolerance": 0.015,
+    "sample_iterations": 40000,
+    "schema": "pe-fpdb-candidate-trial/v1",
+    "scope": "isolated FPDB equity module with logging shim",
+    "version": "1.3.8",
+    "weighted_reference": [
+      0.22484984984984985,
+      0.5388513513513513,
+      0.2362987987987988
+    ],
+    "weighted_samples": {
+      "190": [
+        0.2235,
+        0.53775,
+        0.23675
+      ],
+      "291": [
+        0.2215,
+        0.54,
+        0.2375
+      ],
+      "89": [
+        0.225,
+        0.54,
+        0.234
+      ]
+    },
+    "wheel": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
+    "wheel_sha256": "5bc9a34c7dfb2dfce53fa02cb6dfc02fb40042a45416dc6eb63368ddf24409ff",
+    "wrapper_path": "/private/tmp/poker-candidate-ac1f.9z9ZMmIv/venv/lib/python3.13/site-packages/pokereval.py"
+  }
+}

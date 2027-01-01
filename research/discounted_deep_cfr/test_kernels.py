@@ -56,6 +56,10 @@ class DiscountedKernelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             regret_match((0, 0), "unknown")
 
+    def test_large_finite_regrets_still_form_a_distribution(self):
+        self.assertEqual(regret_match((1e308, 1e308, -1e308)), (0.5, 0.5, 0.0))
+        self.assertEqual(regret_match((1e308, 5e307)), (2 / 3, 1 / 3))
+
 
 if __name__ == "__main__":
     unittest.main()

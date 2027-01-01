@@ -1,0 +1,37 @@
+{
+  "collection": {
+    "counts": {
+      "CI Pipeline": 0,
+      "CMake Build": 0,
+      "Install Test (Matrix)": 0,
+      "macOS arm64": 0
+    },
+    "scope": "all pages of each required workflow filtered by candidate SHA",
+    "workflow_files": {
+      "CI Pipeline": "ci.yml",
+      "CMake Build": "cmake.yml",
+      "Install Test (Matrix)": "install-test.yml",
+      "macOS arm64": "macos-arm64.yml"
+    }
+  },
+  "observed_at": "2027-01-01T15:57:38Z",
+  "required_workflows": {
+    "CI Pipeline": {
+      "verdict": "missing"
+    },
+    "CMake Build": {
+      "verdict": "missing"
+    },
+    "Install Test (Matrix)": {
+      "verdict": "missing"
+    },
+    "macOS arm64": {
+      "verdict": "missing"
+    }
+  },
+  "revision": "a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29",
+  "runs": [],
+  "schema": "pe-release-workflow-evidence/v1",
+  "scope": "workflow conclusions only; job and artifact gates remain separate",
+  "workflow_gate_passed": false
+}

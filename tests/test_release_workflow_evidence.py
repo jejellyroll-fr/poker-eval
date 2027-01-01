@@ -21,7 +21,8 @@ def report(runs, required=("macOS arm64",)):
 
 class WorkflowEvidence(unittest.TestCase):
     def test_current_candidate_evidence_is_consistent(self):
-        for prefix in ("release-candidate-1.3.7-0e9d140d", "release-candidate-1.3.8-bce149b3"):
+        for prefix in ("release-candidate-1.3.7-0e9d140d", "release-candidate-1.3.8-bce149b3",
+                       "release-candidate-1.3.8-a9b8efc6", "release-candidate-1.3.8-ac1f69df"):
             with self.subTest(prefix=prefix):
                 self.check_candidate_evidence(prefix)
 
@@ -49,6 +50,13 @@ class WorkflowEvidence(unittest.TestCase):
         self.assertEqual(native["portable_macos_dependencies"], "passed")
         replay = summarize(dict(total_count=len(workflows["runs"]), workflow_runs=workflows["runs"]),
                            sha, list(workflows["required_workflows"]), workflows["observed_at"])
+        collection = workflows.pop("collection", None)
+        if collection is not None:
+            self.assertEqual(set(collection["counts"]), set(workflows["required_workflows"]))
+            self.assertEqual(set(collection["workflow_files"]), set(collection["counts"]))
+            self.assertEqual(sum(collection["counts"].values()), len(workflows["runs"]))
+            for name, count in collection["counts"].items():
+                self.assertEqual(count, sum(run["name"] == name for run in workflows["runs"]))
         self.assertEqual(replay, workflows)
 
     def test_only_completed_success_passes(self):
