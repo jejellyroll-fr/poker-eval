@@ -4,6 +4,25 @@
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed %d: %s\n", __LINE__, #x); return 1; } } while (0)
 typedef struct { int calls, cancel, bad; } visit_t;
+typedef struct { unsigned counts[64]; uint8_t sequence[24000]; int calls, bad; } sample_t;
+
+static int visit_sample(const pe_mb_joint_boards_t *b, void *user)
+{
+    sample_t *s=user;
+    int a=b->cards[0][1], c=b->cards[1][1], d=b->cards[0][2];
+    if (b->board_count!=2 || b->count[0]!=3 || b->count[1]!=2 ||
+        b->cards[0][0]!=3 || b->cards[1][0]!=4 ||
+        a<5 || a>8 || c<5 || c>8 || d<5 || d>8 || a==c || a==d || c==d) {
+        s->bad=1;
+        return 1;
+    }
+    if (s->calls >= (int)sizeof(s->sequence)) { s->bad=1; return 1; }
+    int id=(a-5)*16+(c-5)*4+d-5;
+    s->sequence[s->calls]=(uint8_t)id;
+    ++s->counts[id];
+    ++s->calls;
+    return 0;
+}
 static int visit(const pe_mb_joint_boards_t *b, void *user)
 {
     visit_t *v = user;
@@ -63,6 +82,31 @@ int main(void)
         CHECK(pe_mb_joint_enumerate_scheduled(&c, schedule, 3, 23, visit_interleaved,
               &interleaved, &count) == PE_MB_JOINT_BUDGET);
         CHECK(!interleaved.calls && count == 999);
+        {
+            sample_t first={0}, repeat={0}, different={0};
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,24000,123,visit_sample,&first,&count)==0);
+            CHECK(count==24000 && first.calls==24000 && !first.bad);
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,24000,123,visit_sample,&repeat,&count)==0);
+            CHECK(!memcmp(&first,&repeat,sizeof(first)));
+            CHECK(!memcmp(first.sequence,repeat.sequence,24000));
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,24000,456,visit_sample,&different,&count)==0);
+            CHECK(memcmp(first.counts,different.counts,sizeof(first.counts)));
+            for (int a=0;a<4;++a) for (int b=0;b<4;++b) for (int d=0;d<4;++d) {
+                unsigned hits=first.counts[a*16+b*4+d];
+                if (a==b || a==d || b==d) CHECK(!hits);
+                else CHECK(hits>840 && hits<1160);
+            }
+            count=999;
+            CHECK(pe_mb_joint_sample_scheduled(&c,duplicate,3,10,0,visit_sample,&repeat,&count)==PE_MB_JOINT_INVALID);
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,0,0,NULL,NULL,&count)==PE_MB_JOINT_INVALID);
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,PE_MB_JOINT_MAX_DEALS+1,0,
+                  NULL,NULL,&count)==PE_MB_JOINT_INVALID);
+            CHECK(count==999 && repeat.calls==24000);
+            visit_t cancelled={0}; cancelled.cancel=2;
+            CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,10,0,visit,
+                  &cancelled,&count)==PE_MB_JOINT_CANCELLED);
+            CHECK(cancelled.calls==2 && count==999);
+        }
     }
     v.calls = 0; count = 999;
     CHECK(pe_mb_joint_enumerate(&c, 23, visit, &v, &count) == PE_MB_JOINT_BUDGET);
