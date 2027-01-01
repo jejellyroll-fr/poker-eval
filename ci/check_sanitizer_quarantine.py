@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 
 def verify(selection, junit):
@@ -22,7 +21,8 @@ def main():
     parser.add_argument("selection", type=Path)
     parser.add_argument("junit", type=Path)
     args = parser.parse_args()
-    count = verify(json.loads(args.selection.read_text()), ET.parse(args.junit).getroot())
+    from defusedxml.ElementTree import parse
+    count = verify(json.loads(args.selection.read_text()), parse(args.junit, forbid_dtd=True).getroot())
     print(f"Executed {count} selected sanitizer tests")
 
 

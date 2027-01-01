@@ -309,6 +309,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y cmake build-essential clang libssl-dev
+        python3 -m pip install defusedxml==0.7.1
 
     - name: Configure Debug + Sanitizers
       run: |
@@ -364,6 +365,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y cmake build-essential clang libssl-dev
+        python3 -m pip install defusedxml==0.7.1
 
     - name: Configure and build with sanitizers
       run: |
