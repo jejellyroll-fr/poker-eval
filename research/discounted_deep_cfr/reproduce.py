@@ -95,6 +95,7 @@ class FrozenPolicy(policy.Policy):
 
 def run(game, args):
     rng = np.random.default_rng(args.seed)
+    regret_fallback = getattr(args, "regret_fallback", "uniform")
     tree = CachedChanceGame(game)
     histories, states = index_histories(tree, args.max_nodes)
     size = game.information_state_tensor_size()
@@ -124,8 +125,8 @@ def run(game, args):
         previous = predict(cumulative[player], tensor, legal)
         if args.variant == "predictive":
             predicted = predict(instant[player], tensor, legal)
-            return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha)
-        return regret_match(previous)
+            return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha, regret_fallback)
+        return regret_match(previous, regret_fallback)
 
     def store_strategy(t, player, tensor, legal, sigma, importance):
         strategy_buffer.add((t, player, tensor, legal, sigma, importance))
@@ -277,6 +278,8 @@ def main():
     parser.add_argument("--hidden-size", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=0.001)
     parser.add_argument("--epsilon", type=float, default=0.2)
+    parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform",
+                        help="policy when no action has positive predicted or cumulative advantage")
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--gamma", type=float, default=2.0)
     parser.add_argument("--max-nodes", type=int, default=200000)
