@@ -363,3 +363,16 @@ records the second attempt of the cancelled macOS arm64 run on the same
 candidate SHA. At observation time the retry and the other three required
 workflows were queued. The workflow gate remains unpassed. The previous
 cancelled snapshot is retained, and no release is authorized by this retry.
+
+## Hosted gate outcome for 00f07d91
+
+The [January 1 snapshot](release-candidate-1.3.7-00f07d91-workflows-20270101.json)
+records all 36 runs returned for the same pinned revision. The required
+macOS arm64 workflow completed with failure. Its native tests, CMake release
+and wheel jobs were cancelled. CI Pipeline, CMake Build and Install Test
+(Matrix) also completed with cancellation. Subsequent capacity and stall
+checks were skipped and provide no build evidence.
+
+The workflow gate remains unpassed. The local artifact evidence above remains
+scoped to its recorded artifacts. No release or tag is authorized by this
+snapshot.

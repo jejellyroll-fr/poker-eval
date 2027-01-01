@@ -44,6 +44,7 @@ class WorkflowEvidence(unittest.TestCase):
             ("release-candidate-1.3.7-b9ba12e1-workflows.json", "b9ba12e12048e3158b40b32e38504ec363a6e620"),
             ("release-candidate-1.3.7-00f07d91-workflows-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
             ("release-candidate-1.3.7-00f07d91-workflows-retry.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+            ("release-candidate-1.3.7-00f07d91-workflows-20270101.json", "00f07d9144101999089d35fd5131d58bd898067f"),
         ):
             with self.subTest(filename=filename):
                 path = Path(__file__).resolve().parents[1] / "docs" / filename
