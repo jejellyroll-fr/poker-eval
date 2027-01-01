@@ -6,7 +6,7 @@ The specification is Xu et al., [Deep (Predictive) Discounted Counterfactual Reg
 
 The authors' [reference repository](https://github.com/rpSebastian/DeepPDCFR) was inspected at `9f156c9fcdac7f8c9bd0debf94c9432d222858d3`. GitHub did not identify a license and the repository root contained no license file. No source from it is incorporated here. Obtain a license review before reusing its code. The optional OpenSpiel Deep CFR baseline is separately documented under `research/deep_cfr`.
 
-Run the numerical tests with `python -m unittest research.discounted_deep_cfr.test_kernels`. The tests enumerate a one-step sampling distribution to check unbiasedness and verify the predictive update by hand.
+Run the numerical tests with `python -m unittest research.discounted_deep_cfr.test_kernels`. The tests enumerate a one-step sampling distribution to check unbiasedness and verify the predictive update by hand. The CI advantage oracle also enumerates complete trajectories in a hidden-chance game and compares conditional sampled advantages with an independent full-tree calculation for both players, using zero and imperfect baselines. This checks the estimator on that fixture, including multiple decisions and hidden histories.
 
 ## Bounded neural experiment
 
