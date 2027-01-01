@@ -1,0 +1,597 @@
+{
+  "schema": "pe-plo-suit-orbit-quality/v1",
+  "scope": "finite heads-up single-bet river; exact original responses",
+  "symmetry": "global diamond/heart swap fixing the board",
+  "cases": [
+    {
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3d",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3h",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5d",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5h",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              12,
+              11,
+              9,
+              8
+            ],
+            [
+              0,
+              14,
+              12,
+              11,
+              9,
+              8
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0ef8341f7d5df5ec08c4c6aa464cdd50cac1118c284e1465e3c7c4acf9398839",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "3c",
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "3c",
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3c",
+              "3d",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3c",
+              "3h",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5c",
+              "5d",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5c",
+              "5h",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "5c",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "5c",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              5,
+              14,
+              12,
+              11
+            ],
+            [
+              1,
+              5,
+              14,
+              12,
+              11
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0a931dbcad38b4d4865db1ea42cb89648daa0e879ce343f51146162dce35fd4d",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "3c",
+              "4c",
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "3c",
+              "4c",
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3c",
+              "3d",
+              "4c",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3c",
+              "3h",
+              "4c",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5c",
+              "5d",
+              "6c",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5c",
+              "5h",
+              "6c",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "5c",
+              "6c",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "5c",
+              "6c",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              6,
+              14,
+              12,
+              11
+            ],
+            [
+              1,
+              6,
+              14,
+              12,
+              11
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "4727dc723f560e3274c6aae98c337df4224ec7247d736b7ffbc328879fc1dbcc",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    }
+  ]
+}
