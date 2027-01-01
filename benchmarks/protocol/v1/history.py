@@ -171,8 +171,14 @@ def compare_group(
     for candidate_commit, candidate in sorted(by_commit.items()):
         if candidate_commit == baseline_commit:
             continue
-        common_pairs = sorted(pair_id for pair_id in set(baseline) & set(candidate)
-                              if baseline[pair_id] is not None and candidate[pair_id] is not None)
+        eligible_pairs = {pair_id for pair_id in set(baseline) & set(candidate)
+                          if baseline[pair_id] is not None and candidate[pair_id] is not None}
+        # A replicate label alone cannot pair stochastic inputs from different
+        # seeds. Keep those runs visible without including them in statistics.
+        seed_mismatches = {pair_id for pair_id in eligible_pairs
+                           if baseline[pair_id]["report"]["conditions"]["seed"] !=
+                           candidate[pair_id]["report"]["conditions"]["seed"]}
+        common_pairs = sorted(eligible_pairs - seed_mismatches)
         per_pair = []
         for pair_id in common_pairs:
             base_report = baseline[pair_id]["report"]  # type: ignore[index]
@@ -231,10 +237,13 @@ def compare_group(
             "matched_pair_count": len(common_pairs),
             "unmatched_baseline_pairs": sorted(
                 pair_id for pair_id, entry in baseline.items()
-                if entry is not None and (pair_id not in candidate or candidate[pair_id] is None)),
+                if entry is not None and (pair_id not in candidate or candidate[pair_id] is None
+                                          or pair_id in seed_mismatches)),
             "unmatched_candidate_pairs": sorted(
                 pair_id for pair_id, entry in candidate.items()
-                if entry is not None and (pair_id not in baseline or baseline[pair_id] is None)),
+                if entry is not None and (pair_id not in baseline or baseline[pair_id] is None
+                                          or pair_id in seed_mismatches)),
+            "seed_mismatch_pairs": sorted(seed_mismatches),
             "ambiguous_baseline_pairs": sorted(
                 pair_id for pair_id, entry in baseline.items() if entry is None),
             "ambiguous_candidate_pairs": sorted(

@@ -44,6 +44,7 @@
         "unmatched_candidate_pairs": {"type": "array", "items": {"type": "string"}},
         "ambiguous_baseline_pairs": {"type": "array", "items": {"type": "string"}},
         "ambiguous_candidate_pairs": {"type": "array", "items": {"type": "string"}},
+        "seed_mismatch_pairs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
         "per_pair": {"type": "array", "items": {"$ref": "#/$defs/paired_run"}},
         "quality_worsening": {"$ref": "#/$defs/stats"},
         "quality_trend": {"enum": ["regression", "improvement", "no_clear_change", "insufficient_repeats"]},
