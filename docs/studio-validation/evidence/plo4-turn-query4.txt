@@ -1,0 +1,20 @@
+BOARD QUERY board=Ks9d6d2d abstraction=none
+8c8hJsQs	0	P1	check=74.5%,bet=25.5%	check=pending,bet=pending	2d6d9dKs
+ev_update	8c8hJsQs	0	P1	check=-2.000+/-0.000[n=8],bet=-2.000+/-0.000[n=8]
+TdQdAdAs	1	P2	check=2.6%,bet=97.4%	check=pending,bet=pending	2d6d9dKs
+ev_update	TdQdAdAs	1	P2	check=3.500+/-0.824[n=8],bet=6.000+/-0.000[n=8]
+TdQdAdAs	5	P2	fold=1.4%,call=98.6%	fold=pending,call=pending	2d6d9dKs
+ev_update	TdQdAdAs	5	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	5	P2	fold=74.8%,call=25.2%	fold=pending,call=pending	2d6d9dKs
+ev_update	TcQcJdAh	5	P2	fold=0.000+/-0.000[n=8],call=-0.500+/-0.732[n=8]
+9cKc9hKh	0	P1	check=1.0%,bet=99.0%	check=pending,bet=pending	2d6d9dKs
+ev_update	9cKc9hKh	0	P1	check=0.000+/-0.926[n=8],bet=1.000+/-1.464[n=8]
+9cKc9hKh	2	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2d6d9dKs
+ev_update	9cKc9hKh	2	P1	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+TcQcJdAh	1	P2	check=78.0%,bet=22.0%	check=pending,bet=pending	2d6d9dKs
+ev_update	TcQcJdAh	1	P2	check=1.250+/-0.840[n=8],bet=0.000+/-1.069[n=8]
+8c8hJsQs	2	P1	fold=0.0%,call=100.0%	fold=pending,call=pending	2d6d9dKs
+ev_update	8c8hJsQs	2	P1	fold=0.000+/-0.000[n=8],call=3.500+/-1.296[n=8]
+board_query_rows=8
+report_phase=complete rows=8
+query_done

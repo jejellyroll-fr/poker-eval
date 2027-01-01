@@ -7,6 +7,7 @@
 #include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -156,6 +157,123 @@ cleanup:
     }
     if (path[0]) remove(path);
     eval_context_destroy(ctx);
+    return status;
+}
+
+/* A reach-weighted lift merges two source rows into one suit orbit.
+   An unmapped target bucket must remain empty. */
+static int test_reach_weighted_strategy_lift(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig config = eval_config_omaha();
+    EvalContext *ctx = eval_context_create(&config);
+    pe_abstraction_model_t *source = NULL, *target = NULL;
+    pe_abstraction_model_info_t info;
+    mask_t board = card(8, 0) | card(9, 0) | card(10, 0);
+    mask_t next = board | card(11, 0);
+    mask_t hands[] = {hand4(12, 1, 11, 2, 0, 1, 1, 2),
+                      hand4(12, 2, 11, 1, 0, 2, 1, 1),
+                      hand4(3, 0, 4, 1, 5, 2, 6, 3)};
+    uint32_t from[2], to[2], counts[3] = {0};
+    double strategy[6] = {0}, output[6] = {0}, mass[3] = {0};
+    const double weights[] = {1., 3.};
+    uint8_t present[] = {1u, 1u, 1u};
+    int status = 1;
+    if (!ops || !ctx ||
+        pe_abstraction_train_with_policy(&source, ctx, board, hands, 3u, NULL,
+                                         PE_ABSTRACTION_POLICY_NONE) ||
+        pe_abstraction_train_with_policy(&target, ctx, next, hands, 3u, NULL,
+                                         PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) ||
+        pe_abstraction_model_info(target, &info) || info.bucket_count != 2u ||
+        pe_abstraction_lift_hands(source, target, ctx, hands, 2u,
+            CFR_STREET_FLOP, CFR_STREET_TURN, from, 2u, to, 2u) ||
+        from[0] == from[1] || to[0] != to[1] || from[0] >= 3u ||
+        from[1] >= 3u || to[0] >= 2u)
+        goto cleanup;
+    strategy[2u * from[0]] = .2; strategy[2u * from[0] + 1u] = .8;
+    strategy[2u * from[1]] = .8; strategy[2u * from[1] + 1u] = .2;
+    if (pe_abstraction_lift_strategy(source, target, ctx, hands, weights, 2u,
+            CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
+            output, 6u, mass, 3u, counts, 3u))
+        goto cleanup;
+    {
+        size_t used = to[0], empty = 1u - used;
+        if (fabs(output[2u * used] - .65) > 1e-10 ||
+            fabs(output[2u * used + 1u] - .35) > 1e-10 ||
+            fabs(mass[used] - 4.) > 1e-10 || counts[used] != 2u ||
+            fabs(mass[empty]) > 1e-10 || counts[empty] != 0u ||
+            fabs(output[2u * empty]) > 1e-10 ||
+            fabs(output[2u * empty + 1u]) > 1e-10)
+            goto cleanup;
+    }
+    present[from[0]] = 0u;
+    {
+        double saved_output[6], saved_mass[3];
+        uint32_t saved_counts[3];
+        for (size_t i = 0; i < 6; ++i) output[i] = -7. - (double)i;
+        for (size_t i = 0; i < 3; ++i) { mass[i] = -9. - (double)i; counts[i] = 77u + (uint32_t)i; }
+        memcpy(saved_output, output, sizeof(output)); memcpy(saved_mass, mass, sizeof(mass));
+        memcpy(saved_counts, counts, sizeof(counts));
+        if (!pe_abstraction_lift_strategy(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            memcmp(saved_output, output, sizeof(output)) || memcmp(saved_mass, mass, sizeof(mass)) ||
+            memcmp(saved_counts, counts, sizeof(counts))) goto cleanup;
+    }
+    status = 0;
+cleanup:
+    if (ops) { ops->destroy(source); ops->destroy(target); }
+    eval_context_destroy(ctx);
+    return status;
+}
+
+/* Cross-rule identity mapping preserves hand IDs only. It cannot certify
+   equivalent payoffs between high and hi/lo games. */
+static int test_cross_rule_identity_lift(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig high_config = eval_config_omaha();
+    EvalConfig split_config = eval_config_omaha();
+    EvalContext *high = NULL, *split = NULL;
+    pe_abstraction_model_t *flop = NULL, *turn = NULL, *suit = NULL;
+    mask_t board = card(8, 0) | card(9, 1) | card(10, 2);
+    mask_t next = board | card(11, 3);
+    mask_t hands[] = {hand4(0, 0, 1, 1, 2, 2, 3, 3),
+                      hand4(4, 0, 5, 1, 6, 2, 7, 3)};
+    uint32_t source[2] = {UINT32_MAX, UINT32_MAX};
+    uint32_t target[2] = {UINT32_MAX, UINT32_MAX};
+    int status = 1;
+    split_config.rules = EVAL_RULES_OMAHA8;
+    high = eval_context_create(&high_config);
+    split = eval_context_create(&split_config);
+    if (!ops || !high || !split ||
+        pe_abstraction_train_with_policy(&flop, high, board, hands, 2u, NULL,
+                                         PE_ABSTRACTION_POLICY_NONE) ||
+        pe_abstraction_train_with_policy(&turn, split, next, hands, 2u, NULL,
+                                         PE_ABSTRACTION_POLICY_NONE) ||
+        pe_abstraction_train_with_policy(&suit, high, board, hands, 2u, NULL,
+                                         PE_ABSTRACTION_POLICY_LOSSLESS_SUIT))
+        goto cleanup;
+    if (pe_abstraction_lift_hands(flop, turn, high, hands, 2u,
+            CFR_STREET_FLOP, CFR_STREET_TURN, source, 2u, target, 2u))
+        goto cleanup;
+    for (size_t i = 0u; i < 2u; ++i)
+        if ((int)source[i] != ops->bucket_of(flop, high, hands[i], board, CFR_STREET_FLOP) ||
+            (int)target[i] != ops->bucket_of(turn, split, hands[i], next, CFR_STREET_TURN))
+            goto cleanup;
+    /* A suit model cannot cross rules, even if its buckets happen to match. */
+    source[0] = source[1] = target[0] = target[1] = UINT32_MAX;
+    if (!pe_abstraction_lift_hands(suit, turn, high, hands, 2u,
+            CFR_STREET_FLOP, CFR_STREET_TURN, source, 2u, target, 2u) ||
+        source[0] != UINT32_MAX || source[1] != UINT32_MAX ||
+        target[0] != UINT32_MAX || target[1] != UINT32_MAX)
+        goto cleanup;
+    status = 0;
+cleanup:
+    if (ops) {
+        ops->destroy(flop); ops->destroy(turn); ops->destroy(suit);
+    }
+    eval_context_destroy(high); eval_context_destroy(split);
     return status;
 }
 
@@ -617,6 +735,16 @@ int main(void)
     }
     if (test_street_plans() != 0) {
         fprintf(stderr, "per-street abstraction plans failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_reach_weighted_strategy_lift() != 0) {
+        fprintf(stderr, "reach-weighted strategy lift failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
+    if (test_cross_rule_identity_lift() != 0) {
+        fprintf(stderr, "cross-rule identity mapping failed\n");
         eval_context_destroy(ctx);
         return 1;
     }

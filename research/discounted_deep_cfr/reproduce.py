@@ -17,7 +17,7 @@ from open_spiel.python import policy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.chance_cache import CachedChanceGame, exact_exploitability
-from research.sequence_form.fixture import load_sequence_form_game as load_game
+from research.sequence_form.fixture import load_sequence_form_game
 from research.discounted_deep_cfr.kernels import (
     bootstrap_target, predictive_strategy, regret_match, strategy_loss_weight,
 )
@@ -167,13 +167,13 @@ def freeze_average(states, average, optimizers, buffer, args, rng, iteration):
                   "policy_forward_seconds": forward_seconds}
 
 
-def run(game, args, checkpoint_callback=None):
+def run(game, args, checkpoint_callback=None, *, weighted=False):
     setup_started = time.perf_counter()
     rng = np.random.default_rng(args.seed)
     regret_fallback = getattr(args, "regret_fallback", "uniform")
     hidden_layers = getattr(args, "hidden_layers", 2)
-    tree = CachedChanceGame(game)
-    histories, states = index_histories(tree, args.max_nodes)
+    traversal_game = CachedChanceGame(game) if weighted else game
+    histories, states = index_histories(traversal_game, args.max_nodes)
     size = game.information_state_tensor_size()
     actions = game.num_distinct_actions()
     utility_scale = max(abs(game.min_utility()), abs(game.max_utility()))
@@ -245,7 +245,7 @@ def run(game, args, checkpoint_callback=None):
             if checkpoint_callback is not None:
                 sampling_started = time.perf_counter()
             for _ in range(args.traversals):
-                traverse(tree.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
+                traverse(traversal_game.new_initial_state(), player, args.epsilon, rng, strategy, baseline,
                          histories, samples, store_strategy, value_buffer, iteration, utility_scale)
             if checkpoint_callback is not None:
                 profile["sampling_seconds"] += time.perf_counter() - sampling_started
@@ -317,7 +317,7 @@ def run(game, args, checkpoint_callback=None):
         for player in range(2):
             variance[str(player)] = {}
             for name, baseline in (("zero", zero_q), ("learned", learned_q)):
-                mean, spread = estimator_moments(tree.new_initial_state(), player, args.epsilon,
+                mean, spread = estimator_moments(traversal_game.new_initial_state(), player, args.epsilon,
                                                  strategy, baseline, histories, utility_scale)
                 variance[str(player)][name] = {"mean": mean, "variance": spread}
     variance_seconds = time.perf_counter() - started
@@ -326,7 +326,8 @@ def run(game, args, checkpoint_callback=None):
     export_seconds = timings["policy_export_seconds"]
     forward_seconds = timings["policy_forward_seconds"]
     started = time.perf_counter()
-    quality = exact_exploitability(game, FrozenPolicy(game, rows))
+    policy_snapshot = FrozenPolicy(game, rows)
+    quality = exact_exploitability(game, policy_snapshot)
     br_seconds = time.perf_counter() - started
     models = {"cumulative": [n.state_dict() for n in cumulative],
               "instant": [n.state_dict() for n in instant], "average": [n.state_dict() for n in average],
@@ -391,10 +392,11 @@ def main():
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)
-    game, fixture = load_game(args.game, args.fixture)
+    weighted = bool(args.fixture and "weighted_ranges" in json.loads(Path(args.fixture).read_text()))
+    game, fixture = load_sequence_form_game(args.game, args.fixture)
     if not game.get_type().provides_information_state_tensor:
         parser.error("game must provide information-state tensors")
-    report, rows, models = run(game, args)
+    report, rows, models = run(game, args, weighted=weighted)
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoint = args.output / "models.pt"
     torch.save(models, checkpoint)
