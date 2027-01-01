@@ -10,6 +10,106 @@
 
 typedef struct { char *text; jsmntok_t *tokens; int count; } document_t;
 
+/* Validate JSON grammar before jsmn tokenization. Bound nesting because
+   jsmn searches backwards for each closing container. */
+static int hex_digit(unsigned char c)
+{
+    if (c>='0' && c<='9') return c-'0';
+    if (c>='a' && c<='f') return c-'a'+10;
+    if (c>='A' && c<='F') return c-'A'+10;
+    return -1;
+}
+
+static int json_char(const char **p, unsigned *out)
+{
+    const unsigned char *s=(const unsigned char *)*p;
+    unsigned c=*s++;
+    if (!c || c<0x20 || c=='"') return 0;
+    if (c=='\\') {
+        c=*s++;
+        if (c=='u') {
+            c=0;
+            for (int i=0;i<4;++i) {
+                int digit=hex_digit(*s);
+                if (digit<0) return 0;
+                c=c*16u+(unsigned)digit; ++s;
+            }
+        } else {
+            switch (c) {
+            case '"': case '\\': case '/': break;
+            case 'b': c='\b'; break;
+            case 'f': c='\f'; break;
+            case 'n': c='\n'; break;
+            case 'r': c='\r'; break;
+            case 't': c='\t'; break;
+            default: return 0;
+            }
+        }
+    }
+    *p=(const char *)s; *out=c;
+    return 1;
+}
+
+static void json_space(const char **p)
+{
+    while (**p==' ' || **p=='\t' || **p=='\r' || **p=='\n') ++*p;
+}
+
+static int json_string(const char **p)
+{
+    unsigned c;
+    if (**p!='"') return 0;
+    ++*p;
+    while (**p && **p!='"') if (!json_char(p,&c)) return 0;
+    if (**p!='"') return 0;
+    ++*p; return 1;
+}
+
+static int json_value(const char **p, unsigned depth)
+{
+    char open,close;
+    json_space(p);
+    if (**p=='"') return json_string(p);
+    if (**p=='{' || **p=='[') {
+        if (depth>=16) return 0;
+        open=*(*p)++; close=open=='{' ? '}' : ']';
+        json_space(p);
+        if (**p==close) { ++*p; return 1; }
+        for (;;) {
+            if (open=='{') {
+                if (!json_string(p)) return 0;
+                json_space(p);
+                if (**p!=':') return 0;
+                ++*p;
+            }
+            if (!json_value(p,depth+1)) return 0;
+            json_space(p);
+            if (**p==close) { ++*p; return 1; }
+            if (**p!=',') return 0;
+            ++*p; json_space(p);
+        }
+    }
+    /* Fixture numbers are unsigned integers. Reject other JSON primitives. */
+    if (**p<'0' || **p>'9') return 0;
+    if (**p=='0') { ++*p; return 1; }
+    while (**p>='0' && **p<='9') ++*p;
+    return 1;
+}
+
+static int decoded_ascii(const document_t *d,int i,char *out,size_t capacity)
+{
+    if (i<0 || i>=d->count || d->tokens[i].type!=JSMN_STRING || !capacity) return 0;
+    const char *p=d->text+d->tokens[i].start, *end=d->text+d->tokens[i].end;
+    size_t n=0;
+    while (p<end) {
+        unsigned c;
+        if (!json_char(&p,&c) || p>end || !c || c>127 || n+1>=capacity) return 0;
+        out[n++]=(char)c;
+    }
+    out[n]=0;
+    return 1;
+}
+
 static int after(const document_t *d,int i)
 {
     int j=i+1;
@@ -19,9 +119,8 @@ static int after(const document_t *d,int i)
 
 static int equals(const document_t *d,int i,const char *s)
 {
-    if (i<0 || i>=d->count || d->tokens[i].type!=JSMN_STRING) return 0;
-    int n=d->tokens[i].end-d->tokens[i].start;
-    return n==(int)strlen(s) && !memcmp(d->text+d->tokens[i].start,s,(size_t)n);
+    char decoded[64];
+    return decoded_ascii(d,i,decoded,sizeof(decoded)) && !strcmp(decoded,s);
 }
 
 /* Require exactly the declared keys, rejecting duplicates and extra fields. */
@@ -64,9 +163,8 @@ static int number(const document_t *d,int i,uint64_t *out)
 static int card(const document_t *d,int i,uint8_t *out)
 {
     const char *ranks="23456789TJQKA", *suits="hdcs";
-    if (i<0 || d->tokens[i].type!=JSMN_STRING ||
-        d->tokens[i].end-d->tokens[i].start!=2) return 0;
-    const char *s=d->text+d->tokens[i].start;
+    char s[3];
+    if (!decoded_ascii(d,i,s,sizeof(s)) || strlen(s)!=2) return 0;
     const char *r=strchr(ranks,s[0]), *u=strchr(suits,s[1]);
     if (!r || !u || !s[0] || !s[1]) return 0;
     *out=(uint8_t)((u-suits)*13+(r-ranks));
@@ -92,6 +190,12 @@ static int load(const char *path,document_t *d)
     d->tokens=calloc((size_t)n+1,sizeof(*d->tokens));
     if (!d->text || !d->tokens || fread(d->text,1,(size_t)n,f)!=(size_t)n) goto done;
     d->text[n]=0;
+    /* Embedded NUL must not truncate validation of the file. */
+    if (memchr(d->text,0,(size_t)n)) goto done;
+    const char *cursor=d->text;
+    if (!json_value(&cursor,0)) goto done;
+    json_space(&cursor);
+    if (*cursor) goto done;
     jsmn_parser parser; jsmn_init(&parser);
     d->count=jsmn_parse(&parser,d->text,(size_t)n,d->tokens,(unsigned)n+1);
     ok=d->count>0 && after(d,0)==d->count;

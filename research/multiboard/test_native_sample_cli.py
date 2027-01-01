@@ -58,6 +58,38 @@ class NativeSampleCliTests(unittest.TestCase):
             bad.write_text(json.dumps(fixture))
             self.assertNotEqual(self.run_cli(bad).returncode, 0)
 
+    def test_strict_json_and_equivalent_escaped_strings(self):
+        source = (HERE / "five-player-bomb-smoke-v1.json").read_text()
+        original = json.loads(source)
+        compact = json.dumps(original, separators=(",", ":"))
+        escaped = compact.replace('"schema"', '"sch\\u0065ma"', 1)
+        escaped = escaped.replace("nlhe", "\\u006elhe", 1)
+        card = original["deals"][0]["private"][0][0]
+        escaped_card = f"\\u{ord(card[0]):04x}" + card[1:]
+        escaped = escaped.replace('"' + card + '"', '"' + escaped_card + '"', 1)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(compact)
+            expected = self.run_cli(path, "--samples", "1")
+            self.assertEqual(expected.returncode, 0, expected.stderr)
+            path.write_text(escaped)
+            actual = self.run_cli(path, "--samples", "1")
+            self.assertEqual(actual.returncode, 0, actual.stderr)
+            self.assertEqual(actual.stdout, expected.stdout)
+            malformed = (
+                compact.replace(',"variant":', '"variant":', 1),
+                compact.replace('"schema":', '"schema"', 1),
+                compact + " trailing",
+                "[" * 32768 + "]" * 32768,
+                compact.replace('"schema"', '"sch\\u00xzma"', 1),
+            )
+            for value in malformed:
+                with self.subTest(prefix=value[:60]):
+                    path.write_text(value)
+                    result = self.run_cli(path)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+
     def test_repeated_study(self):
         run = subprocess.run([sys.executable, str(HERE / "sample_study.py"), "--binary", BIN,
                               "--samples", "3", "--seeds", "123", "456"],
