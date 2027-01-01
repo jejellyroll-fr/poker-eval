@@ -7,10 +7,21 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from research.portfolio_cfr.kuhn import (Campaign, Local, KEYS, dot, gap, traverse)
+from research.portfolio_cfr.kuhn import (Campaign, Local, KEYS, dot, equal_time, gap, run, traverse)
+from unittest.mock import patch
 from research.cd_cfr import kuhn_campaign as reference
 
 class PortfolioTest(unittest.TestCase):
+    def test_invalid_benchmark_budgets_fail_before_solving(self):
+        with patch("research.portfolio_cfr.kuhn.Campaign", side_effect=AssertionError):
+            for target, interval in ((float("nan"), 1), (float("inf"), 1), (0., 1),
+                                     (.1, 0), (.1, 1.5), (.1, True)):
+                with self.subTest(target=target, interval=interval), self.assertRaises(ValueError):
+                    run("portfolio", 10, 1., 1., target, interval)
+            for seconds in (0, -1, float("nan"), float("inf"), True):
+                with self.subTest(seconds=seconds), self.assertRaises(ValueError):
+                    equal_time("portfolio", 10, 1., 1., seconds)
+
     def test_shared_feedback_and_bound(self):
         horizon = 300
         local = Local("portfolio", horizon, 4.)
