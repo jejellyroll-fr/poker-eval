@@ -155,7 +155,8 @@ meaning that the card is unknown.
                     "rank_board_cards": (0, 5), "unknown_pockets": False,
                     "profiles": {"trips_before_straight": name == "short_deck_trips_first_v1",
                                  "flush_before_full_house": True}} if name in _SHORTDECK_PROFILES_V1 else
-                    {"deck": "standard_52", "badugi_ace": "low",
+                    {"deck": "standard_52",
+                     "badugi_ace": "low" if name == "badacey_a5_v1" else "high",
                      "low_ace": "low" if name == "badacey_a5_v1" else "high",
                      "low_qualification": "none", "equity_method": "split_equity",
                      "unknown_pockets": True} if name in _SPLIT_DRAW_PROFILES_V1 else None),
@@ -184,9 +185,11 @@ meaning that the card is unknown.
             badugi_value, badugi_cards, low_value, low_cards = (
                 _pokereval.split_rank_native(_SPLIT_DRAW_PROFILES_V1[name], hand))
             low_rule = "a5" if name == "badacey_a5_v1" else "low_27"
+            # Badacey plays both halves ace low, Badeucey both ace high.
+            ace = "low" if name == "badacey_a5_v1" else "high"
             result.update(status="evaluated", components={
                 "badugi": {"value": badugi_value, "direction": "higher",
-                           "cards": badugi_cards, "ace": "low"},
+                           "cards": badugi_cards, "ace": ace},
                 low_rule: {"value": low_value, "direction": "lower",
                            "cards": low_cards, "ace": "low" if low_rule == "a5" else "high",
                            "qualification": "none"},

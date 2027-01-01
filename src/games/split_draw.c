@@ -28,11 +28,17 @@ static void rank_complete(pe_split_draw_rule_t rule, StdDeck_CardMask cards,
                           pe_split_draw_rank_t *out)
 {
     int size;
-    BadugiEval_GetBestBadugi(cards, 5, &out->badugi_cards, &size);
-    out->badugi_value = StdDeck_BadugiRules_EVAL_N(cards, 5);
+    if (rule == PE_SPLIT_BADACEY_A5) {
+        /* Badacey: ace-low Badugi and unrestricted A-5. */
+        BadugiEval_GetBestBadugi(cards, 5, &out->badugi_cards, &size);
+        out->badugi_value = StdDeck_BadugiRules_EVAL_N(cards, 5);
+        out->low_value = pe_eval_low_a5(cards);
+    } else {
+        /* Badeucey: aces high in both halves. */
+        out->badugi_value = BadugiEval_RankAceHigh(cards, &out->badugi_cards, &size);
+        out->low_value = pe_eval_low_27(cards);
+    }
     out->low_cards = cards;
-    out->low_value = rule == PE_SPLIT_BADACEY_A5
-        ? pe_eval_low_a5(cards) : pe_eval_low_27(cards);
 }
 
 pe_split_draw_status_t pe_split_draw_rank(

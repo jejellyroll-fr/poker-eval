@@ -111,6 +111,46 @@ class RationalDeltaTests(unittest.TestCase):
             finally:
                 lib.pe_showdown_delta_destroy(state)
 
+    def test_conditional_intervals_enclose_exact_ratios(self):
+        lib = bind_library(LIBRARY)
+        lib.pe_showdown_delta_conditional_bounds.argtypes = [
+            ctypes.c_void_p, ctypes.POINTER(F64), ctypes.c_size_t,
+            ctypes.POINTER(F64), ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t]
+        lib.pe_showdown_delta_conditional_bounds.restype = ctypes.c_int
+        for width in (4, 5, 6):
+            rng = random.Random(1354 + width)
+            hero, opponents = hands(rng, width, 8), hands(rng, width, 16)
+            hr, op = [rng.randrange(4) for _ in hero], [rng.randrange(4) for _ in opponents]
+            reach = [rng.random() for _ in opponents]
+            pot = 3.17
+            state, config = ctypes.c_void_p(), DeltaConfig(1.)
+            check_status(lib.pe_showdown_delta_create(
+                ctypes.byref(state), (U64 * len(hero))(*hero), (I64 * len(hr))(*hr), len(hero),
+                (U64 * len(opponents))(*opponents), (I64 * len(op))(*op), len(opponents),
+                (F64 * len(reach))(*reach), 0, pot, width, ctypes.byref(config)), "create")
+            try:
+                for step in range(20):
+                    reach[step % len(reach)] *= .37
+                    check_status(lib.pe_showdown_delta_update(
+                        state, (F64 * len(reach))(*reach)), "update")
+                    lo, hi = (F64 * len(hero))(), (F64 * len(hero))()
+                    defined = (ctypes.c_uint8 * len(hero))()
+                    check_status(lib.pe_showdown_delta_conditional_bounds(
+                        state, lo, len(hero), hi, len(hero), defined, len(hero)), "bounds")
+                    shares, masses = exact_values(hero, hr, opponents, op, reach, 0, pot)
+                    if step == 0:
+                        self.assertTrue(any(defined), f"no certified rows for PLO{width}")
+                    for i, (share, mass) in enumerate(zip(shares, masses)):
+                        if defined[i]:
+                            self.assertGreater(mass, 0)
+                            self.assertLessEqual(Fraction.from_float(lo[i]), share / mass)
+                            self.assertGreaterEqual(Fraction.from_float(hi[i]), share / mass)
+                        else:
+                            self.assertEqual((lo[i], hi[i]), (0., pot))
+            finally:
+                lib.pe_showdown_delta_destroy(state)
+
     def test_subnormal_tie_factor_with_large_sparse_reach(self):
         lib = bind_library(LIBRARY)
         hero, opponent = 0b1111, 0b11110000

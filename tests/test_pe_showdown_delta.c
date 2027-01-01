@@ -408,12 +408,69 @@ static void test_thin_mass_with_many_blocked_reaches(void)
     pe_showdown_delta_destroy(state);
 }
 
+static void test_conditional_bounds(void)
+{
+    mask_t hero[] = {(mask_t)0xFu, (mask_t)0xF0u};
+    mask_t opponents[] = {(mask_t)0xF0u, (mask_t)0xF00u, (mask_t)0xF000u};
+    int64_t hero_strength[] = {2, 1}, opponent_strength[] = {1, 2, 3};
+    double reach[] = {1., 2., 3.}, low[2], high[2];
+    uint8_t defined[2];
+    pe_showdown_delta_t *state = NULL;
+    pe_showdown_delta_config_t config = {1.};
+    pe_solver_status_t status = pe_showdown_delta_create(
+        &state, hero, hero_strength, 2u, opponents, opponent_strength, 3u,
+        reach, 0u, 6., 4u, &config);
+    CHECK(status == PE_SOLVER_OK, "conditional fixture create failed");
+    if (status != PE_SOLVER_OK) return;
+    status = pe_showdown_delta_conditional_bounds(state, low, 2u, high, 2u,
+                                                    defined, 2u);
+    CHECK(status == PE_SOLVER_OK && defined[0] && defined[1],
+          "positive mass was not certified");
+    if (status != PE_SOLVER_OK || !defined[0] || !defined[1]) { pe_showdown_delta_destroy(state); return; }
+    /* Hero 0 wins weight 1, ties weight 2, loses weight 3. */
+    CHECK(low[0] <= 2. && high[0] >= 2. && high[0] - low[0] < 1e-4,
+          "conditional interval did not enclose exact value");
+    reach[0] = 2.; reach[1] = 1.; reach[2] = 1.;
+    status = pe_showdown_delta_update(state, reach);
+    CHECK(status == PE_SOLVER_OK, "sparse conditional update failed");
+    status = pe_showdown_delta_conditional_bounds(state, low, 2u, high, 2u,
+                                                    defined, 2u);
+    CHECK(status == PE_SOLVER_OK && defined[0] && low[0] <= 3.75 && high[0] >= 3.75,
+          "incremental conditional interval missed exact value");
+    low[0] = -9.;
+    CHECK(pe_showdown_delta_conditional_bounds(state, low, 2u, low, 2u,
+              defined, 2u) == PE_SOLVER_ERR_INVALID_CONFIG && low[0] < 0.,
+          "overlapping output accepted or modified");
+    CHECK(pe_showdown_delta_conditional_bounds(state, low, 1u, high, 2u,
+              defined, 2u) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "short output accepted");
+    reach[0] = reach[1] = reach[2] = 1e-14;
+    status = pe_showdown_delta_update(state, reach);
+    CHECK(status == PE_SOLVER_OK, "thin conditional update failed");
+    status = pe_showdown_delta_rebuild(state);
+    CHECK(status == PE_SOLVER_OK, "thin conditional rebuild failed");
+    status = pe_showdown_delta_conditional_bounds(state, low, 2u, high, 2u,
+                                                    defined, 2u);
+    CHECK(status == PE_SOLVER_OK && !defined[0] && fabs(low[0]) < 1e-12 &&
+              fabs(high[0] - 6.) < 1e-12, "uncertain thin mass was certified");
+    reach[0] = reach[1] = reach[2] = 0.;
+    status = pe_showdown_delta_update(state, reach);
+    CHECK(status == PE_SOLVER_OK, "zero reach update failed");
+    status = pe_showdown_delta_conditional_bounds(state, low, 2u, high, 2u,
+                                                    defined, 2u);
+    CHECK(status == PE_SOLVER_OK && !defined[0] && !defined[1] &&
+              fabs(low[0]) < 1e-12 && fabs(high[0] - 6.) < 1e-12,
+          "zero mass was certified");
+    pe_showdown_delta_destroy(state);
+}
+
 int main(void)
 {
     unsigned hand_size;
     for (hand_size = 4u; hand_size <= 6u; ++hand_size)
         run_update_fixture(hand_size);
     test_thin_mass_with_many_blocked_reaches();
+    test_conditional_bounds();
 
     if (failures != 0u)
     {

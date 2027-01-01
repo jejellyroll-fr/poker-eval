@@ -25,7 +25,10 @@ class SplitDrawProfiles(unittest.TestCase):
             self.assertTrue(caps["operations"]["exact_equity"])
             rank = self.pe.split_rank(rule, hand)
             self.assertEqual(rank, self.pe.rank(rule, hand))
-            self.assertEqual(rank["components"]["badugi"]["ace"], "low")
+            # Badacey plays the ace low in both halves, Badeucey high (#985).
+            self.assertEqual(rank["components"]["badugi"]["ace"], ace)
+            self.assertEqual(caps["profile"]["badugi_ace"], ace)
+            self.assertEqual(caps["profile"]["low_ace"], ace)
             self.assertEqual(len(rank["components"]["badugi"]["cards"]), 4)
             self.assertEqual(rank["components"][low]["ace"], ace)
             self.assertEqual(len(rank["components"][low]["cards"]), 5)
@@ -51,6 +54,39 @@ class SplitDrawProfiles(unittest.TestCase):
                 self.assertEqual(r["share_units"][i], r["badugi_units"][i]+r["low_units"][i])
         self.assertNotEqual(self.pe.split_equity(self.a, players)["low_units"],
                             self.pe.split_equity(self.d, players)["low_units"])
+
+    def test_ace_convention_issue_985(self):
+        def cards(names):
+            return sorted(self.pe.string2card(names))
+        seat1 = ["As", "2h", "3d", "4c", "Ks"]
+        seat2 = ["2s", "3c", "4d", "5h", "Kd"]
+        d1, d2 = self.pe.rank(self.d, seat1), self.pe.rank(self.d, seat2)
+        self.assertEqual(sorted(d1["components"]["badugi"]["cards"]),
+                         cards(["Ks", "2h", "3d", "4c"]))
+        self.assertNotIn(self.pe.string2card("As"), d1["components"]["badugi"]["cards"])
+        self.assertGreater(d2["components"]["badugi"]["value"],
+                           d1["components"]["badugi"]["value"])
+        a1, a2 = self.pe.rank(self.a, seat1), self.pe.rank(self.a, seat2)
+        self.assertEqual(sorted(a1["components"]["badugi"]["cards"]),
+                         cards(["As", "2h", "3d", "4c"]))
+        self.assertGreater(a1["components"]["badugi"]["value"],
+                           a2["components"]["badugi"]["value"])
+        # 5-4-3-2 is the best Badeucey Badugi, 4-3-2-A the best Badacey one.
+        best_d = self.pe.rank(self.d, ["5s", "4h", "3d", "2c", "Ah"])
+        best_a = self.pe.rank(self.a, ["As", "4h", "3d", "2c", "5c"])
+        self.assertEqual(sorted(best_d["components"]["badugi"]["cards"]),
+                         cards(["5s", "4h", "3d", "2c"]))
+        self.assertEqual(best_d["components"]["badugi"]["value"],
+                         best_a["components"]["badugi"]["value"])
+        for players, shares in (([seat1, seat2], [0, 1]), ([seat2, seat1], [1, 0])):
+            r = self.pe.split_equity(self.d, players)
+            den = r["denominator"]
+            self.assertEqual(r["share_units"], [s * den for s in shares])
+            self.assertEqual(r["badugi_units"], [s * den // 2 for s in shares])
+            self.assertEqual(r["low_units"], [s * den // 2 for s in shares])
+            a = self.pe.split_equity(self.a, players)
+            self.assertEqual(a["badugi_units"], [(1 - s) * den // 2 for s in shares])
+            self.assertEqual(a["low_units"], [(1 - s) * den // 2 for s in shares])
 
     def test_incomplete_and_dead(self):
         players = [["As", "2d", "3h", "4c"], ["2s", "3d", "4h", "5c", "7s"]]

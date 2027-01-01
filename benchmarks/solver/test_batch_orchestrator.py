@@ -299,6 +299,22 @@ class CampaignValidationTests(unittest.TestCase):
             self.assertEqual(result["status"], "completed", result)
             self.assertEqual(result["report"]["solver"], campaign.jobs[0].spec["solver"])
 
+    def test_river_options_reject_duplicate_cards_and_hands(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            _, _, config, _ = self.river_fixture(Path(raw))
+            for option, value in (("--range0", "KsAsKdQd"),
+                                  ("--board", "KsKs4c2hTs"),
+                                  ("--range0", "AsAsKdQd"),
+                                  ("--range0", "AsAhKdQd,AhAsQdKd"),
+                                  ("--range0", "AsAhKdQd:0")):
+                with self.subTest(option=option, value=value):
+                    changed = dict(config)
+                    changed["options"] = list(config["options"])
+                    index = changed["options"].index(option)
+                    changed["options"][index + 1] = value
+                    with self.assertRaises(ValueError):
+                        batch.river_batch_job.validate(changed)
+
     def test_river_admission_rejects_unbound_command_and_schema(self) -> None:
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as raw:

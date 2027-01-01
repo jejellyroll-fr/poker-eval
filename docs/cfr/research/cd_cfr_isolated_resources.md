@@ -31,3 +31,8 @@ python3 -m research.cd_cfr.isolated_resources \
 PE_CD_CFR_LIBRARY=/path/to/libpoker_solver.dylib \
   python3 -m unittest research.cd_cfr.test_isolated_resources
 ```
+
+The replay tool also checks checkpoint ordering, counters, nonnegative gaps,
+the final iteration and the first observed target or censoring metadata.
+Historical checkpoint policies are not stored, so their gaps cannot be
+independently recertified by this check.

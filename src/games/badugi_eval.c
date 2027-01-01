@@ -62,18 +62,28 @@ static int advance_cursor(int length, size_t size, int written) {
 #define BadugiEval_MAX_CARDS StdDeck_Suit_COUNT   /* one card per suit */
 
 typedef struct {
-    int card[BadugiEval_MAX_CARDS][BadugiEval_MAX_CARDS]; /* lowest cards of each suit, ace first */
+    int card[BadugiEval_MAX_CARDS][BadugiEval_MAX_CARDS]; /* lowest cards of each suit */
     int count[BadugiEval_MAX_CARDS]; /* how many of them the hand holds */
-    int best_ranks;                 /* one bit per rank of the best badugi, ace low */
+    int ace_high;                   /* 0: ace below the deuce; 1: ace above the king */
+    int best_ranks;                 /* one bit per ordinal of the best badugi */
     int best_count;
     StdDeck_CardMask best_cards;    /* the cards of the best badugi */
 } BadugiEval_Search;
 
-/* Ace low: the ace is -1, so the king is 11 and a lower rank is a better card. */
-static int badugi_rank(int card)
+/*
+ * The ordinal of a card, 0 for the best rank and 12 for the worst.  Ace low
+ * (classic Badugi, Badacey): A=0, 2=1 ... K=12.  Ace high (Badeucey): 2=0 ...
+ * K=11, A=12.  A lower ordinal is a better card.
+ */
+static int badugi_ordinal(int rank, int ace_high)
 {
-    int rank = StdDeck_RANK(card);
-    return (rank == StdDeck_Rank_ACE) ? -1 : rank;
+    if (ace_high) return rank;
+    return (rank == StdDeck_Rank_ACE) ? 0 : rank + 1;
+}
+
+static int badugi_rank(int card, int ace_high)
+{
+    return badugi_ordinal(StdDeck_RANK(card), ace_high);
 }
 
 /*
@@ -112,7 +122,7 @@ static void badugi_search(BadugiEval_Search *search, int suit, int ranks,
     for (i = 0; i < search->count[suit]; i++)
     {
         int card = search->card[suit][i];
-        int bit = 1 << (badugi_rank(card) + 1);
+        int bit = 1 << badugi_rank(card, search->ace_high);
         StdDeck_CardMask next;
 
         if (ranks & bit) continue;
@@ -127,24 +137,28 @@ static void badugi_search(BadugiEval_Search *search, int suit, int ranks,
 }
 
 /* Fill best_badugi with the best badugi of the hand and return its card count. */
-static int badugi_best_cards(StdDeck_CardMask cards, StdDeck_CardMask *best_badugi)
+static int badugi_best_cards(StdDeck_CardMask cards, StdDeck_CardMask *best_badugi,
+                             int ace_high)
 {
     BadugiEval_Search search;
     StdDeck_CardMask picked;
-    int rank, suit;
+    int ordinal, suit;
 
     for (suit = 0; suit < StdDeck_Suit_COUNT; suit++) search.count[suit] = 0;
+    search.ace_high = ace_high;
     search.best_count = 0;
     search.best_ranks = 0;
     StdDeck_CardMask_RESET(search.best_cards);
     StdDeck_CardMask_RESET(picked);
 
-    /* Keep the lowest cards of each suit: the ace first, then up to the king. */
+    /* Keep the best cards of each suit, from the best ordinal down. */
     for (suit = 0; suit < StdDeck_Suit_COUNT; suit++)
     {
-        for (rank = -1; rank <= StdDeck_Rank_KING && search.count[suit] < BadugiEval_MAX_CARDS; rank++)
+        for (ordinal = 0; ordinal < StdDeck_Rank_COUNT && search.count[suit] < BadugiEval_MAX_CARDS; ordinal++)
         {
-            int card = StdDeck_MAKE_CARD((rank < 0) ? StdDeck_Rank_ACE : rank, suit);
+            int rank = ace_high ? ordinal
+                                : (ordinal == 0 ? StdDeck_Rank_ACE : ordinal - 1);
+            int card = StdDeck_MAKE_CARD(rank, suit);
 
             if (!StdDeck_CardMask_CARD_IS_SET(cards, card)) continue;
 
@@ -169,7 +183,7 @@ int BadugiEval_GetBestBadugi(StdDeck_CardMask cards, int n_cards,
 
     (void)n_cards; /* the mask holds the cards */
 
-    count = badugi_best_cards(cards, best_badugi);
+    count = badugi_best_cards(cards, best_badugi, 0);
     if (badugi_size) *badugi_size = count;
     return count;
 }
@@ -184,7 +198,7 @@ int BadugiEval_RemoveDuplicates(StdDeck_CardMask cards, int n_cards,
 {
     (void)n_cards; /* the mask holds the cards */
 
-    return badugi_best_cards(cards, unique_cards);
+    return badugi_best_cards(cards, unique_cards, 0);
 }
 
 /*
@@ -238,94 +252,53 @@ int BadugiEval_CountUniqueRanks(StdDeck_CardMask cards, int n_cards)
 }
 
 /*
- * Main Badugi evaluation function
+ * Pack the value of a badugi whose cards are all in the mask.  Each field
+ * holds 12 minus the card's ordinal, highest card first, so a higher value is
+ * a better badugi under the chosen ace convention.  Ace low, A=12 and K=0.
+ * Ace high, 2=12 and A=0.
  */
-BadugiHandVal StdDeck_BadugiRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
+static BadugiHandVal badugi_pack(StdDeck_CardMask badugi, int count, int ace_high)
 {
-    StdDeck_CardMask unique_cards;
-    int unique_count;
-    int card_ranks[4];
-    int i, j;
+    int fields[BadugiEval_MAX_CARDS];
+    int present[StdDeck_Rank_COUNT] = {0};
+    int i, ordinal, n = 0;
     BadugiHandVal retval;
 
-    /* Get the best possible Badugi from the cards */
-    unique_count = BadugiEval_RemoveDuplicates(cards, n_cards, &unique_cards);
+    for (i = 0; i < StdDeck_N_CARDS; i++)
+        if (StdDeck_CardMask_CARD_IS_SET(badugi, i))
+            present[badugi_rank(i, ace_high)] = 1;
 
-    /* Collect ranks and sort them (Ace low) */
-    j = 0;
-    for (i = 0; i < StdDeck_N_CARDS && j < unique_count; i++)
-    {
-        if (StdDeck_CardMask_CARD_IS_SET(unique_cards, i))
-        {
-            int rank = StdDeck_RANK(i);
-            card_ranks[j++] = (rank == StdDeck_Rank_ACE) ? -1 : rank;
-        }
-    }
+    /* Highest (worst) ordinal first. */
+    for (ordinal = StdDeck_Rank_COUNT - 1; ordinal >= 0 && n < count; ordinal--)
+        if (present[ordinal])
+            fields[n++] = (StdDeck_Rank_COUNT - 1) - ordinal;
 
-    /* Sort ranks (bubble sort for simplicity) */
-    for (i = 0; i < unique_count - 1; i++)
-    {
-        for (j = i + 1; j < unique_count; j++)
-        {
-            if (card_ranks[i] > card_ranks[j])
-            {
-                int temp = card_ranks[i];
-                card_ranks[i] = card_ranks[j];
-                card_ranks[j] = temp;
-            }
-        }
-    }
-
-    /* Convert back to standard ranks and invert for hi-only enumeration */
-    for (i = 0; i < unique_count; i++)
-    {
-        if (card_ranks[i] == -1)
-        {
-            card_ranks[i] = StdDeck_Rank_ACE;
-        }
-        /* Invert rank values: better Badugi cards (lower) become higher values */
-        card_ranks[i] = (StdDeck_Rank_KING - card_ranks[i] + StdDeck_Rank_ACE + 1) % (StdDeck_Rank_ACE + 1);
-    }
-
-    /*
-     * Compare Badugis from the highest card down.  The ranks were sorted
-     * low-to-high before inversion, so reverse them before packing the value.
-     */
-    for (i = 0; i < unique_count / 2; i++)
-    {
-        int opposite = unique_count - 1 - i;
-        int temp = card_ranks[i];
-        card_ranks[i] = card_ranks[opposite];
-        card_ranks[opposite] = temp;
-    }
-
-    /* Build hand value */
-    switch (unique_count)
+    switch (count)
     {
     case 4:
         retval = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_BADUGI);
-        retval |= BadugiHandVal_FIRST_CARD_VALUE(card_ranks[0]);
-        retval |= BadugiHandVal_SECOND_CARD_VALUE(card_ranks[1]);
-        retval |= BadugiHandVal_THIRD_CARD_VALUE(card_ranks[2]);
-        retval |= BadugiHandVal_FOURTH_CARD_VALUE(card_ranks[3]);
+        retval |= BadugiHandVal_FIRST_CARD_VALUE(fields[0]);
+        retval |= BadugiHandVal_SECOND_CARD_VALUE(fields[1]);
+        retval |= BadugiHandVal_THIRD_CARD_VALUE(fields[2]);
+        retval |= BadugiHandVal_FOURTH_CARD_VALUE(fields[3]);
         break;
 
     case 3:
         retval = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_THREE);
-        retval |= BadugiHandVal_FIRST_CARD_VALUE(card_ranks[0]);
-        retval |= BadugiHandVal_SECOND_CARD_VALUE(card_ranks[1]);
-        retval |= BadugiHandVal_THIRD_CARD_VALUE(card_ranks[2]);
+        retval |= BadugiHandVal_FIRST_CARD_VALUE(fields[0]);
+        retval |= BadugiHandVal_SECOND_CARD_VALUE(fields[1]);
+        retval |= BadugiHandVal_THIRD_CARD_VALUE(fields[2]);
         break;
 
     case 2:
         retval = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_TWO);
-        retval |= BadugiHandVal_FIRST_CARD_VALUE(card_ranks[0]);
-        retval |= BadugiHandVal_SECOND_CARD_VALUE(card_ranks[1]);
+        retval |= BadugiHandVal_FIRST_CARD_VALUE(fields[0]);
+        retval |= BadugiHandVal_SECOND_CARD_VALUE(fields[1]);
         break;
 
     case 1:
         retval = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_ONE);
-        retval |= BadugiHandVal_FIRST_CARD_VALUE(card_ranks[0]);
+        retval |= BadugiHandVal_FIRST_CARD_VALUE(fields[0]);
         break;
 
     default:
@@ -334,6 +307,35 @@ BadugiHandVal StdDeck_BadugiRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
     }
 
     return retval;
+}
+
+/*
+ * Main Badugi evaluation function (ace low)
+ */
+BadugiHandVal StdDeck_BadugiRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
+{
+    StdDeck_CardMask unique_cards;
+    int unique_count;
+
+    unique_count = BadugiEval_RemoveDuplicates(cards, n_cards, &unique_cards);
+    return badugi_pack(unique_cards, unique_count, 0);
+}
+
+/*
+ * Ace-high Badugi, as the Badugi half of Badeucey: 5-4-3-2 in four suits is
+ * the best hand and the ace is the worst card.  The value and the selected
+ * cards come from the same search, so they always agree.
+ */
+BadugiHandVal BadugiEval_RankAceHigh(StdDeck_CardMask cards,
+                                     StdDeck_CardMask *best_badugi,
+                                     int *badugi_size)
+{
+    StdDeck_CardMask picked;
+    int count = badugi_best_cards(cards, &picked, 1);
+
+    if (best_badugi) *best_badugi = picked;
+    if (badugi_size) *badugi_size = count;
+    return badugi_pack(picked, count, 1);
 }
 
 /*
@@ -394,18 +396,29 @@ HandVal StdDeck_BadaceyRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
 }
 
 /*
- * Badeucy evaluation (Badugi + 2-7 lowball)
+ * Badeucy evaluation (Badugi + 2-7 lowball).  Both halves play aces high, so
+ * the Badugi part uses the ace-high ranking: 5-4-3-2 is the best badugi.
  */
 HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask cards, int n_cards)
 {
-    BadugiHandVal badugi_val = StdDeck_BadugiRules_EVAL_N(cards, n_cards);
+    BadugiHandVal badugi_val = BadugiEval_RankAceHigh(cards, NULL, NULL);
     int badugi_type = BadugiHandVal_HANDTYPE(badugi_val);
+
+    (void)n_cards; /* the mask holds the cards */
 
     /* If we have any Badugi (even 1-card), use it */
     if (badugi_type >= BadugiRules_HandType_ONE &&
         badugi_type <= BadugiRules_HandType_BADUGI)
     {
-        return badugi_to_handval(badugi_val, badugi_type);
+        HandVal retval = badugi_to_handval(badugi_val, badugi_type);
+
+        /* A lone ace is the worst one-card Badugi: its type and card fields
+         * are all zero, which is HandVal_NOTHING.  Mark it in the unused
+         * fifth-card field so it still ranks below every other one-card
+         * Badugi but stays distinct from an empty holding. */
+        if (retval == HandVal_NOTHING)
+            retval = HandVal_FIFTH_CARD_VALUE(1);
+        return retval;
     }
 
     /* Preserve the scalar fallback for an absent Badugi. The low half
@@ -439,8 +452,12 @@ HandVal StdDeck_BadeucyRules_EVAL_5(StdDeck_CardMask cards)
  * The packed card fields do not hold ranks.  The evaluator inverts them before
  * packing, so 0 is a king, 1 a queen, and 12 an ace.
  */
-static int badugi_field_rank(int field)
+static int badugi_field_rank(int field, int ace_high)
 {
+    /* Total over any 4-bit field, so a malformed value cannot index past
+     * the rank names: 0..12 decode as stored, 13..15 wrap. */
+    if (ace_high)
+        return (StdDeck_Rank_ACE - field + StdDeck_Rank_COUNT) % StdDeck_Rank_COUNT;
     return (StdDeck_Rank_KING - field + StdDeck_Rank_ACE + 1) % (StdDeck_Rank_ACE + 1);
 }
 
@@ -453,13 +470,14 @@ static const char *const badugi_rank_names[StdDeck_Rank_COUNT] = {
  * The packed value holds the highest card first, so read it backwards.
  * The value holds no suits, so the names are all the text can show.
  */
-static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size)
+static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size,
+                             int ace_high)
 {
     int i, length = 0;
 
     for (i = count - 1; i >= 0; i--)
     {
-        const char *name = badugi_rank_names[badugi_field_rank(codes[i])];
+        const char *name = badugi_rank_names[badugi_field_rank(codes[i], ace_high)];
 
         length = advance_cursor(length, size,
                                 snprintf(buf + length, room_left(size, length),
@@ -469,10 +487,8 @@ static int badugi_ranks_text(const int *codes, int count, char *buf, size_t size
     return length;
 }
 
-/*
- * Convert Badugi hand value to string
- */
-int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
+static int badugi_value_text(BadugiHandVal hv, char *outString, size_t size,
+                             int ace_high)
 {
     int handType = BadugiHandVal_HANDTYPE(hv);
     const char *label;
@@ -523,10 +539,27 @@ int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
     codes[3] = BadugiHandVal_FOURTH_CARD(hv);
 
     ranks[0] = '\0';
-    (void)badugi_ranks_text(codes, count, ranks, sizeof(ranks));
+    (void)badugi_ranks_text(codes, count, ranks, sizeof(ranks), ace_high);
 
     return advance_cursor(0, size,
                           snprintf(outString, size, "%s%s", label, ranks));
+}
+
+/*
+ * Convert an ace-low Badugi hand value to string
+ */
+int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size)
+{
+    return badugi_value_text(hv, outString, size, 0);
+}
+
+/*
+ * Convert an ace-high Badugi hand value (BadugiEval_RankAceHigh) to string:
+ * the best one reads "Badugi: 2-3-4-5".
+ */
+int BadugiHandVal_toStringAceHigh_n(BadugiHandVal hv, char *outString, size_t size)
+{
+    return badugi_value_text(hv, outString, size, 1);
 }
 
 /*

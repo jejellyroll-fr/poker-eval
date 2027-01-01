@@ -56,3 +56,13 @@ It reports failure when no format passes. Fused and separate operations are
 distinct contracts. The result is an analytical budget under gradual
 underflow, with `backend_verified` set to false. A real kernel still needs
 its arithmetic mode and observed output checked against the contract.
+
+## Regret matching and clipping
+
+`regret_update_budget` models a separately rounded discount multiply and
+delta addition, clipping the previous regret first when requested. `regret_matching_bounds` clips
+regret intervals, bounds the declared sequential or pairwise positive sum,
+and bounds each rounded division. It reports an unverified result when
+positive mass cannot be established. Uniform fallback is certified only
+when every regret is nonpositive or the positive sum is at most the GPU binary32 cutoff of 1e-9f. These are analytical operation bounds
+under the stated arithmetic assumptions, with no backend certification.

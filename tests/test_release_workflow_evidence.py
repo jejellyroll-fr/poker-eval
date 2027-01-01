@@ -44,6 +44,8 @@ class WorkflowEvidence(unittest.TestCase):
             ("release-candidate-1.3.7-b9ba12e1-workflows.json", "b9ba12e12048e3158b40b32e38504ec363a6e620"),
             ("release-candidate-1.3.7-00f07d91-workflows-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
             ("release-candidate-1.3.7-00f07d91-workflows-retry.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+            ("release-candidate-1.3.7-00f07d91-workflows-20270101.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+
             ("release-candidate-1.3.7-00f07d91-workflows-final-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
         ):
             with self.subTest(filename=filename):
@@ -51,7 +53,10 @@ class WorkflowEvidence(unittest.TestCase):
                 snapshot = json.loads(path.read_text())
                 self.assertEqual(snapshot["revision"], revision)
                 runs = snapshot["runs"]
-                replay = summarize(dict(total_count=len(runs), workflow_runs=runs), revision,
+                count = (snapshot.pop("api_total_count") if filename.endswith("20270101.json")
+                         else snapshot.pop("api_total_count", len(runs)))
+                self.assertEqual(count, len(runs))
+                replay = summarize(dict(total_count=count, workflow_runs=runs), revision,
                                    list(snapshot["required_workflows"]), snapshot["observed_at"])
                 self.assertEqual(replay, snapshot)
                 self.assertFalse(replay["workflow_gate_passed"])
