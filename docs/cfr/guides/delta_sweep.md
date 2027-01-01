@@ -285,3 +285,14 @@ evaluator as the solver's internal BR and set `certified` to false.
 The post-solve BR is the solver's exact BR, and is not an independent
 implementation of the game. This experiment does not authorize a default
 change or establish an independent Nash certificate.
+
+## Conditional terminal intervals
+
+`pe_showdown_delta_conditional_bounds` converts the per-output share and
+mass error budgets into conservative intervals for share divided by mass.
+The calculation rounds interval endpoints outward and intersects them with
+the physical range [0, pot]. When the lower mass bound is nonpositive,
+the row is marked undefined and returns [0, pot]. A forced rebuild can
+reduce accumulated error, but cannot guarantee a useful interval for
+arbitrarily thin mass. These intervals describe terminal conditional EV
+under the fixed operator and do not certify game-level exploitability.

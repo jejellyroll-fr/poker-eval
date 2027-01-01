@@ -181,12 +181,13 @@ static int cards(const document_t *d,int i,uint8_t *out,int n)
 
 static int load(const char *path,document_t *d)
 {
+    /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     FILE *f=fopen(path,"rb");
-    if (!f) return 0;
     int ok=0;
     long n;
     const char *cursor;
     jsmn_parser parser;
+    if (!f) return 0;
     if (fseek(f,0,SEEK_END)) goto done;
     n=ftell(f);
     if (n<1 || n>65536 || fseek(f,0,SEEK_SET)) goto done;
@@ -261,6 +262,7 @@ static void print_card(uint8_t card)
 
 int main(int argc,char **argv)
 {
+    /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     const char *path=NULL;
     uint64_t samples=64,seed=123,capacity=256,budget=10000000;
     document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};

@@ -1,0 +1,990 @@
+{
+  "schema": "pe-plo-suit-orbit-quality/v1",
+  "scope": "finite heads-up single-bet river; exact original responses",
+  "symmetry": "global diamond/heart swap fixing the board",
+  "cases": [
+    {
+      "specification": {
+        "hole_cards": 4,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3d",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3h",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5d",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5h",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              0,
+              14,
+              12,
+              11,
+              9,
+              8
+            ],
+            [
+              0,
+              14,
+              12,
+              11,
+              9,
+              8
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0ef8341f7d5df5ec08c4c6aa464cdd50cac1118c284e1465e3c7c4acf9398839",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 5,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "3c",
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "3c",
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3c",
+              "3d",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3c",
+              "3h",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5c",
+              "5d",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5c",
+              "5h",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "5c",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "5c",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              5,
+              14,
+              12,
+              11
+            ],
+            [
+              1,
+              5,
+              14,
+              12,
+              11
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "0a931dbcad38b4d4865db1ea42cb89648daa0e879ce343f51146162dce35fd4d",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    },
+    {
+      "specification": {
+        "hole_cards": 6,
+        "board": [
+          "2s",
+          "7s",
+          "Js",
+          "Qs",
+          "As"
+        ],
+        "hands": [
+          [
+            [
+              "3c",
+              "4c",
+              "8h",
+              "9d",
+              "Ad",
+              "Kh"
+            ],
+            [
+              "3c",
+              "4c",
+              "8d",
+              "9h",
+              "Ah",
+              "Kd"
+            ],
+            [
+              "3c",
+              "3d",
+              "4c",
+              "4h",
+              "Jh",
+              "Td"
+            ],
+            [
+              "3c",
+              "3h",
+              "4c",
+              "4d",
+              "Jd",
+              "Th"
+            ]
+          ],
+          [
+            [
+              "5c",
+              "5d",
+              "6c",
+              "6h",
+              "8d",
+              "9h"
+            ],
+            [
+              "5c",
+              "5h",
+              "6c",
+              "6d",
+              "8h",
+              "9d"
+            ],
+            [
+              "4h",
+              "5c",
+              "6c",
+              "7d",
+              "Kd",
+              "Th"
+            ],
+            [
+              "4d",
+              "5c",
+              "6c",
+              "7h",
+              "Kh",
+              "Td"
+            ]
+          ]
+        ],
+        "weights": [
+          [
+            1.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          [
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "buckets": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ],
+        "ranks": [
+          [
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              14,
+              13,
+              12,
+              11
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ],
+            [
+              1,
+              11,
+              14,
+              12,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              6,
+              14,
+              12,
+              11
+            ],
+            [
+              1,
+              6,
+              14,
+              12,
+              11
+            ],
+            [
+              4,
+              14
+            ],
+            [
+              4,
+              14
+            ]
+          ]
+        ],
+        "pot_bb": 10,
+        "bet_bb": 10,
+        "sunk_bb": 5,
+        "rake": 0
+      },
+      "fixture_sha256": "4727dc723f560e3274c6aae98c337df4224ec7247d736b7ffbc328879fc1dbcc",
+      "legal_deals": 8,
+      "abstract_plan_counts": [
+        16,
+        16
+      ],
+      "original_plan_counts": [
+        256,
+        256
+      ],
+      "equilibrium": {
+        "value_bb": 4.375,
+        "abstract_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_gains_bb": [
+          0.0,
+          0.0
+        ],
+        "original_nashconv_bb": 0.0
+      },
+      "symmetric_probe": {
+        "value_bb": 7.73,
+        "abstract_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_gains_bb": [
+          4.52,
+          3.8800000000000003
+        ],
+        "original_nashconv_bb": 8.4
+      }
+    }
+  ],
+  "memory_scope": "tracemalloc peak for Python-traced allocations; native solver memory may be excluded",
+  "comparisons": [
+    {
+      "hole_cards": 4,
+      "variant": "exact",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        256,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 2.6541994884610176e-05,
+      "preprocessing_seconds": 3.167257667024387,
+      "solve_seconds": 0.1416159159853123,
+      "verification_seconds": 0.04134870899724774,
+      "wall_seconds": 3.3502488340018317,
+      "traced_peak_bytes": 4974152,
+      "matrix_bytes": 524288
+    },
+    {
+      "hole_cards": 4,
+      "variant": "lossless_suit",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 3.9583013858646154e-05,
+      "preprocessing_seconds": 0.010824041994055733,
+      "solve_seconds": 0.00399970798753202,
+      "verification_seconds": 0.029681082989554852,
+      "wall_seconds": 0.04454441598500125,
+      "traced_peak_bytes": 251507,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 4,
+      "variant": "lossy_card",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.6514423076923075,
+      "original_gains_bb": [
+        0.2884615384615383,
+        1.0937499999999991
+      ],
+      "original_nashconv_bb": 1.3822115384615374,
+      "load_seconds": 2.1333980839699507e-05,
+      "preprocessing_seconds": 0.007159250002587214,
+      "solve_seconds": 0.005126541014760733,
+      "verification_seconds": 0.03223033400718123,
+      "wall_seconds": 0.044537459005368873,
+      "traced_peak_bytes": 251051,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 4,
+      "variant": "action",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        16,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.0
+      ],
+      "original_nashconv_bb": 0.625,
+      "load_seconds": 2.1709012798964977e-05,
+      "preprocessing_seconds": 0.1629759999923408,
+      "solve_seconds": 0.021252290986012667,
+      "verification_seconds": 0.03342683400842361,
+      "wall_seconds": 0.21767683399957605,
+      "traced_peak_bytes": 440888,
+      "matrix_bytes": 32768
+    },
+    {
+      "hole_cards": 4,
+      "variant": "combined",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        4,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.6191037735849054
+      ],
+      "original_nashconv_bb": 1.2441037735849054,
+      "load_seconds": 2.1374988136813045e-05,
+      "preprocessing_seconds": 0.0012707090063486248,
+      "solve_seconds": 0.0031546660175081342,
+      "verification_seconds": 0.02298612499726005,
+      "wall_seconds": 0.02743287500925362,
+      "traced_peak_bytes": 244410,
+      "matrix_bytes": 512
+    },
+    {
+      "hole_cards": 5,
+      "variant": "exact",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        256,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 2.4166976800188422e-05,
+      "preprocessing_seconds": 2.4750102079997305,
+      "solve_seconds": 0.1287560000200756,
+      "verification_seconds": 0.03304529198794626,
+      "wall_seconds": 2.6368356669845525,
+      "traced_peak_bytes": 4970339,
+      "matrix_bytes": 524288
+    },
+    {
+      "hole_cards": 5,
+      "variant": "lossless_suit",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 2.241699257865548e-05,
+      "preprocessing_seconds": 0.007313667010748759,
+      "solve_seconds": 0.004105040978174657,
+      "verification_seconds": 0.030437917012022808,
+      "wall_seconds": 0.04187904199352488,
+      "traced_peak_bytes": 251135,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 5,
+      "variant": "lossy_card",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.6514423076923075,
+      "original_gains_bb": [
+        0.2884615384615383,
+        1.0937499999999991
+      ],
+      "original_nashconv_bb": 1.3822115384615374,
+      "load_seconds": 2.3250002413988113e-05,
+      "preprocessing_seconds": 0.0070632910064887255,
+      "solve_seconds": 0.0039297500043176115,
+      "verification_seconds": 0.029043791990261525,
+      "wall_seconds": 0.04006008300348185,
+      "traced_peak_bytes": 249270,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 5,
+      "variant": "action",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        16,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.0
+      ],
+      "original_nashconv_bb": 0.625,
+      "load_seconds": 2.2207997972145677e-05,
+      "preprocessing_seconds": 0.13499179200152867,
+      "solve_seconds": 0.016272874985588714,
+      "verification_seconds": 0.03009387501515448,
+      "wall_seconds": 0.181380750000244,
+      "traced_peak_bytes": 440323,
+      "matrix_bytes": 32768
+    },
+    {
+      "hole_cards": 5,
+      "variant": "combined",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        4,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.6191037735849054
+      ],
+      "original_nashconv_bb": 1.2441037735849054,
+      "load_seconds": 2.012500772252679e-05,
+      "preprocessing_seconds": 0.0012530829990282655,
+      "solve_seconds": 0.0030091250082477927,
+      "verification_seconds": 0.022817791992565617,
+      "wall_seconds": 0.027100125007564202,
+      "traced_peak_bytes": 243358,
+      "matrix_bytes": 512
+    },
+    {
+      "hole_cards": 6,
+      "variant": "exact",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        256,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 2.0500010577961802e-05,
+      "preprocessing_seconds": 2.3657717499881983,
+      "solve_seconds": 0.1262264170218259,
+      "verification_seconds": 0.03591295797377825,
+      "wall_seconds": 2.5279316249943804,
+      "traced_peak_bytes": 4968511,
+      "matrix_bytes": 524288
+    },
+    {
+      "hole_cards": 6,
+      "variant": "lossless_suit",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.0,
+        0.0
+      ],
+      "original_nashconv_bb": 0.0,
+      "load_seconds": 2.4833017960190773e-05,
+      "preprocessing_seconds": 0.007718708977336064,
+      "solve_seconds": 0.003754958015633747,
+      "verification_seconds": 0.029141750012058765,
+      "wall_seconds": 0.040640250022988766,
+      "traced_peak_bytes": 250114,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 6,
+      "variant": "lossy_card",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        16,
+        16
+      ],
+      "value_bb": 4.6514423076923075,
+      "original_gains_bb": [
+        0.2884615384615383,
+        1.0937499999999991
+      ],
+      "original_nashconv_bb": 1.3822115384615374,
+      "load_seconds": 2.2207997972145677e-05,
+      "preprocessing_seconds": 0.007172332989284769,
+      "solve_seconds": 0.0038691670051775873,
+      "verification_seconds": 0.02878900000359863,
+      "wall_seconds": 0.03985270799603313,
+      "traced_peak_bytes": 250350,
+      "matrix_bytes": 2048
+    },
+    {
+      "hole_cards": 6,
+      "variant": "action",
+      "legal_deals": 8,
+      "bucket_counts": [
+        4,
+        4
+      ],
+      "plan_counts": [
+        16,
+        256
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.0
+      ],
+      "original_nashconv_bb": 0.625,
+      "load_seconds": 2.5209010345861316e-05,
+      "preprocessing_seconds": 0.1394189159909729,
+      "solve_seconds": 0.016521000012289733,
+      "verification_seconds": 0.03489408400491811,
+      "wall_seconds": 0.1908592090185266,
+      "traced_peak_bytes": 440527,
+      "matrix_bytes": 32768
+    },
+    {
+      "hole_cards": 6,
+      "variant": "combined",
+      "legal_deals": 8,
+      "bucket_counts": [
+        2,
+        2
+      ],
+      "plan_counts": [
+        4,
+        16
+      ],
+      "value_bb": 4.375,
+      "original_gains_bb": [
+        0.625,
+        0.6191037735849054
+      ],
+      "original_nashconv_bb": 1.2441037735849054,
+      "load_seconds": 2.37500062212348e-05,
+      "preprocessing_seconds": 0.0015383330173790455,
+      "solve_seconds": 0.0028954589797649533,
+      "verification_seconds": 0.023676458018599078,
+      "wall_seconds": 0.02813400002196431,
+      "traced_peak_bytes": 244026,
+      "matrix_bytes": 512
+    }
+  ]
+}
