@@ -279,6 +279,51 @@ int main(void)
         pe_mb_multi_destroy(street);
         CHECK(!pe_mb_multi_create_cards(&hu,cards,weights,2,NULL,NULL,NULL));
     }
+    {
+        pe_mb_multi_rules_t restricted={3,0,10,{80,60,35},0,PE_MB_MULTI_NL};
+        pe_mb_multi_runout_t valid={ {1,2}, {3,4} };
+        CHECK(!pe_mb_multi_create_streets_restricted(&restricted,deals,&valid,1,
+              settle,NULL,NULL,NULL,2u));
+        pe_mb_multi_context_t *limited=pe_mb_multi_create_streets_restricted(
+            &restricted,deals,&valid,1,settle,NULL,NULL,NULL,PE_MB_RESTRICT_FOLD_OR_ALLIN);
+        CHECK(limited);
+        const pe_external_game_t *a=pe_mb_multi_game(limited);
+        const void *s=a->apply_chance(a->root,0,a->user);
+        CHECK(a->acting_player(s,a->user)==1 && a->action_count(s,a->user)==2);
+        s=a->apply_action(s,1,a->user); /* Seat 1 jams. */
+        CHECK(a->acting_player(s,a->user)==2 && a->action_count(s,a->user)==2);
+        s=a->apply_action(s,1,a->user); /* Seat 2 calls all-in. */
+        CHECK(a->acting_player(s,a->user)==0 && a->action_count(s,a->user)==1);
+        CHECK(a->action_probability(s,a->infoset_key(s,a->user),0,a->user)==1);
+        CHECK(!a->apply_action(s,1,a->user));
+        s=a->apply_action(s,0,a->user); /* Seat 0 must fold. */
+        CHECK(a->is_terminal(s,a->user));
+        CHECK(fabs(a->terminal_value(s,0,a->user)+10)<1e-10);
+        CHECK(fabs(a->terminal_value(s,1,a->user)-45)<1e-10);
+        CHECK(fabs(a->terminal_value(s,2,a->user)+35)<1e-10);
+        pe_mb_multi_destroy(limited);
+        limited=pe_mb_multi_create_streets_restricted(&restricted,deals,&valid,1,
+            settle,NULL,NULL,NULL,0u);
+        CHECK(limited);
+        a=pe_mb_multi_game(limited);
+        s=a->apply_chance(a->root,0,a->user);
+        s=a->apply_action(s,1,a->user);
+        s=a->apply_action(s,1,a->user);
+        CHECK(a->action_count(s,a->user)==2);
+        pe_mb_multi_destroy(limited);
+        uint32_t weight=1;
+        CHECK(!pe_mb_multi_create_street_cards_restricted(&restricted,&card_cases[4].cards,
+              &weight,1,NULL,NULL,NULL,2u));
+        limited=pe_mb_multi_create_street_cards_restricted(&restricted,&card_cases[4].cards,
+            &weight,1,NULL,NULL,NULL,PE_MB_RESTRICT_FOLD_OR_ALLIN);
+        CHECK(limited);
+        a=pe_mb_multi_game(limited);
+        s=a->apply_chance(a->root,0,a->user);
+        s=a->apply_action(s,1,a->user);
+        s=a->apply_action(s,1,a->user);
+        CHECK(a->action_count(s,a->user)==1 && !a->apply_action(s,1,a->user));
+        pe_mb_multi_destroy(limited);
+    }
     puts("Multi-board multi-street information sets and exact BR passed");
     return 0;
 }

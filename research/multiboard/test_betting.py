@@ -14,6 +14,20 @@ from settlement import ModelError
 
 
 class BettingTests(unittest.TestCase):
+    def test_fold_or_allin_responses(self):
+        state = start_betting([80, 60, 35], 0, 10, "nl", fold_or_allin=True)
+        state = step(state, "all-in")  # Seat 1 jams 50.
+        self.assertEqual(actions(state), ("fold", "call"))  # Seat 2 is short.
+        state = step(state, "call")
+        self.assertEqual(actions(state), ("fold",))  # Seat 0 cannot call 50 with 70.
+        with self.assertRaises(ModelError):
+            step(state, "call")
+        state = step(state, "fold")
+        self.assertEqual(state.status, "runout")
+        self.assertEqual(state.contributions, (10, 35, 35))  # Uncalled 25 is refunded.
+        ordinary = step(step(start_betting([80, 60, 35], 0, 10, "nl"), "all-in"), "call")
+        self.assertEqual(actions(ordinary), ("fold", "call"))
+
     def test_short_call_fold_and_uncalled_refund(self):
         state = start_betting([100, 40, 20], 0, 10, "nl")
         self.assertEqual(state.pending, (1, 2, 0))

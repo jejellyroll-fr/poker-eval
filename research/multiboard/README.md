@@ -377,6 +377,16 @@ reference. Reproduce the reference values with
 `python3 -m unittest discover -s research/multiboard -p test_street_hilo_payoff.py`.
 This verifies the supplied deal and betting paths, not full-deck play.
 
+For games that explicitly prohibit a non-all-in call, use
+`pe_mb_multi_create_streets_restricted` or
+`pe_mb_multi_create_street_cards_restricted` with
+`PE_MB_RESTRICT_FOLD_OR_ALLIN`. A player facing a wager may fold or call
+only if calling exhausts the stack. When the call would leave chips behind,
+folding is forced. Opening checks and legal jams retain their existing rules.
+The original constructors keep ordinary fold/call responses. This restriction
+is a declared game variant and changes the legal tree. The Python reference
+accepts `fold_or_allin=True` in `start_betting` for the same rule.
+
 Run the same sampled CLI with `--streets 3` to allow betting on the flop,
 turn and river of two boards. The default `--streets 1` retains the flop-only
 game. For example, from the repository root after building the CLI
