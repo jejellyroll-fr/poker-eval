@@ -692,7 +692,7 @@ static void test_manifest(void)
     pe_plo4_weighted_range_free(&ranges[1]);
 }
 
-static int selector_manifest(void)
+static int selector_manifest(int all_in)
 {
     pe_plo4_river_tree_config_t config;
     pe_plo4_river_tree_t tree;
@@ -702,6 +702,12 @@ static int selector_manifest(void)
     base_tree_config(&config);
     config.stacks[0] = config.stacks[1] = 200.0;
     config.raise_cap = 2u;
+    if (all_in)
+    {
+        config.stacks[0] = 30.0;
+        config.stacks[1] = 15.0;
+        config.all_in_action = 1u;
+    }
     if (pe_plo4_weighted_range_parse("AsAhKdQd:2", board, &ranges[0]) ||
         pe_plo4_weighted_range_parse("KhQhJhTh:1,AcAd7c6c:0.5,2c3c5c7c:0", board, &ranges[1])) goto done;
     if (pe_plo4_river_tree_build(&config, &tree)) goto done;
@@ -715,7 +721,8 @@ done:
 
 int main(int argc, char **argv)
 {
-    if (argc == 2 && !strcmp(argv[1], "--selector-manifest")) return selector_manifest();
+    if (argc == 2 && !strcmp(argv[1], "--selector-manifest")) return selector_manifest(0);
+    if (argc == 2 && !strcmp(argv[1], "--selector-all-in-manifest")) return selector_manifest(1);
     test_weighted_range_contract();
     test_tree_20bb_80bb();
     test_dedup_short_all_in_rounding_and_rejections();
