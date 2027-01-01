@@ -21,6 +21,11 @@ class NestedBenchmarkTests(unittest.TestCase):
         self.assertGreater(relaxed["whole_game_stages"][-1]["br1"],
                            relaxed["whole_game_stages"][0]["br1"])
 
+    def test_reject_mode_substitution(self):
+        artifact = solve("relaxed", self.game)
+        with self.assertRaisesRegex(ValueError, "mode differs"):
+            verify(self.game, artifact, expected_mode="outer")
+
     def test_reject_broken_chain_and_outside_change(self):
         artifact = solve("outer", self.game)
         broken = copy.deepcopy(artifact)

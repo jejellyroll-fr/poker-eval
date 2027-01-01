@@ -37,7 +37,7 @@ def collect(output, cpu):
                                "temperature": "cold", "environment_sha256": env_hash},
                 "command": common + ["solve", "--mode", mode] + paths,
                 "solver_output": "solver-output.json", "strategy_artifact": "strategy.json",
-                "verifier_command": common + ["verify"] + paths + ["--output", "{verifier_output}"],
+                "verifier_command": common + ["verify", "--mode", mode] + paths + ["--output", "{verifier_output}"],
                 "verifier_output": "verification.json", "stop_cause": "fixed_work_completed",
                 "timeout_seconds": 600}
         write(directory / "command.json", spec)
