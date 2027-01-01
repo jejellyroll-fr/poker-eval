@@ -9,6 +9,15 @@ from studio_plo4_locks import Study, NativeTextures, TURNS, RIVERS
 from studio_strategy_locks import write_once
 
 
+def reset_selection(state):
+    """Release the preview only after pending locks and solves are cleared."""
+    if state["process"] or state["locks"]:
+        return False
+    state.update(preview=None, result=None, scenario=None)
+    state["undo"].clear()
+    return True
+
+
 def save_pair(directory, name, scenario, result):
     scenario_path = directory / (name + ".scenario.json")
     created = write_once(scenario_path, scenario)
@@ -48,10 +57,12 @@ def launch(library=None):
     mode = tk.StringVar(value="single")
     board = tk.StringVar(value=" ".join(boards[0]))
     library_var = tk.StringVar(value=library or "")
-    ttk.Combobox(controls, textvariable=mode, values=("single", "texture", "all"),
-                 state="readonly", width=10).pack(side="left")
-    ttk.Combobox(controls, textvariable=board, values=[" ".join(b) for b in boards],
-                 state="readonly", width=10).pack(side="left", padx=5)
+    mode_control = ttk.Combobox(controls, textvariable=mode, values=("single", "texture", "all"),
+                                state="readonly", width=10)
+    mode_control.pack(side="left")
+    board_control = ttk.Combobox(controls, textvariable=board, values=[" ".join(b) for b in boards],
+                                 state="readonly", width=10)
+    board_control.pack(side="left", padx=5)
     status = tk.StringVar(value="Choose a runout selection and preview it.")
     ttk.Label(frame, textvariable=status, wraplength=950).pack(anchor="w")
     state = {"preview": None, "locks": {}, "undo": [], "process": None,
@@ -78,6 +89,9 @@ def launch(library=None):
         state["result"] = state["scenario"] = None
 
     def refresh():
+        selection_state = "disabled" if state["preview"] else "readonly"
+        mode_control.configure(state=selection_state)
+        board_control.configure(state=selection_state)
         table.delete(*table.get_children())
         if state["preview"]:
             for i, row in enumerate(state["preview"]["rows"]):
@@ -154,6 +168,14 @@ def launch(library=None):
             state["locks"] = {}
             invalidate()
             refresh()
+
+    def new_selection():
+        if not reset_selection(state):
+            messagebox.showwarning("Selection", "Cancel the solve and clear locks before changing selection.")
+            return
+        log.delete("1.0", "end")
+        status.set("Choose a runout selection and preview it.")
+        refresh()
 
     def cleanup():
         state["process"] = None
@@ -267,6 +289,7 @@ def launch(library=None):
             messagebox.showerror("Cannot reopen", str(exc))
 
     ttk.Button(controls, text="Preview", command=preview).pack(side="left")
+    ttk.Button(controls, text="New selection", command=new_selection).pack(side="left", padx=5)
     ttk.Button(edit, text="Apply to selected", command=apply).pack(side="left", padx=5)
     for text, callback in (("Undo", undo), ("Clear", clear), ("Re-solve", solve),
                            ("Cancel", cancel), ("Save", save), ("Reopen", reopen)):

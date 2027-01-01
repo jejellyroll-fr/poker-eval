@@ -29,3 +29,20 @@ under a change in upstream play.
 This is a single optimized actor against a fixed opponent. Both actors
 changing reach would couple the constraints and is unsupported. Aggregate
 constraints cannot be exported as fixed per-combo policies.
+## Independent pure-policy envelope
+
+Run `python3 -m research.conditional_fold_plo4.pure_reach_oracle` and
+`python3 -m unittest tests.test_conditional_fold_pure_reach`.
+
+The audit enumerates deterministic policies per private hand and combines
+their value, facing mass and fold mass. The convex hull of these outcomes
+contains all behavioral realization plans for this one-actor perfect-recall
+fixture. A fold interval imposes linear inequalities on the two masses.
+An optimum of the closed relaxation occurs at a pure outcome or at the
+intersection of a segment between two outcomes and a binding boundary.
+The independent envelope checks the sequence LP's objective for both
+maximization and minimization.
+
+Zero facing mass satisfies the linear inequalities but has no defined fold
+rate. The solver reports abstention and the closed-relaxation value in that
+case. The bound does not certify an attainable positive-mass optimum.

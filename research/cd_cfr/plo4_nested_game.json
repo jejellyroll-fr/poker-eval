@@ -1,0 +1,95 @@
+{
+  "abstraction": {
+    "description": "Exact within the declared finite game: turn 2d/2s, river 3d/3s and river_raise menu",
+    "kind": "none",
+    "sha256": "cde249c65c16ff8c3f6a8ac1d6bcd287075b577995b251db21dd4eb138cdbc22"
+  },
+  "action_tree": {
+    "artifact": "../node_lock_wave1/plo4_modes.py",
+    "format": "repository tree reference",
+    "sha256": "887d11827ea809977d7f886ec71d9ab35c9e1a2e71eec83c22aca34d5a4b562c"
+  },
+  "game_id": "plo4_nested_restricted_v1",
+  "normalization": {
+    "range_weights": "raw",
+    "utility": "big_blinds"
+  },
+  "oracle": {
+    "available": true,
+    "method": "independent full-game sequence-form best responses"
+  },
+  "payoff": {
+    "rake": 0,
+    "units": "big_blinds",
+    "zero_sum": true
+  },
+  "players": [
+    {
+      "position": "P0",
+      "stack": 100
+    },
+    {
+      "position": "P1",
+      "stack": 100
+    }
+  ],
+  "precision": "f64",
+  "ranges": [
+    [
+      {
+        "hand": "Kc Kh 9c 9h",
+        "weight": 3
+      },
+      {
+        "hand": "Kd Ad Qd Jc",
+        "weight": 2
+      },
+      {
+        "hand": "Qs Js Tc 8c",
+        "weight": 2
+      },
+      {
+        "hand": "2c 3h 5s 7c",
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "hand": "Kd Kc Ac 2d",
+        "weight": 2
+      },
+      {
+        "hand": "Ah Qc Jd Tc",
+        "weight": 3
+      },
+      {
+        "hand": "As Ad Qd Td",
+        "weight": 2
+      },
+      {
+        "hand": "3c 4h 7s 8h",
+        "weight": 1
+      }
+    ]
+  ],
+  "rules": {
+    "betting_structure": "restricted flop/turn/river tree with one pot raise on river",
+    "board_cards": 5,
+    "deck": "standard 52 cards",
+    "hole_cards": 4,
+    "variant": "PLO4 high"
+  },
+  "schema": "pe-benchmark-game/v1",
+  "state": {
+    "board": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "chance_model": "weighted legal private deals, restricted uniform runouts",
+    "next_to_act": 0,
+    "pot": 10,
+    "street": "flop"
+  },
+  "track": "A"
+}
