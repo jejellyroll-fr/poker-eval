@@ -75,7 +75,7 @@ jobs:
             ${{ runner.temp }}/poker-eval-source.spdx.json
           if-no-files-found: error
       - name: Run licensing inventory regression fixtures
-        run: python3 -m unittest tests.test_licensing_inventory tests.test_license_change_report -v
+        run: python3 -m unittest tests.test_licensing_inventory tests.test_license_change_report tests.test_wheel_record_integrity -v
       # Here, not in the required Python step: the planner runs in shadow mode and
       # its tests take about half a minute per interpreter mode. Some of them
       # read the real workflows, so a change elsewhere can fail them: while
