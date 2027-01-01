@@ -59,3 +59,13 @@ release, an FPDB dependency change or support for other platforms.
   provenance requirements.
 - **Tag:** if `v1.3.8` is tagged, it must point to this revision, or the
   evidence must be rerun on the tagged revision.
+
+## Hosted gate retry for bce149b3
+
+The cancelled [macOS arm64 run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53148771891)
+was retried on the same candidate SHA. The
+[14:31 UTC snapshot](release-candidate-1.3.8-bce149b3-workflows-retry.json)
+records attempt 2 as queued. CI Pipeline, CMake Build and Install Test
+(Matrix) were also queued. The workflow gate remains unpassed. The previous
+attempt and local artifact evidence remain in the earlier snapshot.
+Check the native job conclusions and artifact provenance when the run finishes.
