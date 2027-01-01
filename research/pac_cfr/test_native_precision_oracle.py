@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import random
 import shutil
-import subprocess
+import subprocess  # nosec B404: local test execution
 import tempfile
 import unittest
 
@@ -20,7 +20,7 @@ class NativePrecisionOracleTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         library = Path(cls.temp.name) / "adaptive.so"
-        subprocess.run(["cc", "-std=c99", "-O2", "-shared", "-fPIC", "-I", str(ROOT / "include"),
+        subprocess.run([shutil.which("cc"), "-std=c99", "-O2", "-shared", "-fPIC", "-I", str(ROOT / "include"),  # nosec B603: local test command
                         str(ROOT / "src/solver/domain/adaptive_precision.c"), "-lm", "-o", str(library)],
                        check=True, capture_output=True)
         cls.lib = oracle.bind(library)
@@ -33,7 +33,7 @@ class NativePrecisionOracleTests(unittest.TestCase):
         return code, result
 
     def test_selected_tiers_and_independent_bounds(self):
-        rng = random.Random(355)
+        rng = random.Random(355)  # nosec B311: deterministic test data
         tiers = set()
         cases = [([1., -1., 2., -2.], 2, 2, .01),
                  ([1., 1.00001, 2., 2.00001], 2, 2, 1e-6),
