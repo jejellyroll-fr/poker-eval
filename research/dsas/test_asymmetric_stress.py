@@ -14,6 +14,9 @@ class AsymmetricStressTests(unittest.TestCase):
                                                  return_value=(bad, 0)):
                 with self.assertRaisesRegex(ArithmeticError, "shape or value"):
                     measure(ranges, board, 1)
+            with self.subTest(reference=bad), patch("research.dsas.asymmetric_stress.direct", return_value=bad):
+                with self.assertRaisesRegex(ArithmeticError, "reference result"):
+                    measure(ranges, board, 1)
         with self.assertRaises(ValueError):
             measure(ranges, board, 0)
 
