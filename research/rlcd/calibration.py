@@ -158,7 +158,7 @@ def validate(rows):
     trajectories = set()
     for row in rows:
         split = row["split"]
-        if split not in SPLITS or row["success"] not in (0, 1):
+        if split not in SPLITS or type(row["success"]) is not int or row["success"] not in (0, 1):
             raise ValueError("invalid split or label")
         vector(row["features"])
         kinds = ("family", "game_sha256") + (("board_group_sha256",) if "board_group_sha256" in row else ())
@@ -184,9 +184,13 @@ def validate(rows):
 def metrics(labels, probabilities):
     import numpy as np
     y = np.asarray(labels, dtype=float)
-    p = np.clip(np.asarray(probabilities, dtype=float), 1e-12, 1-1e-12)
-    if len(y) == 0 or not np.isfinite(p).all():
+    p = np.asarray(probabilities, dtype=float)
+    if (y.ndim != 1 or p.ndim != 1 or not y.size or y.shape != p.shape or
+            not np.isfinite(y).all() or not np.isfinite(p).all() or
+            not np.isin(y, (0, 1)).all() or (p < 0).any() or (p > 1).any()):
         raise ValueError("invalid metric input")
+    # Clip only valid probabilities for numerical stability of log loss.
+    p = np.clip(p, 1e-12, 1-1e-12)
     bins = []
     for i in range(10):
         mask = (p >= i / 10) & (p < (i+1) / 10)
