@@ -221,6 +221,38 @@ int main(void)
         pe_mb_multi_destroy(street);
     }
     {
+        /* Independent Python showdown values are checked in
+           research/multiboard/test_street_hilo_payoff.py. */
+        pe_mb_multi_rules_t hilo={3,0,10,{60,35,60},0,PE_MB_MULTI_NL};
+        uint32_t weight=1;
+        pe_mb_multi_context_t *street=pe_mb_multi_create_street_cards(
+            &hilo,&card_cases[4].cards,&weight,1,NULL,NULL,NULL);
+        CHECK(street);
+        const pe_external_game_t *a=pe_mb_multi_game(street);
+        const void *root=a->apply_chance(a->root,0,a->user);
+        const void *state=checks(a,root,9);
+        const double check_values[3]={8,-2,-6};
+        CHECK(a->is_terminal(state,a->user));
+        for (int p=0;p<3;++p)
+            CHECK(fabs(a->terminal_value(state,p,a->user)-check_values[p])<1e-10);
+        state=a->apply_action(root,0,a->user); /* Seat 1 checks. */
+        state=a->apply_action(state,1,a->user); /* Seat 2 jams. */
+        state=a->apply_action(state,1,a->user); /* Seat 0 calls. */
+        state=a->apply_action(state,1,a->user); /* Seat 1 calls short. */
+        const double side_values[3]={41,-8,-33};
+        CHECK(a->is_terminal(state,a->user));
+        for (int p=0;p<3;++p)
+            CHECK(fabs(a->terminal_value(state,p,a->user)-side_values[p])<1e-10);
+        state=a->apply_action(root,1,a->user); /* Seat 1 jams. */
+        state=a->apply_action(state,1,a->user); /* Seat 2 calls. */
+        state=a->apply_action(state,0,a->user); /* Seat 0 folds. */
+        const double folded_values[3]={-10,25,-15};
+        CHECK(a->is_terminal(state,a->user));
+        for (int p=0;p<3;++p)
+            CHECK(fabs(a->terminal_value(state,p,a->user)-folded_values[p])<1e-10);
+        pe_mb_multi_destroy(street);
+    }
+    {
         pe_mb_multi_rules_t hu={2,0,10,{20,20},0,PE_MB_MULTI_NL};
         pe_mb_cards_t cards[2]={card_cases[0].cards,card_cases[0].cards};
         uint32_t weights[2]={1,2};
