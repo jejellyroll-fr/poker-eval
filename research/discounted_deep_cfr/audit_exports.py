@@ -77,7 +77,8 @@ def main():
     summary = json.loads((args.results / "summary.json").read_text())
     games = list(dict.fromkeys(run["game"] for run in summary["runs"]))
     keys = [(r["game"], r["variant"], r["baseline"], r["seed"]) for r in summary["runs"]]
-    expected = set(itertools.product(games, ("discounted", "predictive"), ("learned", "zero"), summary["seeds"]))
+    variants = summary.get("variants", ("discounted", "predictive"))
+    expected = set(itertools.product(games, variants, ("learned", "zero"), summary["seeds"]))
     if not expected or len(keys) != len(expected) or set(keys) != expected:
         raise ValueError("incomplete or duplicate comparison runs")
     audits = []

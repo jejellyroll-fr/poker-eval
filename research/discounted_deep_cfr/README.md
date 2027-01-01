@@ -101,6 +101,36 @@ python research/discounted_deep_cfr/compare.py --output /tmp/argmax \
 python research/discounted_deep_cfr/audit_exports.py --results /tmp/argmax
 ```
 
+### Predictive network reinitialization
+
+The paper enables reinitialization of the instantaneous advantage network.
+The optional `--reset-instant` starts each fit with a fresh network and Adam
+state after collecting trajectories using the previous prediction. The
+cumulative network remains warm-started.
+
+The [24-run snapshot](results/reset-instant-v1.json) compares this setting
+with the warm-started predictive runs in the preceding argmax experiment.
+Both use alpha 2, epsilon 0.6, four seeds and the same training budget.
+The [independent audit](results/reset-instant-audit-v1.json) checked all
+24 exports, with a maximum exploitability discrepancy of 5.21e-8.
+
+| Game | Learned baseline, warm / reset | Zero baseline, warm / reset |
+| --- | ---: | ---: |
+| Kuhn | 0.11914 / 0.12521 | 0.09129 / 0.11631 |
+| Leduc | 0.15211 / 0.16909 | 0.17149 / 0.19656 |
+| Liar's Dice | 0.52649 / 0.50165 | 0.47958 / 0.44501 |
+
+Values are median normalized exploitability. Resetting helped on this
+Liar's Dice fixture and worsened the Kuhn and Leduc medians. These short
+runs do not establish a general advantage.
+
+```sh
+python research/discounted_deep_cfr/compare.py --output /tmp/reset-instant \
+  --variants predictive --alpha 2 --epsilon 0.6 --regret-fallback argmax \
+  --reset-instant --iterations 20 --traversals 40
+python research/discounted_deep_cfr/audit_exports.py --results /tmp/reset-instant
+```
+
 ## Historical local smoke comparison, 31 December 2026
 
 The snapshot below predates the sampling-reach correction. Its exported

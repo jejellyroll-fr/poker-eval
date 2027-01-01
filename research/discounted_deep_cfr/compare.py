@@ -31,6 +31,9 @@ def main():
     parser.add_argument("--alpha", type=float, default=2.0, help="shared discount exponent for both variants")
     parser.add_argument("--epsilon", type=float, default=0.2)
     parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform")
+    parser.add_argument("--reset-instant", action="store_true")
+    parser.add_argument("--variants", nargs="+", choices=("discounted", "predictive"),
+                        default=["discounted", "predictive"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -41,7 +44,7 @@ def main():
                    "open_spiel": open_spiel_identity()}
     runner = Path(__file__).with_name("reproduce.py")
     for game_index, game in enumerate(games):
-        for variant in ("discounted", "predictive"):
+        for variant in args.variants:
             for baseline in ("learned", "zero"):
                 for seed in args.seeds:
                     folder = args.output / f"game-{game_index}-{variant}-{baseline}-{seed}"
@@ -52,6 +55,8 @@ def main():
                                "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
+                    if args.reset_instant and variant == "predictive":
+                        command.append("--reset-instant")
                     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)  # nosec B603  # nosemgrep
                     report = json.loads((folder / "report.json").read_text())
                     policy_hash = hashlib.sha256((folder / "policy.json").read_bytes()).hexdigest()
@@ -63,10 +68,11 @@ def main():
                     (args.output / "summary.json").write_text(json.dumps({
                         "iterations": args.iterations, "traversals": args.traversals,
                         "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,
-                        "regret_fallback": args.regret_fallback, "environment": environment, "runs": results},
+                        "regret_fallback": args.regret_fallback, "reset_instant": args.reset_instant,
+                        "variants": args.variants, "environment": environment, "runs": results},
                         indent=2, sort_keys=True) + "\n")
     for game in games:
-        for variant in ("discounted", "predictive"):
+        for variant in args.variants:
             for baseline in ("learned", "zero"):
                 values = [r["normalized_exploitability"] for r in results
                           if (r["game"], r["variant"], r["baseline"]) == (game, variant, baseline)]
