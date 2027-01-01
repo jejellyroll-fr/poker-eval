@@ -28,7 +28,11 @@ async function invoke(jobs, issues = [], comments = []) {
         assert.equal(args.attempt_number, 2);
         return jobs;
       }
-      if (method === 'issues') return issues;
+      if (method === 'issues') {
+        assert.equal(args.state, 'open');
+        assert.equal(args.per_page, 100);
+        return issues;
+      }
       if (method === 'comments') return comments;
       throw new Error('unexpected pagination');
     }
@@ -61,4 +65,12 @@ test('existing issue is updated once per run attempt', async () => {
     [{ body: '<!-- master-workflow-run:42:2 -->' }]), []);
   assert.deepEqual(await invoke([failed],
     [{ ...issue, body: issue.body + '<!-- master-workflow-run:42:2 -->' }]), []);
+});
+
+test('pull requests carrying the marker cannot receive reports', async () => {
+  const pr = { ...issue, number: 8, pull_request: {} };
+  const calls = await invoke([failed], [pr, issue]);
+  assert.equal(calls[0][0], 'comment');
+  assert.equal(calls[0][1].issue_number, 7);
+  assert.equal((await invoke([failed], [pr]))[0][0], 'create');
 });
