@@ -149,3 +149,20 @@ The export is suitable for independent synthetic-economics checks by
 `poker-claims-lab`. It contains no population observations or claims about
 real players. Changed upstream reach requires recomputing the weights and
 certificates.
+
+## Private-hand dependent upstream reach
+
+Run `python3 -m research.conditional_fold_plo4.joint_reach` and
+`python3 -m unittest tests.test_conditional_fold_joint_reach`.
+The joint prior retains both private hands and the ordered board. OOP check
+and IP bet probabilities are supplied per board and own hand. Each compatible
+pair is reweighted by both probabilities before computing the OOP conditional
+showdown equity. The forward evaluation independently sums the game tree over
+private pairs, including leads and checked showdowns. IP calls leads and
+raises in this fixture.
+
+The report compares replaying the reference policy with resolving pooled and
+per-board constraints under the changed reach. Unreachable rows carry zero
+mass and their action values are placeholders. Zero total facing mass
+abstains. The policies are fixed synthetic inputs and do not establish a
+joint equilibrium.
