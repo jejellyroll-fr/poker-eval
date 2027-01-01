@@ -207,11 +207,19 @@ static int test_reach_weighted_strategy_lift(void)
             goto cleanup;
     }
     present[from[0]] = 0u;
-    output[0] = -7.;
-    if (!pe_abstraction_lift_strategy(source, target, ctx, hands, weights, 2u,
-            CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
-            output, 6u, mass, 3u, counts, 3u) || fabs(output[0] + 7.) > 1e-10)
-        goto cleanup;
+    {
+        double saved_output[6], saved_mass[3];
+        uint32_t saved_counts[3];
+        for (size_t i = 0; i < 6; ++i) output[i] = -7. - (double)i;
+        for (size_t i = 0; i < 3; ++i) { mass[i] = -9. - (double)i; counts[i] = 77u + (uint32_t)i; }
+        memcpy(saved_output, output, sizeof(output)); memcpy(saved_mass, mass, sizeof(mass));
+        memcpy(saved_counts, counts, sizeof(counts));
+        if (!pe_abstraction_lift_strategy(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            memcmp(saved_output, output, sizeof(output)) || memcmp(saved_mass, mass, sizeof(mass)) ||
+            memcmp(saved_counts, counts, sizeof(counts))) goto cleanup;
+    }
     status = 0;
 cleanup:
     if (ops) { ops->destroy(source); ops->destroy(target); }
