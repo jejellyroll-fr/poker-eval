@@ -56,8 +56,15 @@ def _sha256(value: Any, label: str) -> str:
 def load_campaign(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     try:
         raw_campaign = path.read_bytes()
-        campaign = json.loads(raw_campaign.decode("utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise CampaignError(f"cannot read campaign manifest: {error}") from error
+    return parse_campaign(raw_campaign)
+
+
+def parse_campaign(raw_campaign: bytes) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    try:
+        campaign = json.loads(raw_campaign.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as error:
         raise CampaignError(f"cannot read campaign manifest: {error}") from error
     _object(campaign, {"schema", "campaign_id", "seed", "holdout_fraction", "cases"},
             "campaign")
