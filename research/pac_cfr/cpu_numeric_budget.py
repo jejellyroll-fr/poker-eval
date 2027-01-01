@@ -3,6 +3,7 @@ import argparse
 from fractions import Fraction
 import hashlib
 import json
+import math
 from pathlib import Path
 import platform
 import struct
@@ -28,7 +29,24 @@ CASES = {
 
 
 def f32(value):
-    return struct.unpack("f", struct.pack("f", value))[0]
+    try:
+        result = struct.unpack("f", struct.pack("f", value))[0]
+    except (OverflowError, struct.error) as exc:
+        raise ValueError("input cannot be represented as finite binary32") from exc
+    if not math.isfinite(result):
+        raise ValueError("input cannot be represented as finite binary32")
+    return result
+
+
+def observed_number(value):
+    """Decode a probe's hexadecimal binary64 result without accepting NaN/Inf."""
+    try:
+        result = float.fromhex(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("invalid probe number") from exc
+    if not math.isfinite(result):
+        raise ValueError("non-finite probe number")
+    return Fraction.from_float(result)
 
 
 def reduction_interval(terms, fmt, operations):
@@ -52,6 +70,10 @@ def reduction_interval(terms, fmt, operations):
 
 
 def evaluate(left, right, observed):
+    left, right = list(left), list(right)
+    if not left or len(left) != len(right) or not all(
+            math.isfinite(x) for x in (*left, *right)):
+        raise ValueError("expected equally sized nonempty finite input vectors")
     if (not observed["round_nearest"] or not observed["gradual_f32"] or
             not observed["gradual_f64"] or observed["flt_eval_method"] != 0):
         return {"status": "unsupported_arithmetic_mode", "kernels": []}
@@ -67,16 +89,24 @@ def evaluate(left, right, observed):
     sum_bound = reduction_interval(positive, F32, operations).clip_nonnegative()
     rows = []
     for kernel in observed["kernels"]:
-        dot = Fraction.from_float(float.fromhex(kernel["dot"]))
-        mass = Fraction.from_float(float.fromhex(kernel["positive_sum"]))
+        dot = observed_number(kernel["dot"])
+        mass = observed_number(kernel["positive_sum"])
+        if not isinstance(kernel["normalized"], bool):
+            raise ValueError("invalid normalization status")
+        policy = [observed_number(value) for value in kernel["policy"]]
+        if len(policy) != (len(left) if kernel["normalized"] else 0):
+            raise ValueError("policy length differs from normalization status")
+        if any(value < 0 for value in policy):
+            raise ValueError("negative policy probability")
         if not dot_bound.contains(dot) or not sum_bound.contains(mass):
             raise ValueError(f"{kernel['kernel']} observation outside reduction bound")
         if kernel["normalized"] != (mass > 0):
             raise ValueError("normalization status differs from positive mass")
+        if (sum_reference == 0) != (mass == 0):
+            raise ValueError("positive mass differs from exact zero support")
         normalization = []
         if kernel["normalized"]:
-            for weight, value in zip(positive, kernel["policy"], strict=True):
-                actual = Fraction.from_float(float.fromhex(value))
+            for weight, actual in zip(positive, policy, strict=True):
                 reference = weight / sum_reference
                 if sum_bound.low <= 0:
                     normalization.append({"status": "unverified_thin_mass"})

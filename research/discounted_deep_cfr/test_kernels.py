@@ -48,6 +48,14 @@ class DiscountedKernelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_argmax_fallback_uses_unclipped_values_and_stable_ties(self):
+        self.assertEqual(regret_match((-4, -1, -2), "argmax"), (0, 1, 0))
+        self.assertEqual(regret_match((0, 0, 0), "argmax"), (1, 0, 0))
+        self.assertEqual(regret_match((1, 3), "argmax"), (0.25, 0.75))
+        self.assertEqual(predictive_strategy((0, 0), (-3, -1), 2, 2, "argmax"), (0, 1))
+        with self.assertRaises(ValueError):
+            regret_match((0, 0), "unknown")
+
 
 if __name__ == "__main__":
     unittest.main()

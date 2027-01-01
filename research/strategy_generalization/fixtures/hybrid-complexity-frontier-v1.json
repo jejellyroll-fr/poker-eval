@@ -1,0 +1,8 @@
+{
+  "regret_cap_chips": 0.6,
+  "schema": "pe-hybrid-complexity-config/v1",
+  "sources": {
+    "historical": "fce8086aefa9e4984c66aa3012683402833c5ce388d3be64601a92dc74cc447b",
+    "registry": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417"
+  }
+}
