@@ -1,5 +1,26 @@
 # 1.3.8 candidate
 
+## Current master rehearsal at a6e54f4d
+
+The candidate `a6e54f4de9f6ffad455002d098e261120ff42d8a` was rebuilt on
+macOS ARM64 with CPython 3.13.13. The [installed evidence](release-candidate-1.3.8-a6e54f4d.json)
+records 55 cases, 1,716 subtests, zero failures or errors, and one optional
+oracle skip. The independent probe and pinned FPDB trial passed. The repaired
+wheel SHA-256 is `9fdd2e2dd169492dbbc42714e46673b97a1c998e3965bb064fbb1131ca88acd3`.
+
+The [native rehearsal](release-candidate-1.3.8-a6e54f4d-native.json) passed
+strict portability, runtime provenance, extracted `pokenum` and the injected
+copy-failure control. Its archive SHA-256 is
+`bf11ae6af9c58c8bec348d9a1f9f2575138195fff285d2014d17f32a23c83001`.
+
+The [hosted snapshot](release-candidate-1.3.8-a6e54f4d-workflows.json) collected
+all pages for each of the four required workflows at this SHA. At
+2027-01-01 15:55 UTC all four were queued, including the second macOS attempt.
+The hosted gate remains unpassed. No tag or release was created.
+
+These are local ARM64 results. Rehearse other platforms and require the hosted
+gate on the exact candidate before any publication decision.
+
 This is preparation evidence for #796. 1.3.8 ships the Badeucey ace-high fix
 (#985) and the Badugi hand-type table fix (#1101). v1.3.7 ranks the Badeucey
 Badugi half ace low. No tag or release has been published for 1.3.8.
