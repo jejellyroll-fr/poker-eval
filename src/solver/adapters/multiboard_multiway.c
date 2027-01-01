@@ -80,7 +80,7 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
             state.pending = active;
             state.last = ctx->rules.button;
             state.target = 0;
-            memcpy(state.base, state.contribution, sizeof(state.base));
+            for (int p = 0; p < n; ++p) state.base[p] = state.contribution[p];
         } else state.pending = 0;
     }
     int max_nodes = ctx->streets ? STREET_MAX_NODES : MAX_NODES;
@@ -149,8 +149,10 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
             if (prior < d) node->street_probability[d] = node->street_probability[prior];
             else {
                 uint8_t visible[4] = {255,255,255,255};
-                if (state.street >= 1) memcpy(visible, ctx->runouts[d].turn, 2);
-                if (state.street >= 2) memcpy(visible+2, ctx->runouts[d].river, 2);
+                for (int b = 0; b < 2; ++b) {
+                    if (state.street >= 1) visible[b] = ctx->runouts[d].turn[b];
+                    if (state.street >= 2) visible[b+2] = ctx->runouts[d].river[b];
+                }
                 double p = ctx->street_policy(actor, ctx->deals[d].type[actor], state.history,
                                                state.street, visible, ctx->street_policy_user);
                 if (!pe_finite_double(p) || p < 0 || p > 1) return -1;
@@ -338,7 +340,7 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
             }
         }
     }
-    if (c->streets) memcpy(initial.base, initial.contribution, sizeof(initial.base));
+    if (c->streets) for (int p = 0; p < r->players; ++p) initial.base[p] = initial.contribution[p];
     if (build(c, initial, settle, settle_user, policy, policy_user) != 0) {
         pe_mb_multi_destroy(c); return NULL;
     }
