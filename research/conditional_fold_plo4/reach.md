@@ -11,12 +11,18 @@ OOP can lead pot with the opponent calling, or check. The fixed opponent
 bets with probabilities 3/4 and 1/4 on the respective boards, and calls
 a pot raise. Showdown uses the independent Omaha ranker.
 
-The reference policy uses the supplied 1:4 board weights multiplied by
-opponent bet probability. The on-path LP also accounts for the actor's
+The joint prior normalizes the supplied board and private-hand row weights
+once across all rows. The reference policy uses the resulting 1:4 board weights
+multiplied by opponent bet probability. The on-path LP also accounts for the actor's
 flop and river choices. Its denominator is the probability of facing
 the bet from the root. The fold interval is imposed on the numerator
 and denominator together using exact rational sequence flows. A direct
 behavioral tree evaluation checks each returned witness.
+
+The v2 report corrects an earlier implementation that normalized separately
+within each hand and assigned equal board probabilities. For example, when
+the actor always reaches and checks, the facing masses are 3/20 and 1/5.
+Folding only on the first board gives a conditional fold rate of 3/7.
 
 Without a positive mass floor the maximizing LP chooses a zero-mass
 solution and the report abstains. The separate positive-mass experiment
@@ -34,7 +40,7 @@ constraints cannot be exported as fixed per-combo policies.
 Run `python3 -m research.conditional_fold_plo4.pure_reach_oracle` and
 `python3 -m unittest tests.test_conditional_fold_pure_reach`.
 
-The audit enumerates deterministic policies per private hand and combines
+The v2 audit enumerates deterministic policies per private hand and combines
 their value, facing mass and fold mass. The convex hull of these outcomes
 contains all behavioral realization plans for this one-actor perfect-recall
 fixture. A fold interval imposes linear inequalities on the two masses.

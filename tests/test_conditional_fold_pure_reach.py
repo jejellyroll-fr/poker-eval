@@ -2,10 +2,22 @@ from fractions import Fraction as F
 import unittest
 from unittest.mock import patch
 
-from research.conditional_fold_plo4.pure_reach_oracle import audit, bound
+from research.conditional_fold_plo4.pure_reach_oracle import audit, bound, outcomes
+from research.conditional_fold_plo4.reach import BOARDS, evaluate_tree
 
 
 class PureReachOracleTests(unittest.TestCase):
+    def test_pure_outcome_uses_joint_board_prior(self):
+        policy = {("root", hand): (F(1), F(0)) for hand in range(2)}
+        for board in BOARDS:
+            for hand in range(2):
+                policy["river", board, hand] = (F(0), F(1))
+                policy["facing", board, hand] = ((F(1), F(0), F(0)) if board == BOARDS[0]
+                                                else (F(0), F(1), F(0)))
+        value, mass, rate = evaluate_tree(policy)
+        self.assertEqual((mass, rate), (F(7, 20), F(3, 7)))
+        self.assertIn((value, mass, mass * rate), outcomes())
+
     def test_exact_envelope_matches_sequence_lp(self):
         for lower, upper in ((F(4, 5), None), (F(1, 2), F(4, 5)), (F(0), F(1)), (F(1), None)):
             for maximize in (True, False):
