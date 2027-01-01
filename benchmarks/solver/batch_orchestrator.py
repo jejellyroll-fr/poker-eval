@@ -109,7 +109,8 @@ def _river_reservation(entry: dict[str, Any], spec: dict[str, Any],
         raise CampaignError(f"{label}: invalid river preflight report")
     identity = spec["solver"].get("parameters", {}).get("river_estimate_hash")
     size = report.get("budgeted_host_bytes")
-    if (report.get("scope") != "synthetic river" or report.get("verdict") != "fits"
+    if (report.get("scope") != "synthetic river" or report.get("model") != "plo4"
+            or report.get("street") != "river" or report.get("verdict") != "fits"
             or report.get("traversal") != "full" or report.get("update_device") != "cpu"
             or report.get("device_bytes") != 0 or report.get("precision") != spec["conditions"]["precision"]
             or not isinstance(identity, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", identity)

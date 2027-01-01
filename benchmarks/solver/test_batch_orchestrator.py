@@ -227,7 +227,8 @@ class CampaignValidationTests(unittest.TestCase):
             fixture = BatchFixture(root)
             identity = "sha256:" + "b" * 64
             report = {
-                "scope": "synthetic river", "verdict": "fits", "traversal": "full",
+                "scope": "synthetic river", "model": "plo4", "street": "river",
+                "verdict": "fits", "traversal": "full",
                 "update_device": "cpu", "device_bytes": 0, "precision": "f64",
                 "estimate_hash": identity, "budgeted_host_bytes": 100,
             }
