@@ -66,11 +66,35 @@ def joint_boards(deck: list[str], private: list[list[str]], dead: list[str],
         yield tuple(result)
 
 
+def allocate_boards(amount: int, weights: list[int]) -> list[int]:
+    """Allocate integer chips proportionally, breaking remainder ties by board order."""
+    integer(amount, "amount", 0, 8 * 10**15)
+    if not isinstance(weights, (list, tuple)) or not 2 <= len(weights) <= 4:
+        raise ModelError("two to four board weights required")
+    weights = [integer(w, "board weight", 0, 10**15) for w in weights]
+    total = sum(weights)
+    if not total:
+        raise ModelError("positive total board weight required")
+    shares = [amount * w // total for w in weights]
+    order = sorted(range(len(weights)), key=lambda b: (-(amount * weights[b] % total), b))
+    for board in order[:amount - sum(shares)]:
+        shares[board] += 1
+    return shares
+
+
+def _board_shares(pot, board_count):
+    weights = pot.get("board_weights", [1] * board_count)
+    if not isinstance(weights, (list, tuple)) or len(weights) != board_count:
+        raise ModelError("one weight per board required")
+    return allocate_boards(pot["amount"], weights)
+
+
 def settle_pots(player_count: int, button: int, board_count: int,
                 pots: list[dict[str, Any]]) -> list[int]:
     """Split integer chips across boards, then tied winners clockwise from button.
 
-    Odd board chips go to lower board indexes. Each pot supplies its eligible
+    Board weights default to equal shares. Each pot may supply board_weights.
+    Remainder ties go to lower board indexes. Each pot supplies its eligible
     seats and one nonempty winner set per board. A sole eligible seat receives
     its uncontested pot. The caller constructs side pots from contributions.
     """
@@ -81,7 +105,8 @@ def settle_pots(player_count: int, button: int, board_count: int,
         raise ModelError("at least one pot is required")
     awards = [0] * player_count
     for pot in pots:
-        if not isinstance(pot, dict) or set(pot) != {"amount", "eligible", "winners"}:
+        if (not isinstance(pot, dict) or
+                set(pot) - {"board_weights"} != {"amount", "eligible", "winners"}):
             raise ModelError("invalid pot fields")
         amount = integer(pot["amount"], "amount", 1, 8 * 10**15)
         eligible, winners = pot["eligible"], pot["winners"]
@@ -90,13 +115,14 @@ def settle_pots(player_count: int, button: int, board_count: int,
         eligible = [integer(p, "eligible seat", 0, player_count - 1) for p in eligible]
         if len(set(eligible)) != len(eligible):
             raise ModelError("duplicate eligible seat")
+        shares = _board_shares(pot, board_count)
         for board, winning in enumerate(winners):
             if not isinstance(winning, list) or not winning:
                 raise ModelError("each board requires winners")
             winning = [integer(p, "winner", 0, player_count - 1) for p in winning]
             if len(set(winning)) != len(winning) or not set(winning).issubset(eligible):
                 raise ModelError("duplicate or ineligible winner")
-            board_share = amount // board_count + (board < amount % board_count)
+            board_share = shares[board]
             each, odd = divmod(board_share, len(winning))
             clockwise = sorted(winning, key=lambda p: (p - button - 1) % player_count)
             for index, player in enumerate(clockwise):
@@ -112,15 +138,16 @@ def settle_hilo_pots(player_count: int, button: int, board_count: int,
     follow the same clockwise odd-chip rule as high-only settlement.
     """
     if not isinstance(pots, list) or not pots or any(
-            not isinstance(p, dict) or set(p) != {"amount", "eligible", "winners", "low_winners"}
+            not isinstance(p, dict) or set(p) - {"board_weights"} != {"amount", "eligible", "winners", "low_winners"}
             for p in pots):
         raise ModelError("invalid high/low pot fields")
     # Validate high winners and all shared pot fields through the high-only port.
     settle_pots(player_count, button, board_count,
-                [{k: p[k] for k in ("amount", "eligible", "winners")} for p in pots])
+                [{k: v for k, v in p.items() if k != "low_winners"} for p in pots])
     awards = [0] * player_count
     for pot in pots:
         lows = pot["low_winners"]
+        shares = _board_shares(pot, board_count)
         if not isinstance(lows, list) or len(lows) != board_count:
             raise ModelError("invalid low board allocations")
         for board, low in enumerate(lows):
@@ -129,7 +156,7 @@ def settle_hilo_pots(player_count: int, button: int, board_count: int,
             low = [integer(p, "low winner", 0, player_count - 1) for p in low]
             if len(set(low)) != len(low) or not set(low).issubset(pot["eligible"]):
                 raise ModelError("duplicate or ineligible low winner")
-            share = pot["amount"] // board_count + (board < pot["amount"] % board_count)
+            share = shares[board]
             high_share = (share + 1) // 2 if low else share
             for amount, winners in ((high_share, pot["winners"][board]), (share - high_share, low)):
                 if not winners:

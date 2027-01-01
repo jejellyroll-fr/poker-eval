@@ -5,7 +5,7 @@ import itertools
 import json
 from pathlib import Path
 
-from settlement import ModelError, integer, joint_boards, settle_hilo_pots, settle_pots
+from settlement import ModelError, allocate_boards, integer, joint_boards, settle_hilo_pots, settle_pots
 
 RANK = {rank: value for value, rank in enumerate("23456789TJQKA", 2)}
 
@@ -56,7 +56,7 @@ def plo8_low_score(private, board):
     return min(scores) if scores else None
 
 
-def showdown(deck, private, dead, boards, contributions, folded, button, variant):
+def showdown(deck, private, dead, boards, contributions, folded, button, variant, board_weights=None):
     """Settle a fully revealed hand. Contributions include any uncalled chips."""
     if variant not in ("nlhe", "plo4", "plo4_hilo8"):
         raise ModelError("only nlhe, plo4 and plo4_hilo8 are supported")
@@ -66,6 +66,10 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
     if not isinstance(boards, list) or len(boards) != 2 or any(
             not isinstance(b, list) or len(b) != 5 for b in boards):
         raise ModelError("two complete boards required")
+    if board_weights is not None:
+        if not isinstance(board_weights, (list, tuple)) or len(board_weights) != len(boards):
+            raise ModelError("one weight per board required")
+        allocate_boards(0, board_weights)
     if any(not isinstance(p, list) or len(p) != (2 if variant == "nlhe" else 4) for p in private):
         raise ModelError("incorrect private-card count")
     # Validate all cards, including folded seats, against the common deck.
@@ -103,6 +107,8 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
             best = max(score[p] for p in eligible)
             winners.append([p for p in eligible if score[p] == best])
         pot = {"amount": amount, "eligible": eligible, "winners": winners}
+        if board_weights is not None:
+            pot["board_weights"] = list(board_weights)
         if lows is not None:
             low_winners = []
             for score in lows:

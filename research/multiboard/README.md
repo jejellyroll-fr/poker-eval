@@ -45,6 +45,22 @@ allocation arithmetic and joint deal counts, with no poker hand-strength or
 equilibrium claim. Simultaneous boards share the deck and remain distinct
 from sequential run-it-twice equity.
 
+## Weighted board allocations
+
+The Python reference accepts optional integer `board_weights` on each pot.
+Weights must be nonnegative and have positive total. Each pot is allocated
+independently using largest remainders, with board index breaking ties.
+Equal weights preserve the existing odd-chip convention. High/low splitting
+and clockwise tie allocation then apply within each board.
+
+```sh
+python3 research/multiboard/settlement.py research/multiboard/weighted-boards-v1.json
+python3 -m unittest discover -s research/multiboard -p 'test_board_allocations.py'
+```
+
+The fixed-deal showdown and replay references accept a single `board_weights`
+vector for all pots. Native solver adapters currently retain equal allocation.
+
 ## High-only showdown and restricted actions
 
 The showdown reference evaluates two complete boards for NLHE or PLO4,

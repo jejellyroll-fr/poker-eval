@@ -1,0 +1,13 @@
+{
+  "schema": "pe-multiboard-reference/v1",
+  "deck": ["2c", "3c", "4c", "5c"],
+  "private": [],
+  "dead": [],
+  "boards": [[], []],
+  "draw_counts": [1, 1],
+  "player_count": 2,
+  "button": 0,
+  "pots": [
+    {"amount": 11, "eligible": [0, 1], "winners": [[0], [1]], "board_weights": [3, 1]}
+  ]
+}
