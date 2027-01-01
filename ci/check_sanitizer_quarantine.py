@@ -9,6 +9,10 @@ def verify(selection, junit):
     if not names or len(set(names)) != len(names):
         raise ValueError("empty or duplicate sanitizer selection")
     cases = list(junit.iter("testcase"))
+    failed = [case.get("name") for case in cases
+              if case.find("failure") is not None or case.find("error") is not None]
+    if failed:
+        raise ValueError(f"sanitizer tests failed: {failed}")
     executed = [case.get("name") for case in cases
                 if case.find("skipped") is None and case.get("status", "run") == "run"]
     if len(cases) != len(names) or len(executed) != len(names) or set(executed) != set(names):
