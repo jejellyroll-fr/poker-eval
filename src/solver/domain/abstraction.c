@@ -1600,8 +1600,13 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
         {
             size_t target_offset = (size_t)target_bucket * action_count;
             size_t source_offset = (size_t)source_bucket * action_count;
-            double mean = target_strategy[target_offset + action] * (previous_weight / combined_weight)
-                + source_strategy[source_offset + action] * (weight / combined_weight);
+            double old = target_strategy[target_offset + action];
+            double incoming = source_strategy[source_offset + action];
+            /* Anchor the mean on the heavier side. Equal subnormal
+               probabilities then survive even when half-products underflow. */
+            double mean = previous_weight >= weight
+                ? old + (incoming - old) * (weight / combined_weight)
+                : incoming + (old - incoming) * (previous_weight / combined_weight);
             if (!isfinite(mean))
                 goto done;
             target_strategy[target_offset + action] = mean;

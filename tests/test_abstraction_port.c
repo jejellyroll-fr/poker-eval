@@ -220,6 +220,22 @@ static int test_reach_weighted_strategy_lift(void)
             !(fabs(mass[used] - 4.0 * tiny) <= 0.0))
             goto cleanup;
     }
+    {
+        /* Equal subnormal probabilities must survive averaging at normal reach. */
+        double tiny = nextafter(0.0, 1.0);
+        const double equal_weights[] = {1., 1.};
+        size_t used = to[0];
+        strategy[2u * from[0]] = strategy[2u * from[1]] = tiny;
+        strategy[2u * from[0] + 1u] = strategy[2u * from[1] + 1u] = 1.;
+        if (!(tiny > 0.0) ||
+            pe_abstraction_lift_strategy(source, target, ctx, hands, equal_weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            !(fabs(output[2u * used] - tiny) <= 0.0))
+            goto cleanup;
+        strategy[2u * from[0]] = .2; strategy[2u * from[0] + 1u] = .8;
+        strategy[2u * from[1]] = .8; strategy[2u * from[1] + 1u] = .2;
+    }
     present[from[0]] = 0u;
     {
         double saved_output[6], saved_mass[3];
