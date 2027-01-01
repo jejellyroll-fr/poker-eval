@@ -25,6 +25,8 @@ CASES = {
     "thin_mass": ([2.**-140, 2.**-139, -(2.**-140), 0.], [1., 1., 1., 1.]),
     "zero_positive": ([-2., -1., 0.], [1., 1., 1.]),
     "near_tie": ([1., 1. + 2.**-23, -0.5, 1.], [1., 1., 1., 1.]),
+    "update_boundaries": ([-2., -1., 0., 1., 2., 4., -4., 0.5, -0.5],
+                          [0.5, 0.5, -0.25, -1., -1.5, -2., 2., 0., 0.25]),
 }
 
 
@@ -67,6 +69,54 @@ def reduction_interval(terms, fmt, operations):
         raise ValueError("overflow cannot be excluded")
     exact = sum(terms, Fraction(0))
     return Interval(exact - error, exact + error)
+
+
+def evaluate_updates(left, right, updates):
+    """Audit the production F64 update and clipping kernels against exact inputs."""
+    expected_modes = {(weighted, clamp) for weighted in (False, True) for clamp in (False, True)}
+    seen = set()
+    rows = []
+    if not left or len(left) != len(right) or not all(math.isfinite(x) for x in (*left, *right)):
+        raise ValueError("invalid update inputs")
+    for update in updates:
+        weighted, clamp = update["weighted"], update["clamp"]
+        if type(weighted) is not bool or type(clamp) is not bool or (weighted, clamp) in seen:
+            raise ValueError("invalid or duplicate update mode")
+        seen.add((weighted, clamp))
+        regrets = list(map(observed_number, update["regrets"]))
+        averages = list(map(observed_number, update["averages"]))
+        if len(regrets) != len(left) or len(averages) != len(left):
+            raise ValueError("update result length mismatch")
+        errors, observed_pass, bound_pass = [], True, True
+        for old, delta, regret, average in zip(left, right, regrets, averages, strict=True):
+            old, delta = Fraction.from_float(old), Fraction.from_float(delta)
+            factor = Fraction(3, 4) if old >= 0 else Fraction(1, 2)
+            if weighted:
+                regret_ref = old * factor + delta
+                regret_bound = Interval.point(old * factor).rounded(F64).add(Interval.point(delta)).rounded(F64)
+                average_ref = delta + old / 4
+                average_bound = Interval.point(old / 4).rounded(F64).add(Interval.point(delta)).rounded(F64)
+            else:
+                regret_ref = old + delta
+                regret_bound = Interval.point(regret_ref).rounded(F64)
+                average_ref = delta + old
+                average_bound = Interval.point(average_ref).rounded(F64)
+            if clamp:
+                regret_ref = max(Fraction(0), regret_ref)
+                regret_bound = regret_bound.clip_nonnegative()
+            for actual, reference, bound in ((regret, regret_ref, regret_bound),
+                                             (average, average_ref, average_bound)):
+                if not bound.contains(actual):
+                    raise ValueError("update observation outside rounding bound")
+                errors.append(abs(actual - reference))
+                observed_pass &= within_tolerance(Interval.point(actual), reference,
+                                                  absolute="1e-12", relative="1e-12")
+                bound_pass &= within_tolerance(bound, reference, absolute="1e-12", relative="1e-12")
+        rows.append({"weighted": weighted, "clamp": clamp, "max_observed_error": float(max(errors)),
+                     "observed_budget_pass": observed_pass, "bound_budget_pass": bound_pass})
+    if seen != expected_modes:
+        raise ValueError("missing update mode")
+    return rows
 
 
 def evaluate(left, right, observed):
@@ -155,16 +205,22 @@ def build_and_run(compiler="cc"):
             # nosemgrep
             output = subprocess.run([str(binary)], input=data, text=True, capture_output=True, check=True)  # nosec B603
             observed = json.loads(output.stdout)
+            result = evaluate(left, right, observed)
+            if result["status"] == "evaluated":
+                for kernel, row in zip(observed["kernels"], result["kernels"], strict=True):
+                    row["updates"] = evaluate_updates(left, right, kernel["updates"])
             cases[name] = {"arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
-                           **evaluate(left, right, observed)}
+                           **result}
         # Query the explicitly selected local compiler without a shell.
         # nosemgrep
         version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]  # nosec B603  # nosemgrep
-        return {"schema": "pac-cpu-numeric-probe/v1", "platform": platform.platform(),
+        return {"schema": "pac-cpu-numeric-probe/v2", "platform": platform.platform(),
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
+                "evaluator_sha256": digest(Path(__file__)),
                 "scope": "standalone build of production CPU kernels; no GPU or solver convergence claim",
-                "budgets": {"f64_dot": ["1e-12", "1e-12"], "f32_normalization": ["1e-6", "1e-5"]},
+                "budgets": {"f64_dot": ["1e-12", "1e-12"], "f64_updates": ["1e-12", "1e-12"],
+                            "f32_normalization": ["1e-6", "1e-5"]},
                 "cases": cases}
 
 

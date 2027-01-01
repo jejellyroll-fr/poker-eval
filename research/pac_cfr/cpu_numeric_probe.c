@@ -5,6 +5,39 @@
 #include <math.h>
 #include <stdio.h>
 
+static int print_updates(pe_simd_kernel_t kernel, const double *left,
+                         const double *right, size_t count)
+{
+    double regrets[128], averages[128];
+    int emitted = 0;
+    printf(",\"updates\":[");
+    for (int weighted = 0; weighted <= 1; ++weighted) {
+        for (int clamp = 0; clamp <= 1; ++clamp) {
+            for (size_t i = 0; i < count; ++i) {
+                regrets[i] = left[i];
+                averages[i] = right[i];
+            }
+            int ok = weighted
+                ? pe_compute_simd_apply_weighted(kernel, regrets, averages, right, left,
+                                                 count, 0.75, 0.5, 0.25, clamp)
+                : pe_compute_simd_apply_uniform(kernel, regrets, averages, right, left, count, clamp);
+            if (!ok) return 1;
+            printf("%s{\"weighted\":%s,\"clamp\":%s,\"regrets\":[",
+                   emitted++ ? "," : "", weighted ? "true" : "false", clamp ? "true" : "false");
+            for (size_t i = 0; i < count; ++i) {
+                if (!isfinite(regrets[i]) || !isfinite(averages[i])) return 1;
+                printf("%s\"%a\"", i ? "," : "", regrets[i]);
+            }
+            printf("],\"averages\":[");
+            for (size_t i = 0; i < count; ++i)
+                printf("%s\"%a\"", i ? "," : "", averages[i]);
+            printf("]}");
+        }
+    }
+    printf("]}");
+    return 0;
+}
+
 int main(void)
 {
     double left[128], right[128];
@@ -42,7 +75,8 @@ int main(void)
                 printf("%s\"%a\"", i ? "," : "", (double)policy[i]);
             }
         }
-        printf("]}");
+        printf("]");
+        if (print_updates(kernel, left, right, count)) return 1;
     }
     puts("]}");
     return 0;
