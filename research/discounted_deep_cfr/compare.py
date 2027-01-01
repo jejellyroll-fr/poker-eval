@@ -34,11 +34,18 @@ def main():
     parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform")
     parser.add_argument("--reset-instant", action="store_true")
     parser.add_argument("--hidden-layers", type=int, default=2)
+    parser.add_argument("--train-steps", type=int, default=5)
+    parser.add_argument("--value-steps", type=int, default=5)
+    parser.add_argument("--average-steps", type=int, default=100)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--hidden-size", type=int, default=64)
+    parser.add_argument("--capacity", type=int, default=10000)
     parser.add_argument("--variants", nargs="+", choices=("discounted", "predictive"),
                         default=["discounted", "predictive"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     args = parser.parse_args()
-    if min(args.iterations, args.traversals, args.hidden_layers) <= 0:
+    if min(args.iterations, args.traversals, args.hidden_layers, args.train_steps, args.value_steps,
+           args.average_steps, args.batch_size, args.hidden_size, args.capacity) <= 0:
         parser.error("budgets must be positive")
     if not (math.isfinite(args.alpha) and args.alpha > 0 and 0 < args.epsilon <= 1):
         parser.error("invalid discount or exploration")
@@ -64,6 +71,9 @@ def main():
                                "--traversals", str(args.traversals), "--alpha", str(args.alpha),
                                "--epsilon", str(args.epsilon), "--regret-fallback", args.regret_fallback,
                                "--hidden-layers", str(args.hidden_layers),
+                               "--train-steps", str(args.train_steps), "--value-steps", str(args.value_steps),
+                               "--average-steps", str(args.average_steps), "--batch-size", str(args.batch_size),
+                               "--hidden-size", str(args.hidden_size), "--capacity", str(args.capacity),
                                "--seed", str(seed), "--output", str(folder)]
                     if baseline == "learned":
                         command.append("--variance-check")
@@ -82,6 +92,9 @@ def main():
                         "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,
                         "regret_fallback": args.regret_fallback, "reset_instant": args.reset_instant,
                         "hidden_layers": args.hidden_layers, "variants": args.variants,
+                        "train_steps": args.train_steps, "value_steps": args.value_steps,
+                        "average_steps": args.average_steps, "batch_size": args.batch_size,
+                        "hidden_size": args.hidden_size, "capacity": args.capacity,
                         "environment": environment, "runs": results},
                         indent=2, sort_keys=True) + "\n")
     for game in games:

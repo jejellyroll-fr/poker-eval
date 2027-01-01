@@ -48,6 +48,26 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_t
   --checkpoints 8 32 128 512 2048 8192 --repeats 1 --max-pair-visits 30000000000
 ```
 
+The tiled backend also supports CFR+ through the same simultaneous traversal
+and exact quality evaluator as the dense control. Use `--methods cfr+` alone
+or alongside the DCFR schedules. Compare only identical fixture digests,
+checkpoints and game settings. CFR+ uses regret clipping and linear average
+weights. The dense and tiled implementations are checked on small games.
+
+The CFR+ target study reached 0.01% of the pot at the 2,048 checkpoint in
+all six 512-combo cases. The fixture digest and checkpoints match the
+schedule study. The reports were collected separately. CFR+ timings use three repetitions
+per case and report the median and spread. Terminal products are counted at
+the operator boundary.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
+  --rank-library /tmp/plo-wide-rank.so \
+  --output /tmp/plo-tiled-cfr-plus.json --fixtures /tmp/plo-tiled-cfr-plus.json.gz \
+  --sizes 512 --widths 5 6 --methods cfr+ \
+  --checkpoints 8 32 128 512 2048 8192 --repeats 3 --max-pair-visits 30000000000
+```
+
 Build the rank adapter as described in
 [the dense benchmark guide](plo_wide_time_to_quality.md), then run from the
 repository root. Both output paths must be new.

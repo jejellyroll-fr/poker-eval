@@ -158,6 +158,22 @@ add_executable(pe-fgs-future pe_fgs_future.c)
 target_include_directories(pe-fgs-future PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-fgs-future PRIVATE poker_eval_modular m)
 
+add_executable(pe-multiboard-sample pe_multiboard_sample.c
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr/jsmn.c)
+target_include_directories(pe-multiboard-sample PRIVATE ${TOOLS_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
+target_link_libraries(pe-multiboard-sample PRIVATE poker_eval_modular m)
+if(BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME test_native_multiboard_sample_cli
+            COMMAND ${CMAKE_COMMAND} -E env
+                PE_MULTIBOARD_SAMPLE_BIN=$<TARGET_FILE:pe-multiboard-sample>
+                ${Python3_EXECUTABLE} -m unittest discover
+                -s ${CMAKE_SOURCE_DIR}/research/multiboard -p test_native_sample_cli.py)
+    endif()
+endif()
+
 add_executable(pe-hrc-import pe_hrc_import.c)
 target_include_directories(pe-hrc-import PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-hrc-import PRIVATE poker_eval_modular m)
@@ -299,6 +315,21 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
             target_link_directories(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARY_DIRS})
             target_link_libraries(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARIES})
         endif()
+        # Opt-in regression executable using the same parser as the native UI.
+        add_executable(pe-studio-report-test EXCLUDE_FROM_ALL
+            ../tests/test_studio_report.c pe_tree_editor_model.c
+            pe_tree_outline.c pe_analysis_model.c)
+        target_include_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,COMPILE_DEFINITIONS>)
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(pe-studio-report-test PRIVATE -Wno-error)
+        endif()
+        target_link_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_DIRECTORIES>)
+        target_link_libraries(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_LIBRARIES>)
     else()
         message(WARNING "PE_NAPPGUI_ROOT does not expose the expected NAppGUI targets; poker-eval-studio will not be built.")
     endif()
