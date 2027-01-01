@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import replace
 import json
+import math
 import platform
 import statistics
 import time
@@ -25,8 +26,13 @@ def cases(n):
 
 
 def measure(ranges, board, repeats):
+    if type(repeats) is not int or repeats < 1:
+        raise ValueError("positive repeats required")
     times = {"direct": [], "sparse": []}
     reference = direct(ranges, board, pot=3, invested=1)
+    if (not reference or any(not row for row in reference) or
+            any(not math.isfinite(float(x)) for row in reference for x in row)):
+        raise ArithmeticError("invalid reference result shape or value")
     max_error = 0.
     stats = {}
     terms = 0
@@ -38,6 +44,10 @@ def measure(ranges, board, repeats):
             else:
                 result, terms = sparse(ranges, board, pot=3, invested=1, diagnostics=stats)
             times[mode].append(time.perf_counter() - tick)
+            if (len(result) != len(reference) or
+                    any(len(a) != len(b) for a, b in zip(result, reference)) or
+                    any(not math.isfinite(float(x)) for row in result for x in row)):
+                raise ArithmeticError("invalid operator result shape or value")
             max_error = max(max_error, *(abs(float(x)-float(y)) for a, b in zip(result, reference)
                                          for x, y in zip(a, b)))
     scale = max(1., *(abs(float(x)) for row in reference for x in row))
