@@ -1,0 +1,119 @@
+{
+  "fixture_id": "weighted_plo4_heldout_ranges_v1",
+  "game": {
+    "variant": "pot-limit omaha high",
+    "players": 2,
+    "dynamics": "sequential",
+    "utility": "zero_sum",
+    "source": "Repository synthetic held-out PLO4 fixture; independent exact-two/exact-three evaluation"
+  },
+  "parameters": {
+    "numHoleCards": 4,
+    "deck": "standard_52_card"
+  },
+  "scenarios": [
+    {
+      "street": "turn",
+      "board_cards": [
+        "Ac",
+        "8d",
+        "9h",
+        "Ts"
+      ],
+      "weighted_ranges": [
+        [
+          {
+            "cards": [
+              "2d",
+              "2h",
+              "3c",
+              "4s"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "6c",
+              "7c",
+              "Qh",
+              "Kh"
+            ],
+            "weight": 0.25
+          }
+        ],
+        [
+          {
+            "cards": [
+              "2s",
+              "3h",
+              "4d",
+              "5h"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "6s",
+              "7d",
+              "Qd",
+              "Ks"
+            ],
+            "weight": 2.0
+          }
+        ]
+      ]
+    },
+    {
+      "street": "river",
+      "board_cards": [
+        "Ac",
+        "8d",
+        "9h",
+        "Ts",
+        "Jd"
+      ],
+      "weighted_ranges": [
+        [
+          {
+            "cards": [
+              "2d",
+              "2h",
+              "3c",
+              "4s"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "6c",
+              "7c",
+              "Qh",
+              "Kh"
+            ],
+            "weight": 0.25
+          }
+        ],
+        [
+          {
+            "cards": [
+              "2s",
+              "3h",
+              "4d",
+              "5h"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "6s",
+              "7d",
+              "Qd",
+              "Ks"
+            ],
+            "weight": 2.0
+          }
+        ]
+      ]
+    }
+  ]
+}
