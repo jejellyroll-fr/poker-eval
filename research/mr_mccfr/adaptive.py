@@ -57,10 +57,10 @@ class Allocator:
                 raise ValueError("correction variance overflow")
             pending[selected] += increment
         position = self.position + 1
+        squares = [a+b for a,b in zip(self.squares, pending)]
+        if any(not math.isfinite(s) for s in squares):
+            raise ValueError("correction variance overflow")
         if position == self.block:
-            squares = [a+b for a,b in zip(self.squares, pending)]
-            if any(not math.isfinite(s) for s in squares):
-                raise ValueError("correction variance overflow")
             self.squares = squares
             self.count += self.block
             self.pending = [0., 0.]
@@ -85,7 +85,8 @@ class Allocator:
         if type(count) is not int or count < 1 or (count-1) % obj.block or \
                 type(position) is not int or not 0 <= position < obj.block or \
                 len(squares) != 2 or len(pending) != 2 or \
-                any(not math.isfinite(x) or x < 0 for x in squares+pending):
+                any(not math.isfinite(x) or x < 0 for x in squares+pending) or \
+                any(not math.isfinite(a+b) for a,b in zip(squares, pending)):
             raise ValueError("invalid allocation state")
         obj.squares, obj.pending, obj.count, obj.position = squares[:], pending[:], count, position
         return obj

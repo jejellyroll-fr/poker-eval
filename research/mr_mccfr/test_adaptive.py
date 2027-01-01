@@ -58,11 +58,19 @@ class AdaptiveTests(unittest.TestCase):
     def test_block_overflow_leaves_allocator_unchanged(self):
         state = Allocator(block=2).state()
         state.update(squares=[1e308, 1.], pending=[1e308, 0.], position=1)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            Allocator.restore(state)
+        state["pending"] = [0., 0.]
         allocator = Allocator.restore(state)
+        allocator.pending = [1e308, 0.]
         before = allocator.state()
         with self.assertRaisesRegex(ValueError, "overflow"):
             allocator.sample(lambda j, l: LEVELS[j][l], 0, Draw(.999))
         self.assertEqual(allocator.state(), before)
+        allocator.block = 3
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            allocator.sample(lambda j, l: LEVELS[j][l], 0, Draw(.999))
+        self.assertEqual(allocator.state(), {**before, "block": 3})
 
     def test_validation(self):
         for kw in ({"floor": 0}, {"budget": .01}, {"costs": (1, 0)}, {"block": 0}):
