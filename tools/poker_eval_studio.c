@@ -8674,12 +8674,23 @@ static void i_on_river_preview(App *app, Event *event)
     cfg.max_nodes=PE_PLO4_RIVER_TREE_MAX_NODES;
     cfg.host_budget_bytes=budget;
     solver.execution.precision=selected_precision(app);
-    if (pe_plan_resolve(&solver,PE_CAP_ALL,&plan,NULL)==PE_VALID_ERROR ||
-        pe_river_preflight(&cfg,&plan,&report))
+    if (pe_plan_resolve(&solver,PE_CAP_ALL,&plan,NULL)==PE_VALID_ERROR)
     {
         label_text(app->river_preview_result,"Cannot resolve the selected plan.");
         return;
     }
+    if (cfg.model==PE_RIVER_PLO4)
+    {
+        pe_plo4_river_tree_t tree={0};
+        int result;
+        if (pe_plo4_river_tree_build(&cfg.betting,&tree))
+        { label_text(app->river_preview_result,"Cannot build the bounded river tree."); return; }
+        result=pe_plo4_lane_river_preflight(&tree,cfg.combos,&plan,budget,1,0,&report);
+        pe_plo4_river_tree_free(&tree);
+        if (result) { label_text(app->river_preview_result,"Cannot estimate PLO4 allocations."); return; }
+    }
+    else if (pe_river_preflight(&cfg,&plan,&report))
+    { label_text(app->river_preview_result,"Cannot estimate the river fixture."); return; }
     snprintf(summary,sizeof(summary),"%s | %s | host %llu bytes",
              report.verdict==PE_PREFLIGHT_FITS?"Fits":
              report.verdict==PE_PREFLIGHT_EXCEEDS?"Exceeds":"Indeterminate",
@@ -8688,13 +8699,17 @@ static void i_on_river_preview(App *app, Event *event)
     status(app,"BOUNDED RIVER FIXTURE PREVIEW\n%s\n"
            "Model %s | tree %s\nEstimate %s\nNodes %zu | decisions %zu | actions %llu | slots %llu\n"
            "Bytes per slot %u | storage %llu | scratch %llu\n"
+           "Lane scratch %llu | frozen profile %llu | terminal %llu bytes\n"
            "Host %llu | device %llu | checkpoint disk %llu bytes\n"
-           "Fixture pot 20, stacks 80, blinds 2. Additional allocations assumed zero.\n"
+           "Fixture pot 20, stacks 80, blinds 2. PLO4 uses cached blockers, no frozen profile.\n"
+           "NLHE additional allocations assumed zero.\n"
            "This preview does not describe the imported sampled solve.",
            summary,cfg.model==PE_RIVER_NLHE?"NLHE":"PLO4",report.tree_hash,report.estimate_hash,
            report.nodes,report.decisions,(unsigned long long)report.actions,
            (unsigned long long)report.slots,report.plan.bytes_per_slot,
            (unsigned long long)report.plan.storage_bytes,(unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)report.thread_scratch_bytes,(unsigned long long)report.locked_bytes,
+           (unsigned long long)report.terminal_bytes,
            (unsigned long long)report.host_peak_bytes,(unsigned long long)report.device_peak_bytes,
            (unsigned long long)report.checkpoint_bytes);
 }

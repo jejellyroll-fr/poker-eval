@@ -5,6 +5,10 @@
 #include <poker_eval/solver/pe_plo4_river_tree.h>
 #include <poker_eval/solver/pe_river_preflight.h>
 #include <poker_eval/solver/pe_storage.h>
+#include <poker_eval/solver/pe_batch.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
+#include <poker_eval/solver/pe_plo4_mass_index.h>
+#include <poker_eval/solver/pe_showdown.h>
 
 #include <ctype.h>
 #include <float.h>
@@ -1485,6 +1489,55 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
                       ? "estimated memory and checkpoint size fit declared budgets"
                       : "estimated memory or checkpoint size exceeds a declared budget";
     return 0;
+}
+
+int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
+    const uint32_t combos[2], const pe_execution_plan_t *plan,
+    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile,
+    pe_river_preflight_report_t *out)
+{
+    pe_river_preflight_config_t cfg = {0};
+    uint64_t actions = 0u, values, value_capacity = 64u;
+    uint64_t groups = 16u, index_capacity = 32u;
+    uint64_t depth = PE_PLO4_RIVER_TREE_MAX_DEPTH + 1u, frame, width;
+    if (!tree || !tree->nodes || !combos || !plan || !out ||
+        !tree->node_count || tree->node_count > PE_PLO4_RIVER_TREE_MAX_NODES ||
+        tree->decision_count > tree->node_count ||
+        tree->max_action_count > PE_PLO4_RIVER_TREE_MAX_ACTIONS + 2u ||
+        !combos[0] || !combos[1] || combos[0] > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
+        combos[1] > PE_PLO4_RIVER_RANGE_MAX_COMBOS) return -1;
+    width = combos[0] > combos[1] ? combos[0] : combos[1];
+    cfg.model = PE_RIVER_PLO4;
+    cfg.betting = tree->config;
+    cfg.combos[0] = combos[0]; cfg.combos[1] = combos[1];
+    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+    cfg.host_budget_bytes = host_budget_bytes;
+    /* Builder limits bound the products and capacity growth below UINT64_MAX. */
+    for (size_t i = 0u; i < tree->node_count; ++i)
+        if (!tree->nodes[i].terminal) actions += tree->nodes[i].action_count;
+    values = actions * width;
+    while (value_capacity < values) value_capacity *= 2u;
+    while (groups < tree->decision_count) groups *= 2u;
+    while (index_capacity < 2u * tree->decision_count) index_capacity *= 2u;
+    cfg.thread_scratch_bytes = 2u * value_capacity * sizeof(double) +
+        groups * sizeof(pe_update_group_t) + index_capacity * sizeof(uint32_t);
+    frame = ((uint64_t)tree->max_action_count * 2u + 1u) * width * sizeof(double) +
+        ((uint64_t)tree->max_action_count * 2u + 3u) * 2u * width * sizeof(double) +
+        (uint64_t)tree->max_action_count * 2u * sizeof(pe_value_vec_t);
+    cfg.thread_scratch_bytes += depth * (4u * frame + 65536u);
+    if (frozen_profile)
+        cfg.locked_bytes = (uint64_t)tree->decision_count * sizeof(pe_plo4_tree_profile_row_t) +
+            values * sizeof(double) + sizeof(pe_plo4_tree_profile_t);
+    cfg.terminal_bytes = width *
+        (2u * (sizeof(mask_t) + sizeof(int64_t) + sizeof(double)) + 2u * sizeof(double));
+    if (cached_blockers && width >= PE_SHOWDOWN_PLO4_MIN_OPPONENTS)
+    {
+        uint64_t index_bytes;
+        if (pe_plo4_mass_index_estimate((size_t)width, &index_bytes) ||
+            UINT64_MAX - cfg.terminal_bytes < index_bytes) return -1;
+        cfg.terminal_bytes += index_bytes;
+    }
+    return pe_river_preflight(&cfg, plan, out);
 }
 
 static int tree_state_equal(const pe_betting_state_t *state,
