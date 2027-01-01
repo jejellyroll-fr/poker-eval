@@ -1,9 +1,11 @@
 from dataclasses import replace
 from fractions import Fraction
+from itertools import permutations
 import unittest
 
 from research.runout_strategy_reports.joint_chance import (
-    JointDeal, next_card_distribution, next_card_joint_report,
+    JointDeal, OrderedJointDeal, next_card_distribution, next_card_joint_report,
+    ordered_runout_distribution, ordered_runout_joint_report,
 )
 from research.runout_strategy_reports.report import Decision, Identity, ordered_runouts
 
@@ -62,6 +64,47 @@ class JointChanceTests(unittest.TestCase):
                         [replace(deal, reach_by_card={c: 2 for c in deal.reach_by_card})], []):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 next_card_distribution(self.board, (), invalid)
+
+    def test_ordered_joint_deals_against_reduced_deck_oracle(self):
+        dead = tuple(range(13, 52))
+        deals = []
+        for pockets, weight in [(((3, 4), (5, 6)), 1), (((3, 7), (8, 9)), 3)]:
+            remaining = set(range(3, 13)) - set(pockets[0] + pockets[1])
+            reach = {(t, r): Fraction((t + 2 * r) % 4, 3) for t, r in permutations(remaining, 2)}
+            deals.append(OrderedJointDeal(pockets, weight, reach))
+        turns, rivers, reach = ordered_runout_distribution(self.board, dead, deals)
+        self.assertEqual(sum(turns.values()), 1)
+        self.assertTrue(all(sum(row.values()) == 1 for row in rivers.values()))
+        self.assertEqual(turns[3], 0)
+        for t, conditional in rivers.items():
+            for r, river_chance in conditional.items():
+                # Each deal has six remaining cards and 30 ordered outcomes.
+                mass = sum(Fraction(d.weight, 4 * 30) for d in deals if (t, r) in d.reach_by_runout)
+                exposed = sum(Fraction(d.weight, 4 * 30) * d.reach_by_runout[t, r]
+                              for d in deals if (t, r) in d.reach_by_runout)
+                self.assertEqual(turns[t] * river_chance, mass)
+                self.assertEqual(mass * reach[t, r], exposed)
+        self.assertNotEqual(reach[10, 11], reach[11, 10])
+        template = Identity("tree", "family", "gen", "nlhe", (), 0, "river", self.board,
+                            ("check", "bet:1"), "bb", "own_reach")
+        rows = [((t, r), Decision(replace(template, board=self.board + (t, r)),
+                                  (0., 1.) if t == 10 else (1., 0.), None))
+                for t, r in reach]
+        report = ordered_runout_joint_report(self.board, dead, template, rows, deals)
+        expected = sum(Fraction(d.weight, 4 * 30) * v
+                       for d in deals for v in d.reach_by_runout.values())
+        bet = sum(Fraction(d.weight, 4 * 30) * v for d in deals
+                  for (t, _), v in d.reach_by_runout.items() if t == 10)
+        self.assertAlmostEqual(report["exposure"], float(expected))
+        self.assertAlmostEqual(report["frequencies"][1], float(bet / expected))
+        self.assertFalse(report["certified"])
+        with self.assertRaises(ValueError):
+            ordered_runout_joint_report(self.board, dead, template,
+                                        [(rows[0][0], replace(rows[0][1], reach=0.5))], deals)
+        for invalid in ([deals[0], deals[0]], [replace(deals[0], reach_by_runout={})],
+                        [replace(deals[0], weight=-1)], []):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                ordered_runout_distribution(self.board, dead, invalid)
 
 
 if __name__ == "__main__":
