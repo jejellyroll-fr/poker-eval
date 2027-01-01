@@ -318,11 +318,13 @@ def release(tag="v9.9.9"):
     }
 
 
-def workflow_run(run_id, name="macOS arm64"):
+def workflow_run(run_id, name="macOS arm64", conclusion="failure", event="push", repository="owner/repo"):
     return {
         "event_name": "workflow_run",
         "ref": "refs/heads/master",
-        "event": {"workflow_run": {"id": run_id, "name": name}},
+        "event": {"workflow_run": {"id": run_id, "name": name, "conclusion": conclusion,
+                                   "event": event, "head_branch": "master",
+                                   "head_repository": {"full_name": repository}}},
     }
 
 
@@ -378,21 +380,29 @@ class Actions:
         document = self.workflows[filename]
         run = Run(filename, event, run_id, attempt)
         concurrency = document.get("concurrency")
+        context = {
+            "github": {
+                "workflow": document.get("name", filename),
+                "event_name": event["event_name"],
+                "event": event["event"],
+                "repository": "owner/repo",
+                "ref": event["ref"],
+                "run_id": run_id,
+                "run_attempt": str(attempt),
+            },
+            "inputs": event.get("inputs", {}),
+        }
+        if filename == "master-failure-report.yml":
+            # A skipped job never enters its job-level concurrency group.
+            job = document["jobs"]["report"]
+            if not truthy(evaluate(job.get("if", "true"), context)):
+                run.state = "skipped"
+                self.runs.append(run)
+                return run
+            concurrency = job.get("concurrency", concurrency)
         if concurrency is not None:
             if isinstance(concurrency, str):
                 concurrency = {"group": concurrency}
-            context = {
-                "github": {
-                    "workflow": document.get("name", filename),
-                    "event_name": event["event_name"],
-                    "event": event["event"],
-                    "ref": event["ref"],
-                    "run_id": run_id,
-                    # A string in the real context, hence the loose `==`.
-                    "run_attempt": str(attempt),
-                },
-                "inputs": event.get("inputs", {}),
-            }
             run.group = to_text(render(concurrency["group"], context)).casefold()
             cancel = truthy(render(concurrency.get("cancel-in-progress", False), context))
             alive = [
@@ -436,12 +446,13 @@ def check_names_unique(workflows):
 
 
 def check_no_job_level_concurrency(workflows):
-    """The simulation reads the workflow level only."""
+    """Only the conditional master reporter may queue at job level."""
     return [
         f"{filename}: job {job} declares its own concurrency"
         for filename, document in workflows.items()
         for job, body in document["jobs"].items()
         if "concurrency" in body
+        and (filename, job) != ("master-failure-report.yml", "report")
     ]
 
 
@@ -612,11 +623,19 @@ def check_workflow_run_consumers(workflows):
             if filename == "master-failure-report.yml":
                 # All reports share one issue. Serialize them without replacing
                 # pending reports from other runs.
-                concurrency = document.get("concurrency", {})
-                if (concurrency.get("group") != "master-failure-report" or
+                concurrency = document["jobs"]["report"].get("concurrency", {})
+                if ("concurrency" in document or concurrency.get("group") != "master-failure-report" or
                         concurrency.get("queue") != "max" or
                         concurrency.get("cancel-in-progress") is not False):
                     problems.append(f"{filename}: reports must be serialized without replacement")
+                actions = Actions(workflows)
+                events = [workflow_run(1, watched, conclusion="success"),
+                          workflow_run(2, watched, event="pull_request"),
+                          workflow_run(3, watched, repository="fork/repo"),
+                          workflow_run(4, watched), workflow_run(5, watched)]
+                states = [actions.deliver(event, only=filename)[0].state for event in events]
+                if states != ["skipped", "skipped", "skipped", "running", "pending"]:
+                    problems.append(f"{filename}: only failed master pushes may enter the report queue")
                 continue
             actions = Actions(workflows)
             actions.deliver(workflow_run(1, watched), only=filename)
@@ -714,6 +733,16 @@ class Queue(unittest.TestCase):
             actions.deliver(workflow_run(run_id, "CI Pipeline"), only="master-failure-report.yml")
         self.assertEqual([run.state for run in actions.runs],
                          ["running"] + ["pending"] * 100 + ["cancelled"])
+
+    def test_successes_do_not_fill_master_report_queue(self):
+        actions = Actions(load_workflows())
+        for run_id in range(150):
+            actions.deliver(workflow_run(run_id, "CI Pipeline", conclusion="success"),
+                            only="master-failure-report.yml")
+        for run_id in (151, 152):
+            actions.deliver(workflow_run(run_id, "CI Pipeline"), only="master-failure-report.yml")
+        self.assertEqual([run.state for run in actions.runs], ["skipped"] * 150 + ["running", "pending"])
+        self.assertTrue(all(run.group is None for run in actions.runs[:150]))
 
 
 class Rules(unittest.TestCase):

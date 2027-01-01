@@ -109,3 +109,18 @@ gains for the saved policy. It checks that the saved certificate matches
 a best recorded checkpoint. Historical checkpoints have no saved policies
 and cannot be independently replayed. Timing and the provisional speed gate
 are outside this verification.
+# Independent frozen-policy response replay
+
+`research.cd_cfr.replay_plo_certificates` checks saved policy identities and
+recomputes NashConv with `response_oracle.py`, independently of the campaign's
+closed-form response calculation. The oracle traverses the declared river
+tree backwards. It chooses one action per private hand and public history,
+using counterfactual reach that excludes the responding player's own actions.
+It then evaluates each player's best response against the frozen opponent.
+The difference between the two player-zero payoff values is NashConv.
+
+The test compares both implementations on rational policies and checks the
+backward induction against exhaustive pure strategies on a two-hand game.
+This verifies saved best policies in the synthetic fixture. Historical
+checkpoint policies and a general Omaha solver certificate remain outside its
+scope.

@@ -1,0 +1,40 @@
+{
+  "attempt": 2,
+  "jobs": [
+    {
+      "completed_at": "2026-12-31T20:45:00Z",
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318/job/164009182632",
+      "id": 164009182632,
+      "name": "Native Tests (arm64)",
+      "started_at": "2026-12-31T13:18:42Z",
+      "status": "completed",
+      "step_count": 0
+    },
+    {
+      "completed_at": "2026-12-31T21:02:05Z",
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318/job/164009183067",
+      "id": 164009183067,
+      "name": "CMake Release (arm64)",
+      "started_at": "2026-12-31T13:18:42Z",
+      "status": "completed",
+      "step_count": 0
+    },
+    {
+      "completed_at": "2026-12-31T21:07:42Z",
+      "conclusion": "cancelled",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318/job/164009183155",
+      "id": 164009183155,
+      "name": "Wheel (arm64)",
+      "started_at": "2026-12-31T13:18:42Z",
+      "status": "completed",
+      "step_count": 0
+    }
+  ],
+  "observed_at": "2026-12-31T21:22:32Z",
+  "revision": "00f07d9144101999089d35fd5131d58bd898067f",
+  "run_id": 52856698318,
+  "schema": "pe-release-job-evidence/v1",
+  "total_count": 3
+}

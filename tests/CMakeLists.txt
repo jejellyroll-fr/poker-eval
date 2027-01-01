@@ -1683,6 +1683,11 @@ add_poker_test(test_pe_compute_layout)
 set_tests_properties(test_pe_compute_layout PROPERTIES LABELS "solver;solver-v3;gpu06")
 add_poker_test(test_compute_cuda)
 set_tests_properties(test_compute_cuda PROPERTIES LABELS "solver;solver-v3;gpu03")
+if(TARGET pe-cuda-cfr-bench)
+    add_test(NAME test_cuda_cfr_bench_smoke COMMAND pe-cuda-cfr-bench --quick)
+    set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
+        LABELS "solver;solver-v3;gpu;iss239")
+endif()
 add_poker_test(test_compute_opencl)
 set_tests_properties(test_compute_opencl PROPERTIES LABELS "solver;solver-v3;gpu04")
 

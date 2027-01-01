@@ -1,5 +1,10 @@
 # Preflop strategy transfer metrics (#459)
 
+The active multiway range enumerator rejects products and normalized reaches
+that underflow normal binary64 precision. Such inputs cannot be reported as
+zero reach or as an exact conditional distribution. Structural zero action
+probabilities remain valid and produce the explicit zero-reach result.
+
 `pe_strategy_transfer_assess_v1` is an additive solver-domain contract for
 measuring a frozen first-in (RFI) policy after an explicit action mapping into
 a target decision with zero, one, or two limpers. It is independent of file

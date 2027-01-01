@@ -213,3 +213,60 @@ python3 research/multiboard/multiway_smoke.py research/multiboard/six-player-plo
 The six-player fixture reuses the showdown cards from `six-player-plo4-v1.json`.
 Both fixtures contain one supplied joint deal and report per-player deviations
 in that finite game. They do not measure a full six-player strategy space.
+## Shared-deck dealing order
+
+`pe_mb_joint_enumerate` visits ordered cards grouped by board. Use
+`pe_mb_joint_enumerate_scheduled` when the dealing order interleaves boards.
+For example, with two draws on board 0 and one on board 1, the schedule
+`{0, 1, 0}` deals to board 0, board 1, then board 0. Each board must appear
+exactly as often as its declared draw count. Invalid schedules are rejected
+before any callback or output-count write. A zero-draw schedule may be NULL.
+
+The schedule controls traversal order and placement within each board. Both
+APIs enumerate the same joint legal deals from the shared deck. Neither API
+exposes intermediate draws to a solver policy. A multi-street solver must
+model public observations and decision timing separately.
+
+## Scheduled deals in the bounded flop game
+
+`pe_mb_multi_create_scheduled` connects the scheduled enumerator to the
+native flop check/jam game for one fixed private deal. Supply the visible
+flops, dead cards, complete reduced deck and one board index per remaining
+draw. Turn and river order within a board can be combined because later
+streets are forced check-through in this game. The returned optional deal
+records retain the integer multiplicity of each distinct board assignment.
+The solver sees the corresponding weighted chance outcomes and never sees
+future cards in its information sets.
+
+Both the ordered-deal budget (at most 4,096) and the existing eight distinct
+deal limit apply. A two-board fixture with four remaining cards has 24
+ordered outcomes and six distinct assignments, each of weight four. A full
+52-card deck will generally exceed these bounds. The constructor rejects
+such requests without publishing partial outputs. It does not model betting
+or observations between the turn and river.
+
+The `test_multiboard_cards` test compares scheduled payoffs against an
+independent enumeration of those six assignments, checks grouped and
+interleaved schedules, and checks budget and invalid-schedule rejection.
+
+## Seeded joint sampling
+
+For decks too large to enumerate, `pe_mb_joint_sample_scheduled` samples
+uniformly from the remaining shared deck without replacement within a deal
+and with replacement between deals. The seed, deck order and schedule
+determine the stream. SplitMix64 and rejection of biased bounded integers
+make the stream reproducible across platforms. The visitor sees complete
+joint boards, including all blockers. Invalid inputs never invoke it.
+
+`pe_mb_multi_create_sampled` feeds the same draws into the bounded flop game.
+Identical terminal board assignments are combined using their observed
+frequencies. At most eight distinct assignments and 4,096 total samples
+are accepted. A full deck with eight samples is supported; larger samples
+usually exceed the distinct-deal limit and are rejected. The result is a
+finite empirical game, not a certificate for the full-deck game. Record the
+seed, sample count, deck and schedule with any reported result. Repeat with
+independent seeds to assess sampling sensitivity.
+
+The joint test checks deterministic replay, different seeds and all 24
+outcomes of a reduced-deck distribution. The card-game test checks full-deck
+sampling, legal cards, frequency weights and refusal above the deal limit.
