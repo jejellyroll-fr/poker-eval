@@ -804,6 +804,12 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(studio_plo4_locks PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
         LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    # Issue #796: the installed candidate evidence must name every required module.
+    add_test(NAME candidate_evidence_collector
+        COMMAND Python3::Interpreter -m unittest tests.test_collect_installed_candidate_evidence)
+    set_tests_properties(candidate_evidence_collector PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "release;candidate;issue796" TIMEOUT 60)
     if(TARGET pe-plo4-lock-solve)
         add_test(NAME studio_plo4_native
             COMMAND ${CMAKE_COMMAND} -E env
