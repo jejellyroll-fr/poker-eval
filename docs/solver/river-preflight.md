@@ -132,7 +132,8 @@ The `preflight=` line contains a JSON object in bytes. A seeded, read-only
 walk samples chance and visits all legal actions, stopping after four root
 draws, 4,096 nodes or depth 128. It reports unique observed infosets and slots
 and a two-array storage capacity estimate for that observed shape. The probe
-does not evaluate terminal payoffs or update a strategy. Its estimates omit
+does not evaluate terminal payoffs or update a strategy. `range_combos` is null
+for a complete range sampled without materialization. Its estimates omit
 scratch, adapter and process overhead, and do not predict future visits.
 
 An imported tree also reports its declared node and action counts. Those

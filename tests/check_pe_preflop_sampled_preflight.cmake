@@ -79,3 +79,25 @@ execute_process(COMMAND "${PE_SOLVE}" --game holdem --range0 AsAh --range1 KcKd
 if(result EQUAL 0 OR result EQUAL 3 OR NOT err MATCHES "resume is not supported")
     message(FATAL_ERROR "resume must be rejected: ${result} ${out} ${err}")
 endif()
+
+# Complete ranges are sampled without allocating a range object.
+foreach(mode IN ITEMS default mixed)
+    set(extra)
+    if(mode STREQUAL mixed)
+        set(extra --range0 random --range1 KcKd)
+    endif()
+    execute_process(COMMAND "${PE_SOLVE}" --game holdem --players 2 --iterations 2
+        --samples 8 --preflight-only ${extra}
+        RESULT_VARIABLE result OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    string(REGEX MATCH "preflight=([^\r\n]+)" line "${out}")
+    if(NOT result EQUAL 3 OR NOT line)
+        message(FATAL_ERROR "complete range preflight failed: ${result} ${out} ${err}")
+    endif()
+    set(json "${CMAKE_MATCH_1}")
+    string(JSON first TYPE "${json}" range_combos 0)
+    string(JSON second TYPE "${json}" range_combos 1)
+    if(NOT first STREQUAL NULL OR (mode STREQUAL default AND NOT second STREQUAL NULL)
+       OR (mode STREQUAL mixed AND NOT second STREQUAL NUMBER))
+        message(FATAL_ERROR "incorrect complete range census: ${json}")
+    endif()
+endforeach()

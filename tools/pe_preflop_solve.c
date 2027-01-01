@@ -2037,7 +2037,12 @@ static int write_sampled_preflight(const options_t *options,
         printf("null");
     printf(",\"range_combos\":[");
     for (int p = 0; p < options->players; ++p)
-        printf("%s%zu", p ? "," : "", ranges[p]->count);
+    {
+        if (p) putchar(',');
+        /* Complete ranges are sampled directly and have no materialized range. */
+        if (ranges[p]) printf("%zu", ranges[p]->count);
+        else printf("null");
+    }
     printf("],\"probe\":{\"root_draws_completed\":%zu,\"nodes_visited\":%zu,"
            "\"node_limit\":%u,\"depth_limit\":%u,\"limited\":%s,\"failed\":%s,"
            "\"observed_infosets\":%zu,\"observed_slots\":%" PRIu64 ","
