@@ -33,7 +33,7 @@ def main():
     evidence = {"candidate_sha": sha, "platform": platform.platform(),
                 "architecture": platform.machine(), "archive": archive.name,
                 "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-                "members": members, "portable_macos_dependencies": "passed",
+                "members": members, "portable_macos_dependencies": "passed", "runtime_provenance": "passed",
                 "extracted_binary": "pokenum passed"}
     output = root / f"macos-release-evidence-{platform.machine()}.json"
     output.write_text(json.dumps(evidence, indent=2) + "\n")

@@ -10,6 +10,11 @@ import tarfile
 import tempfile
 import zipfile
 
+if __package__:
+    from .macos_runtime_provenance import verify_archive as verify_macos_provenance
+else:
+    from macos_runtime_provenance import verify_archive as verify_macos_provenance
+
 ARGS = ["-h", "As", "Ah", "-", "Kc", "Kd", "--", "2c", "4d", "7h", "9s", "Jc"]
 
 
@@ -101,6 +106,8 @@ def macos_dependency_issues(output, image, binary, libdir):
 def verify(archive, runner=(), require_portable_macos=False):
     if require_portable_macos and sys.platform != "darwin":
         raise ValueError("portable macOS verification requires macOS and otool")
+    if require_portable_macos:
+        verify_macos_provenance(archive)
     name, files = read_members(archive, include_binaries=require_portable_macos)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

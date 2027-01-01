@@ -59,6 +59,8 @@ jobs:
           python3 -m pip install PyYAML==6.0.3
       - name: Test dependency relocation
         run: python3 -m unittest discover -s tests -p test_bundle_macos_release_dependencies.py -v
+      - name: Test runtime provenance validation
+        run: python3 -m unittest discover -s tests -p test_macos_runtime_provenance.py -v
       - name: Build native release candidate
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
