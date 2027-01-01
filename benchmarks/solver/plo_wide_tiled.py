@@ -13,6 +13,8 @@ from benchmarks.solver import plo_wide_hs_dcfr as hs
 from benchmarks.solver import plo_wide_time_to_quality as wide
 import numpy as np
 
+METHODS = ("cfr+", *hs.METHODS)
+
 
 class Terminal:
     """A weighted joint or showdown matrix, evaluated in row blocks."""
@@ -96,9 +98,16 @@ def _worker(pipe, library, data, count, method, checkpoints, repeats, block_rows
         owner = BlockTerminals(wide.bind_rank(library), data, count, block_rows)
         j, m = owner.operators()
         setup = time.perf_counter() - started
-        runs = [hs.solve(j, m, method, checkpoints) for _ in range(repeats)]
+        if method not in METHODS:
+            raise ValueError("unsupported tiled method")
+        runs = [(wide.solve(j, m, method, checkpoints) if method == "cfr+"
+                 else hs.solve(j, m, method, checkpoints)) for _ in range(repeats)]
         for run in runs:
-            run["terminal_matvecs_during_solve"] = run.pop("dense_matvecs_during_solve")
+            if method == "cfr+":
+                for point in run["checkpoints"]:
+                    point["terminal_matvecs"] = point.pop("dense_matvecs")
+            else:
+                run["terminal_matvecs_during_solve"] = run.pop("dense_matvecs_during_solve")
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         pipe.send((True, {"setup_seconds": setup, "legal_pairs": owner.legal_pairs,
                           "unnormalized_mass": owner.mass, "runs": runs,
@@ -134,7 +143,7 @@ def main():
     parser.add_argument("--sizes", type=int, nargs="+", default=(512, 2000))
     parser.add_argument("--widths", type=int, nargs="+", choices=(5, 6), default=(5, 6))
     parser.add_argument("--boards", nargs="+", choices=wide.BOARDS, default=wide.BOARDS)
-    parser.add_argument("--methods", nargs="+", choices=hs.METHODS, default=("dcfr",))
+    parser.add_argument("--methods", nargs="+", choices=METHODS, default=("dcfr",))
     parser.add_argument("--checkpoints", type=int, nargs="+", default=(8, 32, 128))
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--block-rows", type=int, default=128)
@@ -179,7 +188,8 @@ def main():
               "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
-              "horizon": hs.HORIZON, "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+              "schedule_horizons": {m: hs.HORIZON for m in args.methods if m.startswith("hs-dcfr-")},
+              "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
               "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
               "game": {"pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,
                        "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",
