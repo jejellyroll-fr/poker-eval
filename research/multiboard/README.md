@@ -369,3 +369,24 @@ Build the matching target and run
 The test compares exact best responses against an independent belief-tree
 recursion over multiple deals, checks that hidden runouts share information
 keys, and compares card-based check-through settlement with the flop-only port.
+
+Run the same sampled CLI with `--streets 3` to allow betting on the flop,
+turn and river of two boards. The default `--streets 1` retains the flop-only
+game. For example, from the repository root after building the CLI
+
+```sh
+build/tools/pe-multiboard-sample --fixture research/multiboard/five-player-bomb-smoke-v1.json \
+  --samples 1 --seed 123 --streets 3
+build/tools/pe-multiboard-sample --fixture research/multiboard/six-player-plo4-smoke-v1.json \
+  --samples 1 --seed 123 --streets 3
+```
+
+These commands report per-seat best responses for the sampled finite game.
+The three-street constructor has separate node and memory limits, so larger
+sample sets can be refused even within `--capacity`. A refusal emits no report.
+The three-street sampler preserves turn and river order when combining deals.
+The flop-only sampler can combine reversed suffixes because later betting is
+forced to check through.
+The CLI uses uniform legal actions and fixed private holdings. These examples
+do not certify full-deck play. Run the CLI checks with
+`PE_MULTIBOARD_SAMPLE_BIN=/absolute/path/to/pe-multiboard-sample python3 research/multiboard/test_native_sample_cli.py`.

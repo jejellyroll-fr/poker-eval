@@ -1,4 +1,4 @@
-/* Offline empirical multi-board flop game from a versioned smoke fixture. */
+/* Offline empirical multi-board game from a versioned smoke fixture. */
 #include <poker_eval/solver/pe_multiboard_cards.h>
 #include <poker_eval/solver/pe_external_best_response.h>
 #include "jsmn.h"
@@ -265,6 +265,7 @@ int main(int argc,char **argv)
     /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     const char *path=NULL;
     uint64_t samples=64,seed=123,capacity=256,budget=10000000;
+    uint64_t streets=1;
     document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};
     pe_mb_scheduled_deal_t *deals=NULL;
     pe_mb_multi_context_t *ctx=NULL;
@@ -281,10 +282,11 @@ int main(int argc,char **argv)
         else if (!strcmp(argv[i],"--seed")) { if (!number_text(argv[i+1],&seed)) goto usage; }
         else if (!strcmp(argv[i],"--capacity")) { if (!number_text(argv[i+1],&capacity)) goto usage; }
         else if (!strcmp(argv[i],"--max-br-nodes")) { if (!number_text(argv[i+1],&budget)) goto usage; }
+        else if (!strcmp(argv[i],"--streets")) { if (!number_text(argv[i+1],&streets)) goto usage; }
         else goto usage;
     }
     if (!path || !samples || samples>PE_MB_MULTI_MAX_WEIGHT || !capacity ||
-        capacity>PE_MB_MULTI_EXT_MAX_DEALS || !budget) goto usage;
+        capacity>PE_MB_MULTI_EXT_MAX_DEALS || !budget || (streets!=1 && streets!=3)) goto usage;
     if (!load(path,&doc) || !fixture(&doc,&c,&rules)) {
         fprintf(stderr,"Invalid single-deal multiway smoke fixture\n"); goto done;
     }
@@ -293,9 +295,14 @@ int main(int argc,char **argv)
         schedule[round*c.boards+b]=(uint8_t)b;
     deals=calloc((size_t)capacity,sizeof(*deals));
     if (!deals) goto done;
-    ctx=pe_mb_multi_create_sampled_extended(&rules,&c,deck,52,schedule,(size_t)(2*c.boards),
-        samples,seed,(size_t)capacity,deals,NULL,&count,NULL,NULL);
-    if (!ctx) { fprintf(stderr,"Cannot construct sampled game within capacity\n"); goto done; }
+    if (streets==3) {
+        if (c.boards!=2) { fprintf(stderr,"Three streets require two boards\n"); goto done; }
+        ctx=pe_mb_multi_create_sampled_streets(&rules,&c,deck,52,schedule,(size_t)(2*c.boards),
+            samples,seed,(size_t)capacity,deals,NULL,&count,NULL,NULL);
+    } else
+        ctx=pe_mb_multi_create_sampled_extended(&rules,&c,deck,52,schedule,(size_t)(2*c.boards),
+            samples,seed,(size_t)capacity,deals,NULL,&count,NULL,NULL);
+    if (!ctx) { fprintf(stderr,"Cannot construct sampled game within limits\n"); goto done; }
     game=pe_mb_multi_game(ctx);
     config=pe_external_br_config_default();
     config.max_br_nodes=budget; config.max_br_time_ms=0;
@@ -303,13 +310,14 @@ int main(int argc,char **argv)
         if (pe_external_best_response_exact(game,(uint8_t)p,&config,&results[p])!=PE_BR_OK) {
             fprintf(stderr,"Exact empirical best response exceeded budget or failed\n"); goto done;
         }
-    printf("{\"schema\":\"pe-multiboard-sampled-report/v1\",\"scope\":\"empirical flop check/jam game\","
+    printf("{\"schema\":\"pe-multiboard-sampled-report/v1\",\"scope\":\"%s\","
            "\"seed\":%" PRIu64 ",\"samples\":%" PRIu64 ",\"distinct_deals\":%zu,\"footprint_bytes\":%zu,",
+           streets==3?"empirical three-street check/jam game":"empirical flop check/jam game",
            seed,samples,count,game->footprint_bytes(game->user));
-    printf("\"max_br_nodes\":%" PRIu64 ",\"variant\":\"%s\",\"policy\":\"uniform legal actions\","
+    printf("\"max_br_nodes\":%" PRIu64 ",\"streets\":%" PRIu64 ",\"variant\":\"%s\",\"policy\":\"uniform legal actions\","
            "\"chance_model\":\"seeded shared-deck samples\",\"limit\":\"%s\","
            "\"button\":%d,\"ante\":%" PRId64 ",\"stacks\":[",
-           budget,c.variant==PE_MB_CARDS_NLHE?"nlhe":"plo4",
+           budget,streets,c.variant==PE_MB_CARDS_NLHE?"nlhe":"plo4",
            rules.limit==PE_MB_MULTI_PL?"pl":"nl",rules.button,rules.ante);
     for (int p=0;p<c.players;++p) {
         if (p) putchar(',');
@@ -354,6 +362,6 @@ done:
     return status;
 usage:
     fprintf(stderr,"Usage: pe-multiboard-sample --fixture FILE [--samples 1..4096] [--seed N] "
-                   "[--capacity 1..256] [--max-br-nodes N]\n");
+                   "[--capacity 1..256] [--max-br-nodes N] [--streets 1|3]\n");
     return 2;
 }

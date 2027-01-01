@@ -59,6 +59,30 @@ class NativeSampleCliTests(unittest.TestCase):
             bad.write_text(json.dumps(fixture))
             self.assertNotEqual(self.run_cli(bad).returncode, 0)
 
+    def test_three_street_samples(self):
+        for name in ("five-player-bomb-smoke-v1.json", "six-player-plo4-smoke-v1.json"):
+            with self.subTest(fixture=name):
+                path = HERE / name
+                args = ("--samples", "1", "--seed", "123", "--streets", "3")
+                run = self.run_cli(path, *args)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(run.stdout, self.run_cli(path, *args).stdout)
+                report = json.loads(run.stdout)
+                self.assertEqual(report["streets"], 3)
+                self.assertEqual(report["scope"], "empirical three-street check/jam game")
+                self.assertEqual(sum(d["weight"] for d in report["deals"]), 1)
+                if name == "five-player-bomb-smoke-v1.json":
+                    # The seeded draw has 7s before 5c. Sorting the suffix
+                    # would incorrectly expose 5c as the turn.
+                    self.assertEqual(report["deals"][0]["boards"], ["2c3d4h7s5c", "KcKh4sJsTh"])
+                self.assertAlmostEqual(sum(p["policy_ev"] for p in report["players"]), 0)
+                for player in report["players"]:
+                    self.assertGreaterEqual(player["br_gap"], -1e-10)
+                refused = self.run_cli(path, *args, "--max-br-nodes", "1")
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertEqual(refused.stdout, "")
+        self.assertNotEqual(self.run_cli(HERE / name, "--streets", "2").returncode, 0)
+
     def test_strict_json_and_equivalent_escaped_strings(self):
         source = (HERE / "five-player-bomb-smoke-v1.json").read_text()
         original = json.loads(source)
