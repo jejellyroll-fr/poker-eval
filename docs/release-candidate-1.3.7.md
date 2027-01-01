@@ -390,3 +390,16 @@ FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
 This evidence applies to the local repaired wheel and loaded extension only.
 Hosted platform gates, native archive checks and the release decision remain
 outstanding. No tag or release was published.
+
+## Native archive rehearsal for 128280f1
+
+The [local native evidence](release-candidate-1.3.7-128280f1-native.json)
+records both macOS ARM64 profiles. The release-profile archive passed the
+notice check and ran the extracted `pokenum` on this host. Injecting a
+binary copy failure made the packaging command fail. Strict portability
+failed on Homebrew dependencies, including `libomp`.
+
+An experimental build with OpenMP, zstd and the SDL trainer GUI disabled
+passed the strict portability and notice checks and ran the extracted binary.
+That profile changes the available features. Choosing a distribution profile
+and validating the other platforms remain open decisions.
