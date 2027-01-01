@@ -1,0 +1,44 @@
+{
+  "schema": "future-game-horizons/v1",
+  "units": {"stacks": "chips", "blinds": "chips", "prizes": "currency", "bounties": "currency"},
+  "scenarios": [
+    {
+      "id": "heads-up-fixed",
+      "stacks": [15, 25],
+      "payouts": [100, 0],
+      "bounties": [20, 30],
+      "mode": "fixed",
+      "policy": "relative",
+      "weights": [3, 1],
+      "button": 0,
+      "small_blinds": [1, 2, 4, 8],
+      "big_blinds": [2, 4, 8, 16],
+      "antes": [0, 0, 1, 1]
+    },
+    {
+      "id": "three-player-progressive",
+      "stacks": [15, 25, 60],
+      "payouts": [100, 60, 0],
+      "bounties": [10, 20, 30],
+      "mode": "progressive",
+      "cash_fraction": 0.5,
+      "policy": "relative",
+      "weights": [3, 2, 1],
+      "button": 1,
+      "small_blinds": [1, 2, 4, 8],
+      "big_blinds": [2, 4, 8, 16],
+      "antes": [0, 1, 1, 2]
+    },
+    {
+      "id": "satellite-stack-policy",
+      "stacks": [20, 35, 45],
+      "payouts": [50, 50, 0],
+      "mode": "none",
+      "policy": "stack",
+      "button": 2,
+      "small_blinds": [1, 2, 4, 8],
+      "big_blinds": [2, 4, 8, 16],
+      "antes": [0, 0, 1, 1]
+    }
+  ]
+}
