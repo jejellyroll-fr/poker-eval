@@ -4,7 +4,7 @@
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed %d: %s\n", __LINE__, #x); return 1; } } while (0)
 typedef struct { int calls, cancel, bad; } visit_t;
-typedef struct { unsigned counts[64]; int calls, bad; } sample_t;
+typedef struct { unsigned counts[64]; uint8_t sequence[24000]; int calls, bad; } sample_t;
 
 static int visit_sample(const pe_mb_joint_boards_t *b, void *user)
 {
@@ -16,7 +16,10 @@ static int visit_sample(const pe_mb_joint_boards_t *b, void *user)
         s->bad=1;
         return 1;
     }
-    ++s->counts[(a-5)*16+(c-5)*4+d-5];
+    if (s->calls >= (int)sizeof(s->sequence)) { s->bad=1; return 1; }
+    int id=(a-5)*16+(c-5)*4+d-5;
+    s->sequence[s->calls]=(uint8_t)id;
+    ++s->counts[id];
     ++s->calls;
     return 0;
 }
@@ -85,6 +88,7 @@ int main(void)
             CHECK(count==24000 && first.calls==24000 && !first.bad);
             CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,24000,123,visit_sample,&repeat,&count)==0);
             CHECK(!memcmp(&first,&repeat,sizeof(first)));
+            CHECK(!memcmp(first.sequence,repeat.sequence,24000));
             CHECK(pe_mb_joint_sample_scheduled(&c,schedule,3,24000,456,visit_sample,&different,&count)==0);
             CHECK(memcmp(first.counts,different.counts,sizeof(first.counts)));
             for (int a=0;a<4;++a) for (int b=0;b<4;++b) for (int d=0;d<4;++d) {

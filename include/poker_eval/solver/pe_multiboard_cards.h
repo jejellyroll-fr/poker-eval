@@ -56,7 +56,9 @@ pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *r
    independently with replacement across deals, without replacement within
    a deal. The same eight distinct-deal and 4,096 total-weight limits apply.
    Returned weights are sample frequencies, not exact probabilities.
-   Outputs are unchanged on failure. */
+   deals_out and derived are optional arrays, each with capacity
+   PE_MB_MULTI_MAX_DEALS. count_out is required and receives the distinct
+   deal count on success. Outputs are unchanged on failure. */
 pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
     const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
