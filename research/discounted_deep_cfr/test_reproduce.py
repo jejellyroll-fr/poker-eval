@@ -13,6 +13,16 @@ from research.discounted_deep_cfr.traversal import index_histories
 
 
 class DiscountedRunnerTests(unittest.TestCase):
+    def test_configurable_hidden_depth(self):
+        import torch
+        from research.discounted_deep_cfr.reproduce import mlp
+
+        model = mlp(3, 8, 2, zero=True, hidden_layers=3)
+        self.assertEqual(sum(isinstance(layer, torch.nn.Linear) for layer in model), 4)
+        self.assertEqual(tuple(model(torch.ones(1, 3)).shape), (1, 2))
+        with self.assertRaises(ValueError):
+            mlp(3, 8, 2, hidden_layers=0)
+
     def test_instant_reset_uses_fresh_optimizer_and_parameters(self):
         import torch
         from research.discounted_deep_cfr.reproduce import fresh_instant_network
@@ -49,12 +59,13 @@ class DiscountedRunnerTests(unittest.TestCase):
                     if baseline == "learned":
                         command.append("--variance-check")
                     if variant == "predictive":
-                        command.extend(["--regret-fallback", "argmax", "--reset-instant"])
+                        command.extend(["--regret-fallback", "argmax", "--reset-instant", "--hidden-layers", "3"])
                     subprocess.run(command, check=True, capture_output=True, text=True)  # nosec B603  # nosemgrep
                     report = json.loads((output / "report.json").read_text())
                     self.assertEqual(report["config"]["regret_fallback"],
                                      "argmax" if variant == "predictive" else "uniform")
                     self.assertEqual(report["config"]["reset_instant"], variant == "predictive")
+                    self.assertEqual(report["config"]["hidden_layers"], 3 if variant == "predictive" else 2)
                     self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])
                     self.assertEqual(report["variance_reduction"], baseline == "learned")
