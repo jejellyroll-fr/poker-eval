@@ -291,7 +291,7 @@ def build_history(entries: list[dict[str, Any]], baseline_commit: str) -> dict[s
     }
 
 
-def publish_history(document, output_path):
+def publish_history(output_path, document):
     """Publish a complete file exclusively, including against late symlinks."""
     fd, temporary = tempfile.mkstemp(prefix=".history-", dir=output_path.parent)
     try:
@@ -352,7 +352,7 @@ def main() -> int:
         return 1
     output_path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        publish_history(document, output_path)
+        publish_history(output_path, document)
     except (OSError, ValueError) as error:
         print(f"cannot publish history without overwriting evidence: {error}", file=sys.stderr)
         return 1

@@ -180,15 +180,15 @@ class HistoryComparisonTests(unittest.TestCase):
         target = self.root / "missing.json"
         output.symlink_to(target)
         with self.assertRaises(FileExistsError):
-            publish_history({"ok": True}, output)
+            publish_history(output, {"ok": True})
         self.assertFalse(target.exists())
         output.unlink()
         with patch("history.json.dump", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
-                publish_history({"ok": True}, output)
+                publish_history(output, {"ok": True})
         self.assertFalse(output.exists())
         self.assertEqual(list(self.root.glob(".history-*")), [])
-        publish_history({"ok": True}, output)
+        publish_history(output, {"ok": True})
         self.assertEqual(json.loads(output.read_text()), {"ok": True})
 
     def test_deterministic_replicates_pair_without_fabricated_seeds(self) -> None:
