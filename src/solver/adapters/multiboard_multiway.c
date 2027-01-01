@@ -32,6 +32,7 @@ struct pe_mb_multi_context {
     uint16_t outcomes[PE_MB_MULTI_MAX_WEIGHT];
     int nodes, tree_capacity, terminals;
     int streets;
+    unsigned restrictions;
     size_t allocated;
     pe_mb_multi_runout_t runouts[PE_MB_MULTI_EXT_MAX_DEALS];
     uint8_t observation[PE_MB_MULTI_EXT_MAX_DEALS][3];
@@ -130,6 +131,11 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
     for (int p = 0; p < n; ++p) pot += state.contribution[p];
     node->actor = actor;
     node->actions = 2;
+    if (state.target && (ctx->restrictions & PE_MB_RESTRICT_FOLD_OR_ALLIN)) {
+        int64_t owed = state.target - (state.contribution[actor] -
+            (ctx->streets ? state.base[actor] : ctx->rules.ante));
+        if (remaining > owed) node->actions = 1;
+    }
     if (!state.target && ((ctx->rules.limit == PE_MB_MULTI_PL && remaining > pot) ||
         (ctx->rules.limit == PE_MB_MULTI_FL && remaining > ctx->rules.fixed_raise)))
         node->actions = 1;
@@ -290,9 +296,10 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
     void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user,
     const pe_mb_multi_runout_t *runouts, pe_mb_multi_street_policy_fn street_policy,
-    void *street_user)
+    void *street_user, unsigned restrictions)
 {
-    if (!r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
+    if ((restrictions & ~PE_MB_RESTRICT_FOLD_OR_ALLIN) ||
+        !r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         r->players < (runouts ? 2 : 3) || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
         r->button >= r->players || r->ante <= 0 || r->ante > MAX_CHIPS ||
         r->limit < PE_MB_MULTI_NL || r->limit > PE_MB_MULTI_FL ||
@@ -315,6 +322,7 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     if (!c) return NULL;
     c->rules = *r; c->count = count; c->outcome_count = total;
     c->streets = runouts != NULL;
+    c->restrictions = restrictions;
     c->street_policy = street_policy;
     c->street_policy_user = street_user;
     for (size_t d = 0; d < count; ++d) {
@@ -372,7 +380,7 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
     void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    return create(r, deals, count, settle, settle_user, policy, policy_user, NULL, NULL, NULL);
+    return create(r, deals, count, settle, settle_user, policy, policy_user, NULL, NULL, NULL, 0u);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_streets(const pe_mb_multi_rules_t *r,
@@ -381,7 +389,18 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets(const pe_mb_multi_rules_t *r,
     pe_mb_multi_street_policy_fn policy, void *policy_user)
 {
     if (!runouts) return NULL;
-    return create(r, deals, count, settle, settle_user, NULL, NULL, runouts, policy, policy_user);
+    return create(r, deals, count, settle, settle_user, NULL, NULL, runouts, policy, policy_user, 0u);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_runout_t *runouts, size_t count,
+    pe_mb_multi_settle_fn settle, void *settle_user,
+    pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions)
+{
+    if (!runouts) return NULL;
+    return create(rules, deals, count, settle, settle_user, NULL, NULL,
+                  runouts, policy, policy_user, restrictions);
 }
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
 void pe_mb_multi_destroy(pe_mb_multi_context_t *c)
@@ -430,6 +449,16 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules
     const pe_mb_multi_ranks_t *ranks, size_t count, int hilo,
     pe_mb_multi_street_policy_fn policy, void *policy_user)
 {
+    return pe_mb_multi_create_streets_ranked_restricted(rules, deals, runouts, ranks,
+        count, hilo, policy, policy_user, 0u);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
+    size_t count, int hilo, pe_mb_multi_street_policy_fn policy,
+    void *policy_user, unsigned restrictions)
+{
     if (!rules || !deals || !runouts || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         rules->players < 2 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
         (hilo != 0 && hilo != 1)) return NULL;
@@ -439,8 +468,8 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules
             if ((ranks[d].low_qualified[b] & ~seats) || (!hilo && ranks[d].low_qualified[b]))
                 return NULL;
     ranked_settlement_t settlement = {rules, ranks, 2, hilo};
-    return pe_mb_multi_create_streets(rules, deals, runouts, count, settle_ranked,
-                                       &settlement, policy, policy_user);
+    return pe_mb_multi_create_streets_restricted(rules, deals, runouts, count, settle_ranked,
+                                       &settlement, policy, policy_user, restrictions);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_ranked(const pe_mb_multi_rules_t *rules,

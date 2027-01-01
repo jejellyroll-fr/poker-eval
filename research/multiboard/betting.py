@@ -23,15 +23,18 @@ class BettingState:
     pending: tuple[int, ...]
     target: int
     status: str
+    fold_or_allin: bool = False
 
 
 def _order(button, seats, n):
     return tuple(sorted(seats, key=lambda p: (p - button - 1) % n))
 
 
-def start_betting(stacks, button, ante, limit, fixed_raise=None):
+def start_betting(stacks, button, ante, limit, fixed_raise=None, fold_or_allin=False):
     """Initialize a bomb pot. Street 0 is the flop, 1 the turn, 2 the river."""
     initial = bomb_pot_start(stacks, button, ante)
+    if type(fold_or_allin) is not bool:
+        raise ModelError("invalid fold-or-all-in restriction")
     if limit not in ("nl", "pl", "fl"):
         raise ModelError("invalid betting limit")
     if limit == "fl":
@@ -42,7 +45,7 @@ def start_betting(stacks, button, ante, limit, fixed_raise=None):
     pending = tuple(initial["action_order"])
     return BettingState(button, limit, fixed_raise, 0, tuple(initial["remaining"]),
                         tuple(initial["contributions"]), (0,) * n, (), pending, 0,
-                        "betting" if pending else "runout")
+                        "betting" if pending else "runout", fold_or_allin)
 
 
 def actions(state):
@@ -52,6 +55,8 @@ def actions(state):
     actor = state.pending[0]
     owed = state.target - state.street_paid[actor]
     if owed > 0:
+        if state.fold_or_allin and state.remaining[actor] > owed:
+            return ("fold",)
         return ("fold", "call")
     options = legal_actions(stack=state.remaining[actor], to_call=0,
                             pot=sum(state.contributions), limit=state.limit,

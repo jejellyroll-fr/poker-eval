@@ -40,6 +40,12 @@ pe_mb_multi_context_t *pe_mb_multi_create_street_cards(const pe_mb_multi_rules_t
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy, void *policy_user);
 
+/* Card-validated three-street game with optional response restrictions. */
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy,
+    void *policy_user, unsigned restrictions);
+
 typedef struct {
     pe_mb_cards_t cards;
     uint32_t weight;

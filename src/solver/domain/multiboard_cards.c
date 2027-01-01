@@ -81,7 +81,8 @@ static uint64_t card_set(const uint8_t *cards, int count)
 static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user,
-    int streets, pe_mb_multi_street_policy_fn street_policy, void *street_user)
+    int streets, pe_mb_multi_street_policy_fn street_policy, void *street_user,
+    unsigned restrictions)
 {
     pe_mb_multi_ranks_t *ranks=NULL;
     pe_mb_multi_deal_t *deals=NULL;
@@ -124,8 +125,8 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
         }
     }
     if (streets)
-        ctx = pe_mb_multi_create_streets_ranked(rules, deals, runouts, ranks, count,
-            cards[0].variant == PE_MB_CARDS_PLO4_HILO8, street_policy, street_user);
+        ctx = pe_mb_multi_create_streets_ranked_restricted(rules, deals, runouts, ranks, count,
+            cards[0].variant == PE_MB_CARDS_PLO4_HILO8, street_policy, street_user, restrictions);
     else
         ctx = pe_mb_multi_create_ranked(rules, deals, ranks, count,
             cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, policy, policy_user);
@@ -140,14 +141,24 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    return create_cards(rules, cards, weights, count, derived, policy, policy_user, 0, NULL, NULL);
+    return create_cards(rules, cards, weights, count, derived, policy, policy_user, 0, NULL, NULL, 0u);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_street_cards(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy, void *policy_user)
 {
-    return create_cards(rules, cards, weights, count, derived, NULL, NULL, 1, policy, policy_user);
+    return pe_mb_multi_create_street_cards_restricted(rules, cards, weights, count, derived,
+                                                       policy, policy_user, 0u);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy,
+    void *policy_user, unsigned restrictions)
+{
+    return create_cards(rules, cards, weights, count, derived, NULL, NULL, 1,
+                        policy, policy_user, restrictions);
 }
 
 typedef struct {

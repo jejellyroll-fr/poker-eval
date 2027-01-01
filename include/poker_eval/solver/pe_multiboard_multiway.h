@@ -18,6 +18,7 @@ extern "C" {
 #define PE_MB_MULTI_MAX_NODES 1024
 #define PE_MB_MULTI_STREET_MAX_NODES 16384
 #define PE_MB_MULTI_STREET_MAX_BYTES ((size_t)256 * 1024 * 1024)
+#define PE_MB_RESTRICT_FOLD_OR_ALLIN 1u
 
 typedef enum { PE_MB_MULTI_NL, PE_MB_MULTI_PL, PE_MB_MULTI_FL } pe_mb_multi_limit_t;
 typedef struct {
@@ -64,6 +65,15 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets(const pe_mb_multi_rules_t *rul
     size_t count, pe_mb_multi_settle_fn settle, void *settle_user,
     pe_mb_multi_street_policy_fn policy, void *policy_user);
 
+/* With PE_MB_RESTRICT_FOLD_OR_ALLIN, a player facing a wager may call only
+   when the call exhausts their stack. Otherwise folding is forced. Opening
+   actions remain check or a legal all-in. Unknown flags are rejected. */
+pe_mb_multi_context_t *pe_mb_multi_create_streets_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_runout_t *runouts, size_t count,
+    pe_mb_multi_settle_fn settle, void *settle_user,
+    pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions);
+
 /* Builds a bounded immutable public betting tree. Callbacks are used only
    during creation. Private types and joint weights are caller supplied. */
 pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *rules,
@@ -83,6 +93,12 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules
     const pe_mb_multi_deal_t *deals, const pe_mb_multi_runout_t *runouts,
     const pe_mb_multi_ranks_t *ranks, size_t count, int hilo,
     pe_mb_multi_street_policy_fn policy, void *policy_user);
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
+    size_t count, int hilo, pe_mb_multi_street_policy_fn policy,
+    void *policy_user, unsigned restrictions);
 
 /* Settle each terminal using native integer side pots. ranks has one entry per
    deal and is only read during creation. Boards must be 2..4. */
