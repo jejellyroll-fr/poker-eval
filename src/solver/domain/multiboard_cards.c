@@ -198,8 +198,10 @@ pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *r
     pe_mb_multi_context_t *ctx = pe_mb_multi_create_cards(rules, cards, weights,
         collection.count, local_derived, policy, policy_user);
     if (!ctx) return NULL;
-    if (deals_out) memcpy(deals_out, collection.deals, collection.count * sizeof(*deals_out));
-    if (derived) memcpy(derived, local_derived, collection.count * sizeof(*derived));
+    for (size_t d = 0; d < collection.count; ++d) {
+        if (deals_out) deals_out[d] = collection.deals[d];
+        if (derived) derived[d] = local_derived[d];
+    }
     *count_out = collection.count;
     if (ordered_count) *ordered_count = total;
     return ctx;
