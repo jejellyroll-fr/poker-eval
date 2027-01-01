@@ -2,10 +2,12 @@
 import copy
 from fractions import Fraction as F
 import itertools
+import json
+from pathlib import Path
 import unittest
 
 from benchmarks.solver.plo4_multiway_flop_eligibility import (
-    Game, compare_traces, decode_policy, demo, encode_policy, replay_traces, target_bracket)
+    Game, compare_traces, decode_policy, demo, encode_policy, replay_traces, summarize, target_bracket)
 
 
 class MultiwayFlopTests(unittest.TestCase):
@@ -75,6 +77,26 @@ class MultiwayFlopTests(unittest.TestCase):
         self.assertFalse(rows["partial"]["eligible"])
         self.assertEqual(report["summary"]["volatile"]["seeds"], [11, 23, 37])
         self.assertIsNone(report["summary"]["partial"]["final_nash_conv_median_bb"])
+
+    def test_summary_does_not_hide_censored_or_ineligible_seeds(self):
+        hit = {"method": "test", "eligible": True, "checkpoints": [{"nash_conv_bb": F(1)}],
+               "target": {"censored": False, "upper_seconds": 2}}
+        rows = [{**hit, "seed": seed} for seed in (11, 23, 37)]
+        self.assertEqual(summarize(rows)["test"]["crossing_seconds_median"], 2)
+        rows[0] = {**rows[0], "target": {"censored": True, "upper_seconds": None}}
+        summary = summarize(rows)["test"]
+        self.assertEqual(summary["crossing_status"], "censored_runs")
+        self.assertEqual(summary["observed_crossings"], 2)
+        self.assertIsNone(summary["crossing_seconds_median"])
+        rows[0] = {"method": "test", "seed": 11, "eligible": False}
+        self.assertEqual(summarize(rows)["test"]["crossing_status"], "ineligible_runs")
+        self.assertIsNone(summarize(rows[1:])["test"]["crossing_seconds_range"])
+
+    def test_recorded_control_summary_matches_current_rules(self):
+        path = Path(__file__).with_name("fixtures") / "plo4_multiway_flop_eligibility_v1.json"
+        recorded = json.loads(path.read_text())
+        current = json.loads(json.dumps(demo()["summary"], default=str))
+        self.assertEqual(recorded["summary"], current)
 
     def test_external_trace_replay_recomputes_quality(self):
         document = {"schema": "pe-plo4-multiway-flop-traces/v1", "timing_source": "test fixture",

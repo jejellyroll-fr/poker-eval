@@ -46,6 +46,10 @@ mismatched game identities. Time-to-target uses the first observed
 checkpoint and its preceding checkpoint. It does not interpolate.
 Incomplete evidence cannot produce a target time. Fewer than three
 eligible seeds are flagged in the summary.
+Aggregate crossing times are reported only when every supplied seed is
+eligible and reaches the target, with at least three seeds. Otherwise the
+summary records the reason and the number of observed crossings. Individual
+brackets remain available for censored and incomplete campaigns.
 
 The evaluator is exact for this restricted game. Supplied wall times and
 environment descriptions are caller-reported. A full PLO4 flop solver or
