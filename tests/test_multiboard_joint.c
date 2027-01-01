@@ -18,6 +18,19 @@ static int visit(const pe_mb_joint_boards_t *b, void *user)
         }
     return v->cancel && v->calls == v->cancel;
 }
+static int visit_interleaved(const pe_mb_joint_boards_t *b, void *user)
+{
+    visit_t *v = user;
+    int index = v->calls++, expected = 0;
+    for (int a = 5; a <= 8; ++a) for (int c = 5; c <= 8; ++c)
+        for (int d = 5; d <= 8; ++d) {
+            if (a == c || a == d || c == d) continue;
+            if (expected++ == index && (b->board_count != 2 || b->count[0] != 3 || b->count[1] != 2 ||
+                b->cards[0][0] != 3 || b->cards[0][1] != a || b->cards[0][2] != d ||
+                b->cards[1][0] != 4 || b->cards[1][1] != c)) v->bad = 1;
+        }
+    return 0;
+}
 int main(void)
 {
     pe_mb_joint_config_t c = {0}, bad;
@@ -32,6 +45,25 @@ int main(void)
     CHECK(pe_mb_joint_enumerate(&c, 24, visit, &v, &count) == PE_MB_JOINT_OK);
     CHECK(count == 24 && v.calls == 24 && !v.bad);
     CHECK(pe_mb_joint_enumerate(&c, 24, NULL, NULL, &count) == PE_MB_JOINT_OK && count == 24);
+    {
+        const uint8_t schedule[] = {0, 1, 0}, duplicate[] = {0, 1, 1}, invalid[] = {0, 2, 0};
+        visit_t interleaved = {0};
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, schedule, 3, 24, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_OK);
+        CHECK(count == 24 && interleaved.calls == 24 && !interleaved.bad);
+        interleaved.calls = 0; count = 999;
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, schedule, 2, 24, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_INVALID);
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, NULL, 3, 24, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_INVALID);
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, duplicate, 3, 24, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_INVALID);
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, invalid, 3, 24, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_INVALID);
+        CHECK(pe_mb_joint_enumerate_scheduled(&c, schedule, 3, 23, visit_interleaved,
+              &interleaved, &count) == PE_MB_JOINT_BUDGET);
+        CHECK(!interleaved.calls && count == 999);
+    }
     v.calls = 0; count = 999;
     CHECK(pe_mb_joint_enumerate(&c, 23, visit, &v, &count) == PE_MB_JOINT_BUDGET);
     CHECK(!v.calls && count == 999);
@@ -50,5 +82,6 @@ int main(void)
     CHECK(pe_mb_joint_enumerate(&bad, 24, NULL, NULL, &count) == PE_MB_JOINT_INVALID);
     bad = c; bad.draw_count[0] = bad.draw_count[1] = 0;
     CHECK(pe_mb_joint_enumerate(&bad, 1, NULL, NULL, &count) == PE_MB_JOINT_OK && count == 1);
+    CHECK(pe_mb_joint_enumerate_scheduled(&bad, NULL, 0, 1, NULL, NULL, &count) == PE_MB_JOINT_OK && count == 1);
     return 0;
 }

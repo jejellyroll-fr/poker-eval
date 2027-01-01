@@ -147,3 +147,48 @@ Deep CFR (3 iterations) yielded exploitabilities 4.929788 and 4.476787
 respectively. Both matched the independent LP within 1e-6. Budgets differ and
 the fixture is tiny, so these values cannot rank the methods or establish
 held-out generalization. The stock Docker image lacks ACPC support.
+
+## Held-out neural transfer
+
+`evaluate_neural_transfer.py` restores a frozen NFSP or Single Deep CFR
+checkpoint, checks its source export, and evaluates it on a different board
+without further training. The two synthetic river fixtures retain the training
+hands or use entirely different hands. Betting rules and observation dimensions
+must match. Each target exports a complete policy and records exact best
+responses, network forward time, policy export time and memory. The source
+report supplies training cost, samples and checkpoint size. The native ACPC
+build described in `research/nfsp/README.md` is required.
+
+From the repository root, with the research Python environment activated, use
+an empty output directory per run. Set `PYTHONPATH` to the ACPC module directory.
+
+```sh
+f=research/sequence_form/fixtures
+for seed in 1 2 3; do
+  python research/nfsp/reproduce.py --fixture "$f/weighted_nlhe_river_v1.json" \
+    --episodes 3000 --batch-size 8 --learn-every 8 --hidden-size 16 \
+    --buffer-capacity 10000 --seed "$seed" --output "/tmp/nfsp-train-$seed"
+  python research/strategy_interop/evaluate_neural_transfer.py \
+    --artifact "/tmp/nfsp-train-$seed" --source-fixture "$f/weighted_nlhe_river_v1.json" \
+    --target-fixture "$f/weighted_nlhe_river_heldout_board_v1.json" \
+    --target-fixture "$f/weighted_nlhe_river_heldout_ranges_v1.json" \
+    --output "/tmp/nfsp-transfer-$seed"
+done
+python research/strategy_interop/summarize_neural_transfer.py \
+  --summary /tmp/nfsp-transfer-1/summary.json --summary /tmp/nfsp-transfer-2/summary.json \
+  --summary /tmp/nfsp-transfer-3/summary.json --output /tmp/nfsp-summary.json
+```
+
+For Single Deep CFR, substitute `research/sd_cfr/reproduce.py` with
+`--iterations 30 --traversals 10 --train-steps 2 --batch-size 8 --hidden-size 16
+--memory-capacity 10000`, and use separate output directories. Both sets of
+three-seed results are in `results/heldout_nlhe_*_v1.json`. The independent
+sequence-form LP agreed with OpenSpiel best responses on all 12 target exports
+to within 1e-6. Reported standard deviations describe training-seed variation
+on these fixtures. They do not quantify uncertainty over real boards.
+
+The production decision for both methods is **no-go**. The fixtures have very
+small ranges, the budgets differ, and only one held-out board is represented.
+The results establish the evaluation path. Scaling requires broader board and
+range splits, comparable compute budgets and tractable PLO validation. CPU
+memory was dominated in part by OpenSpiel's native chance-outcome enumeration.

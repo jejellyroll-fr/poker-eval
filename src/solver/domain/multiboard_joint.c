@@ -32,8 +32,9 @@ static int draw(draw_ctx_t *ctx, unsigned depth, uint64_t used)
     return 0;
 }
 
-int pe_mb_joint_enumerate(const pe_mb_joint_config_t *c, uint64_t max_deals,
-                          pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+static int enumerate(const pe_mb_joint_config_t *c, const uint8_t *schedule,
+                     size_t schedule_count, int scheduled, uint64_t max_deals,
+                     pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
 {
     uint64_t deck = 0, used = 0, count = 1;
     draw_ctx_t ctx = {0};
@@ -63,6 +64,19 @@ int pe_mb_joint_enumerate(const pe_mb_joint_config_t *c, uint64_t max_deals,
             ctx.slot[ctx.slots++] = (uint8_t)(prefix + s);
         }
     }
+    if (scheduled) {
+        uint8_t next[PE_MB_JOINT_BOARDS];
+        if (schedule_count != ctx.slots || (schedule_count && !schedule))
+            return PE_MB_JOINT_INVALID;
+        for (size_t i = 0; i < sizeof(next); ++i) next[i] = c->prefix_count[i];
+        for (size_t i = 0; i < schedule_count; ++i) {
+            unsigned board = schedule[i];
+            if (board >= c->board_count || next[board] >= ctx.boards.count[board])
+                return PE_MB_JOINT_INVALID;
+            ctx.board[i] = (uint8_t)board;
+            ctx.slot[i] = next[board]++;
+        }
+    }
     if (used & ~deck) return PE_MB_JOINT_INVALID;
     for (unsigned i = 0; i < c->deck_count; ++i)
         if (!(used & (UINT64_C(1) << c->deck[i]))) ctx.remaining[ctx.remaining_count++] = c->deck[i];
@@ -79,4 +93,17 @@ int pe_mb_joint_enumerate(const pe_mb_joint_config_t *c, uint64_t max_deals,
     }
     *out_count = count;
     return PE_MB_JOINT_OK;
+}
+
+int pe_mb_joint_enumerate(const pe_mb_joint_config_t *config, uint64_t max_deals,
+                          pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+{
+    return enumerate(config, NULL, 0, 0, max_deals, visit, user, out_count);
+}
+
+int pe_mb_joint_enumerate_scheduled(const pe_mb_joint_config_t *config,
+    const uint8_t *schedule, size_t schedule_count, uint64_t max_deals,
+    pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+{
+    return enumerate(config, schedule, schedule_count, 1, max_deals, visit, user, out_count);
 }

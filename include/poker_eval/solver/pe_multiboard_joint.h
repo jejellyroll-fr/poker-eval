@@ -1,6 +1,7 @@
 /* Ordered simultaneous board draws from one shared standard deck. */
 #ifndef POKER_EVAL_SOLVER_PE_MULTIBOARD_JOINT_H
 #define POKER_EVAL_SOLVER_PE_MULTIBOARD_JOINT_H
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -33,6 +34,14 @@ enum { PE_MB_JOINT_OK = 0, PE_MB_JOINT_INVALID = -1,
    is written only on success. A nonzero visitor return cancels traversal. */
 int pe_mb_joint_enumerate(const pe_mb_joint_config_t *config, uint64_t max_deals,
                           pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count);
+/* Schedule contains one board index per draw, in dealing order. Each board
+   must occur exactly draw_count[board] times. Cards append to that board in
+   order. The schedule changes traversal order, not the set of joint deals.
+   A NULL schedule is valid only when schedule_count is zero. Invalid schedules
+   are rejected before invoking the visitor or writing out_count. */
+int pe_mb_joint_enumerate_scheduled(const pe_mb_joint_config_t *config,
+    const uint8_t *schedule, size_t schedule_count, uint64_t max_deals,
+    pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count);
 #ifdef __cplusplus
 }
 #endif

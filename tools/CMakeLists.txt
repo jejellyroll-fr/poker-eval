@@ -95,6 +95,10 @@ if(TARGET poker_metal_regret)
     target_link_libraries(pe-metal-cfr-bench PRIVATE poker_eval_modular m)
 endif()
 
+add_executable(pe-cuda-cfr-bench pe_cuda_cfr_bench.c)
+target_include_directories(pe-cuda-cfr-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-cuda-cfr-bench PRIVATE poker_eval_modular m)
+
 add_executable(pe-omaha-turn-bench pe_omaha_turn_bench.c)
 target_include_directories(pe-omaha-turn-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 # --threads fans the candidate rivers out over pthreads. glibc and macOS keep

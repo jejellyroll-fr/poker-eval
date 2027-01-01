@@ -63,6 +63,31 @@ places represent satellite qualification value in the same currency units.
 The model does not infer a seat's eligibility or the value of a ticket. It
 does not solve for equilibrium or model discretionary future decisions.
 
+## State-dependent future policies
+
+`pe_future_evaluate_policy` accepts a deterministic winner-weight callback.
+It receives a snapshot of the hand index, button, active seats, stacks, bounty
+balances and blind schedule. Return nonnegative weights in absolute seat order,
+with zero for inactive seats and at least one positive active weight. The
+config's `winner_weight` is ignored. The same callback is used by exact and
+seeded Monte Carlo evaluation. Invalid weights or callback failure reject the
+whole evaluation without changing the result. Callbacks must depend only on
+the snapshot and immutable user data for reproducibility.
+
+This changes the winner distribution of the matched-blind policy. It does not
+model betting decisions. The policy interface supports fixed and progressive
+bounties. Conditional mystery distributions remain available through the
+separate mystery entry point.
+
+For example, use weights proportional to the current stacks with
+
+```sh
+tools/pe-fgs-future --policy stack --stacks 15,15 --payouts 100,0 \
+  --hands 2 --small-blinds 5,10 --big-blinds 10,20
+```
+
+The default `--policy relative` uses the supplied `--weights` as before.
+
 ## Reproducible runs
 
 After building the `pe-fgs-future` target, run the following commands from the
