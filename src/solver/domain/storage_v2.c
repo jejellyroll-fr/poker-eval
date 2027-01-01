@@ -66,6 +66,8 @@ struct pe_storage_t
     float **adaptive_float_values[PE_VALUES_COUNT];
     double **adaptive_double_values[PE_VALUES_COUNT];
     double adaptive_error_budget;
+    uint64_t adaptive_commits[3]; /* fixed16, f32, f64 */
+    uint64_t adaptive_f64_fallbacks;
     pe_precision_mode_t precision;
     pe_storage_policy_t tier;
     size_t fixed16_rescales;
@@ -913,6 +915,15 @@ static int pe_low_precision_commit_one(pe_storage_t *s,
             free(new_double);
             return -1;
         }
+        {
+            unsigned tier = block->precision == PE_PREC_FIXED16 ? 0u :
+                            block->precision == PE_PREC_F32 ? 1u : 2u;
+            if (s->adaptive_commits[tier] < UINT64_MAX)
+                ++s->adaptive_commits[tier];
+            if (prior_precision != PE_PREC_F64 && block->precision == PE_PREC_F64 &&
+                s->adaptive_f64_fallbacks < UINT64_MAX)
+                ++s->adaptive_f64_fallbacks;
+        }
         if (new_float)
             s->adaptive_float_values[which][id] = new_float;
         if (new_double)
@@ -1218,6 +1229,23 @@ size_t pe_storage_bytes(const pe_storage_t *s)
 
     pe_storage_memory_report(s, &report);
     return report.storage_bytes;
+}
+
+int pe_storage_adaptive_usage(const pe_storage_t *s,
+                              pe_storage_adaptive_usage_t *out)
+{
+    if (!s || !out || s->precision != PE_PREC_ADAPTIVE)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->fixed16_commits = s->adaptive_commits[0];
+    out->f32_commits = s->adaptive_commits[1];
+    out->f64_commits = s->adaptive_commits[2];
+    out->f64_fallbacks = s->adaptive_f64_fallbacks;
+    for (int i = 0; i < PE_VALUES_COUNT; ++i)
+        if (s->adaptive_blocks[i])
+            out->controller_bytes +=
+                s->meta_capacity * sizeof(pe_adaptive_precision_block_t);
+    return 0;
 }
 
 /* Issue #235 (phase 1): attribute every byte the storage holds to the

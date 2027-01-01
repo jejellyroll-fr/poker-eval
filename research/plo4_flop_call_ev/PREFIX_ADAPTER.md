@@ -3,8 +3,12 @@
 This offline example connects a synthetic decision prefix to the existing
 issue #659 evaluator. It is a proposed consumer-neutral contract for
 [FPDB #1282](https://github.com/jejellyroll-fr/fpdb-3/issues/1282).
-The pinned files are generated here. Interoperability with FPDB remains
-unverified until its actual synthetic export is available and compared.
+The adapter also accepts the pinned synthetic export from
+[FPDB #2031](https://github.com/jejellyroll-fr/fpdb-3/pull/2031), merged at
+`ac0f13ddcd6bd008ab1e522f4774df8dd1ed3b4b`. Its original bytes and
+manifest are in `tests/fixtures/closing_plo4_fpdb_1282`. The projected
+prefix matches FPDB's projection at
+`fe2a1887d0786b7cd20489313eeb75aed36e6be1` from PR #2083.
 
 ## Replay
 
@@ -81,5 +85,32 @@ The folded examples use the two #659 joint distributions with identical
 card marginals. Their independently enumerated EVs are -29/333 BB and
 338/1665 BB. The separate three-live control is -12028/1665 BB. Tests also
 change the actor's eventual response and future disclosures without changing
-the prefix or result. These are synthetic checks only. The actual FPDB
-export, its pinned digest and producer agreement remain outstanding.
+the prefix or result. The FPDB synthetic export is verified against the
+producer manifest. The prefix digest is
+`926d6cdfdef1915094aae853d82f0abba99239d4b853ee8b82c7524ac6223b65`.
+
+## Replay the FPDB synthetic export
+
+```sh
+python3 -m research.plo4_flop_call_ev.fpdb_prefix \
+  --export tests/fixtures/closing_plo4_fpdb_1282/export.json \
+  --decision-id 2a1e0810761f26d0eee5e23c0d0a5a65655c4c48f0d86ae80d14a57e0df3a66c \
+  --output /tmp/closing-prefix-fpdb.json
+python3 -m research.plo4_flop_call_ev.prefix_adapter \
+  --prefix /tmp/closing-prefix-fpdb.json \
+  --model tests/fixtures/closing_plo4_fpdb_1282/strong.json \
+  --evaluator /tmp/poker-prefix-build/tools/pe-plo4-flop-call-ev \
+  --output-dir /tmp/closing-prefix-fpdb-result
+```
+
+The separately supplied synthetic strong and weak opponent models give
+−52109/6660 BB and 9959/111 BB respectively with zero rake. These are
+conditional model results. The producer does not supply opponent holdings
+or a model. The two original #659 scenarios above retain their own hero
+cards, rake and EVs. The adapter checks the action sequence, blind amounts,
+seat contributions, pending responses and call price before evaluation.
+
+```sh
+PE_PLO4_FLOP_CALL_EV=/tmp/poker-prefix-build/tools/pe-plo4-flop-call-ev \
+  python3 -m unittest discover -s tests -p test_fpdb_closing_prefix.py -v
+```

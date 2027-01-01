@@ -66,6 +66,10 @@ typedef struct cfr_metrics_buffer_t cfr_metrics_buffer_t;
 typedef double (*pe_utility_fn)(const int32_t *final_stacks, int num_players,
                                 int player_id, void *user_data);
 
+/* State-keyed utilities support settlements that share final stacks. */
+typedef double (*pe_cfr_terminal_utility_fn)(uint64_t state_key, int num_players,
+                                             int player_id, void *user_data);
+
 /* Optional value estimate used instead of aborting when a depth-limited solve
  * reaches a non-terminal leaf. The callback fills one utility per player.
  * This is the integration contract for a neural/value-network evaluator; CFR
@@ -259,6 +263,9 @@ struct cfr_game_t {
      * legacy positional initializers. */
     uint64_t (*get_infoset_key_with_user)(const void *state, void *user_data);
     void *infoset_user_data;
+
+    /* Accessed only after pe_cfr_set_terminal_utility_function installs it. */
+    pe_cfr_terminal_utility_fn terminal_utility_fn;
 };
 
 /* CFR configuration */
@@ -675,6 +682,12 @@ double cfr_solve(
  */
 int pe_cfr_set_utility_function(cfr_game_t* game,
                                 pe_cfr_utility_config_t utility_config);
+
+/* Install a state-keyed terminal utility. Missing/invalid states return NaN.
+ * A subsequent legacy utility configuration replaces this callback. */
+int pe_cfr_set_terminal_utility_function(cfr_game_t *game,
+                                         pe_cfr_terminal_utility_fn fn,
+                                         void *user_data);
 
 /* Chance-outcome weight (FEAT-14, #150): returns the weight of outcome index
  * `outcome` at `state_key`, or 1.0 when the game provides no get_chance_weight

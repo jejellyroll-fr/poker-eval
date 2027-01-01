@@ -5,12 +5,14 @@
 
 #include "../solver/domain/finite_double.h"
 
-int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
+int pe_bounty_apply_with_rule(const pe_bounty_input_t *input,
+                             pe_bounty_self_rule_t self_rule, pe_bounty_result_t *result)
 {
     pe_bounty_result_t next;
     double before = 0.0, after = 0.0, fraction;
     int n;
-    if (!input || !result || input->num_players < 2 || input->num_players > ICM_MAX_PLAYERS)
+    if (!input || !result || input->num_players < 2 || input->num_players > ICM_MAX_PLAYERS ||
+        (self_rule != PE_BOUNTY_SELF_REJECT && self_rule != PE_BOUNTY_SELF_CASH))
         return -1;
     n = input->num_players;
     if (input->mode == PE_BOUNTY_FIXED) {
@@ -46,8 +48,9 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
         for (int recipient = 0; recipient < n; ++recipient) {
             double share = input->knockout_share[victim][recipient];
             if (!pe_finite_double(share) || share < 0.0 || share > 1.0 ||
-                (share > 0.0 && (!next.eliminated[victim] || victim == recipient ||
-                                  input->stacks_after[recipient] <= 0.0)))
+                (share > 0.0 && (!next.eliminated[victim] ||
+                    (victim == recipient ? self_rule != PE_BOUNTY_SELF_CASH :
+                     input->stacks_after[recipient] <= 0.0))))
                 return -1;
             sum += share;
         }
@@ -55,8 +58,12 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
             return -1;
         for (int recipient = 0; recipient < n; ++recipient) {
             double reward = input->bounty_before[victim] * input->knockout_share[victim][recipient];
-            next.cash_reward[recipient] += reward * fraction;
-            next.bounty_after[recipient] += reward * (1.0 - fraction);
+            if (victim == recipient && self_rule == PE_BOUNTY_SELF_CASH)
+                next.cash_reward[recipient] += reward;
+            else {
+                next.cash_reward[recipient] += reward * fraction;
+                next.bounty_after[recipient] += reward * (1.0 - fraction);
+            }
             if (!pe_finite_double(next.cash_reward[recipient]) ||
                 !pe_finite_double(next.bounty_after[recipient]))
                 return -1;
@@ -64,6 +71,11 @@ int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
     }
     *result = next;
     return 0;
+}
+
+int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result)
+{
+    return pe_bounty_apply_with_rule(input, PE_BOUNTY_SELF_REJECT, result);
 }
 
 int pe_bounty_mystery_moments(const pe_bounty_outcome_t *outcomes, size_t count,

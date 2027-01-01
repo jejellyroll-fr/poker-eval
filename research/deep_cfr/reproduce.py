@@ -32,7 +32,9 @@ class _LegalActionNormalizedPolicy:
         legal = state.legal_actions(player)
         if not legal:
             return {}
-        raw = self._policy.action_probabilities(state, player)
+        if player != state.current_player():
+            raise ValueError("Deep CFR policy is available for the current player")
+        raw = self._policy.action_probabilities(state)
         weights = [float(raw.get(action, 0.0)) for action in legal]
         if any(not math.isfinite(weight) or weight < 0.0 for weight in weights):
             raise ValueError("Deep CFR returned an invalid legal-action probability")

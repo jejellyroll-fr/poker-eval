@@ -28,8 +28,11 @@ For example, a 30-unit bounty split equally between two survivors in a
 progressive event with a 50% cash fraction pays each 7.5 units immediately and
 adds 7.5 units to each survivor's bounty. Fixed mode requires a cash fraction
 of one and pays the full amount immediately. These are explicit supported
-rules. Events with self-bounties or eliminated recipients need a different
-settlement model and are rejected by this API.
+rules. The default API rejects self-bounties and eliminated recipients.
+For a tournament that pays a self-attributed share to the eliminated player,
+`pe_bounty_apply_with_rule` accepts `PE_BOUNTY_SELF_CASH`. That share is paid
+entirely in cash even in progressive mode, leaving no balance for the eliminated
+player. Shares attributed to other eliminated players remain invalid.
 
 `pe_bounty_mystery_moments` takes the distribution conditional on one eligible
 knockout and returns its mean and variance. It does not infer eligibility,
@@ -76,3 +79,22 @@ bound recursive work.
 
 Satellite qualification rejects more than 21 paid seats unless every player qualifies.
 Conditional rows for the same event must agree on eligibility.
+
+### State-keyed settlements
+
+When two terminal states have identical stacks but different bounty
+attribution, create a snapshot with
+`pe_cfr_tournament_context_create_indexed` and install it with
+`pe_cfr_set_tournament_indexed_utility`. Supply one unique stable CFR
+terminal state key per settlement. The game must preserve that key through
+the solve and policy evaluation. The snapshot copies the settlements and
+their keys. Keep it alive until the game no longer uses the utility.
+
+The indexed lookup never falls back to stacks. Missing keys yield non-finite
+utility and cause the solve or evaluation to fail. The stack-indexed API
+continues to reject duplicate stacks. Indexed snapshots cannot be installed
+with the stack-indexed setter. The generic state-keyed callback is installed
+through `pe_cfr_set_terminal_utility_function`; a subsequent legacy utility
+setter replaces it. Do not copy its internal utility configuration between
+games. The snapshot still values only the declared immediate bounty cash
+and static prize EV.

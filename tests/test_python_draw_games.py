@@ -230,6 +230,12 @@ COMPLETE_DEALS = {
 }
 for _game in FIVE_CARD_DRAW:
     COMPLETE_DEALS[_game] = ([HI_LOSER, HI_WINNER], [])
+for _game, _size in (("omaha5", 5), ("omaha6", 6), ("omaha85", 5), ("omaha86", 6)):
+    COMPLETE_DEALS[_game] = (
+        [["As", "Ks", "Qs", "Js", "4d", "5d"][:_size],
+         ["Qd", "Qc", "2c", "3d", "6c", "7c"][:_size]],
+        ["2h", "7d", "9c", "Ts", "3h"],
+    )
 
 
 class TestEveryNameIsRouted(unittest.TestCase):

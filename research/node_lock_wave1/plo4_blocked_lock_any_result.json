@@ -1,0 +1,390 @@
+{
+  "converged": true,
+  "fixture_sha256": "37f74fb50200637108c4a1468e1fc719279d47a0363b137dff94d75a7ab2687f",
+  "gap_tolerance_bb": 0.02,
+  "iterations": {
+    "A": 300,
+    "B": 300
+  },
+  "modes": {
+    "A": {
+      "admissible_oop_gain_bb": 0.010304720413558677,
+      "gap_bb": 0.019431521357526016,
+      "root_oop_ev_bb": 5.008233666780039,
+      "street_decisions": [
+        {
+          "action_frequency": {
+            "bet_pot": 0.9997810890001343,
+            "call": 9.23203786454313e-06,
+            "check": 0.00020942329889779996,
+            "fold": 2.556631033816094e-07
+          },
+          "decision_mass": 1.0000094877910133,
+          "mean_conditional_ev_bb": 5.008216173151303,
+          "player": 0,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 9.487790985248677e-06,
+            "call": 0.000489742397580838,
+            "check": 0.00019993749487702284,
+            "fold": 0.9993008323165569
+          },
+          "decision_mass": 1.000000000000034,
+          "mean_conditional_ev_bb": -5.008233666779906,
+          "player": 1,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.32150073689446823,
+            "call": 0.16005794457355604,
+            "check": 0.464795213266168,
+            "fold": 0.05364610526580778
+          },
+          "decision_mass": 0.0008888663584891685,
+          "mean_conditional_ev_bb": 21.789016867459026,
+          "player": 0,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.2717857730766971,
+            "call": 0.18761848331069383,
+            "check": 0.3193341648693312,
+            "fold": 0.2212615787432796
+          },
+          "decision_mass": 0.0006989120179140641,
+          "mean_conditional_ev_bb": -16.784349423572614,
+          "player": 1,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.2545925887658962,
+            "call": 0.19886728267547882,
+            "check": 0.44865256305320766,
+            "fold": 0.09788756550545095
+          },
+          "decision_mass": 0.0007061329134674183,
+          "mean_conditional_ev_bb": 26.931592096875242,
+          "player": 0,
+          "street": 2
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.421982070457358,
+            "call": 0.14864212737109103,
+            "check": 0.21599371890028685,
+            "fold": 0.21338208327125616
+          },
+          "decision_mass": 0.000496583444293121,
+          "mean_conditional_ev_bb": -22.1639514279125,
+          "player": 1,
+          "street": 2
+        }
+      ],
+      "target_path_probability": 3.8002274573837318e-06,
+      "unrestricted_gain_bb": [
+        0.010304720413558677,
+        0.00912680094396734
+      ]
+    },
+    "B": {
+      "admissible_oop_gain_bb": 0.002937574991490166,
+      "gap_bb": 0.012034089925938574,
+      "root_oop_ev_bb": 5.008158386520073,
+      "street_decisions": [
+        {
+          "action_frequency": {
+            "bet_pot": 0.9997787668150961,
+            "call": 3.859148574541767e-06,
+            "check": 0.00021727268289415706,
+            "fold": 1.0135343534999388e-07
+          },
+          "decision_mass": 1.0000039605177236,
+          "mean_conditional_ev_bb": 5.008150612068456,
+          "player": 0,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 3.9605176955303095e-06,
+            "call": 0.000483203203976794,
+            "check": 0.0002133130257109336,
+            "fold": 0.9992995232526166
+          },
+          "decision_mass": 1.0,
+          "mean_conditional_ev_bb": -5.008158386520081,
+          "player": 1,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.32258339254982477,
+            "call": 0.15991692672730892,
+            "check": 0.4651467185462306,
+            "fold": 0.052352962176635744
+          },
+          "decision_mass": 0.0008891057783381969,
+          "mean_conditional_ev_bb": 21.7405724336914,
+          "player": 0,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.26947033123555914,
+            "call": 0.18279902521239516,
+            "check": 0.3210196246441543,
+            "fold": 0.2267110189078928
+          },
+          "decision_mass": 0.0007003753935464932,
+          "mean_conditional_ev_bb": -16.650038156299043,
+          "player": 1,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.2605332732365467,
+            "call": 0.19778643496079812,
+            "check": 0.44004436951529047,
+            "fold": 0.1016359222873597
+          },
+          "decision_mass": 0.0007066237069011253,
+          "mean_conditional_ev_bb": 26.781620371487374,
+          "player": 0,
+          "street": 2
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.42739639181220207,
+            "call": 0.1458598458629874,
+            "check": 0.2007210376261993,
+            "fold": 0.22602272469849077
+          },
+          "decision_mass": 0.0004950432085626395,
+          "mean_conditional_ev_bb": -22.051772456804333,
+          "player": 1,
+          "street": 2
+        }
+      ],
+      "target_path_probability": 7.470371391907248e-06,
+      "unrestricted_gain_bb": [
+        0.15982036178836712,
+        0.009096514934448408
+      ]
+    },
+    "C": {
+      "admissible_oop_gain_bb": 8.881784197001252e-16,
+      "gap_bb": null,
+      "root_oop_ev_bb": 5.167978748308439,
+      "street_decisions": [
+        {
+          "action_frequency": {
+            "bet_pot": 0.4957702582020998,
+            "call": 0.008459483595773292,
+            "check": 0.495770258202127,
+            "fold": 0.0
+          },
+          "decision_mass": 1.0085316570083078,
+          "mean_conditional_ev_bb": 5.250267381246598,
+          "player": 0,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.008531657008279852,
+            "call": 0.00022051266555311362,
+            "check": 0.4914683429917179,
+            "fold": 0.4997794873344491
+          },
+          "decision_mass": 0.9999999999999962,
+          "mean_conditional_ev_bb": -5.167978748308455,
+          "player": 1,
+          "street": 0
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.7410147066481683,
+            "call": 0.02082255811490498,
+            "check": 0.238093258972971,
+            "fold": 6.947626395553006e-05
+          },
+          "decision_mass": 0.5108941304018676,
+          "mean_conditional_ev_bb": 5.196939578870176,
+          "player": 0,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.021337824951313485,
+            "call": 0.34946069373829486,
+            "check": 0.22183582630371101,
+            "fold": 0.40736565500668337
+          },
+          "decision_mass": 0.5002205126655521,
+          "mean_conditional_ev_bb": -5.335809396166897,
+          "player": 1,
+          "street": 1
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.1907486347076859,
+            "call": 0.08432239393648559,
+            "check": 0.5788422029390734,
+            "fold": 0.1460867684167394
+          },
+          "decision_mass": 0.385155781956395,
+          "mean_conditional_ev_bb": 2.945189872687261,
+          "player": 0,
+          "street": 2
+        },
+        {
+          "action_frequency": {
+            "bet_pot": 0.2993917690831202,
+            "call": 0.16015245842394366,
+            "check": 0.45275102501385434,
+            "fold": 0.08770474747907057
+          },
+          "decision_mass": 0.29641236086030887,
+          "mean_conditional_ev_bb": -5.407724515509211,
+          "player": 1,
+          "street": 2
+        }
+      ],
+      "target_path_probability": 0.02978819588706428,
+      "unrestricted_gain_bb": [
+        8.881784197001252e-16,
+        2.561779561316571
+      ]
+    }
+  },
+  "native_certified": false,
+  "ordered_deals": 4920,
+  "private_pairs": [
+    [
+      0,
+      0,
+      0.5
+    ],
+    [
+      1,
+      0,
+      0.3333333333333333
+    ],
+    [
+      1,
+      1,
+      0.16666666666666666
+    ]
+  ],
+  "range_drift_a_b": {
+    "by_street": {
+      "0": {
+        "max_total_variation": 0.09759612490480246,
+        "shared_decisions": 4
+      },
+      "1": {
+        "max_total_variation": 0.39538346282230064,
+        "shared_decisions": 584
+      },
+      "2": {
+        "max_total_variation": 1.0,
+        "shared_decisions": 62175
+      }
+    },
+    "max_total_variation": 1.0,
+    "only_a": 1705,
+    "only_b": 1722,
+    "shared_decisions": 62763
+  },
+  "range_drift_b_c": {
+    "by_street": {
+      "0": {
+        "max_total_variation": 0.5032018436253027,
+        "shared_decisions": 4
+      },
+      "1": {
+        "max_total_variation": 0.7909182131589421,
+        "shared_decisions": 322
+      },
+      "2": {
+        "max_total_variation": 1.0,
+        "shared_decisions": 18705
+      }
+    },
+    "max_total_variation": 1.0,
+    "only_a": 45454,
+    "only_b": 3507,
+    "shared_decisions": 19031
+  },
+  "schema": "plo4-blocked-lock/v1",
+  "scope": "weighted blocked ranges; bounded betting; float64 research solver",
+  "sequences": [
+    130209,
+    130209
+  ],
+  "specification": {
+    "actions": "check, pot capped by effective stack, fold, call; no raises",
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "fold_by_oop_hand": [
+      0.8,
+      0.2
+    ],
+    "hands": [
+      [
+        [
+          "Kc",
+          "Kh",
+          "9c",
+          "9h"
+        ],
+        [
+          "Kd",
+          "Ad",
+          "Qd",
+          "Jc"
+        ]
+      ],
+      [
+        [
+          "Ah",
+          "Qc",
+          "Jd",
+          "Tc"
+        ],
+        [
+          "Kc",
+          "As",
+          "8d",
+          "4c"
+        ]
+      ]
+    ],
+    "lock": "OOP after five checks then pot",
+    "lock_turn": "any",
+    "pot_bb": 10,
+    "prior": "product conditioned on disjoint holdings",
+    "rake": 0,
+    "rivers": "full_deck",
+    "stack_behind_bb": 100,
+    "sunk_bb": 5,
+    "turns": "full_deck",
+    "weights": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "status": "ok"
+}

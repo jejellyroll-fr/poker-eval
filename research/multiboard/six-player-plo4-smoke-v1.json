@@ -1,0 +1,16 @@
+{
+  "schema": "pe-multiboard-multiway-smoke/v1",
+  "variant": "plo4",
+  "button": 0,
+  "ante": 2,
+  "stacks": [2, 2, 2, 2, 12, 12],
+  "deals": [
+    {
+      "private": [["3s", "6d", "Jh", "Kh"], ["Ad", "As", "Ks", "4h"],
+                  ["Td", "8c", "5c", "Kd"], ["9c", "Th", "5h", "6h"],
+                  ["3c", "Tc", "2h", "Kc"], ["2s", "2d", "8s", "Qc"]],
+      "boards": [["Jc", "8d", "7c", "6s", "Jd"], ["8h", "Qh", "9d", "Ts", "5s"]],
+      "weight": 1
+    }
+  ]
+}

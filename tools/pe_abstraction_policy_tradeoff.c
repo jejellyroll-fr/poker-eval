@@ -7,6 +7,7 @@
 
 #include <poker_eval/core/eval_context.h>
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/core/time_compat.h>
 #include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 #include <poker_eval/solver/pe_abstraction.h>
@@ -15,12 +16,61 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 
 #include <stdint.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <process.h>
+#include <direct.h>
+#define sweep_getpid _getpid
+#define sweep_mkdir(path) _mkdir(path)
+#define sweep_rmdir _rmdir
+#define sweep_temp_root "."
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+#define sweep_getpid getpid
+#define sweep_mkdir(path) mkdir(path, 0700)
+#define sweep_rmdir rmdir
+#define sweep_temp_root "/tmp"
+#endif
 
 #define RANGE_COMBOS 32u
 #define STRATEGY_ACTIONS PE_PLO4_CERT_ACTION_COUNT
+
+static int sweep_clock(uint64_t *value)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0 || now.tv_sec < 0 || now.tv_nsec < 0)
+        return -1;
+    *value = (uint64_t)now.tv_sec * UINT64_C(1000000000) + (uint64_t)now.tv_nsec;
+    return 0;
+}
+
+/* Create a private directory before asking the model port to save to it. */
+static int reserve_sweep_path(char *directory, size_t directory_capacity,
+                              char *path, size_t capacity)
+{
+    for (unsigned int attempt = 0; attempt < 100; ++attempt)
+    {
+        int n = snprintf(directory, directory_capacity, "%s/pe-abstraction-%ld-%u",
+                         sweep_temp_root, (long)sweep_getpid(), attempt);
+        if (n < 0 || (size_t)n >= directory_capacity)
+            return -1;
+        if (sweep_mkdir(directory) == 0)
+        {
+            n = snprintf(path, capacity, "%s/model", directory);
+            if (n < 0 || (size_t)n >= capacity)
+            {
+                sweep_rmdir(directory);
+                return -1;
+            }
+            return 0;
+        }
+    }
+    return -1;
+}
 
 static int checked_size_multiply(size_t left, size_t right, size_t *product)
 {
@@ -70,7 +120,8 @@ static mask_t swap_diamond_heart(mask_t cards)
     return result;
 }
 
-static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
+static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole_cards,
+                      mask_t excluded, int all_suits)
 {
     size_t count = 0u;
     uint32_t state = seed;
@@ -79,12 +130,13 @@ static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
         mask_t hand = MASK_EMPTY;
         unsigned int cards = 0u;
         mask_t suit_equivalent;
-        while (cards < 4u)
+        while (cards < hole_cards)
         {
             unsigned int rank = next_random(&state) % 13u;
-            unsigned int suit = 1u + next_random(&state) % 2u;
+            unsigned int suit = all_suits ? next_random(&state) % 4u :
+                                            1u + next_random(&state) % 2u;
             mask_t candidate = (mask_t)1u << (suit * 13u + rank);
-            if ((hand & candidate) == 0u)
+            if ((hand & candidate) == 0u && (excluded & candidate) == 0u)
             {
                 hand |= candidate;
                 ++cards;
@@ -104,6 +156,23 @@ static int fill_range(pe_omaha_combo_t *combos, uint32_t seed)
         }
     }
     return 0;
+}
+
+static mask_t multiboard_excluded(void)
+{
+    /* A common private range is legal on all three boards. Diamonds and
+     * hearts remain interchangeable at the board level. */
+    return card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_7, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_5, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_K, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_J, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_Q, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
 }
 
 static double reference_action_probability(mask_t hand, size_t infoset)
@@ -127,7 +196,7 @@ static int evaluate_policy(const EvalContext *ctx,
                            const mask_t *training_hands,
                            size_t training_hand_count,
                            const pe_abstraction_config_t *config,
-                           int extended)
+                           int extended, int weighted)
 {
     pe_abstraction_model_t *model = NULL;
     pe_abstraction_model_info_t info;
@@ -137,6 +206,7 @@ static int evaluate_policy(const EvalContext *ctx,
     pe_plo4_cert_result_t result;
     double *strategy = NULL;
     double *probability_sums = NULL;
+    double *row_weights = NULL;
     uint32_t *row_samples = NULL;
     size_t row_count;
     size_t strategy_count;
@@ -144,6 +214,13 @@ static int evaluate_policy(const EvalContext *ctx,
     size_t auxiliary_bytes;
     size_t sample_bytes;
     size_t row;
+    size_t unused_rows = 0u;
+    uint64_t started = 0u, ended = 0u, solve_ns = 0u, load_ns = 0u;
+    double projection_error = 0.;
+    char temp_path[1024] = {0};
+    char temp_directory[1024] = {0};
+    int reserved = 0;
+    pe_abstraction_model_t *loaded = NULL;
     int status = 1;
 
     if (pe_abstraction_train_with_policy(
@@ -166,7 +243,9 @@ static int evaluate_policy(const EvalContext *ctx,
     strategy = (double *)malloc(strategy_bytes);
     probability_sums = (double *)malloc(auxiliary_bytes);
     row_samples = (uint32_t *)malloc(sample_bytes);
-    if (strategy == NULL || probability_sums == NULL || row_samples == NULL)
+    row_weights = (double *)calloc(row_count, sizeof(*row_weights));
+    if (strategy == NULL || probability_sums == NULL || row_samples == NULL ||
+        row_weights == NULL)
         goto cleanup;
     memset(probability_sums, 0, auxiliary_bytes);
     memset(row_samples, 0, sample_bytes);
@@ -184,21 +263,71 @@ static int evaluate_policy(const EvalContext *ctx,
             goto cleanup;
         for (infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
         {
+            if (weighted && infoset / 2u != row / RANGE_COMBOS)
+                continue;
+            double weight = weighted
+                ? ranges[row / RANGE_COMBOS].combos[row % RANGE_COMBOS].weight
+                : 1.0;
             size_t strategy_row = infoset * info.bucket_count +
                                   (uint32_t)bucket;
             probability_sums[strategy_row] +=
-                reference_action_probability(training_hands[row], infoset);
+                weight * reference_action_probability(training_hands[row], infoset);
+            row_weights[strategy_row] += weight;
             ++row_samples[strategy_row];
         }
     }
     for (row = 0u; row < row_count; ++row)
     {
         double action_one;
-        if (row_samples[row] == 0u)
+        if (weighted && row_samples[row] == 0u)
+        {
+            /* This bucket has no combo in the seat's declared range.
+             * The certificate adapter never requests this row. */
+            strategy[row * STRATEGY_ACTIONS] = 0.5;
+            strategy[row * STRATEGY_ACTIONS + 1u] = 0.5;
+            ++unused_rows;
+            continue;
+        }
+        if (row_samples[row] == 0u || row_weights[row] <= 0.0)
             goto cleanup;
-        action_one = probability_sums[row] / (double)row_samples[row];
+        action_one = probability_sums[row] / row_weights[row];
         strategy[row * STRATEGY_ACTIONS] = 1.0 - action_one;
         strategy[row * STRATEGY_ACTIONS + 1u] = action_one;
+    }
+
+    if (weighted)
+    {
+        for (row = 0u; row < training_hand_count; ++row)
+        {
+            int bucket = ops->bucket_of(model, ctx, training_hands[row], board,
+                                        CFR_STREET_RIVER);
+            if (bucket < 0 || (uint32_t)bucket >= info.bucket_count)
+                goto cleanup;
+            for (size_t infoset = 0u; infoset < PE_PLO4_CERT_INFOSET_COUNT; ++infoset)
+            {
+                if (infoset / 2u != row / RANGE_COMBOS)
+                    continue;
+                size_t index = (infoset * info.bucket_count + (uint32_t)bucket) *
+                               STRATEGY_ACTIONS + 1u;
+                double error = fabs(strategy[index] -
+                    reference_action_probability(training_hands[row], infoset));
+                if (error > projection_error)
+                    projection_error = error;
+            }
+        }
+        if (reserve_sweep_path(temp_directory, sizeof(temp_directory),
+                               temp_path, sizeof(temp_path)) != 0)
+            goto cleanup;
+        reserved = 1;
+        if (ops->save(model, temp_path) != 0 || sweep_clock(&started) != 0 ||
+            ops->load(&loaded, temp_path) != 0 || sweep_clock(&ended) != 0 ||
+            ended < started)
+            goto cleanup;
+        load_ns = ended - started;
+        for (row = 0u; row < training_hand_count; ++row)
+            if (ops->bucket_of(loaded, ctx, training_hands[row], board, CFR_STREET_RIVER) !=
+                ops->bucket_of(model, ctx, training_hands[row], board, CFR_STREET_RIVER))
+                goto cleanup;
     }
 
     memset(&spec, 0, sizeof(spec));
@@ -212,10 +341,18 @@ static int evaluate_policy(const EvalContext *ctx,
     spec.bet_size = 50.0;
     spec.big_blind = 2.0;
 
+    if (weighted && sweep_clock(&started) != 0)
+        goto cleanup;
     if (pe_abstraction_plo4_river_certify(
             ctx, model, &spec, strategy, NULL, &br_config, &result) !=
             PE_SOLVER_OK || result.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED)
         goto cleanup;
+    if (weighted)
+    {
+        if (sweep_clock(&ended) != 0 || ended < started)
+            goto cleanup;
+        solve_ns = ended - started;
+    }
 
     printf("{\"policy\":\"%s\",\"range_combos_per_player\":%u,"
            "\"bucket_count\":%u,\"model_resident_bytes\":%llu,"
@@ -244,6 +381,14 @@ static int evaluate_policy(const EvalContext *ctx,
             pe_abstraction_bucket_distribution(model, distribution,
                                                 PE_SBK_MAX_BUCKETS, &required) != 0)
             goto cleanup;
+        printf(",\"projection_weighting\":\"%s\",\"unused_seat_bucket_rows\":%llu",
+               weighted ? "seat_combo_prior" : "uniform_rows",
+               (unsigned long long)unused_rows);
+        if (weighted)
+            printf(",\"solve_nanoseconds\":%llu,\"load_nanoseconds\":%llu,"
+                   "\"projection_max_error\":%.17g,\"projection_lossless\":%s",
+                   (unsigned long long)solve_ns, (unsigned long long)load_ns,
+                   projection_error, projection_error <= 1e-12 ? "true" : "false");
         printf(",\"policy_id\":%u,\"lossy\":%s,\"fingerprint_fnv1a64\":\"%016llx\","
                "\"deck\":%u,\"rules\":%u,\"board_mask\":\"%016llx\","
                "\"street_mask\":%u,\"texture_filter\":%u,\"seed\":%u,"
@@ -269,12 +414,126 @@ static int evaluate_policy(const EvalContext *ctx,
     status = 0;
 
 cleanup:
+    if (loaded != NULL)
+        ops->destroy(loaded);
+    if (reserved)
+    {
+        remove(temp_path);
+        sweep_rmdir(temp_directory);
+    }
     free(strategy);
     free(probability_sums);
     free(row_samples);
+    free(row_weights);
     if (model != NULL)
         ops->destroy(model);
     return status;
+}
+
+/* Mapping-only measurement for widths without an original-game BR lane.
+ * The synthetic reference policy is projected using each seat's hand prior.
+ * This measures representation error, not equilibrium quality. */
+static int project_mapping(const pe_abstraction_ops_t *ops,
+                           const pe_abstraction_model_t *model, EvalContext *ctx,
+                           mask_t board, pe_omaha_combo_t combos[2][RANGE_COMBOS],
+                           uint32_t bucket_count, double *sums, double *weights)
+{
+    for (size_t p = 0u; p < 2u; ++p)
+        for (size_t i = 0u; i < RANGE_COMBOS; ++i)
+        {
+            int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
+            double w = combos[p][i].weight;
+            if (b < 0 || (uint32_t)b >= bucket_count) return -1;
+            sums[b] += w * reference_action_probability(combos[p][i].cards, 0u);
+            weights[b] += w;
+        }
+    return 0;
+}
+
+static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    pe_omaha_combo_t combos[2][RANGE_COMBOS];
+    mask_t hands[2u * RANGE_COMBOS];
+    const pe_abstraction_policy_id_t policies[] = {
+        PE_ABSTRACTION_POLICY_NONE, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT
+    };
+    const char *names[] = {"none_identity", "lossless_suit"};
+    size_t i, p, k;
+    fill_range(combos[0], 0x349a2026u, width, MASK_EMPTY, 0);
+    fill_range(combos[1], 0x349b2026u, width, MASK_EMPTY, 0);
+    for (p = 0u; p < 2u; ++p)
+        for (i = 0u; i < RANGE_COMBOS; ++i)
+            hands[p * RANGE_COMBOS + i] = combos[p][i].cards;
+    for (k = 0u; k < 2u; ++k)
+    {
+        pe_abstraction_model_t *model = NULL, *loaded = NULL;
+        pe_abstraction_model_info_t info;
+        double sums[2u * RANGE_COMBOS] = {0}, weights[2u * RANGE_COMBOS] = {0};
+        double error = 0., mass = 0., max_error = 0.;
+        uint64_t start = 0u, end = 0u, cold = 0u, warm = 0u, load = 0u;
+        char directory[1024] = {0}, path[1024] = {0};
+        int reserved = 0, status = 1;
+        if (!ops || pe_abstraction_train_with_policy(&model, ctx, board, hands,
+                2u * RANGE_COMBOS, NULL, policies[k]) ||
+            pe_abstraction_model_info(model, &info) ||
+            info.bucket_count > 2u * RANGE_COMBOS)
+            goto cleanup_mapping;
+        if (sweep_clock(&start)) goto cleanup_mapping;
+        if (project_mapping(ops, model, ctx, board, combos, info.bucket_count, sums, weights))
+            goto cleanup_mapping;
+        if (sweep_clock(&end)) goto cleanup_mapping;
+        cold = end - start;
+        memset(sums, 0, sizeof(sums));
+        memset(weights, 0, sizeof(weights));
+        if (sweep_clock(&start)) goto cleanup_mapping;
+        if (project_mapping(ops, model, ctx, board, combos, info.bucket_count, sums, weights))
+            goto cleanup_mapping;
+        if (sweep_clock(&end)) goto cleanup_mapping;
+        warm = end - start;
+        for (p = 0u; p < 2u; ++p)
+            for (i = 0u; i < RANGE_COMBOS; ++i)
+            {
+                int b = ops->bucket_of(model, ctx, combos[p][i].cards, board, CFR_STREET_RIVER);
+                double diff;
+                if (b < 0 || (uint32_t)b >= info.bucket_count || weights[b] <= 0.) goto cleanup_mapping;
+                diff = fabs(sums[b] / weights[b] - reference_action_probability(combos[p][i].cards, 0u));
+                error += combos[p][i].weight * diff;
+                mass += combos[p][i].weight;
+                if (diff > max_error) max_error = diff;
+            }
+        if (reserve_sweep_path(directory, sizeof(directory), path, sizeof(path))) goto cleanup_mapping;
+        reserved = 1;
+        if (ops->save(model, path) || sweep_clock(&start) ||
+            ops->load(&loaded, path) || sweep_clock(&end)) goto cleanup_mapping;
+        load = end - start;
+        for (i = 0u; i < 2u * RANGE_COMBOS; ++i)
+            if (ops->bucket_of(model, ctx, hands[i], board, CFR_STREET_RIVER) !=
+                ops->bucket_of(loaded, ctx, hands[i], board, CFR_STREET_RIVER))
+                goto cleanup_mapping;
+        if (pe_abstraction_model_info(model, &info)) goto cleanup_mapping;
+        printf("{\"hole_cards\":%u,\"policy\":\"%s\",\"training_hands\":%u,"
+               "\"buckets\":%u,\"fingerprint\":\"%016llx\","
+               "\"model_bytes\":%llu,\"serialized_bytes\":%llu,"
+               "\"preprocessing_ns\":%llu,\"cold_projection_ns\":%llu,"
+               "\"warm_projection_ns\":%llu,\"load_ns\":%llu,"
+               "\"weighted_projection_error\":%.17g,\"max_projection_error\":%.17g,"
+               "\"original_game_br\":\"unavailable\"}\n",
+               width, names[k], 2u * RANGE_COMBOS, info.bucket_count,
+               (unsigned long long)info.fingerprint_fnv1a64,
+               (unsigned long long)info.resident_model_bytes,
+               (unsigned long long)info.serialized_model_bytes,
+               (unsigned long long)info.preprocessing_nanoseconds,
+               (unsigned long long)cold, (unsigned long long)warm, (unsigned long long)load,
+               error / mass, max_error);
+        status = 0;
+cleanup_mapping:
+        if (loaded) ops->destroy(loaded);
+        if (reserved) { remove(path); sweep_rmdir(directory); }
+        if (model) ops->destroy(model);
+        if (status) return status;
+    }
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -288,18 +547,54 @@ int main(int argc, char **argv)
     mask_t board = MASK_EMPTY;
     size_t index;
     int result = 1;
-    int extended = argc == 2 && strcmp(argv[1], "--lossy") == 0;
+    const char *board_id = NULL;
+    int sweep = argc == 2 && strcmp(argv[1], "--sweep") == 0;
+    if (argc == 4 && strcmp(argv[1], "--sweep") == 0 &&
+        strcmp(argv[2], "--board") == 0)
+    {
+        board_id = argv[3];
+        sweep = 1;
+    }
+    int extended = sweep || (argc == 2 && strcmp(argv[1], "--lossy") == 0);
     pe_abstraction_config_t config = {0};
 
-    if ((argc != 1 && !extended) || ops == NULL || ctx == NULL)
+    if (ops == NULL || ctx == NULL)
         goto cleanup;
     board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
-    fill_range(combos[0], 0x349a2026u);
-    fill_range(combos[1], 0x349b2026u);
+    if (board_id != NULL)
+    {
+        /* These boards leave diamonds and hearts available for the paired
+         * suit-swap fixture. Each sweep evaluates one exact board. */
+        if (strcmp(board_id, "mixed") == 0)
+            board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_5, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_K, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
+        else if (strcmp(board_id, "paired") == 0)
+            board = card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_7, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_J, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
+        else if (strcmp(board_id, "monotone") != 0)
+            goto cleanup;
+    }
+    if (argc == 2 && strcmp(argv[1], "--wide-mapping") == 0)
+    {
+        puts("{\"schema\":\"pe-abstraction-wide-mapping/v1\",\"scope\":\"mapping only\"}");
+        result = wide_mapping(ctx, board, 5u) || wide_mapping(ctx, board, 6u);
+        goto cleanup;
+    }
+    if (argc != 1 && !extended) goto cleanup;
+    fill_range(combos[0], 0x349a2026u, 4u,
+               board_id ? multiboard_excluded() : MASK_EMPTY, board_id != NULL);
+    fill_range(combos[1], 0x349b2026u, 4u,
+               board_id ? multiboard_excluded() : MASK_EMPTY, board_id != NULL);
     ranges[0].combos = combos[0];
     ranges[0].count = RANGE_COMBOS;
     ranges[1].combos = combos[1];
@@ -310,7 +605,22 @@ int main(int argc, char **argv)
         training_hands[RANGE_COMBOS + index] = combos[1][index].cards;
     }
 
-    puts(extended ? "{\"schema\":\"pe-abstraction-policy-tradeoff/v2\","
+    if (sweep && board_id)
+        printf("{\"schema\":\"pe-abstraction-policy-tradeoff/v4\",\"board_id\":\"%s\","
+               "\"board_mask\":\"%016llx\",\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+               "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+               "\"quality\":\"exact original-game best-response exploitability\","
+               "\"projection\":\"seat-specific combo-prior average of synthetic hand policies\","
+               "\"texture_scope\":\"separate exact-board models\"}\n",
+               board_id, (unsigned long long)board);
+    else if (sweep)
+        puts("{\"schema\":\"pe-abstraction-policy-tradeoff/v3\","
+             "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+             "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+             "\"quality\":\"exact original-game best-response exploitability\","
+             "\"projection\":\"seat-specific combo-prior average of synthetic hand policies\","
+             "\"texture_scope\":\"one fixed board\"}");
+    else puts(extended ? "{\"schema\":\"pe-abstraction-policy-tradeoff/v2\","
          "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
          "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
          "\"quality\":\"exact original-game best-response exploitability\","
@@ -321,12 +631,38 @@ int main(int argc, char **argv)
          "\"quality\":\"exact original-game best-response exploitability\"}");
     if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_NONE,
                         "none_identity", board, ranges, training_hands,
-                        2u * RANGE_COMBOS, NULL, extended) != 0 ||
+                        2u * RANGE_COMBOS, NULL, extended, sweep) != 0 ||
         evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_LOSSLESS_SUIT,
                         "lossless_suit", board, ranges, training_hands,
-                        2u * RANGE_COMBOS, NULL, extended) != 0)
+                        2u * RANGE_COMBOS, NULL, extended, sweep) != 0)
         goto cleanup;
-    if (extended)
+    if (sweep)
+    {
+        const int buckets[] = {2, 4, 8, 16};
+        const uint32_t seeds[] = {0x3492026u, 0x3492027u, 0x3492028u};
+        size_t b, s;
+        config.strength.hole_cards = 4;
+        config.strength.max_samples = 64;
+        config.strength.opp_samples = 16;
+        config.strength.max_iterations = 20;
+        for (b = 0u; b < sizeof(buckets) / sizeof(buckets[0]); ++b)
+            for (s = 0u; s < sizeof(seeds) / sizeof(seeds[0]); ++s)
+            {
+                config.strength.n_buckets = buckets[b];
+                config.strength.seed = seeds[s];
+                config.texture_filter = 0;
+                if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                    "strength_ehs_ehs2", board, ranges, training_hands,
+                                    2u * RANGE_COMBOS, &config, 1, 1) != 0)
+                    goto cleanup;
+                config.texture_filter = PE_TEXTURE_FILTER_MEDIUM;
+                if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE,
+                                    "strength_texture_medium", board, ranges, training_hands,
+                                    2u * RANGE_COMBOS, &config, 1, 1) != 0)
+                    goto cleanup;
+            }
+    }
+    else if (extended)
     {
         config.strength.n_buckets = 8;
         config.strength.hole_cards = 4;
@@ -336,12 +672,12 @@ int main(int argc, char **argv)
         config.strength.seed = 0x3492026u;
         if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
                             "strength_ehs_ehs2", board, ranges, training_hands,
-                            2u * RANGE_COMBOS, &config, extended) != 0)
+                            2u * RANGE_COMBOS, &config, extended, 0) != 0)
             goto cleanup;
         config.texture_filter = PE_TEXTURE_FILTER_MEDIUM;
         if (evaluate_policy(ctx, ops, PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE,
                             "strength_texture_medium", board, ranges, training_hands,
-                            2u * RANGE_COMBOS, &config, extended) != 0)
+                            2u * RANGE_COMBOS, &config, extended, 0) != 0)
             goto cleanup;
     }
     result = 0;

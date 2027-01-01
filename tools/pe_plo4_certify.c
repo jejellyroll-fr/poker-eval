@@ -871,6 +871,7 @@ int main(int argc, char **argv)
     {
         const pe_plo4_cert_solve_result_t *measured;
         const pe_plo4_cert_delta_metrics_t *delta_metrics = NULL;
+        pe_plo4_cert_solve_timing_t timing = {0};
         int delta_used = 0;
 
         solver_config = pe_solver_config_default();
@@ -879,7 +880,16 @@ int main(int argc, char **argv)
         solver_config.execution.big_blind = spec.big_blind;
         solver_config.br_mode = PE_BR_EXACT;
         solver_config.exploitability_interval = options.max_iterations;
-        if (options.solve_delta_sweep)
+        if (options.probe_metrics)
+        {
+            status = pe_plo4_cert_solve_timed(&spec, &solver_config,
+                options.solve_delta_sweep, &delta_solve_result, &timing);
+            measured = &delta_solve_result.solve;
+            delta_used = delta_solve_result.delta_sweep_used;
+            if (delta_used)
+                delta_metrics = delta_solve_result.delta_sweep;
+        }
+        else if (options.solve_delta_sweep)
         {
             status = pe_plo4_cert_solve_with_delta_sweep(
                 &spec, &solver_config, &delta_solve_result);
@@ -925,6 +935,15 @@ int main(int argc, char **argv)
                (unsigned long long)measured->terminal_showdown_batches);
         if (options.probe_metrics)
         {
+            printf("  \"solve_seconds\": %.17g,\n", timing.solve_seconds);
+            printf("  \"best_response_seconds\": %.17g,\n", timing.best_response_seconds);
+            printf("  \"seed\": null,\n");
+            printf("  \"precision\": \"float64\",\n");
+            printf("  \"public_infosets\": %u,\n", (unsigned)PE_PLO4_CERT_INFOSET_COUNT);
+            printf("  \"stopping_reason\": \"%s\",\n",
+                   measured->target_reached ? "target_reached" :
+                   measured->iterations == options.max_iterations ? "iteration_limit" :
+                   "solver_stopped");
             if (peak_rss != 0u)
                 printf("  \"peak_rss_bytes\": %llu,\n",
                        (unsigned long long)peak_rss);

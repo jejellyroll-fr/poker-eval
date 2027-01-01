@@ -31,6 +31,7 @@ static int usage(const char *name)
             "  [--device-extra-bytes N] [--shared-bytes N]\n"
             "  [--max-nodes N] [--bet F ...] [--raise F ...]\n"
             "  [--thread-bytes N] [--locked-bytes N] [--terminal-bytes N] [--checkpoint-bytes N]\n"
+            "  [--checkpoint-budget-bytes N]\n"
             "  Synthetic fixture; additional allocations default to zero.\n", name);
     return 1;
 }
@@ -127,6 +128,7 @@ int main(int argc, char **argv)
             else if (!strcmp(key, "--locked-bytes")) cfg.locked_bytes = value;
             else if (!strcmp(key, "--terminal-bytes")) cfg.terminal_bytes = value;
             else if (!strcmp(key, "--checkpoint-bytes")) cfg.checkpoint_bytes = value;
+            else if (!strcmp(key, "--checkpoint-budget-bytes")) cfg.checkpoint_budget_bytes = value;
             else return usage(argv[0]);
         }
     }
@@ -153,16 +155,17 @@ int main(int argc, char **argv)
     if (pe_river_preflight(&cfg, &plan, &report)) return 1;
     printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
+           "\"estimate_hash\":\"%s\","
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
            "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
            "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
            "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
-           "\"checkpoint_bytes\":%llu}\n",
+           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu}\n",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
-           report.reason, report.tree_hash, precision_name, traversal_name, device_name,
+           report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
            cfg.combos[0], cfg.combos[1], cfg.unified_memory,
            (unsigned long long)report.shared_bytes, (unsigned long long)report.budgeted_host_bytes,
            report.nodes, report.decisions, report.terminals,
@@ -171,6 +174,7 @@ int main(int argc, char **argv)
            (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
            (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
            (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
-           (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes);
+           (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes,
+           (unsigned long long)cfg.checkpoint_budget_bytes);
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }

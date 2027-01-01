@@ -1,0 +1,36 @@
+name: Bounded Omaha sampling
+
+on:
+  pull_request:
+    paths:
+      - "bindings/python/**"
+      - "src/**"
+      - "include/**"
+      - "tests/test_python_bounded_omaha.py"
+      - "tests/plo4_blocked_oracle.py"
+      - ".github/workflows/bounded-omaha.yml"
+      - "pyproject.toml"
+      - "CMakeLists.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  installed-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install wheel
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: "4"
+        run: python -m pip install .
+      - name: Compare with independent enumeration
+        run: python tests/test_python_bounded_omaha.py

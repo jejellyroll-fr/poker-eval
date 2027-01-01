@@ -692,8 +692,30 @@ static void test_manifest(void)
     pe_plo4_weighted_range_free(&ranges[1]);
 }
 
-int main(void)
+static int selector_manifest(void)
 {
+    pe_plo4_river_tree_config_t config;
+    pe_plo4_river_tree_t tree;
+    pe_plo4_weighted_range_t ranges[2] = {{0}, {0}};
+    mask_t board = mask_from_text("Ks9d4c2hTs");
+    int result = 1;
+    base_tree_config(&config);
+    config.stacks[0] = config.stacks[1] = 200.0;
+    config.raise_cap = 2u;
+    if (pe_plo4_weighted_range_parse("AsAhKdQd:2", board, &ranges[0]) ||
+        pe_plo4_weighted_range_parse("KhQhJhTh:1,AcAd7c6c:0.5,2c3c5c7c:0", board, &ranges[1])) goto done;
+    if (pe_plo4_river_tree_build(&config, &tree)) goto done;
+    result = pe_plo4_river_tree_manifest_write(stdout, &tree, ranges, board) != 0;
+    pe_plo4_river_tree_free(&tree);
+done:
+    pe_plo4_weighted_range_free(&ranges[0]);
+    pe_plo4_weighted_range_free(&ranges[1]);
+    return result;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "--selector-manifest")) return selector_manifest();
     test_weighted_range_contract();
     test_tree_20bb_80bb();
     test_dedup_short_all_in_rounding_and_rejections();

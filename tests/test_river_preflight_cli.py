@@ -30,6 +30,18 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(report["verdict"], "exceeds")
 
+    def test_estimate_identity_tracks_inputs(self):
+        _, base = self.run_cli("--combos", 8)
+        _, repeat = self.run_cli("--combos", 8)
+        _, width = self.run_cli("--combos", 9)
+        _, precision = self.run_cli("--combos", 8, "--precision", "f32")
+        _, budget = self.run_cli("--combos", 8, "--host-bytes", 1234567)
+        self.assertEqual(len(base["estimate_hash"]), 71)
+        self.assertEqual(base["estimate_hash"], repeat["estimate_hash"])
+        for changed in (width, precision, budget):
+            self.assertEqual(base["tree_hash"], changed["tree_hash"])
+            self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
+
     def test_unknown_and_unavailable_are_indeterminate(self):
         for args in (("--traversal", "sampled"), ("--precision", "mixed"),
                      ("--device", "metal"), ("--locked-bytes", 2**64 - 1),
@@ -38,6 +50,7 @@ class RiverPreflightCliTests(unittest.TestCase):
                 result, report = self.run_cli(*args)
                 self.assertEqual(result.returncode, 3, result.stderr)
                 self.assertEqual(report["verdict"], "indeterminate")
+                self.assertEqual(report["estimate_hash"], "")
 
     def test_unified_memory_counts_shared_allocation_once(self):
         args = ("--device", "metal", "--device-available", 1, "--unified", 1,
@@ -61,6 +74,22 @@ class RiverPreflightCliTests(unittest.TestCase):
             self.assertEqual(implicit[key], explicit[key])
         self.assertEqual(implicit["thread_bytes"], 0)
 
+    def test_checkpoint_disk_budget_is_separate(self):
+        _, baseline = self.run_cli("--combos", 8)
+        args = ("--combos", 8, "--checkpoint-bytes", 4096)
+        result, fits = self.run_cli(*args, "--checkpoint-budget-bytes", 4096)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(fits["budgeted_host_bytes"], baseline["budgeted_host_bytes"])
+        self.assertEqual(fits["checkpoint_budget_bytes"], 4096)
+        result, refused = self.run_cli(*args, "--checkpoint-budget-bytes", 4095)
+        self.assertEqual(result.returncode, 2)
+        self.assertNotEqual(fits["estimate_hash"], refused["estimate_hash"])
+        self.assertEqual(refused["verdict"], "exceeds")
+        result, unknown = self.run_cli("--checkpoint-bytes", 2**64 - 1,
+                                       "--checkpoint-budget-bytes", 4096)
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(unknown["verdict"], "indeterminate")
+
     def test_extra_bet_and_raise_sizes_follow_budget(self):
         _, basic = self.run_cli("--model", "plo4", "--combos", 8)
         args = ("--model", "plo4", "--combos", 8, "--bet", .5, "--bet", 1,
@@ -77,6 +106,7 @@ class RiverPreflightCliTests(unittest.TestCase):
         result, collapsed = self.run_cli(*args, "--raise", 1)
         self.assertEqual(result.returncode, 3)
         self.assertEqual(collapsed["verdict"], "indeterminate")
+        self.assertEqual(collapsed["estimate_hash"], "")
 
     def test_adaptive_gpu_rejected_by_plan_validation(self):
         result, report = self.run_cli("--precision", "adaptive", "--device", "metal",

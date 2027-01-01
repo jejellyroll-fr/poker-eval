@@ -1,0 +1,159 @@
+{
+  "environment": {
+    "cpu": "Apple M5",
+    "fixture_dependencies": {
+      "research/cd_cfr/plo_river_campaign.py": "348cdec373bd585813a93093e561d5db98279a548bdd87ff814eb1f9fdd5b2bf",
+      "research/sequence_form/plo_reference.py": "d9bad0374f86a5e347711dc27a91d9945ac87be79cd1be6bf88c1a90404587ba"
+    },
+    "fixture_sha256": "c66f03df6b35fa17b384f29306bd6341c274d07e6decb33cef4fada4e53c03df",
+    "fixture_sources": {
+      "calibration.py": "3dd3752e4b6e245057a35aab8963944056ddad7ced3317066b56da0e26927fa9",
+      "collect_fixtures.py": "536c6f76f22af61c5c003e256f8450c918603204e060c2e5a10ae2221ed0e85f",
+      "fixture_registry.py": "dfe2ffae7e404e2772bc2310cad4e0d70da62f17eaf46e5b4dcf23ecd1b441e6",
+      "game_adapter.py": "ef430e86e04d3f72bd8d5a988ccffa330fe0a555c9b4cd349b8c5b1cb4ae0bf0"
+    },
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3",
+    "source_files": {
+      "benchmarks/protocol/v1/examples/kuhn-track-a.json": "b1c5f893d4619ec8654e26a7dc594d16cadb0b6d6317ca729009cbf800589fb3",
+      "benchmarks/protocol/v1/run.py": "c1b44737f1933bca88df21873054e2358e7bc7d62867d6f52e9121affeba0a63",
+      "benchmarks/protocol/v1/validate.py": "d9ed539bc8e3d34d5191d4ad8131c15dccd526363b301cb90cca8a2b51d8809c",
+      "research/cd_cfr/kuhn_campaign.py": "7314b98f8c489ae105f47d83625ea5cbc4083ad23053854c6c924dff93fb82c9",
+      "research/fixtures/kuhn_poker_v1.json": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+      "research/rlcd/collect.py": "84dd64a31445e8bb48ae75a7ac45d6cc9ccd43fa9e9d5708630f6c57d2f5217c",
+      "research/rlcd/guard.py": "60475aa56bc6419f1d84e7b9c1fed8bf02d244e88facb1d9bd61290fa3b86c73",
+      "research/rlcd/kuhn_adapter.py": "b0e886b8c78b20e27cd0b8b0ba8af3f88f61127a8c07921dbe33197b164d1160",
+      "research/rlcd/manifest_identity.py": "b0027484d8ac44de60782e7c216dfb764ad0f1481e7c066229bf2e0956d7d1a3",
+      "research/rlcd/verify_kuhn.py": "bb262bd2b9bb24c29a5f083ceed214c87812d6cb76085ebe62f723bd789e2b22"
+    },
+    "threads": 1
+  },
+  "environment_sha256": "a367ed1519fb01ef5d26be5d5ba9886419648f83ef057cc2b8c70141edf6937c",
+  "fixture": "plo4_t9_coordinated",
+  "horizon": {
+    "kind": "traversal_wall_seconds",
+    "label": "at least 10% lower verified exploitability vs CFR",
+    "seconds": 0.5
+  },
+  "observation": {
+    "feature_schema": "pe-cars-numeric/v1",
+    "features": {
+      "information_sets": 16,
+      "memory_budget_bytes": 1073741824,
+      "players": 2,
+      "traversal_seconds": 0.5
+    },
+    "schema": "pe-rlcd-observation/v2",
+    "snapshot_sha256": "7fd23d1b9b03f21aa2b72d77f2529fe7c24a0ad7525411c01506d315710016ff"
+  },
+  "order_seed": 20261130,
+  "pairs": [
+    {
+      "label": {
+        "baseline_exploitability": 0.0007297329551866065,
+        "candidate_exploitability": 1.2072092251582305e-07,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 0
+    },
+    {
+      "label": {
+        "baseline_exploitability": 0.0007276960869098666,
+        "candidate_exploitability": 1.0880636791866209e-07,
+        "status": "observed",
+        "success": true
+      },
+      "repeat": 1
+    }
+  ],
+  "records": [
+    {
+      "action": "cfr_plus",
+      "exploitability": 1.2072092251582305e-07,
+      "iterations": 64242,
+      "order": 0,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "467ed4e12a942e18dcc57ec19ef227698cecc90d660f4e85e9a15e6955f8563b",
+      "resources": {
+        "disk_bytes": 382,
+        "peak_memory_bytes": 23724032,
+        "solve_seconds": 0.500004458008334,
+        "solver_process_seconds": 0.535372209007619,
+        "verification_seconds": 0.042099208978470415,
+        "wall_seconds": 0.5774714179860894
+      },
+      "status": "verified",
+      "strategy_sha256": "5b9e51e36c8d081a8a76d2ed80b2cc0acb7424e9cfb7b092e874ee30b7d58f44",
+      "target_reached": true,
+      "verification_sha256": "a62c108483bd19f3985839f793aba76b4e90a963e920c0e60c28a8fb3be006c2"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 0.0007297329551866065,
+      "iterations": 80384,
+      "order": 1,
+      "repeat": 0,
+      "replay_matches": true,
+      "report_sha256": "96bf0db3cf2034864ab6d6a943f6da78263d3dc0527c49426e5dc19df067ba0f",
+      "resources": {
+        "disk_bytes": 389,
+        "peak_memory_bytes": 23609344,
+        "solve_seconds": 0.5000030829978641,
+        "solver_process_seconds": 0.5372167080058716,
+        "verification_seconds": 0.03711179198580794,
+        "wall_seconds": 0.5743284999916796
+      },
+      "status": "verified",
+      "strategy_sha256": "9d64bea113239e54f88ea96f9f194731a21a0dd91acf09ceb2a14a0dcee78026",
+      "target_reached": true,
+      "verification_sha256": "12a60e2aa552fd7bd6dfe09fd3f634ebe42043c369bef95a05b031a028af1121"
+    },
+    {
+      "action": "cfr_plus",
+      "exploitability": 1.0880636791866209e-07,
+      "iterations": 67668,
+      "order": 0,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "315487e671390cdbf030c8d5a6e2e76251c100aa2c3927b6ef31a68296de469d",
+      "resources": {
+        "disk_bytes": 390,
+        "peak_memory_bytes": 23691264,
+        "solve_seconds": 0.5000051249808166,
+        "solver_process_seconds": 0.5353628330049105,
+        "verification_seconds": 0.03673708299174905,
+        "wall_seconds": 0.5720999159966595
+      },
+      "status": "verified",
+      "strategy_sha256": "f210100d3a5655d4ec9f8a59c55241cb100a429ab0bae79c575b53ebfa4447c8",
+      "target_reached": true,
+      "verification_sha256": "04e9dbd66931976b5c1f9b2b163e79ddd0b13a8c13b760bdc7024efe78b0dded"
+    },
+    {
+      "action": "cfr",
+      "exploitability": 0.0007276960869098666,
+      "iterations": 80609,
+      "order": 1,
+      "repeat": 1,
+      "replay_matches": true,
+      "report_sha256": "59b61f0b331ce8da7cb719f4e9a2316e667259d40827c3e60311c7565629e721",
+      "resources": {
+        "disk_bytes": 388,
+        "peak_memory_bytes": 23789568,
+        "solve_seconds": 0.5000029580260161,
+        "solver_process_seconds": 0.5366826670069713,
+        "verification_seconds": 0.036639583006035537,
+        "wall_seconds": 0.5733222500130069
+      },
+      "status": "verified",
+      "strategy_sha256": "b815d51d49fdeacfdea50789bbb6a35859354372eff2f43d93212cc8b90adbfb",
+      "target_reached": true,
+      "verification_sha256": "b2787b253c569f47476bffe9b6af501d5a41ad6bc840a05908d19a6f82328df5"
+    }
+  ],
+  "schema": "pe-cars-fixture-corpus/v1",
+  "source_commit": "b1b49e758d724aebc165a77d566fa2cc95b0db97",
+  "source_tree_clean": true
+}

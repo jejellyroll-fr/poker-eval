@@ -417,6 +417,41 @@ pe_solver_status_t pe_plo4_cert_solve(
     const pe_solver_config_t *config,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* A complete explicit policy for one fixed-bet river infoset. Probabilities
+ * are action-major in the acting player's declared range order. All hands in
+ * that range are locked. Partial-combo locks and multi-street trees are not
+ * supported by this entry point. */
+typedef struct
+{
+    uint64_t infoset_key;
+    const double *probabilities;
+    size_t probability_count;
+} pe_plo4_cert_range_lock_t;
+
+/* Fresh solve with explicit range locks. The reported BR metrics remain
+ * unrestricted. The optional callback exports the completed policy; a
+ * callback failure aborts the operation. Inputs are borrowed synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Fixed-bet river only. As for range locks, but a hand is free when both
+ * action-major entries are -1. Every lock must select at least one hand.
+ * Other columns must contain a complete probability distribution. */
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve without locks and export the completed fixed-bet policy synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Same solve, additionally reporting every exact checkpoint in order. */
 pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,
@@ -447,6 +482,20 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     const pe_plo4_cert_spec_t *spec,
     const pe_solver_config_t *config,
     pe_plo4_cert_delta_solve_result_t *out_result);
+
+/* Timings exclude game construction and process startup. Solve time excludes
+ * measured best-response work; BR time includes all solver measurements and
+ * the final exact measurement on the experimental delta path. */
+typedef struct
+{
+    double solve_seconds;
+    double best_response_seconds;
+} pe_plo4_cert_solve_timing_t;
+
+pe_solver_status_t pe_plo4_cert_solve_timed(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing);
 
 /*
  * Measure the fixed strategy against both best responses.
@@ -500,6 +549,16 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
     mask_t board,
     pe_plo4_tree_profile_t *out_profile,
     pe_plo4_cert_solve_result_t *out_result);
+
+/** As the observed tree-profile solve, with RAM adaptive usage diagnostics.
+ * The requested precision must be ADAPTIVE. Counters are read before
+ * destruction without flushing pending spans. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2], mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result, pe_storage_adaptive_usage_t *usage);
 
 /*
  * Freeze and stream all four information sets of a fixed strategy, then

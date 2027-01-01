@@ -141,6 +141,10 @@ add_library(poker_solver
     solver/adapters/monker_key.c
     solver/adapters/monker_strategy.c
     solver/adapters/multiboard_hu.c
+    solver/domain/multiboard_joint.c
+    solver/domain/multiboard_settlement.c
+    solver/domain/multiboard_cards.c
+    solver/adapters/multiboard_multiway.c
     solver/adapters/monker_tree_vector.c
     solver/adapters/monker_omaha_tree.c
     solver/adapters/monker_tree_reader.c
@@ -284,10 +288,12 @@ endforeach()
 # Issue #354 follow-up: the solver dependency, traversal context and PLO4
 # observer grew optional live terminal-reach trace callbacks. The solver ABI
 # moves to 11 so older callers cannot pass undersized public structs.
+# Version 12 extends persistence structs with the reach mode. Version 13
+# extends the caller-owned vector game with public-card callbacks.
 if(BUILD_SHARED_LIBS)
     set_target_properties(poker_solver PROPERTIES
-        VERSION 11.0.0
-        SOVERSION 11)
+        VERSION 13.0.0
+        SOVERSION 13)
 
     # Issue #236: mpf_config_t and mpf_tree_range_profile_t gained public
     # complete-range fields.  Keep old applications from passing their

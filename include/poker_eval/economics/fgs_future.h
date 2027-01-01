@@ -36,12 +36,63 @@ typedef struct {
     uint64_t nodes, samples, seed;
 } pe_future_result_t;
 
+/* A read-only snapshot of the state before a future hand. Amounts use the
+   config's chip/currency units. Inactive seats have zero stacks. */
+typedef struct {
+    int hand, players, button;
+    uint32_t active_mask;
+    double stacks[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
+    double small_blind, big_blind, ante;
+} pe_future_policy_view_t;
+
+/* Supply nonnegative winner weights in absolute seat order. Inactive seats
+   must have weight zero and at least one active weight must be positive.
+   Return zero on success. The callback must be deterministic and depend only
+   on the view and immutable user data for reproducible exact and MC runs. */
+typedef int (*pe_future_policy_fn)(const pe_future_policy_view_t *view,
+                                   double *weights, void *user);
+
 /* Terminal value is static ICM plus cash bounties earned within the horizon.
    Remaining bounty balances have no terminal value. max_nodes bounds all
    visited states in either mode. Exact mode uses samples=0; MC requires >=2.
    Returns -1 on invalid input or exhausted budget, leaving result unchanged. */
 int pe_future_evaluate(const pe_future_config_t *config, uint64_t samples,
                        uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
+
+/* State-dependent winner policy. config->winner_weight is ignored. Supports
+   no bounty, fixed bounty and progressive bounty. Failures leave result intact. */
+int pe_future_evaluate_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_result_t *result);
+
+/* Stable key for one future hand, active-seat mask, winner and eliminated
+   victim. Returns UINT64_MAX for invalid arguments. */
+uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim);
+/* Evaluate cash-only mystery rewards using event-specific distributions.
+   config must have bounty_mode=0 and zero bounty balances. Each distribution
+   uses the event key above, recipient=winner and eligible_mask=1<<winner.
+   Missing or invalid events fail. Rewards are integrated by their means.
+   MC standard errors cover sampled policy paths, excluding reward variance. */
+int pe_future_evaluate_mystery(const pe_future_config_t *config,
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
+
+/* Moments under conditionally independent cash mystery draws. The existing
+ * result retains its policy-path-only standard_error. The additional
+ * standard error includes reward variance through the law of total variance.
+ * Exact mode reports population variances and zero standard errors. */
+typedef struct {
+    pe_future_result_t result;
+    double path_variance[PE_FUTURE_MAX_PLAYERS];
+    double reward_variance[PE_FUTURE_MAX_PLAYERS];
+    double total_variance[PE_FUTURE_MAX_PLAYERS];
+    double total_standard_error[PE_FUTURE_MAX_PLAYERS];
+} pe_future_mystery_moments_t;
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *config,
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes,
+    pe_future_mystery_moments_t *result);
 
 #ifdef __cplusplus
 }

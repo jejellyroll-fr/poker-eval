@@ -1,0 +1,237 @@
+{
+  "schema": "plo-turn-original-quality/v1",
+  "fixture": {
+    "hands": [
+      [
+        [
+          "Kc",
+          "Kh",
+          "9c",
+          "9h"
+        ],
+        [
+          "Kd",
+          "Ad",
+          "Qd",
+          "Jc"
+        ]
+      ],
+      [
+        [
+          "Ah",
+          "Qc",
+          "Jd",
+          "Tc"
+        ],
+        [
+          "3c",
+          "4h",
+          "7s",
+          "8h"
+        ]
+      ]
+    ],
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "turns": [
+      "Kc",
+      "Kd",
+      "Ah",
+      "3c"
+    ],
+    "rivers": [
+      "Kh",
+      "Ad",
+      "Qc",
+      "4h"
+    ],
+    "weights": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "pot_bb": 10,
+    "initial_contribution_bb": 5,
+    "stack_bb": 100,
+    "first_to_act": 0,
+    "rake": 0,
+    "bet": "pot",
+    "raises": false
+  },
+  "fixture_sha256": "af2252a7ba915a3d93a3ea6b5784dd2eb2398f42344c1989304cc847ce91ab83",
+  "legal_deals": 16,
+  "runs": {
+    "identity": [
+      {
+        "iteration": 10,
+        "value_bb": 7.015625,
+        "original_deviation_gains_bb": [
+          0.9843749999999991,
+          2.015625
+        ],
+        "original_nashconv_bb": 2.999999999999999,
+        "elapsed_seconds": 0.006427042011637241,
+        "policy_rows": 192
+      },
+      {
+        "iteration": 100,
+        "value_bb": 5.250781249999999,
+        "original_deviation_gains_bb": [
+          0.04921875000000053,
+          0.2507812499999993
+        ],
+        "original_nashconv_bb": 0.2999999999999998,
+        "elapsed_seconds": 0.053437541995663196,
+        "policy_rows": 192
+      },
+      {
+        "iteration": 500,
+        "value_bb": 5.051031249999999,
+        "original_deviation_gains_bb": [
+          0.00896875000000108,
+          0.05103124999999942
+        ],
+        "original_nashconv_bb": 0.0600000000000005,
+        "elapsed_seconds": 0.25706045801052824,
+        "policy_rows": 192
+      }
+    ],
+    "card": [
+      {
+        "iteration": 10,
+        "value_bb": 7.015625,
+        "original_deviation_gains_bb": [
+          0.9843749999999991,
+          2.015625
+        ],
+        "original_nashconv_bb": 2.999999999999999,
+        "elapsed_seconds": 0.00512120799976401,
+        "policy_rows": 160
+      },
+      {
+        "iteration": 100,
+        "value_bb": 5.250781249999999,
+        "original_deviation_gains_bb": [
+          0.04921875000000053,
+          0.2507812499999993
+        ],
+        "original_nashconv_bb": 0.2999999999999998,
+        "elapsed_seconds": 0.05123462498886511,
+        "policy_rows": 160
+      },
+      {
+        "iteration": 500,
+        "value_bb": 5.051031249999999,
+        "original_deviation_gains_bb": [
+          0.00896875000000108,
+          0.05103124999999942
+        ],
+        "original_nashconv_bb": 0.0600000000000005,
+        "elapsed_seconds": 0.25137025001458824,
+        "policy_rows": 160
+      }
+    ],
+    "action": [
+      {
+        "iteration": 10,
+        "value_bb": 7.15625,
+        "original_deviation_gains_bb": [
+          10.34375,
+          2.15625
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.004951791983330622,
+        "policy_rows": 192
+      },
+      {
+        "iteration": 100,
+        "value_bb": 5.2465625,
+        "original_deviation_gains_bb": [
+          12.2534375,
+          0.24656249999999957
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.049578667007153854,
+        "policy_rows": 192
+      },
+      {
+        "iteration": 500,
+        "value_bb": 5.049862500000001,
+        "original_deviation_gains_bb": [
+          12.4501375,
+          0.04986250000000059
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.2531302080024034,
+        "policy_rows": 192
+      }
+    ],
+    "combined": [
+      {
+        "iteration": 10,
+        "value_bb": 7.156249999999999,
+        "original_deviation_gains_bb": [
+          10.34375,
+          2.156249999999999
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.00501412499579601,
+        "policy_rows": 160
+      },
+      {
+        "iteration": 100,
+        "value_bb": 5.2465625000000005,
+        "original_deviation_gains_bb": [
+          12.2534375,
+          0.24656249999999957
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.04991949998657219,
+        "policy_rows": 160
+      },
+      {
+        "iteration": 500,
+        "value_bb": 5.049862500000001,
+        "original_deviation_gains_bb": [
+          12.4501375,
+          0.04986250000000059
+        ],
+        "original_nashconv_bb": 12.5,
+        "elapsed_seconds": 0.25032529098098166,
+        "policy_rows": 160
+      }
+    ]
+  },
+  "first_observed_targets": {
+    "identity": {
+      "0.5": 100,
+      "0.1": 500,
+      "0.02": null
+    },
+    "card": {
+      "0.5": 100,
+      "0.1": 500,
+      "0.02": null
+    },
+    "action": {
+      "0.5": null,
+      "0.1": null,
+      "0.02": null
+    },
+    "combined": {
+      "0.5": null,
+      "0.1": null,
+      "0.02": null
+    }
+  },
+  "scope": "restricted turn/river cards and single pot bet per street",
+  "timing": "elapsed includes earlier checkpoint evaluations"
+}

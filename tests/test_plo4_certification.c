@@ -2214,8 +2214,164 @@ static void test_combo_mass_seeded_random_fixtures(void)
            "expected at least four seeded fixtures, got %d", evaluated);
 }
 
+typedef struct
+{
+    double probabilities[4][2][FIXTURE_MAX_COMBOS];
+    size_t width[4];
+    unsigned seen;
+} lock_export_t;
+
+static int capture_locked_policy(const pe_plo4_cert_average_strategy_row_t *row,
+                                 void *user)
+{
+    lock_export_t *out = (lock_export_t *)user;
+    if (!row || !out || row->infoset_key >= 4u || row->action_count != 2u ||
+        row->combo_count > FIXTURE_MAX_COMBOS || (out->seen & (1u << row->infoset_key)))
+        return -1;
+    out->seen |= 1u << row->infoset_key;
+    out->width[row->infoset_key] = row->combo_count;
+    for (size_t a = 0u; a < 2u; ++a)
+        for (size_t c = 0u; c < row->combo_count; ++c)
+            out->probabilities[row->infoset_key][a][c] =
+                row->action_probabilities[a * row->combo_count + c];
+    return 0;
+}
+
+static int exported_locked_strategy(void *user, uint16_t key, uint16_t action,
+                                     pe_value_vec_t *out)
+{
+    const lock_export_t *rows = (const lock_export_t *)user;
+    if (!rows || !out || key >= 4u || action >= 2u) return -1;
+    for (size_t c = 0u; c < out->n; ++c)
+        out->v[c] = c < rows->width[key] ? rows->probabilities[key][action][c] : 0.5;
+    return 0;
+}
+
+static int reject_locked_export(const pe_plo4_cert_average_strategy_row_t *row,
+                                void *user)
+{
+    (void)row;
+    (void)user;
+    return -1;
+}
+
+static void test_native_range_lock(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_solve_result_t solved;
+    pe_plo4_cert_result_t measured;
+    lock_export_t exported = {0};
+    double mix[4] = {0.38, 0.0, 0.62, 1.0};
+    pe_plo4_cert_range_lock_t locks[2] = {{0u, mix, 4u}, {0u, mix, 4u}};
+    if (setup_fixture(&fixture, 1)) { CHECK(0, "lock fixture"); return; }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    config.execution.precision = PE_PREC_F64;
+    config.max_iterations = 30u;
+    config.exploitability_interval = 30u;
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 2u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "duplicate lock rejected");
+    locks[0].probability_count = 3u;
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "short lock rejected");
+    locks[0].probability_count = 4u;
+    mix[0] = NAN;
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "nonfinite lock rejected");
+    mix[0] = 0.38;
+    if (pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 1u,
+          capture_locked_policy, &exported, &solved) != PE_SOLVER_OK) {
+        CHECK(0, "locked solve failed"); return;
+    }
+    CHECK(exported.seen == 15u, "all four policy rows exported");
+    for (size_t a = 0u; a < 2u; ++a)
+        for (size_t c = 0u; c < 2u; ++c)
+            CHECK(fabs(exported.probabilities[0][a][c] - mix[2u*a+c]) < 1e-10,
+                  "requested lock applied to each hand");
+    spec.strategy = exported_locked_strategy;
+    spec.strategy_user = &exported;
+    CHECK(pe_plo4_cert_evaluate(&spec, NULL, &measured) == PE_SOLVER_OK,
+          "exported policy independently measured");
+    CHECK(fabs(solved.nash_conv - measured.nashconv) < 1e-7,
+          "unrestricted BR agrees with exported policy");
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 1u,
+          reject_locked_export, NULL, &solved) == PE_SOLVER_ERR_EXECUTION,
+          "callback failure aborts export");
+
+    /* Different range widths exercise padding and a second locked actor. */
+    fixture.count[1] = 1u;
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    {
+        double other[2] = {1.0, 0.0};
+        locks[1].infoset_key = 3u;
+        locks[1].probabilities = other;
+        locks[1].probability_count = 2u;
+        memset(&exported, 0, sizeof(exported));
+        if (pe_plo4_cert_solve_locked_ranges(&spec, &config, locks, 2u,
+              capture_locked_policy, &exported, &solved) != PE_SOLVER_OK) {
+            CHECK(0, "unequal range lock failed"); return;
+        }
+        CHECK(fabs(exported.probabilities[3][0][0] - 1.0) < 1e-10 &&
+              fabs(exported.probabilities[3][1][0]) < 1e-10,
+              "second actor lock preserved");
+        spec.strategy = exported_locked_strategy;
+        spec.strategy_user = &exported;
+        CHECK(pe_plo4_cert_evaluate(&spec, NULL, &measured) == PE_SOLVER_OK &&
+              fabs(solved.nash_conv - measured.nashconv) < 1e-7,
+              "padded export matches unrestricted evaluation");
+    }
+}
+
+static void test_native_partial_combo_lock(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_solve_result_t solved;
+    pe_plo4_cert_result_t measured;
+    lock_export_t exported = {0};
+    double mix[4] = {0.38, -1.0, 0.62, -1.0};
+    pe_plo4_cert_range_lock_t lock = {1u, mix, 4u};
+    if (setup_fixture(&fixture, 1)) { CHECK(0, "partial lock fixture"); return; }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    config.execution.precision = PE_PREC_F64;
+    config.max_iterations = config.exploitability_interval = 30u;
+    CHECK(pe_plo4_cert_solve_locked_ranges(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "full range API rejects free columns");
+    mix[3] = 0.0;
+    CHECK(pe_plo4_cert_solve_locked_combos(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "mixed free column rejected");
+    mix[3] = -1.0;
+    if (pe_plo4_cert_solve_locked_combos(&spec, &config, &lock, 1u,
+          capture_locked_policy, &exported, &solved) != PE_SOLVER_OK) {
+        CHECK(0, "partial lock solve failed"); return;
+    }
+    CHECK(fabs(exported.probabilities[1][0][0] - 0.38) < 1e-10 &&
+          fabs(exported.probabilities[1][1][0] - 0.62) < 1e-10,
+          "selected hand remains locked");
+    CHECK(exported.probabilities[1][0][1] >= 0.0 &&
+          exported.probabilities[1][0][1] <= 1.0 &&
+          fabs(exported.probabilities[1][0][1] + exported.probabilities[1][1][1] - 1.0) < 1e-10,
+          "free hand exports a valid policy");
+    spec.strategy = exported_locked_strategy;
+    spec.strategy_user = &exported;
+    CHECK(pe_plo4_cert_evaluate(&spec, NULL, &measured) == PE_SOLVER_OK &&
+          fabs(solved.nash_conv - measured.nashconv) < 1e-7,
+          "partial policy matches independent BR evaluation");
+}
+
 int main(void)
 {
+    test_native_range_lock();
+    test_native_partial_combo_lock();
     test_weighted_fixture();
     test_turn_matches_phase_a_chance_fixture();
     test_padded_range();

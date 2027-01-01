@@ -38,6 +38,8 @@ def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
             raise ValueError("invalid applied infoset count")
         if bool(n) != bool(infosets) or infosets > n:
             raise ValueError("inconsistent applied counts")
+        if n and not resolution["detached_native_preview"]["eligible"]:
+            raise ValueError("transaction cannot apply an ineligible native selection")
         if not receipt.get("policy_digest") or not receipt.get("backend"):
             raise ValueError("transaction identity is missing")
         if receipt.get("live_cfr") is not False:
@@ -65,8 +67,11 @@ def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
         "counts": counts,
         "coverage": resolution.get("coverage"),
         "mass": dict(resolution["mass"]),
+        "mass_scope": resolution["mass_scope"],
         "excluded_reasons": dict(resolution["excluded_reasons"]),
         "bucket_collisions": list(resolution["bucket_collisions"]),
+        "bucket_collision_details": list(resolution["bucket_collision_details"]),
+        "detached_native_preview": dict(resolution["detached_native_preview"]),
         "abstention_reasons": list(resolution["abstention_reasons"]),
         "transaction": applied,
     }

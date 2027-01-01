@@ -1,0 +1,13 @@
+{
+  "schema": "pe-multiboard-native-payoffs/v1",
+  "variant": "plo4_hilo8",
+  "ante": 1,
+  "stack": 6,
+  "button": 0,
+  "types": [
+    [["As", "7s", "Kh", "Kd"], ["Qd", "7c", "Ah", "Jd"]],
+    [["Ac", "4s", "Qh", "Qs"], ["6c", "7d", "Tc", "Th"]]
+  ],
+  "boards": [["2c", "3d", "8h", "Ks", "Qc"], ["4c", "5d", "6h", "Js", "Td"]],
+  "weights": [[1, 2], [3, 4]]
+}

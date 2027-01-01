@@ -1,0 +1,132 @@
+{
+  "schema": "dsas-plo4-bench/v1",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.3",
+  "seed": 3582026,
+  "board": [
+    "2c",
+    "7d",
+    "Th",
+    "Js",
+    "Qc"
+  ],
+  "repeats": 3,
+  "cases": [
+    {
+      "combos_per_seat": 16,
+      "rank_precompute_seconds": 0.016579249990172684,
+      "seconds": {
+        "direct": [
+          0.0012326659925747663,
+          0.0006498330039903522,
+          0.0005833749892190099
+        ],
+        "sparse": [
+          0.0033537500130478293,
+          0.0023337499878834933,
+          0.0017959580000024289
+        ]
+      },
+      "median_seconds": {
+        "direct": 0.0006498330039903522,
+        "sparse": 0.0023337499878834933
+      },
+      "speedup": 0.27845013706018,
+      "peak_moment_keys_both_maps": 370,
+      "peak_traced_bytes": {
+        "direct": 1144,
+        "sparse": 95056
+      },
+      "direct_fallback_heroes": 0,
+      "max_abs_error": 4.263256414560601e-14,
+      "scale": 52.53061224489798
+    },
+    {
+      "combos_per_seat": 32,
+      "rank_precompute_seconds": 0.00835979197290726,
+      "seconds": {
+        "direct": [
+          0.0062655000074300915,
+          0.005956665991107002,
+          0.00818224999238737
+        ],
+        "sparse": [
+          0.008031874982407317,
+          0.009461541980272159,
+          0.011420666996855289
+        ]
+      },
+      "median_seconds": {
+        "direct": 0.0062655000074300915,
+        "sparse": 0.009461541980272159
+      },
+      "speedup": 0.6622070715845269,
+      "peak_moment_keys_both_maps": 613,
+      "peak_traced_bytes": {
+        "direct": 2776,
+        "sparse": 157488
+      },
+      "direct_fallback_heroes": 1,
+      "max_abs_error": 5.684341886080801e-13,
+      "scale": 268.57142857142924
+    },
+    {
+      "combos_per_seat": 64,
+      "rank_precompute_seconds": 0.015996875008568168,
+      "seconds": {
+        "direct": [
+          0.03760983402025886,
+          0.040027250011917204,
+          0.04065404200810008
+        ],
+        "sparse": [
+          0.04461395801627077,
+          0.042911791999358684,
+          0.04464574999292381
+        ]
+      },
+      "median_seconds": {
+        "direct": 0.040027250011917204,
+        "sparse": 0.04461395801627077
+      },
+      "speedup": 0.8971911884016032,
+      "peak_moment_keys_both_maps": 1115,
+      "peak_traced_bytes": {
+        "direct": 2784,
+        "sparse": 301204
+      },
+      "direct_fallback_heroes": 5,
+      "max_abs_error": 6.139089236967266e-12,
+      "scale": 1119.836734693865
+    },
+    {
+      "combos_per_seat": 128,
+      "rank_precompute_seconds": 0.016456292010843754,
+      "seconds": {
+        "direct": [
+          0.3447382500162348,
+          0.36544900000444613,
+          0.42280187498545274
+        ],
+        "sparse": [
+          0.2147014579968527,
+          0.23031162499682978,
+          0.290322125016246
+        ]
+      },
+      "median_seconds": {
+        "direct": 0.36544900000444613,
+        "sparse": 0.23031162499682978
+      },
+      "speedup": 1.5867588099796375,
+      "peak_moment_keys_both_maps": 1906,
+      "peak_traced_bytes": {
+        "direct": 10456,
+        "sparse": 543184
+      },
+      "direct_fallback_heroes": 20,
+      "max_abs_error": 1.291482476517558e-10,
+      "scale": 3177.8571428570162
+    }
+  ]
+}

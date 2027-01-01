@@ -11,6 +11,37 @@ Run the CTest `pe_delta_sweep_rational_audit` on Unix after building
 `poker_solver`. These finite traces test the bounds and do not establish a
 general proof or an exploitability certificate.
 
+## Incremental error accounting
+
+For a fixed hero, write the exact mass and share as sums of `r_j` and
+`a_j r_j` over compatible opponents, with `a_j` equal to zero, half the pot,
+or the pot. Let `d` be the computed change in one reach, `e_d` its absolute
+rounding bound, and `e_a` the bound on computing the share factor. The mass
+error increases by at most `e_d` plus the rounding error of adding `d` to the
+cached mass. The share error increases by at most
+`|a_computed| e_d + e_a (|d| + e_d)` plus the rounding errors of the product
+and the final addition. This follows by expanding the difference between the
+exact and computed products and applying the triangle inequality. The tie
+factor needs its own allowance when halving a very small pot enters the
+subnormal range.
+
+The implementation adds these allowances to the previous bounds, rounding
+bound arithmetic upward with `nextafter`. The local rounding allowance uses
+`DBL_EPSILON (|x| + |y|) / (1 - DBL_EPSILON) + DBL_MIN` for addition or
+subtraction, with the corresponding product allowance. This accounting assumes
+IEEE-754 binary64, round-to-nearest and gradual underflow, without fast-math
+or contraction changing the operations. An unrepresentable bound rejects the
+update before committing any state. A rebuild replaces the accumulated budget
+with the wide sweep's tolerance. The derivation is conditional on that initial
+sweep bound being valid; the fixed sweep tolerance itself still requires a
+general proof. Clamping a negative value to zero cannot increase error against
+the nonnegative exact value. No bound on a conditional EV ratio or game-level
+exploitability follows without further analysis.
+
+The rational audit also exercises repeated cancellation, forced rebuilds and
+fresh-state restarts, subnormal tie factors, and atomic rejection when the
+rounding budget overflows. A violation fails the test.
+
 Issue #354, first prototype tranche. `pe_showdown_delta_t` is a solver-domain
 operator for one fixed board, ranges, hand strengths, dead-card mask, pot, and
 four-, five-, or six-card high-only hands. The caller creates it from one
@@ -36,6 +67,15 @@ the wide sweep's documented residual tolerance and an accumulated IEEE-754
 roundoff budget for the sparse updates. A full rebuild resets that budget.
 Near-zero masses are clamped only when their negative residue fits inside the
 reported mass bound; larger negative values fail closed.
+
+Call `pe_showdown_delta_rebuild()` to recompute the current reach through
+the wide sweep even when the reach is unchanged. This resets the incremental
+error budget and counts as one update and one rebuild. A failed rebuild leaves
+the previous state intact. A checkpoint can store the fixed operator inputs
+and current reach, then recreate the state through the same sweep. For the
+same build and floating-point environment, the rebuilt output matches a fresh
+creation. The update counters are not restored by creation. Continuing from
+an unreconstructed state can differ by roundoff within the reported bounds.
 
 The operator does not cache across board, range-membership, payoff, or chance
 changes. Recreate it when any of those inputs changes. It is single-threaded,
@@ -213,3 +253,35 @@ retained as a separate trace source.
 This does not close #354: a static-cache comparison, more adversarial
 cancellation traces, larger feasible campaigns, and full-solver time-to-target
 plus independent best-response checks under #284/#348 remain outstanding.
+
+## Measured full-solve checkpoints
+
+The target probe warms both paths, then runs fresh exact and delta solves
+at each iteration budget. Each target uses the first measured checkpoint
+at or below the requested mbb/game. Solve-only speedups exclude measured
+best-response work. The report also records best-response time and process
+wall time, including startup and game construction. Checkpoint search cost
+is excluded. A ratio is reported only when both paths reach the target in
+every repetition.
+
+```sh
+python3 benchmarks/solver/plo4_delta_time_to_target.py \
+  --solver build/local/tools/pe-plo4-certify --combos 512,2000 \
+  --checkpoints 8,16,32,64,128 --targets 1000,500,250 --repeats 3 \
+  --output build/plo4-delta-time-target.json
+```
+
+The report at `benchmarks/baseline/pe_plo4_delta_time_to_target.json`
+uses the K9 river, CFR+, DCFR and HS-PCFR+(30), with three paired
+repetitions. All targets were reached at both range sizes. Solve-only median
+speed ratios ranged from 0.848x to 1.122x, below the provisional 1.5x target.
+The exact and delta paths reached the same measured iteration checkpoint
+in every case. The report records the Release solver binary hash and platform.
+Each checkpoint includes peak RSS, precision, stopping reason, public infoset
+count, terminal work and delta telemetry where available. The fixture uses
+deterministic enumeration and has no random seed. Timing summaries include
+the minimum, maximum and spread across repetitions. Target entries label the
+evaluator as the solver's internal BR and set `certified` to false.
+The post-solve BR is the solver's exact BR, and is not an independent
+implementation of the game. This experiment does not authorize a default
+change or establish an independent Nash certificate.

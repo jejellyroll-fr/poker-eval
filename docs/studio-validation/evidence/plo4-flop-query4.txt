@@ -1,0 +1,4 @@
+BOARD QUERY board=Ks9d6d2d abstraction=none
+board_query_rows=0
+report_phase=complete rows=0
+query_done

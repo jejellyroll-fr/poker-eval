@@ -433,6 +433,12 @@ pe_solver_status_t pe_solver_plan(const pe_solver_t *solver,
 /** Run until a stop condition is met. Blocking. */
 pe_solver_status_t pe_solver_run(pe_solver_t *solver);
 
+/* Opt in to using vector_game->combo_prior as root reach for full-vector
+ * training. Set before running or loading a checkpoint. The default remains
+ * unit training reach. Checkpoint callers must also include the actual
+ * ranges and weights in their game hash. */
+pe_solver_status_t pe_solver_set_weighted_priors(pe_solver_t *solver, int enabled);
+
 /** Request a pause at the next safe point. Idempotent; may block until the
  * current iteration reaches that point. */
 pe_solver_status_t pe_solver_pause(pe_solver_t *solver);
@@ -508,6 +514,12 @@ pe_solver_status_t pe_solver_strategy_key_at(const pe_solver_t *solver,
  */
 pe_solver_status_t pe_solver_metrics(const pe_solver_t *solver,
                               pe_metrics_t *out);
+
+/** Read RAM adaptive-controller diagnostics without flushing storage.
+ * Returns NOT_IMPLEMENTED for other storage adapters and INVALID_CONFIG
+ * for a non-adaptive RAM solver. */
+pe_solver_status_t pe_solver_adaptive_usage(
+    const pe_solver_t *solver, pe_storage_adaptive_usage_t *out);
 
 /* ------------------------------------------------------------------ *
  * Persistence

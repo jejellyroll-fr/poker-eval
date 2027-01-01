@@ -1,0 +1,452 @@
+{
+  "alpha": 2.0,
+  "average_steps": 30,
+  "batch_size": 8,
+  "capacity": 10000,
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.15",
+    "torch": "2.7.1"
+  },
+  "fixture_sha256": {
+    "research/sequence_form/fixtures/weighted_nlhe_river_v1.json": "cda2b1cfbe774fcda9890f182cbafee2bd2c3ab7dfb79f92817e78dd82315d85"
+  },
+  "hidden_size": 16,
+  "iterations": 10,
+  "runs": [
+    {
+      "average_and_export_seconds": 0.08645504197920673,
+      "average_training_seconds": 0.08523854200029746,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.34152595899649896,
+      "exploitability": 4.071547567844391,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.040715475678443906,
+      "peak_rss_native": 630865920,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.001216499978909269,
+      "policy_forward_seconds": 0.0009088329970836639,
+      "policy_sha256": "664d6aa6e4493246fd5f8cb82265245fec65afa118cbff54042bf56d6e63b1f7",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.0001482393441799153
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384615,
+            "variance": 0.0001412567726938859
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 1,
+      "strategy_samples_retained": 372,
+      "strategy_samples_seen": 372,
+      "training_seconds": 0.6950104999996256,
+      "utility_scale": 100.0,
+      "value_samples_retained": 772,
+      "variance_check_seconds": 0.004775458015501499,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.0778223329980392,
+      "average_training_seconds": 0.07708729099249467,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.31396054101060145,
+      "exploitability": 4.923869926195877,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04923869926195877,
+      "peak_rss_native": 632127488,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0007350420055445284,
+      "policy_forward_seconds": 0.0004954169853590429,
+      "policy_sha256": "c4f62e24fd12ae22911cc97572e39e05a6dd8f0dc6011dde87d3ec6112cce3ab",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014159154558279302
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00013866230059354778
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 2,
+      "strategy_samples_retained": 378,
+      "strategy_samples_seen": 378,
+      "training_seconds": 0.8302275000023656,
+      "utility_scale": 100.0,
+      "value_samples_retained": 778,
+      "variance_check_seconds": 0.0055719589872751385,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.0723189169948455,
+      "average_training_seconds": 0.07162087500910275,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.30957870799466036,
+      "exploitability": 4.227991860646467,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04227991860646467,
+      "peak_rss_native": 631046144,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0006980419857427478,
+      "policy_forward_seconds": 0.0004567909927573055,
+      "policy_sha256": "156e1c3055a1fe38b1aff41e4ee9d74cbcd32ae437badceedf48dc969569d6ae",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.0001425425257373495
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00013922409647791853
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 3,
+      "strategy_samples_retained": 375,
+      "strategy_samples_seen": 375,
+      "training_seconds": 0.7299082079844084,
+      "utility_scale": 100.0,
+      "value_samples_retained": 775,
+      "variance_check_seconds": 0.007408334000501782,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.0550908760051243,
+      "average_training_seconds": 0.05450704199029133,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.26958983301301487,
+      "exploitability": 4.073068520197501,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04073068520197501,
+      "peak_rss_native": 630489088,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005838340148329735,
+      "policy_forward_seconds": 0.00040758299292065203,
+      "policy_sha256": "98f3ed05ef8a5d9ffd4045ef8e6fc2901da14a3d68d61b35cb67c436ee819a68",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "strategy_samples_retained": 372,
+      "strategy_samples_seen": 372,
+      "training_seconds": 0.3553752499865368,
+      "utility_scale": 100.0,
+      "value_samples_retained": 772,
+      "variance_check_seconds": 1.0420044418424368e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06791020801756531,
+      "average_training_seconds": 0.06735662501887418,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.29145550000248477,
+      "exploitability": 4.954323394940449,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04954323394940449,
+      "peak_rss_native": 630194176,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005535829986911267,
+      "policy_forward_seconds": 0.0003864179889205843,
+      "policy_sha256": "4fbf8ec7fd3cff279dc026d1bae18bcefd0c5802ed7b9272e5abd9ed8db7dc04",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "strategy_samples_retained": 373,
+      "strategy_samples_seen": 373,
+      "training_seconds": 0.3562669590173755,
+      "utility_scale": 100.0,
+      "value_samples_retained": 773,
+      "variance_check_seconds": 7.920025382190943e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.04896158300107345,
+      "average_training_seconds": 0.04842166701564565,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.24677937501110137,
+      "exploitability": 4.251655562565877,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04251655562565877,
+      "peak_rss_native": 628998144,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005399159854277968,
+      "policy_forward_seconds": 0.0003841239959001541,
+      "policy_sha256": "be3868a28a86743d6c731e3a6fd120f581751ef968a6e2fe11af6a4dcfc116c1",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "strategy_samples_retained": 373,
+      "strategy_samples_seen": 373,
+      "training_seconds": 0.31298495800001547,
+      "utility_scale": 100.0,
+      "value_samples_retained": 773,
+      "variance_check_seconds": 8.330098353326321e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.053962458012392744,
+      "average_training_seconds": 0.053332500014221296,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.25653020798927173,
+      "exploitability": 4.085756540298461,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04085756540298461,
+      "peak_rss_native": 631980032,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0006299579981714487,
+      "policy_forward_seconds": 0.00045154200051911175,
+      "policy_sha256": "a8c538fbf7c23a0044950602ee2756a69828d7f0aaff40eecdd30901293ac3ef",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014083428301588875
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384616,
+            "variance": 0.00013792241952125585
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 1,
+      "strategy_samples_retained": 370,
+      "strategy_samples_seen": 370,
+      "training_seconds": 0.9459946250135545,
+      "utility_scale": 100.0,
+      "value_samples_retained": 770,
+      "variance_check_seconds": 0.006830541999079287,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.0672083749959711,
+      "average_training_seconds": 0.0665929579990916,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.27194762500585057,
+      "exploitability": 4.950619736543068,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04950619736543068,
+      "peak_rss_native": 628670464,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0006154169968795031,
+      "policy_forward_seconds": 0.00042945699533447623,
+      "policy_sha256": "776973c17ae904e1e0f21e84b148a29b2f49922cf080f5e157ebc2b928cbcdb9",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00013978802684523438
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00013737462657595594
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 2,
+      "strategy_samples_retained": 370,
+      "strategy_samples_seen": 370,
+      "training_seconds": 0.956478333013365,
+      "utility_scale": 100.0,
+      "value_samples_retained": 770,
+      "variance_check_seconds": 0.006355833989800885,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.05354629197972827,
+      "average_training_seconds": 0.05294966697692871,
+      "baseline": "learned",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.2687876250129193,
+      "exploitability": 4.272185930838951,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04272185930838951,
+      "peak_rss_native": 633929728,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005966250027995557,
+      "policy_forward_seconds": 0.0004006240051239729,
+      "policy_sha256": "0089ac036f02c509c91adb0ecf0f47e39144bf9c6c672dba96c6c2b9c043c5c4",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014217549506858403
+          },
+          "zero": {
+            "mean": -0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00013933439148637472
+          },
+          "zero": {
+            "mean": 0.004615384615384615,
+            "variance": 0.00014963839579224192
+          }
+        }
+      },
+      "seed": 3,
+      "strategy_samples_retained": 381,
+      "strategy_samples_seen": 381,
+      "training_seconds": 0.9627557080239058,
+      "utility_scale": 100.0,
+      "value_samples_retained": 781,
+      "variance_check_seconds": 0.006474291003542021,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.12903729200479575,
+      "average_training_seconds": 0.12814050001907162,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.2700899589981418,
+      "exploitability": 4.075628021588692,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04075628021588692,
+      "peak_rss_native": 627113984,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0008967919857241213,
+      "policy_forward_seconds": 0.0006158749747555703,
+      "policy_sha256": "27c175562b5ea335c975b6ed1f6b6a24dfdf9a769f709a0d11a95b48e7fdd1b3",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "strategy_samples_retained": 372,
+      "strategy_samples_seen": 372,
+      "training_seconds": 0.48758424998959526,
+      "utility_scale": 100.0,
+      "value_samples_retained": 772,
+      "variance_check_seconds": 1.374981366097927e-06,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06465800001751631,
+      "average_training_seconds": 0.0639302920026239,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.2936234999797307,
+      "exploitability": 4.959906433637325,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.049599064336373254,
+      "peak_rss_native": 628195328,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0007277080148924142,
+      "policy_forward_seconds": 0.0004993340116925538,
+      "policy_sha256": "cf11de8184efca629ca2ada755737830f3b51751447d20c2a72dcef875bd9fda",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "strategy_samples_retained": 376,
+      "strategy_samples_seen": 376,
+      "training_seconds": 0.5424081250093877,
+      "utility_scale": 100.0,
+      "value_samples_retained": 776,
+      "variance_check_seconds": 8.750066626816988e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.05610087400418706,
+      "average_training_seconds": 0.055075583019061014,
+      "baseline": "zero",
+      "checkpoint_bytes": 1739249,
+      "exact_br_seconds": 0.26961362501606345,
+      "exploitability": 4.265361047708071,
+      "game": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+      "history_count": 6,
+      "normalized_exploitability": 0.04265361047708071,
+      "peak_rss_native": 630620160,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0010252909851260483,
+      "policy_forward_seconds": 0.0007774600526317954,
+      "policy_sha256": "f4cb5776f53b52229a96e1e8e88918ec48ccf955388d3a286d59aafe02219c35",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "strategy_samples_retained": 374,
+      "strategy_samples_seen": 374,
+      "training_seconds": 0.5086658750078641,
+      "utility_scale": 100.0,
+      "value_samples_retained": 774,
+      "variance_check_seconds": 1.8749851733446121e-06,
+      "variant": "predictive"
+    }
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "train_steps": 3,
+  "traversals": 20,
+  "value_steps": 3
+}

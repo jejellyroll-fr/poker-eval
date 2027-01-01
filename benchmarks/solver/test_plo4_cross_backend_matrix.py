@@ -444,5 +444,19 @@ class GameHashTests(unittest.TestCase):
                       candidate["invalid_reasons"])
 
 
+class SampledStorageContractTest(unittest.TestCase):
+    def test_requires_complete_scoped_peak(self):
+        valid = {"storage_bytes": 100, "sampled_peak_storage_bytes": 120,
+                 "storage_peak_scope": "exact_br_checkpoints_and_final"}
+        self.assertTrue(matrix.valid_sampled_storage(valid))
+        for key in valid:
+            missing = dict(valid)
+            del missing[key]
+            self.assertFalse(matrix.valid_sampled_storage(missing))
+        for peak in (99, float("nan"), None, True):
+            self.assertFalse(matrix.valid_sampled_storage(
+                {**valid, "sampled_peak_storage_bytes": peak}))
+
+
 if __name__ == "__main__":
     unittest.main()

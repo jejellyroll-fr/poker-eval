@@ -1,0 +1,2143 @@
+{
+  "candidate_scores": [
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 0.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.0
+      },
+      "score": -4.573534412560269
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.0
+      },
+      "score": -8.137799166420034
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.0
+      },
+      "score": -15.845460746767577
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 20.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.0
+      },
+      "score": -16.252793924792392
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 30.0,
+        "right": 30.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.0
+      },
+      "score": -15.892624224926546
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -7.523202874669311
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -11.684584122159652
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -11.55472056459533
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -12.313402788052294
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -10.955402345866245
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -11.69135583124583
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.2
+      },
+      "score": -15.106060938917262
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -8.041451321250166
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -8.761041858155776
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -15.122625477193731
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -15.231587945076104
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -14.908696256139095
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -15.067590649976307
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.5
+      },
+      "score": -15.838432122394256
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -8.134771434254876
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -8.15409564764895
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -15.807654268630895
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -15.814073643642455
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -16.266849209303036
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -16.277963940427135
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "progress",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": 0.8
+      },
+      "score": -16.281549277741004
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -6.567609368513206
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -8.72286191968875
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -15.802429516089717
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -15.942605431086335
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -16.32149917140289
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -16.40279669212602
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -0.5
+      },
+      "score": -16.294108628058048
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -5.545452652429762
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -10.024579009554772
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -11.372377398164897
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -15.942605431086335
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -16.113731854151958
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -16.40279669212602
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -1.0
+      },
+      "score": -16.36435625284659
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -4.573534412560269
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 2.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -10.024579009554772
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -4.573534412560269
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 10.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -14.046759996789323
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 0.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -4.573534412560269
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 2.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -16.426617649304397
+    },
+    {
+      "model": {
+        "algorithm": "pcfr_plus",
+        "block": 10,
+        "feature": "log_ratio",
+        "left": 20.0,
+        "right": 10.0,
+        "schema": "pe-dpcfr-gamma-tree/v1",
+        "threshold": -2.0
+      },
+      "score": -16.36435625284659
+    }
+  ],
+  "held_out_game": "leduc_poker",
+  "model": {
+    "algorithm": "pcfr_plus",
+    "block": 10,
+    "feature": "log_ratio",
+    "left": 20.0,
+    "right": 2.0,
+    "schema": "pe-dpcfr-gamma-tree/v1",
+    "threshold": -2.0
+  },
+  "model_sha256": "3aa08d713bd814c57a6099fa43cb77982bb5bed0118a93c49f6374b8cf23c7dc",
+  "open_spiel": "2.0.2",
+  "peak_process_rss_bytes": 74825728,
+  "python": "3.11.15",
+  "replay_checks": [
+    {
+      "checkpoints": 5,
+      "cursor": 26,
+      "identity": "3aa08d713bd814c57a6099fa43cb77982bb5bed0118a93c49f6374b8cf23c7dc",
+      "resume_method": "rebuild recorded prefix"
+    },
+    {
+      "checkpoints": 5,
+      "cursor": 26,
+      "identity": "3aa08d713bd814c57a6099fa43cb77982bb5bed0118a93c49f6374b8cf23c7dc",
+      "resume_method": "rebuild recorded prefix"
+    }
+  ],
+  "results": [
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.02053735442842497,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.0030181887351179437,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.00013147747693853518,
+          "iteration": 30
+        },
+        {
+          "exploitability": 7.249265542019767e-06,
+          "iteration": 40
+        },
+        {
+          "exploitability": 3.3217431344434445e-07,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 30,
+      "game": "kuhn_poker",
+      "horizon": 50,
+      "initial": 0.45833333333333326,
+      "mode": "learned",
+      "replay_sha256": "20ff2f4c248800b172261d5b567bc4b3dc91506e05be6e26d819a8159764a0be",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ],
+        [
+          20.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": 0.0066379169875290245,
+      "timing_seconds": {
+        "br": 0.011412791995098814,
+        "inference": 2.13750172406435e-05,
+        "setup": 0.0001449999981559813,
+        "solve": 0.008324752008775249,
+        "total": 0.019845667004119605
+      }
+    },
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.02053735442842497,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.0030181887351179437,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.0009797682653181206,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.00043222530263309356,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.00022633174635661168,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 30,
+      "game": "kuhn_poker",
+      "horizon": 50,
+      "initial": 0.45833333333333326,
+      "mode": "pcfr_plus",
+      "replay_sha256": "45d9af1397a36f1a2aff27997e68c65326ac77763d45d868f5a6fdeaa9ce61ee",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": 0.005841917009092867,
+      "timing_seconds": {
+        "br": 0.0039387919823639095,
+        "inference": 1.1240190360695124e-06,
+        "setup": 0.0001219160039909184,
+        "solve": 0.007870332978200167,
+        "total": 0.011888417007867247
+      }
+    },
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.07560299421487013,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.0025462184675912325,
+          "iteration": 20
+        },
+        {
+          "exploitability": 8.27515184169958e-05,
+          "iteration": 30
+        },
+        {
+          "exploitability": 4.295296354345224e-06,
+          "iteration": 40
+        },
+        {
+          "exploitability": 1.7155063863905085e-07,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 30,
+      "game": "kuhn_poker",
+      "horizon": 50,
+      "initial": 0.45833333333333326,
+      "mode": "hs15",
+      "replay_sha256": "a7cbb829bf90c29c481976440b1b186c0e4cbe4a8cfb36fbcfd0ac4885bd40a9",
+      "schedule": [
+        [
+          14.9
+        ],
+        [
+          14.8
+        ],
+        [
+          14.7
+        ],
+        [
+          14.6
+        ],
+        [
+          14.5
+        ],
+        [
+          14.4
+        ],
+        [
+          14.3
+        ],
+        [
+          14.2
+        ],
+        [
+          14.1
+        ],
+        [
+          14.0
+        ],
+        [
+          13.9
+        ],
+        [
+          13.8
+        ],
+        [
+          13.7
+        ],
+        [
+          13.6
+        ],
+        [
+          13.5
+        ],
+        [
+          13.4
+        ],
+        [
+          13.3
+        ],
+        [
+          13.2
+        ],
+        [
+          13.1
+        ],
+        [
+          13.0
+        ],
+        [
+          12.9
+        ],
+        [
+          12.8
+        ],
+        [
+          12.7
+        ],
+        [
+          12.6
+        ],
+        [
+          12.5
+        ],
+        [
+          12.4
+        ],
+        [
+          12.3
+        ],
+        [
+          12.2
+        ],
+        [
+          12.1
+        ],
+        [
+          12.0
+        ],
+        [
+          11.9
+        ],
+        [
+          11.8
+        ],
+        [
+          11.7
+        ],
+        [
+          11.6
+        ],
+        [
+          11.5
+        ],
+        [
+          11.4
+        ],
+        [
+          11.3
+        ],
+        [
+          11.2
+        ],
+        [
+          11.1
+        ],
+        [
+          11.0
+        ],
+        [
+          10.9
+        ],
+        [
+          10.8
+        ],
+        [
+          10.7
+        ],
+        [
+          10.6
+        ],
+        [
+          10.5
+        ],
+        [
+          10.399999999999999
+        ],
+        [
+          10.3
+        ],
+        [
+          10.2
+        ],
+        [
+          10.1
+        ],
+        [
+          10.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": 0.01504762499826029,
+      "timing_seconds": {
+        "br": 0.011846707988297567,
+        "inference": 1.2520176824182272e-06,
+        "setup": 0.00012541600153781474,
+        "solve": 0.005272085050819442,
+        "total": 0.01718358398647979
+      }
+    },
+    {
+      "censored": false,
+      "curve": [
+        {
+          "exploitability": 0.1066359407178944,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.005002945230385691,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.00017965227289612473,
+          "iteration": 30
+        },
+        {
+          "exploitability": 9.107883813003204e-06,
+          "iteration": 40
+        },
+        {
+          "exploitability": 4.1908768044773836e-07,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": 30,
+      "game": "kuhn_poker",
+      "horizon": 50,
+      "initial": 0.45833333333333326,
+      "mode": "hs30",
+      "replay_sha256": "d989f8f2fa7dca62e4e5df8e1f5ce95e473a58b85a39d40eb827a86152b49706",
+      "schedule": [
+        [
+          29.9
+        ],
+        [
+          29.8
+        ],
+        [
+          29.7
+        ],
+        [
+          29.6
+        ],
+        [
+          29.5
+        ],
+        [
+          29.4
+        ],
+        [
+          29.3
+        ],
+        [
+          29.2
+        ],
+        [
+          29.1
+        ],
+        [
+          29.0
+        ],
+        [
+          28.9
+        ],
+        [
+          28.8
+        ],
+        [
+          28.7
+        ],
+        [
+          28.6
+        ],
+        [
+          28.5
+        ],
+        [
+          28.4
+        ],
+        [
+          28.3
+        ],
+        [
+          28.2
+        ],
+        [
+          28.1
+        ],
+        [
+          28.0
+        ],
+        [
+          27.9
+        ],
+        [
+          27.8
+        ],
+        [
+          27.7
+        ],
+        [
+          27.6
+        ],
+        [
+          27.5
+        ],
+        [
+          27.4
+        ],
+        [
+          27.3
+        ],
+        [
+          27.2
+        ],
+        [
+          27.1
+        ],
+        [
+          27.0
+        ],
+        [
+          26.9
+        ],
+        [
+          26.8
+        ],
+        [
+          26.7
+        ],
+        [
+          26.6
+        ],
+        [
+          26.5
+        ],
+        [
+          26.4
+        ],
+        [
+          26.3
+        ],
+        [
+          26.2
+        ],
+        [
+          26.1
+        ],
+        [
+          26.0
+        ],
+        [
+          25.9
+        ],
+        [
+          25.8
+        ],
+        [
+          25.7
+        ],
+        [
+          25.6
+        ],
+        [
+          25.5
+        ],
+        [
+          25.4
+        ],
+        [
+          25.3
+        ],
+        [
+          25.2
+        ],
+        [
+          25.1
+        ],
+        [
+          25.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": 0.007416291016852483,
+      "timing_seconds": {
+        "br": 0.005451919016195461,
+        "inference": 2.248998498544097e-06,
+        "setup": 6.624998059123755e-05,
+        "solve": 0.01685124504729174,
+        "total": 0.022381041024345905
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.5562315016590669,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.15164141692510819,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.08790408928968148,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.05839372365020562,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.04234154655244218,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game": "leduc_poker",
+      "horizon": 50,
+      "initial": 2.373611111111111,
+      "mode": "learned",
+      "replay_sha256": "6e230e4f192fe87a534b6bd5bd5cf77a8bda075e76bb61307f58b8f36393933f",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 1.2363612500193994,
+        "inference": 3.8248952478170395e-05,
+        "setup": 0.015043084014905617,
+        "solve": 1.494534959871089,
+        "total": 2.73109420799301
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.5562315016590669,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.15164141692510819,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.08790408928968148,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.05839372365020562,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.04234154655244218,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game": "leduc_poker",
+      "horizon": 50,
+      "initial": 2.373611111111111,
+      "mode": "pcfr_plus",
+      "replay_sha256": "45d9af1397a36f1a2aff27997e68c65326ac77763d45d868f5a6fdeaa9ce61ee",
+      "schedule": [
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ],
+        [
+          2.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 0.9398591670324095,
+        "inference": 1.4170072972774506e-06,
+        "setup": 0.04367841701605357,
+        "solve": 1.233829875884112,
+        "total": 2.1738275000243448
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.4730136352962079,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.13587436893525257,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.1034844664553141,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.07410980779948093,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.05396165321125268,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game": "leduc_poker",
+      "horizon": 50,
+      "initial": 2.373611111111111,
+      "mode": "hs15",
+      "replay_sha256": "a7cbb829bf90c29c481976440b1b186c0e4cbe4a8cfb36fbcfd0ac4885bd40a9",
+      "schedule": [
+        [
+          14.9
+        ],
+        [
+          14.8
+        ],
+        [
+          14.7
+        ],
+        [
+          14.6
+        ],
+        [
+          14.5
+        ],
+        [
+          14.4
+        ],
+        [
+          14.3
+        ],
+        [
+          14.2
+        ],
+        [
+          14.1
+        ],
+        [
+          14.0
+        ],
+        [
+          13.9
+        ],
+        [
+          13.8
+        ],
+        [
+          13.7
+        ],
+        [
+          13.6
+        ],
+        [
+          13.5
+        ],
+        [
+          13.4
+        ],
+        [
+          13.3
+        ],
+        [
+          13.2
+        ],
+        [
+          13.1
+        ],
+        [
+          13.0
+        ],
+        [
+          12.9
+        ],
+        [
+          12.8
+        ],
+        [
+          12.7
+        ],
+        [
+          12.6
+        ],
+        [
+          12.5
+        ],
+        [
+          12.4
+        ],
+        [
+          12.3
+        ],
+        [
+          12.2
+        ],
+        [
+          12.1
+        ],
+        [
+          12.0
+        ],
+        [
+          11.9
+        ],
+        [
+          11.8
+        ],
+        [
+          11.7
+        ],
+        [
+          11.6
+        ],
+        [
+          11.5
+        ],
+        [
+          11.4
+        ],
+        [
+          11.3
+        ],
+        [
+          11.2
+        ],
+        [
+          11.1
+        ],
+        [
+          11.0
+        ],
+        [
+          10.9
+        ],
+        [
+          10.8
+        ],
+        [
+          10.7
+        ],
+        [
+          10.6
+        ],
+        [
+          10.5
+        ],
+        [
+          10.399999999999999
+        ],
+        [
+          10.3
+        ],
+        [
+          10.2
+        ],
+        [
+          10.1
+        ],
+        [
+          10.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 0.9736220840131864,
+        "inference": 3.5009870771318674e-06,
+        "setup": 0.03597125000669621,
+        "solve": 1.4606411700660829,
+        "total": 2.4344707500131335
+      }
+    },
+    {
+      "censored": true,
+      "curve": [
+        {
+          "exploitability": 0.49939858273635057,
+          "iteration": 10
+        },
+        {
+          "exploitability": 0.17097580932530246,
+          "iteration": 20
+        },
+        {
+          "exploitability": 0.13071366815325558,
+          "iteration": 30
+        },
+        {
+          "exploitability": 0.09309318107914824,
+          "iteration": 40
+        },
+        {
+          "exploitability": 0.07801844127095989,
+          "iteration": 50
+        }
+      ],
+      "first_target_iteration": null,
+      "game": "leduc_poker",
+      "horizon": 50,
+      "initial": 2.373611111111111,
+      "mode": "hs30",
+      "replay_sha256": "d989f8f2fa7dca62e4e5df8e1f5ce95e473a58b85a39d40eb827a86152b49706",
+      "schedule": [
+        [
+          29.9
+        ],
+        [
+          29.8
+        ],
+        [
+          29.7
+        ],
+        [
+          29.6
+        ],
+        [
+          29.5
+        ],
+        [
+          29.4
+        ],
+        [
+          29.3
+        ],
+        [
+          29.2
+        ],
+        [
+          29.1
+        ],
+        [
+          29.0
+        ],
+        [
+          28.9
+        ],
+        [
+          28.8
+        ],
+        [
+          28.7
+        ],
+        [
+          28.6
+        ],
+        [
+          28.5
+        ],
+        [
+          28.4
+        ],
+        [
+          28.3
+        ],
+        [
+          28.2
+        ],
+        [
+          28.1
+        ],
+        [
+          28.0
+        ],
+        [
+          27.9
+        ],
+        [
+          27.8
+        ],
+        [
+          27.7
+        ],
+        [
+          27.6
+        ],
+        [
+          27.5
+        ],
+        [
+          27.4
+        ],
+        [
+          27.3
+        ],
+        [
+          27.2
+        ],
+        [
+          27.1
+        ],
+        [
+          27.0
+        ],
+        [
+          26.9
+        ],
+        [
+          26.8
+        ],
+        [
+          26.7
+        ],
+        [
+          26.6
+        ],
+        [
+          26.5
+        ],
+        [
+          26.4
+        ],
+        [
+          26.3
+        ],
+        [
+          26.2
+        ],
+        [
+          26.1
+        ],
+        [
+          26.0
+        ],
+        [
+          25.9
+        ],
+        [
+          25.8
+        ],
+        [
+          25.7
+        ],
+        [
+          25.6
+        ],
+        [
+          25.5
+        ],
+        [
+          25.4
+        ],
+        [
+          25.3
+        ],
+        [
+          25.2
+        ],
+        [
+          25.1
+        ],
+        [
+          25.0
+        ]
+      ],
+      "target": 0.001,
+      "time_to_target_seconds": null,
+      "timing_seconds": {
+        "br": 1.026099416980287,
+        "inference": 3.875000402331352e-06,
+        "setup": 0.051385333004873246,
+        "solve": 1.4185823289735708,
+        "total": 2.444906666991301
+      }
+    }
+  ],
+  "schema": "pe-dpcfr-pilot/v1",
+  "scope": "research reference, no native or PLO4 integration",
+  "source_sha256": {
+    "dpcfr.py": "5a9dbec49022c04a71cbd3c16bea55546578f7b8d253081ec8e9de389c8e1f83",
+    "provider.py": "b4b2f903340b37af40380728cca59ef35a3014086c7649cc6a8c3c58ea5e460c"
+  },
+  "training_game": "kuhn_poker",
+  "training_iterations": 100,
+  "training_seconds": 1.1636026669875719
+}
