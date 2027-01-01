@@ -17,6 +17,8 @@ LIMIT = 200_000
 
 
 def number(value):
+    if isinstance(value, Fraction):
+        return value
     if type(value) not in (int, float):
         raise ValueError("expected a finite number")
     try:
