@@ -1,6 +1,11 @@
 # Proposed 1.3.7 candidate
 
-This is preparation evidence for #796. No tag or release has been published.
+This is preparation evidence for #796. It was written before publication.
+The v1.3.7 tag (`48b15e38846be1f5ab41dcbe1b35f802c104b3eb`) and its GitHub
+release were published on 2026-12-31 with the source archive only. The tag is
+50 commits after the last candidate recorded here (`00f07d91`), and its
+commit is not on `master`. v1.3.7 ranks the Badeucey Badugi half ace low
+(#985); the fix ships from 1.3.8.
 The tested source is `2532bc88db71008e22e86c8d0f586508661efbc4`.
 The documentation and artifact-retention changes follow that source revision.
 

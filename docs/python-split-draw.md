@@ -30,9 +30,9 @@ earlier release included, ranked the Badeucey Badugi half with the ace low.
 Badeucey Badugi values, selected Badugi cards, Badugi awards and equity shares
 can therefore differ from those builds, for example `As 2h 3d 4c Ks` (now
 K-4-3-2) against `2s 3c 4d 5h Kd` (5-4-3-2), where the second seat now scoops.
-Values stored from older builds must not be compared with new ones. The
-version number alone does not tell the two apart, because a build from the
-fixed sources can still report 1.3.7: check that
+Values stored from older builds must not be compared with new ones. The fix
+ships from 1.3.8. Builds made from the fixed sources before the version bump
+still report 1.3.7, so the version alone is not proof: check that
 `ranking_capabilities()["rules"]["badeucey_27_v1"]["profile"]["badugi_ace"]`
 is `"high"`. C callers can test for the `BadugiEval_RankAceHigh` symbol. Badacey results are unchanged. The historical
 `game_badeucy` scalar evaluator, draw optimizer and legacy enumeration use the
