@@ -46,6 +46,45 @@ unavailable unless their exact finite game and strategy adapter are supplied.
 This is research tooling under `research/`; it adds no dependency or behavior
 to the production hexagonal solver.
 
+## Explicit continuations for added actions
+
+For a restricted source tree, use `schema_version: 3` and
+`mapping_type: explicit_continuation_v1`. Keep the game names and parameters
+and provide a row for every original information set, including histories
+reachable only after an action absent from the source. In a mapped row, an
+added original action can have `abstract_action: null` and `weight: 0`.
+All source actions must still be covered with weights summing to one.
+
+An information set without a suitable source row can instead declare an
+explicit continuation, for example
+
+```json
+{
+  "player": 1,
+  "original_information_state": "example-response",
+  "fixed_policy": [
+    {"action": 0, "probability": 0.25},
+    {"action": 1, "probability": 0.75}
+  ],
+  "continuation_reason": "Response to the added opening bet"
+}
+```
+
+The fixed policy must cover exactly the legal actions and sum to one. It
+cannot also specify a source row or action lift. The report counts fixed
+continuations and zero-mass unmapped actions, and local diagnostics identify
+the continuation reason. The evaluator visits the original game for best
+responses, including these histories. The declared continuation is part of
+the evaluated profile. Its strategic suitability and equivalence of the
+remaining game rules require separate validation. Version 2 mappings remain
+available for direct translations.
+
+Run the finite restricted-tree control with
+
+```sh
+python -m unittest research.abstraction_eval.test_explicit_continuations
+```
+
 ## Frozen local action gaps
 
 Add `--local-diagnostics` to an evaluation to report original information-set
