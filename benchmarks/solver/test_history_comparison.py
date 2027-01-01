@@ -9,6 +9,7 @@ import sys
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PROTOCOL = Path(__file__).resolve().parents[1] / "protocol" / "v1"
 sys.path.insert(0, str(PROTOCOL))
@@ -61,6 +62,23 @@ def make_report(manifest: dict, commit: str, seed: int, run_id: str,
 
 
 class HistoryComparisonTests(unittest.TestCase):
+    def test_publication_is_atomic_and_never_follows_final_symlink(self):
+        output = self.root / "history.json"
+        with patch("history.os.fsync", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                publish_history(output, {"ok": True})
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".history.json.*.tmp")), [])
+        target = self.root / "unexpected.json"
+        try:
+            output.symlink_to(target)
+        except OSError:
+            self.skipTest("symlinks unavailable")
+        with self.assertRaises(FileExistsError):
+            publish_history(output, {"ok": True})
+        self.assertFalse(target.exists())
+        self.assertTrue(output.is_symlink())
+
     def setUp(self) -> None:
         self.manifest = load(MANIFEST_PATH)
         self.temp = tempfile.TemporaryDirectory()

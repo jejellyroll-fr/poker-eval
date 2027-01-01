@@ -17,6 +17,7 @@ import random
 import re
 import statistics
 import sys
+import tempfile
 from typing import Any
 
 from validate import load, validate_document, validate_report_for_manifest
@@ -295,7 +296,7 @@ def publish_history(document, output_path):
     fd, temporary = tempfile.mkstemp(prefix=".history-", dir=output_path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as output:
-            json.dump(document, output, indent=2, sort_keys=True)
+            json.dump(document, output, indent=2, sort_keys=True, allow_nan=False)
             output.write("\n")
             output.flush()
             os.fsync(output.fileno())
@@ -350,7 +351,11 @@ def main() -> int:
         print("invalid history comparison: " + "; ".join(schema_errors), file=sys.stderr)
         return 1
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    publish_history(document, output_path)
+    try:
+        publish_history(document, output_path)
+    except (OSError, ValueError) as error:
+        print(f"cannot publish history without overwriting evidence: {error}", file=sys.stderr)
+        return 1
     print(json.dumps({"schema": document["schema"],
                       "comparisons": len(document["comparisons"]),
                       "excluded": len(document["excluded"]),
