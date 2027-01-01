@@ -159,6 +159,7 @@ def main():
                 gate = ("unsupported_memory_budget" if memory > wide.MEMORY_BUDGET else
                         "unsupported_pair_visit_budget" if visits > args.max_pair_visits else "measured")
                 case = {"hole_cards": width, "board": board, "combos": count, "status": gate,
+                        "fixture_seeds": [wide.fixture_seed(board, width, seat) for seat in range(2)],
                         "estimated_array_bytes": memory, "estimated_pair_visits_per_run": visits}
                 if gate == "measured":
                     methods = {method: run_case(args.rank_library.resolve(), data, count, method,
@@ -174,6 +175,8 @@ def main():
               "numpy": np.__version__, "rank_library_sha256": hashlib.sha256(
                   args.rank_library.read_bytes()).hexdigest(),
               "fixture_sha256": hashlib.sha256(payload).hexdigest(),
+              "solver_randomness": "none; deterministic full-tree updates",
+              "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
               "horizon": hs.HORIZON, "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",

@@ -49,12 +49,16 @@ def board_cards(board):
     return tuple(board[i:i+2] for i in range(0, len(board), 2))
 
 
+def fixture_seed(board, width, seat):
+    return 284000 + width * 100 + BOARDS.index(board) * 2 + seat
+
+
 def fixture(board, width, count):
     dead = mask(board_cards(board))
     deck = [i for i in range(52) if not dead >> i & 1]
     seats = []
     for seat in range(2):
-        rng = random.Random(284000 + width * 100 + BOARDS.index(board) * 2 + seat)
+        rng = random.Random(fixture_seed(board, width, seat))
         hands, seen = [], set()
         while len(hands) < count:
             hand = sum(1 << i for i in rng.sample(deck, width))
