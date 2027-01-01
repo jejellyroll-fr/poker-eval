@@ -1,6 +1,7 @@
 #include <poker_eval/solver/pe_multiboard_multiway.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "../domain/finite_double.h"
 
 #define MAX_NODES PE_MB_MULTI_MAX_NODES
@@ -15,6 +16,7 @@ typedef struct {
     int actor, actions, child[2];
     uint64_t history;
     double probability[PE_MB_MULTI_MAX_TYPES];
+    double *values;
 } node_t;
 typedef struct { uint16_t deal, node; } cursor_t;
 struct pe_mb_multi_context {
@@ -24,10 +26,9 @@ struct pe_mb_multi_context {
     size_t count;
     uint32_t outcome_count;
     uint16_t outcomes[PE_MB_MULTI_MAX_WEIGHT];
-    int nodes;
-    node_t tree[MAX_NODES];
-    cursor_t root, (*cursors)[MAX_NODES];
-    double (*values)[MAX_NODES][PE_MB_MULTI_MAX_PLAYERS];
+    int nodes, tree_capacity, terminals;
+    node_t *tree;
+    cursor_t root, *cursors;
 };
 
 static int bits(unsigned mask)
@@ -51,12 +52,23 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
 {
     int n = ctx->rules.players;
     if (ctx->nodes >= MAX_NODES) return -1;
+    if (ctx->nodes == ctx->tree_capacity) {
+        int capacity=ctx->tree_capacity ? ctx->tree_capacity*2 : 1;
+        if (capacity>MAX_NODES) capacity=MAX_NODES;
+        node_t *tree=realloc(ctx->tree,(size_t)capacity*sizeof(*tree));
+        if (!tree) return -1;
+        memset(tree+ctx->tree_capacity,0,(size_t)(capacity-ctx->tree_capacity)*sizeof(*tree));
+        ctx->tree=tree; ctx->tree_capacity=capacity;
+    }
     int index = ctx->nodes++;
     node_t *node = &ctx->tree[index];
     node->history = state.history;
     node->actor = -1;
     if (!state.pending || n - bits(state.folded) == 1) {
         int64_t pot = 0;
+        node->values=calloc(ctx->count*(size_t)n,sizeof(*node->values));
+        if (!node->values) return -1;
+        ++ctx->terminals;
         for (int p = 0; p < n; ++p) pot += state.contribution[p];
         for (size_t d = 0; d < ctx->count; ++d) {
             double awards[PE_MB_MULTI_MAX_PLAYERS] = {0}, sum = 0;
@@ -65,7 +77,7 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
                 if (!pe_finite_double(awards[p]) || awards[p] < 0 ||
                     ((state.folded & (1u << p)) && awards[p] > 0)) return -1;
                 sum += awards[p];
-                ctx->values[d][index][p] = awards[p] - (double)state.contribution[p];
+                node->values[d*(size_t)n+(size_t)p] = awards[p] - (double)state.contribution[p];
             }
             if (!pe_finite_double(sum) || fabs(sum - (double)pot) > 1e-7 + 1e-12 * (double)pot)
                 return -1;
@@ -90,7 +102,8 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
             node->probability[t] = p;
         }
     }
-    for (int a = 0; a < node->actions; ++a) {
+    int action_count=node->actions;
+    for (int a = 0; a < action_count; ++a) {
         betting_t next = state;
         next.pending &= ~(1u << actor);
         next.last = actor;
@@ -113,7 +126,8 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
         }
         int child = build(ctx, next, settle, settle_user, policy, policy_user);
         if (child < 0) return -1;
-        node->child[a] = child;
+        /* Recursive construction can grow and relocate the tree. */
+        ctx->tree[index].child[a] = child;
     }
     return index;
 }
@@ -145,7 +159,7 @@ static const void *apply(const void *s, uint16_t a, void *u)
     pe_mb_multi_context_t *c = u;
     const cursor_t *v = s;
     if (s == &c->root || a >= actions(s, u)) return NULL;
-    return &c->cursors[v->deal][c->tree[v->node].child[a]];
+    return &c->cursors[(size_t)v->deal*c->nodes+c->tree[v->node].child[a]];
 }
 static double probability(const void *s, uint64_t key, uint16_t a, void *u)
 {
@@ -162,7 +176,7 @@ static double value(const void *s, int p, void *u)
 {
     pe_mb_multi_context_t *c = u;
     const cursor_t *v = s;
-    return c->values[v->deal][v->node][p];
+    return c->tree[v->node].values[(size_t)v->deal*c->rules.players+p];
 }
 static uint32_t chance_count(const void *s, void *u)
 {
@@ -173,7 +187,7 @@ static const void *chance_child(const void *s, int i, void *u)
 {
     pe_mb_multi_context_t *c = u;
     if (s != &c->root || i < 0 || (uint32_t)i >= c->outcome_count) return NULL;
-    return &c->cursors[c->outcomes[i]][0];
+    return &c->cursors[(size_t)c->outcomes[i]*c->nodes];
 }
 static int sample(const void *s, pe_rng_t *rng, pe_chance_sample_t *out, void *u)
 {
@@ -187,7 +201,9 @@ static int sample(const void *s, pe_rng_t *rng, pe_chance_sample_t *out, void *u
 static size_t footprint(void *u)
 {
     const pe_mb_multi_context_t *c=u;
-    return sizeof(*c)+c->count*(sizeof(*c->cursors)+sizeof(*c->values));
+    return sizeof(*c)+(size_t)c->tree_capacity*sizeof(*c->tree)
+        +c->count*(size_t)c->nodes*sizeof(*c->cursors)
+        +c->count*(size_t)c->terminals*c->rules.players*sizeof(double);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
@@ -215,18 +231,20 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     }
     pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
-    c->cursors=calloc(count,sizeof(*c->cursors));
-    c->values=calloc(count,sizeof(*c->values));
-    if (!c->cursors || !c->values) { pe_mb_multi_destroy(c); return NULL; }
     c->rules = *r; c->count = count; c->outcome_count = total;
     for (size_t d = 0; d < count; ++d)
         c->deals[d] = deals[d];
     if (build(c, initial, settle, settle_user, policy, policy_user) != 0) {
         pe_mb_multi_destroy(c); return NULL;
     }
+    c->cursors=calloc(count*(size_t)c->nodes,sizeof(*c->cursors));
+    if (!c->cursors) { pe_mb_multi_destroy(c); return NULL; }
     uint32_t k = 0;
     for (size_t d = 0; d < count; ++d) {
-        for (int i = 0; i < c->nodes; ++i) { c->cursors[d][i].deal = (uint16_t)d; c->cursors[d][i].node = (uint16_t)i; }
+        for (int i = 0; i < c->nodes; ++i) {
+            cursor_t *cursor=&c->cursors[d*(size_t)c->nodes+i];
+            cursor->deal=(uint16_t)d; cursor->node=(uint16_t)i;
+        }
         for (uint32_t w = 0; w < deals[d].weight; ++w) c->outcomes[k++] = (uint16_t)d;
     }
     c->game.root = &c->root; c->game.user = c; c->game.player_count = (uint8_t)r->players;
@@ -241,7 +259,10 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
 void pe_mb_multi_destroy(pe_mb_multi_context_t *c)
 {
-    if (c) { free(c->cursors); free(c->values); free(c); }
+    if (c) {
+        for (int i=0;i<c->nodes;++i) free(c->tree[i].values);
+        free(c->tree); free(c->cursors); free(c);
+    }
 }
 
 typedef struct {
