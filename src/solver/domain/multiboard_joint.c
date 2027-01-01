@@ -51,7 +51,7 @@ static int sample(draw_ctx_t *ctx, uint64_t count, uint64_t seed)
 {
     for (uint64_t i=0;i<count;++i) {
         uint8_t remaining[PE_MB_JOINT_CARDS];
-        memcpy(remaining,ctx->remaining,ctx->remaining_count);
+        for (unsigned j=0;j<ctx->remaining_count;++j) remaining[j]=ctx->remaining[j];
         for (unsigned d=0;d<ctx->slots;++d) {
             unsigned pick=d+random_below(&seed,ctx->remaining_count-d);
             uint8_t card=remaining[pick];
