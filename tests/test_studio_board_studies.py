@@ -260,7 +260,7 @@ class StudyTests(unittest.TestCase):
                             study.run_study(self.plan, self.bins, preview, dest, True, cancelled.is_set, lambda _: None)
                     else:
                         study.run_study(self.plan, self.bins, preview, dest, True, cancelled.is_set, lambda _: None)
-                self.assertFalse(report.exists())
+                self.assertEqual(report.read_bytes(), b"corrupt prior report")
                 archives = list((dest / "report-history").glob("batch-report-*.json"))
                 self.assertEqual(len(archives), 1)
                 self.assertEqual(archives[0].read_bytes(), b"corrupt prior report")

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local Studio front end for the existing solver batch orchestrator."""
 import os
+import shutil
 from pathlib import Path
 import signal
 import subprocess  # nosec B404
@@ -160,6 +161,8 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
     with lock.open("x") as handle:
         handle.write(str(os.getpid()))
     process = None
+    previous_report = None
+    report_path = root / "batch-report.json"
     try:
         inputs = root / "inputs"
         campaign_path = inputs / "campaign.json" if resume else native.prepare(
@@ -173,8 +176,6 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
             batch._write_atomic(marker, {"schema": "pe-studio-study/v1",
                 "identity": data["identity"], "input_hashes": hashes})
         campaign = batch.load_campaign(campaign_path)
-        report_path = root / "batch-report.json"
-        previous_report = None
         if report_path.exists():
             history = root / "report-history"
             history.mkdir(exist_ok=True)
@@ -187,12 +188,7 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
                 previous_report.unlink(missing_ok=True)
                 raise
         command = [sys.executable, str(Path(__file__).resolve()), "_worker", str(campaign_path), str(root)]
-        try:
-            process = start_worker(command)
-        except BaseException:
-            if previous_report is not None:
-                previous_report.replace(report_path)
-            raise
+        process = start_worker(command)
         while process.poll() is None:
             if cancelled():
                 stop_tree(process)
@@ -206,9 +202,13 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
         update(result)
         return result
     finally:
-        if process is not None:
-            stop_tree(process)
-        lock.unlink(missing_ok=True)
+        try:
+            if process is not None:
+                stop_tree(process)
+            if previous_report is not None and previous_report.exists() and not report_path.exists():
+                shutil.copy2(previous_report, report_path)
+        finally:
+            lock.unlink(missing_ok=True)
 
 
 def worker(campaign_path, root):
