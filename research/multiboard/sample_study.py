@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import platform
 import struct
-import subprocess
+import subprocess  # nosec B404: local CLI execution
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = ("five-player-bomb-smoke-v1.json", "six-player-plo4-smoke-v1.json")
@@ -17,7 +17,7 @@ def study(binary, samples, seeds):
         fixture = HERE / name
         runs = []
         for seed in seeds:
-            result = subprocess.run(
+            result = subprocess.run(  # nosec B603: explicit argument list
                 [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed)],
                 check=True, capture_output=True, text=True)
             report = json.loads(result.stdout)

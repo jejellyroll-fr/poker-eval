@@ -156,7 +156,8 @@ static int number(const document_t *d,int i,uint64_t *out)
     int n=d->tokens[i].end-d->tokens[i].start;
     char text[32];
     if (n<1 || n>=(int)sizeof(text)) return 0;
-    memcpy(text,d->text+d->tokens[i].start,(size_t)n); text[n]=0;
+    for (int j=0;j<n;++j) text[j]=d->text[d->tokens[i].start+j];
+    text[n]=0;
     return number_text(text,out);
 }
 
@@ -164,7 +165,7 @@ static int card(const document_t *d,int i,uint8_t *out)
 {
     const char *ranks="23456789TJQKA", *suits="hdcs";
     char s[3];
-    if (!decoded_ascii(d,i,s,sizeof(s)) || strlen(s)!=2) return 0;
+    if (!decoded_ascii(d,i,s,sizeof(s)) || !s[0] || !s[1] || s[2]!=0) return 0;
     const char *r=strchr(ranks,s[0]), *u=strchr(suits,s[1]);
     if (!r || !u || !s[0] || !s[1]) return 0;
     *out=(uint8_t)((u-suits)*13+(r-ranks));
@@ -304,7 +305,7 @@ int main(int argc,char **argv)
            rules.limit==PE_MB_MULTI_PL?"pl":"nl",rules.button,rules.ante);
     for (int p=0;p<c.players;++p) {
         if (p) putchar(',');
-        printf("%" PRId64,rules.stacks[p]);
+        printf("%lld",(long long)rules.stacks[p]);
     }
     printf("],\"private\":[");
     int holes=c.variant==PE_MB_CARDS_NLHE?2:4;

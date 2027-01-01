@@ -3,7 +3,7 @@ import json
 from fractions import Fraction
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404: local CLI execution
 import sys
 import tempfile
 import unittest
@@ -17,7 +17,7 @@ BIN = os.environ.get("PE_MULTIBOARD_SAMPLE_BIN")
 @unittest.skipUnless(BIN, "set PE_MULTIBOARD_SAMPLE_BIN to the native executable")
 class NativeSampleCliTests(unittest.TestCase):
     def run_cli(self, fixture, *args):
-        return subprocess.run([BIN, "--fixture", str(fixture), *args],
+        return subprocess.run([BIN, "--fixture", str(fixture), *args],  # nosec B603: explicit argument list
                               text=True, capture_output=True, timeout=60)
 
     def test_sampled_games_against_rational_oracle(self):
@@ -91,7 +91,7 @@ class NativeSampleCliTests(unittest.TestCase):
                     self.assertEqual(result.stdout, "")
 
     def test_repeated_study(self):
-        run = subprocess.run([sys.executable, str(HERE / "sample_study.py"), "--binary", BIN,
+        run = subprocess.run([sys.executable, str(HERE / "sample_study.py"), "--binary", BIN,  # nosec B603: explicit argument list
                               "--samples", "3", "--seeds", "123", "456"],
                              text=True, capture_output=True, check=True, timeout=60)
         report = json.loads(run.stdout)
