@@ -13,6 +13,9 @@ platforms. It is not a per-target memory estimate. Phase time to an observed
 target sums preprocessing, solve and all checkpoint evaluations through that
 checkpoint. Full process wall time also includes startup and serialization.
 Each target is the first observed checkpoint, with no interpolation.
+Phase comparisons require every declared abstraction mode and target for each
+repeat and card count. Duplicate runs or targets, missing references, invalid
+observed timings and differing original-game fingerprints are rejected.
 
 The lossy modes did not reach the declared original-game targets in these
 fixtures. Their matched speedups are therefore unavailable. The results

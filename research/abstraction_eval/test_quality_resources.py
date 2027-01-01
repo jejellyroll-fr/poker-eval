@@ -40,6 +40,45 @@ class QualityResourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 resources.campaign(cards, repeats)
 
+    def test_comparisons_reject_missing_duplicate_or_invalid_evidence(self):
+        report = json.loads(Path(__file__).with_name("quality_resources_results.json").read_text())
+        rows = [r for r in report["runs"] if r["repeat"] == 0 and r["run"]["hole_cards"] == 4]
+        for mutation in ("missing_target", "missing_target_everywhere", "duplicate_target", "duplicate_run",
+                         "missing_mode", "no_reference", "nonfinite_time", "game_mismatch"):
+            changed = copy.deepcopy(rows)
+            candidate = next(r for r in changed if r["run"]["abstraction"] != "identity")
+            if mutation == "missing_target":
+                candidate["target_costs"].pop()
+            elif mutation == "missing_target_everywhere":
+                for row in changed:
+                    row["target_costs"].pop()
+            elif mutation == "duplicate_target":
+                candidate["target_costs"].append(candidate["target_costs"][0])
+            elif mutation == "duplicate_run":
+                changed.append(copy.deepcopy(candidate))
+            elif mutation == "missing_mode":
+                changed.remove(candidate)
+            elif mutation == "no_reference":
+                changed = [candidate]
+            elif mutation == "nonfinite_time":
+                candidate["target_costs"][0].update(status="observed", measured_phase_seconds=float("nan"))
+            else:
+                candidate["original_game_sha256"] = "different"
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                resources.phase_comparisons(changed)
+
+    def test_comparisons_match_targets_by_identity(self):
+        report = json.loads(Path(__file__).with_name("quality_resources_results.json").read_text())
+        rows = [r for r in report["runs"] if r["repeat"] == 0 and r["run"]["hole_cards"] == 4]
+        changed = copy.deepcopy(rows)
+        for row in changed:
+            if row["run"]["abstraction"] != "identity":
+                row["target_costs"].reverse()
+        original = resources.phase_comparisons(rows)
+        reordered = resources.phase_comparisons(changed)
+        key = lambda r: (r["abstraction"], r["target_original_nashconv_bb"])
+        self.assertEqual(sorted(original, key=key), sorted(reordered, key=key))
+
 
 if __name__ == "__main__":
     unittest.main()

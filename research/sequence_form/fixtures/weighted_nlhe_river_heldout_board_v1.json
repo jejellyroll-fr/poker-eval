@@ -1,0 +1,22 @@
+{
+  "fixture_id": "weighted_nlhe_river_heldout_board_v1",
+  "game": {
+    "open_spiel_name": "universal_poker",
+    "variant": "no-limit hold'em",
+    "board_cards": ["3s", "6d", "8h", "Qs", "Ac"],
+    "players": 2,
+    "dynamics": "sequential",
+    "utility": "zero_sum",
+    "source": "Repository synthetic held-out NLHE river board with training ranges"
+  },
+  "parameters": {
+    "numPlayers": 2, "numRounds": 4, "numSuits": 4, "numRanks": 13,
+    "numHoleCards": 2, "numBoardCards": "0 3 1 1", "potSize": 20,
+    "betting": "nolimit", "bettingAbstraction": "fc", "maxRaises": "0 0 0 0",
+    "blind": "1 2", "raiseSize": "2 4 8 8", "stack": "100 100", "firstPlayer": "1 1 1 1"
+  },
+  "weighted_ranges": [
+    [{"cards": ["Kc", "4c"], "weight": 1.0}, {"cards": ["Ah", "Ad"], "weight": 0.5}],
+    [{"cards": ["Kh", "5h"], "weight": 1.0}, {"cards": ["4c", "7d"], "weight": 0.25}]
+  ]
+}
