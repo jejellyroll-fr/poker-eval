@@ -370,6 +370,13 @@ The test compares exact best responses against an independent belief-tree
 recursion over multiple deals, checks that hidden runouts share information
 keys, and compares card-based check-through settlement with the flop-only port.
 
+The three-street test also exercises a three-player PLO4 HiLo8 deal with a
+qualifying low on both boards. Check-through, a short all-in with a side pot,
+and a fold are checked against awards from the independent Python showdown
+reference. Reproduce the reference values with
+`python3 -m unittest discover -s research/multiboard -p test_street_hilo_payoff.py`.
+This verifies the supplied deal and betting paths, not full-deck play.
+
 Run the same sampled CLI with `--streets 3` to allow betting on the flop,
 turn and river of two boards. The default `--streets 1` retains the flop-only
 game. For example, from the repository root after building the CLI
