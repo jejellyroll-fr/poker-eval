@@ -44,6 +44,71 @@ def exact_values(hero, strength, opponents, opponent_strength, reach, dead, pot)
 
 
 class RationalDeltaTests(unittest.TestCase):
+    def test_canonical_restart_continues_identically(self):
+        lib = bind_library(LIBRARY)
+        lib.pe_showdown_delta_rebuild.argtypes = [ctypes.c_void_p]
+        lib.pe_showdown_delta_rebuild.restype = ctypes.c_int
+        for width in (4, 5, 6):
+            rng = random.Random(13540 + width)
+            hero, opponents = hands(rng, width, 9), hands(rng, width, 20)
+            hr = [rng.randrange(4) for _ in hero]
+            op = [rng.randrange(4) for _ in opponents]
+            reach = [rng.random() for _ in opponents]
+            arrays = ((U64 * len(hero))(*hero), (I64 * len(hr))(*hr),
+                      (U64 * len(opponents))(*opponents), (I64 * len(op))(*op))
+            config = DeltaConfig(1.0)
+            dead, pot = 1 << 39, 3.17
+
+            def create():
+                state = ctypes.c_void_p()
+                check_status(lib.pe_showdown_delta_create(
+                    ctypes.byref(state), arrays[0], arrays[1], len(hero), arrays[2], arrays[3],
+                    len(opponents), (F64 * len(reach))(*reach), dead, pot, width,
+                    ctypes.byref(config)), 'create')
+                return state
+
+            def snapshot(state):
+                shares, masses = (F64 * len(hero))(), (F64 * len(hero))()
+                metrics = DeltaMetrics()
+                check_status(lib.pe_showdown_delta_snapshot(
+                    state, shares, len(hero), masses, len(hero), ctypes.byref(metrics)), 'snapshot')
+                # Counters differ across a restart. Values and error bounds do not.
+                return (bytes(shares), bytes(masses), metrics.max_share_error_bound,
+                        metrics.max_mass_error_bound)
+
+            running, restored = create(), None
+            try:
+                for step in range(60):
+                    if step == 20:
+                        check_status(lib.pe_showdown_delta_rebuild(running), 'canonical rebuild')
+                        restored = create()
+                        self.assertEqual(snapshot(running), snapshot(restored))
+                    reach = reach.copy()
+                    indices = range(len(reach)) if step % 9 == 0 else [step % len(reach)]
+                    for index in indices:
+                        reach[index] = (0.0 if step % 4 == 0 else
+                                        rng.random() * (1e8 if step % 7 == 0 else 1e-12))
+                    for state in (running, restored):
+                        if state is not None:
+                            check_status(lib.pe_showdown_delta_update(
+                                state, (F64 * len(reach))(*reach)), 'update')
+                    if restored is not None:
+                        self.assertEqual(snapshot(running), snapshot(restored), (width, step))
+                        shares, masses = (F64 * len(hero))(), (F64 * len(hero))()
+                        metrics = DeltaMetrics()
+                        check_status(lib.pe_showdown_delta_snapshot(
+                            restored, shares, len(hero), masses, len(hero), ctypes.byref(metrics)), 'snapshot')
+                        expected = exact_values(hero, hr, opponents, op, reach, dead, pot)
+                        for actual, exact, bound in ((shares, expected[0], metrics.max_share_error_bound),
+                                                     (masses, expected[1], metrics.max_mass_error_bound)):
+                            for value, reference in zip(actual, exact):
+                                self.assertLessEqual(abs(Fraction.from_float(value) - reference),
+                                                     Fraction.from_float(bound))
+            finally:
+                lib.pe_showdown_delta_destroy(running)
+                if restored is not None:
+                    lib.pe_showdown_delta_destroy(restored)
+
     def test_adversarial_cancellation_and_restart(self):
         lib = bind_library(LIBRARY)
         lib.pe_showdown_delta_rebuild.argtypes = [ctypes.c_void_p]

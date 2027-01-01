@@ -296,3 +296,21 @@ the row is marked undefined and returns [0, pot]. A forced rebuild can
 reduce accumulated error, but cannot guarantee a useful interval for
 arbitrarily thin mass. These intervals describe terminal conditional EV
 under the fixed operator and do not certify game-level exploitability.
+
+## Canonical restart check
+
+At a restart boundary, call `pe_showdown_delta_rebuild` on the running
+operator and create the replacement from the same masks, strengths, dead
+cards, pot, configuration and current reach. The rational audit compares
+the rebuilt outputs and bounds, then applies the same sparse and dense
+updates to both instances. It checks every output against the independent
+pairwise reference for PLO4, PLO5 and PLO6.
+
+Update and rebuild counters start a new interval on the replacement. An
+arbitrary incremental snapshot is not a serialized cache checkpoint and
+need not match a canonical rebuild bit for bit. Callers must retain the
+immutable operator inputs and current reach to reproduce this boundary.
+
+```sh
+python3 tests/test_delta_sweep_rational.py /path/to/libpoker_solver.dylib
+```
