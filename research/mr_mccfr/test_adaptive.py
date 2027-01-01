@@ -55,6 +55,15 @@ class AdaptiveTests(unittest.TestCase):
                 # nosemgrep
                 a.sample(lambda j,l: LEVELS[j][l], 0, random.Random(_))  # nosec B311
 
+    def test_block_overflow_leaves_allocator_unchanged(self):
+        state = Allocator(block=2).state()
+        state.update(squares=[1e308, 1.], pending=[1e308, 0.], position=1)
+        allocator = Allocator.restore(state)
+        before = allocator.state()
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            allocator.sample(lambda j, l: LEVELS[j][l], 0, Draw(.999))
+        self.assertEqual(allocator.state(), before)
+
     def test_validation(self):
         for kw in ({"floor": 0}, {"budget": .01}, {"costs": (1, 0)}, {"block": 0}):
             with self.assertRaises(ValueError):
