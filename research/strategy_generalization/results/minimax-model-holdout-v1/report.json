@@ -1,0 +1,537 @@
+{
+  "covered_behavior_groups": 8,
+  "covered_model_ids": 9,
+  "evaluation_kind": "retrospective_leave_behavior_group_out",
+  "folds": [
+    {
+      "frozen_candidate_weights": {
+        "A": 0.7524005938009457,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.24759940619905432,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "heldout_models": [
+        "overfold_stress_seat0"
+      ],
+      "heldout_scores": {
+        "overfold_stress_seat0": {
+          "delta_vs_training_pure_chips": 0.20195065965438083,
+          "expected_ev_chips": 17.063997391598733,
+          "regret_chips": 0.613684009081558,
+          "training_pure_ev_chips": 16.862046731944353
+        }
+      },
+      "heldout_worst_regret_chips": 0.613684009081558,
+      "independent_training_optimum_chips": 0.38433340663733784,
+      "normalized_weight_fractions": {
+        "A": "27108088271002232/36028797018963969",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "8920708747961737/36028797018963969",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.3843334066373379
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.5239708103740937,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.47602918962590635,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "heldout_models": [
+        "check_call_passive_seat0"
+      ],
+      "heldout_scores": {
+        "check_call_passive_seat0": {
+          "delta_vs_training_pure_chips": -0.7389109809118543,
+          "expected_ev_chips": 22.544671108640387,
+          "regret_chips": 0.7389109809118543,
+          "training_pure_ev_chips": 23.28358208955224
+        }
+      },
+      "heldout_worst_regret_chips": 0.7389109809118543,
+      "independent_training_optimum_chips": 0.4273687583467753,
+      "normalized_weight_fractions": {
+        "A": "2359754746353785/4503599627370496",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "2143844881016711/4503599627370496",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.4273687583467753
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "heldout_models": [
+        "target_solver_seat0"
+      ],
+      "heldout_scores": {
+        "target_solver_seat0": {
+          "delta_vs_training_pure_chips": 0.14921869364300927,
+          "expected_ev_chips": 17.741758394944437,
+          "regret_chips": 0.2839789132649509,
+          "training_pure_ev_chips": 17.592539701301426
+        }
+      },
+      "heldout_worst_regret_chips": 0.2839789132649509,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "heldout_models": [
+        "underfold_stress_seat0"
+      ],
+      "heldout_scores": {
+        "underfold_stress_seat0": {
+          "delta_vs_training_pure_chips": -0.3092476241594386,
+          "expected_ev_chips": 19.64150230598409,
+          "regret_chips": 0.3092476241594386,
+          "training_pure_ev_chips": 19.95074993014353
+        }
+      },
+      "heldout_worst_regret_chips": 0.3092476241594386,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0"
+      ],
+      "heldout_scores": {
+        "same_aggregate_different_combo_seat0": {
+          "delta_vs_training_pure_chips": 0.17595280333744026,
+          "expected_ev_chips": 17.69088056434036,
+          "regret_chips": 0.33485674386902664,
+          "training_pure_ev_chips": 17.51492776100292
+        }
+      },
+      "heldout_worst_regret_chips": 0.33485674386902664,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "heldout_models": [
+        "certified_transfer_seat0",
+        "target_category_argmax_seat0"
+      ],
+      "heldout_scores": {
+        "certified_transfer_seat0": {
+          "delta_vs_training_pure_chips": 0.0,
+          "expected_ev_chips": 21.731343283582092,
+          "regret_chips": 0.0,
+          "training_pure_ev_chips": 21.731343283582092
+        },
+        "target_category_argmax_seat0": {
+          "delta_vs_training_pure_chips": 0.0,
+          "expected_ev_chips": 21.731343283582092,
+          "regret_chips": 0.0,
+          "training_pure_ev_chips": 21.731343283582092
+        }
+      },
+      "heldout_worst_regret_chips": 0.0,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0@v2"
+      ],
+      "heldout_scores": {
+        "same_aggregate_different_combo_seat0@v2": {
+          "delta_vs_training_pure_chips": 0.16943743649123458,
+          "expected_ev_chips": 17.703279994675373,
+          "regret_chips": 0.3224573135340147,
+          "training_pure_ev_chips": 17.533842558184137
+        }
+      },
+      "heldout_worst_regret_chips": 0.3224573135340147,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    },
+    {
+      "frozen_candidate_weights": {
+        "A": 0.655541278937136,
+        "AB": 0.0,
+        "ABC": 0.0,
+        "AC": 0.0,
+        "B": 0.0,
+        "BC": 0.0,
+        "C": 0.0,
+        "certified_transfer": 0.0,
+        "none": 0.0,
+        "target_category_argmax": 0.34445872106286407,
+        "target_solver": 0.0
+      },
+      "heldout_behavior_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "heldout_models": [
+        "target_mixed_fit_seat0"
+      ],
+      "heldout_scores": {
+        "target_mixed_fit_seat0": {
+          "delta_vs_training_pure_chips": -0.2947898894600489,
+          "expected_ev_chips": 18.592972548299244,
+          "regret_chips": 0.2947898894600489,
+          "training_pure_ev_chips": 18.887762437759292
+        }
+      },
+      "heldout_worst_regret_chips": 0.2947898894600489,
+      "independent_training_optimum_chips": 0.5346821938886245,
+      "normalized_weight_fractions": {
+        "A": "11809181838189056/18014398509481985",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "6205216671292929/18014398509481985",
+        "target_solver": "0"
+      },
+      "oracle_candidates": [
+        "A",
+        "target_category_argmax"
+      ],
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_pure_baseline": "A",
+      "training_worst_regret_chips": 0.5346821938886246
+    }
+  ],
+  "limitations": [
+    "Candidate policies and the model family were selected retrospectively.",
+    "These folds hold out opponent behaviors, not boards or independent contexts.",
+    "Fold training sets overlap; no population uncertainty or deployment guarantee is inferred.",
+    "Regret is relative to the same declared candidate family in each held-out column."
+  ],
+  "mean_delta_vs_training_pure_by_behavior_chips": -0.0807986126756596,
+  "mean_heldout_ev_by_behavior_chips": 19.08880069900809,
+  "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+  "schema": "pe-minimax-model-holdout/v1",
+  "source_matrix_sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+  "source_provenance": {
+    "candidate_policy_hashes": {
+      "A": "sha256:109693b90da0992bf679e3fce9cb49f0fcdc879e4870f61393b5bcc47aceef19",
+      "AB": "sha256:ef6dad4fd864727792aef45b2b192e81185a4496fc3f4f750213632b6cc184a9",
+      "ABC": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45",
+      "AC": "sha256:098312a670379990b82757c047cc203cb4e1a59272a1f9cd9202ffba65eb439d",
+      "B": "sha256:8ed864df8e5aaab2e6390892851188738cf9d978662a95afc12e49590f266efc",
+      "BC": "sha256:2e7be6f25006568d30890c31dac7e37ada551f540cd79259847f528e84f534bb",
+      "C": "sha256:83ed29a3a95ef440e262a7bbd0f37603624bcf0579a4024d534deb007c27323c",
+      "certified_transfer": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "none": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "target_category_argmax": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "target_solver": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1"
+    },
+    "max_native_python_delta_chips": 7.105427357601002e-15,
+    "model_policy_hashes": {
+      "certified_transfer_seat0": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "check_call_passive_seat0": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "overfold_stress_seat0": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "same_aggregate_different_combo_seat0": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "same_aggregate_different_combo_seat0@v2": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+      "target_category_argmax_seat0": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "target_mixed_fit_seat0": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "target_solver_seat0": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "underfold_stress_seat0": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba"
+    },
+    "native_certificate_scope": [
+      "A",
+      "AB",
+      "ABC",
+      "AC",
+      "B",
+      "BC",
+      "C",
+      "none"
+    ],
+    "native_count": 72,
+    "path": "research/strategy_generalization/results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json",
+    "path_scope": "repository",
+    "schema": "pe-hybrid-policy-ev-matrix/v4",
+    "semantic_sha256": "014c3efe1a1d41d2161b76d306fe40da82c6cc4bc7f77e68ddcd595f3d1c1a70",
+    "sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+    "source_policy_rows": [
+      "certified_transfer",
+      "target_category_argmax",
+      "target_solver"
+    ]
+  },
+  "worst_heldout_regret_chips": 0.7389109809118543
+}

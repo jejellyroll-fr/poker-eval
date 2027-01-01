@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import platform
 import statistics
@@ -11,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BOARDS = ("monotone", "mixed", "paired")
 SEEDS = (0x3492026, 0x3492027, 0x3492028)
 BUCKETS = (2, 4, 8, 16)
+POLICY_METADATA = {"none_identity": (1, False), "lossless_suit": (3, False),
+                   "strength_ehs_ehs2": (2, True), "strength_texture_medium": (0, True)}
 
 
 def validate_board(header, rows):
@@ -26,6 +29,22 @@ def validate_board(header, rows):
         raise ValueError("incomplete strength sweep")
     mass = rows[0]["joint_mass"]
     for row in rows:
+        if (row["policy"] not in POLICY_METADATA or
+                (row["policy_id"], row["lossy"]) != POLICY_METADATA[row["policy"]]):
+            raise ValueError("inconsistent policy metadata")
+        fingerprint = row["fingerprint_fnv1a64"]
+        if (not isinstance(fingerprint, str) or len(fingerprint) != 16 or
+                any(c not in "0123456789abcdef" for c in fingerprint)):
+            raise ValueError("invalid model fingerprint")
+        for field in ("joint_mass", "projection_max_error", "original_exploitability_chips_per_hand",
+                      "original_exploitability_pct_pot", "abstract_exploitability_chips_per_hand"):
+            value = row[field]
+            if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"invalid measurement: {field}")
+        if row["projection_max_error"] > 1:
+            raise ValueError("invalid projection error")
+        if any(type(count) is not int or count < 0 for count in row["bucket_distribution"]):
+            raise ValueError("invalid bucket distribution")
         if (row["board_mask"] != header["board_mask"] or row["joint_mass"] != mass or mass <= 0 or
                 sum(row["bucket_distribution"]) != 64 or
                 row["total_abstraction_bytes"] != row["model_resident_bytes"] + row["policy_table_bytes"]):

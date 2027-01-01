@@ -1,6 +1,7 @@
 #include <poker_eval/solver/pe_multiboard_cards.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed %d: %s\n", __LINE__, #x); return 1; } } while (0)
@@ -13,6 +14,211 @@ typedef struct {
 #include "multiboard_cards_fixture.h"
 
 static int order(uint64_t a, uint64_t b) { return (a > b) - (a < b); }
+
+static void tree_size(const pe_external_game_t *g, const void *s, size_t *nodes, size_t *terminals)
+{
+    ++*nodes;
+    if (g->is_terminal(s,g->user)) { ++*terminals; return; }
+    for (uint16_t a=0;a<g->action_count(s,g->user);++a)
+        tree_size(g,g->apply_action(s,a,g->user),nodes,terminals);
+}
+
+static int check_scheduled_game(void)
+{
+    pe_mb_cards_t flops = {0};
+    pe_mb_multi_rules_t rules = {3, 0, 2, {12, 12, 12}, 0, PE_MB_MULTI_NL};
+    pe_mb_scheduled_deal_t deals[PE_MB_MULTI_MAX_DEALS] = {0}, saved[PE_MB_MULTI_MAX_DEALS];
+    pe_mb_multi_deal_t derived[PE_MB_MULTI_MAX_DEALS] = {0};
+    uint8_t deck[] = {9,3,7,23,10,13,19,45,38,24,18,2,6,8,22,48,31,0};
+    uint8_t remaining[] = {6,8,22,48}, schedule[] = {0, 1, 0, 1}, bad[] = {0, 1, 1, 1};
+    size_t count = 99;
+    uint64_t ordered = 99;
+    double expected[3] = {0}, actual[3] = {0};
+    flops.variant = PE_MB_CARDS_NLHE; flops.players = 3; flops.boards = 2;
+    flops.dead_count = 1; flops.dead[0] = 31;
+    for (int p = 0; p < 3; ++p) for (int h = 0; h < 2; ++h)
+        flops.private_cards[p][h] = deck[2*p+h];
+    for (int b = 0; b < 2; ++b) for (int h = 0; h < 3; ++h)
+        flops.board_cards[b][h] = deck[6+3*b+h];
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_scheduled(&rules, &flops, deck, 17,
+        schedule, 4, 24, deals, derived, &count, &ordered, NULL, NULL);
+    CHECK(ctx && count == 6 && ordered == 24);
+    for (size_t d = 0; d < count; ++d) CHECK(deals[d].weight == 4 && derived[d].weight == 4);
+    const pe_external_game_t *g = pe_mb_multi_game(ctx);
+    CHECK(g->chance_outcome_count(g->root, g->user) == 24);
+    for (int d = 0; d < 24; ++d) {
+        const void *s = g->apply_chance(g->root, d, g->user);
+        for (int p = 0; p < 3; ++p) s = g->apply_action(s, 0, g->user);
+        CHECK(g->is_terminal(s, g->user));
+        for (int p = 0; p < 3; ++p) actual[p] += g->terminal_value(s, p, g->user) / 24;
+    }
+    /* Independently enumerate the six unordered allocations of four cards. */
+    double first[3] = {0};
+    int varied=0;
+    for (int a = 0; a < 4; ++a) for (int b = a+1; b < 4; ++b) {
+        pe_mb_cards_t cards = flops;
+        uint32_t weight = 1;
+        cards.board_cards[0][3] = remaining[a]; cards.board_cards[0][4] = remaining[b];
+        int j = 3;
+        for (int k = 0; k < 4; ++k) if (k != a && k != b)
+            cards.board_cards[1][j++] = remaining[k];
+        pe_mb_multi_context_t *single = pe_mb_multi_create_cards(&rules, &cards, &weight, 1, NULL, NULL, NULL);
+        CHECK(single);
+        const pe_external_game_t *one = pe_mb_multi_game(single);
+        const void *s = one->apply_chance(one->root, 0, one->user);
+        for (int p = 0; p < 3; ++p) s = one->apply_action(s, 0, one->user);
+        size_t d=0;
+        while (d<count && memcmp(cards.board_cards,deals[d].cards.board_cards,sizeof(cards.board_cards))) ++d;
+        CHECK(d<count);
+        for (int p = 0; p < 3; ++p) {
+            double value=one->terminal_value(s,p,one->user);
+            if (a==0 && b==1) first[p]=value;
+            else if (fabs(value-first[p])>1e-12) varied=1;
+            expected[p]+=value/6;
+            for (int k=0;k<4;++k) {
+                const void *sample=g->apply_chance(g->root,(int)(4*d+k),g->user);
+                for (int action=0;action<3;++action) sample=g->apply_action(sample,0,g->user);
+                CHECK(fabs(g->terminal_value(sample,p,g->user)-value)<1e-12);
+            }
+        }
+        pe_mb_multi_destroy(single);
+    }
+    CHECK(varied);
+    for (int p = 0; p < 3; ++p) CHECK(fabs(expected[p]-actual[p]) < 1e-12);
+    pe_mb_multi_destroy(ctx);
+    {
+        uint8_t grouped[] = {0, 0, 1, 1};
+        pe_mb_scheduled_deal_t other[PE_MB_MULTI_MAX_DEALS] = {0};
+        size_t other_count = 0;
+        ctx = pe_mb_multi_create_scheduled(&rules, &flops, deck, 17, grouped, 4, 24,
+            other, NULL, &other_count, NULL, NULL, NULL);
+        CHECK(ctx && other_count == count);
+        for (size_t d = 0; d < count; ++d) {
+            size_t k = 0;
+            while (k < other_count && memcmp(deals[d].cards.board_cards,
+                   other[k].cards.board_cards, sizeof(deals[d].cards.board_cards))) ++k;
+            CHECK(k < other_count && other[k].weight == deals[d].weight);
+        }
+        pe_mb_multi_destroy(ctx);
+    }
+    memcpy(saved, deals, sizeof(saved));
+    count = 99; ordered = 99;
+    CHECK(!pe_mb_multi_create_scheduled(&rules, &flops, deck, 17, schedule, 4, 23,
+        deals, derived, &count, &ordered, NULL, NULL));
+    CHECK(!pe_mb_multi_create_scheduled(&rules, &flops, deck, 17, bad, 4, 24,
+        deals, derived, &count, &ordered, NULL, NULL));
+    CHECK(!pe_mb_multi_create_scheduled(&rules, &flops, deck, 18, schedule, 4, 120,
+        deals, derived, &count, &ordered, NULL, NULL));
+    CHECK(count == 99 && ordered == 99 && !memcmp(saved, deals, sizeof(saved)));
+    {
+        uint8_t full_deck[52];
+        pe_mb_scheduled_deal_t repeat[PE_MB_MULTI_MAX_DEALS] = {0};
+        size_t repeat_count=0;
+        uint32_t weight_sum=0;
+        for (int i=0;i<52;++i) full_deck[i]=(uint8_t)i;
+        ctx=pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,8,123,
+                                      deals,derived,&count,NULL,NULL);
+        CHECK(ctx && count>0 && count<=8);
+        for (size_t d=0;d<count;++d) {
+            pe_mb_multi_ranks_t ranks;
+            weight_sum+=deals[d].weight;
+            CHECK(!pe_mb_multi_rank_cards(&deals[d].cards,&ranks));
+        }
+        CHECK(weight_sum==8);
+        pe_mb_multi_destroy(ctx);
+        ctx=pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,8,123,
+                                      repeat,NULL,&repeat_count,NULL,NULL);
+        CHECK(ctx && repeat_count==count);
+        CHECK(!memcmp(deals,repeat,count*sizeof(*deals)));
+        pe_mb_multi_destroy(ctx);
+        memcpy(saved,deals,sizeof(saved)); count=99;
+        CHECK(!pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,9,123,
+                                         deals,derived,&count,NULL,NULL));
+        CHECK(count==99 && !memcmp(saved,deals,sizeof(saved)));
+        {
+            enum { N=64 };
+            pe_mb_scheduled_deal_t *many=calloc(N,sizeof(*many));
+            pe_mb_multi_deal_t *types=calloc(N,sizeof(*types));
+            CHECK(many && types);
+            size_t n=0; uint32_t sum=0;
+            ctx=pe_mb_multi_create_sampled_extended(&rules,&flops,full_deck,52,schedule,4,
+                N,123,N,many,types,&n,NULL,NULL);
+            CHECK(ctx && n==N);
+            const pe_external_game_t *game=pe_mb_multi_game(ctx);
+            CHECK(game->chance_outcome_count(game->root,game->user)==N);
+            double empirical[3]={0}, independent[3]={0};
+            for (int d=0;d<N;++d) {
+                sum+=many[d].weight;
+                const void *s=game->apply_chance(game->root,d,game->user);
+                for (int p=0;p<3;++p) s=game->apply_action(s,0,game->user);
+                for (int p=0;p<3;++p) empirical[p]+=game->terminal_value(s,p,game->user)/N;
+                uint32_t one_weight=1;
+                pe_mb_multi_context_t *one=pe_mb_multi_create_cards(&rules,&many[d].cards,
+                    &one_weight,1,NULL,NULL,NULL);
+                CHECK(one);
+                const pe_external_game_t *g1=pe_mb_multi_game(one);
+                s=g1->apply_chance(g1->root,0,g1->user);
+                for (int p=0;p<3;++p) s=g1->apply_action(s,0,g1->user);
+                for (int p=0;p<3;++p) independent[p]+=g1->terminal_value(s,p,g1->user)*many[d].weight/N;
+                pe_mb_multi_destroy(one);
+            }
+            CHECK(sum==N);
+            for (int p=0;p<3;++p) CHECK(fabs(empirical[p]-independent[p])<1e-12);
+            {
+                uint32_t weight=1;
+                pe_mb_multi_context_t *one=pe_mb_multi_create_cards(&rules,&many[0].cards,&weight,1,
+                    NULL,NULL,NULL);
+                CHECK(one);
+                const pe_external_game_t *g1=pe_mb_multi_game(one);
+                size_t nodes=0, terminals=0;
+                tree_size(g1,g1->apply_chance(g1->root,0,g1->user),&nodes,&terminals);
+                size_t per_deal=nodes*2*sizeof(uint16_t)+terminals*rules.players*sizeof(double);
+                CHECK(game->footprint_bytes(game->user)-g1->footprint_bytes(g1->user)==(N-1)*per_deal);
+                pe_mb_multi_destroy(one);
+                pe_mb_multi_rules_t ante=rules;
+                for (int p=0;p<ante.players;++p) ante.stacks[p]=ante.ante;
+                one=pe_mb_multi_create_cards(&ante,&many[0].cards,&weight,1,NULL,NULL,NULL);
+                pe_mb_multi_context_t *all=pe_mb_multi_create_sampled_extended(&ante,&flops,
+                    full_deck,52,schedule,4,N,123,N,NULL,NULL,&n,NULL,NULL);
+                CHECK(one && all);
+                g1=pe_mb_multi_game(one);
+                const pe_external_game_t *ga=pe_mb_multi_game(all);
+                CHECK(ga->footprint_bytes(ga->user)-g1->footprint_bytes(g1->user)==
+                    (n-1)*(2*sizeof(uint16_t)+ante.players*sizeof(double)));
+                CHECK(ga->is_terminal(ga->apply_chance(ga->root,0,ga->user),ga->user));
+                pe_mb_multi_destroy(all); pe_mb_multi_destroy(one);
+            }
+            pe_mb_multi_destroy(ctx);
+            n=99; many[0].weight=999;
+            CHECK(!pe_mb_multi_create_sampled_extended(&rules,&flops,full_deck,52,schedule,4,
+                N,123,N-1,many,types,&n,NULL,NULL));
+            CHECK(n==99 && many[0].weight==999);
+            CHECK(!pe_mb_multi_create_sampled_extended(&rules,&flops,full_deck,52,schedule,4,
+                N,123,PE_MB_MULTI_EXT_MAX_DEALS+1,many,types,&n,NULL,NULL));
+            free(types); free(many);
+            ctx=pe_mb_multi_create_sampled_extended(&rules,&flops,full_deck,52,schedule,4,
+                PE_MB_MULTI_EXT_MAX_DEALS,123,PE_MB_MULTI_EXT_MAX_DEALS,NULL,NULL,&n,NULL,NULL);
+            CHECK(ctx && n>PE_MB_MULTI_EXT_MAX_DEALS-4 && n<=PE_MB_MULTI_EXT_MAX_DEALS);
+            game=pe_mb_multi_game(ctx);
+            CHECK(game->chance_outcome_count(game->root,game->user)==PE_MB_MULTI_EXT_MAX_DEALS);
+            CHECK(game->apply_chance(game->root,PE_MB_MULTI_EXT_MAX_DEALS-1,game->user));
+            pe_mb_multi_destroy(ctx);
+            {
+                pe_mb_scheduled_deal_t small[PE_MB_MULTI_MAX_DEALS]={0};
+                n=0; sum=0;
+                ctx=pe_mb_multi_create_sampled_extended(&rules,&flops,deck,17,schedule,4,
+                    PE_MB_MULTI_MAX_WEIGHT,123,PE_MB_MULTI_MAX_DEALS,small,NULL,&n,NULL,NULL);
+                CHECK(ctx && n==6);
+                for (size_t d=0;d<n;++d) sum+=small[d].weight;
+                CHECK(sum==PE_MB_MULTI_MAX_WEIGHT);
+                game=pe_mb_multi_game(ctx);
+                CHECK(game->chance_outcome_count(game->root,game->user)==PE_MB_MULTI_MAX_WEIGHT);
+                pe_mb_multi_destroy(ctx);
+            }
+        }
+    }
+    return 0;
+}
 
 static int check_card_solver(void)
 {
@@ -59,6 +265,7 @@ static int check_card_solver(void)
 
 int main(void)
 {
+    CHECK(!check_scheduled_game());
     CHECK(!check_card_solver());
     for (size_t i = 0; i < sizeof(card_cases) / sizeof(card_cases[0]); ++i) {
         const card_case_t *c = &card_cases[i];

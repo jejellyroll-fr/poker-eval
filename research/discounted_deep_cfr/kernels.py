@@ -65,14 +65,22 @@ def bootstrap_target(previous, observed, iteration, alpha):
     return tuple(max(0.0, old) * factor + new for old, new in zip(previous, observed))
 
 
-def regret_match(values):
-    values = tuple(max(0.0, value) for value in _vector(values))
-    total = sum(values)
-    return tuple(value / total for value in values) if total else (1.0 / len(values),) * len(values)
+def regret_match(values, fallback="uniform"):
+    values = _vector(values)
+    if fallback not in ("uniform", "argmax"):
+        raise ValueError("unknown regret matching fallback")
+    positive = tuple(max(0.0, value) for value in values)
+    total = sum(positive)
+    if total:
+        return tuple(value / total for value in positive)
+    if fallback == "argmax":
+        best = max(range(len(values)), key=values.__getitem__)
+        return tuple(float(index == best) for index in range(len(values)))
+    return (1.0 / len(values),) * len(values)
 
 
-def predictive_strategy(previous, prediction, iteration, alpha):
-    return regret_match(bootstrap_target(previous, prediction, iteration, alpha))
+def predictive_strategy(previous, prediction, iteration, alpha, fallback="uniform"):
+    return regret_match(bootstrap_target(previous, prediction, iteration, alpha), fallback)
 
 
 def strategy_loss_weight(iteration, total_iterations, gamma):

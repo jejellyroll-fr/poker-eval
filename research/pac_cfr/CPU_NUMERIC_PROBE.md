@@ -32,3 +32,11 @@ Reproduce on a POSIX host with a C compiler and a new output path
 python3 -m research.pac_cfr.cpu_numeric_budget --output /path/to/new.json
 python3 -m unittest research.pac_cfr.test_cpu_numeric_budget
 ```
+# Probe input validation
+
+The evaluator rejects unequal or empty input vectors, nonfinite values,
+unrepresentable binary32 regret inputs, malformed policy lengths, and negative
+or nonfinite policy entries. An exactly zero positive support must yield zero
+mass even when the conservative reduction interval includes tiny positive
+numbers. Thin positive mass remains unverified when its interval includes zero.
+Invalid observations raise an error and must be excluded from comparisons.

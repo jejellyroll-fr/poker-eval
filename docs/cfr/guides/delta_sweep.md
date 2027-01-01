@@ -11,6 +11,37 @@ Run the CTest `pe_delta_sweep_rational_audit` on Unix after building
 `poker_solver`. These finite traces test the bounds and do not establish a
 general proof or an exploitability certificate.
 
+## Incremental error accounting
+
+For a fixed hero, write the exact mass and share as sums of `r_j` and
+`a_j r_j` over compatible opponents, with `a_j` equal to zero, half the pot,
+or the pot. Let `d` be the computed change in one reach, `e_d` its absolute
+rounding bound, and `e_a` the bound on computing the share factor. The mass
+error increases by at most `e_d` plus the rounding error of adding `d` to the
+cached mass. The share error increases by at most
+`|a_computed| e_d + e_a (|d| + e_d)` plus the rounding errors of the product
+and the final addition. This follows by expanding the difference between the
+exact and computed products and applying the triangle inequality. The tie
+factor needs its own allowance when halving a very small pot enters the
+subnormal range.
+
+The implementation adds these allowances to the previous bounds, rounding
+bound arithmetic upward with `nextafter`. The local rounding allowance uses
+`DBL_EPSILON (|x| + |y|) / (1 - DBL_EPSILON) + DBL_MIN` for addition or
+subtraction, with the corresponding product allowance. This accounting assumes
+IEEE-754 binary64, round-to-nearest and gradual underflow, without fast-math
+or contraction changing the operations. An unrepresentable bound rejects the
+update before committing any state. A rebuild replaces the accumulated budget
+with the wide sweep's tolerance. The derivation is conditional on that initial
+sweep bound being valid; the fixed sweep tolerance itself still requires a
+general proof. Clamping a negative value to zero cannot increase error against
+the nonnegative exact value. No bound on a conditional EV ratio or game-level
+exploitability follows without further analysis.
+
+The rational audit also exercises repeated cancellation, forced rebuilds and
+fresh-state restarts, subnormal tie factors, and atomic rejection when the
+rounding budget overflows. A violation fails the test.
+
 Issue #354, first prototype tranche. `pe_showdown_delta_t` is a solver-domain
 operator for one fixed board, ranges, hand strengths, dead-card mask, pot, and
 four-, five-, or six-card high-only hands. The caller creates it from one
