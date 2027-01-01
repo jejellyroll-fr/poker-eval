@@ -6,6 +6,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -141,6 +142,17 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertEqual(document["comparisons"], [])
         self.assertTrue(any("baseline commit is absent" in row["reason"]
                             for row in document["excluded"]))
+
+    def test_history_refuses_existing_output(self) -> None:
+        output = self.root / "history.json"
+        output.write_text("immutable", encoding="utf-8")
+        process = subprocess.run([sys.executable, str(PROTOCOL / "history.py"),
+            "--entry", "missing.json", "missing-manifest.json",
+            "--baseline-commit", BASE_COMMIT, "--output", str(output)],
+            capture_output=True, text=True)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("refusing to overwrite", process.stderr)
+        self.assertEqual(output.read_text(encoding="utf-8"), "immutable")
 
     def test_runner_refuses_to_overwrite_existing_evidence(self) -> None:
         prior = self.root / "benchmark.json"

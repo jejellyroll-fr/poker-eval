@@ -286,6 +286,8 @@ def main() -> int:
     parser.add_argument("--baseline-commit", required=True, help="full commit SHA to compare against")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.output.exists() or args.output.is_symlink():
+        parser.error("--output must be a fresh path; refusing to overwrite evidence")
     if not COMMIT_RE.fullmatch(args.baseline_commit):
         parser.error("--baseline-commit must be a full lowercase 40- or 64-digit revision")
     entries, excluded = [], []
@@ -323,8 +325,10 @@ def main() -> int:
         print("invalid history comparison: " + "; ".join(schema_errors), file=sys.stderr)
         return 1
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n",
-                           encoding="utf-8")
+    # Exclusive creation also protects against another writer racing this run.
+    with output_path.open("x", encoding="utf-8") as output:
+        json.dump(document, output, indent=2, sort_keys=True)
+        output.write("\n")
     print(json.dumps({"schema": document["schema"],
                       "comparisons": len(document["comparisons"]),
                       "excluded": len(document["excluded"]),
