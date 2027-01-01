@@ -44,70 +44,76 @@ static int advance_cursor(int length, size_t size, int written) {
     return length + written;
 }
 
+/*
+ * Hand type tables are indexed by the HandType value, as StdRules_* tables
+ * are: ONE=0, TWO=1, THREE=2, BADUGI=3, then the low fallback at 4.  They
+ * used to list the Badugi first, so a four-card Badugi was named "One-card".
+ */
+
 /* Badugi hand type names */
 const char *BadugiRules_handTypeNames[BadugiRules_HandType_COUNT] = {
-    "Badugi",
-    "Three-card",
+    "One-card",
     "Two-card",
-    "One-card"};
+    "Three-card",
+    "Badugi"};
 
 const char *BadugiRules_handTypeNamesPadded[BadugiRules_HandType_COUNT] = {
-    "Badugi    ",
-    "Three-card",
+    "One-card  ",
     "Two-card  ",
-    "One-card  "};
+    "Three-card",
+    "Badugi    "};
 
 /* Badacey hand type names */
 const char *BadaceyRules_handTypeNames[BadaceyRules_HandType_COUNT] = {
-    "Badugi",
-    "Three-card",
-    "Two-card",
     "One-card",
+    "Two-card",
+    "Three-card",
+    "Badugi",
     "A-5 Low"};
 
 const char *BadaceyRules_handTypeNamesPadded[BadaceyRules_HandType_COUNT] = {
-    "Badugi    ",
-    "Three-card",
-    "Two-card  ",
     "One-card  ",
+    "Two-card  ",
+    "Three-card",
+    "Badugi    ",
     "A-5 Low   "};
 
 /* Badeucy hand type names */
 const char *BadeucyRules_handTypeNames[BadeucyRules_HandType_COUNT] = {
-    "Badugi",
-    "Three-card",
-    "Two-card",
     "One-card",
+    "Two-card",
+    "Three-card",
+    "Badugi",
     "2-7 Low"};
 
 const char *BadeucyRules_handTypeNamesPadded[BadeucyRules_HandType_COUNT] = {
-    "Badugi    ",
-    "Three-card",
-    "Two-card  ",
     "One-card  ",
+    "Two-card  ",
+    "Three-card",
+    "Badugi    ",
     "2-7 Low   "};
 
 /* Number of significant cards for each hand type */
 int BadugiRules_nSigCards[BadugiRules_HandType_COUNT] = {
-    4, /* Badugi */
-    3, /* Three-card */
+    1, /* One-card */
     2, /* Two-card */
-    1  /* One-card */
+    3, /* Three-card */
+    4  /* Badugi */
 };
 
 int BadaceyRules_nSigCards[BadaceyRules_HandType_COUNT] = {
-    4, /* Badugi */
-    3, /* Three-card */
-    2, /* Two-card */
     1, /* One-card */
+    2, /* Two-card */
+    3, /* Three-card */
+    4, /* Badugi */
     5  /* A-5 Low */
 };
 
 int BadeucyRules_nSigCards[BadeucyRules_HandType_COUNT] = {
-    4, /* Badugi */
-    3, /* Three-card */
-    2, /* Two-card */
     1, /* One-card */
+    2, /* Two-card */
+    3, /* Three-card */
+    4, /* Badugi */
     5  /* 2-7 Low */
 };
 
@@ -147,11 +153,27 @@ static const char *rank_to_string_ace_low(int rank)
     }
 }
 
+/*
+ * The Badugi fields of a HandVal (from StdDeck_BadaceyRules_EVAL_N and the
+ * ace-low Badugi packing) hold inverted ace-low codes, highest card first:
+ * 0 is a king, 11 a deuce and 12 an ace.  Decode them before naming them, so
+ * 4-3-2-A reads "Badugi (432A)".  The modulo keeps any 4-bit field inside the
+ * rank names.
+ */
+static const char *badugi_code_name(int code)
+{
+    return rank_to_string_ace_low(
+        (StdDeck_Rank_KING - code + StdDeck_Rank_COUNT) % StdDeck_Rank_COUNT);
+}
+
 /* Badugi hand value to string */
 int BadugiRules_HandVal_toString_n(HandVal handval, char *outString, size_t size)
 {
+    const int codes[4] = {HandVal_TOP_CARD(handval), HandVal_SECOND_CARD(handval),
+                          HandVal_THIRD_CARD(handval), HandVal_FOURTH_CARD(handval)};
     int handType = HandVal_HANDTYPE(handval);
     int length = 0;
+    int i;
 
     if (handType >= BadugiRules_HandType_COUNT)
     {
@@ -161,41 +183,15 @@ int BadugiRules_HandVal_toString_n(HandVal handval, char *outString, size_t size
                               snprintf(outString, size, "%s", "Invalid"));
     }
 
-
-
     length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), "%s", BadugiRules_handTypeNames[handType]));
-
-    if (handType == BadugiRules_HandType_BADUGI)
-    {
+        snprintf(outString + length, room_left(size, length), "%s (",
+                 BadugiRules_handTypeNames[handType]));
+    for (i = 0; i < BadugiRules_nSigCards[handType]; i++)
         length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), " (%s%s%s%s)",
-                          rank_to_string_ace_low(HandVal_TOP_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_SECOND_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_THIRD_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_FOURTH_CARD(handval))));
-    }
-    else if (handType == BadugiRules_HandType_THREE)
-    {
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), " (%s%s%s)",
-                          rank_to_string_ace_low(HandVal_TOP_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_SECOND_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_THIRD_CARD(handval))));
-    }
-    else if (handType == BadugiRules_HandType_TWO)
-    {
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), " (%s%s)",
-                          rank_to_string_ace_low(HandVal_TOP_CARD(handval)),
-                          rank_to_string_ace_low(HandVal_SECOND_CARD(handval))));
-    }
-    else if (handType == BadugiRules_HandType_ONE)
-    {
-        length = advance_cursor(length, size,
-        snprintf(outString + length, room_left(size, length), " (%s)",
-                          rank_to_string_ace_low(HandVal_TOP_CARD(handval))));
-    }
+            snprintf(outString + length, room_left(size, length), "%s",
+                     badugi_code_name(codes[i])));
+    length = advance_cursor(length, size,
+        snprintf(outString + length, room_left(size, length), ")"));
 
     return length;
 }
@@ -223,9 +219,10 @@ int BadaceyRules_HandVal_toString_n(HandVal handval, char *outString, size_t siz
                               snprintf(outString, size, "%s", "Invalid"));
     }
 
-    if (handType <= BadaceyRules_HandType_ONE)
+    if (handType >= BadaceyRules_HandType_ONE &&
+        handType <= BadaceyRules_HandType_BADUGI)
     {
-        /* Badugi portion */
+        /* Badugi portion: all four Badugi types, not just the one-card. */
         /* Delegate to the bounded variant: the wrapper would assume
          * POKER_EVAL_HANDVAL_STRING_MAX and ignore the caller's size. */
         return BadugiRules_HandVal_toString_n(handval, outString, size);

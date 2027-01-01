@@ -260,7 +260,7 @@ static void demo_badacey(void)
 
         printf("Hand: %-15s -> ", test_hands[i]);
 
-        if (handType <= BadaceyRules_HandType_ONE)
+        if (handType <= BadaceyRules_HandType_BADUGI)
         {
             printf("Badugi (%s)\n", BadaceyRules_handTypeNames[handType]);
         }
@@ -296,7 +296,7 @@ static void demo_badeucy(void)
 
         printf("Hand: %-15s -> ", test_hands[i]);
 
-        if (handType <= BadeucyRules_HandType_ONE)
+        if (handType <= BadeucyRules_HandType_BADUGI)
         {
             printf("Badugi (%s)\n", BadeucyRules_handTypeNames[handType]);
         }
@@ -361,7 +361,7 @@ static void interactive_mode(void)
             HandVal badacey_val = StdDeck_BadaceyRules_EVAL_5(hand);
             int badacey_type = HandVal_HANDTYPE(badacey_val);
             printf("Badacey: ");
-            if (badacey_type <= BadaceyRules_HandType_ONE)
+            if (badacey_type <= BadaceyRules_HandType_BADUGI)
             {
                 printf("Badugi (%s)\n", BadaceyRules_handTypeNames[badacey_type]);
             }
@@ -374,7 +374,7 @@ static void interactive_mode(void)
             HandVal badeucy_val = StdDeck_BadeucyRules_EVAL_5(hand);
             int badeucy_type = HandVal_HANDTYPE(badeucy_val);
             printf("Badeucy: ");
-            if (badeucy_type <= BadeucyRules_HandType_ONE)
+            if (badeucy_type <= BadeucyRules_HandType_BADUGI)
             {
                 printf("Badugi (%s)\n", BadeucyRules_handTypeNames[badeucy_type]);
             }
