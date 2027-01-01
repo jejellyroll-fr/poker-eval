@@ -77,6 +77,23 @@ int pe_future_evaluate_mystery(const pe_future_config_t *config,
     const pe_bounty_conditional_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
 
+/* Moments under conditionally independent cash mystery draws. The existing
+ * result retains its policy-path-only standard_error. The additional
+ * standard error includes reward variance through the law of total variance.
+ * Exact mode reports population variances and zero standard errors. */
+typedef struct {
+    pe_future_result_t result;
+    double path_variance[PE_FUTURE_MAX_PLAYERS];
+    double reward_variance[PE_FUTURE_MAX_PLAYERS];
+    double total_variance[PE_FUTURE_MAX_PLAYERS];
+    double total_standard_error[PE_FUTURE_MAX_PLAYERS];
+} pe_future_mystery_moments_t;
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *config,
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes,
+    pe_future_mystery_moments_t *result);
+
 #ifdef __cplusplus
 }
 #endif

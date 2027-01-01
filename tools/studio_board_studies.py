@@ -35,8 +35,8 @@ def preview(plan, binaries, budget, cancelled=lambda: False):
     if peak > budget:
         raise ValueError("estimated memory exceeds budget")
     identity = batch.canonical_hash({"plan": native.digest(plan), "binaries": str(binaries),
-        "lane": native.digest(binaries / "pe-plo4-lane-a"),
-        "certify": native.digest(binaries / "pe-plo4-certify"), "budget": budget})
+        "lane": native.digest(binaries / native.binary_name("pe-plo4-lane-a")),
+        "certify": native.digest(binaries / native.binary_name("pe-plo4-certify")), "budget": budget})
     return {"schema": "pe-studio-batch-preview/v1", "identity": identity, "jobs": rows,
             "excluded": [{"index": i, "board": b["board"]}
                          for i, b in enumerate(native.read(plan)["boards"]) if not b.get("enabled", True)],
@@ -93,6 +93,9 @@ def status(campaign, root, active):
 
 def stop_tree(process):
     """Stop the worker's dedicated session, even if its leader already exited."""
+    if isinstance(process, WindowsWorker):
+        process.close()
+        return
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -101,9 +104,55 @@ def stop_tree(process):
         process.wait()
 
 
+class WindowsWorker:
+    """Own a Windows job handle until all worker descendants have stopped."""
+    def __init__(self, process, job):
+        self.process, self.job = process, job
+
+    @property
+    def returncode(self):
+        return self.process.returncode
+
+    def poll(self):
+        return self.process.poll()
+
+    def close(self):
+        if self.job is not None:
+            self.job.close()
+            self.job = None
+        self.process.wait()
+
+
+def start_worker(command):
+    if os.name == "posix":
+        # nosemgrep
+        return subprocess.Popen(command, start_new_session=True)  # nosec B603
+    if os.name != "nt":
+        raise ValueError("unsupported worker process platform")
+    from studio_windows_job import WindowsJob
+    job = WindowsJob()
+    process = None
+    try:
+        # The worker waits for the gate before it can launch any descendants.
+        gated = [command[0], command[1], "_worker_wait", *command[3:]]
+        # nosemgrep
+        process = subprocess.Popen(gated, stdin=subprocess.PIPE)  # nosec B603
+        job.assign(process.pid)
+        process.stdin.write(b"1")
+        process.stdin.close()
+        return WindowsWorker(process, job)
+    except BaseException:
+        job.close()
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+        raise
+
+
 def run_study(plan, binaries, data, root, resume, cancelled, update):
-    if os.name != "posix":
-        raise ValueError("local cancellation requires POSIX")
+    if os.name not in ("posix", "nt"):
+        raise ValueError("unsupported worker process platform")
     if preview(plan, binaries, data["memory_budget_bytes"], cancelled)["identity"] != data["identity"]:
         raise ValueError("inputs changed after preview")
     root = prepare_root(root, data["identity"], resume)
@@ -126,8 +175,7 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
         campaign = batch.load_campaign(campaign_path)
         (root / "batch-report.json").unlink(missing_ok=True)
         command = [sys.executable, str(Path(__file__).resolve()), "_worker", str(campaign_path), str(root)]
-        # nosemgrep
-        process = subprocess.Popen(command, start_new_session=True)  # nosec B603
+        process = start_worker(command)
         while process.poll() is None:
             if cancelled():
                 stop_tree(process)
@@ -153,6 +201,10 @@ def worker(campaign_path, root):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "_worker_wait":
+        if sys.stdin.buffer.read(1) != b"1":
+            sys.exit(2)
+        sys.exit(worker(sys.argv[2], sys.argv[3]))
     if len(sys.argv) == 4 and sys.argv[1] == "_worker":
         sys.exit(worker(sys.argv[2], sys.argv[3]))
     from studio_board_studies_ui import launch

@@ -1,0 +1,16 @@
+BOARD QUERY board=Ks9d6d2d3d abstraction=none
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	8c8hJsQs	8	P1	check=3.750+/-0.590[n=8],bet=5.500+/-0.327[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.000+/-0.000[n=8],bet=2.500+/-0.982[n=8]
+8c8hJsQs	11	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	8c8hJsQs	11	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TdQdAdAs	14	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	TdQdAdAs	14	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	9cKc9hKh	8	P1	check=2.000+/-0.756[n=8],bet=4.750+/-0.366[n=8]
+TcQcJdAh	14	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	TcQcJdAh	14	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+board_query_rows=6
+report_phase=complete rows=6
+query_done
