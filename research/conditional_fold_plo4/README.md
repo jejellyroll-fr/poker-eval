@@ -105,6 +105,21 @@ The shifted optimum is checked against an independent dual bound. Zero facing
 mass abstains. This comparison holds upstream policies fixed and does not
 certify a joint equilibrium.
 
+## Explicit locks with a fold interval
+
+Run `python3 -m research.conditional_fold_plo4.locked_interval` for the
+weighted PLO4 fixture and `python3 -m unittest tests.test_conditional_fold_locked_interval`
+for the focused checks. The report fixes one complete per-combo distribution
+and finds the minimum and maximum value under a pooled fold interval. Other
+rows retain their legal call and raise choices. The fixed contribution is
+subtracted from the allowed fold mass before solving the remaining rows.
+
+Conflicting locks or an unreachable interval are infeasible. Zero total
+facing mass abstains. Identical repeated locks are accepted. The caller owns
+the reference exposure and must recompute it after upstream changes. These
+witnesses do not define a two-player equilibrium or a frozen policy for an
+aggregate target.
+
 ## Portable economics for the weighted fixture
 
 [weighted_economics_v1.json](weighted_economics_v1.json) contains the game
