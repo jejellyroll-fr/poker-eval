@@ -28,6 +28,26 @@ observed the 0.01% target. The reported first crossing is a checkpoint
 observation, not an interpolated crossing time. The repetitions use identical
 deterministic fixtures.
 
+The schedule target study reuses the target study's exact weighted fixture
+archive and compares fixed DCFR, HS-DCFR-15 and HS-DCFR-30 at the same
+checkpoints through 8,192 iterations. Fixed DCFR observed the 0.01% pot target
+in none of the six cases, HS-DCFR-15 in five, and HS-DCFR-30 in all six.
+Both schedules observed the 0.05% target by 2,048 iterations in every case.
+This study has one timing repetition per case and method, so timing differences
+remain exploratory. The report records checkpoint observations and does not
+establish the exact first crossing between checkpoints.
+
+To reproduce the schedule study, use new output paths and the rank adapter
+described below.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
+  --rank-library /tmp/plo-wide-rank.so \
+  --output /tmp/plo-tiled-schedule.json --fixtures /tmp/plo-tiled-schedule.json.gz \
+  --sizes 512 --widths 5 6 --methods dcfr hs-dcfr-15 hs-dcfr-30 \
+  --checkpoints 8 32 128 512 2048 8192 --repeats 1 --max-pair-visits 30000000000
+```
+
 Build the rank adapter as described in
 [the dense benchmark guide](plo_wide_time_to_quality.md), then run from the
 repository root. Both output paths must be new.

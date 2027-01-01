@@ -14,6 +14,29 @@ from benchmarks.solver import plo_wide_time_to_quality as wide
 
 
 class TiledTests(unittest.TestCase):
+    def test_recorded_schedule_targets(self):
+        directory = Path(__file__).parent / "experiments/issue284_tiled"
+        report = json.loads((directory / "poker-284-tiled-schedule-targets.json").read_text())
+        with gzip.open(directory / "poker-284-tiled-targets.json.gz", "rb") as source:
+            self.assertEqual(hashlib.sha256(source.read()).hexdigest(), report["fixture_sha256"])
+        self.assertEqual(len(report["cases"]), 6)
+        self.assertEqual(report["repeats"], 1)
+        for case in report["cases"]:
+            self.assertEqual(case["status"], "measured")
+            self.assertEqual(set(case["methods"]), set(hs.METHODS))
+            for name, method in case["methods"].items():
+                self.assertGreater(method["peak_rss_bytes"], 0)
+                self.assertEqual(len(method["runs"]), report["repeats"])
+                for run in method["runs"]:
+                    points = run["checkpoints"]
+                    self.assertEqual([p["iteration"] for p in points], report["checkpoints"])
+                    for point in points:
+                        self.assertEqual(tuple(point["parameters"]), tuple(hs.parameters(name, point["iteration"])))
+                    for target, hit in run["targets_pot_fraction"].items():
+                        first = next((p for p in points if p["exploitability_bb"] <= 10 * float(target)), None)
+                        self.assertEqual(None if hit is None else hit["iteration"],
+                                         None if first is None else first["iteration"])
+
     def test_recorded_stages_and_fixture_hashes(self):
         directory = Path(__file__).parent / "experiments/issue284_tiled"
         for stage in ("frontier", "wide", "plo6", "targets"):
