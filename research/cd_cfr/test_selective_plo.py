@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import random  # nosec B311
 import unittest
+from unittest.mock import patch
 
 from . import selective_plo as selective
 from .test_plo_river_campaign import small_game
@@ -54,6 +55,24 @@ class SelectiveTests(unittest.TestCase):
         for keys in ([0, 0], [-1], [8], [True]):
             with self.assertRaises(ValueError):
                 selective.selected_delta(game, floats, index, keys)
+
+    @unittest.skipUnless(os.environ.get("PE_CD_CFR_LIBRARY"), "native scheduler not supplied")
+    def test_certification_counts_toward_timeout(self):
+        lib = selective.load_scheduler(os.environ["PE_CD_CFR_LIBRARY"])
+        game = small_game()
+        clock = [0.0]
+        oracle = selective.best_response_gap
+
+        def slow_certificate(*args):
+            clock[0] += 0.01
+            return oracle(*args)
+
+        with patch.object(selective.time, "perf_counter", side_effect=lambda: clock[0]), \
+                patch.object(selective, "best_response_gap", side_effect=slow_certificate):
+            run = selective.run(lib, game, "uniform", rounds=10, batch=2, interval=1, seconds=0.005)
+        self.assertEqual(run["iterations"], 1)
+        self.assertEqual(run["termination"], "time_budget")
+        self.assertEqual(len(run["checkpoints"]), 1)
 
     @unittest.skipUnless(os.environ.get("PE_CD_CFR_LIBRARY"), "native scheduler not supplied")
     def test_independent_certification_and_timeout(self):

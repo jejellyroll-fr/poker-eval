@@ -146,6 +146,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None):
             timing["certification"] += time.perf_counter() - tick
             checkpoints.append(dict(iteration=iteration, nashconv=str(gap),
                                     seconds=time.perf_counter() - start))
+            # Certification can itself exhaust the budget.
+            timeout = seconds is not None and time.perf_counter() - start >= seconds
         if timeout:
             break
     targets = {}
