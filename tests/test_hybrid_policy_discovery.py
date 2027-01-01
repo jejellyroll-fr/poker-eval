@@ -91,6 +91,35 @@ def test_reach_uses_the_hero_seats_ordered_weighted_combos():
     assert seat1["1"] == pytest.approx({"0": 0.375, "1": 0.375})
 
 
+@pytest.mark.parametrize("corruption", ["duplicate_node", "duplicate_decision", "short_row",
+                                        "unnormalized", "nonfinite", "invalid_actor"])
+def test_reach_rejects_malformed_policy_even_for_unvisited_combos(corruption):
+    import copy
+    from hybrid_policy_discovery import _policy_node_combo_reach_probability
+
+    manifest = {"nodes": [
+        {"id": 0, "player": 0, "actions": [{"child": 1}, {"child": 2}]},
+        {"id": 1, "terminal": True}, {"id": 2, "terminal": True},
+    ]}
+    profile = {"decisions": [{"node": 0, "probabilities": [[1.0, 0.0], [0.0, 1.0]]}]}
+    if corruption == "duplicate_node":
+        manifest["nodes"].append(copy.deepcopy(manifest["nodes"][1]))
+    elif corruption == "duplicate_decision":
+        profile["decisions"].append(copy.deepcopy(profile["decisions"][0]))
+    elif corruption == "short_row":
+        profile["decisions"][0]["probabilities"][0].pop()
+    elif corruption == "unnormalized":
+        profile["decisions"][0]["probabilities"][1][1] = 0.5
+    elif corruption == "nonfinite":
+        profile["decisions"][0]["probabilities"][1][1] = float("nan")
+    else:
+        manifest["nodes"][0]["player"] = 2
+    with pytest.raises(SolverProfileError):
+        _policy_node_combo_reach_probability(
+            manifest, profile, ("AsAhKsKh:1,QsQhJsJh:3", "AcAdKcKd:1,TcTd9c9d:1"), hero_seat=1
+        )
+
+
 def test_hybrid_attribution_uses_the_declared_hero_seat(monkeypatch):
     import hybrid_policy_discovery as discovery
 
