@@ -17,6 +17,15 @@ SPEC.loader.exec_module(bundle)
 
 
 class BundleTests(unittest.TestCase):
+    def test_minimum_macos_versions(self):
+        modern = "Load command 1\n cmd LC_BUILD_VERSION\n platform 1\n minos 15.0\n sdk 26.0\n"
+        legacy = "Load command 2\n cmd LC_VERSION_MIN_MACOSX\n version 13.2\n"
+        self.assertEqual(bundle.minimum_macos_versions(modern + legacy), [(15, 0, 0), (13, 2, 0)])
+        with self.assertRaises(ValueError):
+            bundle.minimum_macos_versions("Load command 1\n cmd LC_BUILD_VERSION\n platform 2\n minos 15.0\n")
+        with self.assertRaises(ValueError):
+            bundle.minimum_macos_versions("no version")
+
     def test_rejects_unlisted_tools(self):
         for args in ((), ("sh", "-c", "echo unsafe")):
             with self.assertRaisesRegex(ValueError, "unsupported macOS tool"):
@@ -53,7 +62,7 @@ class BundleTests(unittest.TestCase):
 
             omp = runtime / "lib/libomp.dylib"
             project = package / "lib/libproject.dylib"
-            executable = package / "bin/test"
+            executable = package / "bin/pokenum"
             compile_("-dynamiclib", root / "runtime.c", "-Wl,-install_name," + str(omp), "-o", omp)
             compile_("-dynamiclib", root / "project.c", omp, "-Wl,-install_name,@rpath/libproject.dylib", "-o", project)
             compile_(root / "main.c", project, "-Wl,-rpath," + str(package / "lib"), "-o", executable)

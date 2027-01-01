@@ -39,7 +39,7 @@ jobs:
             asset_suffix: macos-arm64.tar.gz
             cmake_flags: "-DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DBUILD_STATIC_LIBS=ON -DBUILD_SHARED_LIBS=ON"
           - name: macOS x86_64
-            os: macos-26-intel
+            os: macos-15-intel
             asset_suffix: macos-x86_64.tar.gz
             cmake_flags: "-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DBUILD_STATIC_LIBS=ON -DBUILD_SHARED_LIBS=ON"
           - name: Windows x86_64

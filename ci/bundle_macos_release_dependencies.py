@@ -38,6 +38,30 @@ def dependencies(output):
     return [line.strip().split(" (", 1)[0] for line in output.splitlines()[1:] if line.strip()]
 
 
+def minimum_macos_versions(output):
+    versions = []
+    for command in re.split(r"(?m)^Load command \d+\s*$", output):
+        if re.search(r"\bcmd LC_BUILD_VERSION\b", command):
+            if not re.search(r"\bplatform (?:1|MACOS)\b", command):
+                raise ValueError("non-macOS Mach-O build version")
+            match = re.search(r"\bminos (\d+(?:\.\d+){0,2})", command)
+        elif re.search(r"\bcmd LC_VERSION_MIN_MACOSX\b", command):
+            match = re.search(r"\bversion (\d+(?:\.\d+){0,2})", command)
+        else:
+            continue
+        if not match:
+            raise ValueError("missing macOS deployment version")
+        parts = tuple(map(int, match.group(1).split(".")))
+        versions.append(parts + (0,) * (3 - len(parts)))
+    if not versions:
+        raise ValueError("missing macOS deployment version")
+    return versions
+
+
+def minimum_macos_version(path):
+    return max(minimum_macos_versions(run("otool", "-l", str(path))))
+
+
 def dylib_id(path):
     lines = run("otool", "-D", str(path)).splitlines()
     return lines[1].strip() if len(lines) > 1 else None
@@ -72,6 +96,7 @@ def bundle(package):
                 pending.append(path)
     if not pending:
         raise ValueError("no Mach-O images found")
+    deployment = minimum_macos_version(package / "bin/pokenum")
     copied = {}
     seen = set()
     while pending:
@@ -79,6 +104,8 @@ def bundle(package):
         if image in seen:
             continue
         seen.add(image)
+        if minimum_macos_version(image) > deployment:
+            raise ValueError(f"{image} requires a newer macOS than the packaged pokenum")
         identity = dylib_id(image) if image.suffix == ".dylib" else None
         changes = []
         for dependency in dict.fromkeys(dependencies(run("otool", "-L", str(image)))):
