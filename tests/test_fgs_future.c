@@ -6,6 +6,47 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
 #define NEAR(a,b) (fabs((a)-(b))<1e-8)
 
+static int check_mystery_moments(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, repeat={0}, saved;
+    pe_future_result_t legacy={0};
+    const pe_bounty_outcome_t outcomes[]={{0,.5},{20,.5}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,outcomes,2},
+        {pe_future_mystery_event(0,3,1,0),2,1,outcomes,2}
+    };
+    c.players=2; c.payouts=2; c.hands=1; c.button=0;
+    c.stacks[0]=c.stacks[1]=10; c.big_blind[0]=10;
+    c.winner_weight[0]=3; c.winner_weight[1]=1; c.prize[0]=100;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&exact));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,0,0,3,&legacy));
+    CHECK(!memcmp(&legacy,&exact.result,sizeof(legacy)));
+    CHECK(NEAR(exact.result.total_ev[0],82.5) && NEAR(exact.result.total_ev[1],27.5));
+    CHECK(NEAR(exact.path_variance[0],2268.75) && NEAR(exact.path_variance[1],2268.75));
+    CHECK(NEAR(exact.reward_variance[0],75) && NEAR(exact.reward_variance[1],25));
+    CHECK(NEAR(exact.total_variance[0],2343.75) && NEAR(exact.total_variance[1],2293.75));
+    CHECK(exact.total_standard_error[0]==0);
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,50000,123,100000,&legacy));
+    CHECK(!memcmp(&legacy,&mc.result,sizeof(legacy)));
+    for (int p=0;p<2;++p) {
+        CHECK(fabs(mc.total_variance[p]-exact.total_variance[p])<30);
+        CHECK(mc.total_standard_error[p]>mc.result.standard_error[p]);
+        CHECK(NEAR(mc.total_standard_error[p],sqrt(mc.total_variance[p]/50000)));
+    }
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_moments(&c,rows,1,0,0,3,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    rows[1]=rows[0];
+    CHECK(pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.hands=0;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,NULL,0,0,0,1,&exact));
+    CHECK(NEAR(exact.path_variance[0],0) && NEAR(exact.reward_variance[0],0));
+    return 0;
+}
+
 static int check_mystery(void)
 {
     pe_future_config_t c={0};
@@ -54,6 +95,7 @@ static int check_mystery(void)
 int main(void)
 {
     CHECK(!check_mystery());
+    CHECK(!check_mystery_moments());
     pe_future_config_t c={0};
     pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;
     c.players=2; c.payouts=2; c.button=0;

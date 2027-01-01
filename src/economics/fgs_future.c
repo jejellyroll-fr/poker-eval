@@ -7,13 +7,34 @@
 typedef struct {
     double stack[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     double prize_paid[PE_FUTURE_MAX_PLAYERS], cash[PE_FUTURE_MAX_PLAYERS];
+    double reward_variance[PE_FUTURE_MAX_PLAYERS];
     int button;
 } future_state;
 
 typedef struct {
     const pe_bounty_conditional_distribution_t *rows;
     size_t count;
+    int track_variance;
 } mystery_table;
+
+typedef struct {
+    double weight, mean[PE_FUTURE_MAX_PLAYERS], m2[PE_FUTURE_MAX_PLAYERS];
+    double reward_sum[PE_FUTURE_MAX_PLAYERS];
+} moment_accumulator;
+
+static void add_moments(moment_accumulator *a, int n, double weight,
+                        const double *prize, const double *bounty, const future_state *s)
+{
+    if (!a || weight <= 0) return;
+    double total=a->weight+weight;
+    for (int p=0;p<n;++p) {
+        double x=prize[p]+bounty[p], delta=x-a->mean[p];
+        a->mean[p]+=delta*(weight/total);
+        a->m2[p]+=weight*delta*(x-a->mean[p]);
+        a->reward_sum[p]+=weight*s->reward_variance[p];
+    }
+    a->weight=total;
+}
 
 uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim)
 {
@@ -148,6 +169,10 @@ static int transition(const pe_future_config_t *c,const future_state *s,int hand
                     eligible,n,winner,&mean,&variance)) return -1;
             next->cash[winner]+=mean;
             if (!pe_finite_double(next->cash[winner])) return -1;
+            if (mystery->track_variance) {
+                next->reward_variance[winner]+=variance;
+                if (!pe_finite_double(next->reward_variance[winner])) return -1;
+            }
         }
     }
     next->button=next_active(next,n,s->button);
@@ -174,13 +199,15 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
 }
 
 static int exact(const pe_future_config_t *c,const future_state *s,int hand,double mass,
-                 uint64_t limit,pe_future_result_t *r,const mystery_table *mystery)
+                 uint64_t limit,pe_future_result_t *r,const mystery_table *mystery,
+                 moment_accumulator *moments)
 {
     double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     if (r->nodes>=limit) return -1;
     ++r->nodes;
     if (hand==c->hands || active_count(s,c->players)==1) {
         if (terminal(c,s,prize,bounty)) return -1;
+        add_moments(moments,c->players,mass,prize,bounty,s);
         for (int p=0;p<c->players;++p) {
             r->prize_ev[p]+=mass*prize[p]; r->bounty_ev[p]+=mass*bounty[p];
         }
@@ -191,7 +218,7 @@ static int exact(const pe_future_config_t *c,const future_state *s,int hand,doub
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
         if (transition(c,s,hand,p,&next,mystery) ||
-            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery)) return -1;
+            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery,moments)) return -1;
     }
     return 0;
 }
@@ -205,7 +232,8 @@ static double uniform(uint64_t *state)
 }
 
 static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
-                    uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery)
+                    uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery,
+                    moment_accumulator *moments)
 {
     pe_future_result_t r={0};
     future_state initial={0};
@@ -216,7 +244,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
     }
     if (!samples) {
-        if (exact(c,&initial,0,1,max_nodes,&r,mystery)) return -1;
+        if (exact(c,&initial,0,1,max_nodes,&r,mystery,moments)) return -1;
     } else {
         uint64_t rng=seed;
         double mean[PE_FUTURE_MAX_PLAYERS]={0}, m2[PE_FUTURE_MAX_PLAYERS]={0};
@@ -237,6 +265,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                 if (winner<0 || transition(c,&s,hand,winner,&s,mystery)) return -1;
             }
             if (terminal(c,&s,prize,bounty)) return -1;
+            add_moments(moments,c->players,1,prize,bounty,&s);
             for (int p=0;p<c->players;++p) {
                 double x=prize[p]+bounty[p], delta=x-mean[p];
                 mean[p]+=delta/(double)(sample+1);
@@ -259,13 +288,35 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
 int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                        uint64_t max_nodes,pe_future_result_t *result)
 {
-    return evaluate(c,samples,seed,max_nodes,result,NULL);
+    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL);
 }
 
 int pe_future_evaluate_mystery(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
 {
-    mystery_table table={distributions,count};
-    return evaluate(c,samples,seed,max_nodes,result,&table);
+    mystery_table table={distributions,count,0};
+    return evaluate(c,samples,seed,max_nodes,result,&table,NULL);
+}
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    mystery_table table={distributions,count,1};
+    moment_accumulator moments={0};
+    pe_future_mystery_moments_t out={0};
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments) ||
+        !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
+    for (int p=0;p<c->players;++p) {
+        out.path_variance[p]=fmax(0,moments.m2[p])/(samples ? moments.weight-1 : moments.weight);
+        out.reward_variance[p]=moments.reward_sum[p]/moments.weight;
+        out.total_variance[p]=out.path_variance[p]+out.reward_variance[p];
+        out.total_standard_error[p]=samples ? sqrt(out.total_variance[p]/(double)samples) : 0;
+        if (!pe_finite_double(moments.m2[p]) || !pe_finite_double(out.path_variance[p]) ||
+            !pe_finite_double(out.reward_variance[p]) || !pe_finite_double(out.total_variance[p]) ||
+            !pe_finite_double(out.total_standard_error[p])) return -1;
+    }
+    *result=out;
+    return 0;
 }
