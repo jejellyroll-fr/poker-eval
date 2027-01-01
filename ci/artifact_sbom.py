@@ -6,6 +6,8 @@ component's license from the containing project or archive metadata.
 """
 
 import argparse
+import base64
+import csv
 import hashlib
 import io
 import json
@@ -138,12 +140,61 @@ def canonical_entries(entries):
     return sorted(normalized)
 
 
+def verify_wheel_record(path):
+    """Verify the wheel's RECORD against every distributed file before SBOM creation."""
+    with zipfile.ZipFile(path) as archive:
+        files = {}
+        for item in archive.infolist():
+            name = item.filename
+            if item.is_dir():
+                continue
+            if (not name or "\\" in name or "\0" in name or name.startswith("/") or
+                    (len(name) >= 2 and name[0].isalpha() and name[1] == ":") or ".." in name.split("/") or
+                    posixpath.normpath(name) != name or name in files):
+                raise ValueError(f"invalid or duplicate wheel path: {name}")
+            kind = (item.external_attr >> 16) & 0o170000
+            if kind not in (0, 0o100000):
+                raise ValueError(f"wheel entry is not a regular file: {name}")
+            files[name] = archive.read(item)
+    records = [name for name in files if name.count("/") == 1 and name.endswith(".dist-info/RECORD")]
+    if len(records) != 1:
+        raise ValueError("wheel must contain exactly one RECORD")
+    record = records[0]
+    try:
+        rows = list(csv.reader(io.StringIO(files[record].decode("utf-8"), newline=""), strict=True))
+    except (UnicodeDecodeError, csv.Error) as error:
+        raise ValueError("invalid wheel RECORD") from error
+    signatures = {record + ".jws", record + ".p7s"}
+    seen = set()
+    for row in rows:
+        if len(row) != 3:
+            raise ValueError("invalid wheel RECORD row")
+        name, digest, size = row
+        if name in seen or name not in files or name in signatures:
+            raise ValueError(f"duplicate or unknown wheel RECORD entry: {name}")
+        seen.add(name)
+        if name == record:
+            if digest or size:
+                raise ValueError("wheel RECORD must not hash itself")
+            continue
+        algorithm, separator, encoded = digest.partition("=")
+        if not separator or algorithm not in ("sha256", "sha384", "sha512"):
+            raise ValueError(f"unsupported or missing wheel hash: {name}")
+        actual = base64.urlsafe_b64encode(hashlib.new(algorithm, files[name]).digest()).rstrip(b"=").decode("ascii")
+        if encoded != actual or size != str(len(files[name])):
+            raise ValueError(f"wheel RECORD hash or size mismatch: {name}")
+    if seen != set(files) - signatures:
+        raise ValueError("wheel RECORD does not cover all distributed files")
+    return len(seen) - 1
+
+
 def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None):
     artifact = Path(artifact)
     payload = artifact.read_bytes()
     package_name = package_name or artifact.name
     created = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = canonical_entries(archive_files(artifact))
+    wheel_files = verify_wheel_record(artifact) if artifact.suffix.lower() == ".whl" else None
     if notice_root is not None:
         # Compare actual regular-file bytes with the declared reference set.
         # Presence alone cannot detect empty, stale, or substituted notices.
@@ -203,7 +254,8 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
         "creationInfo": {
             "creators": ["Tool: ci/artifact_sbom.py"],
             "created": created,
-            "comment": "Archive-content inventory. NOASSERTION means file license and copyright review is unresolved.",
+            "comment": ("Archive-content inventory. NOASSERTION means file license and copyright review is unresolved."
+                        + (f" Wheel RECORD verified for {wheel_files} files." if wheel_files is not None else "")),
         },
         "packages": [{
             "name": package_name,

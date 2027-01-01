@@ -260,3 +260,12 @@ The source hash records the input observed by the packager. It does not
 independently authenticate the upstream source or establish rights. The copied
 notices and manifest support review of the distributed artifacts and do not
 resolve the repository-wide licensing questions above.
+
+## Wheel file integrity
+
+When generating an artifact SBOM for a wheel, the release check verifies
+every distributed file against the wheel's `RECORD` hash and size. Missing,
+duplicate, unlisted or altered files fail the check. The `RECORD` file itself
+has no hash, and optional `RECORD.jws` and `RECORD.p7s` signatures are excluded
+from this check. The check does not authenticate signatures or establish
+license ownership. Notice comparison and provenance review remain separate.
