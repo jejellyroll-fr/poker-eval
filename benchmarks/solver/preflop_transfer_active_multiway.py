@@ -28,6 +28,7 @@ from preflop_transfer_campaign import (
     sha256_file,
 )
 from preflop_transfer_scenarios import ScenarioError, validate_manifest
+from preflop_transfer_sampled_reach import sampled_range_reach, sampled_transfer_metrics
 
 
 HERE = Path(__file__).resolve().parent
@@ -1034,9 +1035,17 @@ def run_campaign(args: argparse.Namespace) -> int:
                     }
                     case_results.append(result_row)
                     results.append(result_row)
-                range_summaries.append({
+                summary = {
                     "case_id": case["id"], "variant": variant,
                     "stack_bb": stack, "limper_count": case["limper_count"],
+                    "frozen_inputs": {
+                        "source_tree_sha256": source_run["tree_hash"],
+                        "target_tree_sha256": target_run["tree_hash"],
+                        "source_action_ev_sha256": sha256_file(source_run["ev"]),
+                        "target_action_ev_sha256": sha256_file(target_run["ev"]),
+                        "range_profile_provenance": target_run["range_provenance"],
+                        "mapping_hash": case["mapping_hash"],
+                    },
                     "decision_row_coverage": {
                         "expected_combo_count": len(expected_masks),
                         "source_rows": len(source_by_mask),
@@ -1052,7 +1061,24 @@ def run_campaign(args: argparse.Namespace) -> int:
                         expected_hands=target_run["button_hands"],
                         assessment_errors=assessment_errors,
                     ),
-                })
+                }
+                if args.reach_samples and reach["status"] == "unsupported_budget":
+                    seed_hash = canonical_hash([args.seed, variant, stack, case["id"]])
+                    sample_seed = int(seed_hash.rsplit(":", 1)[-1][:16], 16)
+                    try:
+                        estimate = sampled_range_reach(
+                            target_run["range_profiles"], target_run["history_rows"],
+                            draws=args.reach_samples, seed=sample_seed, confidence=args.reach_confidence,
+                        )
+                        estimate["local_metrics"] = (
+                            {"status": "unsupported_rejected_assessments", "metrics": {}}
+                            if assessment_errors else sampled_transfer_metrics(
+                                case_results, estimate, target_run["button_hands"]))
+                    except (ValueError, RuntimeError) as exc:
+                        estimate = {"status": "unsupported_sampling_evidence", "reason": str(exc),
+                                    "exact": False, "seed": sample_seed}
+                    summary["sampled_reach_estimate"] = estimate
+                range_summaries.append(summary)
     output = {
         "schema": "pe-preflop-transfer-active-multiway/v2",
         "validation": validation,
@@ -1066,6 +1092,8 @@ def run_campaign(args: argparse.Namespace) -> int:
             "stack_sweep_bb": [20, 40, 100],
             "range_weighted_root_reach": "exact for declared six-seat ranges when within max-range-assignments; otherwise explicitly unsupported",
             "max_range_assignments": args.max_range_assignments,
+            "reach_samples_when_over_budget": args.reach_samples,
+            "reach_sampling_confidence": args.reach_confidence,
             "population_claim": False,
             "global_exploitability_claim": False,
         },
@@ -1102,12 +1130,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout-seconds", type=int, default=900)
     parser.add_argument("--raise-cap", type=int, default=1)
     parser.add_argument("--max-range-assignments", type=int, default=1_000_000)
+    parser.add_argument("--reach-samples", type=int, default=0,
+                        help="optional independent draws when exact reach exceeds the assignment budget")
+    parser.add_argument("--reach-confidence", type=float, default=0.95,
+                        help="simultaneous confidence per sampled reach estimate")
     parser.add_argument("--holdem-ranges", nargs=6, default=DEFAULT_HOLDEM_RANGES)
     parser.add_argument("--plo4-ranges", nargs=6, default=DEFAULT_PLO4_RANGES)
     args = parser.parse_args(argv)
     if min(args.iterations, args.ev_samples, args.timeout_seconds,
            args.max_range_assignments) <= 0:
         parser.error("iterations, ev-samples, timeout-seconds and max-range-assignments must be positive")
+    if not 0 <= args.reach_samples <= 10_000_000 or not 0 < args.reach_confidence < 1:
+        parser.error("reach-samples must be 0..10000000 and confidence must be between zero and one")
     if not 1 <= args.raise_cap <= 4:
         parser.error("raise-cap must be between 1 and 4 for the bounded multiway campaign")
     seeds = [args.seed, *args.additional_seed]

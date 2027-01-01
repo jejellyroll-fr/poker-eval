@@ -1,0 +1,16 @@
+{
+  "campaign_sha256": [
+    "d661188ad27373c5a0fd3ff45f719e49b443c9a1968c25573be5fd4c87098c22",
+    "8ceb1c4c3d98029067427280ad54f378b4dab8f7ba34c501a50780e1f26038c4"
+  ],
+  "cases": 36,
+  "counts": {
+    "metrics_compared": 240,
+    "metrics_covered": 240,
+    "reach_compared": 30,
+    "reach_covered": 30
+  },
+  "schema": "pe-preflop-sampled-comparison/v1",
+  "scope": "observed interval coverage on matched frozen cases",
+  "violations": []
+}

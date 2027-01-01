@@ -1,0 +1,15 @@
+{
+  "description": "Synthetic six-seat PLO4 blocker and history control",
+  "range_profiles": [
+    {"player": 0, "combos": [{"hand": "AsKdQhJc", "weight": 1}]},
+    {"player": 1, "combos": [{"hand": "AsTc9d8h", "weight": 1}, {"hand": "AhTs9c8d", "weight": 3}]},
+    {"player": 2, "combos": [{"hand": "2c3c4c5c", "weight": 1}]},
+    {"player": 3, "combos": [{"hand": "2d3d4d5d", "weight": 1}]},
+    {"player": 4, "combos": [{"hand": "2h3h4h5h", "weight": 1}]},
+    {"player": 5, "combos": [{"hand": "6c7c8c9c", "weight": 2}, {"hand": "TcJdQdKc", "weight": 1}]}
+  ],
+  "history_actions": [
+    {"actor": 1, "action": "call", "probability_by_hand": {"AsTc9d8h": 0.9, "AhTs9c8d": 0.4}},
+    {"actor": 2, "action": "fold", "probability_by_hand": {"2c3c4c5c": 0.25}}
+  ]
+}
