@@ -5030,6 +5030,55 @@ static int infer_json_tree_header(const mpf_tree_def_t *tree,
     return 1;
 }
 
+/* Read the topology needed to launch a solve without changing Setup or the
+ * currently displayed results. The setup loader below intentionally resets
+ * those controls when the user selects a new tree. */
+static int inspect_solve_tree(App *app, const char *path,
+                              pe_monker_tree_header_t *header,
+                              pe_monker_combo_layout_t *layout)
+{
+    pe_monker_range_set_t ranges;
+    mpf_tree_def_t *tree = NULL;
+    pe_monker_status_t result;
+    memset(&ranges, 0, sizeof(ranges));
+    if (tree_path_is_json(path))
+    {
+        mpf_tree_error_t error = {0};
+        tree = mpf_tree_load_json_file(path, &error);
+        if (!tree || !infer_json_tree_header(tree, header, layout, selected_game(app)))
+        {
+            status(app, "TREE ERROR\n%s", error.message[0]
+                   ? error.message : "JSON tree could not be decoded");
+            mpf_tree_free(tree);
+            return -1;
+        }
+    }
+    else
+    {
+        result = pe_monker_tree_read_header(path, header);
+        if (result == PE_MONKER_OK)
+            result = pe_monker_tree_load(path, &tree);
+        if (result != PE_MONKER_OK || !tree)
+        {
+            status(app, "TREE ERROR\nTopology could not be decoded: %s",
+                   pe_monker_status_string(result));
+            mpf_tree_free(tree);
+            return -1;
+        }
+    }
+    mpf_tree_free(tree);
+    if (pe_monker_tree_read_ranges(path, &ranges) != PE_MONKER_OK ||
+        ranges.combo_count == 0u ||
+        pe_monker_combo_layout_from_count(ranges.combo_count, layout) != PE_MONKER_OK)
+    {
+        layout->game = selected_game(app);
+        layout->hole_cards = hole_cards_from_game(layout->game);
+        layout->combo_count = ranges.combo_count;
+    }
+    pe_monker_range_set_free(&ranges);
+    return 0;
+}
+
 static int read_tree(App *app, const char *path, pe_monker_tree_header_t *header,
                      pe_monker_combo_layout_t *layout)
 {
@@ -7959,7 +8008,7 @@ static void i_on_solve(App *app, Event *event)
         }
     }
 
-    if (!tree_path || !*tree_path || read_tree(app, tree_path, &header, &layout) != 0)
+    if (!tree_path || !*tree_path || inspect_solve_tree(app, tree_path, &header, &layout) != 0)
     {
         unref(event);
         return;
