@@ -29,12 +29,15 @@ class WeightedReachTests(unittest.TestCase):
         policy = solve_group(rows, F(4, 5))["policy"]
         check = dict.fromkeys((r.key for r in rows), F(1))
         bet = dict.fromkeys(BOARDS, F(1))
-        for invalid in (rows + (rows[0],), (replace(rows[0], weight=F(-1)), *rows[1:])):
+        for invalid in (rows + (rows[0],), (replace(rows[0], weight=F(-1)), *rows[1:]),
+                        (replace(rows[0], actions=("a", "b", "c", "d"), values=(0, 0, 0, 0)), *rows[1:])):
             with self.subTest(rows=invalid):
                 with self.assertRaisesRegex(ValueError, "invalid"):
                     facing_rows(invalid, check, bet)
                 with self.assertRaisesRegex(ValueError, "invalid"):
                     evaluate(invalid, policy)
+                with self.assertRaisesRegex(ValueError, "invalid"):
+                    solve_group(invalid, F(4, 5))
 
     def test_zero_facing_mass_abstains_and_checks_probabilities(self):
         rows = fixture()
