@@ -30,6 +30,10 @@ retaining the opponent's own realization reach.
 
 ## Matched-alpha small-game comparison
 
+`compare.py` requires a new output directory. Choose a new path for each
+experiment to preserve earlier summaries and policy exports. Seeds and
+variants must be unique within a comparison.
+
 The [48-run snapshot](results/small-game-matched-alpha-v1.json) uses the
 corrected strategy sampling, alpha 2 for both variants, 20 iterations, 40
 trajectories per player per iteration and four seeds. Other budgets use the
