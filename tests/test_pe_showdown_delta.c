@@ -426,6 +426,7 @@ static void test_conditional_bounds(void)
                                                     defined, 2u);
     CHECK(status == PE_SOLVER_OK && defined[0] && defined[1],
           "positive mass was not certified");
+    if (status != PE_SOLVER_OK || !defined[0] || !defined[1]) { pe_showdown_delta_destroy(state); return; }
     /* Hero 0 wins weight 1, ties weight 2, loses weight 3. */
     CHECK(low[0] <= 2. && high[0] >= 2. && high[0] - low[0] < 1e-4,
           "conditional interval did not enclose exact value");

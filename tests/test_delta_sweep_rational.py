@@ -139,6 +139,8 @@ class RationalDeltaTests(unittest.TestCase):
                     check_status(lib.pe_showdown_delta_conditional_bounds(
                         state, lo, len(hero), hi, len(hero), defined, len(hero)), "bounds")
                     shares, masses = exact_values(hero, hr, opponents, op, reach, 0, pot)
+                    if step == 0:
+                        self.assertTrue(any(defined), f"no certified rows for PLO{width}")
                     for i, (share, mass) in enumerate(zip(shares, masses)):
                         if defined[i]:
                             self.assertGreater(mass, 0)
