@@ -63,6 +63,33 @@ places represent satellite qualification value in the same currency units.
 The model does not infer a seat's eligibility or the value of a ticket. It
 does not solve for equilibrium or model discretionary future decisions.
 
+## Horizon sensitivity
+
+The [pinned scenarios](../../research/future_game/horizon_fixtures.json)
+cover a fixed bounty heads-up game, a three-player progressive bounty game
+and a satellite payout with a stack-weighted policy. The runner evaluates
+each prefix of the declared blind schedule, including the zero-hand baseline.
+It reports per-seat prize, bounty and total EV, changes from both the baseline
+and the previous horizon, and seeded Monte Carlo comparisons with exact
+finite-policy values.
+
+```sh
+cmake --build build --target pe-fgs-future
+python3 -m research.future_game.horizon_sensitivity \
+  --binary build/tools/pe-fgs-future --samples 20000 --seeds 123,456,789 \
+  --max-nodes 1000000 --output /tmp/future-horizons.json
+PE_FUTURE_BINARY=build/tools/pe-fgs-future \
+  python3 -m unittest discover -s tests -p test_future_game_horizons.py
+```
+
+The [recorded arm64 report](../../research/future_game/horizon_results_macos_arm64.json)
+contains 120 per-seat comparisons within five reported standard errors.
+The report pins the binary, fixture and runner hashes. The five-standard-error
+check is a diagnostic for these seeded runs, and does not establish a
+simultaneous confidence guarantee. Exact values apply to the specified
+matched-blind policy. Node-budget failures stop the run without silently
+substituting a shorter horizon or sampled result. Output files must be new.
+
 ## State-dependent future policies
 
 `pe_future_evaluate_policy` accepts a deterministic winner-weight callback.

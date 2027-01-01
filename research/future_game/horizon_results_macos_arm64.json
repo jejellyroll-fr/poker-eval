@@ -1,0 +1,2763 @@
+{
+  "schema": "future-game-horizon-report/v1",
+  "units": {
+    "stacks": "chips",
+    "blinds": "chips",
+    "prizes": "currency",
+    "bounties": "currency"
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "binary_sha256": "f9a244bc0db8aecf469ed244e1c90041c1420721bbc6a0ef26231e816e1bca09",
+  "runner_sha256": "ebab6b821f5accc25154465728b0a9dcbbee687cf3a8d5544b20e5c27616a917",
+  "fixture_sha256": "45fce2c80bd063f794e84dfb760121e308cc359b5012b0ddf585a1235b859bef",
+  "samples": 20000,
+  "seeds": [
+    123,
+    456,
+    789
+  ],
+  "max_nodes_per_run": 1000000,
+  "five_se_checks": {
+    "passed": 120,
+    "total": 120
+  },
+  "scope": "exact finite matched-blind policy and Monte Carlo path uncertainty; no equilibrium claim",
+  "scenarios": [
+    {
+      "fixture": {
+        "id": "heads-up-fixed",
+        "stacks": [
+          15,
+          25
+        ],
+        "payouts": [
+          100,
+          0
+        ],
+        "bounties": [
+          20,
+          30
+        ],
+        "mode": "fixed",
+        "policy": "relative",
+        "weights": [
+          3,
+          1
+        ],
+        "button": 0,
+        "small_blinds": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "big_blinds": [
+          2,
+          4,
+          8,
+          16
+        ],
+        "antes": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "horizons": [
+        {
+          "horizon": 0,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 0,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 1,
+            "players": [
+              {
+                "prize_ev": 37.5,
+                "bounty_ev": 0,
+                "total_ev": 37.5,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 62.5,
+                "bounty_ev": 0,
+                "total_ev": 62.5,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            },
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 37.5,
+                    "bounty_ev": 0,
+                    "total_ev": 37.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 62.5,
+                    "bounty_ev": 0,
+                    "total_ev": 62.5,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 37.5,
+                    "bounty_ev": 0,
+                    "total_ev": 37.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 62.5,
+                    "bounty_ev": 0,
+                    "total_ev": 62.5,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 37.5,
+                    "bounty_ev": 0,
+                    "total_ev": 37.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 62.5,
+                    "bounty_ev": 0,
+                    "total_ev": 62.5,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 1,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 1,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 3,
+            "players": [
+              {
+                "prize_ev": 40,
+                "bounty_ev": 0,
+                "total_ev": 40,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 59.99999999999999,
+                "bounty_ev": 0,
+                "total_ev": 59.99999999999999,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 2.5,
+              "from_previous": 2.5
+            },
+            {
+              "from_zero": -2.500000000000007,
+              "from_previous": -2.500000000000007
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 40.022999999999875,
+                    "bounty_ev": 0,
+                    "total_ev": 40.022999999999875,
+                    "standard_error": 0.030524910131021127
+                  },
+                  {
+                    "prize_ev": 59.97700000000012,
+                    "bounty_ev": 0,
+                    "total_ev": 59.97700000000012,
+                    "standard_error": 0.030524910131021127
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.022999999999875342,
+                  "standard_errors": 0.7534829718139432,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.022999999999875342,
+                  "standard_errors": -0.7534829718139432,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 39.99099999999994,
+                    "bounty_ev": 0,
+                    "total_ev": 39.99099999999994,
+                    "standard_error": 0.03065604246550687
+                  },
+                  {
+                    "prize_ev": 60.00900000000006,
+                    "bounty_ev": 0,
+                    "total_ev": 60.00900000000006,
+                    "standard_error": 0.03065604246550687
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.009000000000057184,
+                  "standard_errors": -0.2935799691099618,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.00900000000006429,
+                  "standard_errors": 0.2935799691101936,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 40.062000000000005,
+                    "bounty_ev": 0,
+                    "total_ev": 40.062000000000005,
+                    "standard_error": 0.030362046912133667
+                  },
+                  {
+                    "prize_ev": 59.937999999999995,
+                    "bounty_ev": 0,
+                    "total_ev": 59.937999999999995,
+                    "standard_error": 0.030362046912133667
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.06200000000000472,
+                  "standard_errors": 2.042023061865025,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.06199999999999761,
+                  "standard_errors": -2.042023061864791,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 2,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 2,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 7,
+            "players": [
+              {
+                "prize_ev": 35,
+                "bounty_ev": 0,
+                "total_ev": 35,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 65,
+                "bounty_ev": 0,
+                "total_ev": 65,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -2.5,
+              "from_previous": -5
+            },
+            {
+              "from_zero": 2.5,
+              "from_previous": 5.000000000000007
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 35.01649999999999,
+                    "bounty_ev": 0,
+                    "total_ev": 35.01649999999999,
+                    "standard_error": 0.06839843057238386
+                  },
+                  {
+                    "prize_ev": 64.98349999999941,
+                    "bounty_ev": 0,
+                    "total_ev": 64.98349999999941,
+                    "standard_error": 0.06839843057238394
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.01649999999999352,
+                  "standard_errors": 0.2412336052437943,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.016500000000590376,
+                  "standard_errors": -0.2412336052525202,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 34.988499999999725,
+                    "bounty_ev": 0,
+                    "total_ev": 34.988499999999725,
+                    "standard_error": 0.06861744534147436
+                  },
+                  {
+                    "prize_ev": 65.01149999999933,
+                    "bounty_ev": 0,
+                    "total_ev": 65.01149999999933,
+                    "standard_error": 0.06861744534147429
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.011500000000275179,
+                  "standard_errors": -0.16759586345783478,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.011499999999330157,
+                  "standard_errors": 0.16759586344406263,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 35.16550000000019,
+                    "bounty_ev": 0,
+                    "total_ev": 35.16550000000019,
+                    "standard_error": 0.06891112337385154
+                  },
+                  {
+                    "prize_ev": 64.83449999999985,
+                    "bounty_ev": 0,
+                    "total_ev": 64.83449999999985,
+                    "standard_error": 0.06891112337385154
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.16550000000019338,
+                  "standard_errors": 2.401644203394204,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.16550000000015075,
+                  "standard_errors": -2.401644203393585,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 3,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 3,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 15,
+            "players": [
+              {
+                "prize_ev": 46.25,
+                "bounty_ev": 0,
+                "total_ev": 46.25,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 53.75,
+                "bounty_ev": 0.9375,
+                "total_ev": 54.6875,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 8.75,
+              "from_previous": 11.25
+            },
+            {
+              "from_zero": -7.8125,
+              "from_previous": -10.3125
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 46.333749999999874,
+                    "bounty_ev": 0,
+                    "total_ev": 46.333749999999874,
+                    "standard_error": 0.15333759704588903
+                  },
+                  {
+                    "prize_ev": 53.666250000000126,
+                    "bounty_ev": 0.944000000000006,
+                    "total_ev": 54.61025000000013,
+                    "standard_error": 0.16966446754831185
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.08374999999987409,
+                  "standard_errors": 0.5461804646306698,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.07724999999987148,
+                  "standard_errors": -0.45531042012597356,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 46.223999999999826,
+                    "bounty_ev": 0,
+                    "total_ev": 46.223999999999826,
+                    "standard_error": 0.15469821517033883
+                  },
+                  {
+                    "prize_ev": 53.77600000000018,
+                    "bounty_ev": 0.9750000000000029,
+                    "total_ev": 54.75100000000018,
+                    "standard_error": 0.1713654523406404
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.026000000000173884,
+                  "standard_errors": -0.16806916596642812,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.06350000000018241,
+                  "standard_errors": 0.37055310234852384,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 46.47225000000028,
+                    "bounty_ev": 0,
+                    "total_ev": 46.47225000000028,
+                    "standard_error": 0.15264493611220925
+                  },
+                  {
+                    "prize_ev": 53.52774999999972,
+                    "bounty_ev": 0.877000000000007,
+                    "total_ev": 54.40474999999973,
+                    "standard_error": 0.16797286124841732
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.2222500000002796,
+                  "standard_errors": 1.4559932721050353,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.28275000000027006,
+                  "standard_errors": -1.6833076361193091,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 4,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 4,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 29,
+            "players": [
+              {
+                "prize_ev": 30.15625,
+                "bounty_ev": 1.40625,
+                "total_ev": 31.5625,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 69.84375,
+                "bounty_ev": 3.984375,
+                "total_ev": 73.828125,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -5.9375,
+              "from_previous": -14.6875
+            },
+            {
+              "from_zero": 11.328125,
+              "from_previous": 19.140625
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 99054,
+                "players": [
+                  {
+                    "prize_ev": 30.265999999999813,
+                    "bounty_ev": 1.4040000000000012,
+                    "total_ev": 31.669999999999813,
+                    "standard_error": 0.2724981977250245
+                  },
+                  {
+                    "prize_ev": 69.73399999999975,
+                    "bounty_ev": 4.025000000000002,
+                    "total_ev": 73.75899999999976,
+                    "standard_error": 0.2790239929995871
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.10749999999981341,
+                  "standard_errors": 0.394498021995326,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.06912500000024124,
+                  "standard_errors": -0.2477385520045351,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 99082,
+                "players": [
+                  {
+                    "prize_ev": 30.26012500000012,
+                    "bounty_ev": 1.4549999999999956,
+                    "total_ev": 31.715125000000114,
+                    "standard_error": 0.27311336928525026
+                  },
+                  {
+                    "prize_ev": 69.73987499999996,
+                    "bounty_ev": 3.9199999999999924,
+                    "total_ev": 73.65987499999994,
+                    "standard_error": 0.27817422673432146
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.15262500000011414,
+                  "standard_errors": 0.5588338659492961,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.1682500000000573,
+                  "standard_errors": -0.6048367671414413,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 99077,
+                "players": [
+                  {
+                    "prize_ev": 30.237875000000063,
+                    "bounty_ev": 1.4384999999999988,
+                    "total_ev": 31.67637500000006,
+                    "standard_error": 0.2723228083608957
+                  },
+                  {
+                    "prize_ev": 69.76212499999968,
+                    "bounty_ev": 3.959000000000003,
+                    "total_ev": 73.72112499999969,
+                    "standard_error": 0.277879088635892
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.11387500000006057,
+                  "standard_errors": 0.4181618156975958,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.10700000000031196,
+                  "standard_errors": -0.3850595614285867,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "id": "three-player-progressive",
+        "stacks": [
+          15,
+          25,
+          60
+        ],
+        "payouts": [
+          100,
+          60,
+          0
+        ],
+        "bounties": [
+          10,
+          20,
+          30
+        ],
+        "mode": "progressive",
+        "cash_fraction": 0.5,
+        "policy": "relative",
+        "weights": [
+          3,
+          2,
+          1
+        ],
+        "button": 1,
+        "small_blinds": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "big_blinds": [
+          2,
+          4,
+          8,
+          16
+        ],
+        "antes": [
+          0,
+          1,
+          1,
+          2
+        ]
+      },
+      "horizons": [
+        {
+          "horizon": 0,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 0,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 1,
+            "players": [
+              {
+                "prize_ev": 31.5,
+                "bounty_ev": 0,
+                "total_ev": 31.5,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 50.14705882352941,
+                "bounty_ev": 0,
+                "total_ev": 50.14705882352941,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 78.35294117647058,
+                "bounty_ev": 0,
+                "total_ev": 78.35294117647058,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            },
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            },
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 31.5,
+                    "bounty_ev": 0,
+                    "total_ev": 31.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 50.14705882352941,
+                    "bounty_ev": 0,
+                    "total_ev": 50.14705882352941,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 78.35294117647058,
+                    "bounty_ev": 0,
+                    "total_ev": 78.35294117647058,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 31.5,
+                    "bounty_ev": 0,
+                    "total_ev": 31.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 50.14705882352941,
+                    "bounty_ev": 0,
+                    "total_ev": 50.14705882352941,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 78.35294117647058,
+                    "bounty_ev": 0,
+                    "total_ev": 78.35294117647058,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 31.5,
+                    "bounty_ev": 0,
+                    "total_ev": 31.5,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 50.14705882352941,
+                    "bounty_ev": 0,
+                    "total_ev": 50.14705882352941,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 78.35294117647058,
+                    "bounty_ev": 0,
+                    "total_ev": 78.35294117647058,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 1,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 1,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 4,
+            "players": [
+              {
+                "prize_ev": 29.56885962238075,
+                "bounty_ev": 0,
+                "total_ev": 29.56885962238075,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 51.895116462932556,
+                "bounty_ev": 0,
+                "total_ev": 51.895116462932556,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 78.5360239146867,
+                "bounty_ev": 0,
+                "total_ev": 78.5360239146867,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -1.9311403776192506,
+              "from_previous": -1.9311403776192506
+            },
+            {
+              "from_zero": 1.748057639403143,
+              "from_previous": 1.748057639403143
+            },
+            {
+              "from_zero": 0.18308273821611465,
+              "from_previous": 0.18308273821611465
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 29.598923765014455,
+                    "bounty_ev": 0,
+                    "total_ev": 29.598923765014455,
+                    "standard_error": 0.028224407028820477
+                  },
+                  {
+                    "prize_ev": 51.873234729064,
+                    "bounty_ev": 0,
+                    "total_ev": 51.873234729064,
+                    "standard_error": 0.028368876098621775
+                  },
+                  {
+                    "prize_ev": 78.52784150592115,
+                    "bounty_ev": 0,
+                    "total_ev": 78.52784150592115,
+                    "standard_error": 0.013529344227913494
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.03006414263370516,
+                  "standard_errors": 1.0651824360032114,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.021881733868553965,
+                  "standard_errors": -0.7713288955291757,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.008182408765549098,
+                  "standard_errors": -0.6047897538645889,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 29.54465040851169,
+                    "bounty_ev": 0,
+                    "total_ev": 29.54465040851169,
+                    "standard_error": 0.027909398978120007
+                  },
+                  {
+                    "prize_ev": 51.91740709177144,
+                    "bounty_ev": 0,
+                    "total_ev": 51.91740709177144,
+                    "standard_error": 0.028222551123707217
+                  },
+                  {
+                    "prize_ev": 78.5379424997171,
+                    "bounty_ev": 0,
+                    "total_ev": 78.5379424997171,
+                    "standard_error": 0.013520495063953454
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.024209213869060164,
+                  "standard_errors": -0.8674215409668743,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.022290628838881332,
+                  "standard_errors": 0.7898162267888316,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0019185850304097585,
+                  "standard_errors": 0.14190198075844387,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 29.593884530211476,
+                    "bounty_ev": 0,
+                    "total_ev": 29.593884530211476,
+                    "standard_error": 0.028255701581464412
+                  },
+                  {
+                    "prize_ev": 51.89077565042861,
+                    "bounty_ev": 0,
+                    "total_ev": 51.89077565042861,
+                    "standard_error": 0.028399263681113694
+                  },
+                  {
+                    "prize_ev": 78.51533981936007,
+                    "bounty_ev": 0,
+                    "total_ev": 78.51533981936007,
+                    "standard_error": 0.013494292993293112
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.025024907830726306,
+                  "standard_errors": 0.8856586964785369,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.004340812503947689,
+                  "standard_errors": -0.15284947358809342,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.020684095326629404,
+                  "standard_errors": -1.5328031884967772,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 2,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 2,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 13,
+            "players": [
+              {
+                "prize_ev": 29.78785761980462,
+                "bounty_ev": 0,
+                "total_ev": 29.78785761980462,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 49.9886848983958,
+                "bounty_ev": 0,
+                "total_ev": 49.9886848983958,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 80.22345748179957,
+                "bounty_ev": 0,
+                "total_ev": 80.22345748179957,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -1.712142380195381,
+              "from_previous": 0.2189979974238696
+            },
+            {
+              "from_zero": -0.15837392513360982,
+              "from_previous": -1.9064315645367529
+            },
+            {
+              "from_zero": 1.8705163053289908,
+              "from_previous": 1.6874335671128762
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 29.898352789987012,
+                    "bounty_ev": 0,
+                    "total_ev": 29.898352789987012,
+                    "standard_error": 0.08538345913099314
+                  },
+                  {
+                    "prize_ev": 49.89976674682317,
+                    "bounty_ev": 0,
+                    "total_ev": 49.89976674682317,
+                    "standard_error": 0.06625630876727366
+                  },
+                  {
+                    "prize_ev": 80.2018804631898,
+                    "bounty_ev": 0,
+                    "total_ev": 80.2018804631898,
+                    "standard_error": 0.03923689713853706
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.11049517018239285,
+                  "standard_errors": 1.2941051031075463,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.08891815157263494,
+                  "standard_errors": -1.3420329811152227,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.021577018609775678,
+                  "standard_errors": -0.5499165373243419,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 29.822178670537248,
+                    "bounty_ev": 0,
+                    "total_ev": 29.822178670537248,
+                    "standard_error": 0.0850043968149763
+                  },
+                  {
+                    "prize_ev": 49.944210776739155,
+                    "bounty_ev": 0,
+                    "total_ev": 49.944210776739155,
+                    "standard_error": 0.06605162323693825
+                  },
+                  {
+                    "prize_ev": 80.23361055272329,
+                    "bounty_ev": 0,
+                    "total_ev": 80.23361055272329,
+                    "standard_error": 0.03929455126951949
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.03432105073262903,
+                  "standard_errors": 0.40375618225176624,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.044474121656648435,
+                  "standard_errors": -0.6733236743798453,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.010153070923720975,
+                  "standard_errors": 0.2583836841418938,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 29.90986493642656,
+                    "bounty_ev": 0,
+                    "total_ev": 29.90986493642656,
+                    "standard_error": 0.084877755493248
+                  },
+                  {
+                    "prize_ev": 49.95505658356564,
+                    "bounty_ev": 0,
+                    "total_ev": 49.95505658356564,
+                    "standard_error": 0.0659325648251214
+                  },
+                  {
+                    "prize_ev": 80.13507848000754,
+                    "bounty_ev": 0,
+                    "total_ev": 80.13507848000754,
+                    "standard_error": 0.03937823668348042
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.12200731662193931,
+                  "standard_errors": 1.437447490369193,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.03362831483016038,
+                  "standard_errors": -0.5100410536031117,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.08837900179203473,
+                  "standard_errors": -2.2443615874021763,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 3,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 3,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 40,
+            "players": [
+              {
+                "prize_ev": 34.16721634078098,
+                "bounty_ev": 0,
+                "total_ev": 34.16721634078098,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 47.48567101618437,
+                "bounty_ev": 0.9259259259259259,
+                "total_ev": 48.41159694211029,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 78.34711264303463,
+                "bounty_ev": 0.46296296296296297,
+                "total_ev": 78.8100756059976,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 2.667216340780982,
+              "from_previous": 4.379358720976363
+            },
+            {
+              "from_zero": -1.7354618814191198,
+              "from_previous": -1.57708795628551
+            },
+            {
+              "from_zero": 0.45713442952701655,
+              "from_previous": -1.4133818758019743
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 34.268791354109474,
+                    "bounty_ev": 0,
+                    "total_ev": 34.268791354109474,
+                    "standard_error": 0.17779906341086557
+                  },
+                  {
+                    "prize_ev": 47.38826703197863,
+                    "bounty_ev": 0.9272500000000056,
+                    "total_ev": 48.31551703197864,
+                    "standard_error": 0.16180723939119887
+                  },
+                  {
+                    "prize_ev": 78.34294161391206,
+                    "bounty_ev": 0.44799999999999895,
+                    "total_ev": 78.79094161391205,
+                    "standard_error": 0.06617436388743853
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.1015750133284925,
+                  "standard_errors": 0.5712910483322889,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.09607991013165673,
+                  "standard_errors": -0.5937924068982218,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.019133992085542673,
+                  "standard_errors": -0.2891450852189417,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 34.38815468049918,
+                    "bounty_ev": 0,
+                    "total_ev": 34.38815468049918,
+                    "standard_error": 0.17772243296856288
+                  },
+                  {
+                    "prize_ev": 47.27330256633212,
+                    "bounty_ev": 0.9002499999999954,
+                    "total_ev": 48.17355256633211,
+                    "standard_error": 0.16149417302472402
+                  },
+                  {
+                    "prize_ev": 78.33854275316888,
+                    "bounty_ev": 0.4684999999999994,
+                    "total_ev": 78.80704275316889,
+                    "standard_error": 0.06670112403304733
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.2209383397181952,
+                  "standard_errors": 1.2431651763245708,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.2380443757781805,
+                  "standard_errors": -1.4740121660100824,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.00303285282871002,
+                  "standard_errors": -0.04546929115028678,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 34.42278861698974,
+                    "bounty_ev": 0,
+                    "total_ev": 34.42278861698974,
+                    "standard_error": 0.17786261817934002
+                  },
+                  {
+                    "prize_ev": 47.28574021731708,
+                    "bounty_ev": 0.9262499999999957,
+                    "total_ev": 48.21199021731707,
+                    "standard_error": 0.16198362382391265
+                  },
+                  {
+                    "prize_ev": 78.29147116569273,
+                    "bounty_ev": 0.43799999999999895,
+                    "total_ev": 78.72947116569273,
+                    "standard_error": 0.06615601091287049
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.2555722762087598,
+                  "standard_errors": 1.4369083218547059,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.19960672479322028,
+                  "standard_errors": -1.2322648430819558,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.08060444030486735,
+                  "standard_errors": -1.2183993441053436,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 4,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/relative-winner-weight",
+            "hands": 4,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 113,
+            "players": [
+              {
+                "prize_ev": 28.132895366188173,
+                "bounty_ev": 0.7407407407407407,
+                "total_ev": 28.873636106928913,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 52.5999767684263,
+                "bounty_ev": 1.3657407407407407,
+                "total_ev": 53.96571750916704,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 79.26712786538552,
+                "bounty_ev": 2.515432098765432,
+                "total_ev": 81.78255996415095,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -2.626363893071087,
+              "from_previous": -5.293580233852069
+            },
+            {
+              "from_zero": 3.8186586856376294,
+              "from_previous": 5.554120567056749
+            },
+            {
+              "from_zero": 3.4296187876803685,
+              "from_previous": 2.972484358153352
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 28.142003673593933,
+                    "bounty_ev": 0.7244999999999999,
+                    "total_ev": 28.866503673593932,
+                    "standard_error": 0.2252405078944203
+                  },
+                  {
+                    "prize_ev": 52.60162487176927,
+                    "bounty_ev": 1.3587499999999986,
+                    "total_ev": 53.96037487176927,
+                    "standard_error": 0.23096368222571728
+                  },
+                  {
+                    "prize_ev": 79.25637145463696,
+                    "bounty_ev": 2.5115000000000105,
+                    "total_ev": 81.76787145463697,
+                    "standard_error": 0.11541198186631553
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.007132433334980703,
+                  "standard_errors": -0.031665855319079526,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.005342637397774297,
+                  "standard_errors": -0.023131937221857326,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.014688509513973713,
+                  "standard_errors": -0.12727023032138696,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 28.113462000495037,
+                    "bounty_ev": 0.7099999999999975,
+                    "total_ev": 28.823462000495034,
+                    "standard_error": 0.22427127510024897
+                  },
+                  {
+                    "prize_ev": 52.828976620335084,
+                    "bounty_ev": 1.3487500000000006,
+                    "total_ev": 54.177726620335086,
+                    "standard_error": 0.2298547540336768
+                  },
+                  {
+                    "prize_ev": 79.0575613791697,
+                    "bounty_ev": 2.487500000000008,
+                    "total_ev": 81.54506137916971,
+                    "standard_error": 0.11602857379223153
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.05017410643387876,
+                  "standard_errors": -0.22372060983490197,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.21200911116804377,
+                  "standard_errors": 0.9223612191940203,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.237498584981239,
+                  "standard_errors": -2.046897391038519,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/relative-winner-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 28.137295368391797,
+                    "bounty_ev": 0.7589999999999978,
+                    "total_ev": 28.896295368391794,
+                    "standard_error": 0.2268382127670777
+                  },
+                  {
+                    "prize_ev": 52.77751848539501,
+                    "bounty_ev": 1.3675000000000017,
+                    "total_ev": 54.145018485395006,
+                    "standard_error": 0.23125900140574235
+                  },
+                  {
+                    "prize_ev": 79.08518614621286,
+                    "bounty_ev": 2.469749999999989,
+                    "total_ev": 81.55493614621285,
+                    "standard_error": 0.11505758369506215
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.022659261462880664,
+                  "standard_errors": 0.09989172982132281,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.17930097622796382,
+                  "standard_errors": 0.7753253933384477,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.22762381793809539,
+                  "standard_errors": -1.9783469340132176,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "id": "satellite-stack-policy",
+        "stacks": [
+          20,
+          35,
+          45
+        ],
+        "payouts": [
+          50,
+          50,
+          0
+        ],
+        "mode": "none",
+        "policy": "stack",
+        "button": 2,
+        "small_blinds": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "big_blinds": [
+          2,
+          4,
+          8,
+          16
+        ],
+        "antes": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "horizons": [
+        {
+          "horizon": 0,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/stack-weight",
+            "hands": 0,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 1,
+            "players": [
+              {
+                "prize_ev": 23.566433566433567,
+                "bounty_ev": 0,
+                "total_ev": 23.566433566433567,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 36.19318181818182,
+                "bounty_ev": 0,
+                "total_ev": 36.19318181818182,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 40.24038461538461,
+                "bounty_ev": 0,
+                "total_ev": 40.24038461538461,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            },
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            },
+            {
+              "from_zero": 0.0,
+              "from_previous": 0.0
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 23.566433566433567,
+                    "bounty_ev": 0,
+                    "total_ev": 23.566433566433567,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 36.19318181818182,
+                    "bounty_ev": 0,
+                    "total_ev": 36.19318181818182,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 40.24038461538461,
+                    "bounty_ev": 0,
+                    "total_ev": 40.24038461538461,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 23.566433566433567,
+                    "bounty_ev": 0,
+                    "total_ev": 23.566433566433567,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 36.19318181818182,
+                    "bounty_ev": 0,
+                    "total_ev": 36.19318181818182,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 40.24038461538461,
+                    "bounty_ev": 0,
+                    "total_ev": 40.24038461538461,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 0,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 20000,
+                "players": [
+                  {
+                    "prize_ev": 23.566433566433567,
+                    "bounty_ev": 0,
+                    "total_ev": 23.566433566433567,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 36.19318181818182,
+                    "bounty_ev": 0,
+                    "total_ev": 36.19318181818182,
+                    "standard_error": 0
+                  },
+                  {
+                    "prize_ev": 40.24038461538461,
+                    "bounty_ev": 0,
+                    "total_ev": 40.24038461538461,
+                    "standard_error": 0
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.0,
+                  "standard_errors": null,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 1,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/stack-weight",
+            "hands": 1,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 4,
+            "players": [
+              {
+                "prize_ev": 22.868818673722693,
+                "bounty_ev": 0,
+                "total_ev": 22.868818673722693,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 36.49213546779431,
+                "bounty_ev": 0,
+                "total_ev": 36.49213546779431,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 40.639045858483,
+                "bounty_ev": 0,
+                "total_ev": 40.639045858483,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -0.6976148927108738,
+              "from_previous": -0.6976148927108738
+            },
+            {
+              "from_zero": 0.2989536496124927,
+              "from_previous": 0.2989536496124927
+            },
+            {
+              "from_zero": 0.39866124309838824,
+              "from_previous": 0.39866124309838824
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 22.8841710753193,
+                    "bounty_ev": 0,
+                    "total_ev": 22.8841710753193,
+                    "standard_error": 0.014657648976692512
+                  },
+                  {
+                    "prize_ev": 36.48549632636092,
+                    "bounty_ev": 0,
+                    "total_ev": 36.48549632636092,
+                    "standard_error": 0.011452548001687358
+                  },
+                  {
+                    "prize_ev": 40.63033259831972,
+                    "bounty_ev": 0,
+                    "total_ev": 40.63033259831972,
+                    "standard_error": 0.008805981456780741
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.015352401596608445,
+                  "standard_errors": 1.0473986395103796,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.006639141433389284,
+                  "standard_errors": -0.5797086755201644,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.00871326016328311,
+                  "standard_errors": -0.9894706462927838,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 22.847703783271236,
+                    "bounty_ev": 0,
+                    "total_ev": 22.847703783271236,
+                    "standard_error": 0.014467062979569047
+                  },
+                  {
+                    "prize_ev": 36.50682601751872,
+                    "bounty_ev": 0,
+                    "total_ev": 36.50682601751872,
+                    "standard_error": 0.011399006064531352
+                  },
+                  {
+                    "prize_ev": 40.645470199210045,
+                    "bounty_ev": 0,
+                    "total_ev": 40.645470199210045,
+                    "standard_error": 0.008766027070432635
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.021114890451457313,
+                  "standard_errors": -1.459514656242016,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.01469054972440631,
+                  "standard_errors": 1.288757075945137,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.006424340727043898,
+                  "standard_errors": 0.7328679999988676,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 1,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 40000,
+                "players": [
+                  {
+                    "prize_ev": 22.898136155831974,
+                    "bounty_ev": 0,
+                    "total_ev": 22.898136155831974,
+                    "standard_error": 0.014730180704127039
+                  },
+                  {
+                    "prize_ev": 36.477983461073705,
+                    "bounty_ev": 0,
+                    "total_ev": 36.477983461073705,
+                    "standard_error": 0.011475150521037604
+                  },
+                  {
+                    "prize_ev": 40.62388038309396,
+                    "bounty_ev": 0,
+                    "total_ev": 40.62388038309396,
+                    "standard_error": 0.008819953372538119
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.0293174821092812,
+                  "standard_errors": 1.9903002344748666,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.014152006720607346,
+                  "standard_errors": -1.2332741687930118,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.015165475389039784,
+                  "standard_errors": -1.7194507440661917,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 2,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/stack-weight",
+            "hands": 2,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 13,
+            "players": [
+              {
+                "prize_ev": 21.31129027310746,
+                "bounty_ev": 0,
+                "total_ev": 21.31129027310746,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 37.19537405970902,
+                "bounty_ev": 0,
+                "total_ev": 37.19537405970902,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 41.49333566718352,
+                "bounty_ev": 0,
+                "total_ev": 41.49333566718352,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -2.255143293326107,
+              "from_previous": -1.557528400615233
+            },
+            {
+              "from_zero": 1.0021922415271973,
+              "from_previous": 0.7032385919147046
+            },
+            {
+              "from_zero": 1.2529510517989095,
+              "from_previous": 0.8542898087005213
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 21.330564289008194,
+                    "bounty_ev": 0,
+                    "total_ev": 21.330564289008194,
+                    "standard_error": 0.033099836618951724
+                  },
+                  {
+                    "prize_ev": 37.185183257382405,
+                    "bounty_ev": 0,
+                    "total_ev": 37.185183257382405,
+                    "standard_error": 0.025061770093582295
+                  },
+                  {
+                    "prize_ev": 41.48425245360933,
+                    "bounty_ev": 0,
+                    "total_ev": 41.48425245360933,
+                    "standard_error": 0.018681486714530366
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.019274015900734298,
+                  "standard_errors": 0.5822994271125411,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.010190802326611959,
+                  "standard_errors": -0.40662739657090596,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.009083213574193394,
+                  "standard_errors": -0.48621470619511864,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 21.308154072702838,
+                    "bounty_ev": 0,
+                    "total_ev": 21.308154072702838,
+                    "standard_error": 0.03297400060945365
+                  },
+                  {
+                    "prize_ev": 37.1876219300268,
+                    "bounty_ev": 0,
+                    "total_ev": 37.1876219300268,
+                    "standard_error": 0.025042554732671276
+                  },
+                  {
+                    "prize_ev": 41.50422399727041,
+                    "bounty_ev": 0,
+                    "total_ev": 41.50422399727041,
+                    "standard_error": 0.018577173216568692
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": -0.003136200404622258,
+                  "standard_errors": -0.0951113103249931,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.007752129682216946,
+                  "standard_errors": -0.3095582605277601,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.01088833008688539,
+                  "standard_errors": 0.5861133962606462,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 2,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 60000,
+                "players": [
+                  {
+                    "prize_ev": 21.36925133804132,
+                    "bounty_ev": 0,
+                    "total_ev": 21.36925133804132,
+                    "standard_error": 0.03309259558931198
+                  },
+                  {
+                    "prize_ev": 37.16945846320751,
+                    "bounty_ev": 0,
+                    "total_ev": 37.16945846320751,
+                    "standard_error": 0.02514183086833955
+                  },
+                  {
+                    "prize_ev": 41.46129019875094,
+                    "bounty_ev": 0,
+                    "total_ev": 41.46129019875094,
+                    "standard_error": 0.01861806000336127
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.057961064933859774,
+                  "standard_errors": 1.7514813782869194,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.025915596501505433,
+                  "standard_errors": -1.0307760257086236,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.03204546843258527,
+                  "standard_errors": -1.7212034136102172,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 3,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/stack-weight",
+            "hands": 3,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 40,
+            "players": [
+              {
+                "prize_ev": 16.458724075379713,
+                "bounty_ev": 0,
+                "total_ev": 16.458724075379713,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 39.686879684305474,
+                "bounty_ev": 0,
+                "total_ev": 39.686879684305474,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 43.85439624031481,
+                "bounty_ev": 0,
+                "total_ev": 43.85439624031481,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -7.107709491053853,
+              "from_previous": -4.8525661977277466
+            },
+            {
+              "from_zero": 3.4936978661236537,
+              "from_previous": 2.4915056245964564
+            },
+            {
+              "from_zero": 3.6140116249301997,
+              "from_previous": 2.36106057313129
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 16.47274183952401,
+                    "bounty_ev": 0,
+                    "total_ev": 16.47274183952401,
+                    "standard_error": 0.07671677131765846
+                  },
+                  {
+                    "prize_ev": 39.668173584465364,
+                    "bounty_ev": 0,
+                    "total_ev": 39.668173584465364,
+                    "standard_error": 0.054073037266646695
+                  },
+                  {
+                    "prize_ev": 43.8590845760107,
+                    "bounty_ev": 0,
+                    "total_ev": 43.8590845760107,
+                    "standard_error": 0.03617623012672409
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.014017764144295342,
+                  "standard_errors": 0.18272098660477348,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.018706099840109403,
+                  "standard_errors": -0.34594135609333876,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.004688335695888668,
+                  "standard_errors": 0.1295971326881101,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 16.55305178217685,
+                    "bounty_ev": 0,
+                    "total_ev": 16.55305178217685,
+                    "standard_error": 0.07688855968609394
+                  },
+                  {
+                    "prize_ev": 39.61108954881197,
+                    "bounty_ev": 0,
+                    "total_ev": 39.61108954881197,
+                    "standard_error": 0.05414991160730629
+                  },
+                  {
+                    "prize_ev": 43.835858669011266,
+                    "bounty_ev": 0,
+                    "total_ev": 43.835858669011266,
+                    "standard_error": 0.03624608581695942
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.09432770679713798,
+                  "standard_errors": 1.2268106878609937,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.07579013549350577,
+                  "standard_errors": -1.399635442494049,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.01853757130354694,
+                  "standard_errors": -0.511436500955181,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 3,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 80000,
+                "players": [
+                  {
+                    "prize_ev": 16.533885355587653,
+                    "bounty_ev": 0,
+                    "total_ev": 16.533885355587653,
+                    "standard_error": 0.0769225990761655
+                  },
+                  {
+                    "prize_ev": 39.63742486926385,
+                    "bounty_ev": 0,
+                    "total_ev": 39.63742486926385,
+                    "standard_error": 0.05417411234353125
+                  },
+                  {
+                    "prize_ev": 43.82868977514867,
+                    "bounty_ev": 0,
+                    "total_ev": 43.82868977514867,
+                    "standard_error": 0.03630623728745191
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.07516128020794,
+                  "standard_errors": 0.9771027124748929,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.04945481504162075,
+                  "standard_errors": -0.9128864858553789,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.025706465166145165,
+                  "standard_errors": -0.7080454237825903,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "horizon": 4,
+          "exact": {
+            "schema": "pe-future-game/v1",
+            "policy": "matched-big-blind/stack-weight",
+            "hands": 4,
+            "samples": 0,
+            "seed": 0,
+            "nodes": 121,
+            "players": [
+              {
+                "prize_ev": 9.611076312070617,
+                "bounty_ev": 0,
+                "total_ev": 9.611076312070617,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 43.314069820037105,
+                "bounty_ev": 0,
+                "total_ev": 43.314069820037105,
+                "standard_error": 0
+              },
+              {
+                "prize_ev": 47.0748538678923,
+                "bounty_ev": 0,
+                "total_ev": 47.0748538678923,
+                "standard_error": 0
+              }
+            ]
+          },
+          "total_ev_changes": [
+            {
+              "from_zero": -13.95535725436295,
+              "from_previous": -6.847647763309096
+            },
+            {
+              "from_zero": 7.120888001855285,
+              "from_previous": 3.627190135731631
+            },
+            {
+              "from_zero": 6.834469252507688,
+              "from_previous": 3.2204576275774883
+            }
+          ],
+          "sampled": [
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 123,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 9.631194854844571,
+                    "bounty_ev": 0,
+                    "total_ev": 9.631194854844571,
+                    "standard_error": 0.11998160285348035
+                  },
+                  {
+                    "prize_ev": 43.320127340619976,
+                    "bounty_ev": 0,
+                    "total_ev": 43.320127340619976,
+                    "standard_error": 0.0963973397563706
+                  },
+                  {
+                    "prize_ev": 47.048677804535465,
+                    "bounty_ev": 0,
+                    "total_ev": 47.048677804535465,
+                    "standard_error": 0.05102693745947657
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.020118542773953862,
+                  "standard_errors": 0.16768023009762847,
+                  "within_five_se": true
+                },
+                {
+                  "difference": 0.006057520582871234,
+                  "standard_errors": 0.06283908454507856,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.026176063356835755,
+                  "standard_errors": -0.5129851929213599,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 456,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 9.750789370654603,
+                    "bounty_ev": 0,
+                    "total_ev": 9.750789370654603,
+                    "standard_error": 0.12097624185287784
+                  },
+                  {
+                    "prize_ev": 43.2240592917792,
+                    "bounty_ev": 0,
+                    "total_ev": 43.2240592917792,
+                    "standard_error": 0.097664345017557
+                  },
+                  {
+                    "prize_ev": 47.02515133756638,
+                    "bounty_ev": 0,
+                    "total_ev": 47.02515133756638,
+                    "standard_error": 0.05104274459232113
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.13971305858398608,
+                  "standard_errors": 1.154880135505404,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.09001052825790623,
+                  "standard_errors": -0.9216314125869083,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.04970253032592353,
+                  "standard_errors": -0.9737432954065871,
+                  "within_five_se": true
+                }
+              ]
+            },
+            {
+              "result": {
+                "schema": "pe-future-game/v1",
+                "policy": "matched-big-blind/stack-weight",
+                "hands": 4,
+                "samples": 20000,
+                "seed": 789,
+                "nodes": 100000,
+                "players": [
+                  {
+                    "prize_ev": 9.763375535965102,
+                    "bounty_ev": 0,
+                    "total_ev": 9.763375535965102,
+                    "standard_error": 0.12072774569125846
+                  },
+                  {
+                    "prize_ev": 43.292154574501225,
+                    "bounty_ev": 0,
+                    "total_ev": 43.292154574501225,
+                    "standard_error": 0.09639356043834403
+                  },
+                  {
+                    "prize_ev": 46.944469889533856,
+                    "bounty_ev": 0,
+                    "total_ev": 46.944469889533856,
+                    "standard_error": 0.05193636473622088
+                  }
+                ]
+              },
+              "comparison": [
+                {
+                  "difference": 0.15229922389448447,
+                  "standard_errors": 1.261509713632564,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.021915245535879535,
+                  "standard_errors": -0.227351759144711,
+                  "within_five_se": true
+                },
+                {
+                  "difference": -0.13038397835844506,
+                  "standard_errors": -2.5104563829342124,
+                  "within_five_se": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
