@@ -184,6 +184,19 @@ int pe_abstraction_train_streets(
 int pe_abstraction_model_plan(const pe_abstraction_model_t *model,
                               pe_abstraction_policy_plan_t *out_plan);
 
+/* Require a provenance-bearing model for the exact board, evaluator rules,
+   hole-card count and resolved plan. An optional fingerprint pins the mapping.
+   Legacy models without provenance cannot pass this check. */
+int pe_abstraction_model_matches(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint);
+
+/* Load through the existing port and publish only a matching model.
+   *out must be NULL. On failure it remains NULL. */
+int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint);
+
 /** Copy the per-bucket training distribution; pass NULL/0 to query its size. */
 int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
                                        uint32_t *counts,

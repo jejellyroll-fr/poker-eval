@@ -67,3 +67,15 @@ The grouped best response is reported separately from the original-game
 best response. Use original-game quality and coverage when comparing
 policies, and use the independent lifting experiment in
 `research/abstraction_eval` for broader game comparisons.
+
+## Checked model loading
+
+Use `pe_abstraction_load_checked` when restoring a model for a known game.
+Supply the evaluator context, exact board, hole-card count and resolved policy
+plan. An optional fingerprint pins the mapping as well. A mismatch or a
+legacy file without provenance leaves the output NULL. The existing port's
+`load` remains available for inspecting legacy models.
+
+`pe_abstraction_model_matches` performs the same compatibility check on an
+already loaded model. These checks cover model identity. The caller must
+separately validate the game tree, payoffs and strategy checkpoint identity.

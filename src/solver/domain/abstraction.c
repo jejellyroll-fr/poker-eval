@@ -1658,3 +1658,38 @@ const pe_abstraction_ops_t *pe_abstraction_ops(void)
     };
     return &ops;
 }
+
+int pe_abstraction_model_matches(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint)
+{
+    const EvalConfig *config;
+    pe_abstraction_policy_plan_t actual;
+    pe_abstraction_policy_id_t id;
+    if (!model || !ctx || !plan || !hole_cards || hole_cards > 6u || !model->provenance_available ||
+        pe_abstraction_resolve_plan(plan, &id) ||
+        pe_abstraction_model_plan(model, &actual)) return -1;
+    config = eval_context_get_config(ctx);
+    if (!config || model->deck_type != config->deck_type || model->rules != config->rules ||
+        model->board != board || model->hole_cards != (int)hole_cards ||
+        model->street_mask != (uint32_t)postflop_street_mask(board) ||
+        actual.cards != plan->cards || actual.board != plan->board ||
+        actual.actions != plan->actions || actual.texture_filter != plan->texture_filter ||
+        (fingerprint && model->fingerprint != *fingerprint)) return -1;
+    return 0;
+}
+
+int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint)
+{
+    pe_abstraction_model_t *model = NULL;
+    if (!out || *out || !path || abstraction_load(&model, path)) return -1;
+    if (pe_abstraction_model_matches(model, ctx, board, hole_cards, plan, fingerprint))
+    {
+        abstraction_destroy(model);
+        return -1;
+    }
+    *out = model;
+    return 0;
+}
