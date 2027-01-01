@@ -309,6 +309,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y cmake build-essential clang libssl-dev
+        python3 -m pip install defusedxml==0.7.1
 
     - name: Configure Debug + Sanitizers
       run: |
@@ -364,6 +365,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y cmake build-essential clang libssl-dev
+        python3 -m pip install defusedxml==0.7.1
 
     - name: Configure and build with sanitizers
       run: |
@@ -385,20 +387,7 @@ jobs:
         result=0
         ctest --test-dir build-san-weekly --output-on-failure --no-tests=error \
           --timeout 3600 -L sanitizer-skip --output-junit "$PWD/sanitizer-quarantine.xml" || result=$?
-        python3 - <<'PY'
-        import json
-        import xml.etree.ElementTree as ET
-        from pathlib import Path
-
-        selected = {test['name'] for test in json.loads(Path('selected.json').read_text())['tests']}
-        cases = ET.parse('sanitizer-quarantine.xml').getroot().iter('testcase')
-        cases = list(cases)
-        executed = {case.attrib['name'] for case in cases if case.find('skipped') is None
-                    and case.attrib.get('status', 'run') == 'run'}
-        if not selected or executed != selected or len(cases) != len(selected):
-            raise SystemExit(f'Coverage mismatch: selected={sorted(selected)}, executed={sorted(executed)}')
-        print(f'Executed {len(executed)} selected sanitizer tests')
-        PY
+        python3 ci/check_sanitizer_quarantine.py selected.json sanitizer-quarantine.xml
         exit "$result"
 
     - name: Upload sanitizer test results
