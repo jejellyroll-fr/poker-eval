@@ -21,6 +21,36 @@ and one repetition. At 40,000 hands, measured worker peak RSS was about
 only. They do not reach a quality target or establish a speed comparison
 across providers.
 
+## Intermediate 2,000-combo frontier
+
+The intermediate study measures CFR+ and fixed DCFR on all three boards for
+both PLO5 and PLO6. Each case uses three timing repetitions and checkpoints
+at 1, 4 and 16 iterations. The archived ranges are the full weighted inputs.
+The report records setup, solve and verification time, worker peak RSS, legal
+pair counts, and target censoring. These short runs establish measured cost
+at this size. They do not establish time to any target.
+
+At iteration 16, exploitability ranged from 0.291 to 0.319 BB for CFR+
+and from 0.402 to 0.417 BB for DCFR. Neither method reached 0.1%, 0.05%
+or 0.01% of the 10 BB pot. The report retains individual timings and all
+checkpoint values. The finite-game BR is exact for the declared ranges.
+
+To reproduce, build the rank adapter as in the
+[dense benchmark guide](plo_wide_time_to_quality.md) and use new output paths.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
+  --rank-library /tmp/plo-wide-rank.so \
+  --output /tmp/plo284-intermediate.json --fixtures /tmp/plo284-intermediate.json.gz \
+  --sizes 2000 --widths 5 6 --methods cfr+ dcfr --checkpoints 1 4 16 \
+  --repeats 3 --max-pair-visits 1000000000
+```
+
+The report and fixture archive are stored in
+`benchmarks/solver/experiments/issue284_tiled/poker-284-tiled-intermediate.json`
+and the adjacent `.json.gz` file. Hardware and library hashes are recorded in
+the report. Timings depend on the host and build.
+
 The separate target study runs fixed DCFR for 8,192 iterations on three
 boards per width at 512 hands, with three timing repetitions. All six cases
 observed the 0.1% and 0.05% pot targets by the 8,192 checkpoint. None
