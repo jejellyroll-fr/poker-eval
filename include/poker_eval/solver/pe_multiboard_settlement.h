@@ -2,6 +2,7 @@
 #ifndef POKER_EVAL_SOLVER_PE_MULTIBOARD_SETTLEMENT_H
 #define POKER_EVAL_SOLVER_PE_MULTIBOARD_SETTLEMENT_H
 #include <stdint.h>
+#include <stddef.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -26,6 +27,16 @@ typedef struct {
    The caller supplies evaluated ranks for each board and seat. Returns -1 on
    invalid input, leaving the result unchanged. */
 int pe_mb_settle(const pe_mb_settle_input_t *input, pe_mb_settle_result_t *result);
+
+/* Optional integer weights per settled pot, in ascending contribution-level
+ * order after merging identical eligibility. Refunds are not weighted. Each
+ * row must have a positive sum, weights <= 10^15, and zero unused boards.
+ * Largest remainders receive leftover chips, ties in board order. The row
+ * count must equal the number of settled pots. Failure leaves result intact. */
+typedef struct { uint64_t board[PE_MB_SETTLE_BOARDS]; } pe_mb_board_weights_t;
+int pe_mb_settle_weighted(const pe_mb_settle_input_t *input,
+    const pe_mb_board_weights_t *weights, size_t pot_count,
+    pe_mb_settle_result_t *result);
 #ifdef __cplusplus
 }
 #endif

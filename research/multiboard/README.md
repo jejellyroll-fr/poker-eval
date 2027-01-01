@@ -59,7 +59,12 @@ python3 -m unittest discover -s research/multiboard -p 'test_board_allocations.p
 ```
 
 The fixed-deal showdown and replay references accept a single `board_weights`
-vector for all pots. Native solver adapters currently retain equal allocation.
+vector for all pots. The native `pe_mb_settle_weighted` API accepts one
+weight vector per settled pot, in ascending contribution-level order after
+merging identical eligibility. Refunds remain unweighted. It uses the same
+largest-remainder rule and supports high/low settlement. Native solver
+adapters retain equal allocation until explicitly integrated with this API.
+The original `pe_mb_settle` contract remains unchanged.
 
 ## High-only showdown and restricted actions
 
