@@ -205,6 +205,21 @@ def _validate_run_metadata(run: Any, index: int) -> dict[str, Any]:
     }
 
 
+def _row_identity(value: Any) -> Any:
+    """Match the finite binary64 numeric values used by replay, including 1 and 1.0."""
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return [type(value).__name__, value]
+    if isinstance(value, (int, float)):
+        _require(_is_finite_number(value), "row numbers must be finite")
+        number = float(value)
+        return ["number", (0.0 if number == 0 else number).hex()]
+    if isinstance(value, list):
+        return ["list", [_row_identity(item) for item in value]]
+    if isinstance(value, dict):
+        return ["object", {key: _row_identity(item) for key, item in value.items()}]
+    raise ReplayError("row must contain JSON values")
+
+
 def validate_fixture(fixture: Any) -> dict[str, Any]:
     """Validate structure, budgets, run metadata and hash bindings."""
     _require(isinstance(fixture, dict) and set(fixture) == _FIXTURE_FIELDS,
@@ -226,8 +241,8 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
     # Exact exported rows must never cross the split, even when reordered or
     # embedded in otherwise different exports. Grouped board/trajectory
     # leakage still requires the campaign split manifest.
-    training_hashes = {canonical_json_hash(row) for row in training_rows}
-    heldout_hashes = {canonical_json_hash(row) for row in heldout_rows}
+    training_hashes = {canonical_json_hash(_row_identity(row)) for row in training_rows}
+    heldout_hashes = {canonical_json_hash(_row_identity(row)) for row in heldout_rows}
     _require(not training_hashes.intersection(heldout_hashes),
              "training_rows and heldout_rows share an identical exported row")
     raw_runs = fixture.get("recorded_runs")
