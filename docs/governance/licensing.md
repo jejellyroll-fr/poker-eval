@@ -240,3 +240,8 @@ Run `python3 ci/license_change_report.py --base BASE_COMMIT --head HEAD_COMMIT
 --output report.json` with full commit IDs available locally. Review the
 reported paths against their history, notices and distribution role. The
 inventory and report do not replace qualified review of uncertain rights.
+
+Artifact SBOM generation validates and normalizes archive file paths before
+checking notices. It rejects traversal, Windows drive paths, ambiguous tar
+backslashes and duplicate normalized paths. ZIP backslash separators are
+converted to slashes for compatibility with Windows archives.
