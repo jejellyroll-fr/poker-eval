@@ -11,7 +11,7 @@ from showdown import showdown
 
 
 def replay(*, deck, private, dead, boards, stacks, button, ante, limit,
-           variant, actions, fixed_raise=None):
+           variant, actions, fixed_raise=None, board_weights=None):
     """Replay supplied actions on a fixed deal, revealing cards street by street.
 
     The complete deal is validated before play. Only public cards available at
@@ -20,6 +20,11 @@ def replay(*, deck, private, dead, boards, stacks, button, ante, limit,
     """
     if variant not in ("nlhe", "plo4", "plo4_hilo8"):
         raise ModelError("unsupported showdown variant")
+    if board_weights is not None:
+        from settlement import allocate_boards
+        if not isinstance(board_weights, (list, tuple)) or len(board_weights) != 2:
+            raise ModelError("one weight per board required")
+        allocate_boards(0, board_weights)
     if (not isinstance(private, list) or not isinstance(stacks, list)
             or len(private) != len(stacks)
             or any(not isinstance(p, list) or len(p) != (2 if variant == "nlhe" else 4)
@@ -59,7 +64,7 @@ def replay(*, deck, private, dead, boards, stacks, button, ante, limit,
         final_boards = public(state)
     else:
         settlement = showdown(deck, private, dead, boards, list(state.contributions),
-                              list(state.folded), button, variant)
+                              list(state.folded), button, variant, board_weights)
         final_boards = boards
     final_stacks = [left + award for left, award in zip(state.remaining, settlement["awards"])]
     if sum(final_stacks) != sum(stacks):
