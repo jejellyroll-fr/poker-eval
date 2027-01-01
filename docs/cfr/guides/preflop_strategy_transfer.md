@@ -96,6 +96,11 @@ in this run. Six cases lacked comparable reach evidence and six further
 cases lacked complete decision rows for local metrics. The result
 does not establish coverage for future draws or solver EV accuracy.
 
+New comparisons report missing evidence for each requested metric and case.
+Exit code 0 means all intervals were checked and covered the exact controls,
+2 means at least one interval was violated, and 3 means the comparison was
+inconclusive due to missing evidence. The historical v1 report is preserved.
+
 With `pe-preflop-tree`, `pe-preflop-solve` and `pe-strategy-transfer-report`
 built in Release, reproduce the two campaigns in new output directories.
 Set `TOOLS` to their build directory.

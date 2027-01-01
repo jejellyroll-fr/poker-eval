@@ -5,6 +5,14 @@ import math
 import random
 import sys
 
+METRIC_NAMES = (
+    "source_raise_frequency", "source_continue_frequency",
+    "transferred_raise_frequency", "transferred_continue_frequency",
+    "target_native_raise_frequency", "target_native_continue_frequency",
+    "transferred_target_value_bb", "target_native_value_bb",
+    "target_native_minus_transferred_value_bb", "transferred_best_action_regret_bb",
+)
+
 
 def sampled_range_reach(range_profiles, history_actions, *, draws, seed, confidence=0.95,
                         button_seat=5):
@@ -136,11 +144,7 @@ def sampled_transfer_metrics(rows, estimate, expected_hands):
     denominator = estimate["reached_probability"]
     dlo, dhi = estimate["reached_probability_interval"]
     metrics = {}
-    for name in ("source_raise_frequency", "source_continue_frequency",
-                 "transferred_raise_frequency", "transferred_continue_frequency",
-                 "target_native_raise_frequency", "target_native_continue_frequency",
-                 "transferred_target_value_bb", "target_native_value_bb",
-                 "target_native_minus_transferred_value_bb", "transferred_best_action_regret_bb"):
+    for name in METRIC_NAMES:
         values = {mask: row.get(name) for mask, row in by_hand.items()}
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
                for v in values.values()):

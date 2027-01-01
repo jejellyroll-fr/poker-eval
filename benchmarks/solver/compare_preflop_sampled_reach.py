@@ -2,7 +2,10 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
+
+from preflop_transfer_sampled_reach import METRIC_NAMES
 
 
 def compare(sampled, exact):
@@ -33,7 +36,23 @@ def compare(sampled, exact):
     if left.keys() != right.keys():
         raise ValueError("campaign case coverage differs")
     counts = dict(reach_compared=0, reach_covered=0, metrics_compared=0, metrics_covered=0)
-    violations = []
+    violations, unavailable = [], []
+
+    def check(key, name, interval, value, count_prefix):
+        if interval is None or value is None:
+            unavailable.append({"case": key, "metric": name, "reason": "missing_evidence"})
+            return
+        if (not isinstance(interval, (list, tuple)) or len(interval) != 2 or
+                any(type(x) not in (int, float) or not math.isfinite(x) for x in (*interval, value)) or
+                interval[0] > interval[1]):
+            raise ValueError(f"invalid interval or reference: {key} {name}")
+        lo, hi = interval
+        counts[count_prefix + "_compared"] += 1
+        covered = lo - 1e-12 <= value <= hi + 1e-12
+        counts[count_prefix + "_covered"] += covered
+        if not covered:
+            violations.append({"case": key, "metric": name, "value": value})
+
     for key, row in left.items():
         reference = right[key]
         if not row.get("frozen_inputs") or row["frozen_inputs"] != reference.get("frozen_inputs"):
@@ -42,24 +61,16 @@ def compare(sampled, exact):
             raise ValueError("decision coverage differs")
         estimate = row.get("sampled_reach_estimate", {})
         value = reference.get("history_reach_probability")
-        if value is not None and "history_reach_interval" in estimate:
-            lo, hi = estimate["history_reach_interval"]
-            counts["reach_compared"] += 1
-            counts["reach_covered"] += lo <= value <= hi
-            if not lo <= value <= hi:
-                violations.append({"case": key, "metric": "history_reach_probability", "value": value})
-        for name, metric in estimate.get("local_metrics", {}).get("metrics", {}).items():
-            value = reference.get("weighted_metrics", {}).get(name)
-            if metric is None or value is None:
-                continue
-            lo, hi = metric["interval"]
-            counts["metrics_compared"] += 1
-            covered = lo - 1e-12 <= value <= hi + 1e-12
-            counts["metrics_covered"] += covered
-            if not covered:
-                violations.append({"case": key, "metric": name, "value": value})
-    return {"schema": "pe-preflop-sampled-comparison/v1", "cases": len(left), "counts": counts,
-            "violations": violations, "scope": "observed interval coverage on matched frozen cases"}
+        check(key, "history_reach_probability", estimate.get("history_reach_interval"), value, "reach")
+        metrics = estimate.get("local_metrics", {}).get("metrics", {})
+        for name in METRIC_NAMES:
+            metric = metrics.get(name)
+            check(key, name, metric.get("interval") if metric is not None else None,
+                  reference.get("weighted_metrics", {}).get(name), "metrics")
+    status = "violations" if violations else "inconclusive" if unavailable or not left else "consistent"
+    return {"schema": "pe-preflop-sampled-comparison/v2", "status": status,
+            "cases": len(left), "counts": counts, "violations": violations,
+            "unavailable": unavailable, "scope": "observed interval coverage on matched frozen cases"}
 
 
 def main():
@@ -74,7 +85,7 @@ def main():
     with args.output.open("x") as output:
         json.dump(report, output, indent=2, sort_keys=True)
         output.write("\n")
-    return 2 if report["violations"] else 0
+    return 2 if report["status"] == "violations" else 3 if report["status"] == "inconclusive" else 0
 
 
 if __name__ == "__main__":
