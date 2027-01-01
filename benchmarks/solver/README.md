@@ -1293,3 +1293,28 @@ measurements, the gap analysis and what a matched comparison still needs are in
 The [19,000-combo campaign](../../docs/cfr/research/issue284_wide_weighted.md)
 records independently certified checkpoints, complete ranges and separate solve
 and verification costs for CFR, DCFR and HS-DCFR(30).
+
+## Optional river preflight admission for batch campaigns
+
+The batch orchestrator can reserve declared CPU river memory before starting
+jobs. Set `max_total_host_bytes` in the campaign and supply a
+`river_preflight` object for every job with a `report` path relative to the
+campaign and the report file's SHA-256 in `sha256`. Pin each job's `job_id`
+and set `solver.parameters.river_estimate_hash` in its command spec to the
+native report's `estimate_hash` before computing the job ID.
+
+Generate the report with `pe-river-preflight`, using the actual job's
+supported river model, betting configuration, combo widths, precision and
+additional allocations. The native CLI describes a synthetic bounded river
+fixture. The caller must establish that it matches the job; the estimate hash
+identifies estimate inputs, not private range contents or the complete solve.
+The orchestrator checks the pinned report digest, estimate identity,
+precision and supported CPU/full traversal, and refuses non-fitting or
+indeterminate reports. It reserves `budgeted_host_bytes` until the job
+finishes. Reports include the reservation and peak reserved bytes.
+
+This is admission based on estimates. Include application, verifier and
+worker overhead in the declared additional allocations where appropriate and
+allow headroom for the orchestrator and other processes. Runtime solver memory
+guards remain necessary. Sampled and GPU jobs are unsupported by this
+admission path. Campaigns without a host limit retain their existing behavior.

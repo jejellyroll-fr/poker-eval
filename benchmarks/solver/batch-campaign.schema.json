@@ -15,6 +15,7 @@
     "weighting": {"enum": ["explicit"]},
     "workers": {"type": "integer", "minimum": 1, "maximum": 64},
     "max_total_threads": {"type": "integer", "minimum": 1},
+    "max_total_host_bytes": {"type": "integer", "minimum": 1},
     "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
     "jobs": {
       "type": "array",
@@ -32,6 +33,15 @@
         "command_spec": {"type": "string", "minLength": 1},
         "weight": {"type": "number", "exclusiveMinimum": 0},
         "required": {"type": "boolean"},
+        "river_preflight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["report", "sha256"],
+          "properties": {
+            "report": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        },
         "job_id": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"

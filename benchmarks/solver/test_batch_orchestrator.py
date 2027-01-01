@@ -6,7 +6,9 @@ from __future__ import annotations
 import json
 import math
 import hashlib
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -196,6 +198,79 @@ class BatchFixture:
 
 
 class CampaignValidationTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("PE_RIVER_PREFLIGHT"), "native preflight not provided")
+    def test_native_river_report_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            data = subprocess.check_output([
+                os.environ["PE_RIVER_PREFLIGHT"], "--model", "plo4", "--combos", "32"
+            ])
+            report = json.loads(data)
+            (root / "river.json").write_bytes(data)
+            entry = {"job_id": "a" * 64, "river_preflight": {
+                "report": "river.json", "sha256": hashlib.sha256(data).hexdigest(),
+            }}
+            spec = {"solver": {"parameters": {"river_estimate_hash": report["estimate_hash"]}},
+                    "conditions": {"precision": report["precision"]}}
+            size, digest = batch._river_reservation(entry, spec, root, "native")
+            self.assertEqual(size, report["budgeted_host_bytes"])
+            self.assertEqual(digest, entry["river_preflight"]["sha256"])
+            spec["solver"]["parameters"]["river_estimate_hash"] = "sha256:" + "0" * 64
+            with self.assertRaisesRegex(batch.CampaignError, "incompatible"):
+                batch._river_reservation(entry, spec, root, "native")
+
+    def test_pinned_river_preflight_controls_host_admission(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            fixture = BatchFixture(root)
+            identity = "sha256:" + "b" * 64
+            report = {
+                "scope": "synthetic river", "verdict": "fits", "traversal": "full",
+                "update_device": "cpu", "device_bytes": 0, "precision": "f64",
+                "estimate_hash": identity, "budgeted_host_bytes": 100,
+            }
+            report_path = root / "river.json"
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            digest = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            jobs = []
+            for name, seed in (("a", 1), ("b", 2)):
+                spec_path = fixture.write_spec(name, value=1, seed=seed, sleep=0.02)
+                spec = json.loads(spec_path.read_text(encoding="utf-8"))
+                spec["solver"]["parameters"]["river_estimate_hash"] = identity
+                spec_path.write_text(json.dumps(spec), encoding="utf-8")
+                manifest = json.loads(KUHN_MANIFEST.read_text(encoding="utf-8"))
+                jobs.append({
+                    "label": name, "command_spec": f"specs/{name}.json", "weight": 1,
+                    "job_id": batch.compute_job_id(spec, batch.canonical_hash(manifest)),
+                    "river_preflight": {"report": "river.json", "sha256": digest},
+                })
+            path = fixture.write_campaign(jobs=jobs, workers=2, max_total_threads=2)
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document["max_total_host_bytes"] = 199
+            path.write_text(json.dumps(document), encoding="utf-8")
+            result = batch.run_campaign(path, root / "out")
+            self.assertEqual(result["peak_reserved_host_bytes"], 100)
+            self.assertTrue(all(j["status"] == "completed" for j in result["jobs"]))
+            document["max_total_host_bytes"] = 200
+            path.write_text(json.dumps(document), encoding="utf-8")
+            result = batch.run_campaign(path, root / "out2")
+            self.assertEqual(result["peak_reserved_host_bytes"], 200)
+            document["max_total_host_bytes"] = 99
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(batch.CampaignError, "exceeds max_total_host_bytes"):
+                batch.load_campaign(path)
+            document["max_total_host_bytes"] = 200
+            path.write_text(json.dumps(document), encoding="utf-8")
+            report_path.write_text(json.dumps({**report, "verdict": "indeterminate"}), encoding="utf-8")
+            with self.assertRaisesRegex(batch.CampaignError, "digest mismatch"):
+                batch.load_campaign(path)
+            digest = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            for job in document["jobs"]:
+                job["river_preflight"]["sha256"] = digest
+            path.write_text(json.dumps(document), encoding="utf-8")
+            with self.assertRaisesRegex(batch.CampaignError, "incompatible or indeterminate"):
+                batch.load_campaign(path)
+
     def test_hash_pinned_kuhn_fixture_uses_lf_line_endings(self) -> None:
         artifact = REPO_ROOT / "research" / "fixtures" / "kuhn_poker_v1.json"
         for path in (KUHN_MANIFEST, artifact):

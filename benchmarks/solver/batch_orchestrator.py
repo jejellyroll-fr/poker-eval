@@ -71,6 +71,8 @@ class CampaignJob:
     game_manifest_path: Path
     game_manifest: dict[str, Any]
     game_sha256: str
+    host_reservation_bytes: int = 0
+    river_preflight_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,36 @@ class Campaign:
     max_total_threads: int
     max_attempts: int
     jobs: tuple[CampaignJob, ...]
+    max_total_host_bytes: int | None = None
+
+
+def _river_reservation(entry: dict[str, Any], spec: dict[str, Any],
+                       campaign_dir: Path, label: str) -> tuple[int, str]:
+    """Read pinned CPU river evidence; the job declares its estimate identity."""
+    reference = entry.get("river_preflight")
+    if not reference or not entry.get("job_id"):
+        raise CampaignError(f"{label}: host admission requires river_preflight and a pinned job_id")
+    path = (campaign_dir / reference["report"]).resolve()
+    try:
+        raw = path.read_bytes()
+        report = json.loads(raw)
+    except (OSError, ValueError) as error:
+        raise CampaignError(f"{label}: cannot read river preflight {path}: {error}") from error
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != reference["sha256"]:
+        raise CampaignError(f"{label}: river preflight digest mismatch")
+    if not isinstance(report, dict):
+        raise CampaignError(f"{label}: invalid river preflight report")
+    identity = spec["solver"].get("parameters", {}).get("river_estimate_hash")
+    size = report.get("budgeted_host_bytes")
+    if (report.get("scope") != "synthetic river" or report.get("verdict") != "fits"
+            or report.get("traversal") != "full" or report.get("update_device") != "cpu"
+            or report.get("device_bytes") != 0 or report.get("precision") != spec["conditions"]["precision"]
+            or not isinstance(identity, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", identity)
+            or report.get("estimate_hash") != identity
+            or type(size) is not int or size <= 0):
+        raise CampaignError(f"{label}: incompatible or indeterminate river preflight")
+    return size, digest
 
 
 def _json_text(value: Any) -> str:
@@ -187,6 +219,7 @@ def load_campaign(path: Path) -> Campaign:
         )
     workers = int(document.get("workers", 1))
     max_attempts = int(document.get("max_attempts", 1))
+    max_host = document.get("max_total_host_bytes")
 
     jobs: list[CampaignJob] = []
     seen_ids: dict[str, str] = {}
@@ -235,6 +268,13 @@ def load_campaign(path: Path) -> Campaign:
                 f"share job_id {job_id}"
             )
         seen_ids[job_id] = label
+        reservation, preflight_sha = 0, None
+        if max_host is not None:
+            reservation, preflight_sha = _river_reservation(entry, spec, path.parent, label)
+            if reservation > max_host:
+                raise CampaignError(f"{label}: host reservation exceeds max_total_host_bytes")
+        elif "river_preflight" in entry:
+            raise CampaignError(f"{label}: river_preflight requires max_total_host_bytes")
         weight = float(entry["weight"])
         if not finite_number(weight) or weight <= 0:
             raise CampaignError(f"{label}: weight must be positive and finite")
@@ -250,6 +290,8 @@ def load_campaign(path: Path) -> Campaign:
             game_manifest_path=manifest_path,
             game_manifest=manifest,
             game_sha256=game_sha256,
+            host_reservation_bytes=reservation,
+            river_preflight_sha256=preflight_sha,
         ))
 
     max_job_threads = max(job.threads for job in jobs)
@@ -272,6 +314,7 @@ def load_campaign(path: Path) -> Campaign:
         max_total_threads=max_total_threads,
         max_attempts=max_attempts,
         jobs=tuple(jobs),
+        max_total_host_bytes=max_host,
     )
 
 
@@ -494,33 +537,40 @@ def _run_scheduled_jobs(
     jobs: list[CampaignJob],
     output_dir: Path,
     run_script: Path,
-) -> tuple[dict[str, dict[str, Any]], int]:
+) -> tuple[dict[str, dict[str, Any]], int, int]:
     pending = deque(jobs)
     results: dict[str, dict[str, Any]] = {}
     active: dict[concurrent.futures.Future[dict[str, Any]], CampaignJob] = {}
     active_threads = 0
     peak_threads = 0
+    active_host = peak_host = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=campaign.workers) as pool:
         while pending or active:
             while pending and len(active) < campaign.workers:
                 next_job = pending[0]
                 if active_threads + next_job.threads > campaign.max_total_threads:
                     break
+                if (campaign.max_total_host_bytes is not None and
+                        active_host + next_job.host_reservation_bytes > campaign.max_total_host_bytes):
+                    break
                 pending.popleft()
                 future = pool.submit(_execute_job, campaign, next_job, output_dir, run_script)
                 active[future] = next_job
                 active_threads += next_job.threads
+                active_host += next_job.host_reservation_bytes
+                peak_host = max(peak_host, active_host)
                 peak_threads = max(peak_threads, active_threads)
             if not active:
-                raise CampaignError("no pending job fits the declared thread budget")
+                raise CampaignError("no pending job fits the declared resource budgets")
             done, _ = concurrent.futures.wait(
                 active.keys(), return_when=concurrent.futures.FIRST_COMPLETED
             )
             for future in done:
                 job = active.pop(future)
                 active_threads -= job.threads
+                active_host -= job.host_reservation_bytes
                 results[job.job_id] = future.result()
-    return results, peak_threads
+    return results, peak_threads, peak_host
 
 
 def _target_reached(quality: dict[str, Any]) -> bool:
@@ -635,7 +685,7 @@ def run_campaign(
     campaign = load_campaign(path)
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    results, peak_threads = _run_scheduled_jobs(
+    results, peak_threads, peak_host = _run_scheduled_jobs(
         campaign, list(campaign.jobs), output_dir, run_script.resolve()
     )
     entries: list[dict[str, Any]] = []
@@ -652,6 +702,9 @@ def run_campaign(
             "reused": outcome["reused"],
             "attempts": outcome["attempts"],
         }
+        if job.river_preflight_sha256 is not None:
+            entry["host_reservation_bytes"] = job.host_reservation_bytes
+            entry["river_preflight_sha256"] = job.river_preflight_sha256
         if outcome["status"] == "completed":
             report = outcome["report"]
             entry["target_reached"] = _target_reached(report["quality"])
@@ -671,7 +724,7 @@ def run_campaign(
             entry["error"] = outcome.get("error", "job failed")
         entries.append(entry)
     summary = _summarize(campaign, entries)
-    return {
+    result = {
         "schema": REPORT_SCHEMA,
         "campaign_id": campaign.campaign_id,
         "campaign_manifest_sha256": campaign.document_sha256,
@@ -683,6 +736,10 @@ def run_campaign(
         "jobs": entries,
         "summary": summary,
     }
+    if campaign.max_total_host_bytes is not None:
+        result["max_total_host_bytes"] = campaign.max_total_host_bytes
+        result["peak_reserved_host_bytes"] = peak_host
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
