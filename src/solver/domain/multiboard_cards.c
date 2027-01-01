@@ -135,7 +135,7 @@ static int collect_scheduled(const pe_mb_joint_boards_t *boards, void *user)
     scheduled_collection_t *collection = user;
     pe_mb_cards_t cards = collection->base;
     for (int b = 0; b < cards.boards; ++b) {
-        memcpy(cards.board_cards[b], boards->cards[b], 3);
+        for (int i = 0; i < 3; ++i) cards.board_cards[b][i] = boards->cards[b][i];
         /* Future betting is forced check-through, so turn/river order does
            not affect any decision or the terminal hand rank. */
         uint8_t a = boards->cards[b][3], c = boards->cards[b][4];
@@ -172,6 +172,7 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     uint32_t *weights=NULL;
     pe_mb_multi_context_t *ctx=NULL;
     uint64_t total;
+    int holes, status;
     if (!rules || !flops || !deck || !count_out || !deck_count ||
         deck_count > PE_MB_JOINT_CARDS || !budget || budget > PE_MB_MULTI_MAX_WEIGHT ||
         !capacity || capacity > PE_MB_MULTI_EXT_MAX_DEALS ||
@@ -187,27 +188,27 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     weights=calloc(capacity,sizeof(*weights));
     if (!collection.deals || !cards || !local_derived || !weights) goto done;
     joint.deck_count = (uint8_t)deck_count;
-    memcpy(joint.deck, deck, deck_count);
+    for (size_t i = 0; i < deck_count; ++i) joint.deck[i] = deck[i];
     joint.board_count = (uint8_t)flops->boards;
-    int holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
+    holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
     for (int p = 0; p < flops->players; ++p)
         for (int h = 0; h < holes; ++h)
             joint.private_cards[joint.private_count++] = flops->private_cards[p][h];
     joint.dead_count = (uint8_t)flops->dead_count;
-    memcpy(joint.dead, flops->dead, joint.dead_count);
+    for (size_t i = 0; i < joint.dead_count; ++i) joint.dead[i] = flops->dead[i];
     for (int b = 0; b < flops->boards; ++b) {
         joint.prefix_count[b] = 3;
         joint.draw_count[b] = 2;
-        memcpy(joint.prefix[b], flops->board_cards[b], 3);
+        for (int i = 0; i < 3; ++i) joint.prefix[b][i] = flops->board_cards[b][i];
     }
     collection.base.variant = flops->variant;
     collection.base.players = flops->players;
     collection.base.boards = flops->boards;
     collection.base.dead_count = flops->dead_count;
-    memcpy(collection.base.dead, flops->dead, joint.dead_count);
+    for (size_t i = 0; i < joint.dead_count; ++i) collection.base.dead[i] = flops->dead[i];
     for (int p = 0; p < flops->players; ++p)
-        memcpy(collection.base.private_cards[p], flops->private_cards[p], (size_t)holes);
-    int status = sampled
+        for (int i = 0; i < holes; ++i) collection.base.private_cards[p][i] = flops->private_cards[p][i];
+    status = sampled
         ? pe_mb_joint_sample_scheduled(&joint, schedule, schedule_count, budget, seed,
                                        collect_scheduled, &collection, &total)
         : pe_mb_joint_enumerate_scheduled(&joint, schedule, schedule_count, budget,
