@@ -226,3 +226,25 @@ The schedule controls traversal order and placement within each board. Both
 APIs enumerate the same joint legal deals from the shared deck. Neither API
 exposes intermediate draws to a solver policy. A multi-street solver must
 model public observations and decision timing separately.
+
+## Scheduled deals in the bounded flop game
+
+`pe_mb_multi_create_scheduled` connects the scheduled enumerator to the
+native flop check/jam game for one fixed private deal. Supply the visible
+flops, dead cards, complete reduced deck and one board index per remaining
+draw. Turn and river order within a board can be combined because later
+streets are forced check-through in this game. The returned optional deal
+records retain the integer multiplicity of each distinct board assignment.
+The solver sees the corresponding weighted chance outcomes and never sees
+future cards in its information sets.
+
+Both the ordered-deal budget (at most 4,096) and the existing eight distinct
+deal limit apply. A two-board fixture with four remaining cards has 24
+ordered outcomes and six distinct assignments, each of weight four. A full
+52-card deck will generally exceed these bounds. The constructor rejects
+such requests without publishing partial outputs. It does not model betting
+or observations between the turn and river.
+
+The `test_multiboard_cards` test compares scheduled payoffs against an
+independent enumeration of those six assignments, checks grouped and
+interleaved schedules, and checks budget and invalid-schedule rejection.
