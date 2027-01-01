@@ -51,8 +51,7 @@ class PloStudioTests(unittest.TestCase):
                          ("existing", "texture:existing"))
         self.assertEqual(load_texture_provider("", lambda: "chosen", lambda path: path),
                          ("chosen", "chosen"))
-        with self.assertRaises(ValueError):
-            load_texture_provider("", lambda: "", lambda path: path)
+        self.assertEqual(load_texture_provider("", lambda: "", lambda path: path), (None, None))
 
     def test_selection_and_sibling(self):
         study = self.study

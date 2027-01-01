@@ -13,7 +13,7 @@ def load_texture_provider(library, choose, factory=NativeTextures):
     """Reuse a selected library when previewing or reopening a texture study."""
     path = library or choose()
     if not path:
-        raise ValueError("A native library is required for texture selection")
+        return None, None
     return path, factory(path)
 
 
@@ -115,7 +115,8 @@ def launch(library=None):
             return None
         path, texture = load_texture_provider(library_var.get(),
             lambda: filedialog.askopenfilename(title="Select built poker-eval shared library"))
-        library_var.set(path)
+        if path:
+            library_var.set(path)
         return texture
 
     def preview():
@@ -124,6 +125,8 @@ def launch(library=None):
             return
         try:
             texture = texture_provider()
+            if mode.get() == "texture" and texture is None:
+                return
             pair = tuple(board.get().split())
             textures = (texture(study.snapshot.flop + pair),) if texture else ()
             selection = study.selection(mode.get(), (pair,) if mode.get() == "single" else (), textures)
@@ -280,6 +283,8 @@ def launch(library=None):
             if request["mode"] == "texture":
                 library, texture = load_texture_provider(library_var.get(),
                     lambda: filedialog.askopenfilename(title="Select poker-eval shared library"))
+                if not library:
+                    return
                 library_var.set(library)
             previewed = study.preview(study.selection(**request), texture)
             restored = study.reopen(previewed, doc)
