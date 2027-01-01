@@ -17,7 +17,7 @@ endif()
 foreach(mode IN ITEMS generated imported)
     set(extra)
     if(mode STREQUAL imported)
-        set(extra --tree "${tree}" --root-posts 0,1 --root-dead-money 1.5)
+        set(extra --tree "${tree}" --root-posts 0,1 --root-dead-money 1.5 --interactive)
     endif()
     execute_process(COMMAND "${PE_SOLVE}" --game holdem --players 2
         --range0 AsAh --range1 KcKd --stack 20 --iterations 2 --samples 8

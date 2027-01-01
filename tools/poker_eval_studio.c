@@ -367,6 +367,9 @@ struct _app_t
     Mutex *solve_mutex;
     Proc *solve_proc;
     int solve_running;
+    int solve_preview_requested;
+    int solve_preview_running;
+    char solve_preview_saved_command[8192];
     int solve_cancel_requested;
     uint32_t solve_exit_code;
     size_t solve_output_total;
@@ -7268,6 +7271,7 @@ static uint32_t i_solve_main(App *app)
 
 static void i_solve_update(App *app)
 {
+    if (app->solve_preview_running) return;
     /* These feed update_result_view, which builds the hand table.  A 64 KB
      * stack copy silently kept only the tail of a multi-megabyte report, so
      * the table showed a sliver of the run whatever the caps allowed. */
@@ -7447,6 +7451,21 @@ static void i_solve_end(App *app, const uint32_t exit_code)
     app->solve_serving = 0;
     app->solve_resume_mode = 0;
     bmutex_unlock(app->solve_mutex);
+    if (app->solve_preview_running)
+    {
+        app->solve_preview_running = 0;
+        snprintf(app->solve_command, sizeof(app->solve_command), "%s",
+                 app->solve_preview_saved_command);
+        output = report_scratch(app);
+        if (!output) return;
+        i_solve_copy_output(app, output, sizeof(app->solve_output));
+        button_text(app->solve_button, has_checkpoint ? "Resume this spot" : "Solve this spot");
+        status(app, "%s\nexit_code=%u\nNo training was started. Peak memory remains unknown.\n%s",
+               cancelled ? "PREFLIGHT STOPPED" :
+               exit_code == 3u && strstr(output, "preflight=") ? "PREFLIGHT INDETERMINATE" :
+               "PREFLIGHT ERROR", exit_code, output[0] ? output : "No preflight output.");
+        return;
+    }
     /* NOTE: output must be copied and the result/strategy views refreshed
      * in every branch — otherwise the Results panel stays empty and the
      * status shows "No output from solver." even on exit_code=0. */
@@ -7583,7 +7602,7 @@ static int i_start_solve(App *app, const char *command)
 {
     if (!app || !command || !*command)
         return -1;
-    mkr_model_clear(app);
+    if (!app->solve_preview_running) mkr_model_clear(app);
     bmutex_lock(app->solve_mutex);
     if (app->solve_running)
     {
@@ -7632,7 +7651,7 @@ static int i_start_solve(App *app, const char *command)
      * caller is resuming from it.  In resume mode keep the path as a
      * fallback until the solver re-emits checkpoint_saved=1; the flag is
      * consumed here so the *next* fresh run starts clean. */
-    if (!app->solve_resume_mode)
+    if (!app->solve_resume_mode && !app->solve_preview_running)
     {
         app->solve_checkpoint_available = 0;
         app->solve_checkpoint_path[0] = '\0';
@@ -7642,14 +7661,14 @@ static int i_start_solve(App *app, const char *command)
     app->solve_started_at = time(NULL);
     app->solve_update_count = 0u;
     bmutex_unlock(app->solve_mutex);
-    button_text(app->solve_button, "Stop solve");
-    label_text(app->run_state, "STARTING RUN");
+    button_text(app->solve_button, app->solve_preview_running ? "Stop inspection" : "Stop solve");
+    label_text(app->run_state, app->solve_preview_running ? "INSPECTING ROOT" : "STARTING RUN");
     label_text(app->run_progress, "starting...");
     label_text(app->run_fraction, "0.0%");
     label_text(app->run_metrics, "waiting...");
-    label_text(app->setup_run_state, "STARTING RUN");
-    label_text(app->setup_run_progress, "Launching solver process...");
-    label_text(app->setup_run_metrics, "Exploitability: waiting for first convergence check");
+    label_text(app->setup_run_state, app->solve_preview_running ? "INSPECTING ROOT" : "STARTING RUN");
+    label_text(app->setup_run_progress, app->solve_preview_running ? "Running read-only preflight..." : "Launching solver process...");
+    label_text(app->setup_run_metrics, app->solve_preview_running ? "Training disabled" : "Exploitability: waiting for first convergence check");
     progress_value(app->run_progress_bar, 0.0f);
     progress_value(app->setup_progress_bar, 0.0f);
     tabs_selected(app->tabs, 1u);
@@ -7819,7 +7838,7 @@ static void i_on_solve(App *app, Event *event)
      * Escape hatches for a fresh solve: switching to a different tree
      * (different derived .ckpt) or deleting the .ckpt file falls through
      * to the fresh path below. */
-    if (app->solve_checkpoint_available && app->solve_checkpoint_path[0] != '\0' &&
+    if (!app->solve_preview_requested && app->solve_checkpoint_available && app->solve_checkpoint_path[0] != '\0' &&
         app->solve_command[0] != '\0')
     {
         char resume_cmd[8192];
@@ -8268,6 +8287,7 @@ static void i_on_solve(App *app, Event *event)
         /* Append --checkpoint <spot>.ckpt (and --resume if applicable).
          * The solver writes its checkpoint next to the tree so a stopped
          * run can be resumed without losing the math state. */
+        if (!app->solve_preview_requested)
         {
             char ckpt_path[1024];
             char ckpt_quoted[1100];
@@ -8310,6 +8330,16 @@ static void i_on_solve(App *app, Event *event)
             }
         }
 
+        if (app->solve_preview_requested)
+        {
+            if (strlen(command) + sizeof(" --preflight-only") > sizeof(command))
+            {
+                status(app, "PREFLIGHT ERROR\nCommand is too long.");
+                unref(event);
+                return;
+            }
+            strcat(command, " --preflight-only");
+        }
         if (strlen(command) + sizeof(" 2>&1") > sizeof(command))
         {
             status(app, "SOLVE ERROR\nCommand is too long.");
@@ -8414,9 +8444,10 @@ static void i_on_solve(App *app, Event *event)
                 snprintf(root_note, sizeof(root_note),
                          "Empty ranges are 100%%; boards are dealt through river.");
             status(app,
-                   "SOLVING %s\n%s\n\nAlgorithm: %s\nAxes: %s\nBackend: %s\n"
+                   "%s %s\n%s\n\nAlgorithm: %s\nAxes: %s\nBackend: %s\n"
                    "SIMD detected: %s (CFR traversal scalar)\nOMP_NUM_THREADS=%" PRIu64 "\n"
                    "%s%s%s\n%s\n%s",
+                   app->solve_preview_requested ? "PREFLIGHT" : "SOLVING",
                    street_name_upper((int)header.street),
                    command, pe_preset_name(algorithm), algorithm_axes,
                    backend_display, pe_runtime_simd_name(runtime.simd),
@@ -8432,8 +8463,15 @@ static void i_on_solve(App *app, Event *event)
         app->solve_stop_mode = stop_mode;
         app->solve_run_iterations = iterations;
         app->solve_run_target = target_mbb;
+        app->solve_preview_running = app->solve_preview_requested;
+        if (app->solve_preview_running)
+            snprintf(app->solve_preview_saved_command, sizeof(app->solve_preview_saved_command),
+                     "%s", app->solve_command);
         if (i_start_solve(app, command) != 0)
+        {
+            app->solve_preview_running = 0;
             status(app, "SOLVE ERROR\nCould not start the asynchronous solver task.");
+        }
         unref(event);
         return;
     }
@@ -8444,6 +8482,23 @@ static void i_on_solve(App *app, Event *event)
            "playable root (expected preflop, flop, turn or river).",
            header.street);
     unref(event);
+}
+
+static void i_on_sampled_preview(App *app, Event *event)
+{
+    int running;
+    bmutex_lock(app->solve_mutex);
+    running = app->solve_running;
+    bmutex_unlock(app->solve_mutex);
+    if (running)
+    {
+        status(app, "PREFLIGHT UNAVAILABLE\nStop the active run before inspecting a root.");
+        unref(event);
+        return;
+    }
+    app->solve_preview_requested = 1;
+    i_on_solve(app, event);
+    app->solve_preview_requested = 0;
 }
 
 
@@ -8723,7 +8778,7 @@ static Panel *i_setup_panel(App *app)
     Panel *panel = panel_scroll(FALSE, TRUE);
     Panel *form_panel = panel_create();
     Layout *root = layout_create(1, 1);
-    Layout *layout = layout_create(2, 42);
+    Layout *layout = layout_create(2, 43);
     Label *title = label_create();
     Label *game_label = label_create();
     Label *players_label = label_create();
@@ -8760,8 +8815,10 @@ static Panel *i_setup_panel(App *app)
     Button *solve = button_push();
     Button *stop = button_push();
     Button *river_preview = button_push();
+    Button *sampled_preview = button_push();
     Label *river_preview_title = label_create();
     Label *river_preview_inputs = label_create();
+    Label *sampled_preview_label = label_create();
     app->solve_button = solve;
     app->stop_button = stop;
     app->tree_edit = edit_create();
@@ -8896,6 +8953,8 @@ static Panel *i_setup_panel(App *app)
     button_text(solve, "Solve this spot");
     button_text(stop, "Stop run");
     button_text(river_preview, "Preview river fixture");
+    button_text(sampled_preview, "Inspect current root");
+    label_text(sampled_preview_label, "Selected solve inputs, read-only");
     label_text(river_preview_title, "BOUNDED RIVER FIXTURE | synthetic preview only");
     label_text(river_preview_inputs, "Combos per seat / host budget bytes (0 = unlimited)");
     label_text(app->river_preview_result, "No preview requested");
@@ -8965,6 +9024,7 @@ static Panel *i_setup_panel(App *app)
     button_OnClick(solve, listener(app, i_on_solve, App));
     button_OnClick(stop, listener(app, i_on_stop, App));
     button_OnClick(river_preview, listener(app, i_on_river_preview, App));
+    button_OnClick(sampled_preview, listener(app, i_on_sampled_preview, App));
     combo_OnSelect(app->players_combo,
                    listener(app, i_on_setup_players_select, App));
     combo_OnSelect(app->game_combo,
@@ -9058,6 +9118,8 @@ static Panel *i_setup_panel(App *app)
     layout_edit(layout, app->river_preview_raises, 1, 39);
     layout_button(layout, river_preview, 0, 40);
     layout_label(layout, app->river_preview_result, 0, 41);
+    layout_button(layout, sampled_preview, 0, 42);
+    layout_label(layout, sampled_preview_label, 1, 42);
 
     layout_hsize(layout, 0, 460);
     layout_hsize(layout, 1, 150);

@@ -146,6 +146,11 @@ bytes cover its description table only and are not a process memory estimate.
 The runtime memory guard remains necessary. This inspection does not certify
 an imported solve's memory use.
 
+In Studio, select **Inspect current root** to run this inspection with the
+selected tree, board, ranges and runtime budget. The status view shows the
+CLI report. Inspection does not write a checkpoint or start training. An
+indeterminate result leaves the runtime guard necessary for a subsequent solve.
+
 ## Isolated storage accounting probe
 
 Build `test_river_preflight`, then run the probe against its executable.
