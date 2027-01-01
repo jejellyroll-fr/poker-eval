@@ -5,6 +5,21 @@ additional declared allocations. A fits verdict uses the supplied budgets
 and known inputs. Process RSS includes the executable, libraries, allocator
 behavior and other allocations outside the solver accounting.
 
+The dry-run JSON reports exact bounded-tree counts and the rectangular slot
+count separately. The rectangular count drives allocation estimates and can
+exceed the exact slots for asymmetric ranges. `span_peak_bytes` is the peak
+decoded span allowance and `span_retained_bytes` is the estimated span
+retained at an iteration boundary. The host estimate includes the peak span
+allowance, scratch and declared host allocations. Checkpoint disk bytes have
+their own budget. Process RSS, undeclared allocations, device driver overhead
+and filesystem overhead are outside this estimate.
+
+Device availability is a caller declaration. A declared device allocation
+requires an available device even when the execution plan uses CPU stages.
+For a terminal-only GPU stage, supply a nonzero device allocation allowance
+because the plan does not estimate terminal device buffers. An unknown
+allowance leaves the verdict indeterminate.
+
 The [attribution run](../../../benchmarks/solver/river_runtime_memory_attribution_macos_arm64.json)
 compares two synthetic PLO4 river trees at 32, 128 and 256 combos per seat
 and four precisions. The independent tree counts are 9 nodes, 4 decisions and

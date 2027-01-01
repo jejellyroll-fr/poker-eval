@@ -354,6 +354,17 @@ int main(int argc, char **argv)
     cfg.thread_scratch_bytes = cfg.device_extra_bytes = 0;
     cfg.host_budget_bytes = 0;
     plan.stages.update = PE_COMPUTE_CPU_REF;
+    plan.stages.terminal_eval = PE_COMPUTE_METAL;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.verdict == PE_PREFLIGHT_INDETERMINATE);
+    cfg.device_extra_bytes = 4096;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.verdict == PE_PREFLIGHT_FITS && report.device_peak_bytes == 4096);
+    plan.stages.terminal_eval = PE_COMPUTE_CPU_REF;
+    cfg.device_available = 0;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.verdict == PE_PREFLIGHT_INDETERMINATE);
+    cfg.device_extra_bytes = 0;
     plan.precision = PE_PREC_F32;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     plan.precision = PE_PREC_MIXED;

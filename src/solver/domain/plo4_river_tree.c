@@ -1433,7 +1433,16 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
           pe_compute_kind_is_gpu(plan->stages.update) ||
           pe_compute_kind_is_gpu(plan->stages.terminal_eval);
     out->reason = "requested device is unavailable";
-    if (gpu && !config->device_available) return 0;
+    if ((gpu || config->device_extra_bytes) && !config->device_available) return 0;
+    /* The plan currently estimates device value arrays for traversal/update.
+       A terminal-only GPU needs a caller-declared allocation allowance. */
+    if (pe_compute_kind_is_gpu(plan->stages.terminal_eval) &&
+        !pe_compute_kind_is_gpu(plan->stages.traversal) &&
+        !pe_compute_kind_is_gpu(plan->stages.update) && !config->device_extra_bytes)
+    {
+        out->reason = "terminal device allocation is unknown";
+        return 0;
+    }
     out->reason = "additional allocations or shared memory are unknown";
     if (config->thread_scratch_bytes == UINT64_MAX || config->locked_bytes == UINT64_MAX ||
         config->terminal_bytes == UINT64_MAX || config->checkpoint_bytes == UINT64_MAX ||

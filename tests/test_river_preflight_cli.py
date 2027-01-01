@@ -42,6 +42,31 @@ class RiverPreflightCliTests(unittest.TestCase):
             self.assertEqual(base["tree_hash"], changed["tree_hash"])
             self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
 
+    def test_report_separates_exact_counts_and_peak_estimates(self):
+        result, report = self.run_cli("--seat0-combos", 2, "--seat1-combos", 3,
+                                      "--precision", "f32", "--bet", 0.5, "--raise", 0.5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["units"], "bytes")
+        self.assertEqual(len(report["stacks"]), 2)
+        self.assertGreater(report["pot"], 0)
+        self.assertEqual(report["bet_fractions"], [0.5])
+        self.assertEqual(report["raise_fractions"], [0.5])
+        self.assertGreaterEqual(report["rectangular_slots"], report["slots"])
+        self.assertGreater(report["span_peak_bytes"], 0)
+        self.assertLessEqual(report["span_retained_bytes"], report["span_peak_bytes"])
+        self.assertEqual(report["host_bytes"], sum(report[k] for k in (
+            "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
+            "locked_bytes", "terminal_bytes")))
+        self.assertIn("process RSS", report["excluded"])
+
+    def test_declared_device_allocation_requires_available_device(self):
+        result, report = self.run_cli("--device-extra-bytes", 4096)
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(report["verdict"], "indeterminate")
+        result, report = self.run_cli("--device-extra-bytes", 4096, "--device-available", 1)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["device_bytes"], 4096)
+
     def test_unknown_and_unavailable_are_indeterminate(self):
         for args in (("--traversal", "sampled"), ("--precision", "mixed"),
                      ("--device", "metal"), ("--locked-bytes", 2**64 - 1),
