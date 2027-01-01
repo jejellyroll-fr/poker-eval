@@ -42,6 +42,14 @@ int pe_mb_joint_enumerate(const pe_mb_joint_config_t *config, uint64_t max_deals
 int pe_mb_joint_enumerate_scheduled(const pe_mb_joint_config_t *config,
     const uint8_t *schedule, size_t schedule_count, uint64_t max_deals,
     pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count);
+/* Uniform independent joint draws with replacement across samples and
+   without replacement within each deal. Uses seeded SplitMix64 and unbiased
+   bounded integers. The schedule has the same meaning as in enumeration.
+   sample_count must be 1..PE_MB_JOINT_MAX_DEALS. Invalid inputs never visit;
+   cancellation leaves out_count unchanged. A NULL visitor validates only. */
+int pe_mb_joint_sample_scheduled(const pe_mb_joint_config_t *config,
+    const uint8_t *schedule, size_t schedule_count, uint64_t sample_count, uint64_t seed,
+    pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count);
 #ifdef __cplusplus
 }
 #endif

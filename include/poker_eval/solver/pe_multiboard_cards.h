@@ -51,6 +51,17 @@ pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *r
     const uint8_t *schedule, size_t schedule_count, uint64_t max_ordered,
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user);
+
+/* Seeded empirical joint-deal game for larger decks. Samples are drawn
+   independently with replacement across deals, without replacement within
+   a deal. The same eight distinct-deal and 4,096 total-weight limits apply.
+   Returned weights are sample frequencies, not exact probabilities.
+   Outputs are unchanged on failure. */
+pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
+    pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
+    size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user);
 #ifdef __cplusplus
 }
 #endif
