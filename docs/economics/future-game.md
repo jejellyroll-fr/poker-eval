@@ -39,6 +39,24 @@ have no effect on future stacks or policy. Monte Carlo standard errors cover
 sampled policy paths and exclude mystery-reward variance. Joint reward
 distributions and risk-sensitive utility are outside this model.
 
+For marginal uncertainty including cash draws, call
+`pe_future_evaluate_mystery_moments` with the same inputs. Its `result` matches
+the existing API. For each seat, `path_variance` measures variation in the
+conditional expected total payoff across policy paths. `reward_variance` is
+the expected conditional variance of the draws along those paths. Their sum
+is `total_variance`. In exact mode these are population moments and standard
+errors are zero. In sampled mode the path variance uses the sample variance,
+the reward variance averages the conditional variances, and
+`total_standard_error` is the square root of total variance divided by the
+sample count. The original `result.standard_error` remains path-only.
+
+Draws are assumed independent conditional on the policy path, including
+simultaneous knockouts. The reported standard error describes an estimator
+that samples both paths and rewards. The evaluator itself integrates rewards
+analytically, so its path-only error describes the estimator it actually
+computes. Correlated draws, finite reward pools and cross-seat covariance are
+not represented.
+
 At the horizon, remaining stacks are valued with static ICM. A zero horizon
 therefore returns static ICM and zero bounty EV. Equal payouts for qualifying
 places represent satellite qualification value in the same currency units.

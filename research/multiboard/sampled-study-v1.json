@@ -1,0 +1,373 @@
+{
+  "schema": "pe-multiboard-sampled-study/v1",
+  "samples_per_run": 256,
+  "platform": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "pointer_bits": 64
+  },
+  "scope": "exact BR within each empirical flop game; no full-deck certificate",
+  "fixtures": [
+    {
+      "fixture": "five-player-bomb-smoke-v1.json",
+      "fixture_sha256": "135900fb01de337d5390b64de27cb88b146de6cb4f5c985fb4bc7baed3b4f345",
+      "runs": [
+        {
+          "seed": 123,
+          "distinct_deals": 254,
+          "deals_sha256": "bcc18c622290e2fc79ffb2fd903af5b74356d7028dd86a8b02048cf8aec1ed4c",
+          "footprint_bytes": 174136,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 1.614990234375,
+              "br_ev": 1.614990234375,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 1,
+              "policy_ev": 3.000732421875,
+              "br_ev": 3.000732421875,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 2,
+              "policy_ev": 3.58642578125,
+              "br_ev": 5.951171875,
+              "br_gap": 2.36474609375,
+              "nodes": 6401
+            },
+            {
+              "seat": 3,
+              "policy_ev": -3.748291015625,
+              "br_ev": -0.8984375,
+              "br_gap": 2.849853515625,
+              "nodes": 6401
+            },
+            {
+              "seat": 4,
+              "policy_ev": -4.453857421875,
+              "br_ev": -1.8125,
+              "br_gap": 2.641357421875,
+              "nodes": 6401
+            }
+          ]
+        },
+        {
+          "seed": 456,
+          "distinct_deals": 256,
+          "deals_sha256": "33a00017f64881941d686cd8161b087400f7186585329ea0fd3d42570de52424",
+          "footprint_bytes": 175376,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 1.31982421875,
+              "br_ev": 1.31982421875,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 1,
+              "policy_ev": 3.0047607421875,
+              "br_ev": 3.0047607421875,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 2,
+              "policy_ev": 3.071533203125,
+              "br_ev": 5.224609375,
+              "br_gap": 2.153076171875,
+              "nodes": 6401
+            },
+            {
+              "seat": 3,
+              "policy_ev": -3.8631591796875,
+              "br_ev": -1.08984375,
+              "br_gap": 2.7733154296875,
+              "nodes": 6401
+            },
+            {
+              "seat": 4,
+              "policy_ev": -3.532958984375,
+              "br_ev": -1.6943359375,
+              "br_gap": 1.838623046875,
+              "nodes": 6401
+            }
+          ]
+        },
+        {
+          "seed": 789,
+          "distinct_deals": 256,
+          "deals_sha256": "b1c815502626c56fcee73d7a77056d5984010e20757ec8f9f4e4f13b547033e1",
+          "footprint_bytes": 175376,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 1.574951171875,
+              "br_ev": 1.574951171875,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 1,
+              "policy_ev": 3.0218505859375,
+              "br_ev": 3.0218505859375,
+              "br_gap": 0,
+              "nodes": 6401
+            },
+            {
+              "seat": 2,
+              "policy_ev": 3.358642578125,
+              "br_ev": 5.6318359375,
+              "br_gap": 2.273193359375,
+              "nodes": 6401
+            },
+            {
+              "seat": 3,
+              "policy_ev": -3.647705078125,
+              "br_ev": -0.91650390625,
+              "br_gap": 2.731201171875,
+              "nodes": 6401
+            },
+            {
+              "seat": 4,
+              "policy_ev": -4.3077392578125,
+              "br_ev": -1.7919921875,
+              "br_gap": 2.5157470703125,
+              "nodes": 6401
+            }
+          ]
+        }
+      ],
+      "gap_ranges": [
+        {
+          "seat": 0,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 1,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 2,
+          "mean_br_gap": 2.263671875,
+          "min_br_gap": 2.153076171875,
+          "max_br_gap": 2.36474609375
+        },
+        {
+          "seat": 3,
+          "mean_br_gap": 2.7847900390625,
+          "min_br_gap": 2.731201171875,
+          "max_br_gap": 2.849853515625
+        },
+        {
+          "seat": 4,
+          "mean_br_gap": 2.3319091796875,
+          "min_br_gap": 1.838623046875,
+          "max_br_gap": 2.641357421875
+        }
+      ]
+    },
+    {
+      "fixture": "six-player-plo4-smoke-v1.json",
+      "fixture_sha256": "66be0558b61efb008e8b73e486483f320a35b7357c34ec9f990560955bae917a",
+      "runs": [
+        {
+          "seed": 123,
+          "distinct_deals": 256,
+          "deals_sha256": "a8ff0ffe875debbe3fbeb5e80e1ab420c897ad6cfb7cc4d7f51ab228e3cbf315",
+          "footprint_bytes": 84752,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 0.15625,
+              "br_ev": 0.15625,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 1,
+              "policy_ev": -0.623046875,
+              "br_ev": -0.623046875,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 2,
+              "policy_ev": -0.30517578125,
+              "br_ev": -0.30517578125,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 3,
+              "policy_ev": 1.521484375,
+              "br_ev": 1.521484375,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 4,
+              "policy_ev": -2.15087890625,
+              "br_ev": -1.091796875,
+              "br_gap": 1.05908203125,
+              "nodes": 2305
+            },
+            {
+              "seat": 5,
+              "policy_ev": 1.4013671875,
+              "br_ev": 3.736328125,
+              "br_gap": 2.3349609375,
+              "nodes": 2305
+            }
+          ]
+        },
+        {
+          "seed": 456,
+          "distinct_deals": 256,
+          "deals_sha256": "b8e0f185703b00d43955a91b6bb42b533fb6bbbd678078d4a1727c820ae00d1a",
+          "footprint_bytes": 84752,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 0.431640625,
+              "br_ev": 0.431640625,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 1,
+              "policy_ev": -0.927734375,
+              "br_ev": -0.927734375,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 2,
+              "policy_ev": -0.41650390625,
+              "br_ev": -0.41650390625,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 3,
+              "policy_ev": 1.9169921875,
+              "br_ev": 1.9169921875,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 4,
+              "policy_ev": -1.89599609375,
+              "br_ev": -1.033203125,
+              "br_gap": 0.86279296875,
+              "nodes": 2305
+            },
+            {
+              "seat": 5,
+              "policy_ev": 0.8916015625,
+              "br_ev": 2.939453125,
+              "br_gap": 2.0478515625,
+              "nodes": 2305
+            }
+          ]
+        },
+        {
+          "seed": 789,
+          "distinct_deals": 256,
+          "deals_sha256": "497d4d1d326ba99d7ad51e14e5bc27c985cb841b8a2fa98357ad71caa9d6d223",
+          "footprint_bytes": 84752,
+          "players": [
+            {
+              "seat": 0,
+              "policy_ev": 0.279296875,
+              "br_ev": 0.279296875,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 1,
+              "policy_ev": -0.734375,
+              "br_ev": -0.734375,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 2,
+              "policy_ev": -0.2685546875,
+              "br_ev": -0.2685546875,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 3,
+              "policy_ev": 1.486328125,
+              "br_ev": 1.486328125,
+              "br_gap": 0,
+              "nodes": 2305
+            },
+            {
+              "seat": 4,
+              "policy_ev": -1.7890625,
+              "br_ev": -0.921875,
+              "br_gap": 0.8671875,
+              "nodes": 2305
+            },
+            {
+              "seat": 5,
+              "policy_ev": 1.0263671875,
+              "br_ev": 3.197265625,
+              "br_gap": 2.1708984375,
+              "nodes": 2305
+            }
+          ]
+        }
+      ],
+      "gap_ranges": [
+        {
+          "seat": 0,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 1,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 2,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 3,
+          "mean_br_gap": 0.0,
+          "min_br_gap": 0,
+          "max_br_gap": 0
+        },
+        {
+          "seat": 4,
+          "mean_br_gap": 0.9296875,
+          "min_br_gap": 0.86279296875,
+          "max_br_gap": 1.05908203125
+        },
+        {
+          "seat": 5,
+          "mean_br_gap": 2.1845703125,
+          "min_br_gap": 2.0478515625,
+          "max_br_gap": 2.3349609375
+        }
+      ]
+    }
+  ]
+}
