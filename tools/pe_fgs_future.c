@@ -44,9 +44,13 @@ int main(int argc,char **argv)
 {
     pe_future_config_t c={0};
     pe_future_result_t r;
+    pe_future_mystery_moments_t moments={0};
+    pe_bounty_outcome_t joint_outcomes[64];
+    double joint_rewards[64], joint_probabilities[64];
     uint64_t samples=0,seed=1,limit=1000000,value;
     int stacks=2,weights=2,bounties=0,small=-1,big=-1,antes=-1;
     int use_stack_policy=0,weights_given=0;
+    int joint_rewards_count=0,joint_probabilities_count=0;
     c.players=2; c.payouts=2; c.hands=2; c.button=0;
     c.stacks[0]=c.stacks[1]=100; c.prize[0]=100;
     c.winner_weight[0]=3; c.winner_weight[1]=1;
@@ -66,6 +70,11 @@ int main(int argc,char **argv)
             else goto usage;
         }
         else if (!strcmp(key,"--bounties")) bounties=numbers(arg,c.bounty,PE_FUTURE_MAX_PLAYERS);
+        else if (!strcmp(key,"--joint-rewards")) {
+            joint_rewards_count=numbers(arg,joint_rewards,64); if (joint_rewards_count<1) goto usage;
+        } else if (!strcmp(key,"--joint-probabilities")) {
+            joint_probabilities_count=numbers(arg,joint_probabilities,64); if (joint_probabilities_count<1) goto usage;
+        }
         else if (!strcmp(key,"--small-blinds")) {
             small=numbers(arg,c.small_blind,PE_FUTURE_MAX_HANDS); if (small<1) goto usage;
         } else if (!strcmp(key,"--big-blinds")) {
@@ -97,18 +106,55 @@ int main(int argc,char **argv)
         (bounties && bounties!=stacks) ||
         (small!=-1 && small!=c.hands) || (big!=-1 && big!=c.hands) ||
         (antes!=-1 && antes!=c.hands)) goto usage;
-    if (use_stack_policy ? pe_future_evaluate_policy(&c,stack_policy,NULL,samples,seed,limit,&r) :
-                           pe_future_evaluate(&c,samples,seed,limit,&r)) {
+    if (joint_rewards_count != joint_probabilities_count) goto usage;
+    if (joint_rewards_count) {
+        pe_future_joint_mystery_distribution_t *rows;
+        size_t count=0;
+        double mean,variance;
+        int status;
+        if (c.players<2 || c.players>PE_FUTURE_MAX_PLAYERS || c.bounty_mode) goto usage;
+        for (int i=0;i<joint_rewards_count;++i)
+            joint_outcomes[i]=(pe_bounty_outcome_t){joint_rewards[i],joint_probabilities[i]};
+        if (pe_bounty_mystery_moments(joint_outcomes,joint_rewards_count,&mean,&variance)) goto usage;
+        rows=calloc(PE_FUTURE_MAX_JOINT_DISTRIBUTIONS,sizeof(*rows));
+        if (!rows) return 2;
+        /* This CLI example uses the same declared total-reward distribution
+           for every event. The C API accepts event-specific distributions. */
+        for (int h=0;h<c.hands;++h) for (uint32_t active=1;active<(1u<<c.players);++active)
+            for (int winner=0;winner<c.players;++winner) if (active & (1u<<winner)) {
+                uint32_t others=active & ~(1u<<winner);
+                for (uint32_t victims=others;victims;victims=(victims-1u)&others) {
+                    if (count>=PE_FUTURE_MAX_JOINT_DISTRIBUTIONS) { free(rows); return 2; }
+                    rows[count++]=(pe_future_joint_mystery_distribution_t){h,winner,active,victims,
+                        joint_outcomes,(size_t)joint_rewards_count};
+                }
+            }
+        status=use_stack_policy ? pe_future_evaluate_joint_mystery_moments_policy(&c,stack_policy,NULL,
+                      rows,count,samples,seed,limit,&moments) :
+                  pe_future_evaluate_joint_mystery_moments(&c,rows,count,samples,seed,limit,&moments);
+        free(rows);
+        if (status) { fprintf(stderr,"Invalid configuration or node budget exhausted.\n"); return 2; }
+        r=moments.result;
+    } else if (use_stack_policy ? pe_future_evaluate_policy(&c,stack_policy,NULL,samples,seed,limit,&r) :
+                                  pe_future_evaluate(&c,samples,seed,limit,&r)) {
         fprintf(stderr,"Invalid configuration or node budget exhausted.\n");
         return 2;
     }
     printf("{\"schema\":\"pe-future-game/v1\",\"policy\":\"matched-big-blind/%s\","
-           "\"hands\":%d,\"samples\":%llu,\"seed\":%llu,\"nodes\":%llu,\"players\":[",
+           "\"hands\":%d,\"samples\":%llu,\"seed\":%llu,\"nodes\":%llu,",
            use_stack_policy?"stack-weight":"relative-winner-weight", c.hands,(unsigned long long)r.samples,(unsigned long long)r.seed,
            (unsigned long long)r.nodes);
-    for (int p=0;p<c.players;++p)
-        printf("%s{\"prize_ev\":%.17g,\"bounty_ev\":%.17g,\"total_ev\":%.17g,\"standard_error\":%.17g}",
+    if (joint_rewards_count) printf("\"reward_model\":\"joint-event-total\",");
+    printf("\"players\":[");
+    for (int p=0;p<c.players;++p) {
+        printf("%s{\"prize_ev\":%.17g,\"bounty_ev\":%.17g,\"total_ev\":%.17g,\"standard_error\":%.17g",
                p?",":"",r.prize_ev[p],r.bounty_ev[p],r.total_ev[p],r.standard_error[p]);
+        if (joint_rewards_count)
+            printf(",\"path_variance\":%.17g,\"reward_variance\":%.17g,\"total_variance\":%.17g,"
+                   "\"total_standard_error\":%.17g",moments.path_variance[p],moments.reward_variance[p],
+                   moments.total_variance[p],moments.total_standard_error[p]);
+        printf("}");
+    }
     puts("]}");
     return 0;
 usage:
@@ -116,6 +162,7 @@ usage:
             "[--hands N] [--button N]\n"
             "  [--small-blinds CSV] [--big-blinds CSV] [--antes CSV]\n"
             "  [--mode none|fixed|progressive] [--bounties CSV] [--cash-fraction F]\n"
+            "  [--joint-rewards CSV --joint-probabilities CSV]\n"
             "  [--samples N] [--seed N] [--max-nodes N]\n");
     return 2;
 }

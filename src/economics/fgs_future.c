@@ -15,6 +15,9 @@ typedef struct {
     const pe_bounty_conditional_distribution_t *rows;
     size_t count;
     int track_variance;
+    const pe_future_joint_mystery_distribution_t *joint_rows;
+    size_t joint_count;
+    int joint;
 } mystery_table;
 
 typedef struct {
@@ -122,6 +125,26 @@ uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int vict
 
 static int valid_mystery(const pe_future_config_t *c, const mystery_table *table)
 {
+    if (table->joint) {
+        uint32_t valid_mask=(1u<<c->players)-1u;
+        if (c->bounty_mode || table->joint_count>PE_FUTURE_MAX_JOINT_DISTRIBUTIONS ||
+            (table->joint_count && !table->joint_rows)) return 0;
+        for (size_t i=0;i<table->joint_count;++i) {
+            const pe_future_joint_mystery_distribution_t *row=&table->joint_rows[i];
+            double mean, variance;
+            if (row->hand<0 || row->hand>=c->hands || row->winner<0 || row->winner>=c->players ||
+                (row->active_mask & ~valid_mask) || !(row->active_mask & (1u<<row->winner)) ||
+                !row->victims_mask || (row->victims_mask & ~row->active_mask) ||
+                (row->victims_mask & (1u<<row->winner)) ||
+                pe_bounty_mystery_moments(row->outcomes,row->count,&mean,&variance)) return 0;
+            for (size_t j=0;j<i;++j) {
+                const pe_future_joint_mystery_distribution_t *prior=&table->joint_rows[j];
+                if (prior->hand==row->hand && prior->winner==row->winner &&
+                    prior->active_mask==row->active_mask && prior->victims_mask==row->victims_mask) return 0;
+            }
+        }
+        return 1;
+    }
     if (c->bounty_mode || table->count > 4096 || (table->count && !table->rows)) return 0;
     for (size_t i = 0; i < table->count; ++i) {
         const pe_bounty_conditional_distribution_t *row = &table->rows[i];
@@ -258,7 +281,25 @@ static int transition(const pe_future_config_t *c,const future_state *s,int hand
     if (mystery && after<before) {
         uint32_t active=0, eligible=1u<<winner;
         for (int p=0;p<n;++p) if (s->stack[p]>0) active|=1u<<p;
-        for (int p=0;p<n;++p) if (s->stack[p]>0 && next->stack[p]<=0) {
+        if (mystery->joint) {
+            uint32_t victims=0;
+            const pe_future_joint_mystery_distribution_t *row=NULL;
+            double mean, variance;
+            for (int p=0;p<n;++p) if (s->stack[p]>0 && next->stack[p]<=0) victims|=1u<<p;
+            for (size_t i=0;i<mystery->joint_count;++i) {
+                const pe_future_joint_mystery_distribution_t *candidate=&mystery->joint_rows[i];
+                if (candidate->hand==hand && candidate->winner==winner &&
+                    candidate->active_mask==active && candidate->victims_mask==victims) {
+                    row=candidate;
+                    break;
+                }
+            }
+            if (!row || pe_bounty_mystery_moments(row->outcomes,row->count,&mean,&variance)) return -1;
+            next->cash[winner]+=mean;
+            if (mystery->track_variance)
+                next->reward_sd[winner]=hypot(next->reward_sd[winner],sqrt(variance));
+            if (!pe_finite_double(next->cash[winner]) || !pe_finite_double(next->reward_sd[winner])) return -1;
+        } else for (int p=0;p<n;++p) if (s->stack[p]>0 && next->stack[p]<=0) {
             double mean, variance;
             uint64_t event=pe_future_mystery_event(hand,active,winner,p);
             if (pe_bounty_mystery_conditional(mystery->rows,mystery->count,event,
@@ -405,19 +446,17 @@ int pe_future_evaluate_mystery(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
 {
-    mystery_table table={distributions,count,0};
+    mystery_table table={.rows=distributions,.count=count};
     return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
 }
 
-static int mystery_moments(const pe_future_config_t *c,
-    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+static int mystery_moments(const pe_future_config_t *c, const mystery_table *table,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result,
     const future_policy *policy)
 {
-    mystery_table table={distributions,count,1};
     moment_accumulator moments={0};
     pe_future_mystery_moments_t out={0};
-    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,policy) ||
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,table,&moments,policy) ||
         !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
     for (int p=0;p<c->players;++p) {
         double path_sd=moments.sd[p]*2;
@@ -438,7 +477,8 @@ int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
 {
-    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,NULL);
+    mystery_table table={.rows=distributions,.count=count,.track_variance=1};
+    return mystery_moments(c,&table,samples,seed,max_nodes,result,NULL);
 }
 
 int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *c,
@@ -447,6 +487,26 @@ int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *c,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
 {
     future_policy policy={callback,user};
+    mystery_table table={.rows=distributions,.count=count,.track_variance=1};
     if (!callback) return -1;
-    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,&policy);
+    return mystery_moments(c,&table,samples,seed,max_nodes,result,&policy);
+}
+
+int pe_future_evaluate_joint_mystery_moments(const pe_future_config_t *c,
+    const pe_future_joint_mystery_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    mystery_table table={.track_variance=1,.joint_rows=distributions,.joint_count=count,.joint=1};
+    return mystery_moments(c,&table,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *c,
+    pe_future_policy_fn callback,void *user,
+    const pe_future_joint_mystery_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    future_policy policy={callback,user};
+    mystery_table table={.track_variance=1,.joint_rows=distributions,.joint_count=count,.joint=1};
+    if (!callback) return -1;
+    return mystery_moments(c,&table,samples,seed,max_nodes,result,&policy);
 }

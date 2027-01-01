@@ -36,8 +36,8 @@ when required. The table is read only during the call.
 
 The evaluator adds each conditional mean to the winner's cash EV. Rewards
 have no effect on future stacks or policy. Monte Carlo standard errors cover
-sampled policy paths and exclude mystery-reward variance. Joint reward
-distributions and risk-sensitive utility are outside this model.
+sampled policy paths and exclude mystery-reward variance. This per-victim
+interface assumes independent reward draws.
 
 For marginal uncertainty including cash draws, call
 `pe_future_evaluate_mystery_moments` with the same inputs. Its `result` matches
@@ -54,8 +54,38 @@ Draws are assumed independent conditional on the policy path, including
 simultaneous knockouts. The reported standard error describes an estimator
 that samples both paths and rewards. The evaluator itself integrates rewards
 analytically, so its path-only error describes the estimator it actually
-computes. Correlated draws, finite reward pools and cross-seat covariance are
-not represented.
+computes. Finite reward pools and cross-seat covariance are not represented.
+
+## Joint simultaneous mystery rewards
+
+Use `pe_future_evaluate_joint_mystery_moments` when rewards for simultaneous
+knockouts can be correlated. Each row identifies the hand, active-seat mask,
+winner and eliminated-seat mask. Its outcomes describe the total cash reward
+to that winner for the whole event. For example, two knockouts that each pay
+either 0 or 20 together can be represented by total outcomes `(0, 0.5)` and
+`(40, 0.5)`. If they always offset, the total is 20 with probability one.
+The two cases have the same mean and different variances.
+
+The policy variant accepts the same deterministic callback as
+`pe_future_evaluate_policy`. Both APIs require zero bounty balances and
+`bounty_mode=0`. They reject duplicate, invalid or missing reachable events.
+The result separates prize EV, bounty EV, path variance and reward variance.
+Different hands remain independent conditional on the policy path. Finite
+reward pools and reward-dependent future decisions are outside this model.
+The existing per-victim API retains its independent-draw semantics.
+
+The `test_fgs_future` target includes a three-seat hand-computed joint fixture
+and a seeded Monte Carlo comparison. Run it with
+`ctest --test-dir build -R '^test_fgs_future$' --output-on-failure`.
+
+For a CLI example, supply a total-reward distribution shared by every event.
+Use the C API for event-specific distributions.
+
+```sh
+tools/pe-fgs-future --stacks 10,10,10 --payouts 60,30,10 --weights 1,1,1 \
+  --hands 1 --big-blinds 10 --small-blinds 5 \
+  --joint-rewards 0,40 --joint-probabilities 0.5,0.5
+```
 
 At the horizon, remaining stacks are valued with static ICM. A zero horizon
 therefore returns static ICM and zero bounty EV. Equal payouts for qualifying
