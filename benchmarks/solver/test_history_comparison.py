@@ -13,7 +13,7 @@ import unittest
 PROTOCOL = Path(__file__).resolve().parents[1] / "protocol" / "v1"
 sys.path.insert(0, str(PROTOCOL))
 
-from history import build_history, load_entry  # noqa: E402
+from history import build_history, load_entry, publish_history  # noqa: E402
 from run import require_fresh_outputs  # noqa: E402
 from validate import canonical_hash, load, validate_document  # noqa: E402
 
@@ -155,6 +155,23 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("refusing to overwrite", process.stderr)
         self.assertEqual(output.read_text(encoding="utf-8"), "immutable")
+
+    def test_publish_rejects_late_symlink_and_cleans_failed_writes(self):
+        from unittest.mock import patch
+        output = self.root / "late.json"
+        target = self.root / "missing.json"
+        output.symlink_to(target)
+        with self.assertRaises(FileExistsError):
+            publish_history({"ok": True}, output)
+        self.assertFalse(target.exists())
+        output.unlink()
+        with patch("history.json.dump", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                publish_history({"ok": True}, output)
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.root.glob(".history-*")), [])
+        publish_history({"ok": True}, output)
+        self.assertEqual(json.loads(output.read_text()), {"ok": True})
 
     def test_deterministic_replicates_pair_without_fabricated_seeds(self) -> None:
         entries = []

@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import tempfile
 from pathlib import Path
 import random
 import re
@@ -288,6 +290,20 @@ def build_history(entries: list[dict[str, Any]], baseline_commit: str) -> dict[s
     }
 
 
+def publish_history(document, output_path):
+    """Publish a complete file exclusively, including against late symlinks."""
+    fd, temporary = tempfile.mkstemp(prefix=".history-", dir=output_path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as output:
+            json.dump(document, output, indent=2, sort_keys=True)
+            output.write("\n")
+            output.flush()
+            os.fsync(output.fileno())
+        os.link(temporary, output_path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entry", action="append", nargs=2, metavar=("REPORT", "MANIFEST"),
@@ -321,8 +337,8 @@ def main() -> int:
                              "reason": error})
         else:
             entries.append(entry)
-    output_path = args.output.resolve()
-    if output_path in input_paths:
+    output_path = args.output.absolute()
+    if output_path.resolve() in input_paths:
         parser.error("--output must not overwrite an input report, manifest, or action-tree artifact")
     if not entries:
         print("no eligible benchmark reports", file=sys.stderr)
@@ -334,10 +350,7 @@ def main() -> int:
         print("invalid history comparison: " + "; ".join(schema_errors), file=sys.stderr)
         return 1
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    # Exclusive creation also protects against another writer racing this run.
-    with output_path.open("x", encoding="utf-8") as output:
-        json.dump(document, output, indent=2, sort_keys=True)
-        output.write("\n")
+    publish_history(document, output_path)
     print(json.dumps({"schema": document["schema"],
                       "comparisons": len(document["comparisons"]),
                       "excluded": len(document["excluded"]),
