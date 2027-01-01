@@ -265,11 +265,27 @@ def frontier(matrix, prior, reference, adverse):
 
 def evaluate(matrix, prior, weights, reference=None, adverse=None):
     candidates, models, ev, _, _, nominal, _ = prepare(matrix, prior, [])
-    q = {c: Fraction(weights.get(c, 0)) for c in candidates}
-    total = sum(q.values())
-    if total <= 0 or min(q.values()) < 0:
+    if not isinstance(weights, dict) or not weights or not set(weights) <= set(candidates):
         raise ValueError("invalid mixture")
+    try:
+        if any(isinstance(v, bool) or not isinstance(v, (int, float, str, Fraction))
+               for v in weights.values()):
+            raise ValueError("invalid mixture")
+        q = {c: Fraction(weights.get(c, 0)) for c in candidates}
+    except (ValueError, OverflowError, ZeroDivisionError) as error:
+        raise ValueError("invalid mixture") from error
+    total = sum(q.values())
+    if abs(total - 1) > Fraction(1, 10**12) or min(q.values()) < 0:
+        raise ValueError("mixture weights must form a probability distribution")
     q = {c: w / total for c, w in q.items()}
+    if reference is None:
+        if adverse is not None:
+            raise ValueError("adverse models require a reference")
+    elif (not isinstance(reference, str) or reference not in candidates
+          or not isinstance(adverse, list) or not adverse
+          or any(not isinstance(m, str) or m not in models for m in adverse)
+          or len(set(adverse)) != len(adverse)):
+        raise ValueError("invalid reference or adverse models")
     values = {m: sum(q[c] * ev[c][m] for c in candidates) for m in models}
     result = {"weights": {c: str(v) for c, v in q.items()},
             "nominal_ev_chips": str(sum(q[c] * nominal[c] for c in candidates)),
