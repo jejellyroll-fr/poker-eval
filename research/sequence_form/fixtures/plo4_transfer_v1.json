@@ -1,0 +1,33 @@
+{
+  "schema": "plo4-transfer-fixture/v1",
+  "fixture_id": "plo4-transfer-v1",
+  "boards": {
+    "source": ["2c", "3d", "4h", "8s", "9c"],
+    "heldout-a": ["2d", "5c", "Th", "Qs", "6c"],
+    "heldout-b": ["Ac", "8c", "Js", "7d", "4s"]
+  },
+  "range_sets": {
+    "source": [
+      [{"cards": ["As", "Kd", "Qc", "Jh"], "weight": 1.0}, {"cards": ["5s", "6d", "7h", "Tc"], "weight": 0.25}],
+      [{"cards": ["Ad", "Ks", "Qd", "Jc"], "weight": 1.0}, {"cards": ["As", "5d", "6h", "7s"], "weight": 2.0}]
+    ],
+    "heldout-a": [
+      [{"cards": ["Ah", "Ac", "Jd", "Ts"], "weight": 0.5}, {"cards": ["7c", "8d", "9h", "Kc"], "weight": 1.5}],
+      [{"cards": ["Kh", "Qh", "Td", "Js"], "weight": 2.0}, {"cards": ["3c", "3h", "8h", "9s"], "weight": 0.5}]
+    ],
+    "heldout-b": [
+      [{"cards": ["2h", "2s", "Kc", "9d"], "weight": 1.0}, {"cards": ["Kh", "Qh", "8d", "5s"], "weight": 0.5}],
+      [{"cards": ["4c", "4d", "Td", "6s"], "weight": 1.5}, {"cards": ["Ah", "Ad", "Jd", "Ts"], "weight": 1.0}]
+    ]
+  },
+  "training": {"board": "source", "ranges": "source"},
+  "evaluation": [
+    {"name": "source", "board": "source", "ranges": "source"},
+    {"name": "board-heldout-a", "board": "heldout-a", "ranges": "source"},
+    {"name": "board-heldout-b", "board": "heldout-b", "ranges": "source"},
+    {"name": "ranges-heldout-a", "board": "source", "ranges": "heldout-a"},
+    {"name": "ranges-heldout-b", "board": "source", "ranges": "heldout-b"},
+    {"name": "both-heldout-a", "board": "heldout-a", "ranges": "heldout-a"},
+    {"name": "both-heldout-b", "board": "heldout-b", "ranges": "heldout-b"}
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "algorithm": "deep_pdcfr_plus",
+  "config": {
+    "alpha": 2.0,
+    "average_steps": 30,
+    "baseline": "zero",
+    "batch_size": 8,
+    "capacity": 10000,
+    "epsilon": 0.2,
+    "fixture": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+    "game": null,
+    "gamma": 2.0,
+    "hidden_size": 16,
+    "iterations": 10,
+    "learning_rate": 0.001,
+    "max_nodes": 200000,
+    "train_steps": 3,
+    "traversals": 20,
+    "value_steps": 3,
+    "variance_check": false,
+    "variant": "predictive"
+  },
+  "device": "cpu",
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.15",
+    "torch": "2.7.1"
+  },
+  "peak_rss_native": 455770112,
+  "peak_rss_unit": "bytes",
+  "runs": [
+    {
+      "checkpoint_bytes": 1739249,
+      "checkpoint_sha256": "85e1cff4d06d5bfd28c98d7a592db109508723b54f05de1f415acdb642141e18",
+      "load_seconds": 0.0024732910096645355,
+      "seed": 1,
+      "source_costs": {
+        "average_training_seconds": 0.12814050001907162,
+        "peak_rss_native": 627113984,
+        "peak_rss_unit": "bytes",
+        "strategy_samples_retained": 372,
+        "strategy_samples_seen": 372,
+        "training_seconds": 0.48758424998959526,
+        "value_samples_retained": 772
+      },
+      "source_export_verified": true,
+      "source_report_sha256": "f1747a4d56c16d2a79f0d267c44041db534e6049d99d9a7280c4ec2e612fc1d8",
+      "targets": [
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.22532937498181127,
+          "exploitability": 4.29025402206641,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_board_v1",
+            "fixture_sha256": "080fd142ffc955aa6630d63ef09b4e05ee16affe05783b6cf3d5c923079aa4c3",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_board_v1.json",
+            "source": "Repository synthetic held-out NLHE river board with training ranges"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.0001406240335199982,
+          "normalized_exploitability": 0.0429025402206641,
+          "policy_export_seconds": 0.23022370800026692,
+          "policy_sha256": "fe7a1e5872b45361515d0d4bad7052dd3b29472f0469d53f0c70bdc4ab3b699f",
+          "seed": 1,
+          "split": {
+            "all_private_hands_held_out": false,
+            "board_held_out": true,
+            "shared_private_hands": 4
+          }
+        },
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.2480955419887323,
+          "exploitability": 4.150138477484385,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_ranges_v1",
+            "fixture_sha256": "84132de60aa802f027622d3249abb73310bb480dff8c7a7b55348842ca8fdef7",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_ranges_v1.json",
+            "source": "Repository synthetic held-out NLHE river board and private hands"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.00013966701226308942,
+          "normalized_exploitability": 0.041501384774843844,
+          "policy_export_seconds": 0.2263399590156041,
+          "policy_sha256": "b2d3d61ff11eb1b02ed69460a005b4a4dd30be8fb278e8b8851afb261f372888",
+          "seed": 1,
+          "split": {
+            "all_private_hands_held_out": true,
+            "board_held_out": true,
+            "shared_private_hands": 0
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint_bytes": 1739249,
+      "checkpoint_sha256": "d472e561102427af045a15aefe8b83b10e38d07205b22ab2f944d09226ff0849",
+      "load_seconds": 0.0018359579844400287,
+      "seed": 2,
+      "source_costs": {
+        "average_training_seconds": 0.0639302920026239,
+        "peak_rss_native": 628195328,
+        "peak_rss_unit": "bytes",
+        "strategy_samples_retained": 376,
+        "strategy_samples_seen": 376,
+        "training_seconds": 0.5424081250093877,
+        "value_samples_retained": 776
+      },
+      "source_export_verified": true,
+      "source_report_sha256": "ad2a040c447ab4772420c64795e1ba245d72d216abb27978e9e5f0c0bb9305a7",
+      "targets": [
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.26817358401603997,
+          "exploitability": 5.1174962268425865,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_board_v1",
+            "fixture_sha256": "080fd142ffc955aa6630d63ef09b4e05ee16affe05783b6cf3d5c923079aa4c3",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_board_v1.json",
+            "source": "Repository synthetic held-out NLHE river board with training ranges"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.00012466596672311425,
+          "normalized_exploitability": 0.05117496226842586,
+          "policy_export_seconds": 0.23440008400939405,
+          "policy_sha256": "961c5b91602099baaea9fcc42e7d4d064fb7fc2ae35b60e1a4412d42c29a1c79",
+          "seed": 2,
+          "split": {
+            "all_private_hands_held_out": false,
+            "board_held_out": true,
+            "shared_private_hands": 4
+          }
+        },
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.23706966600730084,
+          "exploitability": 5.213114702701568,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_ranges_v1",
+            "fixture_sha256": "84132de60aa802f027622d3249abb73310bb480dff8c7a7b55348842ca8fdef7",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_ranges_v1.json",
+            "source": "Repository synthetic held-out NLHE river board and private hands"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.0001416240120306611,
+          "normalized_exploitability": 0.052131147027015684,
+          "policy_export_seconds": 0.23381674999836832,
+          "policy_sha256": "cd750e70b2871d4a47bd6999d4de9d4839b14f6ca09da8fa650e40afce13aab3",
+          "seed": 2,
+          "split": {
+            "all_private_hands_held_out": true,
+            "board_held_out": true,
+            "shared_private_hands": 0
+          }
+        }
+      ]
+    },
+    {
+      "checkpoint_bytes": 1739249,
+      "checkpoint_sha256": "e93081bcdcf8b661a2cee79899cd27bedfb39127d3cc4c0051a4a8152e3514c7",
+      "load_seconds": 0.0017620839935261756,
+      "seed": 3,
+      "source_costs": {
+        "average_training_seconds": 0.055075583019061014,
+        "peak_rss_native": 630620160,
+        "peak_rss_unit": "bytes",
+        "strategy_samples_retained": 374,
+        "strategy_samples_seen": 374,
+        "training_seconds": 0.5086658750078641,
+        "value_samples_retained": 774
+      },
+      "source_export_verified": true,
+      "source_report_sha256": "dac53d03cc0bd4479acfef68d10a6aae4757757d8bc0693aa281193cace21b40",
+      "targets": [
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.2306499169790186,
+          "exploitability": 4.625168156165342,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_board_v1",
+            "fixture_sha256": "080fd142ffc955aa6630d63ef09b4e05ee16affe05783b6cf3d5c923079aa4c3",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_board_v1.json",
+            "source": "Repository synthetic held-out NLHE river board with training ranges"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.00013787500211037695,
+          "normalized_exploitability": 0.04625168156165342,
+          "policy_export_seconds": 0.23748000001069158,
+          "policy_sha256": "a96f8fafa0d56d99fb9fcc762e8534ce0fc40f9545e2d515ac7530419003fdf6",
+          "seed": 3,
+          "split": {
+            "all_private_hands_held_out": false,
+            "board_held_out": true,
+            "shared_private_hands": 4
+          }
+        },
+        {
+          "algorithm": "deep_pdcfr_plus",
+          "exact_br_seconds": 0.23517800000263378,
+          "exploitability": 4.641358379522959,
+          "fixture": {
+            "fixture_id": "weighted_nlhe_river_heldout_ranges_v1",
+            "fixture_sha256": "84132de60aa802f027622d3249abb73310bb480dff8c7a7b55348842ca8fdef7",
+            "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_ranges_v1.json",
+            "source": "Repository synthetic held-out NLHE river board and private hands"
+          },
+          "game": "universal_poker",
+          "information_states": 4,
+          "network_forward_seconds": 0.00012470895308069885,
+          "normalized_exploitability": 0.04641358379522959,
+          "policy_export_seconds": 0.23278270801529288,
+          "policy_sha256": "ac96f70d2d65f2221367faed3e635ee2092b977be32db7cb987ae88aba40ec14",
+          "seed": 3,
+          "split": {
+            "all_private_hands_held_out": true,
+            "board_held_out": true,
+            "shared_private_hands": 0
+          }
+        }
+      ]
+    }
+  ],
+  "source_fixture": {
+    "fixture_id": "weighted_nlhe_river_v1",
+    "fixture_sha256": "cda2b1cfbe774fcda9890f182cbafee2bd2c3ab7dfb79f92817e78dd82315d85",
+    "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_v1.json",
+    "source": "OpenSpiel universal_poker v1.2; ACPC-compatible river subgame with explicit hand reaches"
+  },
+  "targets": [
+    {
+      "fixture": {
+        "fixture_id": "weighted_nlhe_river_heldout_board_v1",
+        "fixture_sha256": "080fd142ffc955aa6630d63ef09b4e05ee16affe05783b6cf3d5c923079aa4c3",
+        "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_board_v1.json",
+        "source": "Repository synthetic held-out NLHE river board with training ranges"
+      },
+      "metrics": {
+        "exact_br_seconds": {
+          "max": 0.26817358401603997,
+          "mean": 0.24138429199228995,
+          "min": 0.22532937498181127,
+          "sample_stddev": 0.023352230453135073
+        },
+        "exploitability": {
+          "max": 5.1174962268425865,
+          "mean": 4.677639468358113,
+          "min": 4.29025402206641,
+          "sample_stddev": 0.41610977553184303
+        },
+        "network_forward_seconds": {
+          "max": 0.0001406240335199982,
+          "mean": 0.0001343883341178298,
+          "min": 0.00012466596672311425,
+          "sample_stddev": 8.531272721062317e-06
+        },
+        "normalized_exploitability": {
+          "max": 0.05117496226842586,
+          "mean": 0.04677639468358113,
+          "min": 0.0429025402206641,
+          "sample_stddev": 0.004161097755318428
+        },
+        "policy_export_seconds": {
+          "max": 0.23748000001069158,
+          "mean": 0.23403459734011753,
+          "min": 0.23022370800026692,
+          "sample_stddev": 0.0036419265250966174
+        }
+      },
+      "split": {
+        "all_private_hands_held_out": false,
+        "board_held_out": true,
+        "shared_private_hands": 4
+      }
+    },
+    {
+      "fixture": {
+        "fixture_id": "weighted_nlhe_river_heldout_ranges_v1",
+        "fixture_sha256": "84132de60aa802f027622d3249abb73310bb480dff8c7a7b55348842ca8fdef7",
+        "manifest": "research/sequence_form/fixtures/weighted_nlhe_river_heldout_ranges_v1.json",
+        "source": "Repository synthetic held-out NLHE river board and private hands"
+      },
+      "metrics": {
+        "exact_br_seconds": {
+          "max": 0.2480955419887323,
+          "mean": 0.2401144026662223,
+          "min": 0.23517800000263378,
+          "sample_stddev": 0.0069762840203284205
+        },
+        "exploitability": {
+          "max": 5.213114702701568,
+          "mean": 4.668203853236304,
+          "min": 4.150138477484385,
+          "sample_stddev": 0.5319963566025744
+        },
+        "network_forward_seconds": {
+          "max": 0.0001416240120306611,
+          "mean": 0.00013533332579148313,
+          "min": 0.00012470895308069885,
+          "sample_stddev": 9.252860835753023e-06
+        },
+        "normalized_exploitability": {
+          "max": 0.052131147027015684,
+          "mean": 0.04668203853236304,
+          "min": 0.041501384774843844,
+          "sample_stddev": 0.005319963566025747
+        },
+        "policy_export_seconds": {
+          "max": 0.23381674999836832,
+          "mean": 0.23097980567642176,
+          "min": 0.2263399590156041,
+          "sample_stddev": 0.004051350821962505
+        }
+      },
+      "split": {
+        "all_private_hands_held_out": true,
+        "board_held_out": true,
+        "shared_private_hands": 0
+      }
+    }
+  ],
+  "uncertainty": "Sample standard deviation across training seeds on fixed synthetic fixtures."
+}

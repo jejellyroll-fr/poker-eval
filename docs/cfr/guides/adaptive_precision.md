@@ -26,15 +26,29 @@ does not erase historical error. The plan/commit split lets a storage adapter
 avoid advancing the policy state when persistence fails. Each plan carries its
 source block version, so repeated or stale commits are rejected.
 
-The tracked bound covers the storage encoding contribution for one block; it
-does not bound the downstream regret trajectory or strategy quality. GPU use
-is rejected. The current checkpoint format stores decoded values but omits
-adaptive tier and error-controller state, so save and resume refuse adaptive
-configurations rather than silently resetting that state. Versioned
-controller-state persistence, an independent numerical oracle, thin-mass and
-saturation fixtures, held-out solve/BR comparisons, matched-resource
-measurements and a mathematical regret-trajectory bound remain open gates
-before production use. No performance or equilibrium-quality claim is made.
+The tracked bound covers the storage encoding contribution for one block.
+GPU use is rejected. Adaptive v5 checkpoints preserve the controller state
+and decoded values when the storage adapter supports snapshots and restore.
+The native checkpoint test checks continuation and corruption handling.
+The local regret analysis below has additional assumptions. Held-out solve
+comparisons and matched-resource improvements remain open production gates.
+No performance or equilibrium-quality claim is made.
+
+## Independent native encoding oracle
+
+The focused test compiles the domain controller with a C compiler and checks
+its selected encoding against an independent reconstruction. Exact rational
+differences of the binary values must fit the declared local bound. The test
+also checks cumulative bounds, action ordering, tier transitions, stale commits,
+non-finite inputs, extreme scales and intentionally understated bounds.
+
+```sh
+python3 -m unittest research.pac_cfr.test_native_precision_oracle -v
+```
+
+This checks the domain policy under the host's ordinary floating-point
+arithmetic. It does not certify traversal error, storage adapter encoding,
+or full-game exploitability.
 
 ## Local regret bound for vanilla regret matching
 
