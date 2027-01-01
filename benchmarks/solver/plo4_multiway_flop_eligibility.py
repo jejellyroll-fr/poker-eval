@@ -261,13 +261,22 @@ def summarize(results):
         eligible = [r for r in rows if r["eligible"]]
         residuals = [r["checkpoints"][-1]["nash_conv_bb"] for r in eligible]
         crossings = [r["target"]["upper_seconds"] for r in eligible if not r["target"]["censored"]]
+        # A median of successful runs alone hides censored or ineligible seeds.
+        # Keep individual crossings in the trace and publish an aggregate only
+        # when the entire method has at least three eligible, observed hits.
+        complete_crossings = len(rows) >= 3 and len(crossings) == len(rows)
+        crossing_status = ("complete" if complete_crossings else
+                           "ineligible_runs" if len(eligible) != len(rows) else
+                           "censored_runs" if len(crossings) != len(eligible) else
+                           "insufficient_seeds")
         summary[method] = {"seeds": sorted(r["seed"] for r in rows), "eligible_runs": len(eligible),
                            "three_seed_coverage": len(eligible) >= 3,
                            "censored_runs": sum(r["target"]["censored"] for r in eligible),
+                           "observed_crossings": len(crossings), "crossing_status": crossing_status,
                            "final_nash_conv_median_bb": statistics.median(residuals) if residuals else None,
                            "final_nash_conv_range_bb": (min(residuals), max(residuals)) if residuals else None,
-                           "crossing_seconds_median": statistics.median(crossings) if crossings else None,
-                           "crossing_seconds_range": (min(crossings), max(crossings)) if crossings else None}
+                           "crossing_seconds_median": statistics.median(crossings) if complete_crossings else None,
+                           "crossing_seconds_range": (min(crossings), max(crossings)) if complete_crossings else None}
     return summary
 
 

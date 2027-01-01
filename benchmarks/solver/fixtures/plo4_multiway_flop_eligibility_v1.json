@@ -484,6 +484,8 @@
       "eligible_runs": 3,
       "three_seed_coverage": true,
       "censored_runs": 0,
+      "observed_crossings": 3,
+      "crossing_status": "complete",
       "final_nash_conv_median_bb": "544596729/200000000",
       "final_nash_conv_range_bb": [
         "18037824/6640625",
@@ -504,6 +506,8 @@
       "eligible_runs": 3,
       "three_seed_coverage": true,
       "censored_runs": 3,
+      "observed_crossings": 0,
+      "crossing_status": "censored_runs",
       "final_nash_conv_median_bb": "13072386603/3400000000",
       "final_nash_conv_range_bb": [
         "2352/625",
@@ -521,6 +525,8 @@
       "eligible_runs": 0,
       "three_seed_coverage": false,
       "censored_runs": 0,
+      "observed_crossings": 0,
+      "crossing_status": "ineligible_runs",
       "final_nash_conv_median_bb": null,
       "final_nash_conv_range_bb": null,
       "crossing_seconds_median": null,
