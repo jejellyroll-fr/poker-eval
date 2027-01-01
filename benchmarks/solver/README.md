@@ -1316,5 +1316,8 @@ finishes. Reports include the reservation and peak reserved bytes.
 This is admission based on estimates. Include application, verifier and
 worker overhead in the declared additional allocations where appropriate and
 allow headroom for the orchestrator and other processes. Runtime solver memory
-guards remain necessary. Sampled and GPU jobs are unsupported by this
-admission path. Campaigns without a host limit retain their existing behavior.
+guards remain necessary. Host-limited jobs currently require the native `pe-plo4-lane-a` CPU driver,
+a five-card PLO4 river manifest, one thread and explicit board, combo count and
+precision options. Other commands, sampled traversal and GPU jobs are rejected.
+The runner rechecks the pinned job identity before launching each attempt.
+Campaigns without a host limit retain their existing behavior.

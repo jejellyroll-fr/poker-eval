@@ -2031,6 +2031,8 @@ set_tests_properties(test_river_preflight PROPERTIES LABELS "solver;memory")
 if(TARGET pe-river-preflight)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        set_property(TEST pe_solver_batch_orchestrator PROPERTY
+            ENVIRONMENT "PE_RIVER_PREFLIGHT=$<TARGET_FILE:pe-river-preflight>")
         add_test(NAME pe_river_preflight_cli
             COMMAND Python3::Interpreter
                 ${CMAKE_SOURCE_DIR}/tests/test_river_preflight_cli.py

@@ -13,6 +13,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -219,7 +220,8 @@ class CampaignValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(batch.CampaignError, "incompatible"):
                 batch._river_reservation(entry, spec, root, "native")
 
-    def test_pinned_river_preflight_controls_host_admission(self) -> None:
+    @patch.object(batch, "_validate_river_command")
+    def test_pinned_river_preflight_controls_host_admission(self, validate_command) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             fixture = BatchFixture(root)
@@ -270,6 +272,39 @@ class CampaignValidationTests(unittest.TestCase):
             path.write_text(json.dumps(document), encoding="utf-8")
             with self.assertRaisesRegex(batch.CampaignError, "incompatible or indeterminate"):
                 batch.load_campaign(path)
+
+    def test_river_command_rejects_unsupported_modes(self) -> None:
+        manifest = {"rules": {"hole_cards": 4, "variant": "PLO4"},
+                    "state": {"street": "river", "board": ["As", "Kd", "Qc", "Jh", "Ts"]}}
+        spec = {"command": ["pe-plo4-lane-a", "--board", "AsKdQcJhTs", "--combos", "32",
+                            "--precision", "f64"],
+                "conditions": {"threads": 1, "precision": "f64", "hardware": {"gpu": None}}}
+        batch._validate_river_command(spec, manifest, "valid")
+        for extra in (["--lane-b", "1"], ["--backend", "cuda"], ["--traversal", "sampled"]):
+            with self.assertRaises(batch.CampaignError):
+                batch._validate_river_command({**spec, "command": spec["command"] + extra}, manifest, "bad")
+        with self.assertRaises(batch.CampaignError):
+            batch._validate_river_command(spec, {"state": {"street": "preflop", "board": []}}, "bad")
+        spec["conditions"]["hardware"]["gpu"] = "cuda"
+        with self.assertRaises(batch.CampaignError):
+            batch._validate_river_command(spec, manifest, "bad")
+
+    def test_runner_rejects_changed_admitted_spec(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            fixture = BatchFixture(root)
+            path = fixture.write_spec("a", value=1, seed=1)
+            spec = json.loads(path.read_text())
+            manifest = json.loads(KUHN_MANIFEST.read_text())
+            expected = batch.compute_job_id(spec, batch.canonical_hash(manifest))
+            spec["conditions"]["seed"] = 2
+            path.write_text(json.dumps(spec))
+            result = subprocess.run([sys.executable, str(batch.RUN_SCRIPT), str(path),  # nosec B603
+                                     "--run-dir", str(root / "run"), "--output", str(root / "report"),
+                                     "--expected-job-id", expected], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("differs from the admitted job_id", result.stderr)
+            self.assertFalse((root / "report").exists())
 
     def test_hash_pinned_kuhn_fixture_uses_lf_line_endings(self) -> None:
         artifact = REPO_ROOT / "research" / "fixtures" / "kuhn_poker_v1.json"

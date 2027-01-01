@@ -34,6 +34,7 @@ PROTOCOL_DIR = HERE.parent / "protocol" / "v1"
 if str(PROTOCOL_DIR) not in sys.path:
     sys.path.insert(0, str(PROTOCOL_DIR))
 
+from job_identity import compute_job_id  # noqa: E402
 from validate import (  # noqa: E402
     canonical_hash,
     finite_number,
@@ -118,6 +119,44 @@ def _river_reservation(entry: dict[str, Any], spec: dict[str, Any],
     return size, digest
 
 
+def _validate_river_command(spec: dict[str, Any], manifest: dict[str, Any], label: str) -> None:
+    """Admit only the native single-threaded PLO4 full-vector river driver."""
+    command = spec.get("command", [])
+    conditions = spec["conditions"]
+    if (not command or Path(command[0]).name not in {"pe-plo4-lane-a", "pe-plo4-lane-a.exe"}
+            or manifest["state"]["street"] != "river"
+            or manifest["rules"].get("hole_cards") != 4
+            or not any(name in str(manifest["rules"].get("variant", "")).lower() for name in ("plo4", "omaha"))
+            or conditions["threads"] != 1 or conditions["hardware"].get("gpu") is not None):
+        raise CampaignError(f"{label}: host admission requires a CPU full-vector PLO4 river command")
+    # The native lane has no sampled or device selector. Reject unknown flags,
+    # including early exits, and require explicit sizing and precision.
+    allowed = {"--board", "--pot", "--invested", "--stack", "--big-blind", "--bet-size",
+               "--bet-fractions", "--raise-fractions", "--min-raise", "--rounding",
+               "--rake-fraction", "--rake-cap", "--raise-cap", "--tree-version",
+               "--combos", "--first-to-act", "--iterations", "--exploitability-interval",
+               "--target-mbb", "--algorithm", "--ablation", "--dcfr-schedule",
+               "--dcfr-horizon", "--precision", "--precision-error-budget", "--simd-kernel",
+               "--blocker-mass", "--seed", "--range0", "--range1", "--tree-manifest",
+               "--frozen-strategy", "--output", "--reach-trace", "--preflight-host-bytes"}
+    options = {}
+    if len(command) % 2 != 1:
+        raise CampaignError(f"{label}: invalid native river command")
+    for key, value in zip(command[1::2], command[2::2]):
+        if key not in allowed or key in options or value.startswith("--"):
+            raise CampaignError(f"{label}: unsupported native river option {key}")
+        options[key] = value
+    board = options.get("--board", "")
+    manifest_board = manifest["state"].get("board", [])
+    if isinstance(manifest_board, list):
+        manifest_board = "".join(manifest_board)
+    if (not re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", board) or len(set(
+            board[i:i+2] for i in range(0, len(board), 2))) != 5
+            or board != manifest_board or "--combos" not in options
+            or options.get("--precision") != conditions["precision"]):
+        raise CampaignError(f"{label}: incompatible native river board or precision")
+
+
 def _json_text(value: Any) -> str:
     return json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n"
 
@@ -174,28 +213,6 @@ def _write_atomic(path: Path, value: Any) -> None:
         except OSError:
             pass
         raise
-
-
-def job_config_for_id(spec: dict[str, Any], game_sha256: str) -> dict[str, Any]:
-    """Return the semantic execution configuration hashed into a job ID."""
-    return {
-        "schema": "pe-solver-batch-job/v1",
-        "game_sha256": game_sha256,
-        "solver": spec["solver"],
-        "conditions": spec["conditions"],
-        "command": spec["command"],
-        "solver_output": spec["solver_output"],
-        "strategy_artifact": spec["strategy_artifact"],
-        "verifier_command": spec["verifier_command"],
-        "verifier_output": spec["verifier_output"],
-        "stop_cause": spec["stop_cause"],
-        "timeout_seconds": spec.get("timeout_seconds", 86400),
-    }
-
-
-def compute_job_id(spec: dict[str, Any], game_sha256: str) -> str:
-    """Derive a deterministic job ID from the complete execution config."""
-    return canonical_hash(job_config_for_id(spec, game_sha256))
 
 
 def load_campaign(path: Path) -> Campaign:
@@ -270,6 +287,7 @@ def load_campaign(path: Path) -> Campaign:
         seen_ids[job_id] = label
         reservation, preflight_sha = 0, None
         if max_host is not None:
+            _validate_river_command(spec, manifest, label)
             reservation, preflight_sha = _river_reservation(entry, spec, path.parent, label)
             if reservation > max_host:
                 raise CampaignError(f"{label}: host reservation exceeds max_total_host_bytes")
@@ -394,6 +412,8 @@ def _run_attempt(
         "--output",
         str(report_path),
     ]
+    if job.host_reservation_bytes:
+        command.extend(["--expected-job-id", job.job_id])
     timeout = float(job.spec.get("timeout_seconds", 86400)) * 2.0 + 30.0
     started = time.monotonic()
     try:

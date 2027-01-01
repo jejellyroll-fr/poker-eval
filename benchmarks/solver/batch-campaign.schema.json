@@ -23,6 +23,11 @@
       "items": {"$ref": "#/$defs/job"}
     }
   },
+  "allOf": [
+    {"if": {"required": ["max_total_host_bytes"]},
+     "then": {"properties": {"jobs": {"items": {"required": ["river_preflight", "job_id"]}}}},
+     "else": {"properties": {"jobs": {"items": {"not": {"required": ["river_preflight"]}}}}}}
+  ],
   "$defs": {
     "job": {
       "type": "object",
