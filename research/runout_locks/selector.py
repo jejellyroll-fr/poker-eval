@@ -52,6 +52,13 @@ class StackAction(Action):
 
 
 @dataclass(frozen=True)
+class RoundedAction(Action):
+    """A pot fraction rounded down to an explicit integer chip increment."""
+
+    rounding_chip: int | None = None
+
+
+@dataclass(frozen=True)
 class Combo:
     id: str
     cards: tuple[str, ...]
@@ -233,6 +240,17 @@ def _port_action(action: Action) -> None:
                 "all_in" if kind.startswith("all_in") else kind)
     if expected != action.kind:
         raise ValueError("projection action kind differs from port descriptor")
+    if isinstance(action, RoundedAction):
+        if (type(action.rounding_chip) is not int or action.rounding_chip <= 0 or
+                kind not in ("bet", "raise_by") or not descriptor.endswith("pot")):
+            raise ValueError("rounding requires a pot bet or raise-by and a positive integer chip step")
+
+    def pot_size(size, base):
+        amount = Fraction(size[:-3]) * base
+        if isinstance(action, RoundedAction):
+            step = action.rounding_chip
+            amount = (amount // step) * step
+        return amount
     if kind.startswith("all_in"):
         if not isinstance(action, StackAction):
             raise ValueError("all-in port sizing requires an explicit stack contract")
@@ -263,7 +281,7 @@ def _port_action(action: Action) -> None:
     if kind == "bet":
         size = descriptor.split(":", 1)[1]
         if size.endswith("pot"):
-            expected_amount = Fraction(size[:-3]) * (action.pot_before or 0)
+            expected_amount = pot_size(size, action.pot_before or 0)
         elif size.endswith("chips"):
             expected_amount = Fraction(size[:-5])
         else:
@@ -272,12 +290,17 @@ def _port_action(action: Action) -> None:
             raise ValueError("projection bet amount differs from port descriptor")
     if kind in ("raise_to", "raise_by"):
         size = descriptor.split(":", 1)[1]
-        if not size.endswith("chips") or action.amount is None:
+        pot_raise = kind == "raise_by" and size.endswith("pot")
+        if (not size.endswith("chips") and not pot_raise) or action.amount is None:
             raise ValueError("raise projection requires an exact chip descriptor")
         if action.to_call <= 0 or action.committed < 0 or action.amount <= action.to_call:
             raise ValueError("invalid raise projection amounts")
         actual = action.amount + action.committed if kind == "raise_to" else action.amount - action.to_call
-        if Fraction(size[:-5]) != actual:
+        if pot_raise and (type(action.pot_before) is not int or action.pot_before <= 0):
+            raise ValueError("pot raise requires a positive pre-action pot")
+        expected_size = (pot_size(size, action.pot_before + action.to_call)
+                         if pot_raise else Fraction(size[:-5]))
+        if expected_size != actual:
             raise ValueError("projection raise amount differs from port descriptor")
 
 

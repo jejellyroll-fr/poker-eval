@@ -15,7 +15,7 @@ from research.runout_locks.native_projection import (
     NativeRiverBinding, map_native_cards, verify_native_ranges, verify_native_river_projection,
 )
 from research.runout_locks.selector import (
-    Action, Combo, Decision, GAME, StackAction, projection_digest, snapshot_from_port,
+    Action, Combo, Decision, GAME, RoundedAction, StackAction, projection_digest, snapshot_from_port,
 )
 from research.strategic_constraints.analysis_contract import canonical_digest
 from research.strategic_constraints.solver_bridge import CampaignSolverV3Port
@@ -123,6 +123,18 @@ def main(executable):
             with self.assertRaisesRegex(ValueError, "history"):
                 self.verify(replace(target, history=target.history[:-1] + (
                     replace(jam, min_raise_before=9),)), native)
+
+        def test_rounded_size_must_match_native_chip_step(self):
+            native = deepcopy(manifest)
+            native["rounding_chip"] = 4
+            bet = history[-1]
+            rounded = RoundedAction(bet.seat, bet.street, bet.id, bet.kind, bet.amount,
+                                    bet.pot_before, rounding_chip=4)
+            projected = replace(decision, history=history[:-1] + (rounded,))
+            self.assertEqual(self.verify(projected, native)["path"], "r/check/bet:1")
+            with self.assertRaisesRegex(ValueError, "history"):
+                self.verify(replace(projected, history=history[:-1] + (
+                    replace(rounded, rounding_chip=5),)), native)
 
         def test_all_in_contract_sizes_and_limits(self):
             from research.runout_locks.selector import _port_action

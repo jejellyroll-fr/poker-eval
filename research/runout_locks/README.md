@@ -78,6 +78,14 @@ Supported descriptors are `all_in_call` and chip-sized `all_in_bet`,
 all-ins must use `no_reopen` when the increment is below the minimum raise.
 Unbound all-in actions are rejected.
 
+For integer-chip pot sizes that require rounding, use `RoundedAction` with
+an explicit positive `rounding_chip`. Pot bets round the fraction of the
+pre-action pot down to that increment. Pot `raise_by` sizes use the pot
+after calling as the base and round the raise increment down. Ordinary
+`Action` sizes remain exact. The native river verifier also requires the
+declared increment to match the manifest's `rounding_chip`. Stack caps and
+short all-ins require the separate `StackAction` contract.
+
 Pass `native_bindings={state: NativeRiverBinding(manifest, seats, digest)}` to
 `snapshot_from_port` to require a binding for every projected state. The
 resulting tree identity includes the verified native receipts. Without that
