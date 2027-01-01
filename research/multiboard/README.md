@@ -319,3 +319,23 @@ python3 research/multiboard/sample_study.py \
 
 Footprints can vary by platform. The ranges describe variation across the
 three empirical games and carry no full-deck confidence guarantee.
+
+## Fixed-deal multi-street replay
+
+`hand_replay.py` connects the bounded betting transitions to the shared-deck
+showdown and side-pot settlement reference. Supply two complete ordered
+boards, all private and dead cards, stacks and a legal action sequence.
+The trace reveals each street only after betting on the previous street ends.
+An uncontested hand leaves future cards unrevealed. All-in runouts reveal the
+remaining boards for settlement. The input deal is validated in full before
+play, including folded players' cards.
+
+```sh
+python3 research/multiboard/hand_replay.py research/multiboard/three-street-replay-v1.json
+python3 -m unittest discover -s research/multiboard -p 'test_*.py'
+```
+
+The replay supports NLHE, PLO4 high and PLO4 HiLo8 settlement. Betting is
+limited to the existing check/jam, fold/call abstraction with one aggression
+per street. The supplied deal is fixed, so the trace provides no chance
+probabilities, strategy optimization or multi-street best-response certificate.
