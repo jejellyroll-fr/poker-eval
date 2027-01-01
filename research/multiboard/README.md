@@ -279,3 +279,43 @@ The original sampled constructor retains its eight-entry output contract.
 The joint test checks deterministic replay, different seeds and all 24
 outcomes of a reduced-deck distribution. The card-game test checks full-deck
 sampling, legal cards, frequency weights and refusal above the deal limit.
+
+## Native sampled game reports
+
+Build `pe-multiboard-sample` and run the versioned single-deal smoke
+fixtures. The CLI keeps the private cards and visible flops from the fixture,
+then resamples turn and river cards from the full shared deck. The original
+fixture's turn and river cards are not held dead. The native policy chooses
+uniformly among legal flop actions. PLO4 uses pot-limit restrictions and
+NLHE uses no-limit restrictions. Later streets are forced check-through.
+
+```sh
+cmake --build build --target pe-multiboard-sample
+build/tools/pe-multiboard-sample \
+  --fixture research/multiboard/five-player-bomb-smoke-v1.json --samples 64 --seed 123
+build/tools/pe-multiboard-sample \
+  --fixture research/multiboard/six-player-plo4-smoke-v1.json --samples 64 --seed 123
+```
+
+The JSON report includes the sampled boards and weights, policy EV,
+per-seat exact best-response values and gains within the empirical game,
+memory and node counts. `--capacity` limits distinct deals and
+`--max-br-nodes` limits each exact traversal. The command fails without
+emitting a report if either budget is exceeded. These values do not certify
+the full-deck game. Repeat with independent seeds to assess sensitivity.
+
+With Python available, CTest includes `test_native_multiboard_sample_cli`.
+It compares small sampled reports to the independent rational smoke oracle,
+checks deterministic replay and checks invalid inputs and budget refusal.
+
+The recorded `sampled-study-v1.json` contains three 256-sample runs per
+fixture, including per-seat gap ranges and hashes of the sampled deals.
+Regenerate it on the current platform with
+
+```sh
+python3 research/multiboard/sample_study.py \
+  --binary build/tools/pe-multiboard-sample --samples 256 --seeds 123 456 789
+```
+
+Footprints can vary by platform. The ranges describe variation across the
+three empirical games and carry no full-deck confidence guarantee.

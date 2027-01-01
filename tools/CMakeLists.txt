@@ -154,6 +154,22 @@ add_executable(pe-fgs-future pe_fgs_future.c)
 target_include_directories(pe-fgs-future PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-fgs-future PRIVATE poker_eval_modular m)
 
+add_executable(pe-multiboard-sample pe_multiboard_sample.c
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr/jsmn.c)
+target_include_directories(pe-multiboard-sample PRIVATE ${TOOLS_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
+target_link_libraries(pe-multiboard-sample PRIVATE poker_eval_modular m)
+if(BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME test_native_multiboard_sample_cli
+            COMMAND ${CMAKE_COMMAND} -E env
+                PE_MULTIBOARD_SAMPLE_BIN=$<TARGET_FILE:pe-multiboard-sample>
+                ${Python3_EXECUTABLE} -m unittest discover
+                -s ${CMAKE_SOURCE_DIR}/research/multiboard -p test_native_sample_cli.py)
+    endif()
+endif()
+
 add_executable(pe-hrc-import pe_hrc_import.c)
 target_include_directories(pe-hrc-import PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-hrc-import PRIVATE poker_eval_modular m)
