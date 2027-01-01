@@ -198,14 +198,27 @@ def _policy_node_combo_reach_probability(
 
     _require(hero_seat in (0, 1), "hero seat must be 0 or 1")
     nodes = {int(node["id"]): node for node in manifest["nodes"]}
-    _require(bool(nodes), "tree manifest has no nodes")
-    policy = {int(row["node"]): row["probabilities"]
-              for row in profile["decisions"]}
+    _require(bool(nodes) and len(nodes) == len(manifest["nodes"]),
+             "tree manifest has missing or duplicate nodes")
+    policy = {int(row["node"]): row["probabilities"] for row in profile["decisions"]}
+    _require(len(policy) == len(profile["decisions"]), "duplicate policy decision nodes")
     _require(set(policy) == {node_id for node_id, node in nodes.items()
                              if node.get("terminal") is not True},
              "complete policy decision nodes do not match the tree")
     ranges = [parse_weighted_range(ranges_text[seat], f"range{seat}")
               for seat in (0, 1)]
+    for node_id, rows in policy.items():
+        node = nodes[node_id]
+        actor = int(node["player"])
+        _require(actor in (0, 1), f"invalid player at node {node_id}")
+        _require(bool(rows) and len(rows) == len(node["actions"])
+                 and all(len(row) == len(ranges[actor]) for row in rows),
+                 f"policy action dimensions differ at node {node_id}")
+        for combo in range(len(ranges[actor])):
+            probabilities = [float(row[combo]) for row in rows]
+            _require(all(math.isfinite(p) and 0.0 <= p <= 1.0 for p in probabilities)
+                     and math.isclose(sum(probabilities), 1.0, rel_tol=0.0, abs_tol=1e-9),
+                     f"invalid action distribution at node {node_id}")
     joint_mass = 0.0
     for hand0 in ranges[0]:
         for hand1 in ranges[1]:
