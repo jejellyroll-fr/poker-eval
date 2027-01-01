@@ -31,6 +31,11 @@ is restricted to identity policies with the same deck and hole-card count.
 The descriptor's street mask lists supported streets, while the model
 metadata's street mask identifies its trained street.
 
+Strategy lifting computes a running reach-weighted mean. This preserves
+representable probabilities when individual reach-times-probability products
+would underflow. An overflowing total reach still rejects the operation
+without changing the output buffers.
+
 Suit orbits preserve the board under suit permutations. They are lossless
 for the card representation under that symmetry. A full game is symmetric
 only when its ranges, chance, payoffs and action rules also respect those

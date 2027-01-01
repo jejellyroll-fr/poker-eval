@@ -1590,31 +1590,30 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                 goto done;
             row_validated[source_bucket] = 1u;
         }
-        if (!isfinite(target_weight[target_bucket] + weight))
-            goto done;
+        /* Accumulate a weighted mean. Multiplying a tiny reach by a
+           probability first can underflow even when the final mean is
+           perfectly representable. */
+        double previous_weight = target_weight[target_bucket];
+        double combined_weight = previous_weight + weight;
+        if (!isfinite(combined_weight)) goto done;
         for (action = 0u; action < action_count; ++action)
         {
             size_t target_offset = (size_t)target_bucket * action_count;
             size_t source_offset = (size_t)source_bucket * action_count;
-            double contribution = weight * source_strategy[source_offset + action];
-            if (!isfinite(contribution) ||
-                !isfinite(target_strategy[target_offset + action] + contribution))
+            double old = target_strategy[target_offset + action];
+            double incoming = source_strategy[source_offset + action];
+            /* Anchor the mean on the heavier side. Equal subnormal
+               probabilities then survive even when half-products underflow. */
+            double mean = previous_weight >= weight
+                ? old + (incoming - old) * (weight / combined_weight)
+                : incoming + (old - incoming) * (previous_weight / combined_weight);
+            if (!isfinite(mean))
                 goto done;
-            target_strategy[target_offset + action] += contribution;
+            target_strategy[target_offset + action] = mean;
         }
-        target_weight[target_bucket] += weight;
+        target_weight[target_bucket] = combined_weight;
     }
 
-    for (index = 0u; index < target_info.bucket_count; ++index)
-    {
-        if (target_weight[index] > 0.0)
-        {
-            size_t action;
-            size_t offset = index * action_count;
-            for (action = 0u; action < action_count; ++action)
-                target_strategy[offset + action] /= target_weight[index];
-        }
-    }
     for (index = 0u; index < target_cells; ++index)
         out_target_strategy[index] = target_strategy[index];
     for (index = 0u; index < target_info.bucket_count; ++index)
