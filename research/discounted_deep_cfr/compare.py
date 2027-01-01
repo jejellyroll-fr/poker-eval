@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import math
 import platform
 import statistics
 import subprocess  # nosec B404  # nosemgrep
@@ -37,7 +38,16 @@ def main():
                         default=["discounted", "predictive"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     args = parser.parse_args()
-    args.output.mkdir(parents=True, exist_ok=True)
+    if min(args.iterations, args.traversals, args.hidden_layers) <= 0:
+        parser.error("budgets must be positive")
+    if not (math.isfinite(args.alpha) and args.alpha > 0 and 0 < args.epsilon <= 1):
+        parser.error("invalid discount or exploration")
+    if len(set(args.seeds)) != len(args.seeds) or len(set(args.variants)) != len(args.variants):
+        parser.error("seeds and variants must be unique")
+    try:
+        args.output.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        parser.error("output must be a new directory to preserve previous runs")
     games = ["kuhn_poker", "leduc_poker", "liars_dice(numdice=1,dice_sides=3,players=2)"]
     results = []
     environment = {"platform": platform.platform(), "python": platform.python_version(),
