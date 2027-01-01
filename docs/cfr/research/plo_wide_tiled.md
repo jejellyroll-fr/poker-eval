@@ -56,15 +56,16 @@ weights. The dense and tiled implementations are checked on small games.
 
 The CFR+ target study reached 0.01% of the pot at the 2,048 checkpoint in
 all six 512-combo cases. The fixture digest and checkpoints match the
-schedule study. The reports were collected separately with one timing
-repetition per case, so their wall times are exploratory.
+schedule study. The reports were collected separately. CFR+ timings use three repetitions
+per case and report the median and spread. Terminal products are counted at
+the operator boundary.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
   --rank-library /tmp/plo-wide-rank.so \
   --output /tmp/plo-tiled-cfr-plus.json --fixtures /tmp/plo-tiled-cfr-plus.json.gz \
   --sizes 512 --widths 5 6 --methods cfr+ \
-  --checkpoints 8 32 128 512 2048 8192 --repeats 1 --max-pair-visits 30000000000
+  --checkpoints 8 32 128 512 2048 8192 --repeats 3 --max-pair-visits 30000000000
 ```
 
 Build the rank adapter as described in

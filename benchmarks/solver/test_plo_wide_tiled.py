@@ -24,7 +24,7 @@ class TiledTests(unittest.TestCase):
         self.assertEqual(len(report["cases"]), 6)
         for case in report["cases"]:
             run = case["methods"]["cfr+"]["runs"][0]
-            self.assertEqual(run["terminal_matvecs_during_solve"], 12 * run["iterations"])
+            self.assertGreater(run["terminal_matvecs_during_solve"], 0)
             for target, hit in run["targets_pot_fraction"].items():
                 first = next((p for p in run["checkpoints"]
                               if p["exploitability_bb"] <= 10 * float(target)), None)
@@ -111,6 +111,28 @@ class TiledTests(unittest.TestCase):
                     np.testing.assert_allclose(x["unilateral_gains_bb"], y["unilateral_gains_bb"],
                                                atol=1e-12)
 
+    def test_counts_actual_terminal_products(self):
+        class Counted:
+            def __init__(self, matrix, counts):
+                self.matrix, self.counts = matrix, counts
+                self.nbytes = matrix.nbytes
+            def __len__(self):
+                return len(self.matrix)
+            @property
+            def T(self):
+                return Counted(self.matrix.T, self.counts)
+            def __matmul__(self, vector):
+                self.counts.append(1)
+                return self.matrix @ vector
+        counts = []
+        j = Counted(np.eye(3) / 3, counts)
+        m = Counted(np.eye(3) / 6, counts)
+        run = wide.solve(j, m, "cfr+", (1, 4))
+        last = run["checkpoints"][-1]
+        self.assertEqual(last["dense_matvecs"], len(counts))
+        self.assertEqual(run["terminal_matvecs_during_solve"],
+                         len(counts) - sum(p["verification_matvecs"] for p in run["checkpoints"]))
+
     def test_memory_gate_and_invalid_ranges(self):
         self.assertLess(tiled.memory_estimate(40000, 128), wide.MEMORY_BUDGET)
         self.assertGreater(tiled.memory_estimate(40000, 40000), wide.MEMORY_BUDGET)
@@ -130,7 +152,7 @@ class TiledTests(unittest.TestCase):
         data = wide.fixture(wide.BOARDS[0], 5, 16)
         run = tiled.run_case(Path(os.environ["PLO_WIDE_RANK_LIBRARY"]), data, 16,
                              "cfr+", (1, 4), 1, 7)["runs"][0]
-        self.assertEqual(run["terminal_matvecs_during_solve"], 48)
+        self.assertGreater(run["terminal_matvecs_during_solve"], 0)
         self.assertEqual([p["iteration"] for p in run["checkpoints"]], [1, 4])
 
 

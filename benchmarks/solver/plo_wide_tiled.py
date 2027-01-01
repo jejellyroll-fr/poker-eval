@@ -104,7 +104,6 @@ def _worker(pipe, library, data, count, method, checkpoints, repeats, block_rows
                  else hs.solve(j, m, method, checkpoints)) for _ in range(repeats)]
         for run in runs:
             if method == "cfr+":
-                run["terminal_matvecs_during_solve"] = 12 * run["iterations"]
                 for point in run["checkpoints"]:
                     point["terminal_matvecs"] = point.pop("dense_matvecs")
             else:
@@ -189,7 +188,8 @@ def main():
               "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
-              "horizon": hs.HORIZON, "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+              "schedule_horizons": {m: hs.HORIZON for m in args.methods if m.startswith("hs-dcfr-")},
+              "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
               "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
               "game": {"pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,
                        "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",
