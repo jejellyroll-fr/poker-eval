@@ -209,6 +209,21 @@ baseline must be regenerated with the same seven modules, because the
 collector requires identical baseline and candidate case sets. The 1.3.6
 wheel has no split-draw API, so its split-draw cases are expected to fail.
 
+The [seven-module baseline](release-candidate-1.3.6-e2ac55be-seven-modules.json)
+was rebuilt from `e2ac55be773486728185649839ade7d296b48d24` with
+`uv build --wheel --python python3.13` and repaired with delocate 0.13.0,
+which bundles `libomp.dylib`. The repaired wheel has SHA-256
+`20be1a5dc903fe6e8d826cf175f7c89f419d4c9466554bf1f008e677882bbafe`. This
+differs from the earlier repaired wheel, but the loaded extension has the
+same SHA-256 as before,
+`8351086e1b07d4369d65df9cdf9bebf544f2664d9016ff5c0682d9b398bf3644`.
+Of 55 cases, 20 passed, 29 failed, 5 crashed and 1 skipped. The 48 cases
+shared with the six-module baseline kept their verdicts, and all 7 split-draw
+cases failed. The probe failed as before. The FPDB trial also failed, now at
+its Omaha5 check, which the current trial script runs before lowball27. Pass
+this file to the collector with `--baseline`. The six-module baseline and its
+rollback wheel stay as recorded.
+
 Hosted CI, distribution-profile selection and publication remain open.
 No release or consumer dependency was changed.
 
