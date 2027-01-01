@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name("cpu_numeric_probe.c")
 KERNEL = ROOT / "src/solver/adapters/compute_simd.c"
 PRECISION_PATH = "cpu-f64-dot/f32-regret/f64-update"
+TIMING_WORKLOAD = "dot-positive-match-four-updates/v1"
 CASES = {
     "positive": ([0.25, 0.5, 0.75], [2., 1., 0.5]),
     "cancellation": ([2.**53, 1., -(2.**53)], [1., 1., 1.]),
@@ -29,6 +30,13 @@ CASES = {
     "update_boundaries": ([-2., -1., 0., 1., 2., 4., -4., 0.5, -0.5],
                           [0.5, 0.5, -0.25, -1., -1.5, -2., 2., 0., 0.25]),
 }
+
+
+def input_digest(left, right):
+    """Hash the exact binary64 pairs supplied to the native probe."""
+    data = struct.pack(">Q", len(left)) + b"".join(
+        struct.pack(">dd", a, b) for a, b in zip(left, right, strict=True))
+    return hashlib.sha256(data).hexdigest()
 
 
 def f32(value):
@@ -188,7 +196,9 @@ def evaluate(left, right, observed):
     return {"status": "evaluated", "operation_bound": operations, "kernels": rows}
 
 
-def build_and_run(compiler="cc"):
+def build_and_run(compiler="cc", iterations=0):
+    if type(iterations) is not int or not 0 <= iterations <= 10000000:
+        raise ValueError("iterations must be between 0 and 10000000")
     def digest(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -204,13 +214,17 @@ def build_and_run(compiler="cc"):
                 f"{a.hex()} {b.hex()}" for a, b in zip(left, right, strict=True)) + "\n"
             # Execute only the probe built in the private temporary directory.
             # nosemgrep
-            output = subprocess.run([str(binary)], input=data, text=True, capture_output=True, check=True)  # nosec B603
+            command = [str(binary)] + ([str(iterations)] if iterations else [])
+            output = subprocess.run(command, input=data, text=True, capture_output=True, check=True)  # nosec B603
             observed = json.loads(output.stdout)
             result = evaluate(left, right, observed)
             if result["status"] == "evaluated":
                 for kernel, row in zip(observed["kernels"], result["kernels"], strict=True):
                     row["updates"] = evaluate_updates(left, right, kernel["updates"])
-            cases[name] = {"arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
+                    if iterations:
+                        row["timing"] = kernel["timing"]
+            cases[name] = {"input_sha256": input_digest(left, right),
+                           "arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
                            **result}
         # Query the explicitly selected local compiler without a shell.
         # nosemgrep
@@ -220,6 +234,7 @@ def build_and_run(compiler="cc"):
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
                 "evaluator_sha256": digest(Path(__file__)),
+                "timing_workload": TIMING_WORKLOAD if iterations else None,
                 "scope": "standalone build of production CPU kernels; no GPU or solver convergence claim",
                 "budgets": {"f64_dot": ["1e-12", "1e-12"], "f64_updates": ["1e-12", "1e-12"],
                             "f32_normalization": ["1e-6", "1e-5"]},
@@ -230,8 +245,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="cc")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--iterations", type=int, default=0, help="time the verified workload per kernel")
     args = parser.parse_args()
-    report = build_and_run(args.compiler)
+    report = build_and_run(args.compiler, args.iterations)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
         stream.write("\n")
