@@ -19,7 +19,7 @@ def study(binary, samples, seeds):
         for seed in seeds:
             # nosemgrep
             result = subprocess.run(  # nosec B603: explicit argument list
-                [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed)],
+                [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed)],  # nosemgrep
                 check=True, capture_output=True, text=True)
             report = json.loads(result.stdout)
             if report["schema"] != "pe-multiboard-sampled-report/v1":
