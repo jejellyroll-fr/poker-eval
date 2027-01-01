@@ -10,6 +10,9 @@ from .weighted import BOARDS, fixture, specification
 
 def facing_rows(rows, check, bet):
     """Return unconditional facing masses, preserving the original row values."""
+    rows = tuple(rows)
+    if len({r.key for r in rows}) != len(rows) or any(r.weight < 0 for r in rows):
+        raise ValueError("invalid prior rows")
     if set(check) != {r.key for r in rows} or set(bet) != set(BOARDS):
         raise ValueError("complete check and opponent bet probabilities required")
     if any(not 0 <= F(p) <= 1 for p in (*check.values(), *bet.values())):

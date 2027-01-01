@@ -58,6 +58,11 @@ def fixture(exposures=(F(1), F(4)), dead=()):
 
 def evaluate(rows, policy):
     """Evaluate explicit action probabilities under the supplied exposure."""
+    rows = tuple(rows)
+    if (len({r.key for r in rows}) != len(rows) or
+            any(r.weight < 0 or len(r.actions) != len(r.values) or
+                not r.actions or len(set(r.actions)) != len(r.actions) for r in rows)):
+        raise ValueError("invalid rows")
     total = sum((r.weight for r in rows), F(0))
     if total <= 0:
         raise ValueError("zero facing-bet mass; abstain")
