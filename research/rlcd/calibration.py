@@ -158,7 +158,7 @@ def validate(rows):
     trajectories = set()
     for row in rows:
         split = row["split"]
-        if split not in SPLITS or row["success"] not in (0, 1):
+        if split not in SPLITS or type(row["success"]) is not int or row["success"] not in (0, 1):
             raise ValueError("invalid split or label")
         vector(row["features"])
         kinds = ("family", "game_sha256") + (("board_group_sha256",) if "board_group_sha256" in row else ())
@@ -183,10 +183,21 @@ def validate(rows):
 
 def metrics(labels, probabilities):
     import numpy as np
-    y = np.asarray(labels, dtype=float)
-    p = np.clip(np.asarray(probabilities, dtype=float), 1e-12, 1-1e-12)
-    if len(y) == 0 or not np.isfinite(p).all():
+    raw_y = np.asarray(labels, dtype=object)
+    raw_p = np.asarray(probabilities, dtype=object)
+    numeric = (int, float, np.integer, np.floating)
+    if (raw_y.ndim != 1 or raw_p.ndim != 1 or
+            any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer)) for v in raw_y) or
+            any(isinstance(v, (bool, np.bool_)) or not isinstance(v, numeric) for v in raw_p)):
         raise ValueError("invalid metric input")
+    y = np.asarray(raw_y, dtype=float)
+    p = np.asarray(raw_p, dtype=float)
+    if (y.ndim != 1 or p.ndim != 1 or not y.size or y.shape != p.shape or
+            not np.isfinite(y).all() or not np.isfinite(p).all() or
+            not np.isin(y, (0, 1)).all() or (p < 0).any() or (p > 1).any()):
+        raise ValueError("invalid metric input")
+    # Clip only valid probabilities for numerical stability of log loss.
+    p = np.clip(p, 1e-12, 1-1e-12)
     bins = []
     for i in range(10):
         mask = (p >= i / 10) & (p < (i+1) / 10)

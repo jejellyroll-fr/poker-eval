@@ -69,6 +69,26 @@ class DataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "leakage"):
             validate(rows)
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "optional numpy unavailable")
+    def test_metrics_reject_invalid_probabilities_and_labels(self):
+        for labels, probabilities in (([], []), ([0, 1], [.5]), ([0], [float("inf")]),
+                                      ([0], [float("nan")]), ([1], [1.01]), ([0], [-.1]),
+                                      ([2], [.5]), ([[0]], [[.5]]), ([True], [.5]),
+                                      ([0, True], [.2, .8]), (["1"], [.5]), ([1.0], [.5])):
+            with self.subTest(labels=labels, probabilities=probabilities):
+                with self.assertRaisesRegex(ValueError, "metric input"):
+                    metrics(labels, probabilities)
+        for labels in ([True, 1], [0, False], ["0", "1"]):
+            with self.assertRaises(ValueError):
+                metrics(labels, [.2, .8])
+        self.assertEqual(metrics([0, 1], [0, 1])["count"], 2)
+
+    def test_boolean_labels_are_not_binary_integer_labels(self):
+        rows = synthetic()
+        rows[0]["success"] = True
+        with self.assertRaisesRegex(ValueError, "label"):
+            validate(rows)
+
     def test_group_leakage_and_missing_classes(self):
         rows = synthetic()
         validate(rows)
