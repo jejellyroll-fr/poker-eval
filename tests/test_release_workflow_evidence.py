@@ -22,7 +22,7 @@ def report(runs, required=("macOS arm64",)):
 class WorkflowEvidence(unittest.TestCase):
     def test_current_candidate_evidence_is_consistent(self):
         for prefix in ("release-candidate-1.3.7-0e9d140d", "release-candidate-1.3.8-bce149b3",
-                       "release-candidate-1.3.8-a9b8efc6"):
+                       "release-candidate-1.3.8-a9b8efc6", "release-candidate-1.3.8-ac1f69df"):
             with self.subTest(prefix=prefix):
                 self.check_candidate_evidence(prefix)
 

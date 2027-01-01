@@ -1,5 +1,24 @@
 # 1.3.8 candidate
 
+## Candidate ac1f69df
+
+The candidate `ac1f69df548c19b8ea80b645d97ca2f7e9046dee` includes the
+manual workflow triggers from #1149. On macOS ARM64 with CPython 3.13,
+the [installed evidence](release-candidate-1.3.8-ac1f69df.json) records
+55 cases, 1,716 subtests, no failures or errors, and one optional skip.
+The independent probe and pinned FPDB trial passed. The repaired wheel SHA-256
+is `5bc9a34c7dfb2dfce53fa02cb6dfc02fb40042a45416dc6eb63368ddf24409ff`.
+
+The [native rehearsal](release-candidate-1.3.8-ac1f69df-native.json) passed
+strict portability, runtime provenance, extracted `pokenum` and the copy-failure
+control. Its archive SHA-256 is
+`226adcfc2086a2eddd0d4b38768a54bf23058676be7c367315a594d2f060ebe5`.
+
+The [hosted snapshot](release-candidate-1.3.8-ac1f69df-workflows.json) at
+2027-01-01 16:19 UTC shows all four required workflows queued. The macOS arm64
+run was cancelled and retried on the same SHA, with attempt 2 queued. No
+hosted gate has passed yet. No tag or release was created.
+
 ## Current master rehearsal at a9b8efc6
 
 The candidate `a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29` was rebuilt on

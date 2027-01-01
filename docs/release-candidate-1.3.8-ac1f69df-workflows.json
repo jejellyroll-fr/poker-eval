@@ -1,0 +1,98 @@
+{
+  "collection": {
+    "counts": {
+      "CI Pipeline": 1,
+      "CMake Build": 1,
+      "Install Test (Matrix)": 1,
+      "macOS arm64": 1
+    },
+    "scope": "all pages of each required workflow filtered by candidate SHA",
+    "workflow_files": {
+      "CI Pipeline": "ci.yml",
+      "CMake Build": "cmake.yml",
+      "Install Test (Matrix)": "install-test.yml",
+      "macOS arm64": "macos-arm64.yml"
+    }
+  },
+  "observed_at": "2027-01-01T16:19:42Z",
+  "required_workflows": {
+    "CI Pipeline": {
+      "conclusion": null,
+      "run_id": 53164002645,
+      "status": "queued",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002645",
+      "verdict": "pending"
+    },
+    "CMake Build": {
+      "conclusion": null,
+      "run_id": 53164002487,
+      "status": "queued",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002487",
+      "verdict": "pending"
+    },
+    "Install Test (Matrix)": {
+      "conclusion": null,
+      "run_id": 53164002527,
+      "status": "queued",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002527",
+      "verdict": "pending"
+    },
+    "macOS arm64": {
+      "conclusion": null,
+      "run_id": 53164002496,
+      "status": "queued",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002496",
+      "verdict": "pending"
+    }
+  },
+  "revision": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+  "runs": [
+    {
+      "conclusion": null,
+      "created_at": "2027-01-01T16:11:55Z",
+      "head_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002487",
+      "id": 53164002487,
+      "name": "CMake Build",
+      "run_attempt": 1,
+      "status": "queued",
+      "updated_at": "2027-01-01T16:11:55Z"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2027-01-01T16:11:55Z",
+      "head_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002527",
+      "id": 53164002527,
+      "name": "Install Test (Matrix)",
+      "run_attempt": 1,
+      "status": "queued",
+      "updated_at": "2027-01-01T16:11:55Z"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2027-01-01T16:11:55Z",
+      "head_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002645",
+      "id": 53164002645,
+      "name": "CI Pipeline",
+      "run_attempt": 1,
+      "status": "queued",
+      "updated_at": "2027-01-01T16:11:55Z"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2027-01-01T16:11:55Z",
+      "head_sha": "ac1f69df548c19b8ea80b645d97ca2f7e9046dee",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53164002496",
+      "id": 53164002496,
+      "name": "macOS arm64",
+      "run_attempt": 2,
+      "status": "queued",
+      "updated_at": "2027-01-01T16:19:15Z"
+    }
+  ],
+  "schema": "pe-release-workflow-evidence/v1",
+  "scope": "workflow conclusions only; job and artifact gates remain separate",
+  "workflow_gate_passed": false
+}
