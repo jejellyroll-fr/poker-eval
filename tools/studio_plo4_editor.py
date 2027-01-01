@@ -9,6 +9,14 @@ from studio_plo4_locks import Study, NativeTextures, TURNS, RIVERS
 from studio_strategy_locks import write_once
 
 
+def load_texture_provider(library, choose, factory=NativeTextures):
+    """Reuse a selected library when previewing or reopening a texture study."""
+    path = library or choose()
+    if not path:
+        raise ValueError("A native library is required for texture selection")
+    return path, factory(path)
+
+
 def reset_selection(state):
     """Release the preview only after pending locks and solves are cleared."""
     if state["process"] or state["locks"]:
@@ -105,12 +113,10 @@ def launch(library=None):
     def texture_provider():
         if mode.get() != "texture":
             return None
-        if not library_var.get():
-            path = filedialog.askopenfilename(title="Select built poker-eval shared library")
-            if not path:
-                raise ValueError("A native library is required for texture selection")
-            library_var.set(path)
-        return NativeTextures(library_var.get())
+        path, texture = load_texture_provider(library_var.get(),
+            lambda: filedialog.askopenfilename(title="Select built poker-eval shared library"))
+        library_var.set(path)
+        return texture
 
     def preview():
         if state["process"] or state["locks"]:
@@ -272,9 +278,9 @@ def launch(library=None):
             request = doc["body"]["selection"]
             texture = None
             if request["mode"] == "texture":
-                if not library_var.get():
-                    library_var.set(filedialog.askopenfilename(title="Select poker-eval shared library"))
-                texture = NativeTextures(library_var.get())
+                library, texture = load_texture_provider(library_var.get(),
+                    lambda: filedialog.askopenfilename(title="Select poker-eval shared library"))
+                library_var.set(library)
             previewed = study.preview(study.selection(**request), texture)
             restored = study.reopen(previewed, doc)
             state.update(preview=previewed, locks=restored)
