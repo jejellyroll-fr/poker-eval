@@ -96,5 +96,52 @@ python3 benchmarks/solver/plo4_static_cache_probe.py --solver-library "$SOLVER_L
 
 The unit test checks independent pairwise sums for four-, five- and
 six-card masks, tied ranks, dead cards and changing non-dyadic reaches.
-The replay compares every output with the production full sweep. Larger
-ranges, other boards and full-solver integration remain to be measured.
+The replay compares every output with the production full sweep. The
+10,000-combo extension below adds a second board. Full-solver integration
+remains to be measured.
+
+## 10,000-combo replay on two boards
+
+The wider replay uses seed 1, five iterations, and CFR+, fixed DCFR and
+HS30 on `Ks9d4c2hTs` and `AhQh8c7d2s`. Each trace has 15 terminal events.
+Five repetitions include setup and output writes. The report is stored at
+`benchmarks/baseline/pe_plo4_static_cache_wide_cfr_traces.json`.
+
+On the measured host, median full/static ratios ranged from 1.55x to 1.59x.
+The static layout used 23,040,144 resident bytes for both heroes, below
+the proposed 64 MiB per-board gate. Setup took about 92–94 ms of the
+101–104 ms median static replay time. Delta replay ratios were 1.06–1.10x.
+All outputs passed the probe's comparison checks. These are terminal replay
+measurements, and do not establish the full-solver time-to-quality gate.
+The short traces make setup amortization especially important.
+
+To reproduce, build the Release targets as above and create fresh trace paths.
+
+```sh
+mkdir -p /tmp/static-wide-traces
+for board in Ks9d4c2hTs AhQh8c7d2s; do
+  for alg in cfr+ dcfr hs30; do
+    if [ "$alg" = hs30 ]; then
+      build/local/tools/pe-plo4-lane-a --board "$board" --combos 10000 --seed 1 \
+        --iterations 5 --exploitability-interval 5 --algorithm dcfr --dcfr-schedule hs30 \
+        --reach-trace "/tmp/static-wide-traces/$board-$alg.jsonl" \
+        --output "/tmp/static-wide-traces/$board-$alg.json"
+    else
+      build/local/tools/pe-plo4-lane-a --board "$board" --combos 10000 --seed 1 \
+        --iterations 5 --exploitability-interval 5 --algorithm "$alg" \
+        --reach-trace "/tmp/static-wide-traces/$board-$alg.jsonl" \
+        --output "/tmp/static-wide-traces/$board-$alg.json"
+    fi
+  done
+done
+cc -O3 -std=c99 -shared -fPIC benchmarks/solver/showdown_static_cache.c -o /tmp/static-cache.so
+python3 benchmarks/solver/plo4_static_cache_probe.py --solver-library "$SOLVER_LIB" \
+  --static-library /tmp/static-cache.so \
+  --trace /tmp/static-wide-traces/Ks9d4c2hTs-cfr+.jsonl \
+  --trace /tmp/static-wide-traces/Ks9d4c2hTs-dcfr.jsonl \
+  --trace /tmp/static-wide-traces/Ks9d4c2hTs-hs30.jsonl \
+  --trace /tmp/static-wide-traces/AhQh8c7d2s-cfr+.jsonl \
+  --trace /tmp/static-wide-traces/AhQh8c7d2s-dcfr.jsonl \
+  --trace /tmp/static-wide-traces/AhQh8c7d2s-hs30.jsonl \
+  --repeats 5 --output /tmp/static-wide-report.json
+```
