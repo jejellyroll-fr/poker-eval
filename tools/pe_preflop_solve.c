@@ -22,6 +22,7 @@
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_persist.h>
 #include <poker_eval/solver/pe_rng.h>
+#include <poker_eval/solver/pe_storage.h>
 #include <poker_eval/core/modern_cardmask.h>
 #include <poker_eval/engine/solvers/cfr/board_canonical.h>
 #include <poker_eval/engine/solvers/cfr/board_texture.h>
@@ -141,6 +142,7 @@ typedef struct {
     pe_storage_policy_t memory_policy;
     int cpu_threads;
     int show_capabilities;
+    int preflight_only;
 } options_t;
 
 
@@ -875,6 +877,8 @@ static void usage(FILE *stream)
         "  --memory-policy NAME         full, compact, recompute-deep\n"
         "  --threads N                  worker threads for cpu_par\n"
         "  --show-capabilities          print detected CPU/SIMD/backend capabilities\n"
+        "  --preflight-only             inspect the sampled root without starting a solve;\n"
+        "                              exit 3 when peak memory is indeterminate\n"
         "  --br-samples N               sampled unilateral BR rollouts\n"
         "  --br-mode NAME               sampled (default), exact or auto: how the\n"
         "                               exploitability is measured.  exact walks the\n"
@@ -1512,6 +1516,9 @@ options->checkpoint_interval =0u;
         } else if (strcmp(arg, "--verbose") == 0) {
             options->verbose = 1;
             continue;
+        } else if (strcmp(arg, "--preflight-only") == 0) {
+            options->preflight_only = 1;
+            continue;
         } else if (strcmp(arg, "--max-ram") == 0) {
             if (parse_mib_bytes(value, &options->max_ram_bytes) != 0)
                 return -1;
@@ -1903,6 +1910,150 @@ static void write_report(const char *path, const options_t *options,
         metrics->storage_memory.bytes_per_infoset,
         metrics->storage_memory.bytes_per_strategy_slot);
     fclose(file);
+}
+
+/* A bounded, read-only walk. No terminal values, policy updates or solver
+ * storage are requested. The observed shape is not a bound on future visits. */
+#define PREFLIGHT_NODE_LIMIT 4096u
+#define PREFLIGHT_ROOT_DRAWS 4u
+#define PREFLIGHT_DEPTH_LIMIT 128u
+typedef struct { uint64_t key; uint16_t actions; } preflight_row_t;
+typedef struct {
+    preflight_row_t *rows;
+    size_t count, visited, roots;
+    int limited, failed;
+    pe_rng_t rng;
+} preflight_probe_t;
+
+static int preflight_visit(const pe_external_game_t *game, const void *state,
+                           unsigned depth, preflight_probe_t *probe)
+{
+    if (!state) { probe->failed = 1; return 0; }
+    if (depth >= PREFLIGHT_DEPTH_LIMIT || probe->visited >= PREFLIGHT_NODE_LIMIT)
+    { probe->limited = 1; return 0; }
+    ++probe->visited;
+    if (game->is_terminal(state, game->user)) return 1;
+    if (game->acting_player(state, game->user) < 0)
+    {
+        pe_chance_sample_t sample;
+        const void *child;
+        memset(&sample, 0, sizeof(sample));
+        if (!game->sample_chance_child) { probe->failed = 1; return 0; }
+        child = game->sample_chance_child(state, &probe->rng, &sample, game->user);
+        int ok = preflight_visit(game, child, depth + 1u, probe);
+        if (child && game->release_state) game->release_state(child, game->user);
+        return ok;
+    }
+    uint16_t actions = game->action_count(state, game->user);
+    if (!actions || !game->infoset_key) { probe->failed = 1; return 0; }
+    probe->rows[probe->count].key = game->infoset_key(state, game->user);
+    probe->rows[probe->count++].actions = actions;
+    for (uint16_t a = 0; a < actions; ++a)
+    {
+        const void *child = game->apply_action(state, a, game->user);
+        int ok = preflight_visit(game, child, depth + 1u, probe);
+        if (child && game->release_state) game->release_state(child, game->user);
+        if (!ok) return 0;
+    }
+    return 1;
+}
+
+static int preflight_row_compare(const void *left, const void *right)
+{
+    uint64_t a = ((const preflight_row_t *)left)->key;
+    uint64_t b = ((const preflight_row_t *)right)->key;
+    return (a > b) - (a < b);
+}
+
+/* A sampled game grows its infoset store during traversal. The imported
+ * tree's node count alone cannot bound the number of private/public keys. */
+static int write_sampled_preflight(const options_t *options,
+                                   const pe_preflop_allin_rules_t *rules,
+                                   pe_preflop_allin_game_t *game,
+                                   const mpf_tree_def_t *tree,
+                                   pe_range_t *const *ranges, uint64_t fingerprint)
+{
+    const pe_external_game_t *external = pe_preflop_allin_external(game);
+    size_t adapter_bytes;
+    size_t decisions = 0u, actions = 0u;
+    size_t unique = 0u;
+    uint64_t slots = 0u, observed_bytes = 0u;
+    preflight_probe_t probe = {0};
+    int estimated = 0;
+    char identity[19];
+    if (!external || options->resume_path != NULL)
+    {
+        fprintf(stderr, "preflight requires a fresh sampled game; resume is not supported\n");
+        return 1;
+    }
+    if (tree)
+        for (int i = 0; i < tree->node_count; ++i)
+            if (tree->nodes[i].type == MPF_TREE_NODE_PLAYER)
+            {
+                ++decisions;
+                actions += (size_t)tree->nodes[i].action_count;
+            }
+    probe.rows = calloc(PREFLIGHT_NODE_LIMIT, sizeof(*probe.rows));
+    if (!probe.rows) return 1;
+    pe_rng_seed(&probe.rng, options->seed);
+    /* Descriptions are unnecessary for this inspection. The adapter can
+       record one entry before its limit is reached. */
+    pe_preflop_allin_game_set_desc_limit(game, 1u);
+    while (probe.roots < PREFLIGHT_ROOT_DRAWS && !probe.failed && !probe.limited)
+    {
+        if (!preflight_visit(external, external->root, 0u, &probe)) break;
+        ++probe.roots;
+    }
+    qsort(probe.rows, probe.count, sizeof(*probe.rows), preflight_row_compare);
+    for (size_t i = 0; i < probe.count; ++i)
+    {
+        if (i && probe.rows[i].key == probe.rows[i-1u].key)
+        {
+            if (probe.rows[i].actions != probe.rows[i-1u].actions) probe.failed = 1;
+            continue;
+        }
+        ++unique;
+        slots += probe.rows[i].actions;
+    }
+    if (!probe.failed && unique && slots &&
+        pe_storage_reserved_estimate(unique, slots, options->precision, 2u, &observed_bytes) == 0)
+        estimated = 1;
+    free(probe.rows);
+    adapter_bytes = external->footprint_bytes ? external->footprint_bytes(external->user) : 0u;
+    i_format_hex64(identity, fingerprint);
+    printf("preflight={\"schema\":\"pe-sampled-preflight/v1\",\"game_fingerprint\":\"%s\","
+           "\"verdict\":\"indeterminate\",\"reason\":\"sampled infoset growth is unknown\","
+           "\"precision\":\"%s\",\"memory_policy\":\"%s\",\"iterations\":%llu,"
+           "\"host_budget_bytes\":%llu,\"adapter_recorded_bytes\":%zu,"
+           "\"peak_host_bytes\":null,\"infosets\":null,\"slots\":null,"
+           "\"checkpoint_bytes\":null,\"imported_tree\":",
+           identity, pe_precision_name(options->precision),
+           pe_storage_policy_name(options->memory_policy), (unsigned long long)options->iterations,
+           (unsigned long long)options->max_ram_bytes, adapter_bytes);
+    if (tree)
+        printf("{\"nodes\":%d,\"decision_nodes\":%zu,\"action_edges\":%zu}",
+               tree->node_count, decisions, actions);
+    else
+        printf("null");
+    printf(",\"range_combos\":[");
+    for (int p = 0; p < options->players; ++p)
+    {
+        if (p) putchar(',');
+        /* Complete ranges are sampled directly and have no materialized range. */
+        if (ranges[p]) printf("%zu", ranges[p]->count);
+        else printf("null");
+    }
+    printf("],\"probe\":{\"root_draws_completed\":%zu,\"nodes_visited\":%zu,"
+           "\"node_limit\":%u,\"depth_limit\":%u,\"limited\":%s,\"failed\":%s,"
+           "\"observed_infosets\":%zu,\"observed_slots\":%llu,"
+           "\"storage_arrays\":2,\"observed_storage_estimate_bytes\":",
+           probe.roots, probe.visited, PREFLIGHT_NODE_LIMIT, PREFLIGHT_DEPTH_LIMIT,
+           probe.limited ? "true" : "false", probe.failed ? "true" : "false", unique, (unsigned long long)slots);
+    if (estimated) printf("%llu", (unsigned long long)observed_bytes); else printf("null");
+    printf("},");
+    write_report_root(stdout, options, rules, game);
+    printf("\"training_started\":false,\"units\":\"bytes\"}\n");
+    return 3;
 }
 
 int main(int argc, char **argv)
@@ -2473,6 +2624,16 @@ int main(int argc, char **argv)
     config.br_sampling = options.br_sampling;
     config.br_priority = options.br_priority;
     config.seed = options.seed;
+    if (options.preflight_only)
+    {
+        int result = write_sampled_preflight(&options, &rules, game, tree, ranges,
+                                             game_fingerprint);
+        pe_preflop_allin_game_destroy(game);
+        mpf_tree_free(tree);
+        for (int player = 0; player < options.players; ++player)
+            pe_range_free(ranges[player]);
+        return result;
+    }
     deps = pe_solver_deps_default();
     deps.external_game = pe_preflop_allin_external(game);
     /* The stdout sink accepts every level, and the sampled loop emits a DEBUG
