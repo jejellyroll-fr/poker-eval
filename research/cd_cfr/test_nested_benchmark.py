@@ -1,6 +1,7 @@
 import copy
 import importlib.util
 import unittest
+from unittest.mock import patch
 
 from .nested_benchmark_adapter import initial, solve, verify
 from .plo4_nested_boundary import checkpoint
@@ -12,6 +13,16 @@ class NestedBenchmarkTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.game = Game()
+
+    def test_collection_rejects_dirty_source_before_creating_output(self):
+        from .nested_benchmark import collect, source_commit
+        with patch("research.cd_cfr.nested_benchmark.subprocess.check_output", return_value=" M source.py\n"):
+            with self.assertRaisesRegex(ValueError, "clean"):
+                source_commit()
+            with self.assertRaisesRegex(ValueError, "clean"):
+                collect("unused-output-directory", "test CPU")
+        with patch("research.cd_cfr.nested_benchmark.subprocess.check_output", side_effect=["", "abc\n"]):
+            self.assertEqual(source_commit(), "abc")
 
     def test_nested_and_relaxed_certificates(self):
         nested = verify(self.game, solve("nested", self.game))
