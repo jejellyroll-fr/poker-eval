@@ -104,3 +104,33 @@ again under the new exposure restores 4/5 and gives 157/38 BB root value.
 The shifted optimum is checked against an independent dual bound. Zero facing
 mass abstains. This comparison holds upstream policies fixed and does not
 certify a joint equilibrium.
+
+## Portable economics for the weighted fixture
+
+[weighted_economics_v1.json](weighted_economics_v1.json) contains the game
+specification, ordered boards, weighted private ranges, legal actions,
+facing-mass rows and exact rational action values in BB. It also contains
+explicit fixed, per-board and pooled policy witnesses. Rational values are
+strings accepted by Python's `fractions.Fraction`. Policy probabilities
+follow the order in `economics.actions`. Each row is identified by its
+ordered turn/river and OOP hand index in the first range.
+
+The `economics_sha256` hashes the UTF-8 JSON encoding of `economics` with
+sorted keys, compact separators and ASCII escaping. Each optimality proof
+provides a multiplier `lambda` and a bound. For target `t`, action value
+`v`, and fold indicator `f`, the maximum bound is the weighted mean of
+`max_action(v + lambda * (t - f))`. The minimum uses `min_action`.
+Equality with a feasible witness proves optimality for the stated fixed
+opponent and weighted exposure. Per-board proofs use only that board's rows.
+
+```sh
+python3 -m research.conditional_fold_plo4.export_economics \
+  --verify research/conditional_fold_plo4/weighted_economics_v1.json
+python3 -m research.conditional_fold_plo4.export_economics --output /tmp/weighted-economics.json
+python3 -m unittest tests.test_conditional_fold_economics_export
+```
+
+The export is suitable for independent synthetic-economics checks by
+`poker-claims-lab`. It contains no population observations or claims about
+real players. Changed upstream reach requires recomputing the weights and
+certificates.
