@@ -84,6 +84,19 @@ class SafetySelectionTests(unittest.TestCase):
         self.assertTrue(any(g["max_regret_chips"] == "5" and g["max_downside_chips"] == "5"
                             and g["nominal_ev_chips"] == "5" for g in result["generators"]))
 
+    def test_evaluation_rejects_unbound_or_invalid_mixtures(self):
+        for weights in ({}, {"unknown": 1}, {"A": 1, "unknown": 0}, {"A": 2},
+                        {"A": -1, "B": 2}, {"A": float("nan")},
+                        {"A": float("inf")}, {"A": True}, {"A": "1/0"}):
+            with self.subTest(weights=weights), self.assertRaises(ValueError):
+                module.evaluate(self.matrix, self.prior, weights)
+        result = module.evaluate(self.matrix, self.prior, {"A": 0.1, "B": 0.9})
+        self.assertAlmostEqual(float(Fraction(result["nominal_ev_chips"])), 3.0)
+        for reference, adverse in (("missing", ["x"]), ("A", []), ("A", ["missing"]),
+                                   ("A", ["x", "x"]), (None, ["x"]), ("A", None)):
+            with self.subTest(reference=reference, adverse=adverse), self.assertRaises(ValueError):
+                module.evaluate(self.matrix, self.prior, {"A": 1}, reference, adverse)
+
     def test_random_small_cases_dominate_feasible_grid(self):
         rng = random.Random(721)
         for _ in range(60):

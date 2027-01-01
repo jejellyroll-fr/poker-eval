@@ -8,6 +8,8 @@ The API `solve(matrix, prior, constraints)` accepts `max_regret` against the bes
 
 The reported dual multipliers correspond to EV floors. With nominal values n[c], EVs E[c,m], floors f[m] and nonnegative multipliers y[m], the upper bound is z - sum(y[m] f[m]) provided z >= n[c] + sum(y[m] E[c,m]) for every candidate. The verifier checks these inequalities and equality with the primal value.
 
+The comparison API `evaluate` accepts probabilities for known candidates only. Their sum must be one within 1e-12, and rounding within that tolerance is normalized. Downside comparisons require a known reference and a nonempty, unique list of known adverse models.
+
 ## Reproduce
 
 From the repository root:
