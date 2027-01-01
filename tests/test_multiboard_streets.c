@@ -1,0 +1,225 @@
+#include <poker_eval/solver/pe_multiboard_cards.h>
+#include <poker_eval/solver/pe_external_best_response.h>
+#include <poker_eval/solver/pe_storage.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed %d: %s\n", __LINE__, #x); return 1; } } while (0)
+typedef struct {
+    pe_mb_cards_t cards;
+    uint64_t high[PE_MB_SETTLE_BOARDS][PE_MB_MULTI_MAX_PLAYERS];
+    uint64_t low[PE_MB_SETTLE_BOARDS][PE_MB_MULTI_MAX_PLAYERS];
+    uint32_t qualified[PE_MB_SETTLE_BOARDS];
+} card_case_t;
+#include "multiboard_cards_fixture.h"
+
+/* Independent layered settlement with a fixed strength order 0 > 1 > 2. */
+static int settle(size_t deal, const int64_t *c, uint32_t folded, double *awards, void *u)
+{
+    int64_t previous = 0;
+    (void)deal; (void)u;
+    for (int p = 0; p < 3; ++p) awards[p] = 0;
+    for (;;) {
+        int64_t level = INT64_MAX;
+        int count = 0, winner = -1;
+        for (int p = 0; p < 3; ++p) if (c[p] > previous && c[p] < level) level = c[p];
+        if (level == INT64_MAX) return 0;
+        for (int p = 0; p < 3; ++p) if (c[p] >= level) {
+            ++count;
+            if (!(folded & (1u << p)) && winner < 0) winner = p;
+        }
+        if (winner < 0) return -1;
+        awards[winner] += (double)((level - previous) * count);
+        previous = level;
+    }
+}
+
+static double policy(int p, uint8_t t, uint64_t h, int street,
+                     const uint8_t visible[4], void *user)
+{
+    int *bad = user;
+    (void)p; (void)t; (void)h;
+    if (street < 0 || street > 2 ||
+        (street == 0 && (visible[0] != 255 || visible[1] != 255)) ||
+        (street < 2 && (visible[2] != 255 || visible[3] != 255))) *bad = 1;
+    return street ? (visible[0] == 1 ? 0.25 : 0.75) : 0.5;
+}
+
+static const void *checks(const pe_external_game_t *g, const void *s, int n)
+{
+    while (n--) s = g->apply_action(s, 0, g->user);
+    return s;
+}
+
+/* With one deterministic deal all information sets have perfect information.
+   Independently maximize the updating player's actions and average opponents. */
+static double brute(const pe_external_game_t *g, const void *s, int player)
+{
+    if (g->is_terminal(s, g->user)) return g->terminal_value(s, player, g->user);
+    int actor = g->acting_player(s, g->user);
+    int count = g->action_count(s, g->user);
+    double result = actor == player ? -INFINITY : 0;
+    for (int a = 0; a < count; ++a) {
+        double v = brute(g, g->apply_action(s, (uint16_t)a, g->user), player);
+        if (actor == player) { if (v > result) result = v; }
+        else result += v / count;
+    }
+    return result;
+}
+
+/* Independent belief-tree recursion over the three supplied deals. At a
+   responding player's node, group histories by the visible information key
+   before maximizing. Opponent probabilities update the deal weights. */
+static double belief_br(const pe_external_game_t *g, const void **states,
+                        const double *weights, int n, int player)
+{
+    if (g->is_terminal(states[0],g->user)) {
+        double v=0;
+        for (int i=0;i<n;++i) v+=weights[i]*g->terminal_value(states[i],player,g->user);
+        return v;
+    }
+    int actor=g->acting_player(states[0],g->user);
+    int count=g->action_count(states[0],g->user);
+    double total=0;
+    if (actor == player) {
+        int used[3]={0};
+        for (int i=0;i<n;++i) if (!used[i]) {
+            uint64_t key=g->infoset_key(states[i],g->user);
+            const void *group[3]; double mass[3]; int size=0;
+            for (int j=i;j<n;++j) if (!used[j] && g->infoset_key(states[j],g->user)==key) {
+                used[j]=1; group[size]=states[j]; mass[size++]=weights[j];
+            }
+            double best=-INFINITY;
+            for (int a=0;a<count;++a) {
+                const void *child[3];
+                for (int j=0;j<size;++j) child[j]=g->apply_action(group[j],(uint16_t)a,g->user);
+                double v=belief_br(g,child,mass,size,player);
+                if (v>best) best=v;
+            }
+            total+=best;
+        }
+    } else for (int a=0;a<count;++a) {
+        const void *child[3]; double mass[3];
+        for (int i=0;i<n;++i) {
+            uint64_t key=g->infoset_key(states[i],g->user);
+            child[i]=g->apply_action(states[i],(uint16_t)a,g->user);
+            mass[i]=weights[i]*g->action_probability(states[i],key,(uint16_t)a,g->user);
+        }
+        total+=belief_br(g,child,mass,n,player);
+    }
+    return total;
+}
+
+int main(void)
+{
+    pe_mb_multi_rules_t rules = {3, 0, 10, {60,60,35}, 0, PE_MB_MULTI_NL};
+    pe_mb_multi_deal_t deals[3] = {{{0,0,0},1}, {{0,0,1},1}, {{0,0,0},1}};
+    pe_mb_multi_runout_t runouts[3] = {{{1,2},{3,4}}, {{1,2},{5,6}}, {{7,8},{9,10}}};
+    int bad = 0;
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_streets(&rules, deals, runouts, 3,
+                                                            settle, NULL, policy, &bad);
+    CHECK(ctx && !bad);
+    const pe_external_game_t *g = pe_mb_multi_game(ctx);
+    const void *s[3];
+    for (int i = 0; i < 3; ++i) s[i] = g->apply_chance(g->root, i, g->user);
+    CHECK(g->infoset_key(s[0],g->user) == g->infoset_key(s[1],g->user));
+    CHECK(g->infoset_key(s[0],g->user) == g->infoset_key(s[2],g->user));
+    for (int i = 0; i < 3; ++i) {
+        s[i] = checks(g, s[i], 3);
+        CHECK(g->street_of(s[i],g->user) == 2);
+    }
+    CHECK(g->infoset_key(s[0],g->user) == g->infoset_key(s[1],g->user));
+    CHECK(g->infoset_key(s[0],g->user) != g->infoset_key(s[2],g->user));
+    CHECK(fabs(g->action_probability(s[0],g->infoset_key(s[0],g->user),1,g->user)-0.25)<1e-10);
+    CHECK(fabs(g->action_probability(s[2],g->infoset_key(s[2],g->user),1,g->user)-0.75)<1e-10);
+    for (int i = 0; i < 3; ++i) {
+        s[i] = checks(g, s[i], 3);
+        CHECK(g->street_of(s[i],g->user) == 3);
+    }
+    CHECK(g->infoset_key(s[0],g->user) != g->infoset_key(s[1],g->user));
+    const void *end = checks(g, s[0], 3);
+    CHECK(g->is_terminal(end,g->user));
+    CHECK(fabs(g->terminal_value(end,0,g->user)-20) < 1e-10);
+    CHECK(fabs(g->terminal_value(end,1,g->user)+10) < 1e-10);
+    {
+        const void *short_call=checks(g,g->apply_chance(g->root,0,g->user),3);
+        short_call=g->apply_action(short_call,1,g->user); /* Seat 1 jams. */
+        short_call=g->apply_action(short_call,1,g->user); /* Seat 2 calls short. */
+        short_call=g->apply_action(short_call,0,g->user); /* Seat 0 folds. */
+        CHECK(g->is_terminal(short_call,g->user));
+        CHECK(fabs(g->terminal_value(short_call,0,g->user)+10)<1e-10);
+        CHECK(fabs(g->terminal_value(short_call,1,g->user)-45)<1e-10);
+        CHECK(fabs(g->terminal_value(short_call,2,g->user)+35)<1e-10);
+    }
+    {
+        const void *roots[3]; double weights[3]={1.0/3,1.0/3,1.0/3};
+        pe_external_br_config_t config=pe_external_br_config_default();
+        config.max_br_nodes=1000000;
+        for (int i=0;i<3;++i) roots[i]=g->apply_chance(g->root,i,g->user);
+        for (int p=0;p<3;++p) {
+            pe_external_br_result_t result;
+            CHECK(pe_external_best_response_exact(g,(uint8_t)p,&config,&result)==PE_BR_OK);
+            CHECK(fabs(result.br_value-belief_br(g,roots,weights,3,p))<1e-8);
+        }
+        pe_storage_t *storage=pe_storage_create(256);
+        pe_external_sampling_ctx_t traversal;
+        pe_update_batch_t batch={0};
+        CHECK(storage);
+        CHECK(pe_external_sampling_ctx_init(&traversal,g,pe_storage_ram_ops(),storage,0,123)==0);
+        CHECK(pe_external_sampling_run(&traversal,&batch)==0 && batch.count>0);
+        CHECK(traversal.visits_by_street[1]>0);
+        pe_update_batch_destroy(&batch);
+        pe_external_sampling_ctx_destroy(&traversal);
+        pe_storage_destroy(storage);
+    }
+    pe_mb_multi_destroy(ctx);
+
+    ctx = pe_mb_multi_create_streets(&rules, deals, runouts, 1, settle, NULL, NULL, NULL);
+    CHECK(ctx); g = pe_mb_multi_game(ctx);
+    const void *root = g->apply_chance(g->root,0,g->user);
+    pe_external_br_config_t config = pe_external_br_config_default();
+    config.max_br_nodes = 1000000;
+    for (int p = 0; p < 3; ++p) {
+        pe_external_br_result_t result;
+        CHECK(pe_external_best_response_exact(g,(uint8_t)p,&config,&result) == PE_BR_OK);
+        CHECK(fabs(result.br_value - brute(g,root,p)) < 1e-8);
+    }
+    pe_mb_multi_destroy(ctx);
+    runouts[0].river[0] = runouts[0].turn[0];
+    CHECK(!pe_mb_multi_create_streets(&rules,deals,runouts,1,settle,NULL,NULL,NULL));
+    CHECK(!pe_mb_multi_create_streets(&rules,deals,NULL,1,settle,NULL,NULL,NULL));
+    {
+        pe_mb_cards_t cards = {PE_MB_CARDS_NLHE,3,2,0,
+            {{51,25},{50,24},{47,21}}, {{26,14,2,45,33},{37,11,41,32,20}}, {0}};
+        uint32_t weight = 1;
+        pe_mb_multi_context_t *street = pe_mb_multi_create_street_cards(&rules,&cards,&weight,1,NULL,NULL,NULL);
+        pe_mb_multi_context_t *flop = pe_mb_multi_create_cards(&rules,&cards,&weight,1,NULL,NULL,NULL);
+        CHECK(street && flop);
+        const pe_external_game_t *a = pe_mb_multi_game(street), *b = pe_mb_multi_game(flop);
+        const void *sa = checks(a,a->apply_chance(a->root,0,a->user),9);
+        const void *sb = checks(b,b->apply_chance(b->root,0,b->user),3);
+        CHECK(a->is_terminal(sa,a->user) && b->is_terminal(sb,b->user));
+        for (int p=0;p<3;++p)
+            CHECK(fabs(a->terminal_value(sa,p,a->user)-b->terminal_value(sb,p,b->user))<1e-10);
+        pe_mb_multi_destroy(street); pe_mb_multi_destroy(flop);
+        cards.board_cards[1][4] = cards.private_cards[0][0];
+        CHECK(!pe_mb_multi_create_street_cards(&rules,&cards,&weight,1,NULL,NULL,NULL));
+    }
+    {
+        pe_mb_multi_rules_t six={6,0,10,{1000,1000,1000,1000,1000,1000},0,PE_MB_MULTI_PL};
+        uint32_t weight=1;
+        pe_mb_multi_context_t *street=pe_mb_multi_create_street_cards(&six,&card_cases[3].cards,
+                                                                     &weight,1,NULL,NULL,NULL);
+        CHECK(street);
+        const pe_external_game_t *a=pe_mb_multi_game(street);
+        const void *state=checks(a,a->apply_chance(a->root,0,a->user),18);
+        CHECK(a->is_terminal(state,a->user));
+        double sum=0;
+        for (int p=0;p<6;++p) sum+=a->terminal_value(state,p,a->user);
+        CHECK(fabs(sum)<1e-10);
+        pe_mb_multi_destroy(street);
+    }
+    puts("Multi-board multi-street information sets and exact BR passed");
+    return 0;
+}

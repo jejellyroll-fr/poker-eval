@@ -5,17 +5,21 @@
 #include "../domain/finite_double.h"
 
 #define MAX_NODES PE_MB_MULTI_MAX_NODES
+#define STREET_MAX_NODES PE_MB_MULTI_STREET_MAX_NODES
+#define STREET_MAX_BYTES PE_MB_MULTI_STREET_MAX_BYTES
 #define MAX_CHIPS INT64_C(1000000000000)
 typedef struct {
     int64_t contribution[PE_MB_MULTI_MAX_PLAYERS], target;
+    int64_t base[PE_MB_MULTI_MAX_PLAYERS];
     unsigned folded, pending;
-    int last;
+    int last, street;
     uint64_t history;
 } betting_t;
 typedef struct {
-    int actor, actions, child[2];
+    int actor, actions, child[2], street;
     uint64_t history;
     double probability[PE_MB_MULTI_MAX_TYPES];
+    double *street_probability;
     double *values;
 } node_t;
 typedef struct { uint16_t deal, node; } cursor_t;
@@ -27,6 +31,12 @@ struct pe_mb_multi_context {
     uint32_t outcome_count;
     uint16_t outcomes[PE_MB_MULTI_MAX_WEIGHT];
     int nodes, tree_capacity, terminals;
+    int streets;
+    size_t allocated;
+    pe_mb_multi_runout_t runouts[PE_MB_MULTI_EXT_MAX_DEALS];
+    uint8_t observation[PE_MB_MULTI_EXT_MAX_DEALS][3];
+    pe_mb_multi_street_policy_fn street_policy;
+    void *street_policy_user;
     node_t *tree;
     cursor_t root, *cursors;
 };
@@ -51,10 +61,35 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
                  pe_mb_multi_policy_fn policy, void *policy_user)
 {
     int n = ctx->rules.players;
-    if (ctx->nodes >= MAX_NODES) return -1;
+    if (ctx->streets && (!state.pending || n - bits(state.folded) == 1)) {
+        /* Refund unmatched street chips before advancing or settling. */
+        int64_t largest = 0, second = 0;
+        int leader = -1;
+        for (int p = 0; p < n; ++p) {
+            int64_t paid = state.contribution[p] - state.base[p];
+            if (paid > largest) { second = largest; largest = paid; leader = p; }
+            else if (paid > second) second = paid;
+        }
+        if (leader >= 0) state.contribution[leader] -= largest - second;
+        unsigned active = 0;
+        for (int p = 0; p < n; ++p)
+            if (!(state.folded & (1u << p)) && state.contribution[p] < ctx->rules.stacks[p])
+                active |= 1u << p;
+        if (n - bits(state.folded) > 1 && bits(active) >= 2 && state.street < 2) {
+            ++state.street;
+            state.pending = active;
+            state.last = ctx->rules.button;
+            state.target = 0;
+            memcpy(state.base, state.contribution, sizeof(state.base));
+        } else state.pending = 0;
+    }
+    int max_nodes = ctx->streets ? STREET_MAX_NODES : MAX_NODES;
+    if (ctx->nodes >= max_nodes) return -1;
     if (ctx->nodes == ctx->tree_capacity) {
         int capacity=ctx->tree_capacity ? ctx->tree_capacity*2 : 1;
-        if (capacity>MAX_NODES) capacity=MAX_NODES;
+        if (capacity>max_nodes) capacity=max_nodes;
+        if (ctx->streets && ctx->allocated + (size_t)capacity*sizeof(*ctx->tree) > STREET_MAX_BYTES)
+            return -1;
         node_t *tree=realloc(ctx->tree,(size_t)capacity*sizeof(*tree));
         if (!tree) return -1;
         memset(tree+ctx->tree_capacity,0,(size_t)(capacity-ctx->tree_capacity)*sizeof(*tree));
@@ -63,11 +98,16 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
     int index = ctx->nodes++;
     node_t *node = &ctx->tree[index];
     node->history = state.history;
+    node->street = state.street;
     node->actor = -1;
     if (!state.pending || n - bits(state.folded) == 1) {
         int64_t pot = 0;
+        size_t bytes = ctx->count*(size_t)n*sizeof(*node->values);
+        if (ctx->streets && ctx->allocated + bytes + (size_t)ctx->tree_capacity*sizeof(*ctx->tree) > STREET_MAX_BYTES)
+            return -1;
         node->values=calloc(ctx->count*(size_t)n,sizeof(*node->values));
         if (!node->values) return -1;
+        ctx->allocated += bytes;
         ++ctx->terminals;
         for (int p = 0; p < n; ++p) pot += state.contribution[p];
         for (size_t d = 0; d < ctx->count; ++d) {
@@ -94,7 +134,30 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
         (ctx->rules.limit == PE_MB_MULTI_FL && remaining > ctx->rules.fixed_raise)))
         node->actions = 1;
     for (int t = 0; t < PE_MB_MULTI_MAX_TYPES; ++t) node->probability[t] = -1;
-    if (node->actions == 2) for (size_t d = 0; d < ctx->count; ++d) {
+    if (node->actions == 2 && ctx->streets && ctx->street_policy) {
+        size_t bytes = ctx->count * sizeof(double);
+        if (ctx->allocated + bytes + (size_t)ctx->tree_capacity*sizeof(*ctx->tree) > STREET_MAX_BYTES)
+            return -1;
+        node->street_probability = malloc(bytes);
+        if (!node->street_probability) return -1;
+        ctx->allocated += bytes;
+        for (size_t d = 0; d < ctx->count; ++d) {
+            size_t prior = 0;
+            for (; prior < d; ++prior)
+                if (ctx->observation[prior][state.street] == ctx->observation[d][state.street] &&
+                    ctx->deals[prior].type[actor] == ctx->deals[d].type[actor]) break;
+            if (prior < d) node->street_probability[d] = node->street_probability[prior];
+            else {
+                uint8_t visible[4] = {255,255,255,255};
+                if (state.street >= 1) memcpy(visible, ctx->runouts[d].turn, 2);
+                if (state.street >= 2) memcpy(visible+2, ctx->runouts[d].river, 2);
+                double p = ctx->street_policy(actor, ctx->deals[d].type[actor], state.history,
+                                               state.street, visible, ctx->street_policy_user);
+                if (!pe_finite_double(p) || p < 0 || p > 1) return -1;
+                node->street_probability[d] = p;
+            }
+        }
+    } else if (node->actions == 2) for (size_t d = 0; d < ctx->count; ++d) {
         uint8_t t = ctx->deals[d].type[actor];
         if (node->probability[t] < 0) {
             double p = policy ? policy(actor, t, state.history, policy_user) : 0.5;
@@ -111,7 +174,8 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
         if (state.target) {
             if (!a) next.folded |= 1u << actor;
             else {
-                int64_t owed = state.target - (state.contribution[actor] - ctx->rules.ante);
+                int64_t owed = state.target - (state.contribution[actor] -
+                    (ctx->streets ? state.base[actor] : ctx->rules.ante));
                 next.contribution[actor] += owed < remaining ? owed : remaining;
             }
         } else if (a) {
@@ -121,7 +185,7 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
             for (int p = 0; p < n; ++p)
                 if (p != actor && !(next.folded & (1u << p)) &&
                     next.contribution[p] < ctx->rules.stacks[p] &&
-                    next.contribution[p] - ctx->rules.ante < next.target)
+                    next.contribution[p] - (ctx->streets ? next.base[p] : ctx->rules.ante) < next.target)
                     next.pending |= 1u << p;
         }
         int child = build(ctx, next, settle, settle_user, policy, policy_user);
@@ -152,6 +216,12 @@ static uint64_t infoset(const void *s, void *u)
     pe_mb_multi_context_t *c = u;
     const cursor_t *v = s;
     int p = actor(s, u);
+    if (p >= 0 && c->streets) {
+        int street = c->tree[v->node].street;
+        return ((uint64_t)(v->node + 1) << 16) |
+            ((uint64_t)c->observation[v->deal][street] << 8) |
+            ((uint64_t)p << 4) | c->deals[v->deal].type[p];
+    }
     return p < 0 ? 0 : (c->tree[v->node].history << 8) | ((uint64_t)p << 4) | c->deals[v->deal].type[p];
 }
 static const void *apply(const void *s, uint16_t a, void *u)
@@ -169,7 +239,9 @@ static double probability(const void *s, uint64_t key, uint16_t a, void *u)
     (void)key;
     if (p < 0 || a >= actions(s, u)) return 0;
     if (actions(s, u) == 1) return 1;
-    double q = c->tree[v->node].probability[c->deals[v->deal].type[p]];
+    double q = c->tree[v->node].street_probability
+        ? c->tree[v->node].street_probability[v->deal]
+        : c->tree[v->node].probability[c->deals[v->deal].type[p]];
     return a ? q : 1 - q;
 }
 static double value(const void *s, int p, void *u)
@@ -203,12 +275,20 @@ static size_t footprint(void *u)
     const pe_mb_multi_context_t *c=u;
     return sizeof(*c)+(size_t)c->tree_capacity*sizeof(*c->tree)
         +c->count*(size_t)c->nodes*sizeof(*c->cursors)
-        +c->count*(size_t)c->terminals*c->rules.players*sizeof(double);
+        +c->allocated;
 }
 
-pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
+static int8_t street_of(const void *s, void *u)
+{
+    pe_mb_multi_context_t *c = u;
+    return s == &c->root ? -1 : (int8_t)(1 + c->tree[((const cursor_t *)s)->node].street);
+}
+
+static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
-    void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user)
+    void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user,
+    const pe_mb_multi_runout_t *runouts, pe_mb_multi_street_policy_fn street_policy,
+    void *street_user)
 {
     if (!r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         r->players < 3 || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
@@ -232,11 +312,39 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     c->rules = *r; c->count = count; c->outcome_count = total;
-    for (size_t d = 0; d < count; ++d)
+    c->streets = runouts != NULL;
+    c->street_policy = street_policy;
+    c->street_policy_user = street_user;
+    for (size_t d = 0; d < count; ++d) {
         c->deals[d] = deals[d];
+        if (runouts) {
+            c->runouts[d] = runouts[d];
+            for (int k = 0; k < 4; ++k) {
+                unsigned card = k < 2 ? runouts[d].turn[k] : runouts[d].river[k-2];
+                /* Check uniqueness within the public runout. The caller
+                   validates it against private cards and the fixed flop. */
+                if (card >= 52) { pe_mb_multi_destroy(c); return NULL; }
+                for (int j = 0; j < k; ++j) {
+                    unsigned previous = j < 2 ? runouts[d].turn[j] : runouts[d].river[j-2];
+                    if (card == previous) { pe_mb_multi_destroy(c); return NULL; }
+                }
+            }
+            for (int street = 1; street <= 2; ++street) {
+                size_t first = 0;
+                for (; first < d; ++first)
+                    if (!memcmp(runouts[first].turn, runouts[d].turn, 2) &&
+                        (street == 1 || !memcmp(runouts[first].river, runouts[d].river, 2))) break;
+                c->observation[d][street] = (uint8_t)first;
+            }
+        }
+    }
+    if (c->streets) memcpy(initial.base, initial.contribution, sizeof(initial.base));
     if (build(c, initial, settle, settle_user, policy, policy_user) != 0) {
         pe_mb_multi_destroy(c); return NULL;
     }
+    size_t cursor_bytes = count*(size_t)c->nodes*sizeof(*c->cursors);
+    if (c->streets && sizeof(*c) + c->allocated + (size_t)c->tree_capacity*sizeof(*c->tree)
+        + cursor_bytes > STREET_MAX_BYTES) { pe_mb_multi_destroy(c); return NULL; }
     c->cursors=calloc(count*(size_t)c->nodes,sizeof(*c->cursors));
     if (!c->cursors) { pe_mb_multi_destroy(c); return NULL; }
     uint32_t k = 0;
@@ -254,13 +362,33 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     c->game.sample_chance_with_user = sample; c->game.apply_chance = chance_child;
     c->game.chance_outcome_count = chance_count;
     c->game.footprint_bytes = footprint;
+    if (c->streets) c->game.street_of = street_of;
     return c;
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
+    const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
+    void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    return create(r, deals, count, settle, settle_user, policy, policy_user, NULL, NULL, NULL);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets(const pe_mb_multi_rules_t *r,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_runout_t *runouts,
+    size_t count, pe_mb_multi_settle_fn settle, void *settle_user,
+    pe_mb_multi_street_policy_fn policy, void *policy_user)
+{
+    if (!runouts) return NULL;
+    return create(r, deals, count, settle, settle_user, NULL, NULL, runouts, policy, policy_user);
 }
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
 void pe_mb_multi_destroy(pe_mb_multi_context_t *c)
 {
     if (c) {
-        for (int i=0;i<c->nodes;++i) free(c->tree[i].values);
+        for (int i=0;i<c->nodes;++i) {
+            free(c->tree[i].values);
+            free(c->tree[i].street_probability);
+        }
         free(c->tree); free(c->cursors); free(c);
     }
 }
@@ -293,6 +421,24 @@ static int settle_ranked(size_t deal, const int64_t *contributions, uint32_t fol
     if (pe_mb_settle(&input, &result)) return -1;
     for (int p = 0; p < input.players; ++p) awards[p] = (double)result.awards[p];
     return 0;
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_runout_t *runouts,
+    const pe_mb_multi_ranks_t *ranks, size_t count, int hilo,
+    pe_mb_multi_street_policy_fn policy, void *policy_user)
+{
+    if (!rules || !deals || !runouts || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
+        rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
+        (hilo != 0 && hilo != 1)) return NULL;
+    uint32_t seats = (1u << rules->players) - 1u;
+    for (size_t d = 0; d < count; ++d)
+        for (int b = 0; b < 2; ++b)
+            if ((ranks[d].low_qualified[b] & ~seats) || (!hilo && ranks[d].low_qualified[b]))
+                return NULL;
+    ranked_settlement_t settlement = {rules, ranks, 2, hilo};
+    return pe_mb_multi_create_streets(rules, deals, runouts, count, settle_ranked,
+                                       &settlement, policy, policy_user);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_ranked(const pe_mb_multi_rules_t *rules,

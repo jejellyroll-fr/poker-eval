@@ -32,6 +32,14 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user);
 
+/* Three-street version for two boards. Complete joint deals are validated
+   against all private, public and dead cards. Flops are fixed across deals;
+   turn and river order is preserved. Optional derived output is written
+   only on success. */
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy, void *policy_user);
+
 typedef struct {
     pe_mb_cards_t cards;
     uint32_t weight;
