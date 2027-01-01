@@ -138,6 +138,8 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
     regrets = [np.zeros((2, n)) for _ in range(4)]
     averages = [np.zeros((2, n)) for _ in range(4)]
     records, solve_seconds, verify_seconds = [], 0., 0.
+    initial_matvecs = getattr(j, "matvec_count", None)
+    verification_matvecs = 0
     for t in range(1, max(checkpoints)+1):
         start = time.perf_counter()
         x, y, z, w = [policy(r) for r in regrets]
@@ -163,6 +165,7 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
         solve_seconds += time.perf_counter()-start
         if t in checkpoints:
             start = time.perf_counter()
+            before = getattr(j, "matvec_count", None)
             avg = [np.divide(a[0], a.sum(axis=0), out=np.full(n, .5),
                              where=a.sum(axis=0)>0) for a in averages]
             q = quality(j, m, avg)
@@ -170,19 +173,28 @@ def solve(j, m, method, checkpoints=CHECKPOINTS):
             records.append({"iteration": t, "solve_seconds": solve_seconds,
                             "verification_seconds": verify_seconds,
                             "dense_matvecs": 12*t + 11*(len(records)+1), **q})
+            if initial_matvecs is not None:
+                verification_matvecs += j.matvec_count - before
+                records[-1].update(
+                    terminal_matvecs_during_solve=j.matvec_count - initial_matvecs - verification_matvecs,
+                    terminal_matvecs_during_verification=verification_matvecs)
     targets = {}
     for target in TARGETS:
         hit = next((r for r in records if r["exploitability_bb"] <= 10*target), None)
         targets[str(target)] = None if hit is None else {
             "iteration": hit["iteration"], "solve_seconds": hit["solve_seconds"],
             "verification_seconds": hit["verification_seconds"]}
-    return {"checkpoints": records, "targets_pot_fraction": targets,
+    result = {"checkpoints": records, "targets_pot_fraction": targets,
             "stopping_reason": "fixed_horizon", "precision": "float64",
             "infosets": 4*n, "iterations": max(checkpoints),
             "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
                               "averages": sum(a.nbytes for a in averages),
                               "regrets": sum(r.nbytes for r in regrets)},
             "terminal_evaluations_during_solve": 0}
+    if initial_matvecs is not None:
+        result.update(terminal_matvecs_during_solve=records[-1]["terminal_matvecs_during_solve"],
+                      terminal_matvecs_during_verification=verification_matvecs)
+    return result
 
 
 def summarize(runs):

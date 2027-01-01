@@ -31,11 +31,16 @@ class Terminal:
     def __len__(self):
         return len(self.owner.hands[0])
 
+    @property
+    def matvec_count(self):
+        return self.owner.matvec_count
+
     def __matmul__(self, vector):
         vector = np.asarray(vector, dtype=np.float64)
         n = len(self)
         if vector.shape != (n,):
             raise ValueError("terminal operator requires one vector per seat")
+        self.owner.matvec_count += 1
         result = np.zeros(n, dtype=np.float64)
         for start, stop, joint, signs in self.owner.blocks(self.showdown):
             block = joint if signs is None else joint * (5 * signs)
@@ -52,6 +57,7 @@ class BlockTerminals:
                 len(s["weights"]) < count for s in data["seats"]):
             raise ValueError("invalid terminal dimensions")
         self.block_rows = min(block_rows, count)
+        self.matvec_count = 0
         self.hands = [np.asarray(s["masks"][:count], dtype=np.uint64) for s in data["seats"]]
         self.weights = [np.asarray(s["weights"][:count], dtype=np.float64) for s in data["seats"]]
         if len(self.hands) != 2 or any(not np.all(np.isfinite(w) & (w >= 0)) for w in self.weights):
@@ -104,11 +110,11 @@ def _worker(pipe, library, data, count, method, checkpoints, repeats, block_rows
                  else hs.solve(j, m, method, checkpoints)) for _ in range(repeats)]
         for run in runs:
             if method == "cfr+":
-                run["terminal_matvecs_during_solve"] = 12 * run["iterations"]
+                run.pop("dense_matvecs_during_solve", None)
                 for point in run["checkpoints"]:
-                    point["terminal_matvecs"] = point.pop("dense_matvecs")
+                    point.pop("dense_matvecs", None)
             else:
-                run["terminal_matvecs_during_solve"] = run.pop("dense_matvecs_during_solve")
+                run.pop("dense_matvecs_during_solve", None)
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         pipe.send((True, {"setup_seconds": setup, "legal_pairs": owner.legal_pairs,
                           "unnormalized_mass": owner.mass, "runs": runs,
@@ -189,7 +195,8 @@ def main():
               "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
-              "horizon": hs.HORIZON, "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+              "schedule_horizons": {m: hs.HORIZON if m.startswith("hs-") else None for m in args.methods},
+              "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
               "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
               "game": {"pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,
                        "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",

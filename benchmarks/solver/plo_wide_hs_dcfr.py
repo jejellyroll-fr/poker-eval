@@ -68,6 +68,8 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
     regrets = [np.zeros((2, n)) for _ in range(4)]
     averages = [np.zeros((2, n)) for _ in range(4)]
     records, solve_seconds, verify_seconds = [], 0., 0.
+    initial_matvecs = getattr(j, "matvec_count", None)
+    verification_matvecs = 0
     for t in range(1, max(checkpoints) + 1):
         start = time.perf_counter()
         alpha, beta, gamma = parameters(method, t, horizon)
@@ -90,6 +92,7 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
         solve_seconds += time.perf_counter()-start
         if t in checkpoints:
             start = time.perf_counter()
+            before = getattr(j, "matvec_count", None)
             avg = [np.divide(a[0], a.sum(axis=0), out=np.full(n, .5),
                              where=a.sum(axis=0)>0) for a in averages]
             q = wide.quality(j, m, avg)
@@ -97,12 +100,17 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
             records.append({"iteration": t, "parameters": [alpha, beta, gamma],
                             "solve_seconds": solve_seconds,
                             "verification_seconds": verify_seconds, **q})
+            if initial_matvecs is not None:
+                verification_matvecs += j.matvec_count - before
+                records[-1].update(
+                    terminal_matvecs_during_solve=j.matvec_count - initial_matvecs - verification_matvecs,
+                    terminal_matvecs_during_verification=verification_matvecs)
     hits = {}
     for target in wide.TARGETS:
         hit = next((r for r in records if r["exploitability_bb"] <= 10*target), None)
         hits[str(target)] = ({k: hit[k] for k in ("iteration", "solve_seconds",
                                                   "verification_seconds")} if hit else None)
-    return {"checkpoints": records, "targets_pot_fraction": hits,
+    result = {"checkpoints": records, "targets_pot_fraction": hits,
             "stopping_reason": "fixed_horizon", "iterations": max(checkpoints),
             "precision": "float64", "infosets": 4*n,
             "terminal_evaluations_during_solve": 0,
@@ -110,6 +118,10 @@ def solve(j, m, method, checkpoints, horizon=HORIZON):
             "storage_bytes": {"joint": j.nbytes, "showdown": m.nbytes,
                               "averages": sum(a.nbytes for a in averages),
                               "regrets": sum(r.nbytes for r in regrets)}}
+    if initial_matvecs is not None:
+        result.update(terminal_matvecs_during_solve=records[-1]["terminal_matvecs_during_solve"],
+                      terminal_matvecs_during_verification=verification_matvecs)
+    return result
 
 
 def worker(pipe, library, data, n, method, checkpoints, repeats):

@@ -54,17 +54,19 @@ or alongside the DCFR schedules. Compare only identical fixture digests,
 checkpoints and game settings. CFR+ uses regret clipping and linear average
 weights. The dense and tiled implementations are checked on small games.
 
-The CFR+ target study reached 0.01% of the pot at the 2,048 checkpoint in
-all six 512-combo cases. The fixture digest and checkpoints match the
-schedule study. The reports were collected separately with one timing
-repetition per case, so their wall times are exploratory.
+The matched three-repetition study compares CFR+, fixed DCFR, HS-DCFR-15
+and HS-DCFR-30 on the same fixtures and checkpoints. CFR+ reached 0.01% of
+the pot at checkpoint 2,048 in all six cases. HS-DCFR-30 reached it at
+8,192 in all six. The report includes per-run timings and their summaries.
+The tiled operators count actual matrix-vector calls separately for solving
+and verification. Only scheduled methods have a schedule horizon.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
   --rank-library /tmp/plo-wide-rank.so \
-  --output /tmp/plo-tiled-cfr-plus.json --fixtures /tmp/plo-tiled-cfr-plus.json.gz \
-  --sizes 512 --widths 5 6 --methods cfr+ \
-  --checkpoints 8 32 128 512 2048 8192 --repeats 1 --max-pair-visits 30000000000
+  --output /tmp/plo-tiled-matched.json --fixtures /tmp/plo-tiled-matched.json.gz \
+  --sizes 512 --widths 5 6 --methods cfr+ dcfr hs-dcfr-15 hs-dcfr-30 \
+  --checkpoints 8 32 128 512 2048 8192 --repeats 3 --max-pair-visits 30000000000
 ```
 
 Build the rank adapter as described in
