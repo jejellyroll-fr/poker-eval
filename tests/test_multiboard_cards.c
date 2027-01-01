@@ -101,6 +101,32 @@ static int check_scheduled_game(void)
     CHECK(!pe_mb_multi_create_scheduled(&rules, &flops, deck, 18, schedule, 4, 120,
         deals, derived, &count, &ordered, NULL, NULL));
     CHECK(count == 99 && ordered == 99 && !memcmp(saved, deals, sizeof(saved)));
+    {
+        uint8_t full_deck[52];
+        pe_mb_scheduled_deal_t repeat[PE_MB_MULTI_MAX_DEALS] = {0};
+        size_t repeat_count=0;
+        uint32_t weight_sum=0;
+        for (int i=0;i<52;++i) full_deck[i]=(uint8_t)i;
+        ctx=pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,8,123,
+                                      deals,derived,&count,NULL,NULL);
+        CHECK(ctx && count>0 && count<=8);
+        for (size_t d=0;d<count;++d) {
+            pe_mb_multi_ranks_t ranks;
+            weight_sum+=deals[d].weight;
+            CHECK(!pe_mb_multi_rank_cards(&deals[d].cards,&ranks));
+        }
+        CHECK(weight_sum==8);
+        pe_mb_multi_destroy(ctx);
+        ctx=pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,8,123,
+                                      repeat,NULL,&repeat_count,NULL,NULL);
+        CHECK(ctx && repeat_count==count);
+        CHECK(!memcmp(deals,repeat,count*sizeof(*deals)));
+        pe_mb_multi_destroy(ctx);
+        memcpy(saved,deals,sizeof(saved)); count=99;
+        CHECK(!pe_mb_multi_create_sampled(&rules,&flops,full_deck,52,schedule,4,9,123,
+                                         deals,derived,&count,NULL,NULL));
+        CHECK(count==99 && !memcmp(saved,deals,sizeof(saved)));
+    }
     return 0;
 }
 

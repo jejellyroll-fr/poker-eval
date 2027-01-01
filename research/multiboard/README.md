@@ -248,3 +248,25 @@ or observations between the turn and river.
 The `test_multiboard_cards` test compares scheduled payoffs against an
 independent enumeration of those six assignments, checks grouped and
 interleaved schedules, and checks budget and invalid-schedule rejection.
+
+## Seeded joint sampling
+
+For decks too large to enumerate, `pe_mb_joint_sample_scheduled` samples
+uniformly from the remaining shared deck without replacement within a deal
+and with replacement between deals. The seed, deck order and schedule
+determine the stream. SplitMix64 and rejection of biased bounded integers
+make the stream reproducible across platforms. The visitor sees complete
+joint boards, including all blockers. Invalid inputs never invoke it.
+
+`pe_mb_multi_create_sampled` feeds the same draws into the bounded flop game.
+Identical terminal board assignments are combined using their observed
+frequencies. At most eight distinct assignments and 4,096 total samples
+are accepted. A full deck with eight samples is supported; larger samples
+usually exceed the distinct-deal limit and are rejected. The result is a
+finite empirical game, not a certificate for the full-deck game. Record the
+seed, sample count, deck and schedule with any reported result. Repeat with
+independent seeds to assess sampling sensitivity.
+
+The joint test checks deterministic replay, different seeds and all 24
+outcomes of a reduced-deck distribution. The card-game test checks full-deck
+sampling, legal cards, frequency weights and refusal above the deal limit.
