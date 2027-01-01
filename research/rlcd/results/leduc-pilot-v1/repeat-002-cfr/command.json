@@ -1,0 +1,58 @@
+{
+  "command": [
+    "/tmp/poker-415-venv/bin/python",
+    "/private/tmp/poker-p2-415-calibration/research/rlcd/game_adapter.py",
+    "solve",
+    "--fixture",
+    "leduc",
+    "--algorithm",
+    "cfr",
+    "--seconds",
+    "1.0",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}"
+  ],
+  "conditions": {
+    "environment_sha256": "0ca582262f4e56c6adf1737e42e1946502103ae90efaefd41090f49c1b67eaf7",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit"
+    },
+    "precision": "f64",
+    "seed": 20261132,
+    "temperature": "cold",
+    "threads": 1
+  },
+  "game_manifest": "/private/tmp/poker-p2-415-calibration/research/rlcd/fixtures/leduc-game.json",
+  "run_id": "cars-leduc-2-cfr",
+  "schema": "pe-benchmark-command/v1",
+  "solver": {
+    "algorithm": "cfr",
+    "commit": "ea1c38b454b0ecd58e4468190163eeab60a0584f",
+    "name": "cfr",
+    "parameters": {
+      "traversal_seconds": 1.0
+    },
+    "version": "cars-fixture-v1"
+  },
+  "solver_output": "solver-output.json",
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact": "strategy.json",
+  "timeout_seconds": 60,
+  "verifier_command": [
+    "/tmp/poker-415-venv/bin/python",
+    "/private/tmp/poker-p2-415-calibration/research/rlcd/game_adapter.py",
+    "verify",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}",
+    "--output",
+    "{verifier_output}"
+  ],
+  "verifier_output": "verification.json"
+}

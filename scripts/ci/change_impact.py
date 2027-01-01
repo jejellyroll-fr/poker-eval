@@ -594,7 +594,7 @@ def select_jobs(impacts: dict, config: dict, workflows: dict, full: bool,
         if entry.get("uncatalogued"):
             reasons.append("job absent from the catalogue")
         if entry.get("always"):
-            reasons.append("cheap inventory job that reads the whole tree")
+            reasons.append("job runs on every pull request")
         impact_reasons = []
         hit = sorted(p for p, i in impacts.items() if i.inputs & consumes)
         if hit:

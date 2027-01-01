@@ -1,0 +1,78 @@
+tree_streets=RIVER=4
+solver created
+progress iteration=1 total=200 fraction=0.0050 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=16 total=200 fraction=0.0800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=32 total=200 fraction=0.1600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=48 total=200 fraction=0.2400 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=64 total=200 fraction=0.3200 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=80 total=200 fraction=0.4000 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=96 total=200 fraction=0.4800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=112 total=200 fraction=0.5600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=128 total=200 fraction=0.6400 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=144 total=200 fraction=0.7200 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=160 total=200 fraction=0.8000 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=176 total=200 fraction=0.8800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=192 total=200 fraction=0.9600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=200 total=200 fraction=1.0000 exploitability_mbb=1142.578125 target_mbb=0.000000 br_mode=sampled
+br_sampling estimator=confidence-guided terminal_evaluations=30648
+br_decisions decisions=512 samples=30136 avg_samples=58.859 early_stop_pct=69.14 separated=354 tolerance_stops=0 max_budget_hits=158 single_action=0 eliminated=354 mean_gap=2.00657 mean_gap_half_width=0.603423 mean_selection_value=2.60622 histogram=205,38,32,56,181,0,0,0
+solve_loop_end cause=max_iterations iteration=201 memory_mb=0.165421 storage_mb=0.157913 adapter_mb=0.007507
+street_stats street=preflop policy=standard visits=0 updates=0 chance_samples=0 unique_infosets=0 uniform_rows=0
+street_stats street=flop policy=standard visits=0 updates=0 chance_samples=0 unique_infosets=0 uniform_rows=0
+street_stats street=turn policy=standard visits=0 updates=0 chance_samples=0 unique_infosets=0 uniform_rows=0
+street_stats street=river policy=standard visits=622 updates=522 chance_samples=200 unique_infosets=8 uniform_rows=0
+sampling_totals policy=standard terminal_evaluations=461
+checkpoint_saved=1 path=/var/folders/k8/81v7mln17cs2f317l2cf803h0000gn/T/tmp2syrpra4/test.ckpt iteration=200
+preflop_solver=lane-b algorithm=external-mccfr traversal=full-scalar regret=vanilla policy=regret-matching backend=cpu_ref backend_validated=1 cpu_threads=1 precision=f64 simd_detected=NEON simd_cfr=not-integrated dcfr_alpha=1.5 dcfr_beta=0 dcfr_gamma=2 lambda=1 game=holdem players=2 postflop=0 tree=/private/tmp/poker-studio-fixtures/holdem-river.json street=river board=Ks 9d 6d 2d 3d board_abstraction=none
+sampling_policy=standard street_replicates=0,0,0,0
+iterations=200 complete=1 infosets=8
+solver_phase=complete stop_reason=max_iterations report=starting
+stop_detail cause=max_iterations interrupted=0 iteration=200 held_mb=0.2 budget_mb=11468.8 descriptions_mb=0.0 descriptions_capped=0
+guarantee=empirical exploitability_raw=1.142578 exploitability_mbb=1142.578125 br_samples=256 br_mode=sampled nash_conv_raw=1.142578 nash_conv_mbb=1142.578125 max_br_gap_mbb=687.500000 mean_br_gap_mbb=571.289062 unit=chips/game measurement_iteration=200 sample_count=1024 metrics_available=1 br_estimator=confidence-guided
+memory infosets=8 storage_bytes=165584 adapter_bytes=7872 bytes_per_infoset=20698.0 bytes_per_strategy_slot=10349.00 memory_policy=full retained_bytes=164864 recomputable_bytes=0 recompute_calls=0 bytes_saved_vs_full=0
+report_phase=starting rows=8 infosets=8
+STRATEGY REPORT variant=holdem rows=8/8 ev=frozen-policy-conditional samples=8
+DECISION STEPS (tree branches)
+tree_step node=0 id=n0 actor=P1 branches=CALL/CHECK->1|RAISE 2.00->6
+tree_step node=1 id=n1 actor=P2 branches=CALL/CHECK->2|RAISE 2.00->3
+tree_step node=3 id=n4 actor=P1 branches=FOLD->4|CALL/CHECK->5
+tree_step node=6 id=n2 actor=P2 branches=FOLD->7|CALL/CHECK->8
+OBSERVED DECISIONS
+step node=0 actor=P1 hand=JsQs pot=4.00 to_call=0.00 actions=check|bet
+step node=1 actor=P2 hand=AdAs pot=4.00 to_call=0.00 actions=check|bet
+step node=6 actor=P2 hand=AdAs pot=6.00 to_call=2.00 actions=fold|call
+step node=3 actor=P1 hand=KcKh pot=6.00 to_call=2.00 actions=fold|call
+HAND TABLE
+hand	node	actor	frequencies	EV by action
+JsQs	0	P1	check=79.2%,bet=20.8%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	JsQs	0	P1	check=0.000+/-0.000[n=8],bet=-2.000+/-0.000[n=8]
+AdAs	1	P2	check=23.3%,bet=76.7%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	AdAs	1	P2	check=4.000+/-0.000[n=8],bet=4.000+/-0.000[n=8]
+AdAs	6	P2	fold=2.8%,call=97.2%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	AdAs	6	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+QcAh	6	P2	fold=40.8%,call=59.2%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	QcAh	6	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+QcAh	1	P2	check=41.9%,bet=58.1%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	QcAh	1	P2	check=4.000+/-0.000[n=8],bet=4.000+/-0.000[n=8]
+KcKh	0	P1	check=30.7%,bet=69.3%	check=pending,bet=pending	2d3d6d9dKs
+ev_update	KcKh	0	P1	check=0.000+/-0.000[n=8],bet=-2.000+/-0.000[n=8]
+KcKh	3	P1	fold=64.2%,call=35.8%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	KcKh	3	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+JsQs	3	P1	fold=100.0%,call=0.0%	fold=pending,call=pending	2d3d6d9dKs
+ev_update	JsQs	3	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+RANGE GRID (highest-frequency action; F=fold C=call R=raise)
+   A K Q J T 9 8 7 6 5 4 3 2 
+A  C -- B -- -- -- -- -- -- -- -- -- -- 
+K  -- F -- -- -- -- -- -- -- -- -- -- -- 
+Q  -- -- -- F -- -- -- -- -- -- -- -- -- 
+J  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+T  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+9  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+8  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+7  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+6  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+5  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+4  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+3  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+2  -- -- -- -- -- -- -- -- -- -- -- -- -- 
+report_phase=complete rows=8

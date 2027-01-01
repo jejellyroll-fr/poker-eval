@@ -300,6 +300,7 @@ int main(void)
 
     {
         pe_solver_config_t precision_config = pe_solver_config_default();
+        pe_storage_adaptive_usage_t usage;
         precision_config.execution.precision = PE_PREC_F32;
         precision_config.problem.expected_infosets = 1u;
         solver = pe_solver_create(&precision_config, NULL);
@@ -309,8 +310,23 @@ int main(void)
             CHECK(pe_storage_precision(pe_solver_get_storage_instance(solver)) ==
                       PE_PREC_F32,
                   "default RAM storage must honor configured precision");
+            CHECK(pe_solver_adaptive_usage(solver, &usage) ==
+                      PE_SOLVER_ERR_INVALID_CONFIG,
+                  "non-adaptive storage must reject adaptive diagnostics");
             pe_solver_destroy(solver);
         }
+        precision_config.execution.precision = PE_PREC_ADAPTIVE;
+        solver = pe_solver_create(&precision_config, NULL);
+        CHECK(solver != NULL, "adaptive solver creation failed");
+        if (solver != NULL)
+        {
+            CHECK(pe_solver_adaptive_usage(solver, &usage) == PE_SOLVER_OK &&
+                      usage.controller_bytes == 0 && usage.f64_commits == 0,
+                  "adaptive solver diagnostics must start empty");
+            pe_solver_destroy(solver);
+        }
+        CHECK(pe_solver_adaptive_usage(NULL, &usage) == PE_SOLVER_ERR_NULL_ARGUMENT,
+              "NULL solver must be rejected");
     }
 
     {

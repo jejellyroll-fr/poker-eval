@@ -25,6 +25,8 @@ struct pe_persist_target_t {
        pe_solver_save fills these; callers leave them zero. */
     const void *sampler_state;
     size_t sampler_state_size;
+    /* Solver-owned reach mode. Zero denotes the historical unit mode. */
+    uint32_t weighted_priors;
 };
 
 /** File source for a checkpoint adapter. The path is borrowed. */
@@ -38,6 +40,8 @@ struct pe_persist_source_t {
     void *sampler_state;
     size_t sampler_state_capacity;
     size_t *sampler_state_size;
+    /* Expected reach mode, checked before restoring storage. */
+    uint32_t weighted_priors;
 };
 
 #ifndef POKER_EVAL_PE_PERSIST_OPS_T_DEFINED

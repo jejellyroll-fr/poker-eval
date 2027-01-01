@@ -35,6 +35,8 @@
 #include <Python.h>
 #endif
 
+PyObject *py_sample_weighted_omaha(PyObject *self, PyObject *args);
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -372,7 +374,8 @@ static inline LowHandVal py_eval_low8_joker_qualified(JokerDeck_CardMask cards)
  * not by spelling, so an alias can never be accepted without its game. */
 static const enum_game_t py_supported_games[] = {
     game_holdem,        game_holdem8,        game_omaha,
-    game_omaha8,        game_7stud,          game_7stud8,
+    game_omaha8,        game_omaha5,         game_omaha6,
+    game_omaha85,       game_omaha86,        game_7stud,          game_7stud8,
     game_7studnsq,      game_razz,           game_5draw,
     game_5draw8,        game_5drawnsq,       game_lowball,
     game_lowball27,     game_fusion,         game_5draw_std,
@@ -391,6 +394,59 @@ static int py_game_is_supported(enum_game_t game)
     if (py_supported_games[i] == game)
       return 1;
   return 0;
+}
+
+/* Explicit Omaha variants require a complete pocket of the named size. */
+static int py_omaha_extended_hole_count(enum_game_t game)
+{
+  if (game == game_omaha5 || game == game_omaha85)
+    return 5;
+  if (game == game_omaha6 || game == game_omaha86)
+    return 6;
+  return 0;
+}
+
+static int py_validate_extended_mask(StdDeck_CardMask mask, int expected,
+                                     int player, int hand)
+{
+  /* StdDeck stores four 13-bit suits in 16-bit lanes. */
+  if (expected && ((mask.cards_n & ~0x1fff1fff1fff1fffULL) != 0 ||
+                   StdDeck_numCards(mask) != expected))
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "Player %d hand %d must contain exactly %d distinct cards",
+                 player, hand, expected);
+    return -1;
+  }
+  return 0;
+}
+
+static int py_extended_add_unique(StdDeck_CardMask *used, StdDeck_CardMask cards)
+{
+  StdDeck_CardMask overlap;
+  StdDeck_CardMask_AND(overlap, *used, cards);
+  if (StdDeck_numCards(overlap))
+  {
+    PyErr_SetString(PyExc_ValueError, "Duplicate cards in pockets, board or dead cards");
+    return -1;
+  }
+  StdDeck_CardMask_OR(*used, *used, cards);
+  return 0;
+}
+
+static int py_validate_extended_board(StdDeck_CardMask board, StdDeck_CardMask dead,
+                                      int cards_to_deal)
+{
+  StdDeck_CardMask used;
+  StdDeck_CardMask_RESET(used);
+  if (StdDeck_numCards(board) > 5 || cards_to_deal < 0 ||
+      cards_to_deal > 5 - StdDeck_numCards(board))
+  {
+    PyErr_SetString(PyExc_ValueError, "Invalid Omaha board size or number of cards to deal");
+    return -1;
+  }
+  return py_extended_add_unique(&used, board) < 0 ? -1 :
+         py_extended_add_unique(&used, dead);
 }
 
 /* Games whose dealing plan the binding's own loops cannot express: the core
@@ -516,7 +572,7 @@ pyenumExhaustive(enum_game_t game, StdDeck_CardMask pockets[],
       INNER_LOOP_ANY_HILO;
     }
   }
-  else if (game == game_omaha)
+  else if (game == game_omaha || game == game_omaha5 || game == game_omaha6)
   {
     if (totalToDeal > 0)
     {
@@ -529,7 +585,7 @@ pyenumExhaustive(enum_game_t game, StdDeck_CardMask pockets[],
       INNER_LOOP_OMAHA;
     }
   }
-  else if (game == game_omaha8)
+  else if (game == game_omaha8 || game == game_omaha85 || game == game_omaha86)
   {
     if (totalToDeal > 0)
     {
@@ -641,13 +697,13 @@ pyenumSample(enum_game_t game, StdDeck_CardMask pockets[],
                                    sizeToDeal, numToDeal,
                                    dead, iterations, INNER_LOOP_ANY_HILO);
   }
-  else if (game == game_omaha)
+  else if (game == game_omaha || game == game_omaha5 || game == game_omaha6)
   {
     DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, cardsDealt,
                                    sizeToDeal, numToDeal,
                                    dead, iterations, INNER_LOOP_OMAHA);
   }
-  else if (game == game_omaha8)
+  else if (game == game_omaha8 || game == game_omaha85 || game == game_omaha86)
   {
     DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, cardsDealt,
                                    sizeToDeal, numToDeal,
@@ -1479,6 +1535,15 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
       count = PyList2CardMask(pypocket, &pockets[i]);
       if (count < 0)
         goto err;
+      if (py_omaha_extended_hole_count(params->game) &&
+          (PyList_Size(pypocket) != py_omaha_extended_hole_count(params->game) ||
+           py_validate_extended_mask(pockets[i], py_omaha_extended_hole_count(params->game), i, 0) < 0 ||
+           count != py_omaha_extended_hole_count(params->game)))
+      {
+        if (!PyErr_Occurred())
+          PyErr_SetString(PyExc_ValueError, "Omaha pocket must match the named card count");
+        goto err;
+      }
       if (low27 && py_low27_add_cards(pypocket, pockets[i], count, &used, 1) < 0)
         goto err;
       if (low27)
@@ -1518,6 +1583,12 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
     count = PyList2CardMask(pyboard, &board_cards);
     if (count < 0)
       goto err;
+    if (py_omaha_extended_hole_count(params->game) &&
+        count != StdDeck_numCards(board_cards))
+    {
+      PyErr_SetString(PyExc_ValueError, "Duplicate board cards");
+      goto err;
+    }
     if (count < (int)PyList_Size(pyboard))
       numToDeal[0] = (int)PyList_Size(pyboard) - count;
     else
@@ -1526,12 +1597,42 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
 
   if (pydead && pydead != Py_None)
   {
-    if (PyList2CardMask(pydead, &dead_cards) < 0)
+    int count = PyList2CardMask(pydead, &dead_cards);
+    if (count < 0)
       goto err;
+    if (py_omaha_extended_hole_count(params->game) &&
+        count != StdDeck_numCards(dead_cards))
+    {
+      PyErr_SetString(PyExc_ValueError, "Duplicate dead cards");
+      goto err;
+    }
   }
   else
   {
     CardMask_RESET(dead_cards);
+  }
+
+  if (py_omaha_extended_hole_count(params->game))
+  {
+    StdDeck_CardMask used;
+    StdDeck_CardMask_RESET(used);
+    if (StdDeck_numCards(board_cards) > 5 || PyList_Size(pyboard) > 5)
+    {
+      PyErr_SetString(PyExc_ValueError, "Omaha board must contain at most five cards");
+      goto err;
+    }
+    if (py_extended_add_unique(&used, board_cards) < 0 ||
+        py_extended_add_unique(&used, dead_cards) < 0)
+      goto err;
+    for (i = 0; i < pockets_size; ++i)
+      if (py_extended_add_unique(&used, pockets[i]) < 0)
+        goto err;
+    numToDeal[0] = 5 - StdDeck_numCards(board_cards);
+    if (StdDeck_N_CARDS - StdDeck_numCards(used) < numToDeal[0])
+    {
+      PyErr_SetString(PyExc_ValueError, "Not enough cards to complete the Omaha board");
+      goto err;
+    }
   }
 
   {
@@ -2046,6 +2147,9 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
       }
       // Populate StdDeck_CardMask (uint32_t cards_n[2]) from uint64_t
       c_player_hand_masks_data[p][h].cards_n = ull_mask;
+      if (py_validate_extended_mask(c_player_hand_masks_data[p][h],
+                                    py_omaha_extended_hole_count(game), p, h) < 0)
+        goto cleanup;
 
       if ((fabs(weight_value - 1.0) > 1e-9) || PyTuple_Check(py_entry))
       {
@@ -2109,6 +2213,10 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
     if (PyList2CardMask(py_dead_cards_list, &dead_mask_initial) < 0)
       goto cleanup;
   }
+
+  if (py_omaha_extended_hole_count(game) &&
+      py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
+    goto cleanup;
 
   if (enumResultAlloc(&aggregated_results, num_players, enum_ordering_mode_none) != 0)
   {
@@ -2421,6 +2529,9 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
       }
 
       c_player_hand_masks_data[p][h].cards_n = ull_mask;
+      if (py_validate_extended_mask(c_player_hand_masks_data[p][h],
+                                    py_omaha_extended_hole_count(game), p, h) < 0)
+        goto cleanup_multi;
 
       if ((fabs(weight_value - 1.0) > 1e-9) || PyTuple_Check(py_entry))
       {
@@ -2496,6 +2607,10 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
     if (PyList2CardMask(py_dead_cards_list, &dead_mask_initial) < 0)
       goto cleanup_multi;
   }
+
+  if (py_omaha_extended_hole_count(game) &&
+      py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
+    goto cleanup_multi;
 
   MultiwayPotState state;
   state.ranges = c_player_ranges;
@@ -3955,6 +4070,7 @@ static PyMethodDef base_methods[] = {
     {"card2string", (PyCFunction)card2string, METH_VARARGS, doc_card2string},
     {"omaha_hand_instantiate", (PyCFunction)py_omaha_hand_instantiate, METH_VARARGS, "Instantiate Omaha hands based on a hand string and dead cards."},
     {"stud_hand_instantiate", (PyCFunction)py_stud_hand_instantiate, METH_VARARGS, "Instantiate Stud hands based on a hand string, game total cards, and dead cards."},
+    {"sample_weighted_omaha", (PyCFunction)py_sample_weighted_omaha, METH_VARARGS, "Sample legal weighted Omaha deals with a bounded attempt budget."},
     {"calculate_equity_for_ranges", (PyCFunction)py_calculate_equity_for_ranges, METH_VARARGS, "Calculates equity for player ranges."},
     {"calculate_multiway_equity", (PyCFunction)(void (*)(void))calculate_multiway_equity, METH_VARARGS | METH_KEYWORDS, "Calculates multiway equity with side pots."},
     {"convert_card_strings_to_mask_value", (PyCFunction)py_convert_card_strings_to_mask_value, METH_VARARGS, "Converts a list of card strings to its uint64_t card mask value."},

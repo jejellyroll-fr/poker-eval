@@ -74,6 +74,7 @@ class Snapshot:
     complete_buckets: bool = False
     weight_definition: str | None = None
     projection_bound: bool = False
+    unbound_strategy_digest: str | None = None
 
 
 @dataclass(frozen=True)
@@ -93,6 +94,8 @@ class Selection:
     whole_buckets: bool = False
     # When supplied, identifies the actor's holding within known_hands.
     actor_known_hand: tuple[str, ...] = ()
+    # Prefer named acceptance when several abstract buckets collide.
+    accepted_buckets: tuple[str, ...] = ()
 
 
 def load_native_library(path: str):
@@ -141,9 +144,20 @@ class NativeTextures:
 
 
 def projection_digest(flop: tuple[str, ...], decision: Decision) -> str:
-    """Bind the producer's concrete projection to its existing tree node."""
-    return canonical_digest({"schema": "pe-ordered-river-projection/v1",
-                             "flop": flop, "decision": asdict(decision)})
+    """Bind the stable tree projection, including holdings but excluding reach."""
+    structure = asdict(decision)
+    for combo in structure["combos"]:
+        del combo["weight"]
+    return canonical_digest({"schema": "pe-ordered-river-projection/v2",
+                             "flop": flop, "decision": structure})
+
+
+def exposure_digest(flop: tuple[str, ...], decision: Decision, definition: str) -> str:
+    """Bind study-specific weights to the structural projection."""
+    return canonical_digest({"schema": "pe-ordered-river-exposure/v1",
+                             "projection": projection_digest(flop, decision),
+                             "definition": definition,
+                             "weights": [(c.id, c.weight) for c in decision.combos]})
 
 
 def _port_action(action: Action) -> None:
@@ -176,17 +190,18 @@ def _port_action(action: Action) -> None:
             raise ValueError("projection raise amount differs from port descriptor")
 
 
-def _matches_port_history(port, target: str, history: tuple[Action, ...]) -> bool:
-    """Follow actual port edges, consuming every public decision in order."""
+def _port_history_targets(port, history: tuple[Action, ...]) -> frozenset[str]:
+    """Resolve all nodes reachable after the same ordered public history."""
     pending = [(port.root, 0)]
     seen = set()
+    targets = set()
     while pending:
         state, index = pending.pop()
         if (state, index) in seen:
             continue
         seen.add((state, index))
-        if state == target and index == len(history):
-            return True
+        if index == len(history):
+            targets.add(state)
         node = port.nodes[state]
         if node["kind"] in ("chance", "forced"):
             pending.extend((port.apply_chance(state, i), index) for i in range(port.chance_outcome_count(state)))
@@ -198,13 +213,14 @@ def _matches_port_history(port, target: str, history: tuple[Action, ...]) -> boo
                 if edge["id"] == action.id:
                     _port_action(action)
                     pending.append((port.apply_action(state, i), index + 1))
-    return False
+    return frozenset(targets)
 
 
 def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decision],
                        baseline, strategy, generation: int, *,
                        complete_buckets: bool = False,
-                       weight_definition: str | None = None) -> Snapshot:
+                       weight_definition: str | None = None, native_bindings=None,
+                       baseline_snapshot=None) -> Snapshot:
     """Bind explicit card projections to existing #455 solver-v3 port nodes.
 
     The adapter verifies actor, infoset key and ordered action IDs against the
@@ -215,17 +231,55 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
              "flop": list(flop), "units": "integer_chips_added"}
     if port.game.get("ordered_river_rules") != rules or set(port.players) != {"BB", "BTN"}:
         raise ValueError("port lacks matching explicit PLO4 cash HU rules")
+    native_receipts = {}
+    native_range_hashes = {}
+    if native_bindings is not None:
+        from .native_projection import (prepare_native_river_projection, prepare_native_ranges,
+                                        verify_native_combo_slots, verify_prepared_native_river_projection)
+        if set(native_bindings) != set(projections):
+            raise ValueError("native bindings must cover exactly the projected states")
+        prepared = {}
+        prepared_ranges = {}
+        for state, binding in native_bindings.items():
+            key = (id(binding.manifest), binding.manifest_digest)
+            if key not in prepared:
+                prepared[key] = prepare_native_river_projection(
+                    binding.manifest, binding.manifest_digest)
+            native_receipts[state] = verify_prepared_native_river_projection(
+                prepared[key], flop, projections[state], binding.seats)
+            # Range hashes are validated independently and may vary by study.
+            del native_receipts[state]["manifest_digest"]
+            if (binding.ranges is None) != (binding.combo_indices is None):
+                raise ValueError("native ranges and combo indices must be supplied together")
+            if binding.ranges is not None:
+                range_key = (key, id(binding.ranges), tuple(binding.seats))
+                if range_key not in prepared_ranges:
+                    prepared_ranges[range_key] = prepare_native_ranges(
+                        prepared[key][0], binding.seats, binding.ranges)
+                ranges = verify_native_combo_slots(prepared_ranges[range_key], projections[state],
+                                                   binding.seats, binding.combo_indices)
+                native_receipts[state]["combo_indices"] = ranges["combo_indices"]
+                native_range_hashes[state] = ranges["range_hashes"]
     decisions = []
+    # Ordered histories are shared by many runouts. Walk the port once per
+    # distinct history, keeping the cache local to this immutable binding pass.
+    history_targets = {}
     for state, decision in sorted(projections.items()):
         node = port.nodes.get(state)
         if not node or node["kind"] != "decision":
             raise ValueError("projection does not identify a decision node")
         if node.get("street") != "river" or node.get("ordered_board") != list(flop + (decision.turn, decision.river)):
             raise ValueError("projection board or street differs from port node")
-        if not _matches_port_history(port, state, decision.history):
+        if decision.history not in history_targets:
+            history_targets[decision.history] = _port_history_targets(port, decision.history)
+        if state not in history_targets[decision.history]:
             raise ValueError("projection history differs from reachable port path")
         if node.get("ordered_river_projection_digest") != projection_digest(flop, decision):
             raise ValueError("projection is not bound to the port node")
+        if weight_definition is not None:
+            bindings = strategy.get("ordered_river_exposure_digests", {}) if isinstance(strategy, dict) else {}
+            if bindings.get(state) != exposure_digest(flop, decision, weight_definition):
+                raise ValueError("exposure is not bound to the strategy generation")
         if port.players[port.acting_player(state)] != decision.actor:
             raise ValueError("projection actor differs from port")
         if node["infoset"] != decision.infoset or port.infoset_key(state) != stable_infoset_key(decision.infoset):
@@ -236,9 +290,29 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
         for action in decision.actions:
             _port_action(action)
         decisions.append(decision)
-    return Snapshot(flop, tuple(decisions), canonical_digest(port.game), canonical_digest(strategy),
-                    generation, canonical_digest(baseline), complete_buckets=complete_buckets,
-                    weight_definition=weight_definition, projection_bound=True)
+    tree_digest = canonical_digest(port.game)
+    if native_bindings is not None:
+        tree_digest = canonical_digest({"schema": "pe-native-bound-river-tree/v1",
+                                         "port": tree_digest, "native": native_receipts})
+    strategy_digest = canonical_digest(strategy)
+    if native_range_hashes:
+        strategy_digest = canonical_digest({"schema": "pe-native-bound-river-strategy/v1",
+                                            "strategy": strategy_digest,
+                                            "ranges": native_range_hashes})
+    baseline_digest = canonical_digest(baseline)
+    if baseline_snapshot is not None:
+        if (baseline_snapshot.tree_digest != tree_digest or
+                baseline_snapshot.unbound_strategy_digest != baseline_digest):
+            raise ValueError("baseline snapshot differs from the declared baseline or tree")
+        baseline_digest = baseline_snapshot.strategy_digest
+    elif native_range_hashes:
+        if baseline_digest != canonical_digest(strategy):
+            raise ValueError("native-bound scenario requires the baseline snapshot")
+        baseline_digest = strategy_digest
+    return Snapshot(flop, tuple(decisions), tree_digest, strategy_digest,
+                    generation, baseline_digest, complete_buckets=complete_buckets,
+                    weight_definition=weight_definition, projection_bound=True,
+                    unbound_strategy_digest=canonical_digest(strategy))
 
 
 def _cards(cards: tuple[str, ...], count: int | None = None) -> set[str]:
@@ -310,6 +384,9 @@ def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
         raise ValueError("invalid texture ID")
     if len(set(selection.runouts)) != len(selection.runouts) or len(set(selection.combo_ids)) != len(selection.combo_ids):
         raise ValueError("duplicate runout or combo ID")
+    if (any(not isinstance(b, str) or not b for b in selection.accepted_buckets)
+            or len(set(selection.accepted_buckets)) != len(selection.accepted_buckets)):
+        raise ValueError("invalid or duplicate accepted bucket")
     for pair in selection.runouts:
         _cards(pair, 2)
     for action in selection.history:
@@ -426,7 +503,10 @@ def resolve(snapshot: Snapshot, selection: Selection,
         if (all_rows[i][0].turn, all_rows[i][0].river) not in legal
         or not private_compatible(all_rows[i][1].cards)
     }
-    refused = bool(extra and (not selection.whole_buckets or blocked_bucket_rows))
+    if set(selection.accepted_buckets) - bucket_actions.keys():
+        raise ValueError("accepted bucket is absent from snapshot")
+    accepted = buckets if selection.whole_buckets else set(selection.accepted_buckets)
+    refused = bool(extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
     if refused:
         selected = set()
     elif extra:
@@ -444,7 +524,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
     selected_mass = math.fsum(all_rows[i][1].weight for i in selected) if weight_known else None
     excluded_mass = math.fsum(c.weight for i, (_, c) in enumerate(all_rows) if i not in selected) if weight_known else None
     request = asdict(selection)
-    for field in ("runouts", "textures", "combo_ids", "dead"):
+    for field in ("runouts", "textures", "combo_ids", "dead", "accepted_buckets"):
         request[field] = sorted(request[field])
     request["known_hands"] = sorted(sorted(hand) for hand in request["known_hands"])
     request["actor_known_hand"] = sorted(request["actor_known_hand"])
@@ -457,6 +537,43 @@ def resolve(snapshot: Snapshot, selection: Selection,
         ({"decision": asdict(d) | {"combos": []}, "combo": asdict(c)} for d, c in all_rows),
         key=canonical_digest,
     )
+    additional_by_bucket = {}
+    for i in extra:
+        additional_by_bucket.setdefault(all_rows[i][0].bucket, []).append(i)
+    collision_details = []
+    for bucket in collisions:
+        additional = additional_by_bucket[bucket]
+        collision_details.append({
+            "bucket": bucket, "accepted": bucket in accepted,
+            "additional_rows": len(additional),
+            "blocked_rows": sum(i in blocked_bucket_rows for i in additional),
+            "additional_mass": (math.fsum(all_rows[i][1].weight for i in additional)
+                                if weight_known else None),
+        })
+    # The detached v3 backend locks an entire infoset. Preview any shared
+    # slots that would also affect unselected combos or public occurrences.
+    pairs = {(r["infoset"], r["combo"]) for r in rows}
+    names = {name for name, _ in pairs}
+    selected_occurrences = {(r["turn"], r["river"], r["actor"], canonical_digest(r["history"]),
+                             r["infoset"], r["combo"]) for r in rows}
+    slots = {}
+    for d, c in all_rows:
+        if d.infoset not in names:
+            continue
+        slot = slots.setdefault(d.infoset, {"missing_combos": set(), "unselected_occurrences": []})
+        if (d.infoset, c.id) not in pairs:
+            slot["missing_combos"].add(c.id)
+        else:
+            occurrence = (d.turn, d.river, d.actor, canonical_digest([asdict(a) for a in d.history]),
+                          d.infoset, c.id)
+            if occurrence not in selected_occurrences:
+                slot["unselected_occurrences"].append(
+                    {"turn": d.turn, "river": d.river, "actor": d.actor, "combo": c.id})
+    conflicts = [{"infoset": name, "missing_combos": sorted(slot["missing_combos"]),
+                  "unselected_occurrences": sorted(slot["unselected_occurrences"],
+                                                   key=canonical_digest)}
+                 for name, slot in sorted(slots.items())
+                 if slot["missing_combos"] or slot["unselected_occurrences"]]
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
@@ -480,6 +597,9 @@ def resolve(snapshot: Snapshot, selection: Selection,
                      "unrepresented_digest": canonical_digest(sorted(unrepresented)),
                      "tree_completeness": "unverified"},
         "excluded_reasons": reasons, "bucket_collisions": collisions,
+        "bucket_collision_details": collision_details,
+        "detached_native_preview": {"eligible": bool(rows) and not conflicts and not refused,
+                                    "slot_conflicts": conflicts},
         "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
                                ["partial_abstract_bucket"] if refused else
                                ["no_matching_decisions"] if not selected else []),

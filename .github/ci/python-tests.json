@@ -2,6 +2,30 @@
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
     {
+      "path": "tests/multiway_extended_fixture.py",
+      "owner": "excluded",
+      "reason": "Fixture data and construction helpers imported by the multiway oracle tests."
+    },
+    {
+      "path": "tests/multiway_share_oracle.py",
+      "owner": "excluded",
+      "reason": "Reference oracle imported by the multiway tests; it has no standalone test cases."
+    },
+    {
+      "path": "tests/test_plo4_full_modes.py",
+      "owner": "standalone",
+      "allow_skips": 3,
+      "skip_match": ["scipy is optional"],
+      "reason": "The full-chance numerical research tests require optional NumPy and SciPy."
+    },
+    {
+      "path": "tests/test_plo4_full_cfr.py",
+      "owner": "standalone",
+      "allow_skips": 4,
+      "skip_match": ["scipy is optional"],
+      "reason": "The full-chance numerical research tests require optional NumPy and SciPy."
+    },
+    {
       "path": "tests/test_multiway_equity.py",
       "owner": "workflow",
       "workflow": ".github/workflows/release-check.yml",

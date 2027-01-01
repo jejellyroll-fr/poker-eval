@@ -132,8 +132,15 @@ download and launch smoke.
 - Under load it is queueing, not execution, that sets the feedback time, so the
   job count matters beyond the minutes.
 
-The `macos-15-intel` image has an announced retirement; moving the Intel legs is
-tracked in issue #745.
+For #745, the Intel legs move to `macos-26-intel` and retain the
+`macos-x86_64` release asset. The native release build targets macOS 15.
+This preserves Intel coverage while the hosted image is available. The
+[macOS 15 retirement announcement](https://github.com/actions/runner-images/issues/15456)
+sets deprecation for 2027-08-02 and retirement for 2027-11-29. The
+[runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+lists `macos-26-intel` as a supported label. Historical timing records retain
+the image names used for those runs. Hosted Intel builds and wheel compatibility
+still need verification on the new image.
 
 ## Full validation on demand
 

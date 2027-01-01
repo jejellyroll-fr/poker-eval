@@ -1,0 +1,3635 @@
+{
+  "schema": "weighted-multiway-profile/v1",
+  "python": "3.13.13",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "source_sha": "39c458a910810e71894774168f8472e4db05227d",
+  "wheel_sha256": "352aad5d9bba28f4239cb88cbd029be0ac8da1c5e415946965990776d122e4ef",
+  "extension_sha256": "3d84fffc32db1693f6cd8234d0a60451abdf003c05720d8a763abbb0d25df6c5",
+  "notes": [
+    "Concrete route approximates FPDB-style grouped calls.",
+    "Native route stratifies across legal matchups on partial boards; complete boards are exhaustive.",
+    "Native internal validation, collision handling and evaluation are timed together.",
+    "RSS includes interpreter and input generation. Repeats use identical seeded inputs."
+  ],
+  "trials": [
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.85000088904053e-05,
+      "joint_sampling_seconds": 0.037038874987047166,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.014321499998914078,
+      "equity": [
+        0.5915694499999999,
+        0.20061009999999999,
+        0.2062725
+      ],
+      "aggregation_seconds": 1.4917022781446576e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22675456,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.829200381413102e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.0003276670177001506,
+      "native_range_seconds": 0.01082450000103563,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5978782287822878,
+        0.2014944649446495,
+        0.20062730627306266
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22626304,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.808300920762122e-05,
+      "joint_sampling_seconds": 0.03815149998990819,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.014298542024334893,
+      "equity": [
+        0.5915694499999999,
+        0.20061009999999999,
+        0.2062725
+      ],
+      "aggregation_seconds": 1.8125021597370505e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22691840,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.0708000091835856e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011187497875653207,
+      "native_range_seconds": 0.010461166995810345,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5978782287822878,
+        0.2014944649446495,
+        0.20062730627306266
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22691840,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.687499651685357e-05,
+      "joint_sampling_seconds": 0.041360333998454735,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.014740541984792799,
+      "equity": [
+        0.5915694499999999,
+        0.20061009999999999,
+        0.2062725
+      ],
+      "aggregation_seconds": 1.766698551364243e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22659072,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.983299342915416e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011224998161196709,
+      "native_range_seconds": 0.010953582997899503,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5978782287822878,
+        0.2014944649446495,
+        0.20062730627306266
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22380544,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.01249809935689e-05,
+      "joint_sampling_seconds": 0.16338149999501184,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.013627875014208257,
+      "equity": [
+        0.73581315,
+        0.10113205,
+        0.16151690000000002
+      ],
+      "aggregation_seconds": 9.37501317821443e-06,
+      "status": "complete",
+      "peak_rss_bytes": 22609920,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.724998820573092e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.0001099579967558384,
+      "native_range_seconds": 0.003565499995602295,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.7239344262295083,
+        0.09733606557377052,
+        0.17872950819672132
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22347776,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.750001921318471e-05,
+      "joint_sampling_seconds": 0.1638139579736162,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.013025541993556544,
+      "equity": [
+        0.73581315,
+        0.10113205,
+        0.16151690000000002
+      ],
+      "aggregation_seconds": 1.1458992958068848e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22724608,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.812499486841261e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011058300151489675,
+      "native_range_seconds": 0.0038059159996919334,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.7239344262295083,
+        0.09733606557377052,
+        0.17872950819672132
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22380544,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.025001104921103e-05,
+      "joint_sampling_seconds": 0.15797762500005774,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.013802208995912224,
+      "equity": [
+        0.73581315,
+        0.10113205,
+        0.16151690000000002
+      ],
+      "aggregation_seconds": 1.1625001206994057e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22626304,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.054198067635298e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011749999248422682,
+      "native_range_seconds": 0.0034456250141374767,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.7239344262295083,
+        0.09733606557377052,
+        0.17872950819672132
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22364160,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.170800770632923e-05,
+      "joint_sampling_seconds": 0.037939458998152986,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.011670583015074953,
+      "equity": [
+        0.5793999,
+        0.1406404,
+        0.27855884999999997
+      ],
+      "aggregation_seconds": 1.8916005501523614e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22642688,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.191700231283903e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011245801579207182,
+      "native_range_seconds": 0.009337000024970621,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5686531365313655,
+        0.1481549815498155,
+        0.2831918819188192
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22708224,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.875001079402864e-05,
+      "joint_sampling_seconds": 0.03969820897327736,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.012037792010232806,
+      "equity": [
+        0.5793999,
+        0.1406404,
+        0.27855884999999997
+      ],
+      "aggregation_seconds": 1.937500201165676e-05,
+      "status": "complete",
+      "peak_rss_bytes": 23068672,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.195798050612211e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00012216600589454174,
+      "native_range_seconds": 0.0104048750072252,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5686531365313655,
+        0.1481549815498155,
+        0.2831918819188192
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22495232,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.0457998188212514e-05,
+      "joint_sampling_seconds": 0.037857582996366546,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.011584583000512794,
+      "equity": [
+        0.5793999,
+        0.1406404,
+        0.27855884999999997
+      ],
+      "aggregation_seconds": 1.7166981706395745e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22740992,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.7833007303997874e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011254200944676995,
+      "native_range_seconds": 0.009297625016188249,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 75,
+      "equity": [
+        0.5686531365313655,
+        0.1481549815498155,
+        0.2831918819188192
+      ],
+      "estimated_board_samples": 15000,
+      "weighted_hi_counts": [
+        54200,
+        54200,
+        54200
+      ],
+      "peak_rss_bytes": 22413312,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.300000288523734e-05,
+      "joint_sampling_seconds": 0.16034737500012852,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.011498415988171473,
+      "equity": [
+        0.8494878,
+        0.04451375,
+        0.10468015
+      ],
+      "aggregation_seconds": 1.1958007235080004e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22937600,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.016697782091796e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011433399049565196,
+      "native_range_seconds": 0.003159042011247948,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.8517213114754099,
+        0.045491803278688535,
+        0.10278688524590163
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22413312,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.133299368433654e-05,
+      "joint_sampling_seconds": 0.16120554198278114,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.012075915990862995,
+      "equity": [
+        0.8494878,
+        0.04451375,
+        0.10468015
+      ],
+      "aggregation_seconds": 1.0208983439952135e-05,
+      "status": "complete",
+      "peak_rss_bytes": 23019520,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.204199209809303e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011470899335108697,
+      "native_range_seconds": 0.003202833002433181,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.8517213114754099,
+        0.045491803278688535,
+        0.10278688524590163
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22282240,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.179100066423416e-05,
+      "joint_sampling_seconds": 0.16899750000447966,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.012832167005399242,
+      "equity": [
+        0.8494878,
+        0.04451375,
+        0.10468015
+      ],
+      "aggregation_seconds": 1.95419997908175e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22953984,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.616702350787818e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011774999438785017,
+      "native_range_seconds": 0.0031770830100867897,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 25,
+      "equity": [
+        0.8517213114754099,
+        0.045491803278688535,
+        0.10278688524590163
+      ],
+      "estimated_board_samples": 5000,
+      "weighted_hi_counts": [
+        12200,
+        12200,
+        12200
+      ],
+      "peak_rss_bytes": 22740992,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.145800580270588e-05,
+      "joint_sampling_seconds": 0.03966725000645965,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.010999791993526742,
+      "equity": [
+        0.7377,
+        0.09015,
+        0.17215
+      ],
+      "aggregation_seconds": 1.6167003195732832e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22675456,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.170797860249877e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011741599882952869,
+      "native_range_seconds": 0.006630749994656071,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 75,
+      "equity": [
+        0.7343173431734317,
+        0.08856088560885608,
+        0.17712177121771217
+      ],
+      "estimated_board_samples": 75,
+      "weighted_hi_counts": [
+        271,
+        271,
+        271
+      ],
+      "peak_rss_bytes": 23494656,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 5.916701047681272e-05,
+      "joint_sampling_seconds": 0.04060479102190584,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.011566125001991168,
+      "equity": [
+        0.7377,
+        0.09015,
+        0.17215
+      ],
+      "aggregation_seconds": 1.5833997167646885e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22593536,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.412499351426959e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00012174999574199319,
+      "native_range_seconds": 0.006525999982841313,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 75,
+      "equity": [
+        0.7343173431734317,
+        0.08856088560885608,
+        0.17712177121771217
+      ],
+      "estimated_board_samples": 75,
+      "weighted_hi_counts": [
+        271,
+        271,
+        271
+      ],
+      "peak_rss_bytes": 23052288,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 6.158399628475308e-05,
+      "joint_sampling_seconds": 0.039392916980432346,
+      "attempts": 26673,
+      "rejected": 6673,
+      "effective_samples": 20000,
+      "native_calls": 75,
+      "native_calls_seconds": 0.010972916992614046,
+      "equity": [
+        0.7377,
+        0.09015,
+        0.17215
+      ],
+      "aggregation_seconds": 1.737498678267002e-05,
+      "status": "complete",
+      "peak_rss_bytes": 23035904,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 0.00010150001617148519,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00020295800641179085,
+      "native_range_seconds": 0.006362374988384545,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 75,
+      "equity": [
+        0.7343173431734317,
+        0.08856088560885608,
+        0.17712177121771217
+      ],
+      "estimated_board_samples": 75,
+      "weighted_hi_counts": [
+        271,
+        271,
+        271
+      ],
+      "peak_rss_bytes": 23281664,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.199999527074397e-05,
+      "joint_sampling_seconds": 0.16762354198726825,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.011105290992418304,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "aggregation_seconds": 8.167000487446785e-06,
+      "status": "complete",
+      "peak_rss_bytes": 22659072,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.708402699790895e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00011879100929945707,
+      "native_range_seconds": 0.002290000003995374,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 25,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "estimated_board_samples": 25,
+      "weighted_hi_counts": [
+        61,
+        61,
+        61
+      ],
+      "peak_rss_bytes": 23543808,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 8.404100663028657e-05,
+      "joint_sampling_seconds": 0.17576208399259485,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.011123833013698459,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "aggregation_seconds": 9.499985026195645e-06,
+      "status": "complete",
+      "peak_rss_bytes": 22773760,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 0.00016987498383969069,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.0001302079763263464,
+      "native_range_seconds": 0.002794582978822291,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 25,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "estimated_board_samples": 25,
+      "weighted_hi_counts": [
+        61,
+        61,
+        61
+      ],
+      "peak_rss_bytes": 23068672,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.074998575262725e-05,
+      "joint_sampling_seconds": 0.16789024998433888,
+      "attempts": 117566,
+      "rejected": 97566,
+      "effective_samples": 20000,
+      "native_calls": 25,
+      "native_calls_seconds": 0.011911915993550792,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "aggregation_seconds": 1.0707997716963291e-05,
+      "status": "complete",
+      "peak_rss_bytes": 22659072,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 10,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        10,
+        10
+      ],
+      "input_seconds": 7.987499702721834e-05,
+      "cartesian_upper_bound": 100,
+      "range_expansion_seconds": 0.00012499999138526618,
+      "native_range_seconds": 0.002794917003484443,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 25,
+      "equity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "estimated_board_samples": 25,
+      "weighted_hi_counts": [
+        61,
+        61,
+        61
+      ],
+      "peak_rss_bytes": 23216128,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002965829917229712,
+      "joint_sampling_seconds": 0.048512417008168995,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.028026416985085234,
+      "equity": [
+        0.59994545,
+        0.20266835,
+        0.1969677
+      ],
+      "aggregation_seconds": 0.0006592920108232647,
+      "status": "complete",
+      "peak_rss_bytes": 25149440,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002899169921875,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005185420159250498,
+      "native_range_seconds": 0.014238083007512614,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.5974373469003204,
+        0.20989259468626342,
+        0.19267005841341625
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22446080,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00028337500407360494,
+      "joint_sampling_seconds": 0.04690070898504928,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.038266582996584475,
+      "equity": [
+        0.59994545,
+        0.20266835,
+        0.1969677
+      ],
+      "aggregation_seconds": 0.0006366250163409859,
+      "status": "complete",
+      "peak_rss_bytes": 25247744,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002845830167643726,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005177079874556512,
+      "native_range_seconds": 0.014111791999312118,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.5974373469003204,
+        0.20989259468626342,
+        0.19267005841341625
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22740992,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002863749978132546,
+      "joint_sampling_seconds": 0.0480583329917863,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.027690583025105298,
+      "equity": [
+        0.59994545,
+        0.20266835,
+        0.1969677
+      ],
+      "aggregation_seconds": 0.0006635420140810311,
+      "status": "complete",
+      "peak_rss_bytes": 25247744,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002831659803632647,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.000530291988980025,
+      "native_range_seconds": 0.013748916011536494,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.5974373469003204,
+        0.20989259468626342,
+        0.19267005841341625
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22446080,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0005153329984750599,
+      "joint_sampling_seconds": 0.26949291699565947,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.018161292013246566,
+      "equity": [
+        0.62421955,
+        0.18599465,
+        0.18866
+      ],
+      "aggregation_seconds": 0.00014966598246246576,
+      "status": "complete",
+      "peak_rss_bytes": 23379968,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003904160112142563,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005315419984981418,
+      "native_range_seconds": 0.00273800001014024,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6035475696844045,
+        0.2036397143515319,
+        0.19281271596406357
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22560768,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0004047499969601631,
+      "joint_sampling_seconds": 0.25890549999894574,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.01698616601061076,
+      "equity": [
+        0.62421955,
+        0.18599465,
+        0.18866
+      ],
+      "aggregation_seconds": 0.0001354999840259552,
+      "status": "complete",
+      "peak_rss_bytes": 23052288,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003786669985856861,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005125830066390336,
+      "native_range_seconds": 0.002468833001330495,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6035475696844045,
+        0.2036397143515319,
+        0.19281271596406357
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22773760,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003582079953048378,
+      "joint_sampling_seconds": 0.2522636249777861,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.017155167006421834,
+      "equity": [
+        0.62421955,
+        0.18599465,
+        0.18866
+      ],
+      "aggregation_seconds": 0.0001319579896517098,
+      "status": "complete",
+      "peak_rss_bytes": 23347200,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003566670056898147,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0004816250002477318,
+      "native_range_seconds": 0.0026809170085471123,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6035475696844045,
+        0.2036397143515319,
+        0.19281271596406357
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22806528,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002655420103110373,
+      "joint_sampling_seconds": 0.04590225001447834,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.025040292006451637,
+      "equity": [
+        0.6919220500000001,
+        0.1524288,
+        0.15532555
+      ],
+      "aggregation_seconds": 0.0007337080023717135,
+      "status": "complete",
+      "peak_rss_bytes": 24887296,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002678749733604491,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005111249920446426,
+      "native_range_seconds": 0.012795541988452896,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.6915960052760505,
+        0.15246843791219145,
+        0.15593555681175805
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22757376,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00027670900453813374,
+      "joint_sampling_seconds": 0.04551112500485033,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.027221750002354383,
+      "equity": [
+        0.6919220500000001,
+        0.1524288,
+        0.15532555
+      ],
+      "aggregation_seconds": 0.0007257499964907765,
+      "status": "complete",
+      "peak_rss_bytes": 24887296,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002849580196198076,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.00052375000086613,
+      "native_range_seconds": 0.013442958006635308,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.6915960052760505,
+        0.15246843791219145,
+        0.15593555681175805
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22446080,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00027966700145043433,
+      "joint_sampling_seconds": 0.04590804100735113,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.025836332992184907,
+      "equity": [
+        0.6919220500000001,
+        0.1524288,
+        0.15532555
+      ],
+      "aggregation_seconds": 0.0006015409890096635,
+      "status": "complete",
+      "peak_rss_bytes": 24903680,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003143749781884253,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005174159887246788,
+      "native_range_seconds": 0.01266904201474972,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 6678,
+      "equity": [
+        0.6915960052760505,
+        0.15246843791219145,
+        0.15593555681175805
+      ],
+      "estimated_board_samples": 13356,
+      "weighted_hi_counts": [
+        53070,
+        53070,
+        53070
+      ],
+      "peak_rss_bytes": 22396928,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00038154100184328854,
+      "joint_sampling_seconds": 0.25453775000642054,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.01469470901065506,
+      "equity": [
+        0.68217285,
+        0.20044185,
+        0.11649745
+      ],
+      "aggregation_seconds": 0.0001340000017080456,
+      "status": "complete",
+      "peak_rss_bytes": 23330816,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003680829831864685,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005037089867983013,
+      "native_range_seconds": 0.002444374986225739,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6849804192582354,
+        0.19200645012669892,
+        0.12301313061506565
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22396928,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003826669999398291,
+      "joint_sampling_seconds": 0.32787520898273215,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.018244665989186615,
+      "equity": [
+        0.68217285,
+        0.20044185,
+        0.11649745
+      ],
+      "aggregation_seconds": 0.00034358398988842964,
+      "status": "complete",
+      "peak_rss_bytes": 23363584,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.000385499995900318,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.001229249988682568,
+      "native_range_seconds": 0.00312658297480084,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6849804192582354,
+        0.19200645012669892,
+        0.12301313061506565
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22478848,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0003888749924954027,
+      "joint_sampling_seconds": 0.35050666600000113,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.016536874987650663,
+      "equity": [
+        0.68217285,
+        0.20044185,
+        0.11649745
+      ],
+      "aggregation_seconds": 0.00013987498823553324,
+      "status": "complete",
+      "peak_rss_bytes": 23314432,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00045125000178813934,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0010976670018862933,
+      "native_range_seconds": 0.003816959011601284,
+      "status": "complete",
+      "evaluation_mode": "sampled",
+      "valid_matchups": 1167,
+      "equity": [
+        0.6849804192582354,
+        0.19200645012669892,
+        0.12301313061506565
+      ],
+      "estimated_board_samples": 2334,
+      "weighted_hi_counts": [
+        8682,
+        8682,
+        8682
+      ],
+      "peak_rss_bytes": 22528000,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002843339752871543,
+      "joint_sampling_seconds": 0.05220191599801183,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.030308957997476682,
+      "equity": [
+        0.71695,
+        0.106825,
+        0.176225
+      ],
+      "aggregation_seconds": 0.0005887080042157322,
+      "status": "complete",
+      "peak_rss_bytes": 25100288,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.000286291993688792,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005595420079771429,
+      "native_range_seconds": 0.45582666699192487,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 6678,
+      "equity": [
+        0.7170152628603731,
+        0.10670812134916148,
+        0.1762766157904654
+      ],
+      "estimated_board_samples": 6678,
+      "weighted_hi_counts": [
+        26535,
+        26535,
+        26535
+      ],
+      "peak_rss_bytes": 23232512,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00028054098947905004,
+      "joint_sampling_seconds": 0.05160320800496265,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.02575208302005194,
+      "equity": [
+        0.71695,
+        0.106825,
+        0.176225
+      ],
+      "aggregation_seconds": 0.0005835419869981706,
+      "status": "complete",
+      "peak_rss_bytes": 24838144,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00029320799512788653,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0006512090039905161,
+      "native_range_seconds": 0.4796151249902323,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 6678,
+      "equity": [
+        0.7170152628603731,
+        0.10670812134916148,
+        0.1762766157904654
+      ],
+      "estimated_board_samples": 6678,
+      "weighted_hi_counts": [
+        26535,
+        26535,
+        26535
+      ],
+      "peak_rss_bytes": 23543808,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0002837080101016909,
+      "joint_sampling_seconds": 0.04608683398691937,
+      "attempts": 29750,
+      "rejected": 9750,
+      "effective_samples": 20000,
+      "native_calls": 5766,
+      "native_calls_seconds": 0.024602583987871185,
+      "equity": [
+        0.71695,
+        0.106825,
+        0.176225
+      ],
+      "aggregation_seconds": 0.0006102089828345925,
+      "status": "complete",
+      "peak_rss_bytes": 24788992,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00026775000151246786,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0004988750151824206,
+      "native_range_seconds": 0.47881929198047146,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 6678,
+      "equity": [
+        0.7170152628603731,
+        0.10670812134916148,
+        0.1762766157904654
+      ],
+      "estimated_board_samples": 6678,
+      "weighted_hi_counts": [
+        26535,
+        26535,
+        26535
+      ],
+      "peak_rss_bytes": 23265280,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00036700000055134296,
+      "joint_sampling_seconds": 0.3019962090183981,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.014705624984344468,
+      "equity": [
+        0.79555,
+        0.164575,
+        0.039875
+      ],
+      "aggregation_seconds": 0.0001194580108858645,
+      "status": "complete",
+      "peak_rss_bytes": 23330816,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00038283399771898985,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.000506042008055374,
+      "native_range_seconds": 0.07568787501077168,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 1167,
+      "equity": [
+        0.7970513706519234,
+        0.16228979497811563,
+        0.04065883436996084
+      ],
+      "estimated_board_samples": 1167,
+      "weighted_hi_counts": [
+        4341,
+        4341,
+        4341
+      ],
+      "peak_rss_bytes": 23330816,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.0005097920075058937,
+      "joint_sampling_seconds": 0.27639149999595247,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.015051374997710809,
+      "equity": [
+        0.79555,
+        0.164575,
+        0.039875
+      ],
+      "aggregation_seconds": 0.00012387498281896114,
+      "status": "complete",
+      "peak_rss_bytes": 23019520,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00037183298263698816,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005749169795308262,
+      "native_range_seconds": 0.07171091600321233,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 1167,
+      "equity": [
+        0.7970513706519234,
+        0.16228979497811563,
+        0.04065883436996084
+      ],
+      "estimated_board_samples": 1167,
+      "weighted_hi_counts": [
+        4341,
+        4341,
+        4341
+      ],
+      "peak_rss_bytes": 23199744,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00035545797436498106,
+      "joint_sampling_seconds": 0.25399212501361035,
+      "attempts": 179944,
+      "rejected": 159944,
+      "effective_samples": 20000,
+      "native_calls": 1165,
+      "native_calls_seconds": 0.012713625008473173,
+      "equity": [
+        0.79555,
+        0.164575,
+        0.039875
+      ],
+      "aggregation_seconds": 0.0001160839747171849,
+      "status": "complete",
+      "peak_rss_bytes": 23068672,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 100,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        100,
+        100
+      ],
+      "input_seconds": 0.00036295902100391686,
+      "cartesian_upper_bound": 10000,
+      "range_expansion_seconds": 0.0005108750192448497,
+      "native_range_seconds": 0.06961766601307318,
+      "status": "complete",
+      "evaluation_mode": "exhaustive",
+      "valid_matchups": 1167,
+      "equity": [
+        0.7970513706519234,
+        0.16228979497811563,
+        0.04065883436996084
+      ],
+      "estimated_board_samples": 1167,
+      "weighted_hi_counts": [
+        4341,
+        4341,
+        4341
+      ],
+      "peak_rss_bytes": 23576576,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002485459001036361,
+      "joint_sampling_seconds": 0.04948504199273884,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05632770899683237,
+      "equity": [
+        0.6331246500000001,
+        0.1885998,
+        0.17827465
+      ],
+      "aggregation_seconds": 0.0020519169920589775,
+      "status": "complete",
+      "peak_rss_bytes": 29556736,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025502909848000854,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22495232,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025540830101817846,
+      "joint_sampling_seconds": 0.04806574998656288,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.053872125019552186,
+      "equity": [
+        0.6331246500000001,
+        0.1885998,
+        0.17827465
+      ],
+      "aggregation_seconds": 0.0018697920022532344,
+      "status": "complete",
+      "peak_rss_bytes": 29573120,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025382919993717223,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22511616,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0024972079845611006,
+      "joint_sampling_seconds": 0.04701212499639951,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05345825001131743,
+      "equity": [
+        0.6331246500000001,
+        0.1885998,
+        0.17827465
+      ],
+      "aggregation_seconds": 0.0018942079914268106,
+      "status": "complete",
+      "peak_rss_bytes": 29605888,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025140829966403544,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22429696,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0034707080048974603,
+      "joint_sampling_seconds": 0.2363619999960065,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.05023941700346768,
+      "equity": [
+        0.68466745,
+        0.15757095,
+        0.1577466
+      ],
+      "aggregation_seconds": 0.0017270829994231462,
+      "status": "complete",
+      "peak_rss_bytes": 29392896,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0036176669818814844,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22839296,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0035729169903788716,
+      "joint_sampling_seconds": 0.24664425000082701,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.05007179197855294,
+      "equity": [
+        0.68466745,
+        0.15757095,
+        0.1577466
+      ],
+      "aggregation_seconds": 0.0017364170053042471,
+      "status": "complete",
+      "peak_rss_bytes": 29097984,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0038698749849572778,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22478848,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.003752749995328486,
+      "joint_sampling_seconds": 0.2524404159921687,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.052401040971744806,
+      "equity": [
+        0.68466745,
+        0.15757095,
+        0.1577466
+      ],
+      "aggregation_seconds": 0.0017534580256324261,
+      "status": "complete",
+      "peak_rss_bytes": 29179904,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0036311250005383044,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22806528,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002744249999523163,
+      "joint_sampling_seconds": 0.049492625024868175,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05327233299612999,
+      "equity": [
+        0.7275997000000001,
+        0.1458998,
+        0.12649975
+      ],
+      "aggregation_seconds": 0.001904582983115688,
+      "status": "complete",
+      "peak_rss_bytes": 29933568,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.00249670899938792,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22790144,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002474375010933727,
+      "joint_sampling_seconds": 0.047860125021543354,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05216420898796059,
+      "equity": [
+        0.7275997000000001,
+        0.1458998,
+        0.12649975
+      ],
+      "aggregation_seconds": 0.0018649999983608723,
+      "status": "complete",
+      "peak_rss_bytes": 29507584,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0026840000064112246,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22495232,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025313339720014483,
+      "joint_sampling_seconds": 0.047211124998284504,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05131870901095681,
+      "equity": [
+        0.7275997000000001,
+        0.1458998,
+        0.12649975
+      ],
+      "aggregation_seconds": 0.0018247500120196491,
+      "status": "complete",
+      "peak_rss_bytes": 29507584,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0025139589852187783,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22495232,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.003587457991670817,
+      "joint_sampling_seconds": 0.23925066698575392,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.04875904199434444,
+      "equity": [
+        0.7735953000000001,
+        0.11659775,
+        0.1097981
+      ],
+      "aggregation_seconds": 0.001688584015937522,
+      "status": "complete",
+      "peak_rss_bytes": 29147136,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0035614170192275196,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22495232,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0034650840098038316,
+      "joint_sampling_seconds": 0.25144233301398344,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.05317258299328387,
+      "equity": [
+        0.7735953000000001,
+        0.11659775,
+        0.1097981
+      ],
+      "aggregation_seconds": 0.0017740830080583692,
+      "status": "complete",
+      "peak_rss_bytes": 29114368,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.004155959002673626,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22544384,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0037838749994989485,
+      "joint_sampling_seconds": 0.25585862499428913,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.10853450000286102,
+      "equity": [
+        0.7735953000000001,
+        0.11659775,
+        0.1097981
+      ],
+      "aggregation_seconds": 0.0071547919942531735,
+      "status": "complete",
+      "peak_rss_bytes": 29229056,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0038419160118792206,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22609920,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002634542004670948,
+      "joint_sampling_seconds": 0.05047658400144428,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05288837500847876,
+      "equity": [
+        0.7559,
+        0.1321,
+        0.112
+      ],
+      "aggregation_seconds": 0.001969665987417102,
+      "status": "complete",
+      "peak_rss_bytes": 29573120,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002857249986846,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22872064,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0024974169791676104,
+      "joint_sampling_seconds": 0.04773137500160374,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.05568758299341425,
+      "equity": [
+        0.7559,
+        0.1321,
+        0.112
+      ],
+      "aggregation_seconds": 0.004653249983675778,
+      "status": "complete",
+      "peak_rss_bytes": 29491200,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.0032801670022308826,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22921216,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.004479499999433756,
+      "joint_sampling_seconds": 0.07752966598491184,
+      "attempts": 30171,
+      "rejected": 10171,
+      "effective_samples": 20000,
+      "native_calls": 19598,
+      "native_calls_seconds": 0.07331654100562446,
+      "equity": [
+        0.7559,
+        0.1321,
+        0.112
+      ],
+      "aggregation_seconds": 0.0019844580092467368,
+      "status": "complete",
+      "peak_rss_bytes": 29720576,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "normal",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.002647416986292228,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22806528,
+      "repeat": 2
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.004127292020712048,
+      "joint_sampling_seconds": 0.263065542007098,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.04821300000185147,
+      "equity": [
+        0.83235,
+        0.088825,
+        0.078825
+      ],
+      "aggregation_seconds": 0.0017086660081986338,
+      "status": "complete",
+      "peak_rss_bytes": 29114368,
+      "repeat": 0
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.003513500007102266,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22429696,
+      "repeat": 0
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.003696708008646965,
+      "joint_sampling_seconds": 0.2768883749959059,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.05009641600190662,
+      "equity": [
+        0.83235,
+        0.088825,
+        0.078825
+      ],
+      "aggregation_seconds": 0.0018137080187443644,
+      "status": "complete",
+      "peak_rss_bytes": 29163520,
+      "repeat": 1
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.00370775000192225,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22413312,
+      "repeat": 1
+    },
+    {
+      "route": "concrete",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.004688207991421223,
+      "joint_sampling_seconds": 0.2638035830168519,
+      "attempts": 165612,
+      "rejected": 145612,
+      "effective_samples": 20000,
+      "native_calls": 17901,
+      "native_calls_seconds": 0.050679167005000636,
+      "equity": [
+        0.83235,
+        0.088825,
+        0.078825
+      ],
+      "aggregation_seconds": 0.0018343749979976565,
+      "status": "complete",
+      "peak_rss_bytes": 29147136,
+      "repeat": 2
+    },
+    {
+      "route": "native",
+      "size": 1000,
+      "board": [
+        "3h",
+        "6d",
+        "8c",
+        "Ks",
+        "2d"
+      ],
+      "overlap": "heavy",
+      "seed": 89,
+      "budget": 20000,
+      "range_sizes": [
+        1,
+        1000,
+        1000
+      ],
+      "input_seconds": 0.003996749990619719,
+      "cartesian_upper_bound": 1000000,
+      "status": "skipped_product_limit",
+      "peak_rss_bytes": 22839296,
+      "repeat": 2
+    }
+  ]
+}

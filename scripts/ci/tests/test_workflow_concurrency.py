@@ -8,8 +8,8 @@ manual or publication run. The single exception is listed in
 
 The tests read the real workflow files, evaluate their `concurrency` expressions
 with a small evaluator and replay GitHub's queueing rules on simulated events:
-one running and one pending run per group, a newcomer cancelling the pending one
-even when `cancel-in-progress` is false. Each rule is also run against a
+one running and one pending run per group by default. With `queue: max`,
+up to 100 pending runs are retained. Each rule is also run against a
 deliberately broken copy of the workflows, so a rule that stopped checking
 anything fails too.
 
@@ -33,9 +33,10 @@ WORKFLOWS_DIR = Path(__file__).resolve().parents[3] / ".github" / "workflows"
 # The workflows that produce the required checks on master.
 REQUIRED_CHECK_WORKFLOWS = ("ci.yml", "cmake.yml", "infra-sanitizers.yml")
 
-# They validate nothing: each inspects one completed run, serialised on that
-# run's id so it is not re-run twice. `check_workflow_run_consumers` covers them.
-WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml")
+# These consume completed runs. The macOS watchers serialize by run ID and
+# the master reporter serializes updates to one shared issue.
+WATCHERS = ("macos-arm64-capacity-rerun.yml", "macos-arm64-stall-check.yml",
+            "master-failure-report.yml", "required-gate-shadow.yml")
 
 # The only runs besides a pull request's that a newer one may cancel: a push to
 # these branches replaces the previous arm64 run, because that hosted pool is
@@ -317,11 +318,13 @@ def release(tag="v9.9.9"):
     }
 
 
-def workflow_run(run_id, name="macOS arm64"):
+def workflow_run(run_id, name="macOS arm64", conclusion="failure", event="push", repository="owner/repo"):
     return {
         "event_name": "workflow_run",
         "ref": "refs/heads/master",
-        "event": {"workflow_run": {"id": run_id, "name": name}},
+        "event": {"workflow_run": {"id": run_id, "name": name, "conclusion": conclusion,
+                                   "event": event, "head_branch": "master",
+                                   "head_repository": {"full_name": repository}}},
     }
 
 
@@ -377,21 +380,29 @@ class Actions:
         document = self.workflows[filename]
         run = Run(filename, event, run_id, attempt)
         concurrency = document.get("concurrency")
+        context = {
+            "github": {
+                "workflow": document.get("name", filename),
+                "event_name": event["event_name"],
+                "event": event["event"],
+                "repository": "owner/repo",
+                "ref": event["ref"],
+                "run_id": run_id,
+                "run_attempt": str(attempt),
+            },
+            "inputs": event.get("inputs", {}),
+        }
+        if filename == "master-failure-report.yml":
+            # A skipped job never enters its job-level concurrency group.
+            job = document["jobs"]["report"]
+            if not truthy(evaluate(job.get("if", "true"), context)):
+                run.state = "skipped"
+                self.runs.append(run)
+                return run
+            concurrency = job.get("concurrency", concurrency)
         if concurrency is not None:
             if isinstance(concurrency, str):
                 concurrency = {"group": concurrency}
-            context = {
-                "github": {
-                    "workflow": document.get("name", filename),
-                    "event_name": event["event_name"],
-                    "event": event["event"],
-                    "ref": event["ref"],
-                    "run_id": run_id,
-                    # A string in the real context, hence the loose `==`.
-                    "run_attempt": str(attempt),
-                },
-                "inputs": event.get("inputs", {}),
-            }
             run.group = to_text(render(concurrency["group"], context)).casefold()
             cancel = truthy(render(concurrency.get("cancel-in-progress", False), context))
             alive = [
@@ -403,10 +414,14 @@ class Actions:
                 for other in alive:
                     other.state = "cancelled"
             elif alive:
-                for other in alive:
-                    if other.state == "pending":
-                        other.state = "cancelled"
-                run.state = "pending"
+                if concurrency.get("queue") == "max":
+                    run.state = ("cancelled" if sum(r.state == "pending" for r in alive) >= 100
+                                 else "pending")
+                else:
+                    for other in alive:
+                        if other.state == "pending":
+                            other.state = "cancelled"
+                    run.state = "pending"
         self.runs.append(run)
         return run
 
@@ -431,12 +446,13 @@ def check_names_unique(workflows):
 
 
 def check_no_job_level_concurrency(workflows):
-    """The simulation reads the workflow level only."""
+    """Only the conditional master reporter may queue at job level."""
     return [
         f"{filename}: job {job} declares its own concurrency"
         for filename, document in workflows.items()
         for job, body in document["jobs"].items()
         if "concurrency" in body
+        and (filename, job) != ("master-failure-report.yml", "report")
     ]
 
 
@@ -604,6 +620,23 @@ def check_workflow_run_consumers(workflows):
         for watched in config["workflows"]:
             if watched not in names:
                 problems.append(f"{filename}: watches unknown workflow {watched!r}")
+            if filename == "master-failure-report.yml":
+                # All reports share one issue. Serialize them without replacing
+                # pending reports from other runs.
+                concurrency = document["jobs"]["report"].get("concurrency", {})
+                if ("concurrency" in document or concurrency.get("group") != "master-failure-report" or
+                        concurrency.get("queue") != "max" or
+                        concurrency.get("cancel-in-progress") is not False):
+                    problems.append(f"{filename}: reports must be serialized without replacement")
+                actions = Actions(workflows)
+                events = [workflow_run(1, watched, conclusion="success"),
+                          workflow_run(2, watched, event="pull_request"),
+                          workflow_run(3, watched, repository="fork/repo"),
+                          workflow_run(4, watched), workflow_run(5, watched)]
+                states = [actions.deliver(event, only=filename)[0].state for event in events]
+                if states != ["skipped", "skipped", "skipped", "running", "pending"]:
+                    problems.append(f"{filename}: only failed master pushes may enter the report queue")
+                continue
             actions = Actions(workflows)
             actions.deliver(workflow_run(1, watched), only=filename)
             actions.deliver(workflow_run(2, watched), only=filename)
@@ -613,7 +646,10 @@ def check_workflow_run_consumers(workflows):
             for run_id in ("3", "4"):
                 actions.deliver(dispatch(inputs={"run_id": run_id}), only=filename)
             states = [run.state for run in actions.runs]
-            if states != ["running", "running", "pending", "running", "running"]:
+            expected = ["running", "running", "pending"]
+            if "workflow_dispatch" in document["on"]:
+                expected += ["running", "running"]
+            if states != expected:
                 problems.append(f"{filename}: inspections interfere with each other")
     return problems
 
@@ -689,6 +725,24 @@ class Queue(unittest.TestCase):
 
     def test_cancel_in_progress(self):
         self.assertEqual(self.states(True), ["cancelled", "cancelled", "running"])
+
+    def test_master_report_retains_pending_runs_until_queue_is_full(self):
+        workflows = load_workflows()
+        actions = Actions(workflows)
+        for run_id in range(102):
+            actions.deliver(workflow_run(run_id, "CI Pipeline"), only="master-failure-report.yml")
+        self.assertEqual([run.state for run in actions.runs],
+                         ["running"] + ["pending"] * 100 + ["cancelled"])
+
+    def test_successes_do_not_fill_master_report_queue(self):
+        actions = Actions(load_workflows())
+        for run_id in range(150):
+            actions.deliver(workflow_run(run_id, "CI Pipeline", conclusion="success"),
+                            only="master-failure-report.yml")
+        for run_id in (151, 152):
+            actions.deliver(workflow_run(run_id, "CI Pipeline"), only="master-failure-report.yml")
+        self.assertEqual([run.state for run in actions.runs], ["skipped"] * 150 + ["running", "pending"])
+        self.assertTrue(all(run.group is None for run in actions.runs[:150]))
 
 
 class Rules(unittest.TestCase):

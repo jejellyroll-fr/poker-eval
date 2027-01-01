@@ -1,0 +1,347 @@
+{
+  "candidate_probe": {
+    "extension": "/private/tmp/poker-796-dec30-venv/lib/python3.13/site-packages/pypokereval.so",
+    "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "routes": {
+      "omaha/4": {
+        "eval_ev": [
+          0,
+          1000,
+          0
+        ],
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            1
+          ]
+        }
+      },
+      "omaha/5": {
+        "eval_ev": [
+          0,
+          1000,
+          0
+        ],
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            1
+          ]
+        }
+      },
+      "omaha/6": {
+        "eval_ev": [
+          1000,
+          0,
+          0
+        ],
+        "reference": [
+          "1",
+          "0",
+          "0"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            0
+          ]
+        }
+      },
+      "omaha5/5": {
+        "error": "game omaha5 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "0",
+          "1",
+          "0"
+        ],
+        "status": "unsupported"
+      },
+      "omaha5_8/5": {
+        "error": "game omaha5_8 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "unsupported"
+      },
+      "omaha6/6": {
+        "error": "game omaha6 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "1",
+          "0",
+          "0"
+        ],
+        "status": "unsupported"
+      },
+      "omaha6_8/6": {
+        "error": "game omaha6_8 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "unsupported"
+      },
+      "omaha8/4": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha8/5": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha8/6": {
+        "eval_ev": [
+          250,
+          250,
+          500
+        ],
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "evaluated",
+        "winners": {
+          "hi": [
+            2
+          ],
+          "low": [
+            0,
+            1
+          ]
+        }
+      },
+      "omaha85/5": {
+        "error": "game omaha85 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "unsupported"
+      },
+      "omaha86/6": {
+        "error": "game omaha86 is not a valid value (holdem, holdem8, omaha, omaha8, 7stud, 7stud8, 7studnsq, razz, 5draw, 5draw8, 5drawnsq, lowball, lowball27, drawmaha, 27_triple_draw, a5_triple_draw, badugi, fusion, archie, badugi_hilo, drawmaha49, drawmaha_zero, drawmaha_dugi, 5draw_std, 5draw8_std, 5drawnsq_std, soko)",
+        "reference": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "status": "unsupported"
+      }
+    },
+    "schema": "pe-stabilization-probe/v1",
+    "weighted": {
+      "holdem": {
+        "exact": [
+          0.08970099667774087,
+          0.9094684385382059,
+          0.0008305647840531562
+        ],
+        "iterations": 40000,
+        "reference": [
+          "27/301",
+          "1095/1204",
+          "1/1204"
+        ],
+        "runouts_per_assignment": [
+          903,
+          903,
+          903
+        ],
+        "sample_tolerance": 0.011451677943339922,
+        "samples": [
+          {
+            "equity": [
+              0.08994375,
+              0.9093437499999999,
+              0.0007125
+            ],
+            "seed": 89
+          },
+          {
+            "equity": [
+              0.08845625,
+              0.91095,
+              0.00059375
+            ],
+            "seed": 190
+          },
+          {
+            "equity": [
+              0.09048750000000001,
+              0.9086687499999999,
+              0.00084375
+            ],
+            "seed": 291
+          }
+        ]
+      },
+      "omaha": {
+        "exact": [
+          0.22484984984984985,
+          0.5388513513513514,
+          0.2362987987987988
+        ],
+        "iterations": 40000,
+        "reference": [
+          "599/2664",
+          "319/592",
+          "1259/5328"
+        ],
+        "runouts_per_assignment": [
+          666,
+          666,
+          666
+        ],
+        "sample_tolerance": 0.011451677943339922,
+        "samples": [
+          {
+            "equity": [
+              0.2241125,
+              0.541390625,
+              0.23449687500000002
+            ],
+            "seed": 89
+          },
+          {
+            "equity": [
+              0.22225625,
+              0.540959375,
+              0.23678437500000002
+            ],
+            "seed": 190
+          },
+          {
+            "equity": [
+              0.22598125,
+              0.5368625,
+              0.23715625000000004
+            ],
+            "seed": 291
+          }
+        ]
+      }
+    },
+    "wrapper": "/private/tmp/poker-796-dec30-venv/lib/python3.13/site-packages/pokereval.py"
+  },
+  "fpdb_trial": {
+    "candidate_sha": "dd373ba9d2b742bafd0756a0ee5ff8b030a702c2",
+    "exact": {
+      "27_triple_draw": [
+        1.0,
+        0.0
+      ],
+      "holdem": [
+        1.0,
+        0.0
+      ],
+      "lowball27": [
+        1.0,
+        0.0
+      ],
+      "omaha": [
+        0.0,
+        1.0
+      ]
+    },
+    "extension_path": "/private/tmp/poker-796-dec30-venv/lib/python3.13/site-packages/pypokereval.so",
+    "extension_sha256": "a285b07cfaced49c2844ec7e3513123819282e061734aba299d5135e6a56acb3",
+    "fpdb_equity_sha256": "d88d7e86c50e50fa67846d920cbb7fdd4f6c079f00e6797b50483945eb130110",
+    "fpdb_revision": "f994fa512a4af6fda0c33a08413096a0b6d0c197",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+    "sample_absolute_tolerance": 0.015,
+    "sample_iterations": 40000,
+    "schema": "pe-fpdb-candidate-trial/v1",
+    "scope": "isolated FPDB equity module with logging shim",
+    "version": "1.3.7",
+    "weighted_reference": [
+      0.22484984984984985,
+      0.5388513513513513,
+      0.2362987987987988
+    ],
+    "weighted_samples": {
+      "190": [
+        0.2235,
+        0.53775,
+        0.23675
+      ],
+      "291": [
+        0.2215,
+        0.54,
+        0.2375
+      ],
+      "89": [
+        0.225,
+        0.54,
+        0.234
+      ]
+    },
+    "wheel": "pypoker_eval-1.3.7-cp313-cp313-macosx_27_0_arm64.whl",
+    "wheel_sha256": "cfd61117963761897e59a0b830af69d36de873312cb392ec2a089d5eebb8badd",
+    "wrapper_path": "/private/tmp/poker-796-dec30-venv/lib/python3.13/site-packages/pokereval.py"
+  },
+  "schema": "pe-installed-candidate-evidence/v1",
+  "source_sha": "dd373ba9d2b742bafd0756a0ee5ff8b030a702c2",
+  "test_summary": {
+    "failed": 0,
+    "modules": [
+      "test_multiway_equity",
+      "test_range_equity",
+      "test_python_low27_routing",
+      "test_explicit_ranking_oracles",
+      "test_python_shortdeck_profiles"
+    ],
+    "subtests_passed": 697,
+    "tests_passed": 38
+  }
+}

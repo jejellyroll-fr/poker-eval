@@ -2,7 +2,7 @@ name: Release Build Check
 
 # Replays the release builds that the regular CI does not cover, without
 # publishing anything: on every pull request, and the wheels once a week on
-# `master`. The weekly run exists for `Wheel (macos-15-intel)`, which no other
+# `master`. The weekly run exists for `Wheel (macos-26-intel)`, which no other
 # workflow builds, so it skips the FreeBSD VM: a release-surface replay is not
 # worth an hour of emulation every week.
 #
@@ -19,7 +19,7 @@ on:
   # No branch filter: a stacked pull request targets another feature branch, so
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
-  # Weekly, on `master`. `Wheel (macos-15-intel)` exists only in this workflow,
+  # Weekly, on `master`. `Wheel (macos-26-intel)` exists only in this workflow,
   # and since the macOS Intel legs left required_status_checks a pull request
   # whose Intel job the pool starves can merge without building the wheel at
   # all. The schedule builds the wheels whether or not a pull request got a
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v5
 
@@ -93,7 +93,7 @@ jobs:
           CIBW_BUILD: "cp311-*"
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
           # Exercise the installed wheel, not the source tree (#301).
-          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_multiway_equity.py && python {project}/tests/test_range_equity.py"
+          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_python_omaha56_routes.py && python {project}/tests/test_multiway_equity.py && python {project}/tests/test_range_equity.py"
 
       - name: Verify built wheel license and notice files
         run: python3 ci/verify_release_asset_notices.py wheelhouse

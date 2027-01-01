@@ -1,0 +1,23 @@
+{
+  "schema": "pe-cars-corpus-list/v1",
+  "sources": [
+    {
+      "family": "kuhn",
+      "path": "kuhn-pilot-v1/corpus.json",
+      "sha256": "81402bd7b359d1893cf20d484333994580514e8181e7983aa5d297e5fe7aa733",
+      "split": "train"
+    },
+    {
+      "family": "leduc",
+      "path": "leduc-pilot-v1/corpus.json",
+      "sha256": "19dc380fde0d5567bc4c7b57ef026519c1812e112cad2d78cb5d50f1e7b2d8ef",
+      "split": "calibration"
+    },
+    {
+      "family": "plo4",
+      "path": "plo4-pilot-v1/corpus.json",
+      "sha256": "6fad13ba33cf5b161fadf3d0e73cdd75dbe2d4eb008f1ba2c3b5b76332f7111b",
+      "split": "test"
+    }
+  ]
+}

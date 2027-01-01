@@ -129,7 +129,8 @@ int pe_cd_cfr_schedule(const pe_cd_cfr_candidate_t *candidates,
 /* Pass a zero-initialized record, then retain the best independently
  * certified frozen snapshot by smallest upper
  * deviation-gain bound. The caller remains responsible for retaining the
- * strategy data addressed by the snapshot identity. */
+ * strategy data addressed by the snapshot identity. Observations from a
+ * different game are rejected; start a new record for a different game. */
 int pe_cd_cfr_best_snapshot_observe(
     pe_cd_cfr_best_snapshot_t *best,
     const pe_cd_cfr_snapshot_t *snapshot,

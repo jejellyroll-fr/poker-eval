@@ -66,6 +66,8 @@ struct pe_storage_t
     float **adaptive_float_values[PE_VALUES_COUNT];
     double **adaptive_double_values[PE_VALUES_COUNT];
     double adaptive_error_budget;
+    uint64_t adaptive_commits[3]; /* fixed16, f32, f64 */
+    uint64_t adaptive_f64_fallbacks;
     pe_precision_mode_t precision;
     pe_storage_policy_t tier;
     size_t fixed16_rescales;
@@ -913,6 +915,15 @@ static int pe_low_precision_commit_one(pe_storage_t *s,
             free(new_double);
             return -1;
         }
+        {
+            unsigned tier = block->precision == PE_PREC_FIXED16 ? 0u :
+                            block->precision == PE_PREC_F32 ? 1u : 2u;
+            if (s->adaptive_commits[tier] < UINT64_MAX)
+                ++s->adaptive_commits[tier];
+            if (prior_precision != PE_PREC_F64 && block->precision == PE_PREC_F64 &&
+                s->adaptive_f64_fallbacks < UINT64_MAX)
+                ++s->adaptive_f64_fallbacks;
+        }
         if (new_float)
             s->adaptive_float_values[which][id] = new_float;
         if (new_double)
@@ -1174,9 +1185,10 @@ int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
     uint64_t map = PE_STORAGE_MIN_SLOTS, capacity = 64u, target, total = sizeof(pe_storage_t);
     uint64_t width;
     if (!out_bytes || !infosets || !slots || !arrays || infosets > (UINT64_MAX - 7u) / 10u ||
-        precision == PE_PREC_ADAPTIVE || precision == PE_PREC_MIXED || precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
+        precision == PE_PREC_MIXED || precision < PE_PREC_F64 || precision >= PE_PREC_COUNT)
         return -1;
-    width = precision == PE_PREC_FIXED16 ? 2u : precision == PE_PREC_F32 ? 4u : 8u;
+    width = (precision == PE_PREC_FIXED16 || precision == PE_PREC_ADAPTIVE)
+                ? 2u : precision == PE_PREC_F32 ? 4u : 8u;
     target = infosets * 10u / 7u + 1u;
     while (map < target) { if (map > UINT64_MAX / 2u) return -1; map *= 2u; }
     while (capacity < slots) { if (capacity > UINT64_MAX / 2u) return -1; capacity *= 2u; }
@@ -1184,16 +1196,28 @@ int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
         storage_estimate_add(&total, infosets, sizeof(pe_infoset_meta_t)) ||
         storage_estimate_add(&total, capacity, width * arrays) ||
         storage_estimate_add(&total, 3u + (uint64_t)arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
-    if (precision == PE_PREC_F32 || precision == PE_PREC_FIXED16)
+    if (precision == PE_PREC_F32 || precision == PE_PREC_FIXED16 ||
+        precision == PE_PREC_ADAPTIVE)
     {
         /* Worst case all decoded spans are live. Their double values are in
            the plan's span peak, while the indices and allocation headers are here. */
         if (storage_estimate_add(&total, infosets, arrays * (sizeof(double *) + 2u)) ||
             storage_estimate_add(&total, infosets, (uint64_t)arrays * PE_STORAGE_ALLOC_OVERHEAD_BYTES) ||
             storage_estimate_add(&total, arrays, 3u * PE_STORAGE_ALLOC_OVERHEAD_BYTES)) return -1;
-        if (precision == PE_PREC_FIXED16 &&
+        if ((precision == PE_PREC_FIXED16 || precision == PE_PREC_ADAPTIVE) &&
             (storage_estimate_add(&total, infosets, (uint64_t)arrays * sizeof(float)) ||
              storage_estimate_add(&total, arrays, PE_STORAGE_ALLOC_OVERHEAD_BYTES))) return -1;
+    }
+    if (precision == PE_PREC_ADAPTIVE)
+    {
+        /* Promoted F32 and F64 side blocks may remain allocated together.
+           Include both for all used slots as a conservative estimate. */
+        uint64_t per_info = (uint64_t)arrays *
+            (sizeof(pe_adaptive_precision_block_t) + 2u * sizeof(void *) +
+             2u * PE_STORAGE_ALLOC_OVERHEAD_BYTES);
+        if (storage_estimate_add(&total, infosets, per_info) ||
+            storage_estimate_add(&total, slots, (uint64_t)arrays *
+                                 (sizeof(float) + sizeof(double)))) return -1;
     }
     *out_bytes = total;
     return 0;
@@ -1205,6 +1229,23 @@ size_t pe_storage_bytes(const pe_storage_t *s)
 
     pe_storage_memory_report(s, &report);
     return report.storage_bytes;
+}
+
+int pe_storage_adaptive_usage(const pe_storage_t *s,
+                              pe_storage_adaptive_usage_t *out)
+{
+    if (!s || !out || s->precision != PE_PREC_ADAPTIVE)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->fixed16_commits = s->adaptive_commits[0];
+    out->f32_commits = s->adaptive_commits[1];
+    out->f64_commits = s->adaptive_commits[2];
+    out->f64_fallbacks = s->adaptive_f64_fallbacks;
+    for (int i = 0; i < PE_VALUES_COUNT; ++i)
+        if (s->adaptive_blocks[i])
+            out->controller_bytes +=
+                s->meta_capacity * sizeof(pe_adaptive_precision_block_t);
+    return 0;
 }
 
 /* Issue #235 (phase 1): attribute every byte the storage holds to the

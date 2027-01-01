@@ -1,0 +1,3162 @@
+{
+  "schema": "cgar-witness-stress/v1",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "rounds_per_candidate": 200,
+  "score": "centered action advantage",
+  "evaluation": "independent original-game exact rational BR",
+  "cases": [
+    {
+      "board": "k9_certified",
+      "target_nashconv_chips": 0.63,
+      "split": "development",
+      "variants": [
+        {
+          "witness_set": "all",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.003483750013401732
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.00716408301377669
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.010866875003557652
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01099875001818873
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.0035851660068146884
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.00723583300714381
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.011052040994400159
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01119333298993297
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.0034670830063987523
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.007076291018165648
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.010952958022244275
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.011085791018558666
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.003383208008017391
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.007130707992473617
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.01075575000140816
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.010790000000270084
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.003486458008410409
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.007022833015071228
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.011451416998170316
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.011484082991955802
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.0033995409903582186
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.00694141598069109
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.010821540985489264
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.010859290981898084
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 1e-12,
+          "best_stage": 1,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.0034474579733796418
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 5,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.007076749985571951
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 6,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.011241041996981949
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.011275541997747496
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.001,
+          "best_stage": 1,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.003658332978375256
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 5,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.007387207995634526
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 6,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.011321290978230536
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.011361832992406562
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.01,
+          "best_stage": 1,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.006329875002847984
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 5,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.011781207984313369
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.781323296119112,
+              "abstract_nashconv_chips": 0.5139755869072111,
+              "bucket_count": 6,
+              "policy_sha256": "68a4a40b99e5cb4cb9e105931dbbd8902b1da6a4c3557d0b614aceae9c8ad2d2",
+              "seconds": 0.016244416998233646
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01629720799974166
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.00370775000192225
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.007903332996647805
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.011775791994296014
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.011879708006745204
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.004403500002808869
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.008991624985355884
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.013784667011350393
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.013907499989727512
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 11.645637316908015,
+              "abstract_nashconv_chips": 0.5965842513472577,
+              "bucket_count": 4,
+              "policy_sha256": "12100fcbb1e3d3be3a67a2ab39b1fe53693f7076c86e6e03fe58c622880efb99",
+              "seconds": 0.004730207991087809
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.952586727444944,
+              "abstract_nashconv_chips": 0.33832021075065555,
+              "bucket_count": 5,
+              "policy_sha256": "ba6aba80996278d324a70b0bb26fe00fd9bc35b60a5e014bacb4b1fc828be998",
+              "seconds": 0.00865624999278225
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 6.9508980582524265,
+              "abstract_nashconv_chips": 0.3391614260326783,
+              "bucket_count": 6,
+              "policy_sha256": "ae4adcfdcc3b1c3c83dd56ec8db2b2ff80e89d2d62500d4aa11428488d069132",
+              "seconds": 0.015595750010106713
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.015827458002604544
+        }
+      ]
+    },
+    {
+      "board": "a7_dry",
+      "target_nashconv_chips": 0.6,
+      "split": "held_out",
+      "variants": [
+        {
+          "witness_set": "all",
+          "min_reach": 1e-12,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.0037673329934477806
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.007635292015038431
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.012219625001307577
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.012359792017377913
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.001,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.004862500005401671
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.010190458997385576
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.013993500004289672
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.014129416987998411
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.01,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.0038854170124977827
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.008470792003208771
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.013505500013707206
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.013811084005283192
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 1e-12,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.006545249983901158
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.012480207980843261
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.016713582997908816
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.016757832985604182
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.001,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.005101249989820644
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.008575957996072248
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.013777332991594449
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.013829417002853006
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.01,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.005216207995545119
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.008926540991524234
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.013098665978759527
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.013138082984369248
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 1e-12,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.0037172499869484454
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.007553250005003065
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.012752541981171817
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.01280624998616986
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.001,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.004134124988922849
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.009286249987781048
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.01531583399628289
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.015401584008941427
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.01,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.005491042014909908
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.010309667006367818
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.014973542012739927
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.015095875016413629
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 1e-12,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.004023917019367218
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.009032375004608184
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.01483695799834095
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.01493979201768525
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.001,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.0056077499757520854
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.010405957989860326
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.014643707982031628
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.01590349999605678
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.01,
+          "best_stage": 0,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.40949224608927554,
+              "abstract_nashconv_chips": 0.37417538005830053,
+              "bucket_count": 4,
+              "policy_sha256": "514f1f793570914a111527358fcdcbf6add9559705160dc588e3f2aef427f68f",
+              "seconds": 0.004708207998191938
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6294780176038455,
+              "abstract_nashconv_chips": 0.5947311536926065,
+              "bucket_count": 5,
+              "policy_sha256": "7626afbe5005a3ed61491b1a9bcbca74226a0026f306de5f1a8dacc48ac32e63",
+              "seconds": 0.011341250006807968
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  2,
+                  1,
+                  1,
+                  1,
+                  3,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              ],
+              "original_nashconv_chips": 0.6270233939439684,
+              "abstract_nashconv_chips": 0.5922765300327271,
+              "bucket_count": 6,
+              "policy_sha256": "854733f02fd5e5671e304cde06b63294bd1b8f149d7cc3ef2a1cfeef4fc2adfa",
+              "seconds": 0.01654574999702163
+            }
+          ],
+          "target_reached": true,
+          "seconds": 0.016657708009006456
+        }
+      ]
+    },
+    {
+      "board": "qj_wet",
+      "target_nashconv_chips": 0.72,
+      "split": "held_out",
+      "variants": [
+        {
+          "witness_set": "all",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.006280250003328547
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.012496542010921985
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.018813750008121133
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.019066709006438032
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.0037526250234805048
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.007800666004186496
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.012182625010609627
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.0123269580071792
+        },
+        {
+          "witness_set": "all",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.005004000006010756
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.009961208008462563
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.014834792003966868
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01516254199668765
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.00467525000567548
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.010005249991081655
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  3,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 9.63087068768852,
+              "abstract_nashconv_chips": 1.6594489470775313,
+              "bucket_count": 6,
+              "policy_sha256": "cec891938691d07840d0aae420ea862f2faa0781043f6866d847a797c7556f81",
+              "seconds": 0.01555120901321061
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.015603500010911375
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.006289290991844609
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.014383165980689228
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  3,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 9.63087068768852,
+              "abstract_nashconv_chips": 1.6594489470775313,
+              "bucket_count": 6,
+              "policy_sha256": "cec891938691d07840d0aae420ea862f2faa0781043f6866d847a797c7556f81",
+              "seconds": 0.019774624990532175
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.019822374975774437
+        },
+        {
+          "witness_set": "policy",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.006278624990954995
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.012366165989078581
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  3,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 9.63087068768852,
+              "abstract_nashconv_chips": 1.6594489470775313,
+              "bucket_count": 6,
+              "policy_sha256": "cec891938691d07840d0aae420ea862f2faa0781043f6866d847a797c7556f81",
+              "seconds": 0.019336083001689985
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01938395798788406
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.005161083012353629
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.010839208000106737
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 7.187653814104689,
+              "abstract_nashconv_chips": 1.517648581530958,
+              "bucket_count": 6,
+              "policy_sha256": "e30fc8a58cf89cd14d6d027a7e051f565ff578198e71da153b87ad7017d583bb",
+              "seconds": 0.016314416017849
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.016425833018729463
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.005413083010353148
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.01207016600528732
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 7.187653814104689,
+              "abstract_nashconv_chips": 1.517648581530958,
+              "bucket_count": 6,
+              "policy_sha256": "e30fc8a58cf89cd14d6d027a7e051f565ff578198e71da153b87ad7017d583bb",
+              "seconds": 0.019498375011608005
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01964116599992849
+        },
+        {
+          "witness_set": "uniform",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.006234083004528657
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.010493375011719763
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  2,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 7.187653814104689,
+              "abstract_nashconv_chips": 1.517648581530958,
+              "bucket_count": 6,
+              "policy_sha256": "e30fc8a58cf89cd14d6d027a7e051f565ff578198e71da153b87ad7017d583bb",
+              "seconds": 0.0155199580185581
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.0155676249996759
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 1e-12,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.004182540986221284
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.008952999982284382
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.013999707996845245
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01410962498630397
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.001,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.004877250001300126
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.010064166999654844
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.014438916987273842
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.01454812497831881
+        },
+        {
+          "witness_set": "best_response",
+          "min_reach": 0.01,
+          "best_stage": 2,
+          "snapshots": [
+            {
+              "stage": 0,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 15.128854325932275,
+              "abstract_nashconv_chips": 0.5190468247565478,
+              "bucket_count": 4,
+              "policy_sha256": "f6f9b749d5325f9fa564cd522cf20025902c9f04ef1243473894c949365a094d",
+              "seconds": 0.004771709005581215
+            },
+            {
+              "stage": 1,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 10.63525788394333,
+              "abstract_nashconv_chips": 1.4447114385777837,
+              "bucket_count": 5,
+              "policy_sha256": "e113b0fab3782c627b814991a1b3aec46127e154bcfb0d405b5ea501f81af8cd",
+              "seconds": 0.010878708999371156
+            },
+            {
+              "stage": 2,
+              "mapping": [
+                [
+                  0,
+                  1,
+                  2,
+                  0,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  2,
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "original_nashconv_chips": 8.602565811919716,
+              "abstract_nashconv_chips": 1.071867697341954,
+              "bucket_count": 6,
+              "policy_sha256": "a1c6451b2249b2cf86c7e998ad2f7c26e565ba9c6c83db2c99842f2340fd2e0f",
+              "seconds": 0.01493079200736247
+            }
+          ],
+          "target_reached": false,
+          "seconds": 0.015042500017443672
+        }
+      ]
+    }
+  ]
+}

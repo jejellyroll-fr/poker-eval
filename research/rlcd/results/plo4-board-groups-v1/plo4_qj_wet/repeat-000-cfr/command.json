@@ -1,0 +1,62 @@
+{
+  "command": [
+    "{python}",
+    "{repo_root}/research/rlcd/game_adapter.py",
+    "solve",
+    "--fixture",
+    "plo4_qj_wet",
+    "--algorithm",
+    "cfr",
+    "--seconds",
+    "0.5",
+    "--game-manifest",
+    "{game_manifest}",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}"
+  ],
+  "conditions": {
+    "environment_sha256": "356b41c5a6235692cf4dab1ec9084966689c7940e2c8127dcaa7d6ece28482f8",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+    },
+    "precision": "f64",
+    "seed": 20261130,
+    "temperature": "warm",
+    "threads": 1
+  },
+  "game_manifest": "../../../../fixtures/plo4_qj_wet-game.json",
+  "run_id": "cars-plo4_qj_wet-0-cfr",
+  "schema": "pe-benchmark-command/v1",
+  "solver": {
+    "algorithm": "cfr",
+    "commit": "b1b49e758d724aebc165a77d566fa2cc95b0db97",
+    "name": "cfr",
+    "parameters": {
+      "traversal_seconds": 0.5
+    },
+    "version": "cars-fixture-v1"
+  },
+  "solver_output": "solver-output.json",
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact": "strategy.json",
+  "timeout_seconds": 60,
+  "verifier_command": [
+    "{python}",
+    "{repo_root}/research/rlcd/game_adapter.py",
+    "verify",
+    "--game-manifest",
+    "{game_manifest}",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}",
+    "--output",
+    "{verifier_output}"
+  ],
+  "verifier_output": "verification.json"
+}

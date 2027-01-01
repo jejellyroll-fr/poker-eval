@@ -1,0 +1,547 @@
+{
+  "schema": "cgar-paired/v1",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.3",
+  "rounds": 300,
+  "repeats": 5,
+  "target_original_nashconv": 0.03,
+  "seed": 359,
+  "gate": "20% lower time to target or peak traced memory versus uniform refinement on both held-out cases",
+  "gate_passed": false,
+  "cases": [
+    {
+      "bet": 1.0,
+      "held_out": false,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.36209553294953944,
+              "buckets_at_target": null,
+              "total_seconds": 0.3917452919995412
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.36209553294953944,
+              "buckets_at_target": null,
+              "total_seconds": 0.19132125002215616
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.36209553294953944,
+              "buckets_at_target": null,
+              "total_seconds": 0.298343250004109
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.36209553294953944,
+              "buckets_at_target": null,
+              "total_seconds": 0.1640719999850262
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.36209553294953944,
+              "buckets_at_target": null,
+              "total_seconds": 0.1290397499979008
+            }
+          ],
+          "peak_traced_bytes": 25199,
+          "peak_samples": [
+            25223,
+            25207,
+            25199,
+            25191,
+            25183
+          ],
+          "median_time_to_target": null
+        },
+        "random": {
+          "samples": [
+            {
+              "time_to_target": 1.2458798750012647,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 1.2473780839936808
+            },
+            {
+              "time_to_target": 1.126859207986854,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 1.1275551249855198
+            },
+            {
+              "time_to_target": 0.762313124985667,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.7623214169871062
+            },
+            {
+              "time_to_target": 0.7565694169898052,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.756583167007193
+            },
+            {
+              "time_to_target": 0.9524677910085302,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.95248075001291
+            }
+          ],
+          "peak_traced_bytes": 40456,
+          "peak_samples": [
+            40472,
+            40464,
+            40456,
+            40456,
+            40456
+          ],
+          "median_time_to_target": 0.9524677910085302
+        },
+        "witness": {
+          "samples": [
+            {
+              "time_to_target": 1.1296309169847518,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 1.1296459589793812
+            },
+            {
+              "time_to_target": 0.7107892079802696,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.7107996249978896
+            },
+            {
+              "time_to_target": 1.1599125000066124,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 1.1642324160202406
+            },
+            {
+              "time_to_target": 0.9043382079980802,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.9043550829810556
+            },
+            {
+              "time_to_target": 1.414314708992606,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 1.4143315840046853
+            }
+          ],
+          "peak_traced_bytes": 43667,
+          "peak_samples": [
+            43667,
+            43667,
+            43667,
+            43667,
+            43667
+          ],
+          "median_time_to_target": 1.1296309169847518
+        },
+        "uniform": {
+          "samples": [
+            {
+              "time_to_target": 0.4106156670022756,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.41067924999515526
+            },
+            {
+              "time_to_target": 0.3205111669958569,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.32052174999262206
+            },
+            {
+              "time_to_target": 0.1816278749902267,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.1871978749986738
+            },
+            {
+              "time_to_target": 0.3021940829930827,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.30220404200372286
+            },
+            {
+              "time_to_target": 0.5943143329932354,
+              "best_nashconv": 0.02707957628677852,
+              "buckets_at_target": 6,
+              "total_seconds": 0.604003415995976
+            }
+          ],
+          "peak_traced_bytes": 27111,
+          "peak_samples": [
+            27111,
+            27111,
+            27111,
+            27111,
+            27111
+          ],
+          "median_time_to_target": 0.3205111669958569
+        }
+      }
+    },
+    {
+      "bet": 0.5,
+      "held_out": true,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.3341666666666668,
+              "buckets_at_target": null,
+              "total_seconds": 0.09636349999345839
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.3341666666666668,
+              "buckets_at_target": null,
+              "total_seconds": 0.10115958299138583
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.3341666666666668,
+              "buckets_at_target": null,
+              "total_seconds": 0.20256008399883285
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.3341666666666668,
+              "buckets_at_target": null,
+              "total_seconds": 0.11817012500250712
+            },
+            {
+              "time_to_target": null,
+              "best_nashconv": 0.3341666666666668,
+              "buckets_at_target": null,
+              "total_seconds": 0.06507199999759905
+            }
+          ],
+          "peak_traced_bytes": 25159,
+          "peak_samples": [
+            25159,
+            25159,
+            25159,
+            25159,
+            25159
+          ],
+          "median_time_to_target": null
+        },
+        "random": {
+          "samples": [
+            {
+              "time_to_target": 0.592598041985184,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.5926051669812296
+            },
+            {
+              "time_to_target": 0.41554845799691975,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.4155562919913791
+            },
+            {
+              "time_to_target": 0.5397219580190722,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.5397304579964839
+            },
+            {
+              "time_to_target": 0.5148989159788471,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.5149144999741111
+            },
+            {
+              "time_to_target": 0.3288983749807812,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.3289059159869794
+            }
+          ],
+          "peak_traced_bytes": 40456,
+          "peak_samples": [
+            40456,
+            40456,
+            40456,
+            40456,
+            40456
+          ],
+          "median_time_to_target": 0.5148989159788471
+        },
+        "witness": {
+          "samples": [
+            {
+              "time_to_target": 0.4530462500115391,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.45305420900695026
+            },
+            {
+              "time_to_target": 0.396424291015137,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.3964387500018347
+            },
+            {
+              "time_to_target": 0.25556329102255404,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.2555712500179652
+            },
+            {
+              "time_to_target": 0.5877956659824122,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.587814915983472
+            },
+            {
+              "time_to_target": 0.47403287500492297,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.47404391699819826
+            }
+          ],
+          "peak_traced_bytes": 43664,
+          "peak_samples": [
+            43664,
+            43664,
+            43664,
+            43664,
+            43664
+          ],
+          "median_time_to_target": 0.4530462500115391
+        },
+        "uniform": {
+          "samples": [
+            {
+              "time_to_target": 0.05585220901411958,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.0558593750174623
+            },
+            {
+              "time_to_target": 0.08727595800883137,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.08728200002224185
+            },
+            {
+              "time_to_target": 0.1229655829956755,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.12297329198918305
+            },
+            {
+              "time_to_target": 0.1353695840225555,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.13537554201320745
+            },
+            {
+              "time_to_target": 0.13619200000539422,
+              "best_nashconv": 0.01463202378519248,
+              "buckets_at_target": 6,
+              "total_seconds": 0.13620054099010304
+            }
+          ],
+          "peak_traced_bytes": 27111,
+          "peak_samples": [
+            27111,
+            27111,
+            27111,
+            27111,
+            27111
+          ],
+          "median_time_to_target": 0.1229655829956755
+        }
+      }
+    },
+    {
+      "bet": 2.0,
+      "held_out": true,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "time_to_target": 0.013058749987976626,
+              "best_nashconv": 0.020855410295538872,
+              "buckets_at_target": 4,
+              "total_seconds": 0.013062791986158118
+            },
+            {
+              "time_to_target": 0.3937529170070775,
+              "best_nashconv": 0.020855410295538872,
+              "buckets_at_target": 4,
+              "total_seconds": 0.3937851669907104
+            },
+            {
+              "time_to_target": 0.03848329099128023,
+              "best_nashconv": 0.020855410295538872,
+              "buckets_at_target": 4,
+              "total_seconds": 0.038495250017149374
+            },
+            {
+              "time_to_target": 0.47133462500642054,
+              "best_nashconv": 0.020855410295538872,
+              "buckets_at_target": 4,
+              "total_seconds": 0.4713513329916168
+            },
+            {
+              "time_to_target": 0.016032167011871934,
+              "best_nashconv": 0.020855410295538872,
+              "buckets_at_target": 4,
+              "total_seconds": 0.016036458022426814
+            }
+          ],
+          "peak_traced_bytes": 25159,
+          "peak_samples": [
+            25159,
+            25159,
+            25159,
+            25159,
+            25159
+          ],
+          "median_time_to_target": 0.03848329099128023
+        },
+        "random": {
+          "samples": [
+            {
+              "time_to_target": 0.013697166985366493,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.0522052499873098
+            },
+            {
+              "time_to_target": 0.04887625001720153,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.9228171250142623
+            },
+            {
+              "time_to_target": 0.04821175002143718,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.9087690000014845
+            },
+            {
+              "time_to_target": 0.41044145901105367,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.5327482919965405
+            },
+            {
+              "time_to_target": 0.015304208995075896,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.04749462500330992
+            }
+          ],
+          "peak_traced_bytes": 25159,
+          "peak_samples": [
+            25159,
+            25159,
+            25159,
+            25159,
+            25159
+          ],
+          "median_time_to_target": 0.04821175002143718
+        },
+        "witness": {
+          "samples": [
+            {
+              "time_to_target": 0.012576540990266949,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.7443956659990363
+            },
+            {
+              "time_to_target": 0.04551745799835771,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 1.8191142910218332
+            },
+            {
+              "time_to_target": 0.24023233400657773,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.9437460840272252
+            },
+            {
+              "time_to_target": 0.0235429159947671,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.07803608299582265
+            },
+            {
+              "time_to_target": 0.014134375000139698,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 4,
+              "total_seconds": 0.05977308299043216
+            }
+          ],
+          "peak_traced_bytes": 25159,
+          "peak_samples": [
+            25159,
+            25159,
+            25159,
+            25159,
+            25159
+          ],
+          "median_time_to_target": 0.0235429159947671
+        },
+        "uniform": {
+          "samples": [
+            {
+              "time_to_target": 1.0101969999959692,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 6,
+              "total_seconds": 1.0102341659949161
+            },
+            {
+              "time_to_target": 0.38209104200359434,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 6,
+              "total_seconds": 0.38211433301330544
+            },
+            {
+              "time_to_target": 0.6131555829779245,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 6,
+              "total_seconds": 0.6131835419801064
+            },
+            {
+              "time_to_target": 0.402908916992601,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 6,
+              "total_seconds": 0.4029285419965163
+            },
+            {
+              "time_to_target": 0.03390524999122135,
+              "best_nashconv": 0.014464388689662544,
+              "buckets_at_target": 6,
+              "total_seconds": 0.03391620799084194
+            }
+          ],
+          "peak_traced_bytes": 27111,
+          "peak_samples": [
+            27111,
+            27111,
+            27111,
+            27111,
+            27111
+          ],
+          "median_time_to_target": 0.402908916992601
+        }
+      }
+    }
+  ]
+}

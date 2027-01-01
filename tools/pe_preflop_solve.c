@@ -1250,6 +1250,24 @@ static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
 }
 
 
+/* Parse an unsigned decimal MiB budget while checking the byte conversion. */
+static int parse_mib_bytes(const char *text, uint64_t *out)
+{
+    const uint64_t limit = UINT64_MAX / (UINT64_C(1024) * 1024u);
+    uint64_t value = 0u;
+    if (!text || !*text || !out) return -1;
+    for (const char *p = text; *p; ++p)
+    {
+        unsigned digit;
+        if (*p < '0' || *p > '9') return -1;
+        digit = (unsigned)(*p - '0');
+        if (value > (limit - digit) / 10u) return -1;
+        value = value * 10u + digit;
+    }
+    *out = value * UINT64_C(1024) * 1024u;
+    return 0;
+}
+
 /* Like parse_u64 but 0 is a meaningful value (--report-rows 0 = no cap). */
 static int parse_u64_allow_zero(const char *text, uint64_t *out)
 {
@@ -1495,15 +1513,11 @@ options->checkpoint_interval =0u;
             options->verbose = 1;
             continue;
         } else if (strcmp(arg, "--max-ram") == 0) {
-            uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (parse_mib_bytes(value, &options->max_ram_bytes) != 0)
                 return -1;
-            options->max_ram_bytes = megabytes * 1024u * 1024u;
         } else if (strcmp(arg, "--desc-limit") == 0) {
-            uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (parse_mib_bytes(value, &options->desc_limit_bytes) != 0)
                 return -1;
-            options->desc_limit_bytes = megabytes * 1024u * 1024u;
             options->desc_limit_set = 1;
         } else if (strcmp(arg, "--br-samples") == 0) {
             if (parse_u64(value, &options->br_samples) != 0 ||
