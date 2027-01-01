@@ -39,6 +39,41 @@ class WorkflowEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(dict(total_count=0, workflow_runs=[]), SHA, (), TIME)
 
+    def test_installed_candidate_evidence_is_bound_to_trial(self):
+        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.7-128280f1.json"
+        evidence = json.loads(path.read_text())
+        trial, junit = evidence["trial"], evidence["junit"]
+        binding = junit["binding"]
+        self.assertEqual(evidence["candidate_sha"], trial["candidate_sha"])
+        self.assertEqual(evidence["candidate_sha"], binding["candidate_sha"])
+        for field in ("wheel", "wheel_sha256", "extension_sha256", "extension_path", "wrapper_path"):
+            self.assertEqual(trial[field], binding[field])
+        self.assertEqual(binding["junit_sha256"], junit["sha256"])
+        self.assertEqual((binding["pytest_exit_code"], junit["errors"], junit["failures"]), (0, 0, 0))
+        cases = evidence["baseline_comparison"]["cases"]
+        self.assertEqual(len(cases), junit["test_cases"])
+        self.assertEqual(len({(c["class"], c["name"]) for c in cases}), len(cases))
+        self.assertEqual(len(junit["modules"]), 6)
+        self.assertEqual(len(junit["skipped"]), 1)
+
+    def test_native_rehearsal_preserves_profile_results(self):
+        root = Path(__file__).resolve().parents[1] / "docs"
+        native = json.loads((root / "release-candidate-1.3.7-128280f1-native.json").read_text())
+        trial = json.loads((root / "release-candidate-1.3.7-128280f1.json").read_text())
+        self.assertEqual(native["candidate_sha"], trial["candidate_sha"])
+        self.assertTrue(native["copy_failure_injection_detected"])
+        for profile in native["profiles"].values():
+            self.assertRegex(profile["archive_sha256"], r"^[0-9a-f]{64}$")
+            self.assertGreater(profile["archive_members"], 0)
+            self.assertEqual((profile["extracted_pokenum_exit_code"], profile["notice_check_exit_code"]), (0, 0))
+        release = native["profiles"]["release"]
+        experiment = native["profiles"]["portable_experiment"]
+        self.assertEqual(release["strict_portability_exit_code"], 1)
+        self.assertEqual(experiment["strict_portability_exit_code"], 0)
+        self.assertIn("-DENABLE_OPENMP=OFF", experiment["cmake_flags"])
+        self.assertIn("-DENABLE_ZSTD=OFF", experiment["cmake_flags"])
+        self.assertIn("-DPE_SDL2_LIBRARY=OFF", experiment["cmake_flags"])
+
     def test_pinned_snapshot_replays(self):
         for filename, revision in (
             ("release-candidate-1.3.7-b9ba12e1-workflows.json", "b9ba12e12048e3158b40b32e38504ec363a6e620"),

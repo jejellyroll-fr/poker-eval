@@ -1,0 +1,45 @@
+{
+  "architecture": "arm64",
+  "candidate_sha": "128280f1135fb25bdf416ea9a5ce98aabf0dd5f5",
+  "copy_failure_injection_detected": true,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "profiles": {
+    "portable_experiment": {
+      "archive_members": 516,
+      "archive_sha256": "3011785e52ceba0189453c238b1a0640a8e76199376553e0cae4455d61874146",
+      "cmake_flags": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_EXAMPLES=ON",
+        "-DBUILD_TESTS=OFF",
+        "-DBUILD_C_API=ON",
+        "-DBUILD_STATIC_LIBS=ON",
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DENABLE_OPENMP=OFF",
+        "-DENABLE_ZSTD=OFF",
+        "-DPE_SDL2_LIBRARY=OFF"
+      ],
+      "extracted_pokenum_exit_code": 0,
+      "notice_check_exit_code": 0,
+      "strict_portability_exit_code": 0,
+      "strict_portability_reason": "passed"
+    },
+    "release": {
+      "archive_members": 524,
+      "archive_sha256": "0ebda7b043367b2ed475c318f7a4d0231dd8088ce8ef269a98daeda1ed869908",
+      "cmake_flags": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_EXAMPLES=ON",
+        "-DBUILD_TESTS=OFF",
+        "-DBUILD_C_API=ON",
+        "-DBUILD_STATIC_LIBS=ON",
+        "-DBUILD_SHARED_LIBS=ON"
+      ],
+      "extracted_pokenum_exit_code": 0,
+      "notice_check_exit_code": 0,
+      "strict_portability_exit_code": 1,
+      "strict_portability_reason": "nonportable macOS dependencies, including Homebrew libomp"
+    }
+  },
+  "schema": "pe-local-native-candidate-evidence/v1",
+  "scope": "Local macOS ARM64 only. The alternate profile omits OpenMP, zstd and SDL trainer GUI; no release approval."
+}
