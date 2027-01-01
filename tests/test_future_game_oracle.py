@@ -1,0 +1,99 @@
+"""Independent rational enumeration of the bounded matched-blind policy."""
+
+from fractions import Fraction as F
+import json
+import math
+import subprocess
+import sys
+import unittest
+
+
+def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weights=None):
+    """Enumerate policy paths and ICM finish orders without native code."""
+    n = len(stacks)
+    prize_ev, bounty_ev = [F(0)] * n, [F(0)] * n
+
+    def icm(s, seats, rank, mass):
+        if not seats or rank >= len(prizes):
+            return
+        total = sum(s[p] for p in seats)
+        for p in seats:
+            probability = mass * s[p] / total
+            prize_ev[p] += probability * prizes[rank]
+            icm(s, [q for q in seats if q != p], rank + 1, probability)
+
+    def visit(s, heads, btn, hand, mass):
+        active = [p for p in range(n) if s[p] > 0]
+        if hand == len(blinds) or len(active) == 1:
+            icm(s, active, 0, mass)
+            return
+        clockwise = sorted(active, key=lambda p: (p - btn) % n)
+        raw = {p: s[p] for p in active} if weights is None else dict(zip(clockwise, weights))
+        denominator = sum(raw.values())
+        stake = min(blinds[hand] + antes[hand], *(s[p] for p in active))
+        for winner in active:
+            branch = mass * raw[winner] / denominator
+            new = [s[p] - stake if p in active else s[p] for p in range(n)]
+            new[winner] += len(active) * stake
+            out = [p for p in active if new[p] == 0]
+            next_heads = heads.copy()
+            if out:
+                # All simultaneous eliminations share the occupied places.
+                award = sum(prizes[len(active) - len(out):len(active)]) / F(len(out))
+                for p in out:
+                    prize_ev[p] += branch * award
+                    if mode != 'none':
+                        fraction = F(1) if mode == 'fixed' else cash
+                        bounty_ev[winner] += branch * heads[p] * fraction
+                        next_heads[winner] += heads[p] * (1 - fraction)
+                        next_heads[p] = F(0)
+            next_btn = min((p for p in range(n) if new[p] > 0),
+                           key=lambda p: (p - btn - 1) % n)
+            visit(new, next_heads, next_btn, hand + 1, branch)
+
+    visit(list(map(F, stacks)), list(map(F, bounties)), button, 0, F(1))
+    return prize_ev, bounty_ev
+
+
+class FutureOracleTests(unittest.TestCase):
+    binary = None
+
+    def test_multiway_paths(self):
+        stacks, prizes, heads = [12, 18, 30], [60, 30, 10], [10, 20, 40]
+        blinds, antes = [6, 12, 16], [0, 1, 2]
+        for mode, weights in [('none', None), ('fixed', [3, 2, 1]), ('progressive', None)]:
+            for horizon in range(4):
+                with self.subTest(mode=mode, horizon=horizon):
+                    bounty = heads if mode != 'none' else [0, 0, 0]
+                    expected = reference(stacks, prizes, bounty, blinds[:horizon],
+                                         antes[:horizon], 1, mode, F(1, 2), weights)
+                    csv = lambda values: ','.join(map(str, values))
+                    args = [self.binary, '--stacks', csv(stacks), '--payouts', csv(prizes),
+                            '--bounties', csv(bounty), '--button', '1', '--hands', str(horizon),
+                            '--mode', mode]
+                    if horizon:
+                        args += ['--small-blinds', csv([3] * horizon), '--big-blinds', csv(blinds[:horizon]),
+                                 '--antes', csv(antes[:horizon])]
+                    if mode == 'progressive':
+                        args += ['--cash-fraction', '0.5']
+                    if weights is None:
+                        args += ['--policy', 'stack']
+                    else:
+                        args += ['--weights', csv(weights)]
+                    exact = json.loads(subprocess.check_output(args, text=True))['players']
+                    sampled = json.loads(subprocess.check_output(
+                        args + ['--samples', '50000', '--seed', '123', '--max-nodes', '250000'],
+                        text=True))['players']
+                    self.assertAlmostEqual(sum(expected[0]), sum(prizes))
+                    for p in range(len(stacks)):
+                        self.assertAlmostEqual(exact[p]['prize_ev'], float(expected[0][p]), places=9)
+                        self.assertAlmostEqual(exact[p]['bounty_ev'], float(expected[1][p]), places=9)
+                        target = float(expected[0][p] + expected[1][p])
+                        self.assertLessEqual(abs(sampled[p]['total_ev'] - target),
+                                             5 * sampled[p]['standard_error'] + 1e-9)
+                        self.assertTrue(math.isfinite(sampled[p]['standard_error']))
+
+
+if __name__ == '__main__':
+    FutureOracleTests.binary = sys.argv.pop(1)
+    unittest.main()
