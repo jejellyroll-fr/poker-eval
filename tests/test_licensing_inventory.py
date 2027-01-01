@@ -238,11 +238,11 @@ class LicensingInventoryTests(unittest.TestCase):
             root = Path(directory)
             wheelhouse = root / "wheelhouse"
             wheelhouse.mkdir()
-            for name in ("good.whl", "missing.whl"):
+            for name in ("good.zip", "missing.zip"):
                 with zipfile.ZipFile(wheelhouse / name, "w") as archive:
                     archive.writestr("LICENSE", "license")
                     archive.writestr("LICENCE", "historical")
-                    if name == "good.whl":
+                    if name == "good.zip":
                         archive.writestr("THIRD_PARTY_NOTICES.md", "notices")
             with self.assertRaisesRegex(ValueError, "THIRD_PARTY_NOTICES.md"):
                 verify_assets([wheelhouse])
@@ -360,7 +360,7 @@ class LicensingInventoryTests(unittest.TestCase):
 
     def test_artifact_sbom_records_packaged_files_without_inventing_licenses(self):
         with tempfile.TemporaryDirectory() as directory:
-            artifact = Path(directory) / "fixture.whl"
+            artifact = Path(directory) / "fixture.zip"
             with zipfile.ZipFile(artifact, "w") as archive:
                 archive.writestr("dist-info/licenses/LICENSE", "license text")
                 archive.writestr("dist-info/licenses/LICENCE", "historical license")
