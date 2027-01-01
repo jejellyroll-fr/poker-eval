@@ -17,11 +17,30 @@ class NativeRiverBinding:
     manifest_digest: str
     ranges: tuple | None = None
     combo_indices: dict | None = None
+    # Destination suits in cdhs order, mapping port cards to native cards.
+    suit_map: tuple[str, str, str, str] | None = None
 
 
-def verify_native_ranges(manifest, decision, seats, ranges, combo_indices):
+def _suit_map(suit_map):
+    if suit_map is None:
+        return tuple("cdhs")
+    if (not isinstance(suit_map, (tuple, list)) or len(suit_map) != 4 or
+            any(type(suit) is not str for suit in suit_map) or set(suit_map) != set("cdhs")):
+        raise ValueError("suit map must be a bijection of cdhs")
+    return tuple(suit_map)
+
+
+def map_native_cards(cards, suit_map=None):
+    """Map port cards to native suits using an explicit deck-wide bijection."""
+    cards = tuple(cards)
+    _cards(cards)
+    mapping = dict(zip("cdhs", _suit_map(suit_map)))
+    return tuple(card[0] + mapping[card[1]] for card in cards)
+
+
+def verify_native_ranges(manifest, decision, seats, ranges, combo_indices, *, suit_map=None):
     prepared = prepare_native_ranges(manifest, seats, ranges)
-    return verify_native_combo_slots(prepared, decision, seats, combo_indices)
+    return verify_native_combo_slots(prepared, decision, seats, combo_indices, suit_map=suit_map)
 
 
 def prepare_native_ranges(manifest, seats, ranges):
@@ -66,7 +85,7 @@ def prepare_native_ranges(manifest, seats, ranges):
     return layouts, tuple(hashes)
 
 
-def verify_native_combo_slots(prepared, decision, seats, combo_indices):
+def verify_native_combo_slots(prepared, decision, seats, combo_indices, *, suit_map=None):
     layouts, hashes = prepared
     if (decision.actor not in seats or len({c.id for c in decision.combos}) != len(decision.combos)
             or set(combo_indices) != {c.id for c in decision.combos}):
@@ -77,7 +96,7 @@ def verify_native_combo_slots(prepared, decision, seats, combo_indices):
     for combo in decision.combos:
         index = combo_indices[combo.id]
         if (type(index) is not int or not 0 <= index < len(entries) or
-                entries[index][2] <= 0 or entries[index][3] != frozenset(combo.cards)):
+                entries[index][2] <= 0 or entries[index][3] != frozenset(map_native_cards(combo.cards, suit_map))):
             raise ValueError("native combo slot differs from holding")
     return {"range_hashes": hashes, "combo_indices": dict(sorted(combo_indices.items()))}
 
@@ -98,7 +117,7 @@ def prepare_native_river_projection(manifest, manifest_digest):
     return manifest, by_id, manifest_digest
 
 
-def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_digest):
+def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_digest, suit_map=None):
     """Replay river actions from the native root and check the target layout.
 
     The ordered board and earlier streets must also be bound through
@@ -107,14 +126,14 @@ def verify_native_river_projection(manifest, flop, decision, seats, *, manifest_
     of the complete manifest from its trusted tree producer.
     """
     prepared = prepare_native_river_projection(manifest, manifest_digest)
-    return verify_prepared_native_river_projection(prepared, flop, decision, seats)
+    return verify_prepared_native_river_projection(prepared, flop, decision, seats, suit_map=suit_map)
 
 
-def verify_prepared_native_river_projection(prepared, flop, decision, seats):
+def verify_prepared_native_river_projection(prepared, flop, decision, seats, *, suit_map=None):
     manifest, by_id, manifest_digest = prepared
     if len(seats) != 2 or set(seats) != {"BB", "BTN"}:
         raise ValueError("native seat mapping must contain BB and BTN")
-    board = (*flop, decision.turn, decision.river)
+    board = map_native_cards((*flop, decision.turn, decision.river), suit_map)
     native_board = manifest.get("board")
     if not isinstance(native_board, str) or _cards(board, 5) != _cards(tuple(native_board.split(",")), 5):
         raise ValueError("native board differs from projection")
@@ -168,6 +187,9 @@ def verify_prepared_native_river_projection(prepared, flop, decision, seats):
     if len(edges) != len(decision.actions) or not all(
             matches(node, action, edge) for action, edge in zip(decision.actions, edges)):
         raise ValueError("native target action order or amounts differ from projection")
-    return {"tree_hash": manifest["tree_hash"], "manifest_digest": manifest_digest,
+    receipt = {"tree_hash": manifest["tree_hash"], "manifest_digest": manifest_digest,
             "node_id": node["id"], "path": node["path"],
             "action_ids": tuple(edge["id"] for edge in edges)}
+    if suit_map is not None:
+        receipt["port_to_native_suits_cdhs"] = _suit_map(suit_map)
+    return receipt
