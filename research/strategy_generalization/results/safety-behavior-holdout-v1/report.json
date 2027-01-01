@@ -1,0 +1,639 @@
+{
+  "evaluation_kind": "retrospective_leave_behavior_group_out",
+  "folds": [
+    {
+      "frozen_weights": {
+        "A": "1",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "0",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "heldout_models": [
+        "overfold_stress_seat0"
+      ],
+      "heldout_scores": {
+        "overfold_stress_seat0": {
+          "cap_exceeded": true,
+          "delta_vs_training_nominal_pure_chips": "0",
+          "ev_chips": "2373122105584015/140737488355328",
+          "regret_chips": "57395187346713/70368744177664"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {},
+        "simplex_offset": "19209927973651147/985162418487296",
+        "upper_bound_chips": "19209927973651147/985162418487296"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "19209927973651147/985162418487296",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "heldout_models": [
+        "overfold_stress_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "419085941932987/1263510872064955",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "844424930131968/1263510872064955",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "heldout_models": [
+        "check_call_passive_seat0"
+      ],
+      "heldout_scores": {
+        "check_call_passive_seat0": {
+          "cap_exceeded": true,
+          "delta_vs_training_nominal_pure_chips": "11444094587235523831458557143/22227918330508991335267041280",
+          "ev_chips": "1977946473227813430179787081247/88911673322035965341068165120",
+          "regret_chips": "1310749145279472/1263510872064955"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "underfold_stress_seat0": "140161015859589/1768915220890937"
+        },
+        "simplex_offset": "1254889368004329942624080926821/62238171325425175738747715584",
+        "upper_bound_chips": "181165872393922597810356044367/9724714269597683709179330560"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "181165872393922597810356044367/9724714269597683709179330560",
+      "training_nominal_pure": "none",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "heldout_models": [
+        "check_call_passive_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "none",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "heldout_models": [
+        "target_solver_seat0"
+      ],
+      "heldout_scores": {
+        "target_solver_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "308370607822241243742826623/2692551503619963268825612288",
+          "ev_chips": "2979824364565955988250247533/168284468976247704301600768",
+          "regret_chips": "12193428631553/38263458231142"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "19937602486465/76526916462284"
+        },
+        "simplex_offset": "1793409549864827487251200093213/75391442101358971527117144064",
+        "upper_bound_chips": "728986772752631153968418704971/37695721050679485763558572032"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "728986772752631153968418704971/37695721050679485763558572032",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "heldout_models": [
+        "target_solver_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "heldout_models": [
+        "underfold_stress_seat0"
+      ],
+      "heldout_scores": {
+        "underfold_stress_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "-6390813074518411384400281281/26925515036199632688256122880",
+          "ev_chips": "530793404153019984221130580279/26925515036199632688256122880",
+          "regret_chips": "6390813074518411384400281281/26925515036199632688256122880"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "11013297871811/401766311426991"
+        },
+        "simplex_offset": "1103743838277905535044256165203/56543581576019228645337858048",
+        "upper_bound_chips": "112216011185646523241906329683/5889956414168669650556026880"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0"
+      ],
+      "training_nominal_ev_chips": "112216011185646523241906329683/5889956414168669650556026880",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "heldout_models": [
+        "underfold_stress_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0"
+      ],
+      "heldout_scores": {
+        "same_aggregate_different_combo_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "3636184688964115302961472511/26925515036199632688256122880",
+          "ev_chips": "14851082358618705948883961633/841422344881238521508003840",
+          "regret_chips": "143780105403521/382634582311420"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "36711289275313/133922103808997"
+        },
+        "simplex_offset": "905763189257563069112478598445/37695721050679485763558572032",
+        "upper_bound_chips": "3646471126617910137597846357879/188478605253397428817792860160"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "3646471126617910137597846357879/188478605253397428817792860160",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "heldout_models": [
+        "certified_transfer_seat0",
+        "target_category_argmax_seat0"
+      ],
+      "heldout_scores": {
+        "certified_transfer_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "0",
+          "ev_chips": "1529207336159385/70368744177664",
+          "regret_chips": "0"
+        },
+        "target_category_argmax_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "0",
+          "ev_chips": "1529207336159385/70368744177664",
+          "regret_chips": "0"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "296755365900235/1607065245707964"
+        },
+        "simplex_offset": "4957136397606597800384928821509/226174326304076914581351432192",
+        "upper_bound_chips": "707315630350960642896661490687/37695721050679485763558572032"
+      },
+      "training_models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "707315630350960642896661490687/37695721050679485763558572032",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "heldout_models": [
+        "certified_transfer_seat0",
+        "target_category_argmax_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0@v2"
+      ],
+      "heldout_scores": {
+        "same_aggregate_different_combo_seat0@v2": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "3501540189304038783423123141/26925515036199632688256122880",
+          "ev_chips": "14862790051001501694228842273/841422344881238521508003840",
+          "regret_chips": "138456063307451/382634582311420"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "72535238201281/267844207617994"
+        },
+        "simplex_offset": "225888891032043474798253993075/9423930262669871440889643008",
+        "upper_bound_chips": "3646096480461660673746810177399/188478605253397428817792860160"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "3646096480461660673746810177399/188478605253397428817792860160",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "heldout_models": [
+        "same_aggregate_different_combo_seat0@v2"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    },
+    {
+      "frozen_weights": {
+        "A": "70368744177664/95658645577855",
+        "AB": "0",
+        "ABC": "0",
+        "AC": "0",
+        "B": "0",
+        "BC": "0",
+        "C": "0",
+        "certified_transfer": "0",
+        "none": "25289901400191/95658645577855",
+        "target_category_argmax": "0",
+        "target_solver": "0"
+      },
+      "heldout_behavior_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "heldout_models": [
+        "target_mixed_fit_seat0"
+      ],
+      "heldout_scores": {
+        "target_mixed_fit_seat0": {
+          "cap_exceeded": false,
+          "delta_vs_training_nominal_pure_chips": "-3046017063053994895192243917/13462757518099816344128061440",
+          "ev_chips": "251235348695973232135145415333/13462757518099816344128061440",
+          "regret_chips": "3046017063053994895192243917/13462757518099816344128061440"
+        }
+      },
+      "regret_cap_chips": "3/5",
+      "training_certificate": {
+        "gap_chips": "0",
+        "multipliers": {
+          "overfold_stress_seat0": "18622450586487/535688415235988"
+        },
+        "simplex_offset": "213207503850662547471381672559/10770206014479853075302449152",
+        "upper_bound_chips": "3619235064701762263691842299469/188478605253397428817792860160"
+      },
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_ev_chips": "3619235064701762263691842299469/188478605253397428817792860160",
+      "training_nominal_pure": "A",
+      "training_status": "optimal"
+    },
+    {
+      "heldout_behavior_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "heldout_models": [
+        "target_mixed_fit_seat0"
+      ],
+      "heldout_scores": null,
+      "regret_cap_chips": "1/10",
+      "training_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "same_aggregate_different_combo_seat0@v2",
+        "target_category_argmax_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "training_nominal_pure": "A",
+      "training_status": "infeasible"
+    }
+  ],
+  "limitations": [
+    "Candidates and opponent family were selected retrospectively in one context.",
+    "Held-out behaviors are not independent boards or population samples.",
+    "Training feasibility does not guarantee held-out regret limits.",
+    "Caps are illustrative and fixed before each fold; no production guarantee."
+  ],
+  "mixture_semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+  "prior": "equal_training_behavior_groups_then_equal_registry_aliases",
+  "schema": "pe-safety-behavior-holdout/v1",
+  "source_matrix_sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+  "source_provenance": {
+    "candidate_policy_hashes": {
+      "A": "sha256:109693b90da0992bf679e3fce9cb49f0fcdc879e4870f61393b5bcc47aceef19",
+      "AB": "sha256:ef6dad4fd864727792aef45b2b192e81185a4496fc3f4f750213632b6cc184a9",
+      "ABC": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45",
+      "AC": "sha256:098312a670379990b82757c047cc203cb4e1a59272a1f9cd9202ffba65eb439d",
+      "B": "sha256:8ed864df8e5aaab2e6390892851188738cf9d978662a95afc12e49590f266efc",
+      "BC": "sha256:2e7be6f25006568d30890c31dac7e37ada551f540cd79259847f528e84f534bb",
+      "C": "sha256:83ed29a3a95ef440e262a7bbd0f37603624bcf0579a4024d534deb007c27323c",
+      "certified_transfer": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "none": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+      "target_category_argmax": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "target_solver": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1"
+    },
+    "max_native_python_delta_chips": 7.105427357601002e-15,
+    "model_policy_hashes": {
+      "certified_transfer_seat0": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "check_call_passive_seat0": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "overfold_stress_seat0": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "same_aggregate_different_combo_seat0": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "same_aggregate_different_combo_seat0@v2": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+      "target_category_argmax_seat0": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "target_mixed_fit_seat0": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "target_solver_seat0": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "underfold_stress_seat0": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba"
+    },
+    "native_certificate_scope": [
+      "A",
+      "AB",
+      "ABC",
+      "AC",
+      "B",
+      "BC",
+      "C",
+      "none"
+    ],
+    "native_count": 72,
+    "path": "research/strategy_generalization/results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json",
+    "path_scope": "repository",
+    "schema": "pe-hybrid-policy-ev-matrix/v4",
+    "semantic_sha256": "014c3efe1a1d41d2161b76d306fe40da82c6cc4bc7f77e68ddcd595f3d1c1a70",
+    "sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+    "source_policy_rows": [
+      "certified_transfer",
+      "target_category_argmax",
+      "target_solver"
+    ]
+  },
+  "summary": {
+    "1/10": {
+      "folds": 8,
+      "heldout_cap_violating_groups": 0,
+      "infeasible_training_folds": 8,
+      "max_scored_heldout_regret_chips": null,
+      "mean_scored_delta_vs_pure_by_behavior_chips": null,
+      "mean_scored_heldout_ev_by_behavior_chips": null,
+      "scored_behavior_groups": 0
+    },
+    "3/5": {
+      "folds": 8,
+      "heldout_cap_violating_groups": 2,
+      "infeasible_training_folds": 0,
+      "max_scored_heldout_regret_chips": "1310749145279472/1263510872064955",
+      "mean_scored_delta_vs_pure_by_behavior_chips": "586332055941882596567884315283446198222909/10886617914939730013822254438628360902934528",
+      "mean_scored_heldout_ev_by_behavior_chips": "207166106495567091179793978290611946556963409/10886617914939730013822254438628360902934528",
+      "scored_behavior_groups": 8
+    }
+  }
+}
