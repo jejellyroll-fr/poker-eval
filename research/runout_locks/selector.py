@@ -7,6 +7,7 @@ decisions, before asserting complete_buckets. No solver state is written here.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import math
 import re
 from collections.abc import Callable
@@ -121,6 +122,64 @@ def load_native_library(path: str):
     return ctypes.CDLL(path), handles
 
 
+_native_snapshots = None
+
+
+def _snapshot_native_library(path):
+    """Load a private copy so the loader cannot reuse an older image at the same path."""
+    import os
+    from pathlib import Path
+    import tempfile
+
+    global _native_snapshots
+    source = Path(path)
+    search_handles = []
+    if not source.is_file():
+        # Let the platform loader resolve a bare library name first.
+        loaded, search_handles = load_native_library(path)
+        if os.name == "nt":
+            buffer = ctypes.create_unicode_buffer(32768)
+            if not ctypes.windll.kernel32.GetModuleFileNameW(loaded._handle, buffer, len(buffer)):
+                raise OSError("cannot resolve native library path")
+            source = Path(buffer.value)
+        else:
+            class DlInfo(ctypes.Structure):
+                _fields_ = [("name", ctypes.c_char_p), ("base", ctypes.c_void_p),
+                            ("symbol", ctypes.c_char_p), ("address", ctypes.c_void_p)]
+            dladdr = ctypes.CDLL(None).dladdr
+            dladdr.argtypes = [ctypes.c_void_p, ctypes.POINTER(DlInfo)]
+            dladdr.restype = ctypes.c_int
+            info = DlInfo()
+            if not dladdr(ctypes.cast(loaded.pe_board_texture_id, ctypes.c_void_p), ctypes.byref(info)):
+                raise OSError("cannot resolve native library path")
+            source = Path(os.fsdecode(info.name))
+    source = source.resolve()
+    data = source.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if _native_snapshots is None:
+        _native_snapshots = tempfile.TemporaryDirectory(prefix="pe-texture-")
+    # Keep dependencies reachable through loader-relative paths.
+    folder = Path(_native_snapshots.name) / hashlib.sha256(str(source.parent).encode()).hexdigest() / digest
+    folder.mkdir(parents=True, exist_ok=True)
+    for dependency in source.parent.iterdir():
+        if dependency != source and dependency.is_file() and any(
+                suffix in dependency.name for suffix in (".so", ".dylib", ".dll")):
+            link = folder / dependency.name
+            if not link.exists():
+                try:
+                    link.symlink_to(dependency)
+                except OSError:
+                    pass
+    snapshot = folder / source.name
+    if not snapshot.exists():
+        snapshot.write_bytes(data)
+        snapshot.chmod(0o500)
+    if os.name == "nt":
+        search_handles.append(os.add_dll_directory(str(source.parent)))
+    loaded, handles = load_native_library(str(snapshot))
+    return loaded, search_handles + handles, digest
+
+
 class NativeTextures:
     """Call the existing #149 board texture ID at LARGE granularity.
 
@@ -128,10 +187,9 @@ class NativeTextures:
     IDs are opaque and only comparable under this same filter and version.
     """
 
-    identity = "pe_board_texture_id/large/v1"
-
     def __init__(self, library: str):
-        self.library, self.dll_directories = load_native_library(library)
+        self.library, self.dll_directories, digest = _snapshot_native_library(library)
+        self.identity = f"pe_board_texture_id/large/v1/sha256:{digest}"
         self.function = self.library.pe_board_texture_id
         self.function.argtypes = (ctypes.c_uint64, ctypes.c_int)
         self.function.restype = ctypes.c_uint64

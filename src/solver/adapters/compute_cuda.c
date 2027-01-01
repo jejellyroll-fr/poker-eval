@@ -10,6 +10,7 @@
 #include <poker_eval/solver/pe_solver_plan.h>
 #include "compute_gpu_updates.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #if defined(PE_COMPUTE_CUDA_AVAILABLE)
@@ -27,6 +28,43 @@ typedef struct
     size_t max_batch_size;
 } pe_compute_cuda_t;
 
+static int cuda_refuse(char *reason, size_t reason_size, const char *message)
+{
+    if (reason != NULL && reason_size != 0u)
+        snprintf(reason, reason_size, "%s", message);
+    return 0;
+}
+
+int pe_compute_cuda_support(const pe_compute_config_t *config,
+                            char *reason, size_t reason_size)
+{
+    if (reason != NULL && reason_size != 0u)
+        reason[0] = '\0';
+    if (config == NULL)
+        return cuda_refuse(reason, reason_size, "configuration is NULL");
+    if (config->policy_mode != PE_POLICY_REGRET_MATCHING)
+        return cuda_refuse(reason, reason_size,
+                           "CUDA supports regret-matching policy only");
+    if (config->regret_mode != PE_REGRET_VANILLA &&
+        config->regret_mode != PE_REGRET_PLUS &&
+        config->regret_mode != PE_REGRET_DCFR)
+        return cuda_refuse(reason, reason_size, "unsupported CUDA regret mode");
+    switch (config->averaging_mode)
+    {
+    case PE_AVG_UNIFORM:
+    case PE_AVG_LINEAR:
+    case PE_AVG_QUADRATIC:
+    case PE_AVG_POWER:
+    case PE_AVG_DELAYED_LINEAR:
+        return 1;
+    case PE_AVG_IMPORTANCE:
+    case PE_AVG_COUNT:
+    default:
+        return cuda_refuse(reason, reason_size,
+                           "unsupported CUDA averaging mode");
+    }
+}
+
 static uint64_t compute_cuda_capabilities(void *self)
 {
     uint64_t caps = 0u;
@@ -42,9 +80,11 @@ static uint64_t compute_cuda_capabilities(void *self)
 
 static int compute_cuda_create(void **self, const pe_compute_config_t *cfg)
 {
-    if (self == NULL || cfg == NULL || cfg->terminal_batch_size == 0u)
+    if (self == NULL)
         return -1;
     *self = NULL;
+    if (!pe_compute_cuda_support(cfg, NULL, 0u) || cfg->terminal_batch_size == 0u)
+        return -1;
 
 #if !defined(PE_COMPUTE_CUDA_AVAILABLE)
     return -1;

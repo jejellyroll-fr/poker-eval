@@ -1,0 +1,92 @@
+{
+  "generator": "research.cd_cfr.plo_river_campaign.fixture",
+  "hands": 4,
+  "identity": {
+    "bet": "55",
+    "board": [
+      "7d",
+      "7h",
+      "2c",
+      "2s",
+      "Kd"
+    ],
+    "pot": "55",
+    "ranges": [
+      [
+        [
+          "2d",
+          "3h",
+          "5c",
+          "Jc"
+        ],
+        [
+          "2d",
+          "3h",
+          "5d",
+          "6s"
+        ],
+        [
+          "3h",
+          "6s",
+          "Ac",
+          "Jc"
+        ],
+        [
+          "9h",
+          "Ac",
+          "Js",
+          "Td"
+        ]
+      ],
+      [
+        [
+          "2d",
+          "4h",
+          "5h",
+          "8s"
+        ],
+        [
+          "2h",
+          "3s",
+          "5s",
+          "Jc"
+        ],
+        [
+          "8c",
+          "Qd",
+          "Qh",
+          "Qs"
+        ],
+        [
+          "9c",
+          "Ad",
+          "Kc",
+          "Ts"
+        ]
+      ]
+    ],
+    "tree": "check-bet-fold-call-v1",
+    "weights": [
+      [
+        1,
+        1,
+        3,
+        2
+      ],
+      [
+        3,
+        1,
+        2,
+        3
+      ]
+    ]
+  },
+  "spot": {
+    "bet_size": 55.0,
+    "board": "7d7h2c2sKd",
+    "id": "77_paired",
+    "note": "double-paired board, few nut combinations",
+    "pot": 55.0,
+    "stack": 60.0
+  }
+}

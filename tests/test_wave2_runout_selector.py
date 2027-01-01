@@ -341,3 +341,48 @@ def test_batched_port_history_matches_individual_bindings(monkeypatch):
     assert original(port, HISTORY[:4]) == frozenset({"step4"})
     with pytest.raises(ValueError, match="history"):
         snapshot_from_port(port, FLOP, {"other": replace(second, history=HISTORY[:4])}, {}, {}, 4)
+
+def test_native_texture_identity_binds_binary_contents(tmp_path, monkeypatch):
+    from research.runout_locks import selector
+
+    class Function:
+        pass
+
+    class Library:
+        pe_board_texture_id = Function()
+
+    monkeypatch.setattr(selector, "load_native_library", lambda path: (Library(), []))
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.write_bytes(b"implementation one")
+    second.write_bytes(b"implementation one")
+    original = selector.NativeTextures(str(first))
+    assert selector.NativeTextures(str(second)).identity == original.identity
+    second.write_bytes(b"implementation two")
+    assert selector.NativeTextures(str(second)).identity != original.identity
+
+
+def test_native_texture_replacement_loads_the_hashed_image(tmp_path):
+    import os
+    import shutil
+    import subprocess
+    import sys
+    from research.runout_locks import selector
+
+    compiler = shutil.which("cc")
+    if not compiler or sys.platform == "win32":
+        pytest.skip("requires a Unix C compiler")
+    source = tmp_path / "texture.c"
+    library = tmp_path / ("texture.dylib" if sys.platform == "darwin" else "texture.so")
+    replacement = tmp_path / ("replacement.dylib" if sys.platform == "darwin" else "replacement.so")
+    def build(path, value):
+        source.write_text(f"#include <stdint.h>\nuint64_t pe_board_texture_id(uint64_t x,int f) {{ return {value}; }}\n")
+        subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared",
+                        "-fPIC", str(source), "-o", str(path)], check=True)
+    build(library, 1)
+    first = selector.NativeTextures(str(library))
+    build(replacement, 2)
+    os.replace(replacement, library)
+    second = selector.NativeTextures(str(library))
+    board = ("As", "Ks", "Qs", "Js", "Ts")
+    assert first(board) == 1 and second(board) == 2
+    assert first.identity != second.identity

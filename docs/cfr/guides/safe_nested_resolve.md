@@ -106,3 +106,23 @@ The optional parent digest links successive checkpoints. The digest detects
 changes and does not authenticate the author. The regression resumes a nested
 resolve and compares it with the uninterrupted result. Off-tree action
 translation remains outside this experiment.
+
+## Protocol measurements
+
+The bounded PLO4 replacement can be measured with benchmark protocol v1.
+The driver runs the baseline, outer, nested and deliberately relaxed cases.
+Each verifier restores the checkpoint chain and computes whole-game best
+responses. Zero-slack cases also check the opponent's BR at every stage and
+the unchanged policy outside the boundary. The relaxed case records quality
+without asserting safety.
+
+```sh
+python3 -m research.cd_cfr.nested_benchmark --output /tmp/plo4-nested-run --cpu-model "YOUR CPU MODEL" > summary.json
+python3 -m unittest research.cd_cfr.test_nested_benchmark -v
+```
+
+Use a new output directory. Reports retain solver and verification wall time,
+solver peak RSS, disk size and frozen policies. The target is 0.01 big blinds
+of whole-game NashConv. The seeded initial policy is deliberately untrained
+and does not meet that target. Measurements cover one cold run per mode and
+are diagnostic, with no speedup or full-deck safety claim.

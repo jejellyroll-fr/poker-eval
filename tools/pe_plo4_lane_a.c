@@ -191,6 +191,7 @@ typedef struct
     int all_in_action;
     int short_all_in;
     int preflight_only;
+    int preflight_profile;
     uint64_t preflight_host_bytes;
     int preflight_budget_set;
 } options_t;
@@ -828,6 +829,7 @@ static void usage(const char *program)
             "  --tree-version N      tree schema version (must be 1)\n"
             "  --tree-manifest PATH  write the canonical tree/range manifest\n"
             "  --preflight-only      report bounded river memory without solving\n"
+            "  --preflight-profile   include a frozen strategy in a dry-run estimate\n"
             "  --preflight-host-bytes N  check the estimate before solving and\n"
             "                        enforce the host budget at runtime\n"
             "  --frozen-strategy PATH  write the solved average profile bound to\n"
@@ -1383,6 +1385,12 @@ int main(int argc, char **argv)
             ++arg;
             continue;
         }
+        if (strcmp(name, "--preflight-profile") == 0)
+        {
+            options.preflight_profile = 1;
+            ++arg;
+            continue;
+        }
         if (strcmp(name, "--no-short-all-in") == 0)
         {
             options.short_all_in = 0;
@@ -1646,6 +1654,11 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: the multi-size tree requires a river board\n");
         return 2;
     }
+    if (options.preflight_profile && !options.preflight_only)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: --preflight-profile requires --preflight-only\n");
+        return 2;
+    }
     if ((options.preflight_only || options.preflight_budget_set) && !options.tree_mode)
     {
         fprintf(stderr, "pe-plo4-lane-a: preflight requires a versioned river tree\n");
@@ -1904,7 +1917,8 @@ int main(int argc, char **argv)
         {
             pe_river_preflight_report_t report;
             if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
-                               options.preflight_host_bytes, options.frozen_output != NULL, &report) != 0)
+                               options.preflight_host_bytes,
+                               options.frozen_output != NULL || options.preflight_profile, &report) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
                 exit_code = 3;
