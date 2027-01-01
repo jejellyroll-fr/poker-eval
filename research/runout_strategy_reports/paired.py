@@ -1,6 +1,6 @@
 """Join explicit baseline and lock-scenario decisions without inferring reach."""
 from dataclasses import dataclass
-from math import fsum, isfinite
+from math import fsum, isclose, isfinite
 
 from .report import _cards
 
@@ -93,8 +93,13 @@ def paired_report(baseline, scenario, selection):
     joined, missing = [], []
     for key in sorted(selected):
         a, b = (idx.get(key) for idx in indexes)
-        if a is not None and b is not None and abs(a.chance - b.chance) > 1e-12:
-            raise ValueError("paired chance weights differ")
+        if a is not None and b is not None:
+            # A zero-probability board cannot match a positive one, however
+            # small. Compare positive probabilities with relative tolerance.
+            same_chance = (a.chance == b.chance if not a.chance or not b.chance
+                           else isclose(a.chance, b.chance, rel_tol=1e-9, abs_tol=0.0))
+            if not same_chance:
+                raise ValueError("paired chance weights differ")
         if a is None or b is None:
             missing.append(key)
         joined.append((key, a, b))
