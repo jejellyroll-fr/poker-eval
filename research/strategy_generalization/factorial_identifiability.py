@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from collections import defaultdict
 from fractions import Fraction
 from functools import lru_cache
@@ -43,6 +44,18 @@ def parse_range(rows, board):
     return result
 
 
+def finite_measurement(value, label):
+    if type(value) not in (int, float):
+        raise ValueError(f"{label} must be a finite number")
+    try:
+        value = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} must be a finite number") from error
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number")
+    return value
+
+
 def inspect_context(context):
     board = cards(context["board"], 5)
     hero = tuple(sorted(cards(context["hero_hand"], 4)))
@@ -74,10 +87,12 @@ def inspect_context(context):
     mass = sum(compatible.values())
     if not mass:
         raise ValueError("no compatible opponent mass")
-    if abs(float(mass) - float(context["compatible_opponent_mass"])) > 1e-9:
+    if abs(float(mass) - finite_measurement(context["compatible_opponent_mass"],
+                                           "compatible opponent mass")) > 1e-9:
         raise ValueError("compatible mass differs")
     if (context.get("raw_removed_range_mass") is not None
-            and abs(float(sum(removed.values()) / total) - float(context["raw_removed_range_mass"])) > 1e-9):
+            and abs(float(sum(removed.values()) / total) - finite_measurement(
+                context["raw_removed_range_mass"], "raw removed range mass")) > 1e-9):
         raise ValueError("removed mass differs")
     return {"board": board, "hero": hero, "rank": hero_rank, "opponent": opponent,
             "distribution": {h: w / mass for h, w in distribution.items()},

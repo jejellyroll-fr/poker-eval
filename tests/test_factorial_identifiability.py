@@ -55,6 +55,14 @@ class IdentifiabilityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.parse_range(rows, board)
 
+    def test_nonfinite_or_nonnumeric_mass_cannot_bypass_validation(self):
+        for field in ("compatible_opponent_mass", "raw_removed_range_mass"):
+            for value in (float("nan"), float("inf"), -float("inf"), True, "0", 10**400):
+                bad = copy.deepcopy(self.high)
+                bad[field] = value
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    audit.inspect_context(bad)
+
     def test_frozen_report_and_digest_gate(self):
         with self.assertRaises(ValueError):
             audit.build_report(FIXTURE, "0" * 64)
