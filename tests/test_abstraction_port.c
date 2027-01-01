@@ -217,7 +217,7 @@ static int test_reach_weighted_strategy_lift(void)
                 output, 6u, mass, 3u, counts, 3u) ||
             fabs(output[2u * used] - .65) > 1e-10 ||
             fabs(output[2u * used + 1u] - .35) > 1e-10 ||
-            mass[used] != 4.0 * tiny)
+            !(fabs(mass[used] - 4.0 * tiny) <= 0.0))
             goto cleanup;
     }
     present[from[0]] = 0u;
