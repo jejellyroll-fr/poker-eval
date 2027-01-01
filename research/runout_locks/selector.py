@@ -337,7 +337,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
                 prepared[key] = prepare_native_river_projection(
                     binding.manifest, binding.manifest_digest)
             native_receipts[state] = verify_prepared_native_river_projection(
-                prepared[key], flop, projections[state], binding.seats)
+                prepared[key], flop, projections[state], binding.seats, suit_map=binding.suit_map)
             # Range hashes are validated independently and may vary by study.
             del native_receipts[state]["manifest_digest"]
             if (binding.ranges is None) != (binding.combo_indices is None):
@@ -348,7 +348,7 @@ def snapshot_from_port(port, flop: tuple[str, ...], projections: dict[str, Decis
                     prepared_ranges[range_key] = prepare_native_ranges(
                         prepared[key][0], binding.seats, binding.ranges)
                 ranges = verify_native_combo_slots(prepared_ranges[range_key], projections[state],
-                                                   binding.seats, binding.combo_indices)
+                                                   binding.seats, binding.combo_indices, suit_map=binding.suit_map)
                 native_receipts[state]["combo_indices"] = ranges["combo_indices"]
                 native_range_hashes[state] = ranges["range_hashes"]
     decisions = []

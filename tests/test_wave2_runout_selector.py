@@ -18,6 +18,7 @@ from research.runout_locks.selector import (
     snapshot_from_port,
 )
 from research.strategic_constraints.solver_bridge import CampaignSolverV3Port
+from research.runout_locks.native_projection import map_native_cards
 
 D = "sha256:" + "1" * 64
 S = "sha256:" + "2" * 64
@@ -35,6 +36,19 @@ LEGAL = (Action("BB", "river", "fold", "fold"),
          Action("BB", "river", "call", "call"),
          Action("BB", "river", "raise", "raise", 300, 200, to_call=100))
 HAND = Combo("combo1", ("Ac", "Ad", "Qc", "Qd"), 0.1)
+
+
+def test_suit_permutations_preserve_blockers_and_order():
+    cards = ("Ac", "Ad", "Qc", "Qd", "Ks", "9d", "6d")
+    for destination in permutations("cdhs"):
+        inverse = tuple("cdhs"[destination.index(s)] for s in "cdhs")
+        mapped = map_native_cards(cards, destination)
+        assert map_native_cards(mapped, inverse) == cards
+        assert len(set(mapped[:4]) & set(mapped[4:])) == 0
+        assert [c[0] for c in mapped] == [c[0] for c in cards]
+    for bad in (tuple("ccdh"), tuple("cdh"), "cdhs", ("c", "d", "h", "x")):
+        with pytest.raises(ValueError, match="bijection"):
+            map_native_cards(cards, bad)
 
 
 def example():

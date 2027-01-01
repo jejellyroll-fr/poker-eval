@@ -1,5 +1,6 @@
 """Validate selector projections against a manifest emitted by the C tree."""
 from dataclasses import replace
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -10,7 +11,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from research.runout_locks.native_projection import NativeRiverBinding, verify_native_river_projection
+from research.runout_locks.native_projection import (
+    NativeRiverBinding, map_native_cards, verify_native_ranges, verify_native_river_projection,
+)
 from research.runout_locks.selector import (
     Action, Combo, Decision, GAME, StackAction, projection_digest, snapshot_from_port,
 )
@@ -49,6 +52,27 @@ def main(executable):
             with self.assertRaisesRegex(ValueError, "history"):
                 self.verify(replace(decision, history=history[:-1] + (
                     replace(history[-1], seat="BB"),)))
+
+        def test_explicit_suit_permutation_binds_board_and_holdings(self):
+            # A four-cycle detects accidentally applying the inverse mapping.
+            port_to_native, native_to_port = tuple("dhsc"), tuple("scdh")
+            port_flop = map_native_cards(flop, native_to_port)
+            port_board = map_native_cards((decision.turn, decision.river), native_to_port)
+            port_combo = replace(decision.combos[0],
+                                 cards=map_native_cards(decision.combos[0].cards, native_to_port))
+            projected = replace(decision, turn=port_board[0], river=port_board[1], combos=(port_combo,))
+            receipt = verify_native_river_projection(manifest, port_flop, projected, seats,
+                manifest_digest=canonical_digest(manifest), suit_map=port_to_native)
+            self.assertEqual(receipt["port_to_native_suits_cdhs"], port_to_native)
+            self.assertEqual(verify_native_ranges(manifest, projected, seats, ranges, {"hand": 2},
+                                                  suit_map=port_to_native)["combo_indices"], {"hand": 2})
+            with self.assertRaisesRegex(ValueError, "board"):
+                verify_native_river_projection(manifest, port_flop, projected, seats,
+                                               manifest_digest=canonical_digest(manifest))
+            with self.assertRaisesRegex(ValueError, "combo slot"):
+                verify_native_ranges(manifest, projected, seats, ranges, {"hand": 2})
+            with self.assertRaisesRegex(ValueError, "bijection"):
+                verify_native_ranges(manifest, projected, seats, ranges, {"hand": 2}, suit_map=tuple("ddsc"))
 
         def test_short_all_in_bound_to_native_stack_and_reopening(self):
             native = json.loads(subprocess.check_output(
@@ -157,6 +181,25 @@ def main(executable):
                                        native_bindings={"target": binding})
             self.assertNotEqual(plain.tree_digest, bound.tree_digest)
             self.assertTrue(bound.projection_bound)
+            suits, inverse = tuple("dhsc"), tuple("scdh")
+            translated_flop = map_native_cards(flop, inverse)
+            board = map_native_cards((decision.turn, decision.river), inverse)
+            translated = replace(decision, turn=board[0], river=board[1], combos=(
+                replace(decision.combos[0], cards=map_native_cards(decision.combos[0].cards, inverse)),))
+            translated_game = deepcopy(game)
+            translated_game["ordered_river_rules"]["flop"] = list(translated_flop)
+            translated_game["nodes"]["target"]["ordered_board"] = [*translated_flop, *board]
+            translated_game["nodes"]["target"]["ordered_river_projection_digest"] = projection_digest(
+                translated_flop, translated)
+            translated_port = CampaignSolverV3Port({"game": translated_game, "optimizer": {}})
+            translated_binding = replace(binding, suit_map=suits)
+            translated_snapshot = snapshot_from_port(translated_port, translated_flop, {"target": translated}, {}, {}, 1,
+                native_bindings={"target": translated_binding})
+            self.assertTrue(translated_snapshot.projection_bound)
+            self.assertNotEqual(translated_snapshot.tree_digest, bound.tree_digest)
+            with self.assertRaisesRegex(ValueError, "board"):
+                snapshot_from_port(translated_port, translated_flop, {"target": translated}, {}, {}, 1,
+                                   native_bindings={"target": binding})
             reweighted = json.loads(json.dumps(manifest))
             entry = reweighted["ranges"][0]
             entry["positive_weight_sum"] = entry["declared_weight_sum"] = 3

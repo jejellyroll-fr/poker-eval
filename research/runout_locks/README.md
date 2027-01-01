@@ -93,5 +93,13 @@ The strategy identity also binds the verified native range hashes. Reweighting
 the same holdings preserves the tree identity and invalidates earlier selections
 through the strategy identity.
 
+For a native tree using different suits, pass `suit_map` to
+`NativeRiverBinding`. It is a four-element tuple of destination suits in
+`cdhs` order, mapping port cards to native cards. For example,
+`("d", "h", "s", "c")` maps clubs to diamonds. The native ranges and
+slot indices remain in native coordinates. The board and each projected
+holding are checked with the same bijection before selection. The mapping is
+included in the tree identity. No mapping is inferred from board texture.
+
 CTest `test_runout_native_projection` obtains its manifest from the native
 tree builder and checks history, action order, sizes and identity mutations.
