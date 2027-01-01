@@ -67,6 +67,13 @@ def status(campaign, root, active):
     rows = []
     report_path = root / "batch-report.json"
     terminal = {j["job_id"]: j["status"] for j in native.read(report_path)["jobs"]} if report_path.exists() and not active else {}
+    progress_path = root / ".studio-progress.json"
+    progress = {}
+    if active and progress_path.exists():
+        document = native.read(progress_path)
+        if document["campaign_id"] != campaign.campaign_id:
+            raise ValueError("worker progress belongs to a different campaign")
+        progress = document["jobs"]
     for job in campaign.jobs:
         try:
             stored = batch._load_existing_result(campaign, job, root)
@@ -80,10 +87,12 @@ def status(campaign, root, active):
         dirs = list(attempts.glob("attempt-*")) if attempts.exists() else []
         if stored:
             state = "complete" if batch._target_reached(stored["report"]["quality"]) else "censored"
+        elif active:
+            # Old attempts may belong to a previous, interrupted invocation.
+            # Only the current scheduler can identify the running job.
+            state = {"running": "running", "failed": "failed"}.get(progress.get(job.job_id), "queued")
         elif not dirs:
             state = "queued"
-        elif active:
-            state = "running"
         else:
             state = "failed" if terminal.get(job.job_id) == "failed" else "interrupted"
         rows.append({"job_id": job.job_id, "label": job.label, "state": state, "attempts": len(dirs)})
@@ -164,6 +173,7 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
     previous_report = None
     report_path = root / "batch-report.json"
     try:
+        (root / ".studio-progress.json").unlink(missing_ok=True)
         inputs = root / "inputs"
         campaign_path = inputs / "campaign.json" if resume else native.prepare(
             plan, inputs, binaries, data["memory_budget_bytes"])
@@ -208,11 +218,21 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
             if previous_report is not None and previous_report.exists() and not report_path.exists():
                 shutil.copy2(previous_report, report_path)
         finally:
+            (root / ".studio-progress.json").unlink(missing_ok=True)
             lock.unlink(missing_ok=True)
 
 
 def worker(campaign_path, root):
-    report = batch.run_campaign(Path(campaign_path), Path(root))
+    campaign = batch.load_campaign(Path(campaign_path))
+    progress_path = Path(root) / ".studio-progress.json"
+    progress = {"campaign_id": campaign.campaign_id, "jobs": {}}
+
+    def update(job_id, state):
+        progress["jobs"][job_id] = state
+        batch._write_atomic(progress_path, progress)
+
+    batch._write_atomic(progress_path, progress)
+    report = batch.run_campaign(Path(campaign_path), Path(root), progress=update)
     batch._write_atomic(Path(root) / "batch-report.json", report)
     return int(report["summary"]["failed_jobs"] != 0)
 
