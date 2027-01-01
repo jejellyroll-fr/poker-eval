@@ -183,8 +183,15 @@ def validate(rows):
 
 def metrics(labels, probabilities):
     import numpy as np
-    y = np.asarray(labels, dtype=float)
-    p = np.asarray(probabilities, dtype=float)
+    raw_y = np.asarray(labels, dtype=object)
+    raw_p = np.asarray(probabilities, dtype=object)
+    numeric = (int, float, np.integer, np.floating)
+    if (raw_y.ndim != 1 or raw_p.ndim != 1 or
+            any(isinstance(v, (bool, np.bool_)) or not isinstance(v, numeric) for v in raw_y) or
+            any(isinstance(v, (bool, np.bool_)) or not isinstance(v, numeric) for v in raw_p)):
+        raise ValueError("invalid metric input")
+    y = np.asarray(raw_y, dtype=float)
+    p = np.asarray(raw_p, dtype=float)
     if (y.ndim != 1 or p.ndim != 1 or not y.size or y.shape != p.shape or
             not np.isfinite(y).all() or not np.isfinite(p).all() or
             not np.isin(y, (0, 1)).all() or (p < 0).any() or (p > 1).any()):

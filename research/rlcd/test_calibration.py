@@ -77,6 +77,9 @@ class DataTests(unittest.TestCase):
             with self.subTest(labels=labels, probabilities=probabilities):
                 with self.assertRaisesRegex(ValueError, "metric input"):
                     metrics(labels, probabilities)
+        for labels in ([True, 1], [0, False], ["0", "1"]):
+            with self.assertRaises(ValueError):
+                metrics(labels, [.2, .8])
         self.assertEqual(metrics([0, 1], [0, 1])["count"], 2)
 
     def test_boolean_labels_are_not_binary_integer_labels(self):
