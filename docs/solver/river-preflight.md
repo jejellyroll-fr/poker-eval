@@ -117,6 +117,34 @@ a budget for an imported sampled solve.
 
 Mixed precision remains unsupported by the storage backend and produces an indeterminate verdict.
 
+## Inspect a sampled root
+
+`pe-preflop-solve --preflight-only` loads the same ranges and optional tree
+as a fresh solve, then reports the resolved root and game fingerprint before
+creating the solver. For example
+
+```sh
+pe-preflop-solve --game holdem --range0 AsAh --range1 KcKd \
+  --iterations 2 --samples 8 --raise 2.5 --max-ram 512 --preflight-only
+```
+
+The `preflight=` line contains a JSON object in bytes. A seeded, read-only
+walk samples chance and visits all legal actions, stopping after four root
+draws, 4,096 nodes or depth 128. It reports unique observed infosets and slots
+and a two-array storage capacity estimate for that observed shape. The probe
+does not evaluate terminal payoffs or update a strategy. Its estimates omit
+scratch, adapter and process overhead, and do not predict future visits.
+
+An imported tree also reports its declared node and action counts. Those
+counts do not bound the private-hand and board-specific infosets created by
+sampling. Peak host
+memory, slots and checkpoint size are therefore unknown, and the command
+returns 3 for an indeterminate result. It never writes the solve output or
+loads a checkpoint. Resume requests are rejected. The adapter's recorded
+bytes cover its description table only and are not a process memory estimate.
+The runtime memory guard remains necessary. This inspection does not certify
+an imported solve's memory use.
+
 ## Isolated storage accounting probe
 
 Build `test_river_preflight`, then run the probe against its executable.

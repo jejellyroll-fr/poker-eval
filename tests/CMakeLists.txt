@@ -3314,6 +3314,14 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;lane-b;preflop;ev"
         TIMEOUT 60)
     if(TARGET pe-preflop-tree)
+        add_test(NAME pe_preflop_solve_sampled_preflight
+            COMMAND ${CMAKE_COMMAND}
+                -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+                -DPE_TREE=$<TARGET_FILE:pe-preflop-tree>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_sampled_preflight.cmake)
+        set_tests_properties(pe_preflop_solve_sampled_preflight PROPERTIES
+            LABELS "product;solver;lane-b;preflight;issue784" TIMEOUT 60)
         add_test(NAME pe_preflop_solve_explicit_root
             COMMAND ${CMAKE_COMMAND}
                 -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
