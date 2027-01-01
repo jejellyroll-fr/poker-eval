@@ -7,6 +7,7 @@ decisions, before asserting complete_buckets. No solver state is written here.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import math
 import re
 from collections.abc import Callable
@@ -128,9 +129,13 @@ class NativeTextures:
     IDs are opaque and only comparable under this same filter and version.
     """
 
-    identity = "pe_board_texture_id/large/v1"
-
     def __init__(self, library: str):
+        from pathlib import Path
+
+        # Texture IDs depend on the implementation. Bind selections to the
+        # actual binary so a rebuilt provider cannot silently reuse old IDs.
+        digest = hashlib.sha256(Path(library).read_bytes()).hexdigest()
+        self.identity = f"pe_board_texture_id/large/v1/sha256:{digest}"
         self.library, self.dll_directories = load_native_library(library)
         self.function = self.library.pe_board_texture_id
         self.function.argtypes = (ctypes.c_uint64, ctypes.c_int)

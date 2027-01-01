@@ -341,3 +341,21 @@ def test_batched_port_history_matches_individual_bindings(monkeypatch):
     assert original(port, HISTORY[:4]) == frozenset({"step4"})
     with pytest.raises(ValueError, match="history"):
         snapshot_from_port(port, FLOP, {"other": replace(second, history=HISTORY[:4])}, {}, {}, 4)
+
+def test_native_texture_identity_binds_binary_contents(tmp_path, monkeypatch):
+    from research.runout_locks import selector
+
+    class Function:
+        pass
+
+    class Library:
+        pe_board_texture_id = Function()
+
+    monkeypatch.setattr(selector, "load_native_library", lambda path: (Library(), []))
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.write_bytes(b"implementation one")
+    second.write_bytes(b"implementation one")
+    original = selector.NativeTextures(str(first))
+    assert selector.NativeTextures(str(second)).identity == original.identity
+    second.write_bytes(b"implementation two")
+    assert selector.NativeTextures(str(second)).identity != original.identity
