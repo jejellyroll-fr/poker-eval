@@ -3,14 +3,47 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
+import shlex
+import shutil
 import subprocess  # nosec B404  # nosemgrep
 import sys
 import tarfile
 import tempfile
 
 from ci.rehearse_linux_release import package, release_step
+
+
+def copy_failure_control(root):
+    """Run the actual packaging step with a failing binary copy in a private tree."""
+    real_cp = shutil.which("cp")
+    if not real_cp:
+        raise RuntimeError("cp is required for the copy failure control")
+    with tempfile.TemporaryDirectory() as directory:
+        fixture = Path(directory)
+        for name in ("include", "docs", "LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
+            (fixture / name).symlink_to(root / name, target_is_directory=(root / name).is_dir())
+        (fixture / "build").mkdir()
+        (fixture / "build/libtest.a").write_bytes(b"fixture")
+        binary = fixture / "build/pokenum"
+        binary.write_text("#!/bin/sh\nexit 0\n")
+        binary.chmod(0o755)
+        shim = fixture / "shim"
+        shim.mkdir()
+        cp = shim / "cp"
+        cp.write_text("#!/bin/sh\ncase \"$*\" in *release_pkg/bin/*) "
+                      "echo injected-copy-failure >&2; exit 42;; esac\nexec " +
+                      shlex.quote(real_cp) + ' "$@"\n')
+        cp.chmod(0o755)
+        result = package(release_step(root, "macos.tar.gz"), fixture, "negative-control",
+                         fixture / "release.env", "macOS",
+                         {"PATH": str(shim) + os.pathsep + os.environ["PATH"]})
+        if (result.returncode == 0 or "injected-copy-failure" not in result.stderr
+                or list(fixture.glob("*.tar.gz"))):
+            raise RuntimeError("binary copy failure did not prevent packaging")
+        return {"exit_code": result.returncode, "archive_created": False, "detected": True}
 
 
 def main():
@@ -34,7 +67,7 @@ def main():
                 "architecture": platform.machine(), "archive": archive.name,
                 "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
                 "members": members, "portable_macos_dependencies": "passed", "runtime_provenance": "passed",
-                "extracted_binary": "pokenum passed"}
+                "extracted_binary": "pokenum passed", "copy_failure_control": copy_failure_control(root)}
     output = root / f"macos-release-evidence-{platform.machine()}.json"
     output.write_text(json.dumps(evidence, indent=2) + "\n")
     print(json.dumps({k: v for k, v in evidence.items() if k != "members"}, indent=2))
