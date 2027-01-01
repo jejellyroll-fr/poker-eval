@@ -157,6 +157,11 @@ function(add_poker_example name)
                 poker_utils)
         endif()
 
+        # Examples such as real_world_integration call pthread_create
+        # themselves. glibc keeps it in libc, but FreeBSD does not, so without
+        # this the FreeBSD release build (BUILD_EXAMPLES=ON) fails to link.
+        target_link_libraries(${name} PRIVATE Threads::Threads)
+
         # Disable treating warnings as errors for examples
         if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
             target_compile_options(${name} PRIVATE -Wno-error)
