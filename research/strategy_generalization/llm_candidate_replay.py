@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+import splits
 from candidate_replay import (
     CandidateError,
     UnsupportedTransferError,
@@ -29,6 +30,7 @@ from candidate_replay import (
 )
 
 FIXTURE_SCHEMA = "pe-strategy-generalization-llm-replay-fixture/v1"
+GROUPED_FIXTURE_SCHEMA = "pe-strategy-generalization-llm-replay-fixture/v2"
 REPORT_SCHEMA = "pe-strategy-generalization-llm-replay-report/v1"
 
 _FIXTURE_FIELDS = {
@@ -205,12 +207,53 @@ def _validate_run_metadata(run: Any, index: int) -> dict[str, Any]:
     }
 
 
+def _validate_grouped_split(campaign: Any, training: list, heldout: list) -> dict[str, Any]:
+    """Rebuild the split and bind every consumed row to its declared case."""
+    try:
+        canonical_json_hash(campaign)
+        raw = json.dumps(campaign, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+        metadata, cases = splits.parse_campaign(raw)
+        report = splits.split_campaign(metadata, cases)
+    except (splits.CampaignError, TypeError, ValueError, OverflowError) as error:
+        raise ReplayError(f"invalid grouped split campaign: {error}") from error
+    expected = {}
+    for partition in ("train", "validation", "test"):
+        for case in report[partition]:
+            digest = case["rows_sha256"]
+            _require(digest not in expected, "split campaign repeats a row digest")
+            expected[digest] = (partition, case)
+    consumed = set()
+    identity_fields = ("game_context_sha256", "tree_family", "board_isomorphism_class",
+                       "range_family", "trajectory_id")
+    for partition, rows in (("train", training), ("test", heldout)):
+        for row in rows:
+            _require(isinstance(row, dict), "grouped split row must be an object")
+            digest = canonical_json_hash(row)
+            _require(digest in expected and expected[digest][0] == partition,
+                     f"row is missing from the declared {partition} split")
+            _require(digest not in consumed, "grouped split repeats a consumed row")
+            consumed.add(digest)
+            case = expected[digest][1]
+            identity = row.get("split_identity")
+            _require(isinstance(identity, dict) and set(identity) == set(identity_fields)
+                     and all(identity[field] == case[field] for field in identity_fields),
+                     "row split identity differs from its campaign case")
+    required = {digest for digest, (partition, _) in expected.items()
+                if partition in ("train", "test")}
+    _require(consumed == required, "grouped split omits declared training or test rows")
+    return {"campaign_sha256": metadata["campaign_sha256"],
+            "grouped_split_verified": True, "validation_rows_excluded": len(report["validation"])}
+
+
 def validate_fixture(fixture: Any) -> dict[str, Any]:
     """Validate structure, budgets, run metadata and hash bindings."""
-    _require(isinstance(fixture, dict) and set(fixture) == _FIXTURE_FIELDS,
+    grouped = isinstance(fixture, dict) and fixture.get("schema") == GROUPED_FIXTURE_SCHEMA
+    fields = _FIXTURE_FIELDS | ({"split_campaign"} if grouped else set())
+    _require(isinstance(fixture, dict) and set(fixture) == fields,
              "fixture has missing or unsupported fields")
-    _require(fixture.get("schema") == FIXTURE_SCHEMA,
-             f"fixture schema must be {FIXTURE_SCHEMA}")
+    _require(fixture.get("schema") in (FIXTURE_SCHEMA, GROUPED_FIXTURE_SCHEMA),
+             "unsupported replay fixture schema")
     context = _validate_context(fixture.get("context"))
     allowed = fixture.get("allowed_features")
     _require(isinstance(allowed, list) and allowed and
@@ -241,6 +284,7 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
                  f"recorded_runs[{index}].run_id is duplicated")
         seen.add(metadata["run_id"])
         runs.append(metadata)
+    split_audit = _validate_grouped_split(fixture["split_campaign"], training_rows, heldout_rows) if grouped else None
     return {
         "context": context,
         "allowed_features": tuple(sorted(allowed)),
@@ -248,6 +292,7 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
         "training_rows": training_rows,
         "heldout_rows": heldout_rows,
         "recorded_runs": runs,
+        "split_audit": split_audit,
     }
 
 
@@ -632,6 +677,7 @@ def evaluate_replay_fixture(fixture: Any) -> dict[str, Any]:
 
     return {
         "schema": REPORT_SCHEMA,
+        **({"split_audit": parsed["split_audit"]} if parsed["split_audit"] else {}),
         "replay_input_sha256": canonical_json_hash(fixture),
         "context": {
             "context_sha256": context_sha256,
