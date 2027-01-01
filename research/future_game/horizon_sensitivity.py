@@ -39,8 +39,13 @@ def command(binary, scenario, horizon, samples, seed, max_nodes):
 
 
 def evaluate(binary, scenario, horizon, samples, seed, max_nodes):
+    binary = binary.resolve(strict=True)
+    if not binary.is_file():
+        raise ValueError("the explicitly supplied evaluator must be a file")
     args = command(binary, scenario, horizon, samples, seed, max_nodes)
-    result = subprocess.run(args, capture_output=True, text=True, timeout=120, check=False)  # nosec B603
+    # The caller selects the local evaluator. Options are separate argv entries
+    # and no shell interprets any fixture values.
+    result = subprocess.run(args, shell=False, capture_output=True, text=True, timeout=120, check=False)  # nosec B603  # nosemgrep
     if result.returncode:
         raise RuntimeError(f"{scenario['id']} horizon {horizon}: {result.stderr.strip()}")
     report = json.loads(result.stdout)

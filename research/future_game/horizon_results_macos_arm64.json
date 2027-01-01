@@ -8,7 +8,7 @@
   },
   "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
   "binary_sha256": "f9a244bc0db8aecf469ed244e1c90041c1420721bbc6a0ef26231e816e1bca09",
-  "runner_sha256": "3e8e0e5f23f475c62e5c7e35d214402dfd79a134d5085fb427a58de072512c69",
+  "runner_sha256": "ebab6b821f5accc25154465728b0a9dcbbee687cf3a8d5544b20e5c27616a917",
   "fixture_sha256": "45fce2c80bd063f794e84dfb760121e308cc359b5012b0ddf585a1235b859bef",
   "samples": 20000,
   "seeds": [
