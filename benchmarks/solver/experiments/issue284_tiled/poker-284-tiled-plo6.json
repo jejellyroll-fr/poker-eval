@@ -1,0 +1,180 @@
+{
+  "schema": "pe-plo-wide-tiled/v1",
+  "hardware": {
+    "machine": "arm64",
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "physical_memory_bytes": 17179869184,
+    "workers_per_case": 1,
+    "blas_threads": 1
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "rank_library_sha256": "e9303d03d889fe4c5b6f7e7bd47b23bc08fc11affecebc14c2320ef1f66944ab",
+  "fixture_sha256": "b56d1781a5eeff9a39caa8df0ba33d12b53663e32de7c763324acda099de9760",
+  "memory_budget_bytes": 536870912,
+  "max_pair_visits_per_run": 40000000000,
+  "block_rows": 128,
+  "checkpoints": [
+    1
+  ],
+  "repeats": 1,
+  "horizon": 1000,
+  "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+  "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
+  "game": {
+    "pot_bb": 10,
+    "sunk_bb": 5,
+    "stack_behind_bb": 100,
+    "rake": 0,
+    "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",
+    "prior": "product of seat weights conditioned on disjoint hands"
+  },
+  "cases": [
+    {
+      "hole_cards": 6,
+      "board": "Ks9d4c2hTs",
+      "combos": 25000,
+      "status": "measured",
+      "estimated_array_bytes": 211200000,
+      "estimated_pair_visits_per_run": 14375000000,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.8452997919812333,
+          "legal_pairs": 261739260,
+          "unnormalized_mass": 528349864.0408165,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 1,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 11.650997791992268,
+                  "verification_seconds": 11.03919708300964,
+                  "oop_ev_bb": 0.5891487457065558,
+                  "unilateral_gains_bb": [
+                    1.871740795064225,
+                    2.832421791449078
+                  ],
+                  "exploitability_bb": 2.3520812932566515,
+                  "exploitability_mbb_per_game": 2352.0812932566514
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": null,
+                "0.0005": null,
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 1,
+              "precision": "float64",
+              "infosets": 100000,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 800000,
+                "showdown": 400000,
+                "averages": 1600000,
+                "regrets": 1600000
+              },
+              "terminal_matvecs_during_solve": 12
+            }
+          ],
+          "peak_rss_bytes": 250560512
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 0,
+            "repetitions": 1
+          },
+          "0.0005": {
+            "reached": 0,
+            "repetitions": 1
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 1
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 6,
+      "board": "Ks9d4c2hTs",
+      "combos": 40000,
+      "status": "measured",
+      "estimated_array_bytes": 337920000,
+      "estimated_pair_visits_per_run": 36800000000,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 2.152432041009888,
+          "legal_pairs": 670050785,
+          "unnormalized_mass": 1352200963.1020412,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 1,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 30.854671958019026,
+                  "verification_seconds": 28.416350083018187,
+                  "oop_ev_bb": 0.607487766990253,
+                  "unilateral_gains_bb": [
+                    1.8734079788172697,
+                    2.8176106054316596
+                  ],
+                  "exploitability_bb": 2.345509292124465,
+                  "exploitability_mbb_per_game": 2345.509292124465
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": null,
+                "0.0005": null,
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 1,
+              "precision": "float64",
+              "infosets": 160000,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 1280000,
+                "showdown": 640000,
+                "averages": 2560000,
+                "regrets": 2560000
+              },
+              "terminal_matvecs_during_solve": 12
+            }
+          ],
+          "peak_rss_bytes": 401260544
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 0,
+            "repetitions": 1
+          },
+          "0.0005": {
+            "reached": 0,
+            "repetitions": 1
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 1
+          }
+        }
+      }
+    }
+  ]
+}

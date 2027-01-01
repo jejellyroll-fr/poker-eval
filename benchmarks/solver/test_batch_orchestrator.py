@@ -6,7 +6,9 @@ from __future__ import annotations
 import json
 import math
 import hashlib
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -196,6 +198,163 @@ class BatchFixture:
 
 
 class CampaignValidationTests(unittest.TestCase):
+    def river_fixture(self, root, binary=None):
+        fixture = BatchFixture(root)
+        manifest = json.loads(KUHN_MANIFEST.read_text())
+        manifest["game_id"] = "synthetic_plo4_river"
+        manifest["rules"]["variant"] = "plo4"
+        manifest["state"].update(street="river", board=list(("Ks", "9d", "4c", "2h", "Ts")), pot=10)
+        manifest["players"] = [{"position": "P0", "stack": 100}, {"position": "P1", "stack": 100}]
+        manifest["ranges"] = [[{"hand": "AsAhKdQd", "weight": 1}], [{"hand": "2s2d3h3c", "weight": 1}]]
+        manifest_path = root / "game.json"
+        options = ["--board", "Ks9d4c2hTs", "--pot", "10", "--stack", "100",
+                   "--first-to-act", "0", "--big-blind", "2", "--bet-fractions", "0.5",
+                   "--raise-fractions", "none", "--range0", "AsAhKdQd", "--range1", "2s2d3h3c",
+                   "--precision", "f64", "--iterations", "1", "--exploitability-interval", "1",
+                   "--seed", "1"]
+        if binary:
+            binary = str(Path(binary).resolve())
+            data = subprocess.check_output([binary, *options, "--preflight-only", "--preflight-profile"])
+            subprocess.run([binary, *options, "--tree-manifest", str(root / "tree.json")],
+                           stdout=subprocess.DEVNULL, check=True)
+            binary_sha = hashlib.sha256(Path(binary).read_bytes()).hexdigest()
+        else:
+            binary = "/synthetic/pe-plo4-lane-a"
+            binary_sha = "a" * 64
+            data = json.dumps({"schema": "pe-plo4-lane-a-preflight/v1", "model": "plo4",
+                "street": "river", "verdict": "fits", "device_peak_bytes": 0, "profile_bytes": 10,
+                "tree_hash": "sha256:" + "c" * 64,
+                "estimate_hash": "sha256:" + "b" * 64, "host_peak_bytes": 100}).encode()
+            (root / "tree.json").write_text(json.dumps({
+                "schema": "pe-plo4-river-tree/v1", "tree_hash": "sha256:" + "c" * 64}))
+        report = json.loads(data)
+        manifest["action_tree"] = {"format": "pe-plo4-river-tree/v1",
+            "artifact": str(root / "tree.json"),
+            "sha256": hashlib.sha256((root / "tree.json").read_bytes()).hexdigest()}
+        manifest_path.write_text(json.dumps(manifest))
+        (root / "river.json").write_bytes(data)
+        config = {"binary": binary, "binary_sha256": binary_sha, "options": options,
+                  "estimate_hash": report["estimate_hash"], "host_bytes": report["host_peak_bytes"],
+                  "report_sha256": hashlib.sha256(data).hexdigest(), "target_mbb": 10,
+                  "game_sha256": batch.canonical_hash(manifest)}
+        jobs = []
+        for name in ("a", "b"):
+            spec_path = fixture.write_spec(name, value=1, seed=1)
+            spec = json.loads(spec_path.read_text())
+            spec["game_manifest"] = str(manifest_path)
+            spec["stop_cause"] = "max_iterations"
+            spec["solver"]["name"] = "pe-plo4-lane-a"
+            spec["solver"]["algorithm"] = "dcfr"
+            spec["solver"]["parameters"]["river_job"] = config
+            spec["command"] = batch.river_batch_job.command_for(config)
+            # Distinct output identities for the admission test.
+            spec["solver"]["parameters"]["case"] = name
+            spec_path.write_text(json.dumps(spec))
+            jobs.append({"label": name, "command_spec": f"specs/{name}.json", "weight": 1,
+                         "job_id": batch.compute_job_id(spec, config["game_sha256"]),
+                         "river_preflight": {"report": "river.json", "sha256": config["report_sha256"]}})
+        path = fixture.write_campaign(jobs=jobs, workers=2, max_total_threads=2)
+        document = json.loads(path.read_text())
+        document["max_total_host_bytes"] = config["host_bytes"]
+        path.write_text(json.dumps(document))
+        return path, document, config, report
+
+    def test_pinned_river_preflight_controls_host_admission(self) -> None:
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            path, document, config, report = self.river_fixture(root)
+            with patch.object(batch.river_batch_job, "preflight", return_value=report):
+                campaign = batch.load_campaign(path)
+                with patch.object(batch, "_execute_job", return_value={"status": "failed"}):
+                    _, _, peak = batch._run_scheduled_jobs(campaign, list(campaign.jobs), root, batch.RUN_SCRIPT)
+                self.assertEqual(peak, 100)
+                document["max_total_host_bytes"] = 200
+                path.write_text(json.dumps(document))
+                campaign = batch.load_campaign(path)
+                with patch.object(batch, "_execute_job", return_value={"status": "failed"}):
+                    _, _, peak = batch._run_scheduled_jobs(campaign, list(campaign.jobs), root, batch.RUN_SCRIPT)
+                self.assertEqual(peak, 200)
+                document["max_total_host_bytes"] = 99
+                path.write_text(json.dumps(document))
+                with self.assertRaisesRegex(batch.CampaignError, "exceeds max_total_host_bytes"):
+                    batch.load_campaign(path)
+                document["max_total_host_bytes"] = 200
+                path.write_text(json.dumps(document))
+                (root / "river.json").write_text("{}")
+                with self.assertRaisesRegex(batch.CampaignError, "digest mismatch"):
+                    batch.load_campaign(path)
+
+    def test_queued_attempt_uses_validated_spec_snapshot(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            fixture = BatchFixture(root)
+            spec_path = fixture.write_spec("a", value=1, seed=7)
+            path = fixture.write_campaign(jobs=[
+                {"label": "a", "command_spec": "specs/a.json", "weight": 1}
+            ])
+            campaign = batch.load_campaign(path)
+            spec_path.write_text('{"command": ["missing"]}')
+            result = batch._run_attempt(campaign, campaign.jobs[0], root / "out", 1, batch.RUN_SCRIPT)
+            self.assertEqual(result["status"], "completed", result)
+            self.assertEqual(result["report"]["solver"], campaign.jobs[0].spec["solver"])
+
+    def test_river_options_reject_duplicate_cards_and_hands(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            _, _, config, _ = self.river_fixture(Path(raw))
+            for option, value in (("--range0", "KsAsKdQd"),
+                                  ("--board", "KsKs4c2hTs"),
+                                  ("--range0", "AsAsKdQd"),
+                                  ("--range0", "AsAhKdQd,AhAsQdKd"),
+                                  ("--range0", "AsAhKdQd:0")):
+                with self.subTest(option=option, value=value):
+                    changed = dict(config)
+                    changed["options"] = list(config["options"])
+                    index = changed["options"].index(option)
+                    changed["options"][index + 1] = value
+                    with self.assertRaises(ValueError):
+                        batch.river_batch_job.validate(changed)
+
+    def test_river_admission_rejects_unbound_command_and_schema(self) -> None:
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            path, document, _, report = self.river_fixture(root)
+            spec_path = root / "specs/a.json"
+            spec = json.loads(spec_path.read_text())
+            spec["command"] = ["python", "kuhn.py"]
+            spec_path.write_text(json.dumps(spec))
+            document["jobs"][0].pop("job_id")
+            path.write_text(json.dumps(document))
+            with self.assertRaisesRegex(batch.CampaignError, "invalid campaign manifest"):
+                batch.load_campaign(path)
+            document["jobs"][0]["job_id"] = batch.compute_job_id(
+                spec, batch.canonical_hash(json.loads((root / "game.json").read_text())))
+            path.write_text(json.dumps(document))
+            with patch.object(batch.river_batch_job, "preflight", return_value=report):
+                with self.assertRaisesRegex(batch.CampaignError, "incompatible river preflight"):
+                    batch.load_campaign(path)
+            document.pop("max_total_host_bytes")
+            path.write_text(json.dumps(document))
+            with self.assertRaisesRegex(batch.CampaignError, "invalid campaign manifest"):
+                batch.load_campaign(path)
+
+    @unittest.skipUnless(os.environ.get("PE_PLO4_LANE_A"), "native lane A not provided")
+    def test_native_river_adapter(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            path, _, config, _ = self.river_fixture(root, os.environ["PE_PLO4_LANE_A"])
+            self.assertEqual(batch.load_campaign(path).jobs[0].host_reservation_bytes, config["host_bytes"])
+            strategy, output = root / "strategy.json", root / "output.json"
+            import base64
+            encoded = base64.urlsafe_b64encode(json.dumps(config).encode()).decode()
+            subprocess.run([sys.executable, str(Path(batch.river_batch_job.__file__)), "--config", encoded,
+                            "--output", str(output), "--strategy", str(strategy)], check=True)
+            self.assertTrue(strategy.is_file())
+            self.assertIn("quality", json.loads(output.read_text()))
+            result = batch.run_campaign(path, root / "campaign-output")
+            self.assertTrue(all(j["status"] == "completed" for j in result["jobs"]), result["jobs"])
+
     def test_hash_pinned_kuhn_fixture_uses_lf_line_endings(self) -> None:
         artifact = REPO_ROOT / "research" / "fixtures" / "kuhn_poker_v1.json"
         for path in (KUHN_MANIFEST, artifact):

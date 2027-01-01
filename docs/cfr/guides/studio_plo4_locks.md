@@ -23,6 +23,10 @@ rake. The lock point is the river decision after five checks and an IP pot bet.
    validates the scenario against the current tree and baseline. Cancel stops
    the isolated worker and discards its temporary files.
 
+The preview freezes the selection controls. To choose another runout scope,
+cancel any active solve, clear the locks and use **New selection**. This also
+discards the previous selection's undo history and displayed result.
+
 The study requires Python 3, Tk, NumPy and SciPy. Set `PE_STUDIO_PYTHON` to
 the interpreter containing those dependencies before launching Studio. Texture
 selection additionally prompts for the built poker-eval shared library.

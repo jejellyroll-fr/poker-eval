@@ -87,7 +87,8 @@ def solve(lower=F(4, 5), upper=None, maximize=True, minimum_mass=F(0)):
         return {"status": "infeasible"}
     mass = sum(denominator[k] * plan[index[k]] for k in keys)
     if not mass:
-        return {"status": "abstain", "reason": "zero on-path facing-bet mass"}
+        return {"status": "abstain", "reason": "zero on-path facing-bet mass",
+                "closed_relaxation_value_bb": sum(c * x for c, x in zip(cost, plan))}
     fold = sum(numerator[k] * plan[index[k]] for k in keys) / mass
     policy = {}
     for name, (ancestor, children) in parent.items():
