@@ -106,12 +106,16 @@ def stop_tree(process):
     if isinstance(process, WindowsWorker):
         process.close()
         return
+    if getattr(process, "_studio_group_stopped", False):
+        return
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
     finally:
         process.wait()
+    # A second signal can target a reused process-group ID after the first stop.
+    process._studio_group_stopped = True
 
 
 class WindowsWorker:
