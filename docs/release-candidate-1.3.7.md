@@ -375,3 +375,19 @@ checks were skipped and provide no build evidence.
 The workflow gate remains unpassed. The local artifact evidence above remains
 scoped to its recorded artifacts. No release or tag is authorized by this
 snapshot.
+
+## Installed wheel verification for 128280f1
+
+The [local evidence](release-candidate-1.3.7-128280f1.json) pins
+`128280f1135fb25bdf416ea9a5ce98aabf0dd5f5` on macOS ARM64 with CPython 3.13.
+The freshly built, unrepaired wheel has SHA-256
+`93417fb7253d157b321269738ab10ebcdb82b3bd3a2049831adef127d7c1e0fd`.
+The six copied installed-test modules ran outside the checkout. The report
+contains 48 test cases, one skipped external oracle, and no failures or errors.
+The installed probe and isolated FPDB trial passed, including the pinned
+FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+
+This evidence applies to the local wheel and loaded extension only. A repaired
+distribution wheel requires its own verification. Hosted platform gates,
+native archive checks and the release decision remain outstanding. No tag or
+release was published.
