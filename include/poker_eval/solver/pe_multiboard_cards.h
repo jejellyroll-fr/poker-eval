@@ -82,6 +82,15 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled_extended(const pe_mb_multi_rul
     const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
     size_t capacity, pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user);
+
+/* Sample a two-board game with betting on all three streets. Unlike the
+   flop-only sampler, turn and river order is preserved in each deal. The
+   output arrays have capacity entries and are unchanged on failure. */
+pe_mb_multi_context_t *pe_mb_multi_create_sampled_streets(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
+    size_t capacity, pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
+    size_t *count_out, pe_mb_multi_street_policy_fn policy, void *policy_user);
 #ifdef __cplusplus
 }
 #endif
