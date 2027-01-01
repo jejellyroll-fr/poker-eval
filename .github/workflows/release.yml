@@ -75,8 +75,11 @@ jobs:
           for dir in bin lib; do
             [ -n "$(ls -A "release_pkg/$dir")" ] || { echo "release_pkg/$dir is empty" >&2; exit 1; }
           done
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            python3 ci/bundle_macos_release_dependencies.py release_pkg
+          fi
           ASSET="poker-eval-${RELEASE_TAG}-${{ matrix.asset_suffix }}"
-          cd release_pkg && tar -czvf "../${ASSET}" ./*
+          cd release_pkg && COPYFILE_DISABLE=1 tar -czvf "../${ASSET}" ./*
           echo "ASSET_NAME=${ASSET}" >> "$GITHUB_ENV"
 
       - name: Package (Windows)

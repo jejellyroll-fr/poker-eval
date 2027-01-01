@@ -39,6 +39,41 @@ permissions:
   contents: read
 
 jobs:
+  macos-release-candidate:
+    name: macOS release candidate evidence (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26-intel]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install runtime dependencies and workflow parser
+        run: |
+          brew install libomp zstd
+          python3 -m pip install PyYAML==6.0.3
+      - name: Test dependency relocation
+        run: python3 -m unittest discover -s tests -p test_bundle_macos_release_dependencies.py -v
+      - name: Build native release candidate
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON \
+            -DBUILD_STATIC_LIBS=ON -DBUILD_SHARED_LIBS=ON
+          cmake --build build --parallel 4
+      - name: Rehearse release packaging and verify portability
+        run: python3 -m ci.rehearse_macos_release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-release-evidence-${{ matrix.os }}-${{ github.sha }}
+          path: macos-release-evidence-*.json
+          if-no-files-found: error
+          retention-days: 7
+
   linux-release-candidate:
     name: Linux x86_64 release candidate evidence
     if: github.event_name != 'schedule'
