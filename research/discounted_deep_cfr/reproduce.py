@@ -14,7 +14,6 @@ import numpy as np
 import torch
 from torch import nn
 from open_spiel.python import policy
-from open_spiel.python.algorithms import exploitability
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.chance_cache import CachedChanceGame, exact_exploitability
@@ -222,6 +221,9 @@ def run(game, args, *, weighted=False):
             opt_a[player].zero_grad()
             loss.backward()
             opt_a[player].step()
+    average_training_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    forward_seconds = 0.0
     rows = {}
     for state in states:
         player = state.current_player()
@@ -229,9 +231,12 @@ def run(game, args, *, weighted=False):
         if key in rows:
             continue
         legal = state.legal_actions(player)
-        logits = torch.tensor(predict(average[player], state.information_state_tensor(player), legal))
+        tensor = state.information_state_tensor(player)
+        forward_started = time.perf_counter()
+        logits = torch.tensor(predict(average[player], tensor, legal))
+        forward_seconds += time.perf_counter() - forward_started
         rows[key] = dict(zip(legal, torch.softmax(logits, dim=0).tolist()))
-    average_seconds = time.perf_counter() - started
+    export_seconds = time.perf_counter() - started
     started = time.perf_counter()
     policy_snapshot = FrozenPolicy(game, rows)
     quality = (exact_exploitability(game, policy_snapshot) if weighted else
@@ -242,7 +247,9 @@ def run(game, args, *, weighted=False):
               "history_value": value.state_dict(), "history_keys": [list(s.history()) for s in states]}
     report = {"algorithm": "deep_pdcfr_plus" if args.variant == "predictive" else "deep_dcfr_plus",
               "variance_reduction": args.baseline == "learned",
-              "training_seconds": training, "average_and_export_seconds": average_seconds,
+              "training_seconds": training, "average_and_export_seconds": average_training_seconds + export_seconds,
+              "average_training_seconds": average_training_seconds, "policy_export_seconds": export_seconds,
+              "policy_forward_seconds": forward_seconds,
               "exact_br_seconds": br_seconds, "exploitability": quality, "losses": losses,
               "utility_scale": utility_scale, "normalized_exploitability": quality / utility_scale,
               "root_estimator_moments": variance,

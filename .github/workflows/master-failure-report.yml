@@ -31,11 +31,6 @@ permissions:
   actions: read
   issues: write
 
-concurrency:
-  group: master-failure-report
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   report:
     if: >-
@@ -43,6 +38,11 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'master' &&
       github.event.workflow_run.head_repository.full_name == github.repository
+    # Only failed master pushes enter the shared issue-update queue.
+    concurrency:
+      group: master-failure-report
+      queue: max
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

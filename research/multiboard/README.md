@@ -213,3 +213,16 @@ python3 research/multiboard/multiway_smoke.py research/multiboard/six-player-plo
 The six-player fixture reuses the showdown cards from `six-player-plo4-v1.json`.
 Both fixtures contain one supplied joint deal and report per-player deviations
 in that finite game. They do not measure a full six-player strategy space.
+## Shared-deck dealing order
+
+`pe_mb_joint_enumerate` visits ordered cards grouped by board. Use
+`pe_mb_joint_enumerate_scheduled` when the dealing order interleaves boards.
+For example, with two draws on board 0 and one on board 1, the schedule
+`{0, 1, 0}` deals to board 0, board 1, then board 0. Each board must appear
+exactly as often as its declared draw count. Invalid schedules are rejected
+before any callback or output-count write. A zero-draw schedule may be NULL.
+
+The schedule controls traversal order and placement within each board. Both
+APIs enumerate the same joint legal deals from the shared deck. Neither API
+exposes intermediate draws to a solver policy. A multi-street solver must
+model public observations and decision timing separately.
