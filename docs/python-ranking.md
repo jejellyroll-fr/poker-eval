@@ -67,9 +67,10 @@ direction, hand-card bounds, Omaha-board support and bounds, operation flags and
 retain their own dealing rules, board sizes and argument validation.
 A ranking capability alone does not imply an equity game. For example,
 `razz_27` supports known-card ranking and has no corresponding equity game.
-The API does not expose a Short Deck profile or a Badacey/Badeucey split
-ranking. These rules remain unavailable until their respective profiles and
-components are implemented and tested.
+Short Deck and Badacey/Badeucey profiles are exposed as separate explicit
+profiles: see [python-split-draw.md](python-split-draw.md) for the split draw
+components. Badeucey ranks its Badugi half with the ace high (5-4-3-2 best),
+unlike classic Badugi and Badacey (4-3-2-A best).
 
 The legacy `winners` and `poker_eval` accept game names, not canonical
 rule IDs. Their return formats and behavior remain unchanged. A listed
@@ -98,7 +99,8 @@ Verify fresh import, duplicate import and SQL reload against the same vectors
 before enabling the new display. Keep payout allocation under #1505.
 
 Short Deck profiles (#764) and simultaneous Badacey/Badeucey components
-(#765) remain unavailable in this API. Room and date selection (#1594) and
+(#765, corrected for the ace-high Badeucey Badugi half in #985) have their own
+explicit profiles. Room and date selection (#1594) and
 fpdb-new profile selection (#397) require independently evidenced rules.
 Use the Short Deck vectors for #396 parity checks and keep unknown profiles
 unavailable. No consumer dependency pin is changed here.
