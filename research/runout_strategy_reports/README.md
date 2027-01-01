@@ -100,6 +100,14 @@ export digest. The denominator must describe all hands before the decision in
 the same units as native reach weights. A missing denominator cannot be
 replaced by the sum of observed rows. Zero reach leaves the policy unavailable.
 
+Native bindings default to four private cards. For Hold'em set
+`hand_card_count` to `2` in `native_policy`; for other supported Omaha widths
+declare `4`, `5` or `6` explicitly. Hold'em requires a compatible producer
+of the same JSONL schema. The current `pe-strategy-rules` producer supports
+four to six cards. The declared count must match the export manifest and every
+hand mask. Bind the game and action semantics independently when creating the
+input manifest. The binding records the count used.
+
 For `flop_jobs`, `campaign` may replace `targets`. Its `path` names a #536
 campaign manifest and `board_bindings` maps every derived job ID to `board`
 and `game_sha256`. The adapter validates the campaign and takes the target
