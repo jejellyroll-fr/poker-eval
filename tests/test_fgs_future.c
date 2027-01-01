@@ -47,6 +47,30 @@ static int check_mystery_moments(void)
     return 0;
 }
 
+static int rare_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)view; (void)user;
+    weights[0]=1e-200; weights[1]=1;
+    return 0;
+}
+
+static int check_rare_path(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t m={0};
+    const pe_bounty_outcome_t zero[]={{0,1}}, rare[]={{1e300,1}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(1,3,0,1),1,0,rare,1},
+        {pe_future_mystery_event(1,3,1,0),2,1,zero,1}
+    };
+    c.players=2; c.payouts=1; c.hands=2; c.stacks[0]=c.stacks[1]=100;
+    c.big_blind[0]=10; c.big_blind[1]=90;
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,rare_policy,NULL,rows,2,0,0,7,&m));
+    CHECK(fabs(m.result.bounty_ev[0]/1e-100-1)<1e-12);
+    CHECK(fabs(m.path_variance[0]/1e200-1)<1e-12);
+    return 0;
+}
+
 static int check_extreme_moments(void)
 {
     pe_future_config_t c={0};
@@ -117,6 +141,40 @@ static int inactive_policy(const pe_future_policy_view_t *view, double *weights,
 {
     (void)user;
     for (int p=0;p<view->players;++p) weights[p]=1;
+    return 0;
+}
+
+static int check_mystery_policy(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, repeat={0}, saved;
+    const pe_bounty_outcome_t outcomes[]={{0,.5},{20,.5}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,outcomes,2},
+        {pe_future_mystery_event(0,3,1,0),2,1,outcomes,2}
+    };
+    c.players=2; c.payouts=2; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=30; c.stacks[1]=10; c.prize[0]=100;
+    /* Stack policy chooses the winner with probability 3/4. The short
+       stack is eliminated when seat 0 wins, and only then pays mystery. */
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,0,0,3,&exact));
+    CHECK(NEAR(exact.result.bounty_ev[0],7.5) && NEAR(exact.result.bounty_ev[1],0));
+    CHECK(NEAR(exact.reward_variance[0],75) && NEAR(exact.reward_variance[1],0));
+    CHECK(NEAR(exact.path_variance[0],675) && NEAR(exact.total_variance[0],750));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    CHECK(fabs(mc.result.total_ev[0]-exact.result.total_ev[0])<5*mc.total_standard_error[0]);
+    CHECK(fabs(mc.path_variance[0]-exact.path_variance[0])<40);
+    CHECK(fabs(mc.reward_variance[0]-exact.reward_variance[0])<2);
+    CHECK(fabs(mc.total_variance[0]-exact.total_variance[0])<40);
+    CHECK(NEAR(mc.total_variance[0],mc.path_variance[0]+mc.reward_variance[0]));
+    CHECK(NEAR(mc.total_standard_error[0],sqrt(mc.total_variance[0]/50000)));
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,invalid_policy,NULL,rows,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,NULL,NULL,rows,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
     return 0;
 }
 
@@ -203,9 +261,11 @@ static int check_mystery(void)
 int main(void)
 {
     CHECK(!check_state_policy());
+    CHECK(!check_mystery_policy());
     CHECK(!check_mystery());
     CHECK(!check_mystery_moments());
     CHECK(!check_extreme_moments());
+    CHECK(!check_rare_path());
     pe_future_config_t c={0};
     pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;
     c.players=2; c.payouts=2; c.button=0;

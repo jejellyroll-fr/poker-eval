@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 from llm_candidate_replay import (
+    GROUPED_FIXTURE_SCHEMA,
     REJECTION_REASONS,
     REPORT_SCHEMA,
     ReplayError,
@@ -24,6 +25,7 @@ from llm_candidate_replay import (
     main,
     validate_fixture,
 )
+import splits
 
 FIXTURE = ROOT / "research/strategy_generalization/fixtures/llm-proposals-replay-v1.json"
 RESULTS = ROOT / "research/strategy_generalization/results/llm-proposals-replay-v1.json"
@@ -79,6 +81,52 @@ def independent_constant_metrics(rows: list[dict], action: int) -> tuple[Fractio
 
 
 class LlmCandidateReplayTests(unittest.TestCase):
+    def test_grouped_split_binds_rows_and_rejects_leakage(self):
+        fixture = json.loads(FIXTURE.read_text())
+        fixture["schema"] = GROUPED_FIXTURE_SCHEMA
+        rows, cases = [], []
+        for index in range(8):
+            row = copy.deepcopy(fixture["training_rows"][0])
+            row["features"]["made_hand_score"] = index
+            identity = {"game_context_sha256": canonical_json_hash(["game", index]),
+                        "tree_family": f"tree-{index}",
+                        "board_isomorphism_class": f"board-{index}",
+                        "range_family": f"range-{index}", "trajectory_id": f"run-{index}"}
+            row["split_identity"] = identity
+            rows.append(row)
+            cases.append({"case_id": str(index), "rows_sha256": canonical_json_hash(row), **identity})
+        campaign = {"schema": splits.SCHEMA, "campaign_id": "test", "seed": 7,
+                    "holdout_fraction": 0.5, "cases": cases}
+        metadata, records = splits.parse_campaign(json.dumps(campaign).encode())
+        report = splits.split_campaign(metadata, records)
+        fixture["split_campaign"] = campaign
+        fixture["training_rows"] = [rows[int(case["case_id"])] for case in report["train"]]
+        fixture["heldout_rows"] = [rows[int(case["case_id"])] for case in report["test"]]
+        audit = evaluate_replay_fixture(fixture)["split_audit"]
+        self.assertTrue(audit["grouped_split_verified"])
+        self.assertEqual(audit["validation_rows_excluded"], len(report["validation"]))
+        for mutate in (
+            lambda f: f["heldout_rows"].append(copy.deepcopy(f["training_rows"][0])),
+            lambda f: f["heldout_rows"].pop(),
+            lambda f: f["heldout_rows"][0]["features"].update(made_hand_score=99),
+            lambda f: f["split_campaign"]["cases"][int(report["train"][0]["case_id"])].update(
+                board_isomorphism_class="other"),
+        ):
+            invalid = copy.deepcopy(fixture)
+            mutate(invalid)
+            with self.assertRaises(ReplayError):
+                validate_fixture(invalid)
+        leaked = copy.deepcopy(fixture)
+        test_row = leaked["heldout_rows"][0]
+        old_digest = canonical_json_hash(test_row)
+        test_row["split_identity"]["board_isomorphism_class"] = (
+            leaked["training_rows"][0]["split_identity"]["board_isomorphism_class"])
+        case = next(c for c in leaked["split_campaign"]["cases"] if c["rows_sha256"] == old_digest)
+        case.update(board_isomorphism_class=test_row["split_identity"]["board_isomorphism_class"],
+                    rows_sha256=canonical_json_hash(test_row))
+        with self.assertRaises(ReplayError):
+            validate_fixture(leaked)
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -287,6 +335,30 @@ class LlmCandidateReplayTests(unittest.TestCase):
         self.assertEqual(
             decision["evaluated_run_ids_below_best_baseline_with_insufficient_coverage"],
             ["mock-llm-run-0"])
+
+    def test_partial_and_reordered_export_leakage_is_rejected(self) -> None:
+        for index in range(len(self.fixture["training_rows"])):
+            with self.subTest(training_row=index):
+                leaked = copy.deepcopy(self.fixture)
+                row = copy.deepcopy(leaked["training_rows"][index])
+                leaked["heldout_rows"].insert(1, dict(reversed(list(row.items()))))
+                with self.assertRaisesRegex(ReplayError, "identical exported row"):
+                    validate_fixture(leaked)
+
+    def test_numeric_representation_cannot_hide_split_leakage(self):
+        leaked = copy.deepcopy(self.fixture)
+        row = copy.deepcopy(leaked["training_rows"][0])
+        row["reach_weight"] = float(row["reach_weight"])
+        leaked["heldout_rows"].append(row)
+        with self.assertRaisesRegex(ReplayError, "identical exported row"):
+            validate_fixture(leaked)
+
+    def test_same_features_with_different_labels_are_not_exact_duplicates(self) -> None:
+        distinct = copy.deepcopy(self.fixture)
+        row = copy.deepcopy(distinct["training_rows"][0])
+        row["conditional_action_ev"]["0"] += 0.125
+        distinct["heldout_rows"].append(row)
+        validate_fixture(distinct)
 
     def test_tampered_candidate_content_breaks_provenance(self) -> None:
         tampered = copy.deepcopy(self.fixture)

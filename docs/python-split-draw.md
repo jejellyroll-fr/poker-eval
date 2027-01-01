@@ -15,10 +15,28 @@ sample = pe.split_equity("badeucey_27_v1",
                          samples=100000, seed=7351)
 ```
 
-The two profiles use ace-low Badugi. Badacey uses unrestricted ace-to-five
-for its five-card half. Badeucey uses deuce-to-seven with aces high. The rank
-result contains independent components with values, directions, selected cards
-and ace conventions. Values from different components cannot be compared.
+Badacey plays both halves with the ace low: ace-low Badugi (4-3-2-A is the
+best Badugi) and unrestricted ace-to-five for the five-card half. Badeucey
+plays both halves with the ace high, as in the WSOP rules: ace-high Badugi
+(5-4-3-2 is the best Badugi, and the ace is the worst Badugi card) and
+deuce-to-seven for the five-card half. The rank result contains independent
+components with values, directions, selected cards and ace conventions, and
+`ranking_capabilities()` reports `badugi_ace` and `low_ace` for each profile.
+Values from different components cannot be compared, and Badugi values of the
+two profiles cannot be compared with each other.
+
+Compatibility: builds without the #985 fix, the `v1.3.7` tag and every
+earlier release included, ranked the Badeucey Badugi half with the ace low.
+Badeucey Badugi values, selected Badugi cards, Badugi awards and equity shares
+can therefore differ from those builds, for example `As 2h 3d 4c Ks` (now
+K-4-3-2) against `2s 3c 4d 5h Kd` (5-4-3-2), where the second seat now scoops.
+Values stored from older builds must not be compared with new ones. The
+version number alone does not tell the two apart, because a build from the
+fixed sources can still report 1.3.7: check that
+`ranking_capabilities()["rules"]["badeucey_27_v1"]["profile"]["badugi_ace"]`
+is `"high"`. C callers can test for the `BadugiEval_RankAceHigh` symbol. Badacey results are unchanged. The historical
+`game_badeucy` scalar evaluator, draw optimizer and legacy enumeration use the
+same ace-high Badugi ranking.
 `rank` also accepts these rule names. Incomplete rankings return
 `insufficient_cards`. Neither profile requires an eight-or-better qualifier.
 

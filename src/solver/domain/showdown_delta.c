@@ -596,6 +596,56 @@ pe_solver_status_t pe_showdown_delta_snapshot(
     return PE_SOLVER_OK;
 }
 
+static int output_overlap(const void *a, size_t na, const void *b, size_t nb)
+{
+    uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
+    if (x > UINTPTR_MAX - na || y > UINTPTR_MAX - nb)
+        return 1;
+    return x < y + nb && y < x + na;
+}
+
+pe_solver_status_t pe_showdown_delta_conditional_bounds(
+    const pe_showdown_delta_t *state,
+    double *out_lower, size_t lower_capacity,
+    double *out_upper, size_t upper_capacity,
+    uint8_t *out_defined, size_t defined_capacity)
+{
+    size_t i, bytes;
+    if (!state || !out_lower || !out_upper || !out_defined)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (lower_capacity < state->hero_count || upper_capacity < state->hero_count ||
+        defined_capacity < state->hero_count ||
+        state->hero_count > SIZE_MAX / sizeof(double))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    bytes = state->hero_count * sizeof(double);
+    if (output_overlap(out_lower, bytes, out_upper, bytes) ||
+        output_overlap(out_lower, bytes, out_defined, state->hero_count) ||
+        output_overlap(out_upper, bytes, out_defined, state->hero_count))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (i = 0u; i < state->hero_count; ++i)
+    {
+        double mass_low = nextafter(state->mass[i] - state->mass_error[i], -INFINITY);
+        double mass_high = nextafter(state->mass[i] + state->mass_error[i], INFINITY);
+        double share_low = nextafter(state->share[i] - state->share_error[i], -INFINITY);
+        double share_high = nextafter(state->share[i] + state->share_error[i], INFINITY);
+        double lower = 0.0, upper = state->pot;
+        out_defined[i] = mass_low > 0.0 ? 1u : 0u;
+        if (out_defined[i])
+        {
+            if (share_low > 0.0)
+                lower = nextafter(share_low / mass_high, -INFINITY);
+            upper = nextafter(share_high / mass_low, INFINITY);
+            if (lower < 0.0) lower = 0.0;
+            if (upper < 0.0) upper = 0.0;
+            if (lower > state->pot) lower = state->pot;
+            if (upper > state->pot) upper = state->pot;
+        }
+        out_lower[i] = lower;
+        out_upper[i] = upper;
+    }
+    return PE_SOLVER_OK;
+}
+
 void pe_showdown_delta_destroy(pe_showdown_delta_t *state)
 {
     if (!state)

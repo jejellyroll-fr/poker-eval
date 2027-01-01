@@ -775,3 +775,23 @@ This adapter cannot recover combo identities missing from an existing profile.
 It does not alter frozen v2 donor or fallback files and does not compute EV.
 Profiles without explicit combo order remain unavailable to candidate
 composition.
+
+The offline LLM replay rejects identical exported rows across training and
+held-out sets, including partial overlaps and reordered objects. This check
+cannot identify suit isomorphs or shared trajectories. Use the grouped
+campaign split manifest for grouping those identities.
+
+## Grouped replay split validation
+
+The optional `pe-strategy-generalization-llm-replay-fixture/v2` fixture adds
+an embedded `split_campaign` using the existing campaign schema. Each row
+contains `split_identity` with `game_context_sha256`, `tree_family`,
+`board_isomorphism_class`, `range_family` and `trajectory_id`. Each campaign
+case's `rows_sha256` is the canonical JSON hash of that complete row.
+The replay rebuilds the grouped split, requires all training and test rows
+to match their assigned cases, and excludes validation rows from evaluation.
+Shared identities are grouped transitively. The report records the campaign
+digest and validation-row count. These identities must be derived and frozen
+by the dataset producer before fitting. The replay verifies their consistency
+and grouping, without independently proving poker isomorphism or provenance.
+Version 1 remains available for historical synthetic replay only.

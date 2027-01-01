@@ -47,9 +47,24 @@ def validate(config):
         raise ValueError("explicit river options and supported precision required")
     if not re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", options["--board"]):
         raise ValueError("five-card river board required")
+    board = re.findall(r"[2-9TJQKA][hdcs]", options["--board"])
+    if len(set(board)) != 5:
+        raise ValueError("duplicate board card")
     for key in ("--range0", "--range1"):
         if not re.fullmatch(r"(?:[2-9TJQKA][hdcs]){4}(?::[0-9]+(?:\.[0-9]+)?)?(?:,(?:[2-9TJQKA][hdcs]){4}(?::[0-9]+(?:\.[0-9]+)?)?)*", options[key]):
             raise ValueError("explicit inline PLO4 ranges required")
+        seen = set()
+        for item in options[key].split(","):
+            hand, _, weight = item.partition(":")
+            cards = re.findall(r"[2-9TJQKA][hdcs]", hand)
+            identity = frozenset(cards)
+            if identity.intersection(board):
+                raise ValueError("PLO4 hole cards overlap the board")
+            if len(identity) != 4 or identity in seen:
+                raise ValueError("duplicate card or hand in PLO4 range")
+            if weight and (not math.isfinite(float(weight)) or float(weight) <= 0):
+                raise ValueError("range weight must be finite and positive")
+            seen.add(identity)
     return options
 
 

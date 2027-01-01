@@ -80,7 +80,12 @@ extern POKEREVAL_EXPORT BadugiHandVal StdDeck_BadugiRules_EVAL_5(StdDeck_CardMas
 extern POKEREVAL_EXPORT HandVal StdDeck_BadaceyRules_EVAL_N(StdDeck_CardMask cards, int n_cards);
 extern POKEREVAL_EXPORT HandVal StdDeck_BadaceyRules_EVAL_5(StdDeck_CardMask cards);
 
-/* Badeucy evaluation functions (Badugi + 2-7 lowball) */
+/* Badeucy evaluation functions (Badugi + 2-7 lowball).  Both halves play
+ * aces high: the Badugi part ranks 5-4-3-2 best and the ace worst, as
+ * BadugiEval_RankAceHigh does.  Builds without the #985 fix (the v1.3.7 tag
+ * and earlier) ranked the Badugi part ace low, so their values differ for many
+ * holdings; BadugiEval_RankAceHigh marks a fixed build.  A lone ace, the worst
+ * one-card Badugi, sets the fifth-card field so it never equals HandVal_NOTHING. */
 extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_N(StdDeck_CardMask cards, int n_cards);
 extern POKEREVAL_EXPORT HandVal StdDeck_BadeucyRules_EVAL_5(StdDeck_CardMask cards);
 
@@ -91,12 +96,23 @@ extern POKEREVAL_EXPORT int BadugiEval_GetBestBadugi(StdDeck_CardMask cards, int
                                                      StdDeck_CardMask *best_badugi, int *badugi_size);
 extern POKEREVAL_EXPORT int BadugiEval_RemoveDuplicates(StdDeck_CardMask cards, int n_cards,
                                                         StdDeck_CardMask *unique_cards);
+/* Ace-high Badugi, the Badugi half of Badeucey: the best subset with the ace
+ * above the king, so 5-4-3-2 in four suits is best.  Returns the value and
+ * fills the selected cards and their count from the same search.  The value
+ * uses the BadugiHandVal layout (higher is better), but its card fields code
+ * ace-high ranks: compare it only with other ace-high values and print it
+ * with BadugiHandVal_toStringAceHigh_n. */
+extern POKEREVAL_EXPORT BadugiHandVal BadugiEval_RankAceHigh(StdDeck_CardMask cards,
+                                                             StdDeck_CardMask *best_badugi,
+                                                             int *badugi_size);
 extern POKEREVAL_EXPORT int BadugiEval_CountUniqueSuits(StdDeck_CardMask cards, int n_cards);
 extern POKEREVAL_EXPORT int BadugiEval_CountUniqueRanks(StdDeck_CardMask cards, int n_cards);
 
 /* Utility functions for string representation */
 /* Bounded variant; prefer it. size includes the terminator. */
 extern POKEREVAL_EXPORT int BadugiHandVal_toString_n(BadugiHandVal hv, char *outString, size_t size);
+/* Bounded text of an ace-high value from BadugiEval_RankAceHigh. */
+extern POKEREVAL_EXPORT int BadugiHandVal_toStringAceHigh_n(BadugiHandVal hv, char *outString, size_t size);
 /* Requires a buffer of at least POKER_EVAL_HANDVAL_STRING_MAX bytes. */
 extern POKEREVAL_EXPORT int BadugiHandVal_toString(BadugiHandVal hv, char *outString);
 extern POKEREVAL_EXPORT int BadugiHandVal_print(BadugiHandVal hv);

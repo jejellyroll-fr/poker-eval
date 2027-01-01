@@ -181,11 +181,15 @@ static int cards(const document_t *d,int i,uint8_t *out,int n)
 
 static int load(const char *path,document_t *d)
 {
+    /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     FILE *f=fopen(path,"rb");
-    if (!f) return 0;
     int ok=0;
+    long n;
+    const char *cursor;
+    jsmn_parser parser;
+    if (!f) return 0;
     if (fseek(f,0,SEEK_END)) goto done;
-    long n=ftell(f);
+    n=ftell(f);
     if (n<1 || n>65536 || fseek(f,0,SEEK_SET)) goto done;
     d->text=malloc((size_t)n+1);
     d->tokens=calloc((size_t)n+1,sizeof(*d->tokens));
@@ -193,11 +197,11 @@ static int load(const char *path,document_t *d)
     d->text[n]=0;
     /* Embedded NUL must not truncate validation of the file. */
     if (memchr(d->text,0,(size_t)n)) goto done;
-    const char *cursor=d->text;
+    cursor=d->text;
     if (!json_value(&cursor,0)) goto done;
     json_space(&cursor);
     if (*cursor) goto done;
-    jsmn_parser parser; jsmn_init(&parser);
+    jsmn_init(&parser);
     d->count=jsmn_parse(&parser,d->text,(size_t)n,d->tokens,(unsigned)n+1);
     ok=d->count>0 && after(d,0)==d->count;
 done:
@@ -258,8 +262,18 @@ static void print_card(uint8_t card)
 
 int main(int argc,char **argv)
 {
+    /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     const char *path=NULL;
     uint64_t samples=64,seed=123,capacity=256,budget=10000000;
+    document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};
+    pe_mb_scheduled_deal_t *deals=NULL;
+    pe_mb_multi_context_t *ctx=NULL;
+    pe_external_br_result_t results[PE_MB_MULTI_MAX_PLAYERS];
+    size_t count=0; int status=1;
+    uint8_t deck[52],schedule[2*PE_MB_SETTLE_BOARDS];
+    const pe_external_game_t *game=NULL;
+    pe_external_br_config_t config;
+    int holes;
     for (int i=1;i<argc;i+=2) {
         if (i+1>=argc) goto usage;
         if (!strcmp(argv[i],"--fixture")) path=argv[i+1];
@@ -271,15 +285,9 @@ int main(int argc,char **argv)
     }
     if (!path || !samples || samples>PE_MB_MULTI_MAX_WEIGHT || !capacity ||
         capacity>PE_MB_MULTI_EXT_MAX_DEALS || !budget) goto usage;
-    document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};
-    pe_mb_scheduled_deal_t *deals=NULL;
-    pe_mb_multi_context_t *ctx=NULL;
-    pe_external_br_result_t results[PE_MB_MULTI_MAX_PLAYERS];
-    size_t count=0; int status=1;
     if (!load(path,&doc) || !fixture(&doc,&c,&rules)) {
         fprintf(stderr,"Invalid single-deal multiway smoke fixture\n"); goto done;
     }
-    uint8_t deck[52],schedule[2*PE_MB_SETTLE_BOARDS];
     for (int i=0;i<52;++i) deck[i]=(uint8_t)i;
     for (int round=0;round<2;++round) for (int b=0;b<c.boards;++b)
         schedule[round*c.boards+b]=(uint8_t)b;
@@ -288,8 +296,8 @@ int main(int argc,char **argv)
     ctx=pe_mb_multi_create_sampled_extended(&rules,&c,deck,52,schedule,(size_t)(2*c.boards),
         samples,seed,(size_t)capacity,deals,NULL,&count,NULL,NULL);
     if (!ctx) { fprintf(stderr,"Cannot construct sampled game within capacity\n"); goto done; }
-    const pe_external_game_t *game=pe_mb_multi_game(ctx);
-    pe_external_br_config_t config=pe_external_br_config_default();
+    game=pe_mb_multi_game(ctx);
+    config=pe_external_br_config_default();
     config.max_br_nodes=budget; config.max_br_time_ms=0;
     for (int p=0;p<c.players;++p)
         if (pe_external_best_response_exact(game,(uint8_t)p,&config,&results[p])!=PE_BR_OK) {
@@ -308,7 +316,7 @@ int main(int argc,char **argv)
         printf("%lld",(long long)rules.stacks[p]);
     }
     printf("],\"private\":[");
-    int holes=c.variant==PE_MB_CARDS_NLHE?2:4;
+    holes=c.variant==PE_MB_CARDS_NLHE?2:4;
     for (int p=0;p<c.players;++p) {
         if (p) putchar(',');
         putchar('"');

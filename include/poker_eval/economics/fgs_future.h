@@ -94,6 +94,15 @@ int pe_future_evaluate_mystery_moments(const pe_future_config_t *config,
     uint64_t samples, uint64_t seed, uint64_t max_nodes,
     pe_future_mystery_moments_t *result);
 
+/* State-dependent policy with the same conditional mystery rewards and
+   moment semantics. winner_weight is ignored. Callback failures leave the
+   result unchanged. */
+int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user,
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes,
+    pe_future_mystery_moments_t *result);
+
 #ifdef __cplusplus
 }
 #endif

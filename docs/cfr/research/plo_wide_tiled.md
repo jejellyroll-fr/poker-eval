@@ -86,3 +86,43 @@ against the dense backend. The recorded reports and complete weighted ranges
 are under `benchmarks/solver/experiments/issue284_tiled`. Reports contain
 machine-specific timings. Larger horizons require an explicit increase to
 the work budget.
+
+## Predictive schedules
+
+The tiled runner also supports PCFR+, HS-PCFR+(15/30) and PDCFR+ on
+the same finite river game. The prediction is the previous iteration's
+negative utility advantage. Predictive regret matching adds the previous
+policy's expected loss and subtracts each action's predicted loss before
+normalizing positive values. PDCFR+ discounts stored regrets by
+`(t-1)^2.3 / ((t-1)^2.3 + 1)` before prediction and update. The
+first iteration has discount zero. PCFR+ uses gamma 2, the scheduled
+variants use `start - 5 min(t / 1000, 1)`, and PDCFR+ uses gamma 5.
+The running average multiplies its previous mass by `(t/(t+1))^gamma`
+for PCFR+ and `((t-1)/t)^gamma` for PDCFR+, then adds the current
+own-reach-weighted policy. These conventions follow the native CPU
+reference update. The benchmark uses its own simultaneous traversal.
+
+Run a bounded comparison with fresh output paths and the rank adapter
+built as described in the dense benchmark guide.
+
+```sh
+python3 -m unittest benchmarks.solver.test_plo_wide_predictive
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -m benchmarks.solver.plo_wide_tiled \
+  --rank-library /tmp/plo-wide-rank.so \
+  --output /tmp/plo-predictive.json --fixtures /tmp/plo-predictive.json.gz \
+  --sizes 512 --widths 5 6 --methods pcfr+ hs-pcfr+-15 hs-pcfr+-30 pdcfr+ \
+  --checkpoints 8 32 128 512 --repeats 3 --max-pair-visits 30000000000
+```
+
+The example is a short exploratory horizon. A missing target remains
+censored. Three repetitions report the observed timing range and median.
+Use identical fixture digests and checkpoints when comparing methods.
+
+The recorded six-case campaign uses the same fixture digest as the CFR+
+study. At 512 iterations PCFR+ and PDCFR+ each observed the 0.01% pot target
+in six cases. HS-PCFR+(15) and HS-PCFR+(30) each reached it in five cases.
+Both scheduled methods missed the paired-board PLO5 case. These are
+checkpoint observations across three timing repetitions. The longer CFR+ and
+DCFR campaigns have different horizons, so compare only common checkpoints.
+The report is in
+`benchmarks/solver/experiments/issue284_tiled/poker-284-tiled-predictive.json`.

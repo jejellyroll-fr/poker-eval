@@ -10,10 +10,11 @@ import time
 from pathlib import Path
 
 from benchmarks.solver import plo_wide_hs_dcfr as hs
+from benchmarks.solver import plo_wide_predictive as predictive
 from benchmarks.solver import plo_wide_time_to_quality as wide
 import numpy as np
 
-METHODS = ("cfr+", *hs.METHODS)
+METHODS = ("cfr+", *hs.METHODS, *predictive.METHODS)
 
 
 class Terminal:
@@ -101,12 +102,13 @@ def _worker(pipe, library, data, count, method, checkpoints, repeats, block_rows
         if method not in METHODS:
             raise ValueError("unsupported tiled method")
         runs = [(wide.solve(j, m, method, checkpoints) if method == "cfr+"
+                 else predictive.solve(j, m, method, checkpoints) if method in predictive.METHODS
                  else hs.solve(j, m, method, checkpoints)) for _ in range(repeats)]
         for run in runs:
-            if method == "cfr+":
+            if method == "cfr+" or method in predictive.METHODS:
                 for point in run["checkpoints"]:
                     point["terminal_matvecs"] = point.pop("dense_matvecs")
-            else:
+            if method in hs.METHODS:
                 run["terminal_matvecs_during_solve"] = run.pop("dense_matvecs_during_solve")
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         pipe.send((True, {"setup_seconds": setup, "legal_pairs": owner.legal_pairs,
@@ -188,7 +190,11 @@ def main():
               "fixture_randomness": "Python random.Random per seat, seeded by fixture_seeds",
               "memory_budget_bytes": wide.MEMORY_BUDGET, "max_pair_visits_per_run": args.max_pair_visits,
               "block_rows": args.block_rows, "checkpoints": args.checkpoints, "repeats": args.repeats,
-              "schedule_horizons": {m: hs.HORIZON for m in args.methods if m.startswith("hs-dcfr-")},
+              "schedule_horizons": {m: (predictive.HORIZON if m in predictive.METHODS else hs.HORIZON)
+                                    for m in args.methods if m.startswith(("hs-dcfr-", "hs-pcfr+-"))},
+              "predictive_parameters": {"pdcfr_alpha": 2.3, "pdcfr_gamma": 5.0,
+                  "prediction": "previous utility advantage, with sign inverted for loss matching"}
+                  if any(m in predictive.METHODS for m in args.methods) else None,
               "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
               "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
               "game": {"pot_bb": 10, "sunk_bb": 5, "stack_behind_bb": 100, "rake": 0,

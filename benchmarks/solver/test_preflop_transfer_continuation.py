@@ -43,6 +43,29 @@ class ContinuationTests(unittest.TestCase):
         self.assertEqual(result["native_minus_transfer"], "13/4")
         self.assertFalse(result["global_exploitability_claim"])
 
+    def test_focal_best_response_uses_information_sets(self):
+        deals, native, source, mappings = fixture()
+        native["btn_root"] = {"fold": 0, "call": 1, "raise_": 0}
+        native["btn_response"] = {"fold": 1, "call": 0}
+        result = assess_continuation_transfer(deals, native, source, mappings,
+                                              focal_player=0, include_best_response=True)
+        br = result["focal_best_response"]
+        self.assertEqual(br["value"], "25/8")
+        self.assertEqual(br["gain_over_native"], "17/8")
+        self.assertEqual(br["gain_over_transfer"], "13/4")
+        self.assertEqual(br["information_sets"]["btn_response"]["action_values"]["call"], "16/5")
+        self.assertEqual(br["information_sets"]["btn_response"]["best_action"], "call")
+
+    def test_best_response_requires_counterfactual_opponent_policy(self):
+        deals, native, source, mappings = fixture()
+        native["btn_root"] = {"fold": 1, "call": 0, "raise_": 0}
+        source["rfi"] = {"fold": 1, "raise": 0}
+        del native["limper_strong"]
+        assess_continuation_transfer(deals, native, source, mappings, focal_player=0)
+        with self.assertRaisesRegex(ContinuationError, "missing frozen policy"):
+            assess_continuation_transfer(deals, native, source, mappings,
+                                         focal_player=0, include_best_response=True)
+
     def test_missing_reachable_continuation_is_rejected(self):
         deals, native, source, mappings = fixture()
         del mappings["btn_response"]

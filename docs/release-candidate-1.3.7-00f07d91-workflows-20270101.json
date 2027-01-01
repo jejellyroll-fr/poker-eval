@@ -1,0 +1,436 @@
+{
+  "observed_at": "2027-01-01T11:43:26Z",
+  "required_workflows": {
+    "CI Pipeline": {
+      "conclusion": "cancelled",
+      "run_id": 52856698269,
+      "status": "completed",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698269",
+      "verdict": "not_passed"
+    },
+    "CMake Build": {
+      "conclusion": "cancelled",
+      "run_id": 52856698297,
+      "status": "completed",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698297",
+      "verdict": "not_passed"
+    },
+    "Install Test (Matrix)": {
+      "conclusion": "cancelled",
+      "run_id": 52856698290,
+      "status": "completed",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698290",
+      "verdict": "not_passed"
+    },
+    "macOS arm64": {
+      "conclusion": "failure",
+      "run_id": 52856698318,
+      "status": "completed",
+      "url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318",
+      "verdict": "not_passed"
+    }
+  },
+  "revision": "00f07d9144101999089d35fd5131d58bd898067f",
+  "runs": [
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698258",
+      "id": 52856698258,
+      "name": "Licensing inventory (report only)",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698269",
+      "id": 52856698269,
+      "name": "CI Pipeline",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T23:03:20Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698290",
+      "id": 52856698290,
+      "name": "Install Test (Matrix)",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698291",
+      "id": 52856698291,
+      "name": "Install Test (Static)",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698297",
+      "id": 52856698297,
+      "name": "CMake Build",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T23:01:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698308",
+      "id": 52856698308,
+      "name": "GUI Build (SDL2)",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:57Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698348",
+      "id": 52856698348,
+      "name": "CUDA Build",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698349",
+      "id": 52856698349,
+      "name": "Sanitizers, Valgrind & Static Analysis",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "cancelled",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698385",
+      "id": 52856698385,
+      "name": "GPU Build",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T22:51:56Z"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-30T22:51:55Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318",
+      "id": 52856698318,
+      "name": "macOS arm64",
+      "run_attempt": 2,
+      "status": "completed",
+      "updated_at": "2026-12-31T21:07:43Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:51:58Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856705300",
+      "id": 52856705300,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:51:58Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:51:58Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856705351",
+      "id": 52856705351,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:52:08Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:55:05Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52857168376",
+      "id": 52857168376,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:55:06Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:55:05Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52857168420",
+      "id": 52857168420,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:55:13Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:56:39Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52857396596",
+      "id": 52857396596,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:56:40Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T22:56:39Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52857396610",
+      "id": 52857396610,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T22:56:40Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:01:12Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52858067365",
+      "id": 52858067365,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:01:18Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:01:12Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52858067589",
+      "id": 52858067589,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:01:13Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:16:03Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860313248",
+      "id": 52860313248,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:16:11Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:16:03Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860313401",
+      "id": 52860313401,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:16:04Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:18:38Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860695967",
+      "id": 52860695967,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:18:39Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:18:38Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860696106",
+      "id": 52860696106,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:18:39Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:19:42Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860847408",
+      "id": 52860847408,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:19:43Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:19:42Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52860847412",
+      "id": 52860847412,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:19:43Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:25:51Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52861763735",
+      "id": 52861763735,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:25:51Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:25:51Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52861763768",
+      "id": 52861763768,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:25:51Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:27:41Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52862020730",
+      "id": 52862020730,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:27:41Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:27:41Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52862020913",
+      "id": 52862020913,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:27:42Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:34:05Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52862967108",
+      "id": 52862967108,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:34:06Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:34:05Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52862967122",
+      "id": 52862967122,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:34:06Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:49:11Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52865127264",
+      "id": 52865127264,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:49:12Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-30T23:49:11Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52865127372",
+      "id": 52865127372,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-30T23:49:12Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-31T04:14:20Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52899728221",
+      "id": 52899728221,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T04:14:21Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-31T04:14:20Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52899728222",
+      "id": 52899728222,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T04:14:21Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-31T06:07:51Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52913445388",
+      "id": 52913445388,
+      "name": "macOS arm64 capacity re-run",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T06:07:52Z"
+    },
+    {
+      "conclusion": "skipped",
+      "created_at": "2026-12-31T06:07:51Z",
+      "head_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+      "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/52913445452",
+      "id": 52913445452,
+      "name": "macOS arm64 stall check",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-31T06:07:52Z"
+    }
+  ],
+  "schema": "pe-release-workflow-evidence/v1",
+  "scope": "workflow conclusions only; job and artifact gates remain separate",
+  "workflow_gate_passed": false,
+  "api_total_count": 36
+}

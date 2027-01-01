@@ -56,8 +56,18 @@ def fixture(exposures=(F(1), F(4)), dead=()):
     return tuple(rows)
 
 
+def validate_rows(rows):
+    rows = tuple(rows)
+    if (len({r.key for r in rows}) != len(rows) or any(
+            r.weight < 0 or len(r.actions) != len(r.values) or len(r.actions) > 3 or
+            not r.actions or len(set(r.actions)) != len(r.actions) for r in rows)):
+        raise ValueError("invalid rows")
+    return rows
+
+
 def evaluate(rows, policy):
     """Evaluate explicit action probabilities under the supplied exposure."""
+    rows = validate_rows(rows)
     total = sum((r.weight for r in rows), F(0))
     if total <= 0:
         raise ValueError("zero facing-bet mass; abstain")
@@ -95,10 +105,7 @@ def solve_group(rows, lower, upper=None, maximize=True):
         raise ValueError("invalid fold interval")
     if len(rows) > 8:
         raise ValueError("exact oracle supports at most eight rows")
-    if len({r.key for r in rows}) != len(rows) or any(
-           r.weight < 0 or len(r.actions) != len(r.values) or len(r.actions) > 3 or
-           not r.actions or len(set(r.actions)) != len(r.actions) for r in rows):
-        raise ValueError("invalid rows")
+    rows = validate_rows(rows)
     total = sum((r.weight for r in rows), F(0))
     if total <= 0:
         return {"status": "abstain", "reason": "zero facing-bet mass"}

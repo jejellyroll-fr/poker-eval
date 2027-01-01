@@ -5,7 +5,7 @@ import unittest
 
 from .numerical_budget import (
     F16, F32, F64, Interval, choose_dot_precision, dot_budget, fixture_report, normalized_mass,
-    power_of_two, sum_budget, within_tolerance,
+    power_of_two, regret_matching_bounds, regret_update_budget, sum_budget, within_tolerance,
 )
 
 
@@ -110,6 +110,40 @@ class NumericalBudgetTests(unittest.TestCase):
         tiny = normalized_mass(Interval.point(power_of_two(-130)),
                                Interval.point(power_of_two(-129)), legal=True, fmt=F32)
         self.assertTrue(tiny.contains(Fraction(1, 2)))
+
+    def test_regret_policy_support_and_rounding(self):
+        for order in ("sequential", "pairwise"):
+            result = regret_matching_bounds([Interval.point(-2), Interval.point(0)], F32, order=order)
+            self.assertEqual(result["status"], "uniform_zero_support")
+            self.assertTrue(all(p.contains(Fraction(1, 2)) for p in result["policy"]))
+            result = regret_matching_bounds([Interval.point(1), Interval.point(3),
+                                             Interval.point(-2)], F32, order=order)
+            self.assertEqual(result["status"], "bounded")
+            for bound, expected in zip(result["policy"], (Fraction(1, 4), Fraction(3, 4), 0)):
+                self.assertTrue(bound.contains(expected))
+            uncertain = regret_matching_bounds([Interval(-1, 1)], F32, order=order)
+            self.assertEqual(uncertain["status"], "unverified_thin_mass")
+            self.assertIsNone(uncertain["policy"])
+        with self.assertRaises(ValueError):
+            regret_matching_bounds([], F32, order="sequential")
+
+    def test_gpu_threshold_and_preupdate_clipping(self):
+        tiny = [Interval.point("1e-12"), Interval.point("2e-12")]
+        result = regret_matching_bounds(tiny, F32, order="sequential")
+        self.assertEqual(result["status"], "uniform_threshold")
+        self.assertTrue(all(p.contains(Fraction(1, 2)) for p in result["policy"]))
+        updated = regret_update_budget(Interval.point(-4), Interval.point(3), F32,
+                                       discount=Interval.point("0.5"), clip=True)
+        self.assertTrue(updated.contains(3))
+
+    def test_regret_update_clipping_and_discount(self):
+        r, delta, discount = Interval.point(2), Interval.point(-2), Interval.point("0.5")
+        self.assertTrue(regret_update_budget(r, delta, F32, discount=discount,
+                                             clip=True).contains(-1))
+        self.assertTrue(regret_update_budget(r, delta, F32, discount=discount,
+                                             clip=False).contains(-1))
+        with self.assertRaises(ValueError):
+            regret_update_budget(r, delta, F32, discount=Interval(0, 2), clip=True)
 
     def test_clipping_overflow_and_budget_boundaries(self):
         self.assertEqual(Interval(-2, 1).clip_nonnegative(), Interval(0, 1))
