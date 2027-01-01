@@ -385,3 +385,31 @@ checks were skipped and provide no build evidence.
 The workflow gate remains unpassed. The local artifact evidence above remains
 scoped to its recorded artifacts. No release or tag is authorized by this
 snapshot.
+
+## Installed wheel verification for 128280f1
+
+The [local evidence](release-candidate-1.3.7-128280f1.json) pins
+`128280f1135fb25bdf416ea9a5ce98aabf0dd5f5` on macOS ARM64 with CPython 3.13.
+The wheel repaired with delocate 0.13.0 has SHA-256
+`315c98e0b2f78273a31bf689ae78bc31f57785784c66332966e8ff54886b11cc`.
+The six copied installed-test modules ran outside the checkout. The report
+contains 48 test cases, one skipped external oracle, and no failures or errors.
+The installed probe and isolated FPDB trial passed, including the pinned
+FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+
+This evidence applies to the local repaired wheel and loaded extension only.
+Hosted platform gates, native archive checks and the release decision remain
+outstanding. No tag or release was published.
+
+## Native archive rehearsal for 128280f1
+
+The [local native evidence](release-candidate-1.3.7-128280f1-native.json)
+records both macOS ARM64 profiles. The release-profile archive passed the
+notice check and ran the extracted `pokenum` on this host. Injecting a
+binary copy failure made the packaging command fail. Strict portability
+failed on Homebrew dependencies, including `libomp`.
+
+An experimental build with OpenMP, zstd and the SDL trainer GUI disabled
+passed the strict portability and notice checks and ran the extracted binary.
+That profile changes the available features. Choosing a distribution profile
+and validating the other platforms remain open decisions.

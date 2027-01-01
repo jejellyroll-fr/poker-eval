@@ -1,0 +1,1454 @@
+{
+  "schema": "pac-cpu-numeric-probe/v2",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "flags": [
+    "-std=c11",
+    "-O2",
+    "-ffp-contract=off",
+    "-fno-fast-math"
+  ],
+  "binary_sha256": "c80729ee24fb6d9992619c47876aa715b44739dd725809f2372acf6d2650fcbe",
+  "probe_sha256": "aac2383b1d27a9d2bd635b4b049e8be80c6621abd443a6f036e1fa8447636d01",
+  "kernel_sha256": "7aa5f2957701be20ad97458cf009a19be7328bcdfb57af28ecef2be6aba9f466",
+  "evaluator_sha256": "2a7b18c75e29f2809ff8d81e738b44f04f560ef78d82a723be8d2f303804ba89",
+  "scope": "standalone build of production CPU kernels; no GPU or solver convergence claim",
+  "budgets": {
+    "f64_dot": [
+      "1e-12",
+      "1e-12"
+    ],
+    "f64_updates": [
+      "1e-12",
+      "1e-12"
+    ],
+    "f32_normalization": [
+      "1e-6",
+      "1e-5"
+    ]
+  },
+  "cases": {
+    "positive": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 76,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": 1.375,
+          "dot_reference": "11/8",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 1.5,
+          "positive_sum_reference": "3/2",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 4.967053731282552e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 9.934107462565104e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": 1.375,
+          "dot_reference": "11/8",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 1.5,
+          "positive_sum_reference": "3/2",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 4.967053731282552e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 9.934107462565104e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "cancellation": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 76,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": 0.0,
+          "dot_reference": "1",
+          "dot_observed_error": 1.0,
+          "dot_observed_budget_pass": false,
+          "dot_budget_pass": false,
+          "positive_sum_observed": 9007199254740992.0,
+          "positive_sum_reference": "9007199254740993",
+          "positive_sum_observed_error": 1.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 1.1102230246251564e-16,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.2325951644078308e-32,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 1.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 1.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": 0.0,
+          "dot_reference": "1",
+          "dot_observed_error": 1.0,
+          "dot_observed_budget_pass": false,
+          "dot_budget_pass": false,
+          "positive_sum_observed": 9007199254740992.0,
+          "positive_sum_reference": "9007199254740993",
+          "positive_sum_observed_error": 1.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 1.1102230246251564e-16,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.2325951644078308e-32,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 1.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 1.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "mixed_tail": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 204,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": 1.6171875,
+          "dot_reference": "207/128",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 13.125,
+          "positive_sum_reference": "105/8",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": false,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.8182964552016485e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.991382462637765e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.217434701465425e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.98276492527553e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.273185820806594e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 5.854027611868722e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.015711193992978e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.596552985055106e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.7384688059488933e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.596552985055106e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3127213432675317e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.1708055223737444e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 8.8697388058617e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.450580596923829e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 4.612264179048084e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.193105970110212e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.5478955223446804e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.6188534327915736e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.3350217910039994e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.193105970110212e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.9092743283226377e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.7673585074288505e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.483526865641276e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": 1.6171875,
+          "dot_reference": "207/128",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 13.125,
+          "positive_sum_reference": "105/8",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": false,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.8182964552016485e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.991382462637765e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.217434701465425e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.98276492527553e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.273185820806594e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 5.854027611868722e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.015711193992978e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.596552985055106e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.7384688059488933e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.596552985055106e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3127213432675317e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.1708055223737444e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 8.8697388058617e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 7.450580596923829e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 4.612264179048084e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.193105970110212e-10,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.5478955223446804e-11,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.6188534327915736e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.3350217910039994e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.193105970110212e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.9092743283226377e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.7673585074288505e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.483526865641276e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "thin_mass": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 80,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": 1.4349296274686127e-42,
+          "dot_reference": "1/696898287454081973172991196020261297061888",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 2.152394441202919e-42,
+          "positive_sum_reference": "3/1393796574908163946345982392040522594123776",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 9.934107462565104e-09,
+              "observed_budget_pass": true,
+              "budget_pass": false
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.9868214925130207e-08,
+              "observed_budget_pass": true,
+              "budget_pass": false
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 1.4349296274686127e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 1.4349296274686127e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 1.0761972206014595e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 1.0761972206014595e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": 1.4349296274686127e-42,
+          "dot_reference": "1/696898287454081973172991196020261297061888",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 2.152394441202919e-42,
+          "positive_sum_reference": "3/1393796574908163946345982392040522594123776",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 9.934107462565104e-09,
+              "observed_budget_pass": true,
+              "budget_pass": false
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.9868214925130207e-08,
+              "observed_budget_pass": true,
+              "budget_pass": false
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 1.4349296274686127e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 1.4349296274686127e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 1.0761972206014595e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 1.0761972206014595e-42,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "zero_positive": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 76,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": -3.0,
+          "dot_reference": "-3",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 0.0,
+          "positive_sum_reference": "0",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [],
+          "normalization_status": "zero_mass_refused",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": -3.0,
+          "dot_reference": "-3",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 0.0,
+          "positive_sum_reference": "0",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [],
+          "normalization_status": "zero_mass_refused",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "near_tie": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 80,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": 2.5000001192092896,
+          "dot_reference": "20971521/8388608",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 3.0,
+          "positive_sum_reference": "25165825/8388608",
+          "positive_sum_observed_error": 1.1920928955078125e-07,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 2.3179583552990644e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3245477669409335e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.3179583552990644e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": 2.5000001192092896,
+          "dot_reference": "20971521/8388608",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 3.0,
+          "positive_sum_reference": "25165825/8388608",
+          "positive_sum_observed_error": 1.1920928955078125e-07,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 2.3179583552990644e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3245477669409335e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.3179583552990644e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    },
+    "update_boundaries": {
+      "arithmetic": {
+        "round_nearest": true,
+        "gradual_f32": true,
+        "gradual_f64": true,
+        "flt_eval_method": 0
+      },
+      "status": "evaluated",
+      "operation_bound": 100,
+      "kernels": [
+        {
+          "kernel": "scalar",
+          "dot_observed": -21.625,
+          "dot_reference": "-173/8",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 7.5,
+          "positive_sum_reference": "15/2",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 6.953875223795573e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3907750447591146e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.7815500895182292e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.4769376118977865e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        },
+        {
+          "kernel": "neon",
+          "dot_observed": -21.625,
+          "dot_reference": "-173/8",
+          "dot_observed_error": 0.0,
+          "dot_observed_budget_pass": true,
+          "dot_budget_pass": true,
+          "positive_sum_observed": 7.5,
+          "positive_sum_reference": "15/2",
+          "positive_sum_observed_error": 0.0,
+          "positive_sum_observed_budget_pass": true,
+          "positive_sum_budget_pass": true,
+          "normalization": [
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 6.953875223795573e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 1.3907750447591146e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 2.7815500895182292e-08,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 3.4769376118977865e-09,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            },
+            {
+              "status": "bounded",
+              "observed_error": 0.0,
+              "observed_budget_pass": true,
+              "budget_pass": true
+            }
+          ],
+          "normalization_status": "evaluated",
+          "updates": [
+            {
+              "weighted": false,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": false,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": false,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            },
+            {
+              "weighted": true,
+              "clamp": true,
+              "max_observed_error": 0.0,
+              "observed_budget_pass": true,
+              "bound_budget_pass": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
