@@ -233,6 +233,39 @@ class StudyTests(unittest.TestCase):
             self.assertEqual(native.read(dest / "batch-report.json"), report)
             self.assertFalse((dest / ".studio-running").exists())
 
+    def test_resume_archives_prior_report_on_crash_or_cancel(self):
+        with patch.object(native, "preflight", return_value={"host_peak_bytes": 100, "estimate_hash": "x"}):
+            preview = study.preview(self.plan, self.bins, 1000)
+            for mode in ("crash", "cancel"):
+                dest = self.root / mode
+                with patch.object(study, "start_worker", side_effect=FileNotFoundError("runner")):
+                    with self.assertRaises(FileNotFoundError):
+                        study.run_study(self.plan, self.bins, preview, dest, False, lambda: False, lambda _: None)
+                report = dest / "batch-report.json"
+                report.write_bytes(b"corrupt prior report")
+                cancelled = threading.Event()
+                process = MagicMock()
+                process.poll.return_value = None if mode == "cancel" else 2
+                process.returncode = 2
+
+                def launch(_):
+                    if mode == "cancel":
+                        cancelled.set()
+                    return process
+
+                with patch.object(study, "start_worker", side_effect=launch), \
+                     patch.object(study, "stop_tree"):
+                    if mode == "crash":
+                        with self.assertRaises(RuntimeError):
+                            study.run_study(self.plan, self.bins, preview, dest, True, cancelled.is_set, lambda _: None)
+                    else:
+                        study.run_study(self.plan, self.bins, preview, dest, True, cancelled.is_set, lambda _: None)
+                self.assertFalse(report.exists())
+                archives = list((dest / "report-history").glob("batch-report-*.json"))
+                self.assertEqual(len(archives), 1)
+                self.assertEqual(archives[0].read_bytes(), b"corrupt prior report")
+                self.assertFalse((dest / ".studio-running").exists())
+
     def test_closing_window_cancels_active_study(self):
         # Drive the actual window callbacks without requiring a display.
         tk = MagicMock()

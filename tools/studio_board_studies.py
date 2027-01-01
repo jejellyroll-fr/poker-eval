@@ -174,14 +174,24 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
                 "identity": data["identity"], "input_hashes": hashes})
         campaign = batch.load_campaign(campaign_path)
         report_path = root / "batch-report.json"
-        previous_report = native.read(report_path) if report_path.exists() else None
-        report_path.unlink(missing_ok=True)
+        previous_report = None
+        if report_path.exists():
+            history = root / "report-history"
+            history.mkdir(exist_ok=True)
+            fd, name = tempfile.mkstemp(prefix="batch-report-", suffix=".json", dir=history)
+            os.close(fd)
+            previous_report = Path(name)
+            try:
+                report_path.replace(previous_report)
+            except BaseException:
+                previous_report.unlink(missing_ok=True)
+                raise
         command = [sys.executable, str(Path(__file__).resolve()), "_worker", str(campaign_path), str(root)]
         try:
             process = start_worker(command)
         except BaseException:
             if previous_report is not None:
-                batch._write_atomic(report_path, previous_report)
+                previous_report.replace(report_path)
             raise
         while process.poll() is None:
             if cancelled():
