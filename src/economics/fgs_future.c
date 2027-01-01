@@ -346,14 +346,15 @@ int pe_future_evaluate_mystery(const pe_future_config_t *c,
     return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
 }
 
-int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+static int mystery_moments(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
-    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result,
+    const future_policy *policy)
 {
     mystery_table table={distributions,count,1};
     moment_accumulator moments={0};
     pe_future_mystery_moments_t out={0};
-    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,NULL) ||
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,policy) ||
         !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
     for (int p=0;p<c->players;++p) {
         double path_sd=moments.sd[p]*2;
@@ -368,4 +369,21 @@ int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
     }
     *result=out;
     return 0;
+}
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *c,
+    pe_future_policy_fn callback,void *user,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return mystery_moments(c,distributions,count,samples,seed,max_nodes,result,&policy);
 }

@@ -76,8 +76,10 @@ the snapshot and immutable user data for reproducibility.
 
 This changes the winner distribution of the matched-blind policy. It does not
 model betting decisions. The policy interface supports fixed and progressive
-bounties. Conditional mystery distributions remain available through the
-separate mystery entry point.
+bounties. For cash-only mystery rewards,
+`pe_future_evaluate_mystery_moments_policy` combines the callback with the
+conditional distributions and reports path and reward variance separately.
+The same event keys and independence assumptions apply.
 
 For example, use weights proportional to the current stacks with
 

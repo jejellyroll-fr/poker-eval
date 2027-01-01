@@ -120,6 +120,34 @@ static int inactive_policy(const pe_future_policy_view_t *view, double *weights,
     return 0;
 }
 
+static int check_mystery_policy(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, repeat={0}, saved;
+    const pe_bounty_outcome_t outcomes[]={{0,.5},{20,.5}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,outcomes,2},
+        {pe_future_mystery_event(0,3,1,0),2,1,outcomes,2}
+    };
+    c.players=2; c.payouts=2; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=30; c.stacks[1]=10; c.prize[0]=100;
+    /* Stack policy chooses the winner with probability 3/4. The short
+       stack is eliminated when seat 0 wins, and only then pays mystery. */
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,0,0,3,&exact));
+    CHECK(NEAR(exact.result.bounty_ev[0],7.5) && NEAR(exact.result.bounty_ev[1],0));
+    CHECK(NEAR(exact.reward_variance[0],75) && NEAR(exact.reward_variance[1],0));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    CHECK(fabs(mc.result.total_ev[0]-exact.result.total_ev[0])<5*mc.total_standard_error[0]);
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,invalid_policy,NULL,rows,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,NULL,NULL,rows,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    return 0;
+}
+
 static int check_state_policy(void)
 {
     pe_future_config_t c={0};
@@ -203,6 +231,7 @@ static int check_mystery(void)
 int main(void)
 {
     CHECK(!check_state_policy());
+    CHECK(!check_mystery_policy());
     CHECK(!check_mystery());
     CHECK(!check_mystery_moments());
     CHECK(!check_extreme_moments());
