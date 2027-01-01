@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include <poker_eval/games/split_draw.h>
+#include <poker_eval/games/rules_badugi.h>
+#include <poker_eval/equity/draw_optimizer.h>
 #include <poker_eval/core/enumdefs.h>
 #include <poker_eval/core/pcg_rng.h>
 #include <stdio.h>
@@ -21,17 +23,26 @@ static StdDeck_CardMask mask_of(const int *cards, int n)
     return m;
 }
 
-/* Rank each subset by cardinality, then descending ace-low ranks.
- * This intentionally enumerates all subsets rather than using the engine search.
+/* Ordinal of a Badugi card, 0 best and 12 worst.  Badacey plays the ace low
+ * (A=0, 2=1 ... K=12), Badeucey plays it high (2=0 ... K=11, A=12). */
+static unsigned badugi_ordinal(int card, int ace_low)
+{
+    int rank = StdDeck_RANK(card);
+    return (unsigned)(ace_low ? (rank + 1) % 13 : rank);
+}
+
+/* Rank each subset by cardinality, then descending ordinals under the given
+ * ace convention.  This intentionally enumerates all subsets rather than
+ * using the engine search.
  */
-static unsigned badugi_key(const int cards[5], unsigned *selected)
+static unsigned badugi_key(const int cards[5], int ace_low, unsigned *selected)
 {
     unsigned best = 0, best_mask = 0, subset;
     for (subset = 1; subset < 32; ++subset) {
         unsigned ranks = 0, suits = 0, key = 0;
         int n = 0, valid = 1, i, r;
         for (i = 0; i < 5; ++i) if (subset & (1u << i)) {
-            unsigned rank = (unsigned)((StdDeck_RANK(cards[i]) + 1) % 13);
+            unsigned rank = badugi_ordinal(cards[i], ace_low);
             unsigned suit = (unsigned)StdDeck_SUIT(cards[i]);
             if ((ranks & (1u << rank)) || (suits & (1u << suit))) {
                 valid = 0;
@@ -107,11 +118,12 @@ static unsigned low_key(const int cards[5], int ace_low, int *category)
 static void check_hand(const int cards[5], unsigned hist[2][9])
 {
     StdDeck_CardMask hand = mask_of(cards, 5);
-    unsigned selected, expected = badugi_key(cards, &selected);
     int rule, i, category;
     for (rule = 0; rule < 2; ++rule) {
         pe_split_draw_rank_t rank;
         int selected_cards[5], n = 0;
+        /* Rule 0 is Badacey (ace low), rule 1 Badeucey (ace high). */
+        unsigned selected, expected = badugi_key(cards, rule == 0, &selected);
         unsigned low = low_key(cards, rule == 0, &category);
         CHECK(pe_split_draw_rank(rule == 0 ? PE_SPLIT_BADACEY_A5 : PE_SPLIT_BADEUCEY_27,
                                  hand, &rank) == PE_SPLIT_OK);
@@ -130,7 +142,7 @@ static void check_hand(const int cards[5], unsigned hist[2][9])
         {
             unsigned ranks = 0, suits = 0, key;
             for (i = 0; i < n; ++i) {
-                unsigned r = 1u << ((StdDeck_RANK(selected_cards[i]) + 1) % 13);
+                unsigned r = 1u << badugi_ordinal(selected_cards[i], rule == 0);
                 unsigned s = 1u << StdDeck_SUIT(selected_cards[i]);
                 CHECK(!(ranks & r) && !(suits & s));
                 ranks |= r; suits |= s;
@@ -198,7 +210,7 @@ static void oracle_deal(const int hands[][5], int players, int ace_low,
     unsigned bad[10], low[10], best_bad = 0, best_low = ~0u;
     int nb = 0, nl = 0, i, cat;
     for (i = 0; i < players; ++i) {
-        bad[i] = badugi_key(hands[i], NULL);
+        bad[i] = badugi_key(hands[i], ace_low, NULL);
         low[i] = low_key(hands[i], ace_low, &cat);
         if (bad[i] > best_bad) { best_bad = bad[i]; nb = 1; }
         else if (bad[i] == best_bad) ++nb;
@@ -292,18 +304,24 @@ static void complete_fixture(const char **texts, int players, int rule, int kind
 static void split_fixtures(void)
 {
     const char *scoop[] = {"As 2h 3d 4c 5s", "6s 7h 8d 9c Ts"};
-    const char *split[] = {"As 2h 3d 4c Ks", "5s 6h 7d 8c Ts"};
-    const char *quarter[] = {"As 2h 3d 4c 9s", "Ah 2d 3c 4s 8h"};
     const char *both_tie[] = {"As 2h 3d 4c 9s", "Ah 2d 3c 4s 9h"};
     const char *three_tie[] = {"As 2h 3d 4c 9s", "Ah 2d 3c 4s 9h", "Ad 2c 3s 4h 9d"};
+    /* Ace-low fixtures (Badacey): the ace is the best Badugi card. */
+    const char *a5_split[] = {"As 2h 3d 4c Ks", "5s 6h 7d 8c Ts"};
+    const char *a5_quarter[] = {"As 2h 3d 4c 9s", "Ah 2d 3c 4s 8h"};
+    /* Ace-high fixtures (Badeucey): the ace is the worst Badugi card. */
+    const char *d27_split[] = {"2h 3d 4c 5s Ks", "6s 7h 8d 9c Js"};
+    const char *d27_quarter[] = {"2h 3d 4c 5s Ks", "2d 3c 4s 5h Qh"};
     int rule;
     for (rule = 1; rule <= 2; ++rule) {
         complete_fixture(scoop, 2, rule, 0);
-        complete_fixture(split, 2, rule, 1);
-        complete_fixture(quarter, 2, rule, 2);
         complete_fixture(both_tie, 2, rule, 3);
         complete_fixture(three_tie, 3, rule, 4);
     }
+    complete_fixture(a5_split, 2, PE_SPLIT_BADACEY_A5, 1);
+    complete_fixture(a5_quarter, 2, PE_SPLIT_BADACEY_A5, 2);
+    complete_fixture(d27_split, 2, PE_SPLIT_BADEUCEY_27, 1);
+    complete_fixture(d27_quarter, 2, PE_SPLIT_BADEUCEY_27, 2);
     puts("complete split fixtures: scoop, split, quarter/three-quarter, two- and three-way ties; both seat orders");
 }
 
@@ -390,6 +408,180 @@ static void restricted_draws(void)
     puts("restricted deck: 120 exact deals and 100000 seeded samples per rule, repeated deterministically");
 }
 
+/* Seat shares of a complete two-seat deal, checked against the oracle and
+ * the legacy enumerator in both seat orders by complete_fixture. */
+static void expect_two_seat(const char **texts, int rule,
+                            unsigned bad0, unsigned low0)
+{
+    StdDeck_CardMask pockets[2], empty;
+    pe_split_draw_equity_t result;
+    StdDeck_CardMask_RESET(empty);
+    pockets[0] = parse_mask(texts[0]);
+    pockets[1] = parse_mask(texts[1]);
+    CHECK(pe_split_draw_equity((pe_split_draw_rule_t)rule, pockets, 2, empty,
+                               0, 0, &result) == PE_SPLIT_OK);
+    CHECK(result.deals == 1 && result.denominator == 5040);
+    CHECK(result.badugi_units[0] == bad0 && result.badugi_units[1] == 2520 - bad0);
+    CHECK(result.low_units[0] == low0 && result.low_units[1] == 2520 - low0);
+    complete_fixture(texts, 2, rule, -1);
+}
+
+static void badugi_text(BadugiHandVal v, int ace_high, const char *expected)
+{
+    char text[64];
+    if (ace_high) BadugiHandVal_toStringAceHigh_n(v, text, sizeof(text));
+    else BadugiHandVal_toString_n(v, text, sizeof(text));
+    if (strcmp(text, expected) != 0) {
+        fprintf(stderr, "badugi text %s, expected %s\n", text, expected);
+        exit(1);
+    }
+}
+
+/* Issue #985: Badeucey ranks its Badugi half with the ace high. */
+static void ace_conventions(void)
+{
+    const char *issue[] = {"As 2h 3d 4c Ks", "2s 3c 4d 5h Kd"};
+    const char *issue_rev[] = {"2s 3c 4d 5h Kd", "As 2h 3d 4c Ks"};
+    pe_split_draw_rank_t a, d;
+    StdDeck_CardMask m, expect;
+    int size;
+
+    /* The issue's deal.  Badeucey: 5-4-3-2 beats K-4-3-2 and K-high beats
+     * A-high in 2-7, so the second seat scoops (ace-low Badugi would have
+     * split it).  Badacey: A-2-3-4 is the best Badugi and K-4-3-2-A beats
+     * K-5-4-3-2 in A-5, so the first seat scoops.  The ace rule changes
+     * the Badugi winner. */
+    expect_two_seat(issue, PE_SPLIT_BADEUCEY_27, 0, 0);
+    expect_two_seat(issue_rev, PE_SPLIT_BADEUCEY_27, 2520, 2520);
+    expect_two_seat(issue, PE_SPLIT_BADACEY_A5, 2520, 2520);
+    expect_two_seat(issue_rev, PE_SPLIT_BADACEY_A5, 0, 0);
+
+    /* Selected cards follow the convention: Ks, never As, in Badeucey. */
+    m = parse_mask("As 2h 3d 4c Ks");
+    CHECK(pe_split_draw_rank(PE_SPLIT_BADEUCEY_27, m, &d) == PE_SPLIT_OK);
+    CHECK(pe_split_draw_rank(PE_SPLIT_BADACEY_A5, m, &a) == PE_SPLIT_OK);
+    expect = parse_mask("Ks 2h 3d 4c");
+    CHECK(StdDeck_CardMask_EQUAL(d.badugi_cards, expect));
+    expect = parse_mask("As 2h 3d 4c");
+    CHECK(StdDeck_CardMask_EQUAL(a.badugi_cards, expect));
+    badugi_text(d.badugi_value, 1, "Badugi: 2-3-4-K");
+    badugi_text(a.badugi_value, 0, "Badugi: A-2-3-4");
+    /* Malformed fields (13..15) stay inside the rank names. */
+    {
+        char text[64];
+        BadugiHandVal junk = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_BADUGI) |
+            BadugiHandVal_FIRST_CARD_VALUE(15) | BadugiHandVal_SECOND_CARD_VALUE(14) |
+            BadugiHandVal_THIRD_CARD_VALUE(13) | BadugiHandVal_FOURTH_CARD_VALUE(15);
+        CHECK(BadugiHandVal_toStringAceHigh_n(junk, text, sizeof(text)) > 0);
+        CHECK(BadugiHandVal_toString_n(junk, text, sizeof(text)) > 0);
+    }
+
+    /* Best hands: 5-4-3-2 for Badeucey, 4-3-2-A for Badacey and classic.
+     * Both carry the top value of their own encoding. */
+    {
+        const BadugiHandVal top = BadugiHandVal_HANDTYPE_VALUE(BadugiRules_HandType_BADUGI) |
+            BadugiHandVal_FIRST_CARD_VALUE(9) | BadugiHandVal_SECOND_CARD_VALUE(10) |
+            BadugiHandVal_THIRD_CARD_VALUE(11) | BadugiHandVal_FOURTH_CARD_VALUE(12);
+        BadugiHandVal v;
+        CHECK(pe_split_draw_rank(PE_SPLIT_BADEUCEY_27, parse_mask("5s 4h 3d 2c Ah"), &d) == PE_SPLIT_OK);
+        CHECK(d.badugi_value == top);
+        expect = parse_mask("5s 4h 3d 2c");
+        CHECK(StdDeck_CardMask_EQUAL(d.badugi_cards, expect));
+        badugi_text(d.badugi_value, 1, "Badugi: 2-3-4-5");
+        CHECK(pe_split_draw_rank(PE_SPLIT_BADACEY_A5, parse_mask("As 4h 3d 2c 5c"), &a) == PE_SPLIT_OK);
+        CHECK(a.badugi_value == top);
+        CHECK(StdDeck_BadugiRules_EVAL_N(parse_mask("As 4h 3d 2c"), 4) == top);
+        /* Under the other convention the same hands are not best. */
+        CHECK(pe_split_draw_rank(PE_SPLIT_BADEUCEY_27, parse_mask("As 4h 3d 2c 5c"), &d) == PE_SPLIT_OK);
+        CHECK(d.badugi_value < top);
+        v = StdDeck_BadugiRules_EVAL_N(parse_mask("5s 4h 3d 2c"), 4);
+        CHECK(v < top);
+        /* Every ace-high badugi without an ace beats every one with an ace. */
+        CHECK(BadugiEval_RankAceHigh(parse_mask("Ks Qh Jd Tc"), NULL, &size) >
+              BadugiEval_RankAceHigh(parse_mask("As 2h 3d 4c"), NULL, NULL));
+        CHECK(size == 4);
+    }
+
+    /* Partial Badugis, duplicate ranks and suits. */
+    CHECK(BadugiEval_RankAceHigh(parse_mask("As Ah 2h 2d 3d"), &m, &size) != 0);
+    /* The only three-card Badugi is As 2h 3d: the spade must be the ace. */
+    CHECK(size == 3);
+    expect = parse_mask("As 2h 3d");
+    CHECK(StdDeck_CardMask_EQUAL(m, expect));
+    CHECK(BadugiEval_RankAceHigh(parse_mask("As Ks Qs Js 9s"), &m, &size) != 0);
+    CHECK(size == 1);
+    expect = parse_mask("9s");
+    CHECK(StdDeck_CardMask_EQUAL(m, expect));
+    CHECK(BadugiEval_GetBestBadugi(parse_mask("As Ks Qs Js 9s"), 5, &m, &size) == 1);
+    expect = parse_mask("As");
+    CHECK(StdDeck_CardMask_EQUAL(m, expect));
+    CHECK(BadugiEval_RankAceHigh(parse_mask("Ah Ad 2h 2d 7s"), &m, &size) != 0);
+    CHECK(size == 3);
+    expect = parse_mask("Ad 2h 7s");
+    if (!StdDeck_CardMask_EQUAL(m, expect)) {
+        expect = parse_mask("Ah 2d 7s");
+        CHECK(StdDeck_CardMask_EQUAL(m, expect));
+    }
+    /* Two different subsets of equal value tie. */
+    CHECK(BadugiEval_RankAceHigh(parse_mask("Ah Ad 2h 2d 7s"), NULL, NULL) ==
+          BadugiEval_RankAceHigh(parse_mask("Ah 2d 7s"), NULL, NULL));
+
+    /* The historical scalar game_badeucy evaluator uses the same convention:
+     * the 5-4-3-2 Badugi beats the A-2-3-4 Badugi, and K-4-3-2 beats A-4-3-2. */
+    CHECK(StdDeck_BadeucyRules_EVAL_5(parse_mask("2s 3c 4d 5h Kd")) >
+          StdDeck_BadeucyRules_EVAL_5(parse_mask("As 2h 3d 4c Qs")));
+    CHECK(StdDeck_BadeucyRules_EVAL_5(parse_mask("As 2h 3d 4c Ks")) >
+          StdDeck_BadeucyRules_EVAL_5(parse_mask("Ad 2c 3s 4h 6h")));
+    CHECK(StdDeck_BadaceyRules_EVAL_5(parse_mask("As 2h 3d 4c Ks")) >
+          StdDeck_BadaceyRules_EVAL_5(parse_mask("2s 3c 4d 5h Kd")));
+
+    /* The public Badeucy formatter decodes the ace-high scalar fields. */
+    {
+        char text[64];
+        StdDeck_CardMask empty;
+        HandVal ace, king, none;
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("2s 3c 4d 5h Kd")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "Badugi (5432)") == 0);
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("As 2h 3d 4c Ks")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "Badugi (K432)") == 0);
+        BadeucyRules_HandVal_toString_n(StdDeck_BadeucyRules_EVAL_5(parse_mask("As Ks Qs Js 9s")),
+                                        text, sizeof(text));
+        CHECK(strcmp(text, "One-card (9)") == 0);
+
+        /* A lone ace is the worst one-card Badugi, yet not HandVal_NOTHING. */
+        StdDeck_CardMask_RESET(empty);
+        none = StdDeck_BadeucyRules_EVAL_N(empty, 0);
+        ace = StdDeck_BadeucyRules_EVAL_N(parse_mask("As Ah"), 2);
+        king = StdDeck_BadeucyRules_EVAL_N(parse_mask("Ks"), 1);
+        CHECK(ace != HandVal_NOTHING && ace != none);
+        CHECK(HandVal_HANDTYPE(ace) == BadeucyRules_HandType_ONE);
+        CHECK(ace < king);
+        CHECK(HandVal_HANDTYPE(king) == BadeucyRules_HandType_ONE);
+        BadeucyRules_HandVal_toString_n(ace, text, sizeof(text));
+        CHECK(strcmp(text, "One-card (A)") == 0);
+        BadeucyRules_HandVal_toString_n(king, text, sizeof(text));
+        CHECK(strcmp(text, "One-card (K)") == 0);
+    }
+
+    /* The draw optimizer scores game_badeucy with the same scalar: the
+     * 5-4-3-2 Badugi is stronger than A-2-3-4 there, and weaker in Badugi. */
+    {
+        StdDeck_CardMask empty, wheel = parse_mask("2s 3c 4d 5h Kd"),
+                         ace = parse_mask("As 2h 3d 4c Qs");
+        double dw, da, bw, ba;
+        StdDeck_CardMask_RESET(empty);
+        CHECK(pe_draw_hand_strength(game_badeucy, wheel, empty, empty, &dw) == 0);
+        CHECK(pe_draw_hand_strength(game_badeucy, ace, empty, empty, &da) == 0);
+        CHECK(pe_draw_hand_strength(game_badugi, wheel, empty, empty, &bw) == 0);
+        CHECK(pe_draw_hand_strength(game_badugi, ace, empty, empty, &ba) == 0);
+        CHECK(dw > da);
+        CHECK(bw < ba);
+    }
+    puts("ace conventions: issue #985 deal in both seat orders, best hands, partial and tied Badugis, scalar Badeucey");
+}
+
 static void invalid_inputs(void)
 {
     StdDeck_CardMask pockets[2] = {parse_mask("As 2h 3d 4c"), parse_mask("Ah 2d 3c 4s")};
@@ -420,6 +612,7 @@ int main(int argc, char **argv)
 {
     if (!(argc == 2 && strcmp(argv[1], "--equity-only") == 0)) exhaustive_hands();
     split_fixtures();
+    ace_conventions();
     restricted_draws();
     invalid_inputs();
     return 0;
