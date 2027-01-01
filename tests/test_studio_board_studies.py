@@ -62,6 +62,28 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.prepare_root(dest, "identity", True)
 
+    def test_resume_status_uses_current_scheduler_not_old_attempts(self):
+        first = self.document["boards"][0]
+        self.document["boards"] = [dict(copy.deepcopy(first), seed=n) for n in (11, 22, 33)]
+        self.save_plan()
+        dest = self.root / "run"
+        campaign = study.batch.load_campaign(native.prepare(self.plan, dest / "inputs", self.bins, 1000))
+        for job in campaign.jobs:
+            (dest / "attempts" / job.job_id / "attempt-001").mkdir(parents=True)
+        progress = {"campaign_id": campaign.campaign_id,
+                    "jobs": {campaign.jobs[0].job_id: "failed", campaign.jobs[1].job_id: "running"}}
+        native.write(dest / ".studio-progress.json", progress)
+        active = study.status(campaign, dest, True)
+        self.assertEqual([j["state"] for j in active["jobs"]], ["failed", "running", "queued"])
+        self.assertEqual([j["state"] for j in study.status(campaign, dest, False)["jobs"]],
+                         ["interrupted", "interrupted", "interrupted"])
+        events = []
+        with patch.object(study.batch, "_execute_job", return_value={"status": "failed"}):
+            study.batch._run_scheduled_jobs(campaign, list(campaign.jobs), dest,
+                study.batch.RUN_SCRIPT, lambda job_id, state: events.append((job_id, state)))
+        self.assertEqual(events, [(job.job_id, state) for job in campaign.jobs
+                                  for state in ("running", "failed")])
+
     def test_exclusive_publication_is_atomic(self):
         path = self.root / "result.json"
         with patch.object(study.batch.os, "link", side_effect=OSError("interrupted")):

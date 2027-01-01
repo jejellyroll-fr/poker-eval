@@ -1,5 +1,9 @@
 # Studio board studies
 
+During a run or resume, the display uses the current batch scheduler's job
+events to distinguish queued, running and failed jobs. Attempt directories
+from an earlier invocation do not imply that a job is currently running.
+
 The Board Studies tab opens a local study window. The first release supports
 synthetic, heads-up PLO4 river games with explicit weighted ranges, at most
 512 combinations per seat. It uses the existing batch orchestrator and

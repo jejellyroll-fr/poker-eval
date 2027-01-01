@@ -566,6 +566,7 @@ def _run_scheduled_jobs(
     jobs: list[CampaignJob],
     output_dir: Path,
     run_script: Path,
+    progress=None,
 ) -> tuple[dict[str, dict[str, Any]], int, int]:
     pending = deque(jobs)
     results: dict[str, dict[str, Any]] = {}
@@ -585,6 +586,8 @@ def _run_scheduled_jobs(
                 pending.popleft()
                 future = pool.submit(_execute_job, campaign, next_job, output_dir, run_script)
                 active[future] = next_job
+                if progress is not None:
+                    progress(next_job.job_id, "running")
                 active_threads += next_job.threads
                 active_host += next_job.host_reservation_bytes
                 peak_host = max(peak_host, active_host)
@@ -599,6 +602,8 @@ def _run_scheduled_jobs(
                 active_threads -= job.threads
                 active_host -= job.host_reservation_bytes
                 results[job.job_id] = future.result()
+                if progress is not None:
+                    progress(job.job_id, results[job.job_id]["status"])
     return results, peak_threads, peak_host
 
 
@@ -710,12 +715,13 @@ def run_campaign(
     output_dir: Path,
     *,
     run_script: Path = RUN_SCRIPT,
+    progress=None,
 ) -> dict[str, Any]:
     campaign = load_campaign(path)
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     results, peak_threads, peak_host = _run_scheduled_jobs(
-        campaign, list(campaign.jobs), output_dir, run_script.resolve()
+        campaign, list(campaign.jobs), output_dir, run_script.resolve(), progress
     )
     entries: list[dict[str, Any]] = []
     for job in campaign.jobs:
