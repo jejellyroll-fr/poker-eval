@@ -40,6 +40,25 @@ performed. A report remains descriptive even with complete target coverage.
 This offline interface does not infer reach, reconstruct missing policies or
 certify a root solve.
 
+## Next-card chance from private deals
+
+`joint_chance.next_card_joint_report` accepts explicit weighted joint private
+deals and a conditional reach for every next card legal in each deal. The
+weights describe the parent-board distribution before the actions included
+in the reach. Cards are dealt uniformly from the remaining deck for each
+deal. The marginal card probability and the conditional reach are computed
+separately, so their product equals the joint exposure. Policy rows must
+leave `reach` unset to prevent double counting.
+
+The calculation uses rational arithmetic until values enter the existing
+report. Cards with zero chance have zero exposure and a conventional zero
+reach. Missing reach for a legal card is rejected. This interface requires
+the joint range and action reach as input and makes no suit-symmetry assumption.
+
+```sh
+python3 -m unittest discover -s tests -p test_runout_joint_chance.py -v
+```
+
 ## Parallel policy loading
 
 Pass `--workers 4` to load independent policy exports concurrently. The default

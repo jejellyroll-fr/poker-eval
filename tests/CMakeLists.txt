@@ -833,6 +833,10 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
     set_tests_properties(portfolio_cfr_kuhn PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME pe_runout_joint_chance
+        COMMAND Python3::Interpreter -m unittest tests.test_runout_joint_chance)
+    set_tests_properties(pe_runout_joint_chance PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue786" TIMEOUT 60)
     add_test(NAME test_runout_native_projection
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_runout_native_projection.py"
                 "$<TARGET_FILE:test_plo4_river_tree>")
