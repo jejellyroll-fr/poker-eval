@@ -431,5 +431,6 @@
   ],
   "schema": "pe-release-workflow-evidence/v1",
   "scope": "workflow conclusions only; job and artifact gates remain separate",
-  "workflow_gate_passed": false
+  "workflow_gate_passed": false,
+  "api_total_count": 36
 }
