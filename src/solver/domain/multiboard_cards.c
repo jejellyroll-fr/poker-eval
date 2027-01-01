@@ -4,6 +4,7 @@
 #include <poker_eval/core/low_eval.h>
 #include <poker_eval/core/low_qualifier.h>
 #include <string.h>
+#include <stdlib.h>
 
 static int take_card(uint64_t *used, unsigned card)
 {
@@ -81,23 +82,28 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    pe_mb_multi_ranks_t ranks[PE_MB_MULTI_MAX_DEALS];
-    pe_mb_multi_deal_t deals[PE_MB_MULTI_MAX_DEALS] = {0};
-    uint64_t private_sets[PE_MB_MULTI_MAX_DEALS][PE_MB_MULTI_MAX_PLAYERS];
+    pe_mb_multi_ranks_t *ranks=NULL;
+    pe_mb_multi_deal_t *deals=NULL;
+    uint64_t (*private_sets)[PE_MB_MULTI_MAX_PLAYERS]=NULL;
+    pe_mb_multi_context_t *ctx=NULL;
     unsigned types[PE_MB_MULTI_MAX_PLAYERS] = {0};
     uint32_t total = 0;
-    if (!rules || !cards || !weights || !count || count > PE_MB_MULTI_MAX_DEALS ||
+    if (!rules || !cards || !weights || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS) return NULL;
+    ranks=calloc(count,sizeof(*ranks));
+    deals=calloc(count,sizeof(*deals));
+    private_sets=calloc(count,sizeof(*private_sets));
+    if (!ranks || !deals || !private_sets) goto done;
     for (size_t d = 0; d < count; ++d) {
         const pe_mb_cards_t *c = &cards[d];
         if (c->players != rules->players || !weights[d] || weights[d] > PE_MB_MULTI_MAX_WEIGHT - total ||
-            pe_mb_multi_rank_cards(c, &ranks[d])) return NULL;
+            pe_mb_multi_rank_cards(c, &ranks[d])) goto done;
         total += weights[d];
         if (d) {
             if (c->variant != cards[0].variant || c->boards != cards[0].boards ||
-                card_set(c->dead, c->dead_count) != card_set(cards[0].dead, cards[0].dead_count)) return NULL;
+                card_set(c->dead, c->dead_count) != card_set(cards[0].dead, cards[0].dead_count)) goto done;
             for (int b = 0; b < c->boards; ++b)
-                if (card_set(c->board_cards[b], 3) != card_set(cards[0].board_cards[b], 3)) return NULL;
+                if (card_set(c->board_cards[b], 3) != card_set(cards[0].board_cards[b], 3)) goto done;
         }
         int holes = c->variant == PE_MB_CARDS_NLHE ? 2 : 4;
         deals[d].weight = weights[d];
@@ -105,19 +111,22 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
             private_sets[d][p] = card_set(c->private_cards[p], holes);
             size_t prior = 0;
             while (prior < d && private_sets[prior][p] != private_sets[d][p]) ++prior;
+            if (prior == d && types[p] >= PE_MB_MULTI_MAX_TYPES) goto done;
             deals[d].type[p] = prior < d ? deals[prior].type[p] : (uint8_t)types[p]++;
         }
     }
-    pe_mb_multi_context_t *ctx = pe_mb_multi_create_ranked(rules, deals, ranks, count,
+    ctx = pe_mb_multi_create_ranked(rules, deals, ranks, count,
         cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, policy, policy_user);
     if (ctx && derived)
         for (size_t d = 0; d < count; ++d) derived[d] = deals[d];
+done:
+    free(private_sets); free(deals); free(ranks);
     return ctx;
 }
 
 typedef struct {
-    pe_mb_scheduled_deal_t deals[PE_MB_MULTI_MAX_DEALS];
-    size_t count;
+    pe_mb_scheduled_deal_t *deals;
+    size_t count, capacity;
     pe_mb_cards_t base;
 } scheduled_collection_t;
 
@@ -143,7 +152,7 @@ static int collect_scheduled(const pe_mb_joint_boards_t *boards, void *user)
             return 0;
         }
     }
-    if (collection->count == PE_MB_MULTI_MAX_DEALS) return 1;
+    if (collection->count == collection->capacity) return 1;
     collection->deals[collection->count].cards = cards;
     collection->deals[collection->count++].weight = 1;
     return 0;
@@ -152,26 +161,36 @@ static int collect_scheduled(const pe_mb_joint_boards_t *boards, void *user)
 static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
     const uint8_t *schedule, size_t schedule_count, uint64_t budget, int sampled, uint64_t seed,
+    size_t capacity,
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user)
 {
     pe_mb_joint_config_t joint = {0};
     scheduled_collection_t collection = {0};
-    pe_mb_cards_t cards[PE_MB_MULTI_MAX_DEALS];
-    pe_mb_multi_deal_t local_derived[PE_MB_MULTI_MAX_DEALS];
-    uint32_t weights[PE_MB_MULTI_MAX_DEALS];
+    pe_mb_cards_t *cards=NULL;
+    pe_mb_multi_deal_t *local_derived=NULL;
+    uint32_t *weights=NULL;
+    pe_mb_multi_context_t *ctx=NULL;
     uint64_t total;
+    int holes, status;
     if (!rules || !flops || !deck || !count_out || !deck_count ||
         deck_count > PE_MB_JOINT_CARDS || !budget || budget > PE_MB_MULTI_MAX_WEIGHT ||
+        !capacity || capacity > PE_MB_MULTI_EXT_MAX_DEALS ||
         flops->variant < PE_MB_CARDS_NLHE || flops->variant > PE_MB_CARDS_PLO4_HILO8 ||
         flops->players < 3 || flops->players > PE_MB_MULTI_MAX_PLAYERS ||
         flops->players != rules->players || flops->boards < 2 || flops->boards > PE_MB_SETTLE_BOARDS ||
         flops->dead_count < 0 || flops->dead_count > PE_MB_JOINT_CARDS ||
         schedule_count != (size_t)(2 * flops->boards)) return NULL;
+    collection.capacity=capacity;
+    collection.deals=calloc(capacity,sizeof(*collection.deals));
+    cards=calloc(capacity,sizeof(*cards));
+    local_derived=calloc(capacity,sizeof(*local_derived));
+    weights=calloc(capacity,sizeof(*weights));
+    if (!collection.deals || !cards || !local_derived || !weights) goto done;
     joint.deck_count = (uint8_t)deck_count;
     for (size_t i = 0; i < deck_count; ++i) joint.deck[i] = deck[i];
     joint.board_count = (uint8_t)flops->boards;
-    int holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
+    holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
     for (int p = 0; p < flops->players; ++p)
         for (int h = 0; h < holes; ++h)
             joint.private_cards[joint.private_count++] = flops->private_cards[p][h];
@@ -189,25 +208,27 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     for (size_t i = 0; i < joint.dead_count; ++i) collection.base.dead[i] = flops->dead[i];
     for (int p = 0; p < flops->players; ++p)
         for (int i = 0; i < holes; ++i) collection.base.private_cards[p][i] = flops->private_cards[p][i];
-    int status = sampled
+    status = sampled
         ? pe_mb_joint_sample_scheduled(&joint, schedule, schedule_count, budget, seed,
                                        collect_scheduled, &collection, &total)
         : pe_mb_joint_enumerate_scheduled(&joint, schedule, schedule_count, budget,
                                           collect_scheduled, &collection, &total);
-    if (status != PE_MB_JOINT_OK) return NULL;
+    if (status != PE_MB_JOINT_OK) goto done;
     for (size_t d = 0; d < collection.count; ++d) {
         cards[d] = collection.deals[d].cards;
         weights[d] = collection.deals[d].weight;
     }
-    pe_mb_multi_context_t *ctx = pe_mb_multi_create_cards(rules, cards, weights,
+    ctx = pe_mb_multi_create_cards(rules, cards, weights,
         collection.count, local_derived, policy, policy_user);
-    if (!ctx) return NULL;
+    if (!ctx) goto done;
     for (size_t d = 0; d < collection.count; ++d) {
         if (deals_out) deals_out[d] = collection.deals[d];
         if (derived) derived[d] = local_derived[d];
     }
     *count_out = collection.count;
     if (ordered_count) *ordered_count = total;
+done:
+    free(weights); free(local_derived); free(cards); free(collection.deals);
     return ctx;
 }
 
@@ -217,7 +238,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *r
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,max_ordered,0,0,
+    return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,max_ordered,0,0,PE_MB_MULTI_MAX_DEALS,
                              deals_out,derived,count_out,ordered_count,policy,policy_user);
 }
 
@@ -227,6 +248,16 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rul
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,
+    return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,PE_MB_MULTI_MAX_DEALS,
+                             deals_out,derived,count_out,NULL,policy,policy_user);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_sampled_extended(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
+    size_t capacity, pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
+    size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,capacity,
                              deals_out,derived,count_out,NULL,policy,policy_user);
 }

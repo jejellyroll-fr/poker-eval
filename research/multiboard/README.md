@@ -145,7 +145,7 @@ including side pots and refunds. Public histories and the acting seat's private
 type define information sets. Future cards are never exposed to the policy.
 The context is immutable after creation and reports its memory footprint.
 
-The port allows at most six seats, eight supplied deals, sixteen types per
+The port allows at most six seats, 256 supplied deals, sixteen types per
 seat, 4,096 elementary chance outcomes and 1,024 public tree nodes. It stops
 after the flop betting round and settles the supplied boards. The caller must
 validate card compatibility and public flop consistency before supplying deals.
@@ -184,7 +184,7 @@ order, ignoring card order, and checks that every deal shares the visible
 flops and exposed dead cards. Future board cards remain hidden in the
 information sets. The optional derived-deal output is written only on success
 and lets callers map policy type IDs back to their supplied deals. The
-constructor accepts up to eight deals and 4,096 weighted outcomes.
+constructor accepts up to 256 deals and 4,096 weighted outcomes.
 
 ## Multiway smoke
 
@@ -266,6 +266,15 @@ usually exceed the distinct-deal limit and are rejected. The result is a
 finite empirical game, not a certificate for the full-deck game. Record the
 seed, sample count, deck and schedule with any reported result. Repeat with
 independent seeds to assess sampling sensitivity.
+
+For larger empirical games, use `pe_mb_multi_create_sampled_extended`.
+The caller supplies the capacity of the optional output arrays. Up to 256
+distinct assignments and 4,096 total weighted outcomes are supported.
+Exceeding capacity rejects the entire construction. The ranked and card
+constructors also accept up to 256 supplied deals. The game allocates
+per-deal cursor and terminal-value storage and includes it in
+`footprint_bytes`; memory grows with the number of distinct deals.
+The original sampled constructor retains its eight-entry output contract.
 
 The joint test checks deterministic replay, different seeds and all 24
 outcomes of a reduced-deck distribution. The card-game test checks full-deck
