@@ -134,7 +134,7 @@ def quality(j, m, p):
 def solve(j, m, method, checkpoints=CHECKPOINTS):
     if method not in METHODS or not checkpoints or checkpoints[0] < 1:
         raise ValueError("unsupported method or checkpoints")
-    n = j.shape[0]
+    n = len(j)
     regrets = [np.zeros((2, n)) for _ in range(4)]
     averages = [np.zeros((2, n)) for _ in range(4)]
     records, solve_seconds, verify_seconds = [], 0., 0.

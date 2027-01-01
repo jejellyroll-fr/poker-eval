@@ -14,6 +14,23 @@ from benchmarks.solver import plo_wide_time_to_quality as wide
 
 
 class TiledTests(unittest.TestCase):
+    def test_recorded_cfr_plus_targets(self):
+        directory = Path(__file__).parent / "experiments/issue284_tiled"
+        report = json.loads((directory / "poker-284-tiled-cfr-plus.json").read_text())
+        control = json.loads((directory / "poker-284-tiled-schedule-targets.json").read_text())
+        self.assertEqual(report["fixture_sha256"], control["fixture_sha256"])
+        self.assertEqual(report["game"], control["game"])
+        self.assertEqual(report["checkpoints"], control["checkpoints"])
+        self.assertEqual(len(report["cases"]), 6)
+        for case in report["cases"]:
+            run = case["methods"]["cfr+"]["runs"][0]
+            self.assertEqual(run["terminal_matvecs_during_solve"], 12 * run["iterations"])
+            for target, hit in run["targets_pot_fraction"].items():
+                first = next((p for p in run["checkpoints"]
+                              if p["exploitability_bb"] <= 10 * float(target)), None)
+                self.assertEqual(None if hit is None else hit["iteration"],
+                                 None if first is None else first["iteration"])
+
     def test_recorded_schedule_targets(self):
         directory = Path(__file__).parent / "experiments/issue284_tiled"
         report = json.loads((directory / "poker-284-tiled-schedule-targets.json").read_text())
@@ -87,6 +104,12 @@ class TiledTests(unittest.TestCase):
                         self.assertAlmostEqual(x["exploitability_bb"], y["exploitability_bb"], places=12)
                         np.testing.assert_allclose(x["unilateral_gains_bb"], y["unilateral_gains_bb"],
                                                    atol=1e-12)
+                dense = wide.solve(j, m, "cfr+", (1, 4, 16))
+                blocked = wide.solve(a, b, "cfr+", (1, 4, 16))
+                for x, y in zip(dense["checkpoints"], blocked["checkpoints"]):
+                    self.assertAlmostEqual(x["exploitability_bb"], y["exploitability_bb"], places=12)
+                    np.testing.assert_allclose(x["unilateral_gains_bb"], y["unilateral_gains_bb"],
+                                               atol=1e-12)
 
     def test_memory_gate_and_invalid_ranges(self):
         self.assertLess(tiled.memory_estimate(40000, 128), wide.MEMORY_BUDGET)
@@ -104,6 +127,11 @@ class TiledTests(unittest.TestCase):
             v = np.arange(32, dtype=float)
             for actual, expected in ((a, j), (b, m), (a.T, j.T), (b.T, m.T)):
                 np.testing.assert_allclose(actual @ v, expected @ v, atol=1e-13)
+        data = wide.fixture(wide.BOARDS[0], 5, 16)
+        run = tiled.run_case(Path(os.environ["PLO_WIDE_RANK_LIBRARY"]), data, 16,
+                             "cfr+", (1, 4), 1, 7)["runs"][0]
+        self.assertEqual(run["terminal_matvecs_during_solve"], 48)
+        self.assertEqual([p["iteration"] for p in run["checkpoints"]], [1, 4])
 
 
 if __name__ == "__main__":
