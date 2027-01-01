@@ -48,6 +48,9 @@ class _LiftedPolicy(policy.Policy):
         if key not in self.compiled:
             try:
                 entry = self.mapping[key]
+                if "fixed_policy" in entry:
+                    self.compiled[key] = entry["fixed_policy"]
+                    return self.compiled[key]
                 abstract_probs = self.strategy[(player, entry["abstract_information_state"])]
             except KeyError as error:
                 raise ValueError(
@@ -55,7 +58,8 @@ class _LiftedPolicy(policy.Policy):
                 ) from error
             target_probs = {}
             for original_action, abstract_action, weight in entry["actions"]:
-                target_probs[original_action] = abstract_probs[abstract_action] * weight
+                target_probs[original_action] = (0.0 if abstract_action is None else
+                                                 abstract_probs[abstract_action] * weight)
             total = sum(target_probs.values())
             if not math.isfinite(total) or abs(total - 1.0) > 1e-9:
                 raise ValueError(
@@ -147,8 +151,11 @@ def _load_strategy(path):
 def _load_mapping(path, abstract_game, original_game, abstract_infos, original_infos):
     raw = Path(path).read_bytes()
     payload = json.loads(raw)
-    if payload.get("schema_version") != 2:
-        raise ValueError("mapping schema_version must be 2")
+    version = payload.get("schema_version")
+    if version not in (2, 3):
+        raise ValueError("mapping schema_version must be 2 or 3")
+    if version == 3 and payload.get("mapping_type") != "explicit_continuation_v1":
+        raise ValueError("version 3 requires explicit_continuation_v1 mapping_type")
     if payload.get("abstract_game") != abstract_game.get_type().short_name:
         raise ValueError("mapping abstract_game does not match the loaded abstract game")
     if payload.get("original_game") != original_game.get_type().short_name:
@@ -163,12 +170,33 @@ def _load_mapping(path, abstract_game, original_game, abstract_infos, original_i
         abstract_info = item.get("abstract_information_state")
         original_info = item.get("original_information_state")
         actions = item.get("action_lift")
-        if player not in (0, 1) or not isinstance(abstract_info, str) or not isinstance(original_info, str):
+        if type(player) is not int or player not in (0, 1) or not isinstance(original_info, str):
             raise ValueError("mapping rows require player and both information-state strings")
         key = (player, original_info)
         if key in rows:
             raise ValueError(f"duplicate mapping for player {player}, infoset {original_info!r}")
-        if key not in original_infos or (player, abstract_info) not in abstract_infos:
+        if key not in original_infos:
+            raise ValueError(f"mapping references an unknown original information set: {key!r}")
+        if version == 3 and "fixed_policy" in item:
+            if (abstract_info is not None or "action_lift" in item or
+                    not isinstance(item.get("continuation_reason"), str) or
+                    not item["continuation_reason"].strip()):
+                raise ValueError(f"fixed continuation needs a reason and no source mapping at {key!r}")
+            fixed = {}
+            if not isinstance(item["fixed_policy"], list):
+                raise ValueError(f"fixed continuation must be an action list at {key!r}")
+            for entry in item["fixed_policy"]:
+                action, probability = entry.get("action"), entry.get("probability")
+                if (type(action) is not int or action in fixed or type(probability) not in (int, float)
+                        or not math.isfinite(probability) or probability < 0):
+                    raise ValueError(f"invalid fixed continuation probability at {key!r}")
+                fixed[action] = float(probability)
+            if set(fixed) != set(original_infos[key]) or abs(sum(fixed.values()) - 1) > 1e-9:
+                raise ValueError(f"fixed continuation must cover legal actions and sum to one at {key!r}")
+            rows[key] = {"abstract_information_state": None, "actions": [], "fixed_policy": fixed,
+                         "continuation_reason": item["continuation_reason"]}
+            continue
+        if not isinstance(abstract_info, str) or (player, abstract_info) not in abstract_infos:
             raise ValueError(f"mapping references an unknown information set: {key!r} -> {abstract_info!r}")
         if not isinstance(actions, list) or not actions:
             raise ValueError(f"mapping requires explicit action_lift rows at {key!r}")
@@ -179,15 +207,19 @@ def _load_mapping(path, abstract_game, original_game, abstract_infos, original_i
             original_action = edge.get("original_action")
             abstract_action = edge.get("abstract_action")
             weight = edge.get("weight")
-            if not isinstance(original_action, int) or not isinstance(abstract_action, int):
+            if type(original_action) is not int or (type(abstract_action) is not int and
+                                                    not (version == 3 and abstract_action is None)):
                 raise ValueError(f"action lift IDs must be integers at {key!r}")
-            if not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight < 0.0:
+            if type(weight) not in (int, float) or not math.isfinite(weight) or weight < 0.0:
                 raise ValueError(f"action lift weight must be finite and nonnegative at {key!r}")
+            if abstract_action is None and weight != 0:
+                raise ValueError(f"unmapped original action must have zero weight at {key!r}")
             if original_action in seen_original:
                 raise ValueError(f"duplicate original action {original_action} at {key!r}")
             seen_original.add(original_action)
             edges.append((original_action, abstract_action, float(weight)))
-            weight_by_abstract[abstract_action] = weight_by_abstract.get(abstract_action, 0.0) + float(weight)
+            if abstract_action is not None:
+                weight_by_abstract[abstract_action] = weight_by_abstract.get(abstract_action, 0.0) + float(weight)
         if seen_original != set(original_infos[key]):
             raise ValueError(f"action lift does not exactly cover legal original actions at {key!r}")
         if set(weight_by_abstract) != set(abstract_infos[(player, abstract_info)]):
@@ -223,17 +255,21 @@ def _load_mapping(path, abstract_game, original_game, abstract_infos, original_i
 
 def _mapping_coverage(mapping, abstract_infos):
     used = {(player, row["abstract_information_state"])
-            for (player, _), row in mapping.items()}
+            for (player, _), row in mapping.items() if row["abstract_information_state"] is not None}
     split_actions = 0
     for row in mapping.values():
         counts = {}
         for _, abstract_action, _ in row["actions"]:
+            if abstract_action is None:
+                continue
             counts[abstract_action] = counts.get(abstract_action, 0) + 1
         split_actions += sum(count > 1 for count in counts.values())
     return {"original_information_sets": len(mapping),
             "mapped_abstract_information_sets": len(used),
             "unused_abstract_information_sets": len(set(abstract_infos) - used),
             "abstract_actions_split_across_original_actions": split_actions,
+            "explicit_fixed_continuation_information_sets": sum("fixed_policy" in r for r in mapping.values()),
+            "zero_mass_unmapped_original_actions": sum(a is None for r in mapping.values() for _, a, _ in r["actions"]),
             "missing_original_information_sets": 0}
 
 

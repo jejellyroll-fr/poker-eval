@@ -90,13 +90,16 @@ def local_action_gaps(game, profile, max_nodes, mapping=None):
         gap = (max(q.values()) - sum(row["policy"][a] * q[a] for a in q)
                if q is not None else None)
         source = None
+        continuation_reason = None
         if mapping is not None:
             if (player, info) not in mapping:
                 raise ValueError("missing local diagnostic mapping")
             source = mapping[(player, info)]["abstract_information_state"]
+            continuation_reason = mapping[(player, info)].get("continuation_reason")
         output.append({
             "player": player, "information_state": info,
-            "abstract_information_state": source, "histories": row["histories"],
+            "abstract_information_state": source, "continuation_reason": continuation_reason,
+            "histories": row["histories"],
             "on_policy_reach": row["reach"], "counterfactual_reach": cf,
             "status": "ok" if q is not None else "zero_counterfactual_reach",
             "actions": [{"action": a, "probability": row["policy"][a],
