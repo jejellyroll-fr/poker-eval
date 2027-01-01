@@ -734,6 +734,16 @@ set_tests_properties(test_hrc PROPERTIES LABELS "economics;tournament;hrc;range"
 set_tests_properties(test_fgs_tree PROPERTIES LABELS "economics;tournament;fgs")
 set_tests_properties(test_bounty_transition PROPERTIES LABELS "economics;tournament;bounty;issue533")
 set_tests_properties(test_fgs_future PROPERTIES LABELS "economics;tournament;fgs;issue533")
+if(TARGET pe-fgs-future)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME future_game_oracle
+            COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_future_game_oracle.py
+                $<TARGET_FILE:pe-fgs-future>)
+        set_tests_properties(future_game_oracle PROPERTIES
+            LABELS "economics;tournament;fgs;issue533" TIMEOUT 120)
+    endif()
+endif()
 set_tests_properties(test_fgs_generate PROPERTIES LABELS "economics;tournament;fgs")
 set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")

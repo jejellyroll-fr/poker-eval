@@ -63,6 +63,21 @@ places represent satellite qualification value in the same currency units.
 The model does not infer a seat's eligibility or the value of a ticket. It
 does not solve for equilibrium or model discretionary future decisions.
 
+## Independent multiway oracle
+
+The `future_game_oracle` CTest enumerates policy paths and ICM finish orders
+using rational arithmetic in Python. It compares prize and bounty EV separately
+with the native exact evaluator, then checks seeded Monte Carlo against the
+same reference. The three-seat fixtures cover zero through three hands,
+rotating relative weights, stack weights, fixed and progressive bounties,
+and simultaneous eliminations. The oracle validates the declared matched-blind
+policy only. The five-standard-error check is a diagnostic for the fixed seed.
+
+```sh
+cmake --build build --target pe-fgs-future
+ctest --test-dir build -R '^future_game_oracle$' --output-on-failure
+```
+
 ## Horizon sensitivity
 
 The [pinned scenarios](../../research/future_game/horizon_fixtures.json)
