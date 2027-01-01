@@ -162,7 +162,7 @@ int main(int argc, char **argv)
            "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
-           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu}\n",
+           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
            report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
@@ -176,5 +176,31 @@ int main(int argc, char **argv)
            (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
            (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes,
            (unsigned long long)cfg.checkpoint_budget_bytes);
+    {
+        uint64_t span_peak = 0;
+        if (report.plan.host_bytes >= report.plan.storage_bytes &&
+            report.plan.host_bytes - report.plan.storage_bytes >= report.plan.scratch_bytes)
+            span_peak = report.plan.host_bytes - report.plan.storage_bytes - report.plan.scratch_bytes;
+        printf(",\"span_peak_bytes\":%llu,\"span_retained_bytes\":%llu,"
+               "\"rectangular_slots\":%llu,\"host_budget_bytes\":%llu,\"device_budget_bytes\":%llu,"
+               "\"max_nodes\":%zu,\"raise_cap\":%u,\"bet_fractions\":[",
+               (unsigned long long)span_peak, (unsigned long long)report.plan.span_bytes,
+               (unsigned long long)report.plan.slots, (unsigned long long)cfg.host_budget_bytes,
+               (unsigned long long)cfg.device_budget_bytes, cfg.max_nodes, cfg.betting.raise_cap);
+        for (size_t j=0; j<cfg.betting.bet_fraction_count; ++j)
+            printf("%s%.17g", j ? "," : "", cfg.betting.bet_fractions[j]);
+        printf("],\"pot\":%.17g,\"stacks\":[%.17g,%.17g],\"big_blind\":%.17g,"
+               "\"min_raise\":%.17g,\"raise_fractions\":[",
+               cfg.betting.pot, cfg.betting.stacks[0], cfg.betting.stacks[1],
+               cfg.betting.big_blind, cfg.betting.min_raise);
+        for (size_t j=0; j<cfg.betting.raise_fraction_count; ++j)
+            printf("%s%.17g", j ? "," : "", cfg.betting.raise_fractions[j]);
+        printf("],\"units\":\"bytes\",\"counts\":\"%s\","
+               "\"allocation_basis\":\"%s\","
+               "\"excluded\":[\"process RSS\",\"undeclared external allocations\","
+               "\"device driver overhead\",\"filesystem overhead\"]}\n",
+               report.nodes ? "exact bounded tree" : "unavailable",
+               report.estimate_hash[0] ? "rectangular estimate plus declared allocations" : "incomplete");
+    }
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }
