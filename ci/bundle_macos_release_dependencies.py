@@ -3,18 +3,19 @@
 
 import argparse
 import os
-from pathlib import Path
+import json
 import re
+from pathlib import Path
 import shutil
 import subprocess  # nosec B404
 
+if __package__:
+    from .macos_runtime_provenance import MANIFEST, digest, runtime_spec, write_manifest
+else:
+    from macos_runtime_provenance import MANIFEST, digest, runtime_spec, write_manifest
+
 
 SYSTEM_PREFIXES = ("/usr/lib/", "/System/Library/")
-RUNTIMES = (
-    (re.compile(r"libomp(?:\.\d+)*\.dylib$"), "libomp", ("LICENSE.TXT",)),
-    (re.compile(r"libzstd(?:\.\d+)*\.dylib$"), "zstd", ("LICENSE", "COPYING")),
-    (re.compile(r"libSDL2(?:-2(?:\.\d+)*)?\.dylib$"), "sdl2", ("LICENSE.txt",)),
-)
 MAGICS = {
     b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
     b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
@@ -68,20 +69,23 @@ def dylib_id(path):
 
 
 def runtime_notice(source, package):
-    for pattern, formula, notices in RUNTIMES:
-        if pattern.fullmatch(source.name):
-            # Homebrew opt paths resolve to Cellar/<formula>/<version>/lib/...
-            resolved = source.resolve(strict=True)
-            prefix = resolved.parent.parent
-            candidates = [prefix / name for name in notices if (prefix / name).is_file()]
-            if len(candidates) != len(notices):
-                raise ValueError(f"missing {formula} license files beside {resolved}")
-            destination = package / "share/licenses" / formula
-            destination.mkdir(parents=True, exist_ok=True)
-            for notice in candidates:
-                shutil.copy2(notice, destination / notice.name)
-            return
-    raise ValueError(f"unsupported external runtime: {source}")
+    spec = runtime_spec(source.name)
+    if not spec:
+        raise ValueError(f"unsupported external runtime: {source}")
+    formula, notices = spec
+    resolved = source.resolve(strict=True)
+    prefix = resolved.parent.parent
+    candidates = [prefix / name for name in notices if (prefix / name).is_file()]
+    if len(candidates) != len(notices):
+        raise ValueError(f"missing {formula} license files beside {resolved}")
+    destination = package / "share/licenses" / formula
+    destination.mkdir(parents=True, exist_ok=True)
+    for notice in candidates:
+        target = destination / notice.name
+        if target.exists() and target.read_bytes() != notice.read_bytes():
+            raise ValueError(f"conflicting runtime notices: {target}")
+        shutil.copy2(notice, target)
+    return formula, [destination / notice.name for notice in candidates]
 
 
 def bundle(package):
@@ -98,6 +102,8 @@ def bundle(package):
         raise ValueError("no Mach-O images found")
     deployment = minimum_macos_version(package / "bin/pokenum")
     copied = {}
+    manifest_path = package / MANIFEST
+    records = json.loads(manifest_path.read_text())["runtimes"] if manifest_path.exists() else []
     seen = set()
     while pending:
         image = pending.pop()
@@ -125,7 +131,14 @@ def bundle(package):
                     target = lib / source.name
                     if target.exists():
                         raise ValueError(f"runtime destination collision: {target}")
-                    runtime_notice(source, package)
+                    formula, notices = runtime_notice(source, package)
+                    records.append({
+                        "path": target.relative_to(package).as_posix(),
+                        "formula": formula,
+                        "source_sha256": digest(source.read_bytes()),
+                        "notices": {notice.relative_to(package).as_posix(): digest(notice.read_bytes())
+                                    for notice in notices},
+                    })
                     shutil.copy2(source, target)
                     target.chmod(target.stat().st_mode | 0o200)
                     copied[dependency] = target
@@ -146,6 +159,11 @@ def bundle(package):
             run("install_name_tool", *changes, str(image))
             # Editing load commands invalidates the original signature on arm64.
             run("codesign", "--force", "--sign", "-", str(image))
+    if copied:
+        # Relocation and signing change the bytes distributed in the archive.
+        for record in records:
+            record["sha256"] = digest((package / record["path"]).read_bytes())
+        write_manifest(package, records)
     return len(copied)
 
 

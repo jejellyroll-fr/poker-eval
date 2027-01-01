@@ -1,6 +1,5 @@
 """Tests for macOS release dependency relocation."""
 
-import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -9,11 +8,7 @@ import sys
 import tempfile
 import unittest
 
-SPEC = importlib.util.spec_from_file_location(
-    "macos_bundle", Path(__file__).resolve().parents[1] / "ci/bundle_macos_release_dependencies.py"
-)
-bundle = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(bundle)
+from ci import bundle_macos_release_dependencies as bundle
 
 
 class BundleTests(unittest.TestCase):
@@ -37,7 +32,7 @@ class BundleTests(unittest.TestCase):
             "@rpath/libproject.dylib", "/usr/lib/libSystem.B.dylib"
         ])
         for name in ("libomp.dylib", "libzstd.1.dylib", "libSDL2-2.0.0.dylib"):
-            self.assertTrue(any(pattern.fullmatch(name) for pattern, _, _ in bundle.RUNTIMES))
+            self.assertTrue(bundle.runtime_spec(name) is not None)
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "unsupported external runtime"):
                 bundle.runtime_notice(Path(tmp) / "libunknown.dylib", Path(tmp))
@@ -69,6 +64,11 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(bundle.bundle(package), 1)
             self.assertEqual(bundle.bundle(package), 0)
             self.assertEqual((package / "share/licenses/libomp/LICENSE.TXT").read_text(), "runtime license")
+            import json
+            manifest = json.loads((package / "share/runtime-provenance.json").read_text())
+            self.assertEqual(len(manifest["runtimes"]), 1)
+            self.assertEqual(manifest["runtimes"][0]["formula"], "libomp")
+            self.assertEqual(manifest["runtimes"][0]["sha256"], bundle.digest((package / "lib/libomp.dylib").read_bytes()))
             shutil.rmtree(runtime)
             env = {k: v for k, v in os.environ.items() if not k.startswith("DYLD_")}
             subprocess.run([executable], check=True, env=env)

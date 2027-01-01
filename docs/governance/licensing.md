@@ -245,3 +245,18 @@ Artifact SBOM generation validates and normalizes archive file paths before
 checking notices. It rejects traversal, Windows drive paths, ambiguous tar
 backslashes and duplicate normalized paths. ZIP backslash separators are
 converted to slashes for compatibility with Windows archives.
+
+## macOS bundled runtime provenance
+
+The macOS release packager records supported external runtimes in
+`share/runtime-provenance.json`. Each entry identifies the Homebrew formula,
+the SHA-256 of the source library before relocation, the SHA-256 of the
+distributed library after signing, and the paths and SHA-256 hashes of its
+copied notices. The release verifier checks the archive against the manifest
+and rejects missing or altered runtime files and notices. The macOS release
+rehearsal exercises this check on both architectures.
+
+The source hash records the input observed by the packager. It does not
+independently authenticate the upstream source or establish rights. The copied
+notices and manifest support review of the distributed artifacts and do not
+resolve the repository-wide licensing questions above.
