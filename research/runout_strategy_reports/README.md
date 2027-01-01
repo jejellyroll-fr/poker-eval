@@ -40,6 +40,13 @@ performed. A report remains descriptive even with complete target coverage.
 This offline interface does not infer reach, reconstruct missing policies or
 certify a root solve.
 
+## Parallel policy loading
+
+Pass `--workers 4` to load independent policy exports concurrently. The default
+is one worker and the supported range is 1–32. Results are collected in input
+order and reported in canonical target order. A failed reader aborts the report
+before output. Parallel loading does not execute or modify campaign jobs.
+
 ## Native policy and campaign inputs
 
 Each input row may supply `identity` and `native_policy` in place of `decision`.
@@ -89,6 +96,18 @@ frequency. Conditional action EVs remain unavailable when required evidence is
 missing. Optional root EVs require an independent source and are never derived
 from conditional EVs. The example is synthetic and the report is descriptive.
 The interface consumes explicit evidence and does not infer solver lock status.
+
+Pass `--reference baseline` or `--reference scenario` to additionally pool
+both policies under the same study's exposure. The ordinary summaries retain
+each study's own reach. The common-reference result reports reference and
+matched exposure separately. When evidence is incomplete, its frequencies and
+conditional EVs describe only the matched subset, and `complete` is false.
+Missing reference rows have unknown weight. Zero matched exposure produces
+null aggregates. This comparison does not establish a root EV.
+
+```sh
+python3 -m research.runout_strategy_reports.paired research/runout_strategy_reports/paired-example.json --reference baseline
+```
 
 ### Reconcile with ordered-river selection
 

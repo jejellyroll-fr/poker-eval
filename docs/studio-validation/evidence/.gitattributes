@@ -1,0 +1,2 @@
+# Preserve the solver's fixed-width grid output verbatim.
+*.txt whitespace=-blank-at-eol

@@ -39,11 +39,54 @@ have no effect on future stacks or policy. Monte Carlo standard errors cover
 sampled policy paths and exclude mystery-reward variance. Joint reward
 distributions and risk-sensitive utility are outside this model.
 
+For marginal uncertainty including cash draws, call
+`pe_future_evaluate_mystery_moments` with the same inputs. Its `result` matches
+the existing API. For each seat, `path_variance` measures variation in the
+conditional expected total payoff across policy paths. `reward_variance` is
+the expected conditional variance of the draws along those paths. Their sum
+is `total_variance`. In exact mode these are population moments and standard
+errors are zero. In sampled mode the path variance uses the sample variance,
+the reward variance averages the conditional variances, and
+`total_standard_error` is the square root of total variance divided by the
+sample count. The original `result.standard_error` remains path-only.
+
+Draws are assumed independent conditional on the policy path, including
+simultaneous knockouts. The reported standard error describes an estimator
+that samples both paths and rewards. The evaluator itself integrates rewards
+analytically, so its path-only error describes the estimator it actually
+computes. Correlated draws, finite reward pools and cross-seat covariance are
+not represented.
+
 At the horizon, remaining stacks are valued with static ICM. A zero horizon
 therefore returns static ICM and zero bounty EV. Equal payouts for qualifying
 places represent satellite qualification value in the same currency units.
 The model does not infer a seat's eligibility or the value of a ticket. It
 does not solve for equilibrium or model discretionary future decisions.
+
+## State-dependent future policies
+
+`pe_future_evaluate_policy` accepts a deterministic winner-weight callback.
+It receives a snapshot of the hand index, button, active seats, stacks, bounty
+balances and blind schedule. Return nonnegative weights in absolute seat order,
+with zero for inactive seats and at least one positive active weight. The
+config's `winner_weight` is ignored. The same callback is used by exact and
+seeded Monte Carlo evaluation. Invalid weights or callback failure reject the
+whole evaluation without changing the result. Callbacks must depend only on
+the snapshot and immutable user data for reproducibility.
+
+This changes the winner distribution of the matched-blind policy. It does not
+model betting decisions. The policy interface supports fixed and progressive
+bounties. Conditional mystery distributions remain available through the
+separate mystery entry point.
+
+For example, use weights proportional to the current stacks with
+
+```sh
+tools/pe-fgs-future --policy stack --stacks 15,15 --payouts 100,0 \
+  --hands 2 --small-blinds 5,10 --big-blinds 10,20
+```
+
+The default `--policy relative` uses the supplied `--weights` as before.
 
 ## Reproducible runs
 

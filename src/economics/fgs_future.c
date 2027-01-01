@@ -7,13 +7,45 @@
 typedef struct {
     double stack[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     double prize_paid[PE_FUTURE_MAX_PLAYERS], cash[PE_FUTURE_MAX_PLAYERS];
+    double reward_sd[PE_FUTURE_MAX_PLAYERS];
     int button;
 } future_state;
 
 typedef struct {
     const pe_bounty_conditional_distribution_t *rows;
     size_t count;
+    int track_variance;
 } mystery_table;
+
+typedef struct {
+    pe_future_policy_fn evaluate;
+    void *user;
+} future_policy;
+
+typedef struct {
+    /* Payoffs are stored at half scale so prize + bounty need not fit in
+       double. Deviations are stored as square roots of population variances. */
+    double weight, mean[PE_FUTURE_MAX_PLAYERS], sd[PE_FUTURE_MAX_PLAYERS];
+    double reward_sd[PE_FUTURE_MAX_PLAYERS];
+} moment_accumulator;
+
+static void add_moments(moment_accumulator *a, int n, double weight,
+                        const double *prize, const double *bounty, const future_state *s)
+{
+    if (!a || weight <= 0) return;
+    double total=a->weight+weight;
+    double old_fraction=a->weight/total, new_fraction=weight/total;
+    double old_root=sqrt(old_fraction), new_root=sqrt(new_fraction);
+    for (int p=0;p<n;++p) {
+        double x=prize[p]*0.5+bounty[p]*0.5, delta=x-a->mean[p];
+        /* Use the pre-update delta even when the new mean rounds to x. */
+        a->sd[p]=hypot(a->sd[p]*old_root, fabs(delta)*old_root*new_root);
+        a->reward_sd[p]=hypot(a->reward_sd[p]*old_root, s->reward_sd[p]*new_root);
+        a->mean[p]=new_fraction>0.5 ? x-delta*old_fraction :
+                                      a->mean[p]+delta*new_fraction;
+    }
+    a->weight=total;
+}
 
 uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim)
 {
@@ -58,7 +90,7 @@ static int next_active(const future_state *s,int n,int from)
     return -1;
 }
 
-static int valid(const pe_future_config_t *c)
+static int valid(const pe_future_config_t *c, const future_policy *policy)
 {
     if (!c || c->players<2 || c->players>PE_FUTURE_MAX_PLAYERS ||
         c->payouts<1 || c->payouts>c->players || c->hands<0 ||
@@ -74,8 +106,9 @@ static int valid(const pe_future_config_t *c)
         if (!pe_finite_double(c->stacks[p]) || c->stacks[p]<=0 ||
             !pe_finite_double(c->bounty[p]) || c->bounty[p]<0 ||
             (!c->bounty_mode && c->bounty[p]>0) ||
-            !pe_finite_double(c->winner_weight[p]) || c->winner_weight[p]<=0) return 0;
-        total+=c->stacks[p]; weights+=c->winner_weight[p];
+            (!policy && (!pe_finite_double(c->winner_weight[p]) || c->winner_weight[p]<=0))) return 0;
+        total+=c->stacks[p];
+        if (!policy) weights+=c->winner_weight[p];
     }
     if (!pe_finite_double(total) || !pe_finite_double(weights)) return 0;
     for (int p=0;p<c->payouts;++p)
@@ -90,17 +123,38 @@ static int valid(const pe_future_config_t *c)
 }
 
 /* Relative positions skip empty seats, starting with the button. */
-static double probabilities(const pe_future_config_t *c,const future_state *s,
-                            double *prob)
+static int probabilities(const pe_future_config_t *c,const future_state *s,int hand,
+                         double *prob,const future_policy *policy)
 {
     int p=s->button, count=active_count(s,c->players);
     double total=0;
-    for (int k=0;k<count;++k) {
-        prob[p]=c->winner_weight[k]; total+=prob[p];
-        p=next_active(s,c->players,p);
+    if (policy) {
+        pe_future_policy_view_t view={0};
+        view.hand=hand; view.players=c->players; view.button=s->button;
+        view.small_blind=c->small_blind[hand]; view.big_blind=c->big_blind[hand];
+        view.ante=c->ante[hand];
+        for (p=0;p<c->players;++p) {
+            view.stacks[p]=s->stack[p]; view.bounty[p]=s->bounty[p];
+            if (s->stack[p]>0) view.active_mask|=1u<<p;
+        }
+        if (policy->evaluate(&view,prob,policy->user)) return -1;
+    } else {
+        for (int k=0;k<count;++k) {
+            prob[p]=c->winner_weight[k];
+            p=next_active(s,c->players,p);
+        }
     }
-    for (p=0;p<c->players;++p) prob[p]=s->stack[p]>0?prob[p]/total:0;
-    return total;
+    for (p=0;p<c->players;++p) {
+        if (!pe_finite_double(prob[p]) || prob[p]<0 || (s->stack[p]<=0 && prob[p]>0)) return -1;
+        total+=prob[p];
+    }
+    if (!pe_finite_double(total) || total<=0) return -1;
+    for (p=0;p<c->players;++p) {
+        double weight=prob[p];
+        prob[p]/=total;
+        if (weight>0 && prob[p]<=0) return -1;
+    }
+    return 0;
 }
 
 static int transition(const pe_future_config_t *c,const future_state *s,int hand,
@@ -148,6 +202,10 @@ static int transition(const pe_future_config_t *c,const future_state *s,int hand
                     eligible,n,winner,&mean,&variance)) return -1;
             next->cash[winner]+=mean;
             if (!pe_finite_double(next->cash[winner])) return -1;
+            if (mystery->track_variance) {
+                next->reward_sd[winner]=hypot(next->reward_sd[winner],sqrt(variance));
+                if (!pe_finite_double(next->reward_sd[winner])) return -1;
+            }
         }
     }
     next->button=next_active(next,n,s->button);
@@ -174,24 +232,27 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
 }
 
 static int exact(const pe_future_config_t *c,const future_state *s,int hand,double mass,
-                 uint64_t limit,pe_future_result_t *r,const mystery_table *mystery)
+                 uint64_t limit,pe_future_result_t *r,const mystery_table *mystery,
+                 moment_accumulator *moments,
+                 const future_policy *policy)
 {
     double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     if (r->nodes>=limit) return -1;
     ++r->nodes;
     if (hand==c->hands || active_count(s,c->players)==1) {
         if (terminal(c,s,prize,bounty)) return -1;
+        add_moments(moments,c->players,mass,prize,bounty,s);
         for (int p=0;p<c->players;++p) {
             r->prize_ev[p]+=mass*prize[p]; r->bounty_ev[p]+=mass*bounty[p];
         }
         return 0;
     }
     double prob[PE_FUTURE_MAX_PLAYERS]={0};
-    probabilities(c,s,prob);
+    if (probabilities(c,s,hand,prob,policy)) return -1;
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
         if (transition(c,s,hand,p,&next,mystery) ||
-            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery)) return -1;
+            exact(c,&next,hand+1,mass*prob[p],limit,r,mystery,moments,policy)) return -1;
     }
     return 0;
 }
@@ -205,21 +266,23 @@ static double uniform(uint64_t *state)
 }
 
 static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
-                    uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery)
+                    uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery,
+                    moment_accumulator *moments,
+                    const future_policy *policy)
 {
     pe_future_result_t r={0};
     future_state initial={0};
-    if (!result || !valid(c) || !max_nodes || samples==1 ||
+    if (!result || !valid(c,policy) || !max_nodes || samples==1 ||
         (mystery && !valid_mystery(c,mystery))) return -1;
     initial.button=c->button;
     for (int p=0;p<c->players;++p) {
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
     }
     if (!samples) {
-        if (exact(c,&initial,0,1,max_nodes,&r,mystery)) return -1;
+        if (exact(c,&initial,0,1,max_nodes,&r,mystery,moments,policy)) return -1;
     } else {
         uint64_t rng=seed;
-        double mean[PE_FUTURE_MAX_PLAYERS]={0}, m2[PE_FUTURE_MAX_PLAYERS]={0};
+        moment_accumulator path_moments={0};
         r.seed=seed; r.samples=samples;
         for (uint64_t sample=0;sample<samples;++sample) {
             future_state s=initial;
@@ -229,7 +292,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                 ++r.nodes;
                 if (hand==c->hands || active_count(&s,c->players)==1) break;
                 double prob[PE_FUTURE_MAX_PLAYERS]={0}, u=uniform(&rng);
-                probabilities(c,&s,prob);
+                if (probabilities(c,&s,hand,prob,policy)) return -1;
                 int winner=-1;
                 for (int p=0;p<c->players;++p) if (prob[p]>0) {
                     winner=p; u-=prob[p]; if (u<0) break;
@@ -237,16 +300,21 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                 if (winner<0 || transition(c,&s,hand,winner,&s,mystery)) return -1;
             }
             if (terminal(c,&s,prize,bounty)) return -1;
+            add_moments(&path_moments,c->players,1,prize,bounty,&s);
             for (int p=0;p<c->players;++p) {
-                double x=prize[p]+bounty[p], delta=x-mean[p];
-                mean[p]+=delta/(double)(sample+1);
-                m2[p]+=delta*(x-mean[p]);
                 r.prize_ev[p]+=(prize[p]-r.prize_ev[p])/(double)(sample+1);
                 r.bounty_ev[p]+=(bounty[p]-r.bounty_ev[p])/(double)(sample+1);
             }
         }
-        for (int p=0;p<c->players;++p)
-            r.standard_error[p]=sqrt(fmax(0,m2[p])/((double)samples*(double)(samples-1)));
+        for (int p=0;p<c->players;++p) {
+            r.standard_error[p]=(path_moments.sd[p]/sqrt((double)(samples-1)))*2;
+            if (moments) {
+                moments->mean[p]=path_moments.mean[p];
+                moments->sd[p]=path_moments.sd[p];
+                moments->reward_sd[p]=path_moments.reward_sd[p];
+            }
+        }
+        if (moments) moments->weight=path_moments.weight;
     }
     for (int p=0;p<c->players;++p) {
         r.total_ev[p]=r.prize_ev[p]+r.bounty_ev[p];
@@ -259,13 +327,45 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
 int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                        uint64_t max_nodes,pe_future_result_t *result)
 {
-    return evaluate(c,samples,seed,max_nodes,result,NULL);
+    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,NULL);
+}
+
+int pe_future_evaluate_policy(const pe_future_config_t *c,pe_future_policy_fn callback,
+    void *user,uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,&policy);
 }
 
 int pe_future_evaluate_mystery(const pe_future_config_t *c,
     const pe_bounty_conditional_distribution_t *distributions,size_t count,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
 {
-    mystery_table table={distributions,count};
-    return evaluate(c,samples,seed,max_nodes,result,&table);
+    mystery_table table={distributions,count,0};
+    return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
+}
+
+int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
+    const pe_bounty_conditional_distribution_t *distributions,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    mystery_table table={distributions,count,1};
+    moment_accumulator moments={0};
+    pe_future_mystery_moments_t out={0};
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,&table,&moments,NULL) ||
+        !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
+    for (int p=0;p<c->players;++p) {
+        double path_sd=moments.sd[p]*2;
+        if (samples) path_sd*=sqrt((double)samples/(double)(samples-1));
+        out.path_variance[p]=path_sd*path_sd;
+        out.reward_variance[p]=moments.reward_sd[p]*moments.reward_sd[p];
+        out.total_variance[p]=out.path_variance[p]+out.reward_variance[p];
+        out.total_standard_error[p]=samples ? hypot(path_sd,moments.reward_sd[p])/sqrt((double)samples) : 0;
+        if (!pe_finite_double(out.path_variance[p]) ||
+            !pe_finite_double(out.reward_variance[p]) || !pe_finite_double(out.total_variance[p]) ||
+            !pe_finite_double(out.total_standard_error[p])) return -1;
+    }
+    *result=out;
+    return 0;
 }
