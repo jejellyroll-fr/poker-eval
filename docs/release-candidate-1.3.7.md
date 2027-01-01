@@ -380,14 +380,13 @@ snapshot.
 
 The [local evidence](release-candidate-1.3.7-128280f1.json) pins
 `128280f1135fb25bdf416ea9a5ce98aabf0dd5f5` on macOS ARM64 with CPython 3.13.
-The freshly built, unrepaired wheel has SHA-256
-`93417fb7253d157b321269738ab10ebcdb82b3bd3a2049831adef127d7c1e0fd`.
+The wheel repaired with delocate 0.13.0 has SHA-256
+`315c98e0b2f78273a31bf689ae78bc31f57785784c66332966e8ff54886b11cc`.
 The six copied installed-test modules ran outside the checkout. The report
 contains 48 test cases, one skipped external oracle, and no failures or errors.
 The installed probe and isolated FPDB trial passed, including the pinned
 FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
 
-This evidence applies to the local wheel and loaded extension only. A repaired
-distribution wheel requires its own verification. Hosted platform gates,
-native archive checks and the release decision remain outstanding. No tag or
-release was published.
+This evidence applies to the local repaired wheel and loaded extension only.
+Hosted platform gates, native archive checks and the release decision remain
+outstanding. No tag or release was published.
