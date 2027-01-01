@@ -20,7 +20,7 @@ class NativePrecisionOracleTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         library = Path(cls.temp.name) / "adaptive.so"
-        subprocess.run([shutil.which("cc"), "-std=c99", "-O2", "-shared", "-fPIC", "-I", str(ROOT / "include"),  # nosec B603: local test command
+        subprocess.run([shutil.which("cc"), "-std=c99", "-O2", "-shared", "-fPIC", "-I", str(ROOT / "include"),  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
                         str(ROOT / "src/solver/domain/adaptive_precision.c"), "-lm", "-o", str(library)],
                        check=True, capture_output=True)
         cls.lib = oracle.bind(library)
