@@ -36,7 +36,7 @@ def distribution(row: Any, actions: set[str]) -> dict[str, Fraction]:
 def assess_continuation_transfer(
     deals: list[dict[str, Any]], native: dict[str, dict[str, Any]],
     source: dict[str, dict[str, Any]], mappings: dict[str, dict[str, Any]],
-    *, focal_player: int, max_nodes: int = 10000,
+    *, focal_player: int, max_nodes: int = 10000, include_best_response: bool = False,
 ) -> dict[str, Any]:
     """Evaluate native and explicitly mapped policies in the same target game.
 
@@ -134,7 +134,7 @@ def assess_continuation_transfer(
                    Fraction(0)) / total_weight
 
     native_value, transfer_value = expected(False), expected(True)
-    return {
+    result = {
         "schema": "pe-preflop-transfer-continuation/v1",
         "native_value": str(native_value), "transfer_value": str(transfer_value),
         "native_minus_transfer": str(native_value - transfer_value),
@@ -142,3 +142,79 @@ def assess_continuation_transfer(
         "scope": "declared finite target tree and frozen opponents",
         "global_exploitability_claim": False,
     }
+    if type(include_best_response) is not bool:
+        raise ContinuationError("include_best_response must be boolean")
+    if include_best_response:
+        result["focal_best_response"] = _focal_best_response(
+            weighted_roots, native, focal_player, total_weight, native_value, transfer_value)
+    return result
+
+
+def _focal_best_response(roots, native, focal, total_weight, native_value, transfer_value):
+    """Solve focal information sets backwards with opponents fixed.
+
+    Counterfactual reach includes chance and opponents, excluding focal actions.
+    Perfect recall was checked before this routine is called.
+    """
+    groups = {}
+    choices = {}
+
+    def opponent_row(info, branches):
+        if info not in native:
+            raise ContinuationError(f"missing frozen policy for {info}")
+        return distribution(native[info], set(branches))
+
+    def collect(node, reach, depth):
+        if not reach or "utility" in node:
+            return
+        player, info, branches = node["player"], node["info"], node["actions"]
+        if player == focal:
+            groups.setdefault(depth, {}).setdefault(info, []).append((node, reach))
+            for child in branches.values():
+                collect(child, reach, depth + 1)
+        else:
+            for action, probability in opponent_row(info, branches).items():
+                collect(branches[action], reach * probability, depth)
+
+    from functools import lru_cache
+
+    nodes = {}
+    def evaluate(node):
+        nodes[id(node)] = node
+        return evaluate_cached(id(node))
+
+    @lru_cache(maxsize=None)
+    def evaluate_cached(node_id):
+        node = nodes[node_id]
+        if "utility" in node:
+            return rational(node["utility"])
+        info, branches = node["info"], node["actions"]
+        if node["player"] == focal:
+            return evaluate(branches[choices[info]])
+        return sum((p * evaluate(branches[a]) for a, p in opponent_row(info, branches).items()
+                    if p), Fraction(0))
+
+    for weight, root in roots:
+        collect(root, weight, 0)
+    diagnostics = {}
+    for depth in sorted(groups, reverse=True):
+        for info, occurrences in groups[depth].items():
+            branches = occurrences[0][0]["actions"]
+            reach = sum(weight for _, weight in occurrences)
+            action_values = {
+                action: sum((weight * evaluate(node["actions"][action])
+                             for node, weight in occurrences), Fraction(0)) / reach
+                for action in branches
+            }
+            best = max(action_values, key=lambda a: (action_values[a], a))
+            choices[info] = best
+            # These values assume optimal focal continuation after this decision.
+            diagnostics[info] = {"counterfactual_weight": str(reach / total_weight),
+                                 "action_values": {a: str(v) for a, v in action_values.items()},
+                                 "best_action": best}
+    value = sum((weight * evaluate(root) for weight, root in roots if weight),
+                Fraction(0)) / total_weight
+    return {"value": str(value), "gain_over_native": str(value - native_value),
+            "gain_over_transfer": str(value - transfer_value),
+            "information_sets": diagnostics,
+            "scope": "focal unilateral best response against frozen opponents"}
