@@ -41,7 +41,8 @@ def parse_items(text: str, *, integer: bool) -> list[Any]:
 
 
 def run_one(
-    solver: Path, preset: str, combos: int, iterations: int, delta: bool
+    solver: Path, preset: str, combos: int, iterations: int, delta: bool,
+    independent: bool = False,
 ) -> dict[str, Any]:
     command = [
         str(solver),
@@ -51,6 +52,8 @@ def run_one(
         "--probe-metrics",
         "--solve-delta-sweep" if delta else "--solve",
     ]
+    if independent:
+        command.append("--independent-br")
     started = time.perf_counter()
     completed = subprocess.run(command, capture_output=True, text=True, check=False)
     elapsed = time.perf_counter() - started
