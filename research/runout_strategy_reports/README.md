@@ -59,6 +59,15 @@ the joint range and action reach as input and makes no suit-symmetry assumption.
 python3 -m unittest discover -s tests -p test_runout_joint_chance.py -v
 ```
 
+For ordered turn/river decisions, `ordered_runout_joint_report` accepts
+`OrderedJointDeal` records with reach keyed by every legal ordered pair in
+each private deal. The adapter derives turn chance and conditional river
+chance from the joint range, with both cards dealt without replacement.
+It multiplies chance and conditional reach once. Policy rows must leave
+`reach` unset. A zero-probability turn uses a uniform conditional river
+distribution by convention and contributes zero exposure. The adapter requires
+explicit evidence and does not infer a policy or certify a solve.
+
 ## Parallel policy loading
 
 Pass `--workers 4` to load independent policy exports concurrently. The default
