@@ -79,6 +79,8 @@ def restore(game, result, document):
             raise ValueError("invalid checkpoint probability mass")
         if name == "previous" and any(abs(sum(row)-1) > 1e-9 for row in rows):
             raise ValueError("invalid previous policy")
+        if next_iteration == 1 and rows != getattr(solver, name):
+            raise ValueError("noninitial state at initial cursor")
         setattr(solver, name, [row[:] for row in rows])
     solver.iteration = next_iteration - 1
     solver.replay_identity = replay.identity

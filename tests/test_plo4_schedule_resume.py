@@ -48,6 +48,14 @@ class PloScheduleResumeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity"):
             advance(fresh, second, 20)
 
+    def test_initial_cursor_rejects_noninitial_state(self):
+        result = run(self.game, "pcfr_plus", self.model, horizon=20)
+        saved = checkpoint(self.game, result, 0)
+        saved["body"]["state"]["regrets"][0][0] = 1.
+        saved["sha256"] = digest(saved["body"])
+        with self.assertRaisesRegex(ValueError, "noninitial"):
+            restore(self.game, result, saved)
+
     def test_reject_changed_state_or_schedule(self):
         result = run(self.game, "pcfr_plus", self.model, horizon=20)
         saved = checkpoint(self.game, result, 7)
