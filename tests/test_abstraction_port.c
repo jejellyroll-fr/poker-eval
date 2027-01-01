@@ -206,6 +206,20 @@ static int test_reach_weighted_strategy_lift(void)
             fabs(output[2u * empty + 1u]) > 1e-10)
             goto cleanup;
     }
+    {
+        /* The weighted products would underflow before normalization. */
+        double tiny = nextafter(0.0, 1.0);
+        const double tiny_weights[] = {tiny, 3.0 * tiny};
+        size_t used = to[0];
+        if (!(tiny > 0.0) ||
+            pe_abstraction_lift_strategy(source, target, ctx, hands, tiny_weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            fabs(output[2u * used] - .65) > 1e-10 ||
+            fabs(output[2u * used + 1u] - .35) > 1e-10 ||
+            mass[used] != 4.0 * tiny)
+            goto cleanup;
+    }
     present[from[0]] = 0u;
     {
         double saved_output[6], saved_mass[3];
