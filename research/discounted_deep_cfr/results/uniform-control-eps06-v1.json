@@ -1,0 +1,1392 @@
+{
+  "alpha": 2.0,
+  "environment": {
+    "open_spiel": {
+      "module_sha256": "e2204d420079e224e1d3943d57f1f17bcd2634589222b8298222ad4d5fa4f806",
+      "version": null
+    },
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.15",
+    "torch": "2.7.1"
+  },
+  "epsilon": 0.6,
+  "iterations": 20,
+  "regret_fallback": "uniform",
+  "runs": [
+    {
+      "average_and_export_seconds": 0.0802469159825705,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0008848750148899853,
+      "exploitability": 0.13153258227092846,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.06576629113546423,
+      "peak_rss_native": 294240256,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "5e1962116755dab1439125f67bdaab52e9d279aa7473f9baaf3b764f6c1393e9",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.031249999999999972,
+            "variance": 0.41922064729657077
+          },
+          "zero": {
+            "mean": -0.03125,
+            "variance": 0.4948780293367347
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.03125,
+            "variance": 0.38554307804634497
+          },
+          "zero": {
+            "mean": 0.03125,
+            "variance": 0.4566127232142857
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 0.8740161249879748,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.001929250021930784,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06856708298437297,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.000503500021295622,
+      "exploitability": 0.3320054799705246,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.1660027399852623,
+      "peak_rss_native": 292585472,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "063b22af1a9900f84f1a14a1a93e1e865be6b0750c913864e318812777e8d74a",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.14347707912363455,
+            "variance": 0.7634977175268016
+          },
+          "zero": {
+            "mean": -0.14347707912363455,
+            "variance": 1.0446618099375387
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.1434770791236345,
+            "variance": 0.7801476985327286
+          },
+          "zero": {
+            "mean": 0.1434770791236346,
+            "variance": 1.045784147496028
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 0.6345854580285959,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.001910082995891571,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06723308298387565,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0005037910013925284,
+      "exploitability": 0.2909414634527847,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.14547073172639235,
+      "peak_rss_native": 292339712,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "c03efcbc63470e9005d1913b92931e8dcb8973bc75977055bd383e4f5b7d160b",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.16666666666666663,
+            "variance": 0.7909270892688434
+          },
+          "zero": {
+            "mean": -0.16666666666666663,
+            "variance": 1.0172994464668812
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.16666666666666669,
+            "variance": 0.7854499554382552
+          },
+          "zero": {
+            "mean": 0.16666666666666663,
+            "variance": 1.0436507936507935
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 0.5753847080050036,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.0017397920018993318,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06826624998939224,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.00048225000500679016,
+      "exploitability": 0.15369108999907352,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.07684554499953676,
+      "peak_rss_native": 293797888,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "86ed4177629398e47b5ccacd71947341075def9f0349a784bba0dae3e249002b",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.06249999999999997,
+            "variance": 0.3886184696842627
+          },
+          "zero": {
+            "mean": -0.0625,
+            "variance": 0.4010682397959183
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.0625,
+            "variance": 0.3935725473175813
+          },
+          "zero": {
+            "mean": 0.0625,
+            "variance": 0.4871651785714285
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 0.5754090410191566,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.0024344580015167594,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06656208299682476,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.00048049999168142676,
+      "exploitability": 0.228202058369179,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.1141010291845895,
+      "peak_rss_native": 292192256,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "3213afc2709bac4e3d49dc173687badb685444365d3cb2260c355b0c45f352d7",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.2195544999849517,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 5.420006345957518e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06576554200728424,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.00048483398859389126,
+      "exploitability": 0.3330433441670587,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.16652167208352936,
+      "peak_rss_native": 292044800,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "e5f81725926025dbcb0482c369f7b574d67092fd94fa246b2d907f2339862209",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.22657708302722313,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 8.329807315021753e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06777066699578427,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0004749580111820251,
+      "exploitability": 0.33185184158310493,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.16592592079155247,
+      "peak_rss_native": 292012032,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "74df3d969c2c6eb9552089b0e8667602591aa31c6da230e6952ddec0dd1f8520",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.2245097090199124,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 9.590003173798323e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06449091600370593,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.00046066701179370284,
+      "exploitability": 0.1441450588401346,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.0720725294200673,
+      "peak_rss_native": 291340288,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "c1db4a6d42f612a1aeddf505b5dd196caf6d1883e4fcf67aa6ef4b820a443496",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.2278534579963889,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 8.329807315021753e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06484599999384955,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0004775419947691262,
+      "exploitability": 0.2241405781461946,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.1120702890730973,
+      "peak_rss_native": 293289984,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "244e94cef43b11d36e860c791af9e9713ed7219b16aede90767c35be7179c337",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.16666666666666663,
+            "variance": 0.7436775746074679
+          },
+          "zero": {
+            "mean": -0.16666666666666663,
+            "variance": 1.0436507936507935
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.16666666666666663,
+            "variance": 0.7236533235418858
+          },
+          "zero": {
+            "mean": 0.16666666666666663,
+            "variance": 1.0436507936507935
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 0.9841448339866474,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.002543749986216426,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06586991701624356,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0004840829933527857,
+      "exploitability": 0.3230428252613397,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.16152141263066985,
+      "peak_rss_native": 293371904,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "704ded9d5814c084706fc86c734731ffade84e36dc053ae0fccc1fcb769a9d5b",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.16666666666666657,
+            "variance": 0.8147361215839829
+          },
+          "zero": {
+            "mean": -0.16666666666666663,
+            "variance": 0.9209091779086293
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.16666666666666663,
+            "variance": 0.8288664932319717
+          },
+          "zero": {
+            "mean": 0.16666666666666663,
+            "variance": 1.0436507936507935
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 0.9693772500031628,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.003140457993140444,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06546054102363996,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0005200000014156103,
+      "exploitability": 0.2502280196232499,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.12511400981162496,
+      "peak_rss_native": 292290560,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "d199d9d8e6143869660159721394b21c6d3ed7d5950b432dda24aa5994839ce5",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.0,
+            "variance": 0.29973060589152434
+          },
+          "zero": {
+            "mean": 0.0,
+            "variance": 0.3724489795918367
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.0,
+            "variance": 0.29724293789354217
+          },
+          "zero": {
+            "mean": 0.0,
+            "variance": 0.3571428571428571
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 1.0116515419795178,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.002946583990706131,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06649312502122484,
+      "baseline": "learned",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0005376249901019037,
+      "exploitability": 0.1832107589505982,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.0916053794752991,
+      "peak_rss_native": 293584896,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "8d1ea6fd1889ad63121c35409b6c44fc5ec2a0abe973aed11b24c63833079a7e",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.13134524508173656,
+            "variance": 0.46096775570860604
+          },
+          "zero": {
+            "mean": -0.13134524508173656,
+            "variance": 0.5070894998212333
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.13134524508173653,
+            "variance": 0.3683874759916814
+          },
+          "zero": {
+            "mean": 0.13134524508173656,
+            "variance": 0.4414411433721878
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 1.0194489999848884,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 0.0032570829789619893,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06570795900188386,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0004512080049607903,
+      "exploitability": 0.17094523948308438,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.08547261974154219,
+      "peak_rss_native": 292732928,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "ff909746b5ba00b0504ffa095e7cc898b919c381676e0a0d33357240e5a6d914",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.3338194170210045,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 9.590003173798323e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.08583545801229775,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0005053750064689666,
+      "exploitability": 0.31077361888690963,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.15538680944345482,
+      "peak_rss_native": 292405248,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "893983529ddc7788daaf3ab6a7d894e53a3a4dbe3618bcb94e2b0e382628303b",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.3546393329743296,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 7.499766070395708e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06730679198517464,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.000507833989104256,
+      "exploitability": 0.2745794480884675,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.13728972404423376,
+      "peak_rss_native": 291586048,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "d492d8b3d66e8afc33db6485f64ebe8f270d4b7892395a71ca8e23f0b66d5551",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.33424204200855456,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 9.580107871443033e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.07092391702462919,
+      "baseline": "zero",
+      "checkpoint_bytes": 172977,
+      "exact_br_seconds": 0.0004924160020891577,
+      "exploitability": 0.22349468970787945,
+      "game": "kuhn_poker",
+      "normalized_exploitability": 0.11174734485393972,
+      "peak_rss_native": 291831808,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "3ca9b2ffa89c4a71265a0e45809de3c0e55392468699e515927f4ed4e865796e",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.3450978340115398,
+      "utility_scale": 2.0,
+      "variance_check_seconds": 1.3329845387488604e-06,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.08909395799855702,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.0770603750133887,
+      "exploitability": 3.4474902499675464,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.2651915576898113,
+      "peak_rss_native": 327581696,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "c3cdda0f0f3400d68928c1d4cfd075431831d11ec6d7e9a6ec66b2c9f3555972",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.04076163143106923,
+            "variance": 1.501851693372979
+          },
+          "zero": {
+            "mean": 0.04076163143106919,
+            "variance": 1.5116767766146848
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.04076163143106927,
+            "variance": 1.8196853792852157
+          },
+          "zero": {
+            "mean": -0.040761631431069215,
+            "variance": 1.823898332835494
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 2.2643118749838322,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.2898732080066111,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.10048837499925867,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.07433120801579207,
+      "exploitability": 2.3742369295644212,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.18263360996649394,
+      "peak_rss_native": 327319552,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "58affc88bc2029b9160b6c955871e6c34cff1419d6f56108ccfd9ac82d00a031",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.0035003773003317515,
+            "variance": 1.29081754203207
+          },
+          "zero": {
+            "mean": -0.0035003773003317307,
+            "variance": 1.2910279871599162
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.0035003773003317376,
+            "variance": 0.46007937996646525
+          },
+          "zero": {
+            "mean": 0.0035003773003317237,
+            "variance": 0.4600420826105619
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 2.3349204169935547,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.15989158398588188,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.09757504099979997,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.08546525001293048,
+      "exploitability": 3.514484192352703,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.27034493787328484,
+      "peak_rss_native": 325271552,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "364e4d569cfade7c3cf6b129641c24fec9d7b3c1d339b36136367b089aabcc5e",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.04118241505151457,
+            "variance": 2.6263581827994815
+          },
+          "zero": {
+            "mean": 0.04118241505151453,
+            "variance": 2.6387936181134815
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.04118241505151453,
+            "variance": 2.0790292194750686
+          },
+          "zero": {
+            "mean": -0.0411824150515145,
+            "variance": 2.0667632238826616
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 2.080323500005761,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.2869607089960482,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.104038292018231,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.08932254198589362,
+      "exploitability": 2.0244733292086403,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.15572871763143387,
+      "peak_rss_native": 328581120,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "fac220a0047219bdbaeb43b62a0218e21b2e65b306cc073ddc78a0a7727abbfa",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.0005299479119328931,
+            "variance": 0.3596240967458223
+          },
+          "zero": {
+            "mean": 0.0005299479119329001,
+            "variance": 0.3589213176227272
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.0005299479119329209,
+            "variance": 0.5530060231184962
+          },
+          "zero": {
+            "mean": -0.0005299479119329001,
+            "variance": 0.5566472105528109
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 2.239699291996658,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.25378762499894947,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.10530924997874536,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.08208662501419894,
+      "exploitability": 1.9237086838881599,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.14797759106831998,
+      "peak_rss_native": 319471616,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "749de83199f966fcb3a3c66939b00e6c6fc2d2aba2976e720259411be0d8dced",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.44634304198552854,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 8.750066626816988e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.10308479101513512,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.09063883402268402,
+      "exploitability": 2.335429502965395,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.1796484233050304,
+      "peak_rss_native": 320241664,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "73a0f30a4b436dc0278b0bb19d1c2de870a3d5a89d7238ac1af49b7c18f593a1",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.4998107499850448,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 8.330098353326321e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.0995992089738138,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.08206966699799523,
+      "exploitability": 2.302716611880224,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.17713204706770955,
+      "peak_rss_native": 318128128,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "abdb566f8e6ac7510f681a061efe06ab7771f4ae9c34a7da7dc2b697df04d845",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.49615312498644926,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 9.170034900307655e-07,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.08928899999591522,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.0756542090093717,
+      "exploitability": 3.314877709915993,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.254990593070461,
+      "peak_rss_native": 318865408,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "1d2e98ef664fc50ce8f56bd87f4535659d844ba9aa8460c02c0a103763223986",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.5033675830054563,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 2.416985807940364e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.1034631249785889,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.07775558301364072,
+      "exploitability": 2.3964840895989186,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.1843449299691476,
+      "peak_rss_native": 329580544,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "a705a1b89578b7743b581335d8c6d26f00b9051f58fcb7530e45f086ac9fa159",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.07240967083194524,
+            "variance": 0.4958851683195741
+          },
+          "zero": {
+            "mean": -0.07240967083194523,
+            "variance": 0.501446750536759
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.07240967083194524,
+            "variance": 0.6355249600339388
+          },
+          "zero": {
+            "mean": 0.07240967083194524,
+            "variance": 0.649456069448932
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 3.5475139580084942,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.37673129097674973,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.11349512499873526,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.0748161249794066,
+      "exploitability": 1.9505099675295368,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.15003922827150282,
+      "peak_rss_native": 325795840,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "41659e3af8a32a8ebdc13fe93e8914cc3d219caed396d2c967c1d9936cccb78d",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.00873966308771278,
+            "variance": 0.10746237399303855
+          },
+          "zero": {
+            "mean": -0.00873966308771277,
+            "variance": 0.10581916606495959
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.008739663087712773,
+            "variance": 0.1510496516305997
+          },
+          "zero": {
+            "mean": 0.008739663087712773,
+            "variance": 0.14921719306735828
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 3.1029058750136755,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.5222379170008935,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.09553620801307261,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.07795566599816084,
+      "exploitability": 2.301134531686446,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.1770103485912651,
+      "peak_rss_native": 326991872,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "bb51a41cfdaade38c75d16c341fa1599dde92dade4f40b536dd877cb2d98301f",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.23035630922249614,
+            "variance": 0.5906119460086883
+          },
+          "zero": {
+            "mean": -0.23035630922249611,
+            "variance": 0.6056059644452528
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.23035630922249614,
+            "variance": 0.5119457654788507
+          },
+          "zero": {
+            "mean": 0.23035630922249611,
+            "variance": 0.5258182622225748
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 2.900168416002998,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.3604656670067925,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.1177906249940861,
+      "baseline": "learned",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.0849271249899175,
+      "exploitability": 2.488684427593355,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.1914372636610273,
+      "peak_rss_native": 328613888,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "21f148ecc8138c6898fc460dbe25cb99b74992dbbc82506c4e50968aaa59cd24",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.031396478943709484,
+            "variance": 1.786736720458364
+          },
+          "zero": {
+            "mean": 0.031396478943709484,
+            "variance": 1.7960983389744878
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.031396478943709505,
+            "variance": 1.7002556028800255
+          },
+          "zero": {
+            "mean": -0.03139647894370949,
+            "variance": 1.6885745808720247
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 4.173929292010143,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 0.581075875001261,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.09665595801197924,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.08473816601326689,
+      "exploitability": 2.1905046211353243,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.16850035547194803,
+      "peak_rss_native": 320307200,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "c37ee2fb2ebb21c8f2c413fcc73819e5ef2e906149463df1a7dc9f982c1e5d27",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.7142354579991661,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 9.170034900307655e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.11977912500151433,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.10395550000248477,
+      "exploitability": 2.4999547243305353,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.19230420956388733,
+      "peak_rss_native": 319520768,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "a3370c1b86f8c7528bd7eaf353fd2983f8ad56cc724dfe7fe10c89233a918b17",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.7550803329795599,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 8.330098353326321e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.10118304201751016,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.07606679099262692,
+      "exploitability": 2.0058665940511267,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.15429743031162513,
+      "peak_rss_native": 318013440,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "4ed52b2ca87cea9ca1a0b47bad9ac01df05a4027ab3fd244e228a6a74b5f0845",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.5769228330173064,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 7.080088835209608e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.09196483399136923,
+      "baseline": "zero",
+      "checkpoint_bytes": 1249265,
+      "exact_br_seconds": 0.07517770800041035,
+      "exploitability": 2.1518022808328086,
+      "game": "leduc_poker",
+      "normalized_exploitability": 0.1655232523717545,
+      "peak_rss_native": 318930944,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "5e142d66cc27fbdfb4c965d97d715b3b5fc4e2b91a312b12a9a26af614b30fc0",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.6093257080065086,
+      "utility_scale": 13.0,
+      "variance_check_seconds": 7.920025382190943e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06883929198374972,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007842875027563423,
+      "exploitability": 0.4646410741258587,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.4646410741258587,
+      "peak_rss_native": 297926656,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "02dbc72c2107c7260cced2acd54f7b06a31182155736364ba5a55ff6ba568ae3",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.11502286552964412,
+            "variance": 1.437057089783549
+          },
+          "zero": {
+            "mean": 0.11502286552964414,
+            "variance": 1.7195067168566385
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.11502286552964414,
+            "variance": 1.3812034800607083
+          },
+          "zero": {
+            "mean": -0.11502286552964414,
+            "variance": 1.650275152905055
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 1.0121727910009213,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.017699916992569342,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06826645802357234,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007789082999806851,
+      "exploitability": 0.4008471796306202,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.4008471796306202,
+      "peak_rss_native": 297435136,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "03c8bf9a7ac03441340fc8ae7267d55fed353a1ed29720e72bde38e227401669",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.04807399035430135,
+            "variance": 1.3921431412582768
+          },
+          "zero": {
+            "mean": 0.04807399035430135,
+            "variance": 1.9418786503164442
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.04807399035430135,
+            "variance": 0.9902721843152424
+          },
+          "zero": {
+            "mean": -0.04807399035430135,
+            "variance": 1.3582139509905424
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 0.9094006250088569,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.016674250015057623,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06989825001801364,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007887207990279421,
+      "exploitability": 0.5940083999240957,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.5940083999240957,
+      "peak_rss_native": 297484288,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "4a59c78b1825b2956dda3444d9124379d8a153d4b0f1edfe057f63465b90faf7",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.0012185968690345862,
+            "variance": 1.2413042862993033
+          },
+          "zero": {
+            "mean": -0.0012185968690345498,
+            "variance": 1.418887478167983
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.0012185968690345533,
+            "variance": 1.3267896151813034
+          },
+          "zero": {
+            "mean": 0.0012185968690345585,
+            "variance": 1.45243987234274
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 0.9910589579958469,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.032613417017273605,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06926975000533275,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007796749996487051,
+      "exploitability": 0.38557746648931945,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.38557746648931945,
+      "peak_rss_native": 298172416,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "e57aa0cb28dd6832a01c48cbbb0d04236d2031bd19ee0ad799642f181832776e",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.2749984879497096,
+            "variance": 1.0873943502597796
+          },
+          "zero": {
+            "mean": 0.27499848794970966,
+            "variance": 1.7213444208050452
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.2749984879497096,
+            "variance": 0.8580532996303352
+          },
+          "zero": {
+            "mean": -0.2749984879497096,
+            "variance": 1.3709694538791957
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 0.9317644160182681,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.014241917000617832,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06749350001337007,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007805708009982482,
+      "exploitability": 0.36891689584839304,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.36891689584839304,
+      "peak_rss_native": 296550400,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "fbe3febdf1df4ae83e8ca4671a0147a21d329b5c2c67822dbe4630cd6d9357d8",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.24868366599548608,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 1.0420044418424368e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06960662500932813,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007813834003172815,
+      "exploitability": 0.47588903953960787,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.47588903953960787,
+      "peak_rss_native": 295419904,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "a56df3bcc50ca4e378b17128fe13059f446bdd4aba9f5a55cafcedcaefc88542",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.28337429199018516,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 1.0420044418424368e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.06736183300381526,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.0081053749890998,
+      "exploitability": 0.5217756369271607,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.5217756369271607,
+      "peak_rss_native": 295845888,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "10b4186d0dd3656fb9a36e6ec4b27567c638b6c520d7827e3a6e67498cb260a0",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.24548912499449216,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 1.00000761449337e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.07489129199529998,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.008064333989750594,
+      "exploitability": 0.42787179207605675,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.42787179207605675,
+      "peak_rss_native": 295534592,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "80840cef73acd4901013d6d10a33ebcdd8b28bbccc300cf171d582cea351f600",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.24728091701399535,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 1.4170072972774506e-06,
+      "variant": "discounted"
+    },
+    {
+      "average_and_export_seconds": 0.07334533400717191,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.008583333023125306,
+      "exploitability": 0.37546634807285273,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.37546634807285273,
+      "peak_rss_native": 297320448,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "59e65919f64b587d4e6dfac72f7cf584b7ae8e36d498532e768e06302f8cfd19",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.41719694881106495,
+            "variance": 1.391694168193142
+          },
+          "zero": {
+            "mean": 0.41719694881106495,
+            "variance": 1.9126741529474611
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.41719694881106495,
+            "variance": 0.8733224278264669
+          },
+          "zero": {
+            "mean": -0.417196948811065,
+            "variance": 1.1640232673488202
+          }
+        }
+      },
+      "seed": 1,
+      "training_seconds": 1.4934605000016745,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.019522540998877957,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.07162333399173804,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007997291977517307,
+      "exploitability": 0.4974741995918741,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.4974741995918741,
+      "peak_rss_native": 298483712,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "dbbaddda01263c82acee3dfa559573c7856ce56832ee910935a9451039f97aa1",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.2882594185060495,
+            "variance": 2.008766684128833
+          },
+          "zero": {
+            "mean": 0.2882594185060494,
+            "variance": 2.2255759598257723
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.28825941850604947,
+            "variance": 1.2824575328052674
+          },
+          "zero": {
+            "mean": -0.2882594185060494,
+            "variance": 1.4325398198499748
+          }
+        }
+      },
+      "seed": 2,
+      "training_seconds": 1.5726093339908402,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.04635200000484474,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06954795800265856,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.007866999978432432,
+      "exploitability": 0.508786184399974,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.508786184399974,
+      "peak_rss_native": 298844160,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "dae1e4a0314fcd52fc80bf9c477d15cfe04328887f34ee7523fc812431cee99a",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": -0.02139968318107082,
+            "variance": 2.2673859985683915
+          },
+          "zero": {
+            "mean": -0.021399683181070855,
+            "variance": 2.4273418550833856
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": 0.02139968318107087,
+            "variance": 1.5485021621456747
+          },
+          "zero": {
+            "mean": 0.021399683181070855,
+            "variance": 1.6447537015723868
+          }
+        }
+      },
+      "seed": 3,
+      "training_seconds": 1.5743551249906886,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.031228375009959564,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06770208399393596,
+      "baseline": "learned",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.00799983399338089,
+      "exploitability": 0.5291749240846435,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.5291749240846435,
+      "peak_rss_native": 298516480,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "716c8d5ed1b20519ab2a0bcbfd623b139d0ca6a2d472680de84ffa3fa995f062",
+      "root_estimator_moments": {
+        "0": {
+          "learned": {
+            "mean": 0.09591747274441806,
+            "variance": 1.516778441084678
+          },
+          "zero": {
+            "mean": 0.09591747274441803,
+            "variance": 1.86028901794178
+          }
+        },
+        "1": {
+          "learned": {
+            "mean": -0.095917472744418,
+            "variance": 1.387022422529801
+          },
+          "zero": {
+            "mean": -0.09591747274441803,
+            "variance": 1.6197367824184774
+          }
+        }
+      },
+      "seed": 4,
+      "training_seconds": 1.7101650410040747,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 0.019766500015975907,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06655170800513588,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.008079332998022437,
+      "exploitability": 0.3512989800190287,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.3512989800190287,
+      "peak_rss_native": 295927808,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "ede23ea6b02f42a9cd845259968ea41b529215902cf6f118f5ae8355553a91b2",
+      "root_estimator_moments": null,
+      "seed": 1,
+      "training_seconds": 0.373038583988091,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 8.330098353326321e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06840045799617656,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.008138166012940928,
+      "exploitability": 0.45139096777274096,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.45139096777274096,
+      "peak_rss_native": 296189952,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "bfb7136266c680f1beeb64934ecef6f379c501402601d3388fd373d6271c7a08",
+      "root_estimator_moments": null,
+      "seed": 2,
+      "training_seconds": 0.3862872919999063,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 7.089984137564898e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.06774762499844655,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.008060083986492828,
+      "exploitability": 0.38662128016405134,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.38662128016405134,
+      "peak_rss_native": 295960576,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "fc558e4c68ee1e57dd0b712dfb84a130204598ff316b668a37fbef56d95e17db",
+      "root_estimator_moments": null,
+      "seed": 3,
+      "training_seconds": 0.37525258300593123,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 5.830079317092896e-07,
+      "variant": "predictive"
+    },
+    {
+      "average_and_export_seconds": 0.07057358298334293,
+      "baseline": "zero",
+      "checkpoint_bytes": 334833,
+      "exact_br_seconds": 0.033325750002404675,
+      "exploitability": 0.48301755390935364,
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "normalized_exploitability": 0.48301755390935364,
+      "peak_rss_native": 297549824,
+      "peak_rss_unit": "bytes",
+      "policy_sha256": "0f209c255df99315b63018f048843a107ddea87f1e15d2c9092c145473da911a",
+      "root_estimator_moments": null,
+      "seed": 4,
+      "training_seconds": 0.41468208300648257,
+      "utility_scale": 1.0,
+      "variance_check_seconds": 1.0409858077764511e-06,
+      "variant": "predictive"
+    }
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "traversals": 40
+}

@@ -1,0 +1,1198 @@
+{
+  "accounting": "Host components are estimates. Live storage components are measured at the final checkpoint; metadata is part of retained storage, and other storage includes the storage object. RSS includes process allocations and allocator effects and is not additive.",
+  "binary_sha256": "89985252e4eca79eb46056a4e6b9b4b7bbb87d9f6c1ed5e14aa4ac12da60fa4b",
+  "lane_source_sha256": "dee6c4e825e00d4d2b74a7bf0544cae3d338558d20da0054c1f70e3e845527b5",
+  "machine": "arm64",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "rows": [
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 13312,
+        "span_peak_bytes": 0,
+        "storage_bytes": 5200,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 2817664
+      },
+      "estimated_host_peak_bytes": 6373476,
+      "estimated_scratch_bytes": 13312,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 5200,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 2817664,
+      "exact_slots": 256,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 5200,
+      "precision": "f64",
+      "process_peak_rss_bytes": 8175616,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1802140,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 4480,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 128,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 5200
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 13312,
+        "span_peak_bytes": 4096,
+        "storage_bytes": 3456,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 2817664
+      },
+      "estimated_host_peak_bytes": 6375828,
+      "estimated_scratch_bytes": 13312,
+      "estimated_span_peak_bytes": 4096,
+      "estimated_storage_bytes": 3456,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 2817664,
+      "exact_slots": 256,
+      "guard_refused": true,
+      "measured_staging_bytes": 4168,
+      "measured_storage_bytes": 7552,
+      "precision": "f32",
+      "process_peak_rss_bytes": 8142848,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1767020,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 304,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 2440,
+          "staging_bytes": 4168
+        },
+        "metadata_within_retained_bytes": 136,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 7552
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 13312,
+        "span_peak_bytes": 4096,
+        "storage_bytes": 2496,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 2817664
+      },
+      "estimated_host_peak_bytes": 6374868,
+      "estimated_scratch_bytes": 13312,
+      "estimated_span_peak_bytes": 4096,
+      "estimated_storage_bytes": 2496,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 2817664,
+      "exact_slots": 256,
+      "guard_refused": true,
+      "measured_staging_bytes": 4168,
+      "measured_storage_bytes": 6592,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 8208384,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1833516,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 336,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 1448,
+          "staging_bytes": 4168
+        },
+        "metadata_within_retained_bytes": 168,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 6592
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 13312,
+        "span_peak_bytes": 4096,
+        "storage_bytes": 9408,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 2817664
+      },
+      "estimated_host_peak_bytes": 6381780,
+      "estimated_scratch_bytes": 13312,
+      "estimated_span_peak_bytes": 4096,
+      "estimated_storage_bytes": 9408,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 2817664,
+      "exact_slots": 256,
+      "guard_refused": true,
+      "measured_staging_bytes": 4168,
+      "measured_storage_bytes": 11424,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 8208384,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1826604,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 560,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 6056,
+          "staging_bytes": 4168
+        },
+        "metadata_within_retained_bytes": 680,
+        "storage_allowance_headroom_bytes": 2080,
+        "storage_and_span_allowance_bytes": 13504
+      },
+      "storage_allowance_headroom_bytes": 2080,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 16384,
+        "span_peak_bytes": 0,
+        "storage_bytes": 17488,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 4756096
+      },
+      "estimated_host_peak_bytes": 8346852,
+      "estimated_scratch_bytes": 16384,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 17488,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 4756096,
+      "exact_slots": 1024,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 17488,
+      "precision": "f64",
+      "process_peak_rss_bytes": 9240576,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 893724,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 16768,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 128,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 17488
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 16384,
+        "span_peak_bytes": 16384,
+        "storage_bytes": 9600,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 4756096
+      },
+      "estimated_host_peak_bytes": 8355348,
+      "estimated_scratch_bytes": 16384,
+      "estimated_span_peak_bytes": 16384,
+      "estimated_storage_bytes": 9600,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 4756096,
+      "exact_slots": 1024,
+      "guard_refused": true,
+      "measured_staging_bytes": 16456,
+      "measured_storage_bytes": 25984,
+      "precision": "f32",
+      "process_peak_rss_bytes": 9273344,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 917996,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 304,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 8584,
+          "staging_bytes": 16456
+        },
+        "metadata_within_retained_bytes": 136,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 25984
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 16384,
+        "span_peak_bytes": 16384,
+        "storage_bytes": 5568,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 4756096
+      },
+      "estimated_host_peak_bytes": 8351316,
+      "estimated_scratch_bytes": 16384,
+      "estimated_span_peak_bytes": 16384,
+      "estimated_storage_bytes": 5568,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 4756096,
+      "exact_slots": 1024,
+      "guard_refused": true,
+      "measured_staging_bytes": 16456,
+      "measured_storage_bytes": 21952,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 9273344,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 922028,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 336,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 4520,
+          "staging_bytes": 16456
+        },
+        "metadata_within_retained_bytes": 168,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 21952
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 16384,
+        "span_peak_bytes": 16384,
+        "storage_bytes": 30912,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 4756096
+      },
+      "estimated_host_peak_bytes": 8376660,
+      "estimated_scratch_bytes": 16384,
+      "estimated_span_peak_bytes": 16384,
+      "estimated_storage_bytes": 30912,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 4756096,
+      "exact_slots": 1024,
+      "guard_refused": true,
+      "measured_staging_bytes": 16456,
+      "measured_storage_bytes": 39072,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 9175040,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 798380,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 560,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 21416,
+          "staging_bytes": 16456
+        },
+        "metadata_within_retained_bytes": 680,
+        "storage_allowance_headroom_bytes": 8224,
+        "storage_and_span_allowance_bytes": 47296
+      },
+      "storage_allowance_headroom_bytes": 8224,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 20480,
+        "span_peak_bytes": 0,
+        "storage_bytes": 33872,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 7340672
+      },
+      "estimated_host_peak_bytes": 10978020,
+      "estimated_scratch_bytes": 20480,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 33872,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 7340672,
+      "exact_slots": 2048,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 33872,
+      "precision": "f64",
+      "process_peak_rss_bytes": 9863168,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -1114852,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 33152,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 128,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 33872
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 20480,
+        "span_peak_bytes": 32768,
+        "storage_bytes": 17792,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 7340672
+      },
+      "estimated_host_peak_bytes": 10994708,
+      "estimated_scratch_bytes": 20480,
+      "estimated_span_peak_bytes": 32768,
+      "estimated_storage_bytes": 17792,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 7340672,
+      "exact_slots": 2048,
+      "guard_refused": true,
+      "measured_staging_bytes": 32840,
+      "measured_storage_bytes": 50560,
+      "precision": "f32",
+      "process_peak_rss_bytes": 9912320,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -1082388,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 304,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 16776,
+          "staging_bytes": 32840
+        },
+        "metadata_within_retained_bytes": 136,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 50560
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 20480,
+        "span_peak_bytes": 32768,
+        "storage_bytes": 9664,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 7340672
+      },
+      "estimated_host_peak_bytes": 10986580,
+      "estimated_scratch_bytes": 20480,
+      "estimated_span_peak_bytes": 32768,
+      "estimated_storage_bytes": 9664,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 7340672,
+      "exact_slots": 2048,
+      "guard_refused": true,
+      "measured_staging_bytes": 32840,
+      "measured_storage_bytes": 42432,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 9879552,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -1107028,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 336,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 8616,
+          "staging_bytes": 32840
+        },
+        "metadata_within_retained_bytes": 168,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 42432
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 20480,
+        "span_peak_bytes": 32768,
+        "storage_bytes": 59584,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 7340672
+      },
+      "estimated_host_peak_bytes": 11036500,
+      "estimated_scratch_bytes": 20480,
+      "estimated_span_peak_bytes": 32768,
+      "estimated_storage_bytes": 59584,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 7340672,
+      "exact_slots": 2048,
+      "guard_refused": true,
+      "measured_staging_bytes": 32840,
+      "measured_storage_bytes": 75936,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 9912320,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -1124180,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 560,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 41896,
+          "staging_bytes": 32840
+        },
+        "metadata_within_retained_bytes": 680,
+        "storage_allowance_headroom_bytes": 16416,
+        "storage_and_span_allowance_bytes": 92352
+      },
+      "storage_allowance_headroom_bytes": 16416,
+      "tree": "half_pot",
+      "tree_counts": {
+        "actions": 8,
+        "decisions": 4,
+        "nodes": 9,
+        "terminals": 5
+      },
+      "tree_hash": "sha256:241aecdc41065a984e455590bde153f9284d90e8107d122269b4f823e94c80dd"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 19968,
+        "span_peak_bytes": 0,
+        "storage_bytes": 17680,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 3036928
+      },
+      "estimated_host_peak_bytes": 6611876,
+      "estimated_scratch_bytes": 19968,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 17680,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 3036928,
+      "exact_slots": 832,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 17680,
+      "precision": "f64",
+      "process_peak_rss_bytes": 8454144,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1842268,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 16960,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 320,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 17680
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 19968,
+        "span_peak_bytes": 15360,
+        "storage_bytes": 10104,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 3036928
+      },
+      "estimated_host_peak_bytes": 6619660,
+      "estimated_scratch_bytes": 19968,
+      "estimated_span_peak_bytes": 15360,
+      "estimated_storage_bytes": 10104,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 3036928,
+      "exact_slots": 832,
+      "guard_refused": true,
+      "measured_staging_bytes": 13492,
+      "measured_storage_bytes": 23416,
+      "precision": "f32",
+      "process_peak_rss_bytes": 8486912,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1867252,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 496,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 8788,
+          "staging_bytes": 13492
+        },
+        "metadata_within_retained_bytes": 340,
+        "storage_allowance_headroom_bytes": 2048,
+        "storage_and_span_allowance_bytes": 25464
+      },
+      "storage_allowance_headroom_bytes": 2048,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 19968,
+        "span_peak_bytes": 15360,
+        "storage_bytes": 6120,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 3036928
+      },
+      "estimated_host_peak_bytes": 6615676,
+      "estimated_scratch_bytes": 19968,
+      "estimated_span_peak_bytes": 15360,
+      "estimated_storage_bytes": 6120,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 3036928,
+      "exact_slots": 832,
+      "guard_refused": true,
+      "measured_staging_bytes": 13492,
+      "measured_storage_bytes": 19432,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 8421376,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1805700,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 528,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 4772,
+          "staging_bytes": 13492
+        },
+        "metadata_within_retained_bytes": 420,
+        "storage_allowance_headroom_bytes": 2048,
+        "storage_and_span_allowance_bytes": 21480
+      },
+      "storage_allowance_headroom_bytes": 2048,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 32,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 19968,
+        "span_peak_bytes": 15360,
+        "storage_bytes": 31080,
+        "terminal_bytes": 3537300,
+        "thread_scratch_bytes": 3036928
+      },
+      "estimated_host_peak_bytes": 6640636,
+      "estimated_scratch_bytes": 19968,
+      "estimated_span_peak_bytes": 15360,
+      "estimated_storage_bytes": 31080,
+      "estimated_terminal_bytes": 3537300,
+      "estimated_thread_bytes": 3036928,
+      "exact_slots": 832,
+      "guard_refused": true,
+      "measured_staging_bytes": 13492,
+      "measured_storage_bytes": 34440,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 8470528,
+      "range_hashes": [
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738",
+        "sha256:2fb3cb3966c1093eaa86182ccd33691b970f12eaf1bc0d05c38295e14ae9a738"
+      ],
+      "rss_minus_host_estimate_bytes": 1829892,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 944,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 19364,
+          "staging_bytes": 13492
+        },
+        "metadata_within_retained_bytes": 1700,
+        "storage_allowance_headroom_bytes": 12000,
+        "storage_and_span_allowance_bytes": 46440
+      },
+      "storage_allowance_headroom_bytes": 12000,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 24576,
+        "span_peak_bytes": 0,
+        "storage_bytes": 66832,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 5620480
+      },
+      "estimated_host_peak_bytes": 9268772,
+      "estimated_scratch_bytes": 24576,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 66832,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 5620480,
+      "exact_slots": 3328,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 66832,
+      "precision": "f64",
+      "process_peak_rss_bytes": 9764864,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 496092,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 66112,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 320,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 66832
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 24576,
+        "span_peak_bytes": 61440,
+        "storage_bytes": 34680,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 5620480
+      },
+      "estimated_host_peak_bytes": 9298060,
+      "estimated_scratch_bytes": 24576,
+      "estimated_span_peak_bytes": 61440,
+      "estimated_storage_bytes": 34680,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 5620480,
+      "exact_slots": 3328,
+      "guard_refused": true,
+      "measured_staging_bytes": 53428,
+      "measured_storage_bytes": 87928,
+      "precision": "f32",
+      "process_peak_rss_bytes": 9764864,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 466804,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 496,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 33364,
+          "staging_bytes": 53428
+        },
+        "metadata_within_retained_bytes": 340,
+        "storage_allowance_headroom_bytes": 8192,
+        "storage_and_span_allowance_bytes": 96120
+      },
+      "storage_allowance_headroom_bytes": 8192,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 24576,
+        "span_peak_bytes": 61440,
+        "storage_bytes": 18408,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 5620480
+      },
+      "estimated_host_peak_bytes": 9281788,
+      "estimated_scratch_bytes": 24576,
+      "estimated_span_peak_bytes": 61440,
+      "estimated_storage_bytes": 18408,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 5620480,
+      "exact_slots": 3328,
+      "guard_refused": true,
+      "measured_staging_bytes": 53428,
+      "measured_storage_bytes": 71656,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 9682944,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 401156,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 528,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 17060,
+          "staging_bytes": 53428
+        },
+        "metadata_within_retained_bytes": 420,
+        "storage_allowance_headroom_bytes": 8192,
+        "storage_and_span_allowance_bytes": 79848
+      },
+      "storage_allowance_headroom_bytes": 8192,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 128,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 24576,
+        "span_peak_bytes": 61440,
+        "storage_bytes": 112488,
+        "terminal_bytes": 3556884,
+        "thread_scratch_bytes": 5620480
+      },
+      "estimated_host_peak_bytes": 9375868,
+      "estimated_scratch_bytes": 24576,
+      "estimated_span_peak_bytes": 61440,
+      "estimated_storage_bytes": 112488,
+      "estimated_terminal_bytes": 3556884,
+      "estimated_thread_bytes": 5620480,
+      "exact_slots": 3328,
+      "guard_refused": true,
+      "measured_staging_bytes": 53428,
+      "measured_storage_bytes": 126600,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 9715712,
+      "range_hashes": [
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124",
+        "sha256:77f91dd4949595829aa08ba9f781e3628ee300c0f288aca3724d421f2bb9c124"
+      ],
+      "rss_minus_host_estimate_bytes": 339844,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 944,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 71588,
+          "staging_bytes": 53428
+        },
+        "metadata_within_retained_bytes": 1700,
+        "storage_allowance_headroom_bytes": 47328,
+        "storage_and_span_allowance_bytes": 173928
+      },
+      "storage_allowance_headroom_bytes": 47328,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 30720,
+        "span_peak_bytes": 0,
+        "storage_bytes": 132368,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 9065216
+      },
+      "estimated_host_peak_bytes": 12811300,
+      "estimated_scratch_bytes": 30720,
+      "estimated_span_peak_bytes": 0,
+      "estimated_storage_bytes": 132368,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 9065216,
+      "exact_slots": 6656,
+      "guard_refused": true,
+      "measured_staging_bytes": 0,
+      "measured_storage_bytes": 132368,
+      "precision": "f64",
+      "process_peak_rss_bytes": 10502144,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -2309156,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 80,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 131648,
+          "staging_bytes": 0
+        },
+        "metadata_within_retained_bytes": 320,
+        "storage_allowance_headroom_bytes": 0,
+        "storage_and_span_allowance_bytes": 132368
+      },
+      "storage_allowance_headroom_bytes": 0,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 30720,
+        "span_peak_bytes": 122880,
+        "storage_bytes": 67448,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 9065216
+      },
+      "estimated_host_peak_bytes": 12869260,
+      "estimated_scratch_bytes": 30720,
+      "estimated_span_peak_bytes": 122880,
+      "estimated_storage_bytes": 67448,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 9065216,
+      "exact_slots": 6656,
+      "guard_refused": true,
+      "measured_staging_bytes": 106676,
+      "measured_storage_bytes": 173944,
+      "precision": "f32",
+      "process_peak_rss_bytes": 10518528,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -2350732,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 496,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 66132,
+          "staging_bytes": 106676
+        },
+        "metadata_within_retained_bytes": 340,
+        "storage_allowance_headroom_bytes": 16384,
+        "storage_and_span_allowance_bytes": 190328
+      },
+      "storage_allowance_headroom_bytes": 16384,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 30720,
+        "span_peak_bytes": 122880,
+        "storage_bytes": 34792,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 9065216
+      },
+      "estimated_host_peak_bytes": 12836604,
+      "estimated_scratch_bytes": 30720,
+      "estimated_span_peak_bytes": 122880,
+      "estimated_storage_bytes": 34792,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 9065216,
+      "exact_slots": 6656,
+      "guard_refused": true,
+      "measured_staging_bytes": 106676,
+      "measured_storage_bytes": 141288,
+      "precision": "fixed16",
+      "process_peak_rss_bytes": 10452992,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -2383612,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 528,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 33444,
+          "staging_bytes": 106676
+        },
+        "metadata_within_retained_bytes": 420,
+        "storage_allowance_headroom_bytes": 16384,
+        "storage_and_span_allowance_bytes": 157672
+      },
+      "storage_allowance_headroom_bytes": 16384,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    },
+    {
+      "budget_boundary_verified": true,
+      "combos_per_seat": 256,
+      "estimated_host_components": {
+        "profile_bytes": 0,
+        "scratch_bytes": 30720,
+        "span_peak_bytes": 122880,
+        "storage_bytes": 221032,
+        "terminal_bytes": 3582996,
+        "thread_scratch_bytes": 9065216
+      },
+      "estimated_host_peak_bytes": 13022844,
+      "estimated_scratch_bytes": 30720,
+      "estimated_span_peak_bytes": 122880,
+      "estimated_storage_bytes": 221032,
+      "estimated_terminal_bytes": 3582996,
+      "estimated_thread_bytes": 9065216,
+      "exact_slots": 6656,
+      "guard_refused": true,
+      "measured_staging_bytes": 106676,
+      "measured_storage_bytes": 249480,
+      "precision": "adaptive",
+      "process_peak_rss_bytes": 10551296,
+      "range_hashes": [
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863",
+        "sha256:bb93bd19ca2b03c62b896c59fdb4cfb195d26889599d580a719d4705435d6863"
+      ],
+      "rss_minus_host_estimate_bytes": -2471548,
+      "storage_accounting": {
+        "measured_components": {
+          "allocator_overhead_bytes": 944,
+          "other_storage_bytes": 640,
+          "retained_strategy_bytes": 141220,
+          "staging_bytes": 106676
+        },
+        "metadata_within_retained_bytes": 1700,
+        "storage_allowance_headroom_bytes": 94432,
+        "storage_and_span_allowance_bytes": 343912
+      },
+      "storage_allowance_headroom_bytes": 94432,
+      "tree": "multi_size_raise",
+      "tree_counts": {
+        "actions": 26,
+        "decisions": 10,
+        "nodes": 27,
+        "terminals": 17
+      },
+      "tree_hash": "sha256:7ec2c2b4263d9cbd2b33b23ad71b69fa415fb89de987bce91aa4c2ac158a9572"
+    }
+  ],
+  "schema": "river-runtime-memory/v2",
+  "scope": "one iteration; synthetic PLO4 river; one OpenMP thread; process RSS is not a solver bound",
+  "source_revision": "a3f2d022c4f1c80b468f7f3171e666db8c33debb",
+  "trees": {
+    "half_pot": {
+      "bets": "0.5",
+      "raises": "none"
+    },
+    "multi_size_raise": {
+      "bets": "0.5,1",
+      "raises": "0.5"
+    }
+  }
+}

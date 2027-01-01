@@ -29,7 +29,10 @@ hash-map sizing and conservative adaptive promotion storage. The estimate is
 not a certified upper bound. The additional
 thread scratch, locked strategy, terminal and device allocations are supplied
 by the caller in bytes. Use `UINT64_MAX` for an unknown allocation. Checkpoint
-disk bytes are reported separately and are not charged to RAM. An absent
+disk bytes are reported separately and are not charged to RAM. Set
+`checkpoint_budget_bytes` to limit the declared checkpoint size. Zero means
+unlimited. The estimate hash includes this budget under the v2 identity.
+An absent
 requested device or sampled traversal produces an indeterminate verdict.
 
 For unified memory, set `unified_memory` and provide the portion of the host
@@ -46,6 +49,7 @@ allocations unless supplied. It accepts repeated bet and raise fractions.
 ```sh
 pe-river-preflight --model nlhe --combos 100 --bet 0.5 --bet 1
 pe-river-preflight --model plo4 --host-bytes 1048576 --locked-bytes 4096
+pe-river-preflight --checkpoint-bytes 8192 --checkpoint-budget-bytes 4096
 ```
 
 The CLI can also model asymmetric ranges, precision and a declared device
@@ -62,7 +66,9 @@ pe-river-preflight --model nlhe --seat0-combos 100 --seat1-combos 80 \
 probe or allocation. The `budgeted_host_bytes` field includes device
 allocations when unified memory is selected, less the declared shared portion.
 For separate memory, `--device-bytes` sets the device budget independently.
-The byte options accept `18446744073709551615` for an unknown allocation.
+Allocation options accept `18446744073709551615` for an unknown allocation.
+The checkpoint budget is a separate declared disk limit. The dry run does
+not inspect free disk space or write a checkpoint.
 Use `--traversal sampled` to obtain an indeterminate verdict for unknown
 sampled-tree growth. Mixed precision likewise remains indeterminate.
 The JSON records the requested axes and both range widths.

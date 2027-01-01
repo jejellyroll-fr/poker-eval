@@ -1,0 +1,579 @@
+tree_streets=FLOP=4 TURN=4 RIVER=4
+warning=unbounded_state_space streets=3 abstraction=none  A multi-street tree with an exact board key adds infosets for as long as it runs and can only end on the memory budget.  --board-abstraction large bounds it (~77k infosets on this tree, reached by 500k iterations); detailed keeps ranks and bounds it far higher.
+solver created
+progress iteration=1 total=200 fraction=0.0050 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=16 total=200 fraction=0.0800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=32 total=200 fraction=0.1600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=48 total=200 fraction=0.2400 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=64 total=200 fraction=0.3200 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=80 total=200 fraction=0.4000 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=96 total=200 fraction=0.4800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=112 total=200 fraction=0.5600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=128 total=200 fraction=0.6400 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=144 total=200 fraction=0.7200 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=160 total=200 fraction=0.8000 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=176 total=200 fraction=0.8800 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=192 total=200 fraction=0.9600 exploitability_mbb=0.000000 target_mbb=0.000000 br_mode=unmeasured
+progress iteration=200 total=200 fraction=1.0000 exploitability_mbb=796.875000 target_mbb=0.000000 br_mode=sampled
+br_sampling estimator=confidence-guided terminal_evaluations=59432
+br_decisions decisions=512 samples=58920 avg_samples=115.078 early_stop_pct=19.92 separated=102 tolerance_stops=0 max_budget_hits=410 single_action=0 eliminated=102 mean_gap=1.31726 mean_gap_half_width=2.14073 mean_selection_value=2.45762 histogram=42,10,6,12,442,0,0,0
+solve_loop_end cause=max_iterations iteration=201 memory_mb=1.885414 storage_mb=0.172562 adapter_mb=1.712852
+street_stats street=preflop policy=standard visits=0 updates=0 chance_samples=0 unique_infosets=0 uniform_rows=0
+street_stats street=flop policy=standard visits=625 updates=542 chance_samples=200 unique_infosets=8 uniform_rows=0
+street_stats street=turn policy=standard visits=230 updates=192 chance_samples=294 unique_infosets=141 uniform_rows=132
+street_stats street=river policy=standard visits=110 updates=90 chance_samples=324 unique_infosets=108 uniform_rows=108
+sampling_totals policy=standard terminal_evaluations=612
+checkpoint_saved=1 path=/private/tmp/poker-studio-fixtures/plo4-flop-multistreet.json.ckpt iteration=200
+preflop_solver=lane-b algorithm=external-mccfr traversal=full-scalar regret=vanilla policy=regret-matching backend=cpu_ref backend_validated=1 cpu_threads=1 precision=f64 simd_detected=NEON simd_cfr=not-integrated dcfr_alpha=1.5 dcfr_beta=0 dcfr_gamma=2 lambda=1 game=plo4 players=2 postflop=0 tree=/private/tmp/poker-studio-fixtures/plo4-flop-multistreet.json street=flop board=Ks9d6d board_abstraction=none
+sampling_policy=standard street_replicates=0,0,0,0
+iterations=200 complete=1 infosets=3651
+solver_phase=complete stop_reason=max_iterations report=starting
+stop_detail cause=max_iterations interrupted=0 iteration=200 held_mb=1.9 budget_mb=11468.8 descriptions_mb=1.7 descriptions_capped=0
+guarantee=empirical exploitability_raw=0.796875 exploitability_mbb=796.875000 br_samples=256 br_mode=sampled nash_conv_raw=0.796875 nash_conv_mbb=796.875000 max_br_gap_mbb=445.312500 mean_br_gap_mbb=398.437500 unit=chips/game measurement_iteration=200 sample_count=1024 metrics_available=1 br_estimator=confidence-guided
+memory infosets=257 storage_bytes=180944 adapter_bytes=1796056 bytes_per_infoset=704.1 bytes_per_strategy_slot=352.03 memory_policy=full retained_bytes=180224 recomputable_bytes=0 recompute_calls=0 bytes_saved_vs_full=0
+report_phase=starting rows=257 infosets=3651
+STRATEGY REPORT variant=plo4 rows=257/3651 ev=frozen-policy-conditional samples=8
+DECISION STEPS (tree branches)
+tree_step node=0 id=n0 actor=P1 branches=CALL/CHECK->1|RAISE 2.00->5
+tree_step node=1 id=n1 actor=P2 branches=CALL/CHECK->8|RAISE 2.00->2
+tree_step node=2 id=n4 actor=P1 branches=FOLD->3|CALL/CHECK->4
+tree_step node=5 id=n2 actor=P2 branches=FOLD->6|CALL/CHECK->7
+tree_step node=8 id=n3 actor=P1 branches=CALL/CHECK->9|RAISE 2.00->13
+tree_step node=9 id=n10 actor=P2 branches=CALL/CHECK->16|RAISE 2.00->10
+tree_step node=10 id=n12 actor=P1 branches=FOLD->11|CALL/CHECK->12
+tree_step node=13 id=n15 actor=P2 branches=FOLD->14|CALL/CHECK->15
+tree_step node=16 id=n11 actor=P1 branches=CALL/CHECK->17|RAISE 2.00->22
+tree_step node=17 id=n18 actor=P2 branches=CALL/CHECK->18|RAISE 2.00->19
+tree_step node=19 id=n20 actor=P1 branches=FOLD->20|CALL/CHECK->21
+tree_step node=22 id=n23 actor=P2 branches=FOLD->23|CALL/CHECK->24
+OBSERVED DECISIONS
+step node=0 actor=P1 hand=8c8hJsQs pot=4.00 to_call=0.00 actions=check|bet
+step node=1 actor=P2 hand=TdQdAdAs pot=4.00 to_call=0.00 actions=check|bet
+step node=8 actor=P1 hand=8c8hJsQs pot=4.00 to_call=0.00 actions=check|bet
+step node=9 actor=P2 hand=TdQdAdAs pot=4.00 to_call=0.00 actions=check|bet
+step node=16 actor=P1 hand=8c8hJsQs pot=4.00 to_call=0.00 actions=check|bet
+step node=17 actor=P2 hand=TdQdAdAs pot=4.00 to_call=0.00 actions=check|bet
+step node=22 actor=P2 hand=TdQdAdAs pot=6.00 to_call=2.00 actions=fold|call
+step node=13 actor=P2 hand=TdQdAdAs pot=6.00 to_call=2.00 actions=fold|call
+step node=5 actor=P2 hand=TdQdAdAs pot=6.00 to_call=2.00 actions=fold|call
+step node=19 actor=P1 hand=8c8hJsQs pot=6.00 to_call=2.00 actions=fold|call
+step node=10 actor=P1 hand=9cKc9hKh pot=6.00 to_call=2.00 actions=fold|call
+step node=2 actor=P1 hand=9cKc9hKh pot=6.00 to_call=2.00 actions=fold|call
+HAND TABLE
+hand	node	actor	frequencies	EV by action
+8c8hJsQs	0	P1	check=64.5%,bet=35.5%	check=pending,bet=pending	6d9dKs
+ev_update	8c8hJsQs	0	P1	check=-1.000+/-0.756[n=8],bet=-1.000+/-1.000[n=8]
+TdQdAdAs	1	P2	check=10.4%,bet=89.6%	check=pending,bet=pending	6d9dKs
+ev_update	TdQdAdAs	1	P2	check=2.750+/-1.065[n=8],bet=3.250+/-1.191[n=8]
+TdQdAdAs	13	P2	fold=28.8%,call=71.2%	fold=pending,call=pending	6d9dKhKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+TdQdAdAs	5	P2	fold=2.2%,call=97.8%	fold=pending,call=pending	6d9dKs
+ev_update	TdQdAdAs	5	P2	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+9cKc9hKh	0	P1	check=35.8%,bet=64.2%	check=pending,bet=pending	6d9dKs
+ev_update	9cKc9hKh	0	P1	check=2.750+/-1.411[n=8],bet=3.000+/-1.464[n=8]
+TcQcJdAh	1	P2	check=46.2%,bet=53.8%	check=pending,bet=pending	6d9dKs
+ev_update	TcQcJdAh	1	P2	check=4.000+/-0.756[n=8],bet=1.500+/-1.118[n=8]
+8c8hJsQs	8	P1	check=0.0%,bet=100.0%	check=pending,bet=pending	5d6d9dKs
+ev_update	8c8hJsQs	8	P1	check=3.500+/-1.052[n=8],bet=4.000+/-0.926[n=8]
+TcQcJdAh	5	P2	fold=65.3%,call=34.7%	fold=pending,call=pending	6d9dKs
+ev_update	TcQcJdAh	5	P2	fold=0.000+/-0.000[n=8],call=1.000+/-1.464[n=8]
+9cKc9hKh	2	P1	fold=0.0%,call=100.0%	fold=pending,call=pending	6d9dKs
+ev_update	9cKc9hKh	2	P1	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+8c8hJsQs	2	P1	fold=56.1%,call=43.9%	fold=pending,call=pending	6d9dKs
+ev_update	8c8hJsQs	2	P1	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+9cKc9hKh	8	P1	check=17.2%,bet=82.8%	check=pending,bet=pending	6d9d2sKs
+ev_update	9cKc9hKh	8	P1	check=3.250+/-0.996[n=8],bet=2.750+/-1.065[n=8]
+8c8hJsQs	8	P1	check=14.5%,bet=85.5%	check=pending,bet=pending	6d9dJhKs
+ev_update	8c8hJsQs	8	P1	check=2.250+/-0.881[n=8],bet=3.250+/-0.750[n=8]
+TcQcJdAh	13	P2	fold=68.9%,call=31.1%	fold=pending,call=pending	6d9d2sKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=13.2%,bet=86.8%	check=pending,bet=pending	6d9d7hKs
+ev_update	8c8hJsQs	8	P1	check=2.750+/-1.130[n=8],bet=4.000+/-0.926[n=8]
+TcQcJdAh	13	P2	fold=20.2%,call=79.8%	fold=pending,call=pending	Jc6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=49.3%,bet=50.7%	check=pending,bet=pending	2c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=1.000+/-0.926[n=8],bet=2.750+/-1.065[n=8]
+TcQcJdAh	13	P2	fold=12.7%,call=87.3%	fold=pending,call=pending	6d9d9hKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKhKs
+ev_update	8c8hJsQs	8	P1	check=-0.500+/-0.327[n=8],bet=-2.000+/-0.000[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKhKs
+ev_update	TdQdAdAs	9	P2	check=2.250+/-1.098[n=8],bet=5.000+/-0.378[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKh3sKs
+ev_update	8c8hJsQs	16	P1	check=-0.500+/-0.327[n=8],bet=-0.500+/-0.982[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKh3sKs
+ev_update	TdQdAdAs	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKh3sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	5d6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.750+/-0.996[n=8],bet=1.000+/-1.134[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	5d6d8d9dKs
+ev_update	8c8hJsQs	16	P1	check=2.250+/-0.881[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	5d6d8d9dKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=-0.500+/-0.982[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	5d6d8d9dKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	5d6d8d9dKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	5d6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	4c6d9dKs
+ev_update	9cKc9hKh	8	P1	check=3.250+/-0.996[n=8],bet=3.500+/-0.824[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	4c6d9dKs
+ev_update	TdQdAdAs	9	P2	check=0.000+/-0.655[n=8],bet=4.250+/-0.250[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	4c6d9dKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=1.000+/-1.464[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	4c6d9dKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=0.000+/-1.309[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	Kc6d9dKdKs
+ev_update	8c8hJsQs	16	P1	check=-0.500+/-0.327[n=8],bet=1.750+/-1.098[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	Kc6d9dKdKs
+ev_update	TdQdAdAs	17	P2	check=4.000+/-0.000[n=8],bet=4.500+/-0.327[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	Kc6d9dKdKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKdKs
+ev_update	8c8hJsQs	8	P1	check=3.750+/-1.098[n=8],bet=3.500+/-0.906[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKdKs
+ev_update	TcQcJdAh	9	P2	check=1.000+/-0.926[n=8],bet=0.250+/-1.161[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKd9hKs
+ev_update	8c8hJsQs	16	P1	check=4.000+/-0.926[n=8],bet=4.500+/-0.327[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKd9hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKd9hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKdKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.000+/-1.309[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9dKs
+ev_update	9cKc9hKh	8	P1	check=3.000+/-0.926[n=8],bet=4.750+/-0.366[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9dKs
+ev_update	TdQdAdAs	9	P2	check=1.250+/-1.250[n=8],bet=2.000+/-1.195[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9d3sKs
+ev_update	9cKc9hKh	16	P1	check=2.750+/-0.840[n=8],bet=5.000+/-0.378[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9d3sKs
+ev_update	TdQdAdAs	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9d3sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9dKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=0.000+/-1.309[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5sKs
+ev_update	9cKc9hKh	8	P1	check=2.000+/-1.195[n=8],bet=3.000+/-1.134[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5sKs
+ev_update	TcQcJdAh	9	P2	check=2.250+/-1.436[n=8],bet=-0.500+/-0.982[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6c6d9d5sKs
+ev_update	9cKc9hKh	16	P1	check=4.750+/-0.366[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6c6d9d5sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6c6d9d5sKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5sKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=2.000+/-1.512[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2sKs
+ev_update	TdQdAdAs	9	P2	check=1.250+/-0.840[n=8],bet=2.500+/-0.982[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2sKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2sKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dAdKs
+ev_update	9cKc9hKh	8	P1	check=1.000+/-0.926[n=8],bet=3.000+/-1.134[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dAdKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=1.000+/-1.464[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dJhKs
+ev_update	TcQcJdAh	9	P2	check=3.750+/-0.881[n=8],bet=5.250+/-0.366[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dJhKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dJhKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9dKs
+ev_update	9cKc9hKh	8	P1	check=1.500+/-1.180[n=8],bet=3.750+/-0.881[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9dKs
+ev_update	TdQdAdAs	9	P2	check=0.750+/-1.191[n=8],bet=2.500+/-0.982[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c2d6d9dKs
+ev_update	9cKc9hKh	16	P1	check=4.000+/-0.655[n=8],bet=5.750+/-0.250[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2c2d6d9dKs
+ev_update	TdQdAdAs	17	P2	check=0.000+/-0.000[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2c2d6d9dKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9dKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=3.000+/-1.464[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d7sKs
+ev_update	8c8hJsQs	8	P1	check=2.000+/-1.069[n=8],bet=3.750+/-0.881[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d7sKs
+ev_update	TcQcJdAh	9	P2	check=-0.250+/-0.959[n=8],bet=2.750+/-1.065[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2h7sKs
+ev_update	8c8hJsQs	16	P1	check=3.250+/-0.750[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2h7sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2h7sKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d7sKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6sKs
+ev_update	8c8hJsQs	8	P1	check=3.500+/-1.052[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d6sKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.500+/-1.296[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9dKs
+ev_update	9cKc9hKh	8	P1	check=0.500+/-1.052[n=8],bet=1.000+/-1.134[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	4d6d9dKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d3sKs
+ev_update	8c8hJsQs	8	P1	check=2.000+/-1.195[n=8],bet=-1.250+/-0.750[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d3sKs
+ev_update	TdQdAdAs	9	P2	check=3.250+/-1.191[n=8],bet=4.500+/-0.327[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9d3sKs
+ev_update	8c8hJsQs	16	P1	check=-0.500+/-0.327[n=8],bet=0.250+/-1.098[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	9c6d9d3sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d3sKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=1.000+/-1.464[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2sKs
+ev_update	TcQcJdAh	9	P2	check=0.000+/-0.655[n=8],bet=3.500+/-0.824[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6h2sKs
+ev_update	9cKc9hKh	16	P1	check=4.250+/-0.250[n=8],bet=4.750+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6h2sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d6h2sKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5hKs
+ev_update	9cKc9hKh	8	P1	check=2.250+/-1.098[n=8],bet=4.500+/-0.982[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5hKs
+ev_update	TdQdAdAs	9	P2	check=0.500+/-0.824[n=8],bet=4.250+/-0.959[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	8c6d9d5hKs
+ev_update	9cKc9hKh	16	P1	check=3.750+/-0.590[n=8],bet=4.500+/-0.327[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	8c6d9d5hKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5hKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=3.000+/-1.464[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6c6d9dKs
+ev_update	9cKc9hKh	8	P1	check=4.500+/-0.982[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=-0.750+/-0.366[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6c7c6d9dKs
+ev_update	9cKc9hKh	16	P1	check=4.500+/-0.327[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6c7c6d9dKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6c7c6d9dKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6c6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dThKs
+ev_update	9cKc9hKh	8	P1	check=3.000+/-0.926[n=8],bet=3.250+/-1.191[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dThKs
+ev_update	TdQdAdAs	9	P2	check=1.000+/-1.134[n=8],bet=1.000+/-1.134[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2d6d9dThKs
+ev_update	9cKc9hKh	16	P1	check=-0.750+/-0.366[n=8],bet=-1.250+/-0.750[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2d6d9dThKs
+ev_update	TdQdAdAs	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2d6d9dThKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dThKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=3.000+/-1.464[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dQdKs
+ev_update	8c8hJsQs	8	P1	check=-0.500+/-0.732[n=8],bet=-0.500+/-0.982[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dQdKs
+ev_update	TcQcJdAh	9	P2	check=3.250+/-0.996[n=8],bet=5.250+/-0.366[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dQd9sKs
+ev_update	8c8hJsQs	16	P1	check=0.000+/-0.000[n=8],bet=-1.250+/-0.750[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dQd9sKs
+ev_update	TcQcJdAh	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dQd9sKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dQdKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6sKs
+ev_update	TcQcJdAh	9	P2	check=0.250+/-1.098[n=8],bet=3.500+/-0.824[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5s6sKs
+ev_update	8c8hJsQs	16	P1	check=3.750+/-0.881[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5s6sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.750+/-1.098[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5s6sKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5s6sKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKsAs
+ev_update	8c8hJsQs	8	P1	check=2.250+/-1.098[n=8],bet=0.250+/-1.098[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKsAs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d7hKs
+ev_update	TcQcJdAh	9	P2	check=1.250+/-1.065[n=8],bet=3.250+/-0.840[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9d7hKs
+ev_update	8c8hJsQs	16	P1	check=2.250+/-0.881[n=8],bet=5.500+/-0.327[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9d7hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.750+/-1.098[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	4d6d9d7hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d7hKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=1.000+/-1.464[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dAdKs
+ev_update	8c8hJsQs	8	P1	check=-1.000+/-0.378[n=8],bet=2.250+/-0.959[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dAdKs
+ev_update	TcQcJdAh	9	P2	check=2.750+/-0.921[n=8],bet=4.250+/-0.453[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9dAdKs
+ev_update	8c8hJsQs	16	P1	check=-0.750+/-0.366[n=8],bet=2.500+/-0.982[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9dAdKs
+ev_update	TcQcJdAh	17	P2	check=4.000+/-0.000[n=8],bet=4.750+/-0.366[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	4d6d9dAdKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dAdKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dTsKs
+ev_update	8c8hJsQs	8	P1	check=1.500+/-0.732[n=8],bet=2.750+/-0.750[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dTsKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.000+/-0.756[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9d7hKs
+ev_update	8c8hJsQs	16	P1	check=3.000+/-0.926[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9d7hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.750+/-1.098[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9d7hKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9d7hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d8hKs
+ev_update	9cKc9hKh	8	P1	check=4.250+/-0.959[n=8],bet=3.000+/-1.134[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d8hKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d8sKs
+ev_update	9cKc9hKh	8	P1	check=3.500+/-1.052[n=8],bet=4.000+/-0.926[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d8sKs
+ev_update	TdQdAdAs	9	P2	check=1.000+/-1.134[n=8],bet=2.500+/-1.350[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2d6d9d8sKs
+ev_update	9cKc9hKh	16	P1	check=-0.500+/-0.327[n=8],bet=-0.500+/-0.982[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2d6d9d8sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d8sKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	3c6d9dKs
+ev_update	9cKc9hKh	8	P1	check=3.500+/-1.052[n=8],bet=4.750+/-0.366[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	3c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.500+/-1.052[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	3c6d9dKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	3c6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.000+/-1.309[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d8d9d7hKs
+ev_update	8c8hJsQs	16	P1	check=-0.750+/-0.366[n=8],bet=3.250+/-0.750[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d8d9d7hKs
+ev_update	TcQcJdAh	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d8d9d7hKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d8d9d7hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dThKs
+ev_update	8c8hJsQs	8	P1	check=1.000+/-0.378[n=8],bet=3.250+/-0.366[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dThKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=2.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKdKs
+ev_update	9cKc9hKh	8	P1	check=4.750+/-0.750[n=8],bet=5.500+/-0.327[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKd4hKs
+ev_update	9cKc9hKh	16	P1	check=3.250+/-0.750[n=8],bet=4.250+/-0.250[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dKd4hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.750+/-1.098[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKd4hKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKd4hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dJsKs
+ev_update	9cKc9hKh	8	P1	check=1.250+/-1.065[n=8],bet=1.750+/-1.098[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dJsKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9dKs
+ev_update	8c8hJsQs	8	P1	check=2.500+/-0.906[n=8],bet=4.250+/-0.959[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=-1.250+/-0.366[n=8],bet=2.250+/-0.959[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9d8sKs
+ev_update	8c8hJsQs	16	P1	check=2.750+/-0.840[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9d8sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	9c6d9d8sKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	9c6d9d8sKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	9c6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=1.000+/-1.254[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2hKs
+ev_update	8c8hJsQs	8	P1	check=1.250+/-0.648[n=8],bet=4.000+/-1.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2hKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=1.000+/-1.254[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6c6d9dKs
+ev_update	8c8hJsQs	8	P1	check=-0.250+/-0.959[n=8],bet=1.000+/-1.134[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6c6d9dKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dKhKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.500+/-1.296[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	Kc6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=2.000+/-1.512[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dJhKs
+ev_update	9cKc9hKh	8	P1	check=1.000+/-0.926[n=8],bet=1.000+/-1.134[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d4hJhKs
+ev_update	9cKc9hKh	16	P1	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d4hJhKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dJhKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d2sKs
+ev_update	8c8hJsQs	8	P1	check=2.500+/-1.180[n=8],bet=2.250+/-1.278[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	9c6d9d2sKs
+ev_update	8c8hJsQs	16	P1	check=-0.500+/-0.327[n=8],bet=1.000+/-1.134[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	9c6d9d2sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2sKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=-0.000+/-1.309[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d3sKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=2.000+/-1.512[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dQdKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9d4sKs
+ev_update	9cKc9hKh	16	P1	check=3.500+/-0.824[n=8],bet=5.000+/-0.378[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9d4sKs
+ev_update	TdQdAdAs	17	P2	check=0.000+/-0.000[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9d4sKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9dKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9dQhKs
+ev_update	8c8hJsQs	16	P1	check=-0.250+/-0.250[n=8],bet=0.250+/-1.098[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9dQhKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	7c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.000+/-0.926[n=8],bet=3.000+/-0.845[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=1.500+/-1.180[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	7c6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=0.500+/-1.296[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5sKs
+ev_update	8c8hJsQs	8	P1	check=0.750+/-0.996[n=8],bet=0.500+/-1.239[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5sKs
+ev_update	TdQdAdAs	9	P2	check=0.750+/-0.750[n=8],bet=3.250+/-1.191[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5h5sKs
+ev_update	8c8hJsQs	16	P1	check=-1.000+/-0.378[n=8],bet=1.750+/-1.098[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5h5sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5sKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=2.000+/-1.512[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5hKs
+ev_update	8c8hJsQs	8	P1	check=0.500+/-0.824[n=8],bet=3.500+/-0.824[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5h6hKs
+ev_update	8c8hJsQs	16	P1	check=-0.250+/-0.250[n=8],bet=0.250+/-1.098[n=8]
+TdQdAdAs	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d5h6hKs
+ev_update	TdQdAdAs	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5h6hKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d5hKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=0.000+/-1.309[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9dKs
+ev_update	8c8hJsQs	8	P1	check=-1.000+/-0.378[n=8],bet=0.250+/-1.098[n=8]
+TdQdAdAs	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9dKs
+ev_update	TdQdAdAs	9	P2	check=4.000+/-0.926[n=8],bet=4.750+/-0.366[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	3d4d6d9dKs
+ev_update	8c8hJsQs	16	P1	check=-0.250+/-0.250[n=8],bet=0.250+/-1.098[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	3d4d6d9dKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	3d6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	5c6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.750+/-0.750[n=8],bet=1.750+/-1.098[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	5c6d9d4hKs
+ev_update	9cKc9hKh	16	P1	check=1.750+/-0.881[n=8],bet=5.250+/-0.366[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	5c6d9d4hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=1.000+/-1.134[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	5c6d9d4hKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9dKs
+ev_update	TcQcJdAh	9	P2	check=1.250+/-0.840[n=8],bet=2.250+/-0.959[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9d5hKs
+ev_update	8c8hJsQs	16	P1	check=1.250+/-0.840[n=8],bet=5.500+/-0.327[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9d5hKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=0.250+/-1.098[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	3d6d9d5hKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9d9sKs
+ev_update	9cKc9hKh	16	P1	check=3.500+/-0.824[n=8],bet=4.750+/-0.366[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9d9sKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d4hKs
+ev_update	8c8hJsQs	8	P1	check=3.750+/-1.098[n=8],bet=3.750+/-0.881[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d4hKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d9sKs
+ev_update	8c8hJsQs	8	P1	check=-0.750+/-0.366[n=8],bet=3.500+/-0.824[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d9sKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=4.000+/-1.309[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d7sKs
+ev_update	9cKc9hKh	8	P1	check=4.500+/-0.732[n=8],bet=1.250+/-1.250[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6h7sKs
+ev_update	9cKc9hKh	16	P1	check=3.750+/-0.881[n=8],bet=4.500+/-0.327[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d6h7sKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=0.250+/-1.098[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d6h7sKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+9cKc9hKh	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d7sKs
+ev_update	9cKc9hKh	10	P1	fold=0.000+/-0.000[n=8],call=2.000+/-1.512[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	Ac6d9dKs
+ev_update	8c8hJsQs	8	P1	check=-0.750+/-0.366[n=8],bet=0.250+/-1.098[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	Ac6d9dKs
+ev_update	TcQcJdAh	9	P2	check=4.750+/-0.750[n=8],bet=5.250+/-0.366[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	Ac2d6d9dKs
+ev_update	8c8hJsQs	16	P1	check=-0.250+/-0.250[n=8],bet=2.500+/-0.982[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	Ac2d6d9dKs
+ev_update	TcQcJdAh	17	P2	check=4.000+/-0.000[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	Ac2d6d9dKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	Ac6d9dKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9dJdKs
+ev_update	8c8hJsQs	8	P1	check=0.500+/-0.824[n=8],bet=0.250+/-1.098[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9dJdKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d2hKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=-1.000+/-1.000[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	3d6d9d5sKs
+ev_update	9cKc9hKh	16	P1	check=-0.250+/-0.250[n=8],bet=1.000+/-1.134[n=8]
+TdQdAdAs	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	3d6d9d5sKs
+ev_update	TdQdAdAs	22	P2	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d4sKs
+ev_update	8c8hJsQs	8	P1	check=1.750+/-0.881[n=8],bet=3.000+/-1.134[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d4sKs
+ev_update	TcQcJdAh	9	P2	check=0.250+/-0.959[n=8],bet=3.000+/-0.756[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d4sKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+TcQcJdAh	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d4sKs
+ev_update	TcQcJdAh	13	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	Kc6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.500+/-0.500[n=8],bet=0.750+/-1.065[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	Kc6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9dKs
+ev_update	8c8hJsQs	8	P1	check=3.000+/-1.000[n=8],bet=3.250+/-1.191[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	4d6d9dKs
+ev_update	TcQcJdAh	9	P2	check=0.000+/-0.000[n=8],bet=1.500+/-1.052[n=8]
+8c8hJsQs	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	4d6d9d7hKs
+ev_update	8c8hJsQs	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	4d6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=3.000+/-1.464[n=8]
+8c8hJsQs	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	Qc6d9dKs
+ev_update	8c8hJsQs	8	P1	check=2.250+/-0.881[n=8],bet=2.750+/-1.065[n=8]
+TdQdAdAs	13	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	Qc6d9dKs
+ev_update	TdQdAdAs	13	P2	fold=0.000+/-0.000[n=8],call=5.000+/-1.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	5d6d9dKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=3.500+/-1.296[n=8]
+9cKc9hKh	8	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	Ac6d9dKs
+ev_update	9cKc9hKh	8	P1	check=3.500+/-0.824[n=8],bet=4.000+/-0.926[n=8]
+9cKc9hKh	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2cAc6d9dKs
+ev_update	9cKc9hKh	16	P1	check=2.750+/-1.065[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	17	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	2cAc6d9dKs
+ev_update	TcQcJdAh	17	P2	check=0.000+/-0.000[n=8],bet=3.250+/-0.750[n=8]
+9cKc9hKh	19	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	2cAc6d9dKs
+ev_update	9cKc9hKh	19	P1	fold=0.000+/-0.000[n=8],call=6.000+/-0.000[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2cAc6d9dKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+TcQcJdAh	9	P2	check=50.0%,bet=50.0%	check=pending,bet=pending	6d9d4hKs
+ev_update	TcQcJdAh	9	P2	check=-0.250+/-0.701[n=8],bet=2.250+/-0.959[n=8]
+8c8hJsQs	16	P1	check=50.0%,bet=50.0%	check=pending,bet=pending	2c6d9d4hKs
+ev_update	8c8hJsQs	16	P1	check=4.500+/-0.327[n=8],bet=5.000+/-0.378[n=8]
+TcQcJdAh	22	P2	fold=50.0%,call=50.0%	fold=pending,call=pending	2c6d9d4hKs
+ev_update	TcQcJdAh	22	P2	fold=0.000+/-0.000[n=8],call=-2.000+/-0.000[n=8]
+8c8hJsQs	10	P1	fold=50.0%,call=50.0%	fold=pending,call=pending	6d9d4hKs
+ev_update	8c8hJsQs	10	P1	fold=0.000+/-0.000[n=8],call=3.000+/-1.254[n=8]
+report_phase=complete rows=257
+interactive=1 ready interrupted=0

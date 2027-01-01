@@ -1,0 +1,106 @@
+{
+  "abstraction": {
+    "description": "bounded declared game",
+    "kind": "none"
+  },
+  "action_tree": {
+    "artifact": "leduc.json",
+    "format": "fixture reference",
+    "sha256": "156f7684291bac8edb7b7f53fbe9eedae15008d618798f660f12516897c3dda1"
+  },
+  "game_id": "leduc_cars_v1",
+  "normalization": {
+    "range_weights": "raw",
+    "utility": "chips"
+  },
+  "oracle": {
+    "available": true,
+    "method": "OpenSpiel BR"
+  },
+  "payoff": {
+    "rake": 0,
+    "units": "chips",
+    "zero_sum": true
+  },
+  "players": [
+    {
+      "position": "P0",
+      "stack": 100
+    },
+    {
+      "position": "P1",
+      "stack": 100
+    }
+  ],
+  "precision": "f64",
+  "ranges": [
+    [
+      {
+        "hand": "0",
+        "weight": 1
+      },
+      {
+        "hand": "1",
+        "weight": 1
+      },
+      {
+        "hand": "2",
+        "weight": 1
+      },
+      {
+        "hand": "3",
+        "weight": 1
+      },
+      {
+        "hand": "4",
+        "weight": 1
+      },
+      {
+        "hand": "5",
+        "weight": 1
+      }
+    ],
+    [
+      {
+        "hand": "0",
+        "weight": 1
+      },
+      {
+        "hand": "1",
+        "weight": 1
+      },
+      {
+        "hand": "2",
+        "weight": 1
+      },
+      {
+        "hand": "3",
+        "weight": 1
+      },
+      {
+        "hand": "4",
+        "weight": 1
+      },
+      {
+        "hand": "5",
+        "weight": 1
+      }
+    ]
+  ],
+  "rules": {
+    "betting_structure": "OpenSpiel fixed-limit Leduc",
+    "board_cards": 1,
+    "deck": "six cards, three ranks and two suits",
+    "hole_cards": 1,
+    "variant": "Leduc poker"
+  },
+  "schema": "pe-benchmark-game/v1",
+  "state": {
+    "board": [],
+    "chance_model": "uniform without replacement",
+    "next_to_act": 0,
+    "pot": 2,
+    "street": "preflop"
+  },
+  "track": "A"
+}

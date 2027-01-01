@@ -76,6 +76,9 @@ typedef uint32_t pe_combo_count_t;
 #define PE_INFOSET_LOCKED     ((uint8_t)(1u << 0))
 #define PE_INFOSET_ABSTRACTED ((uint8_t)(1u << 1))
 #define PE_INFOSET_PRUNED     ((uint8_t)(1u << 2))
+/* A combo with -1 in every locked action remains free. Other columns must
+ * be complete distributions. Only vector traversal supports this flag. */
+#define PE_INFOSET_PARTIAL_LOCKED ((uint8_t)(1u << 3))
 
 /** Value arrays an infoset can carry. */
 typedef enum {

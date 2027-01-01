@@ -2,7 +2,7 @@ name: Release Build Check
 
 # Replays the release builds that the regular CI does not cover, without
 # publishing anything: on every pull request, and the wheels once a week on
-# `master`. The weekly run exists for `Wheel (macos-15-intel)`, which no other
+# `master`. The weekly run exists for `Wheel (macos-26-intel)`, which no other
 # workflow builds, so it skips the FreeBSD VM: a release-surface replay is not
 # worth an hour of emulation every week.
 #
@@ -19,7 +19,7 @@ on:
   # No branch filter: a stacked pull request targets another feature branch, so
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
-  # Weekly, on `master`. `Wheel (macos-15-intel)` exists only in this workflow,
+  # Weekly, on `master`. `Wheel (macos-26-intel)` exists only in this workflow,
   # and since the macOS Intel legs left required_status_checks a pull request
   # whose Intel job the pool starves can merge without building the wheel at
   # all. The schedule builds the wheels whether or not a pull request got a
@@ -83,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v5
 

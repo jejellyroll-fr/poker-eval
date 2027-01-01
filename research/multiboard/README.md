@@ -145,7 +145,7 @@ including side pots and refunds. Public histories and the acting seat's private
 type define information sets. Future cards are never exposed to the policy.
 The context is immutable after creation and reports its memory footprint.
 
-The port allows at most six seats, eight supplied deals, sixteen types per
+The port allows at most six seats, 256 supplied deals, sixteen types per
 seat, 4,096 elementary chance outcomes and 1,024 public tree nodes. It stops
 after the flop betting round and settles the supplied boards. The caller must
 validate card compatibility and public flop consistency before supplying deals.
@@ -184,7 +184,7 @@ order, ignoring card order, and checks that every deal shares the visible
 flops and exposed dead cards. Future board cards remain hidden in the
 information sets. The optional derived-deal output is written only on success
 and lets callers map policy type IDs back to their supplied deals. The
-constructor accepts up to eight deals and 4,096 weighted outcomes.
+constructor accepts up to 256 deals and 4,096 weighted outcomes.
 
 ## Multiway smoke
 
@@ -213,3 +213,109 @@ python3 research/multiboard/multiway_smoke.py research/multiboard/six-player-plo
 The six-player fixture reuses the showdown cards from `six-player-plo4-v1.json`.
 Both fixtures contain one supplied joint deal and report per-player deviations
 in that finite game. They do not measure a full six-player strategy space.
+## Shared-deck dealing order
+
+`pe_mb_joint_enumerate` visits ordered cards grouped by board. Use
+`pe_mb_joint_enumerate_scheduled` when the dealing order interleaves boards.
+For example, with two draws on board 0 and one on board 1, the schedule
+`{0, 1, 0}` deals to board 0, board 1, then board 0. Each board must appear
+exactly as often as its declared draw count. Invalid schedules are rejected
+before any callback or output-count write. A zero-draw schedule may be NULL.
+
+The schedule controls traversal order and placement within each board. Both
+APIs enumerate the same joint legal deals from the shared deck. Neither API
+exposes intermediate draws to a solver policy. A multi-street solver must
+model public observations and decision timing separately.
+
+## Scheduled deals in the bounded flop game
+
+`pe_mb_multi_create_scheduled` connects the scheduled enumerator to the
+native flop check/jam game for one fixed private deal. Supply the visible
+flops, dead cards, complete reduced deck and one board index per remaining
+draw. Turn and river order within a board can be combined because later
+streets are forced check-through in this game. The returned optional deal
+records retain the integer multiplicity of each distinct board assignment.
+The solver sees the corresponding weighted chance outcomes and never sees
+future cards in its information sets.
+
+Both the ordered-deal budget (at most 4,096) and the existing eight distinct
+deal limit apply. A two-board fixture with four remaining cards has 24
+ordered outcomes and six distinct assignments, each of weight four. A full
+52-card deck will generally exceed these bounds. The constructor rejects
+such requests without publishing partial outputs. It does not model betting
+or observations between the turn and river.
+
+The `test_multiboard_cards` test compares scheduled payoffs against an
+independent enumeration of those six assignments, checks grouped and
+interleaved schedules, and checks budget and invalid-schedule rejection.
+
+## Seeded joint sampling
+
+For decks too large to enumerate, `pe_mb_joint_sample_scheduled` samples
+uniformly from the remaining shared deck without replacement within a deal
+and with replacement between deals. The seed, deck order and schedule
+determine the stream. SplitMix64 and rejection of biased bounded integers
+make the stream reproducible across platforms. The visitor sees complete
+joint boards, including all blockers. Invalid inputs never invoke it.
+
+`pe_mb_multi_create_sampled` feeds the same draws into the bounded flop game.
+Identical terminal board assignments are combined using their observed
+frequencies. At most eight distinct assignments and 4,096 total samples
+are accepted. A full deck with eight samples is supported; larger samples
+usually exceed the distinct-deal limit and are rejected. The result is a
+finite empirical game, not a certificate for the full-deck game. Record the
+seed, sample count, deck and schedule with any reported result. Repeat with
+independent seeds to assess sampling sensitivity.
+
+For larger empirical games, use `pe_mb_multi_create_sampled_extended`.
+The caller supplies the capacity of the optional output arrays. Up to 256
+distinct assignments and 4,096 total weighted outcomes are supported.
+Exceeding capacity rejects the entire construction. The ranked and card
+constructors also accept up to 256 supplied deals. The game allocates
+per-deal cursor and terminal-value storage and includes it in
+`footprint_bytes`; memory grows with the number of distinct deals.
+The original sampled constructor retains its eight-entry output contract.
+
+The joint test checks deterministic replay, different seeds and all 24
+outcomes of a reduced-deck distribution. The card-game test checks full-deck
+sampling, legal cards, frequency weights and refusal above the deal limit.
+
+## Native sampled game reports
+
+Build `pe-multiboard-sample` and run the versioned single-deal smoke
+fixtures. The CLI keeps the private cards and visible flops from the fixture,
+then resamples turn and river cards from the full shared deck. The original
+fixture's turn and river cards are not held dead. The native policy chooses
+uniformly among legal flop actions. PLO4 uses pot-limit restrictions and
+NLHE uses no-limit restrictions. Later streets are forced check-through.
+
+```sh
+cmake --build build --target pe-multiboard-sample
+build/tools/pe-multiboard-sample \
+  --fixture research/multiboard/five-player-bomb-smoke-v1.json --samples 64 --seed 123
+build/tools/pe-multiboard-sample \
+  --fixture research/multiboard/six-player-plo4-smoke-v1.json --samples 64 --seed 123
+```
+
+The JSON report includes the sampled boards and weights, policy EV,
+per-seat exact best-response values and gains within the empirical game,
+memory and node counts. `--capacity` limits distinct deals and
+`--max-br-nodes` limits each exact traversal. The command fails without
+emitting a report if either budget is exceeded. These values do not certify
+the full-deck game. Repeat with independent seeds to assess sensitivity.
+
+With Python available, CTest includes `test_native_multiboard_sample_cli`.
+It compares small sampled reports to the independent rational smoke oracle,
+checks deterministic replay and checks invalid inputs and budget refusal.
+
+The recorded `sampled-study-v1.json` contains three 256-sample runs per
+fixture, including per-seat gap ranges and hashes of the sampled deals.
+Regenerate it on the current platform with
+
+```sh
+python3 research/multiboard/sample_study.py \
+  --binary build/tools/pe-multiboard-sample --samples 256 --seeds 123 456 789
+```
+
+Footprints can vary by platform. The ranges describe variation across the
+three empirical games and carry no full-deck confidence guarantee.

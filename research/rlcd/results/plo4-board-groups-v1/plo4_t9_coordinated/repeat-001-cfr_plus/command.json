@@ -1,0 +1,62 @@
+{
+  "command": [
+    "{python}",
+    "{repo_root}/research/rlcd/game_adapter.py",
+    "solve",
+    "--fixture",
+    "plo4_t9_coordinated",
+    "--algorithm",
+    "cfr_plus",
+    "--seconds",
+    "0.5",
+    "--game-manifest",
+    "{game_manifest}",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}"
+  ],
+  "conditions": {
+    "environment_sha256": "a367ed1519fb01ef5d26be5d5ba9886419648f83ef057cc2b8c70141edf6937c",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+    },
+    "precision": "f64",
+    "seed": 20261131,
+    "temperature": "warm",
+    "threads": 1
+  },
+  "game_manifest": "../../../../fixtures/plo4_t9_coordinated-game.json",
+  "run_id": "cars-plo4_t9_coordinated-1-cfr_plus",
+  "schema": "pe-benchmark-command/v1",
+  "solver": {
+    "algorithm": "cfr_plus",
+    "commit": "b1b49e758d724aebc165a77d566fa2cc95b0db97",
+    "name": "cfr_plus",
+    "parameters": {
+      "traversal_seconds": 0.5
+    },
+    "version": "cars-fixture-v1"
+  },
+  "solver_output": "solver-output.json",
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact": "strategy.json",
+  "timeout_seconds": 60,
+  "verifier_command": [
+    "{python}",
+    "{repo_root}/research/rlcd/game_adapter.py",
+    "verify",
+    "--game-manifest",
+    "{game_manifest}",
+    "--solver-output",
+    "{solver_output}",
+    "--strategy-artifact",
+    "{strategy_artifact}",
+    "--output",
+    "{verifier_output}"
+  ],
+  "verifier_output": "verification.json"
+}

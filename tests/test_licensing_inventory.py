@@ -429,6 +429,21 @@ class LicensingInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsafe archive path"):
                 make_sbom(artifact)
 
+    def test_artifact_sbom_rejects_ambiguous_normalized_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "fixture.zip"
+            for names in (("./lib/a", "lib//a"), ("lib\\a", "lib/a")):
+                with zipfile.ZipFile(artifact, "w") as archive:
+                    for name in names:
+                        archive.writestr(name, "content")
+                with self.subTest(names=names), self.assertRaisesRegex(ValueError, "duplicate"):
+                    make_sbom(artifact)
+            for name in ("C:\\outside", "//server/share", "a/../b"):
+                with zipfile.ZipFile(artifact, "w") as archive:
+                    archive.writestr(name, "content")
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unsafe archive path"):
+                    make_sbom(artifact)
+
     def test_artifact_sbom_rejects_missing_redistribution_notices(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "fixture.tar.gz"

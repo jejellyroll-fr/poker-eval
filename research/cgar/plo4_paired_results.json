@@ -1,0 +1,468 @@
+{
+  "schema": "cgar-plo4-paired/v1",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.15.3",
+  "repeats": 5,
+  "hands_per_seat": 6,
+  "rounds_per_candidate": 200,
+  "gate": "20% less time or traced memory at matched original target on both held-out boards",
+  "gate_passed": false,
+  "cases": [
+    {
+      "name": "k9_certified",
+      "held_out": false,
+      "target_chips": 0.63,
+      "shared_fixture_preprocessing_seconds": 0.0034324580046813935,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "seconds": 0.009692124993307516,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.20812249998562038,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.056822291982825845,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.4067517920047976,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.009514875011518598,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 30796,
+          "median_time_to_target": null
+        },
+        "random": {
+          "samples": [
+            {
+              "seconds": 1.2186092080082744,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.7288347909925506,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.8905985419987701,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.5287269999971613,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.53092279197881,
+              "time_to_target": null,
+              "best_gap_chips": 11.645637316908015,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 36422,
+          "median_time_to_target": null
+        },
+        "witness": {
+          "samples": [
+            {
+              "seconds": 0.4612732079986017,
+              "time_to_target": null,
+              "best_gap_chips": 7.056458685620991,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.46866920799948275,
+              "time_to_target": null,
+              "best_gap_chips": 7.056458685620991,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.8102766250085551,
+              "time_to_target": null,
+              "best_gap_chips": 7.056458685620991,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.6335155410051811,
+              "time_to_target": null,
+              "best_gap_chips": 7.056458685620991,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.43437425000593066,
+              "time_to_target": null,
+              "best_gap_chips": 7.056458685620991,
+              "bucket_count": 6
+            }
+          ],
+          "peak_traced_bytes": 42270,
+          "median_time_to_target": null
+        },
+        "uniform": {
+          "samples": [
+            {
+              "seconds": 0.3721571659843903,
+              "time_to_target": 0.3755568740016315,
+              "best_gap_chips": 0.58487267904169,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.00944091597921215,
+              "time_to_target": 0.012844040989875793,
+              "best_gap_chips": 0.58487267904169,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.681707459007157,
+              "time_to_target": 0.6851138329948299,
+              "best_gap_chips": 0.58487267904169,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.327049707993865,
+              "time_to_target": 0.33045791601762176,
+              "best_gap_chips": 0.58487267904169,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.21612924998044036,
+              "time_to_target": 0.2194992910081055,
+              "best_gap_chips": 0.58487267904169,
+              "bucket_count": 12
+            }
+          ],
+          "peak_traced_bytes": 34216,
+          "median_time_to_target": 0.33045791601762176
+        }
+      }
+    },
+    {
+      "name": "a7_dry",
+      "held_out": true,
+      "target_chips": 0.6,
+      "shared_fixture_preprocessing_seconds": 0.04365112501545809,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "seconds": 0.023328542010858655,
+              "time_to_target": 0.06696404202375561,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.055821374990046024,
+              "time_to_target": 0.09944550000363961,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.02244437500485219,
+              "time_to_target": 0.06607954201172106,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.11684316702303477,
+              "time_to_target": 0.16046704203472473,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.08652641699882224,
+              "time_to_target": 0.13015866701607592,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 30028,
+          "median_time_to_target": 0.09944550000363961
+        },
+        "random": {
+          "samples": [
+            {
+              "seconds": 0.3186372079944704,
+              "time_to_target": 0.23973241599742323,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.35383795900270343,
+              "time_to_target": 0.17625258403131738,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.2777933749894146,
+              "time_to_target": 0.08426600001985207,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.3552686670154799,
+              "time_to_target": 0.08467991702491418,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.20280483399983495,
+              "time_to_target": 0.14214245902257971,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 36058,
+          "median_time_to_target": 0.14214245902257971
+        },
+        "witness": {
+          "samples": [
+            {
+              "seconds": 0.18811108398949727,
+              "time_to_target": 0.1227282090112567,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.45804429199779406,
+              "time_to_target": 0.23904354200931266,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.4296146249980666,
+              "time_to_target": 0.20878562502912246,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.2314013330033049,
+              "time_to_target": 0.16156025003874674,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.26466829198761843,
+              "time_to_target": 0.08997500000987202,
+              "best_gap_chips": 0.40949224608927554,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 41590,
+          "median_time_to_target": 0.16156025003874674
+        },
+        "uniform": {
+          "samples": [
+            {
+              "seconds": 0.4253044579818379,
+              "time_to_target": 0.46892908299923874,
+              "best_gap_chips": 0.564066181165761,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.04703804201562889,
+              "time_to_target": 0.09067308402154595,
+              "best_gap_chips": 0.564066181165761,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.03762695798650384,
+              "time_to_target": 0.08124741702340543,
+              "best_gap_chips": 0.564066181165761,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.07000524998875335,
+              "time_to_target": 0.11363808400346898,
+              "best_gap_chips": 0.564066181165761,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.11842724998132326,
+              "time_to_target": 0.16204716698848642,
+              "best_gap_chips": 0.564066181165761,
+              "bucket_count": 12
+            }
+          ],
+          "peak_traced_bytes": 33876,
+          "median_time_to_target": 0.11363808400346898
+        }
+      }
+    },
+    {
+      "name": "qj_wet",
+      "held_out": true,
+      "target_chips": 0.72,
+      "shared_fixture_preprocessing_seconds": 0.0029433750023599714,
+      "modes": {
+        "fixed": {
+          "samples": [
+            {
+              "seconds": 0.005761958018410951,
+              "time_to_target": null,
+              "best_gap_chips": 15.128854325932275,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.047524499997962266,
+              "time_to_target": null,
+              "best_gap_chips": 15.128854325932275,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.17843795800581574,
+              "time_to_target": null,
+              "best_gap_chips": 15.128854325932275,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.0834092500153929,
+              "time_to_target": null,
+              "best_gap_chips": 15.128854325932275,
+              "bucket_count": 4
+            },
+            {
+              "seconds": 0.031913625018205494,
+              "time_to_target": null,
+              "best_gap_chips": 15.128854325932275,
+              "bucket_count": 4
+            }
+          ],
+          "peak_traced_bytes": 30652,
+          "median_time_to_target": null
+        },
+        "random": {
+          "samples": [
+            {
+              "seconds": 0.39136891698581167,
+              "time_to_target": null,
+              "best_gap_chips": 12.719521653536065,
+              "bucket_count": 5
+            },
+            {
+              "seconds": 0.2348352909903042,
+              "time_to_target": null,
+              "best_gap_chips": 12.719521653536065,
+              "bucket_count": 5
+            },
+            {
+              "seconds": 0.4499962499830872,
+              "time_to_target": null,
+              "best_gap_chips": 12.719521653536065,
+              "bucket_count": 5
+            },
+            {
+              "seconds": 0.23614354198798537,
+              "time_to_target": null,
+              "best_gap_chips": 12.719521653536065,
+              "bucket_count": 5
+            },
+            {
+              "seconds": 0.17757804100983776,
+              "time_to_target": null,
+              "best_gap_chips": 12.719521653536065,
+              "bucket_count": 5
+            }
+          ],
+          "peak_traced_bytes": 36310,
+          "median_time_to_target": null
+        },
+        "witness": {
+          "samples": [
+            {
+              "seconds": 0.3250957909913268,
+              "time_to_target": null,
+              "best_gap_chips": 7.187653814104689,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.0435331659973599,
+              "time_to_target": null,
+              "best_gap_chips": 7.187653814104689,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.7758524579985533,
+              "time_to_target": null,
+              "best_gap_chips": 7.187653814104689,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.28487254201900214,
+              "time_to_target": null,
+              "best_gap_chips": 7.187653814104689,
+              "bucket_count": 6
+            },
+            {
+              "seconds": 0.5812265419808682,
+              "time_to_target": null,
+              "best_gap_chips": 7.187653814104689,
+              "bucket_count": 6
+            }
+          ],
+          "peak_traced_bytes": 42530,
+          "median_time_to_target": null
+        },
+        "uniform": {
+          "samples": [
+            {
+              "seconds": 0.19358550000470132,
+              "time_to_target": null,
+              "best_gap_chips": 1.337363413191193,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.42524675000458956,
+              "time_to_target": null,
+              "best_gap_chips": 1.337363413191193,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.1743714589974843,
+              "time_to_target": null,
+              "best_gap_chips": 1.337363413191193,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.07190091599477455,
+              "time_to_target": null,
+              "best_gap_chips": 1.337363413191193,
+              "bucket_count": 12
+            },
+            {
+              "seconds": 0.009633957990445197,
+              "time_to_target": null,
+              "best_gap_chips": 1.337363413191193,
+              "bucket_count": 12
+            }
+          ],
+          "peak_traced_bytes": 33996,
+          "median_time_to_target": null
+        }
+      }
+    }
+  ]
+}

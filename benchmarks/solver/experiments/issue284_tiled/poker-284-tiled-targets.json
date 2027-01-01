@@ -1,0 +1,2783 @@
+{
+  "schema": "pe-plo-wide-tiled/v1",
+  "hardware": {
+    "machine": "arm64",
+    "cpu_model": "Apple M5",
+    "logical_cores": 10,
+    "physical_memory_bytes": 17179869184,
+    "workers_per_case": 1,
+    "blas_threads": 1
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.11.15",
+  "numpy": "1.26.4",
+  "rank_library_sha256": "e9303d03d889fe4c5b6f7e7bd47b23bc08fc11affecebc14c2320ef1f66944ab",
+  "fixture_sha256": "523733bb9beb601f0434215a4f11e88113f9d8c396e3d43db907396739f163be",
+  "memory_budget_bytes": 536870912,
+  "max_pair_visits_per_run": 30000000000,
+  "block_rows": 128,
+  "checkpoints": [
+    8,
+    32,
+    128,
+    512,
+    2048,
+    8192
+  ],
+  "repeats": 3,
+  "horizon": 1000,
+  "metric": "NashConv/2 in BB; target fraction of initial 10 BB pot",
+  "scope": "exact finite weighted game; tiled recomputation per matvec; RSS per worker",
+  "game": {
+    "pot_bb": 10,
+    "sunk_bb": 5,
+    "stack_behind_bb": 100,
+    "rake": 0,
+    "tree": "check/bet-pot, check/bet-pot, fold/call; no raises",
+    "prior": "product of seat weights conditioned on disjoint hands"
+  },
+  "cases": [
+    {
+      "hole_cards": 5,
+      "board": "Ks9d4c2hTs",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.003173500008415431,
+          "legal_pairs": 145171,
+          "unnormalized_mass": 298339.55102040817,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05237520899390802,
+                  "verification_seconds": 0.006111499998951331,
+                  "oop_ev_bb": -0.2413449833096991,
+                  "unilateral_gains_bb": [
+                    0.336847418349294,
+                    0.3316631059212828
+                  ],
+                  "exploitability_bb": 0.3342552621352884,
+                  "exploitability_mbb_per_game": 334.2552621352884
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2069112899771426,
+                  "verification_seconds": 0.012233790999744087,
+                  "oop_ev_bb": -0.25945972988525945,
+                  "unilateral_gains_bb": [
+                    0.2572435184417544,
+                    0.25407407463202225
+                  ],
+                  "exploitability_bb": 0.25565879653688833,
+                  "exploitability_mbb_per_game": 255.65879653688833
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8304216550022829,
+                  "verification_seconds": 0.018253665999509394,
+                  "oop_ev_bb": -0.2723263376588588,
+                  "unilateral_gains_bb": [
+                    0.09406584038979882,
+                    0.08824647182431872
+                  ],
+                  "exploitability_bb": 0.09115615610705877,
+                  "exploitability_mbb_per_game": 91.15615610705876
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.364782727207057,
+                  "verification_seconds": 0.02445858300779946,
+                  "oop_ev_bb": -0.2597711459416513,
+                  "unilateral_gains_bb": [
+                    0.020432480284776428,
+                    0.018613663931077662
+                  ],
+                  "exploitability_bb": 0.019523072107927045,
+                  "exploitability_mbb_per_game": 19.523072107927046
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.641450185503345,
+                  "verification_seconds": 0.030892540991771966,
+                  "oop_ev_bb": -0.25738649701746297,
+                  "unilateral_gains_bb": [
+                    0.004911515822944967,
+                    0.0044047560195853985
+                  ],
+                  "exploitability_bb": 0.004658135921265183,
+                  "exploitability_mbb_per_game": 4.658135921265183
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 55.74867143726442,
+                  "verification_seconds": 0.037279415992088616,
+                  "oop_ev_bb": -0.25682498338186793,
+                  "unilateral_gains_bb": [
+                    0.001220475194165238,
+                    0.0010856563358787041
+                  ],
+                  "exploitability_bb": 0.0011530657650219711,
+                  "exploitability_mbb_per_game": 1.1530657650219711
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.641450185503345,
+                  "verification_seconds": 0.030892540991771966
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.641450185503345,
+                  "verification_seconds": 0.030892540991771966
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05433158398955129,
+                  "verification_seconds": 0.00639358299667947,
+                  "oop_ev_bb": -0.2413449833096991,
+                  "unilateral_gains_bb": [
+                    0.336847418349294,
+                    0.3316631059212828
+                  ],
+                  "exploitability_bb": 0.3342552621352884,
+                  "exploitability_mbb_per_game": 334.2552621352884
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.21805579407373443,
+                  "verification_seconds": 0.012775375013006851,
+                  "oop_ev_bb": -0.25945972988525945,
+                  "unilateral_gains_bb": [
+                    0.2572435184417544,
+                    0.25407407463202225
+                  ],
+                  "exploitability_bb": 0.25565879653688833,
+                  "exploitability_mbb_per_game": 255.65879653688833
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8722850850026589,
+                  "verification_seconds": 0.019146583013935015,
+                  "oop_ev_bb": -0.2723263376588588,
+                  "unilateral_gains_bb": [
+                    0.09406584038979882,
+                    0.08824647182431872
+                  ],
+                  "exploitability_bb": 0.09115615610705877,
+                  "exploitability_mbb_per_game": 91.15615610705876
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.5236175671452656,
+                  "verification_seconds": 0.025540874019498006,
+                  "oop_ev_bb": -0.2597711459416513,
+                  "unilateral_gains_bb": [
+                    0.020432480284776428,
+                    0.018613663931077662
+                  ],
+                  "exploitability_bb": 0.019523072107927045,
+                  "exploitability_mbb_per_game": 19.523072107927046
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.111430740944343,
+                  "verification_seconds": 0.03217420802684501,
+                  "oop_ev_bb": -0.25738649701746297,
+                  "unilateral_gains_bb": [
+                    0.004911515822944967,
+                    0.0044047560195853985
+                  ],
+                  "exploitability_bb": 0.004658135921265183,
+                  "exploitability_mbb_per_game": 4.658135921265183
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 56.434567122138105,
+                  "verification_seconds": 0.038554041006136686,
+                  "oop_ev_bb": -0.25682498338186793,
+                  "unilateral_gains_bb": [
+                    0.001220475194165238,
+                    0.0010856563358787041
+                  ],
+                  "exploitability_bb": 0.0011530657650219711,
+                  "exploitability_mbb_per_game": 1.1530657650219711
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.111430740944343,
+                  "verification_seconds": 0.03217420802684501
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.111430740944343,
+                  "verification_seconds": 0.03217420802684501
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05453970894450322,
+                  "verification_seconds": 0.006428833003155887,
+                  "oop_ev_bb": -0.2413449833096991,
+                  "unilateral_gains_bb": [
+                    0.336847418349294,
+                    0.3316631059212828
+                  ],
+                  "exploitability_bb": 0.3342552621352884,
+                  "exploitability_mbb_per_game": 334.2552621352884
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.21747891692211851,
+                  "verification_seconds": 0.0127486239944119,
+                  "oop_ev_bb": -0.25945972988525945,
+                  "unilateral_gains_bb": [
+                    0.2572435184417544,
+                    0.25407407463202225
+                  ],
+                  "exploitability_bb": 0.25565879653688833,
+                  "exploitability_mbb_per_game": 255.65879653688833
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8711624135903548,
+                  "verification_seconds": 0.019185873999958858,
+                  "oop_ev_bb": -0.2723263376588588,
+                  "unilateral_gains_bb": [
+                    0.09406584038979882,
+                    0.08824647182431872
+                  ],
+                  "exploitability_bb": 0.09115615610705877,
+                  "exploitability_mbb_per_game": 91.15615610705876
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.5102609356690664,
+                  "verification_seconds": 0.02557491499464959,
+                  "oop_ev_bb": -0.2597711459416513,
+                  "unilateral_gains_bb": [
+                    0.020432480284776428,
+                    0.018613663931077662
+                  ],
+                  "exploitability_bb": 0.019523072107927045,
+                  "exploitability_mbb_per_game": 19.523072107927046
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.044204600795638,
+                  "verification_seconds": 0.03205187400453724,
+                  "oop_ev_bb": -0.25738649701746297,
+                  "unilateral_gains_bb": [
+                    0.004911515822944967,
+                    0.0044047560195853985
+                  ],
+                  "exploitability_bb": 0.004658135921265183,
+                  "exploitability_mbb_per_game": 4.658135921265183
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 56.53741856550914,
+                  "verification_seconds": 0.038450457010185346,
+                  "oop_ev_bb": -0.25682498338186793,
+                  "unilateral_gains_bb": [
+                    0.001220475194165238,
+                    0.0010856563358787041
+                  ],
+                  "exploitability_bb": 0.0011530657650219711,
+                  "exploitability_mbb_per_game": 1.1530657650219711
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.044204600795638,
+                  "verification_seconds": 0.03205187400453724
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.044204600795638,
+                  "verification_seconds": 0.03205187400453724
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 46809088
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.641450185503345,
+              "median": 14.044204600795638,
+              "max": 14.111430740944343
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.672342726495117,
+              "median": 14.076256474800175,
+              "max": 14.143604948971188
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.641450185503345,
+              "median": 14.044204600795638,
+              "max": 14.111430740944343
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.672342726495117,
+              "median": 14.076256474800175,
+              "max": 14.143604948971188
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 5,
+      "board": "AhQh8c7d2s",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.0016868329839780927,
+          "legal_pairs": 145666,
+          "unnormalized_mass": 294954.6530612245,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.055039039987605065,
+                  "verification_seconds": 0.006572499987669289,
+                  "oop_ev_bb": -0.1959034691303232,
+                  "unilateral_gains_bb": [
+                    0.31322237567776456,
+                    0.3793416329007562
+                  ],
+                  "exploitability_bb": 0.34628200428926037,
+                  "exploitability_mbb_per_game": 346.2820042892604
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.22271987100248225,
+                  "verification_seconds": 0.01322754198918119,
+                  "oop_ev_bb": -0.25837713659074873,
+                  "unilateral_gains_bb": [
+                    0.28276712428861994,
+                    0.2567201952518397
+                  ],
+                  "exploitability_bb": 0.26974365977022985,
+                  "exploitability_mbb_per_game": 269.74365977022984
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8922577019548044,
+                  "verification_seconds": 0.019764500990277156,
+                  "oop_ev_bb": -0.287315861249176,
+                  "unilateral_gains_bb": [
+                    0.09251564258361311,
+                    0.09768135783312998
+                  ],
+                  "exploitability_bb": 0.09509850020837154,
+                  "exploitability_mbb_per_game": 95.09850020837155
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.527147282991791,
+                  "verification_seconds": 0.026128125988179818,
+                  "oop_ev_bb": -0.28691653507717385,
+                  "unilateral_gains_bb": [
+                    0.022737441431017802,
+                    0.021523219805125393
+                  ],
+                  "exploitability_bb": 0.022130330618071598,
+                  "exploitability_mbb_per_game": 22.130330618071596
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.17261737555964,
+                  "verification_seconds": 0.032505125971511006,
+                  "oop_ev_bb": -0.2851117042554826,
+                  "unilateral_gains_bb": [
+                    0.00563835210753183,
+                    0.005053457915947135
+                  ],
+                  "exploitability_bb": 0.005345905011739482,
+                  "exploitability_mbb_per_game": 5.345905011739482
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 56.38489215238951,
+                  "verification_seconds": 0.038979584962362424,
+                  "oop_ev_bb": -0.2845169149447262,
+                  "unilateral_gains_bb": [
+                    0.0014023424460726241,
+                    0.001246135345454702
+                  ],
+                  "exploitability_bb": 0.001324238895763663,
+                  "exploitability_mbb_per_game": 1.324238895763663
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.17261737555964,
+                  "verification_seconds": 0.032505125971511006
+                },
+                "0.0005": {
+                  "iteration": 8192,
+                  "solve_seconds": 56.38489215238951,
+                  "verification_seconds": 0.038979584962362424
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05459145701024681,
+                  "verification_seconds": 0.006372708012349904,
+                  "oop_ev_bb": -0.1959034691303232,
+                  "unilateral_gains_bb": [
+                    0.31322237567776456,
+                    0.3793416329007562
+                  ],
+                  "exploitability_bb": 0.34628200428926037,
+                  "exploitability_mbb_per_game": 346.2820042892604
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.22435891802888364,
+                  "verification_seconds": 0.013776500010862947,
+                  "oop_ev_bb": -0.25837713659074873,
+                  "unilateral_gains_bb": [
+                    0.28276712428861994,
+                    0.2567201952518397
+                  ],
+                  "exploitability_bb": 0.26974365977022985,
+                  "exploitability_mbb_per_game": 269.74365977022984
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8867965380777605,
+                  "verification_seconds": 0.02024600000004284,
+                  "oop_ev_bb": -0.287315861249176,
+                  "unilateral_gains_bb": [
+                    0.09251564258361311,
+                    0.09768135783312998
+                  ],
+                  "exploitability_bb": 0.09509850020837154,
+                  "exploitability_mbb_per_game": 95.09850020837155
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.5141697550425306,
+                  "verification_seconds": 0.02658899998641573,
+                  "oop_ev_bb": -0.28691653507717385,
+                  "unilateral_gains_bb": [
+                    0.022737441431017802,
+                    0.021523219805125393
+                  ],
+                  "exploitability_bb": 0.022130330618071598,
+                  "exploitability_mbb_per_game": 22.130330618071596
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.16431300426484,
+                  "verification_seconds": 0.034024749969830737,
+                  "oop_ev_bb": -0.2851117042554826,
+                  "unilateral_gains_bb": [
+                    0.00563835210753183,
+                    0.005053457915947135
+                  ],
+                  "exploitability_bb": 0.005345905011739482,
+                  "exploitability_mbb_per_game": 5.345905011739482
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 57.173779442789964,
+                  "verification_seconds": 0.04052745795343071,
+                  "oop_ev_bb": -0.2845169149447262,
+                  "unilateral_gains_bb": [
+                    0.0014023424460726241,
+                    0.001246135345454702
+                  ],
+                  "exploitability_bb": 0.001324238895763663,
+                  "exploitability_mbb_per_game": 1.324238895763663
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.16431300426484,
+                  "verification_seconds": 0.034024749969830737
+                },
+                "0.0005": {
+                  "iteration": 8192,
+                  "solve_seconds": 57.173779442789964,
+                  "verification_seconds": 0.04052745795343071
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05688020997331478,
+                  "verification_seconds": 0.006595791026484221,
+                  "oop_ev_bb": -0.1959034691303232,
+                  "unilateral_gains_bb": [
+                    0.31322237567776456,
+                    0.3793416329007562
+                  ],
+                  "exploitability_bb": 0.34628200428926037,
+                  "exploitability_mbb_per_game": 346.2820042892604
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2319378318497911,
+                  "verification_seconds": 0.013331166032003239,
+                  "oop_ev_bb": -0.25837713659074873,
+                  "unilateral_gains_bb": [
+                    0.28276712428861994,
+                    0.2567201952518397
+                  ],
+                  "exploitability_bb": 0.26974365977022985,
+                  "exploitability_mbb_per_game": 269.74365977022984
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.9266347827506252,
+                  "verification_seconds": 0.020268457039492205,
+                  "oop_ev_bb": -0.287315861249176,
+                  "unilateral_gains_bb": [
+                    0.09251564258361311,
+                    0.09768135783312998
+                  ],
+                  "exploitability_bb": 0.09509850020837154,
+                  "exploitability_mbb_per_game": 95.09850020837155
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.7071774025971536,
+                  "verification_seconds": 0.027145166037371382,
+                  "oop_ev_bb": -0.28691653507717385,
+                  "unilateral_gains_bb": [
+                    0.022737441431017802,
+                    0.021523219805125393
+                  ],
+                  "exploitability_bb": 0.022130330618071598,
+                  "exploitability_mbb_per_game": 22.130330618071596
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.6953856946202,
+                  "verification_seconds": 0.03469399904133752,
+                  "oop_ev_bb": -0.2851117042554826,
+                  "unilateral_gains_bb": [
+                    0.00563835210753183,
+                    0.005053457915947135
+                  ],
+                  "exploitability_bb": 0.005345905011739482,
+                  "exploitability_mbb_per_game": 5.345905011739482
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 56.095762797805946,
+                  "verification_seconds": 0.040736499038757756,
+                  "oop_ev_bb": -0.2845169149447262,
+                  "unilateral_gains_bb": [
+                    0.0014023424460726241,
+                    0.001246135345454702
+                  ],
+                  "exploitability_bb": 0.001324238895763663,
+                  "exploitability_mbb_per_game": 1.324238895763663
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.6953856946202,
+                  "verification_seconds": 0.03469399904133752
+                },
+                "0.0005": {
+                  "iteration": 8192,
+                  "solve_seconds": 56.095762797805946,
+                  "verification_seconds": 0.040736499038757756
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 47038464
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 14.16431300426484,
+              "median": 14.17261737555964,
+              "max": 14.6953856946202
+            },
+            "solve_plus_verification_seconds": {
+              "min": 14.198337754234672,
+              "median": 14.20512250153115,
+              "max": 14.730079693661537
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 56.095762797805946,
+              "median": 56.38489215238951,
+              "max": 57.173779442789964
+            },
+            "solve_plus_verification_seconds": {
+              "min": 56.136499296844704,
+              "median": 56.423871737351874,
+              "max": 57.214306900743395
+            },
+            "iterations": [
+              8192,
+              8192,
+              8192
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 5,
+      "board": "7c7dJcQs3h",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.0016185829881578684,
+          "legal_pairs": 145720,
+          "unnormalized_mass": 291651.18367346935,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05217358298250474,
+                  "verification_seconds": 0.006155667011626065,
+                  "oop_ev_bb": -0.43122970064432053,
+                  "unilateral_gains_bb": [
+                    0.3077193296531247,
+                    0.41992366441688656
+                  ],
+                  "exploitability_bb": 0.3638214970350056,
+                  "exploitability_mbb_per_game": 363.8214970350056
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2066394179710187,
+                  "verification_seconds": 0.012281376024475321,
+                  "oop_ev_bb": -0.5145394231614415,
+                  "unilateral_gains_bb": [
+                    0.30920062352423633,
+                    0.2344522815680682
+                  ],
+                  "exploitability_bb": 0.27182645254615223,
+                  "exploitability_mbb_per_game": 271.8264525461522
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8320614588737953,
+                  "verification_seconds": 0.01834304301883094,
+                  "oop_ev_bb": -0.5202263152586454,
+                  "unilateral_gains_bb": [
+                    0.10543868591232458,
+                    0.09600318821535303
+                  ],
+                  "exploitability_bb": 0.1007209370638388,
+                  "exploitability_mbb_per_game": 100.7209370638388
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.327277278061956,
+                  "verification_seconds": 0.024380043032579124,
+                  "oop_ev_bb": -0.5030237909203107,
+                  "unilateral_gains_bb": [
+                    0.021791755968696203,
+                    0.02193498307610975
+                  ],
+                  "exploitability_bb": 0.021863369522402976,
+                  "exploitability_mbb_per_game": 21.863369522402976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.349457937292755,
+                  "verification_seconds": 0.030404918041313067,
+                  "oop_ev_bb": -0.5002552263327751,
+                  "unilateral_gains_bb": [
+                    0.0051057782349197,
+                    0.004884534804864726
+                  ],
+                  "exploitability_bb": 0.004995156519892213,
+                  "exploitability_mbb_per_game": 4.995156519892213
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 53.48391414992511,
+                  "verification_seconds": 0.03642750202561729,
+                  "oop_ev_bb": -0.49970186421344054,
+                  "unilateral_gains_bb": [
+                    0.0012611799805885004,
+                    0.0011774613871787798
+                  ],
+                  "exploitability_bb": 0.0012193206838836401,
+                  "exploitability_mbb_per_game": 1.2193206838836401
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.349457937292755,
+                  "verification_seconds": 0.030404918041313067
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.349457937292755,
+                  "verification_seconds": 0.030404918041313067
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.051920375030022115,
+                  "verification_seconds": 0.006030291988281533,
+                  "oop_ev_bb": -0.43122970064432053,
+                  "unilateral_gains_bb": [
+                    0.3077193296531247,
+                    0.41992366441688656
+                  ],
+                  "exploitability_bb": 0.3638214970350056,
+                  "exploitability_mbb_per_game": 363.8214970350056
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.20711478908197023,
+                  "verification_seconds": 0.012226708990056068,
+                  "oop_ev_bb": -0.5145394231614415,
+                  "unilateral_gains_bb": [
+                    0.30920062352423633,
+                    0.2344522815680682
+                  ],
+                  "exploitability_bb": 0.27182645254615223,
+                  "exploitability_mbb_per_game": 271.8264525461522
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8455093260563444,
+                  "verification_seconds": 0.018264499987708405,
+                  "oop_ev_bb": -0.5202263152586454,
+                  "unilateral_gains_bb": [
+                    0.10543868591232458,
+                    0.09600318821535303
+                  ],
+                  "exploitability_bb": 0.1007209370638388,
+                  "exploitability_mbb_per_game": 100.7209370638388
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.369366909901146,
+                  "verification_seconds": 0.02427191598690115,
+                  "oop_ev_bb": -0.5030237909203107,
+                  "unilateral_gains_bb": [
+                    0.021791755968696203,
+                    0.02193498307610975
+                  ],
+                  "exploitability_bb": 0.021863369522402976,
+                  "exploitability_mbb_per_game": 21.863369522402976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.405316000804305,
+                  "verification_seconds": 0.03038270800607279,
+                  "oop_ev_bb": -0.5002552263327751,
+                  "unilateral_gains_bb": [
+                    0.0051057782349197,
+                    0.004884534804864726
+                  ],
+                  "exploitability_bb": 0.004995156519892213,
+                  "exploitability_mbb_per_game": 4.995156519892213
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 53.53673133885604,
+                  "verification_seconds": 0.03637274898937903,
+                  "oop_ev_bb": -0.49970186421344054,
+                  "unilateral_gains_bb": [
+                    0.0012611799805885004,
+                    0.0011774613871787798
+                  ],
+                  "exploitability_bb": 0.0012193206838836401,
+                  "exploitability_mbb_per_game": 1.2193206838836401
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.405316000804305,
+                  "verification_seconds": 0.03038270800607279
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.405316000804305,
+                  "verification_seconds": 0.03038270800607279
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05191808598465286,
+                  "verification_seconds": 0.005992749996948987,
+                  "oop_ev_bb": -0.43122970064432053,
+                  "unilateral_gains_bb": [
+                    0.3077193296531247,
+                    0.41992366441688656
+                  ],
+                  "exploitability_bb": 0.3638214970350056,
+                  "exploitability_mbb_per_game": 363.8214970350056
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.20644208797602914,
+                  "verification_seconds": 0.01200470799813047,
+                  "oop_ev_bb": -0.5145394231614415,
+                  "unilateral_gains_bb": [
+                    0.30920062352423633,
+                    0.2344522815680682
+                  ],
+                  "exploitability_bb": 0.27182645254615223,
+                  "exploitability_mbb_per_game": 271.8264525461522
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.826100784848677,
+                  "verification_seconds": 0.01810874999500811,
+                  "oop_ev_bb": -0.5202263152586454,
+                  "unilateral_gains_bb": [
+                    0.10543868591232458,
+                    0.09600318821535303
+                  ],
+                  "exploitability_bb": 0.1007209370638388,
+                  "exploitability_mbb_per_game": 100.7209370638388
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.306708047777647,
+                  "verification_seconds": 0.02420954199624248,
+                  "oop_ev_bb": -0.5030237909203107,
+                  "unilateral_gains_bb": [
+                    0.021791755968696203,
+                    0.02193498307610975
+                  ],
+                  "exploitability_bb": 0.021863369522402976,
+                  "exploitability_mbb_per_game": 21.863369522402976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.244059388322057,
+                  "verification_seconds": 0.03019504199619405,
+                  "oop_ev_bb": -0.5002552263327751,
+                  "unilateral_gains_bb": [
+                    0.0051057782349197,
+                    0.004884534804864726
+                  ],
+                  "exploitability_bb": 0.004995156519892213,
+                  "exploitability_mbb_per_game": 4.995156519892213
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 53.00733859473257,
+                  "verification_seconds": 0.036169541999697685,
+                  "oop_ev_bb": -0.49970186421344054,
+                  "unilateral_gains_bb": [
+                    0.0012611799805885004,
+                    0.0011774613871787798
+                  ],
+                  "exploitability_bb": 0.0012193206838836401,
+                  "exploitability_mbb_per_game": 1.2193206838836401
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.244059388322057,
+                  "verification_seconds": 0.03019504199619405
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.244059388322057,
+                  "verification_seconds": 0.03019504199619405
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 46874624
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.244059388322057,
+              "median": 13.349457937292755,
+              "max": 13.405316000804305
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.274254430318251,
+              "median": 13.379862855334068,
+              "max": 13.435698708810378
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.244059388322057,
+              "median": 13.349457937292755,
+              "max": 13.405316000804305
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.274254430318251,
+              "median": 13.379862855334068,
+              "max": 13.435698708810378
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 6,
+      "board": "Ks9d4c2hTs",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.0018229580018669367,
+          "legal_pairs": 109804,
+          "unnormalized_mass": 221758.81632653062,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05249624699354172,
+                  "verification_seconds": 0.006215417000930756,
+                  "oop_ev_bb": -0.16400218531458194,
+                  "unilateral_gains_bb": [
+                    0.30977826999917146,
+                    0.38578333098564527
+                  ],
+                  "exploitability_bb": 0.3477808004924084,
+                  "exploitability_mbb_per_game": 347.7808004924084
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.20723945199279115,
+                  "verification_seconds": 0.012190959008876234,
+                  "oop_ev_bb": -0.22789611131670198,
+                  "unilateral_gains_bb": [
+                    0.3030016281026059,
+                    0.24455343940415644
+                  ],
+                  "exploitability_bb": 0.27377753375338115,
+                  "exploitability_mbb_per_game": 273.77753375338114
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8275827820762061,
+                  "verification_seconds": 0.018226876010885462,
+                  "oop_ev_bb": -0.23431729852427524,
+                  "unilateral_gains_bb": [
+                    0.09012051166088464,
+                    0.08604089059791947
+                  ],
+                  "exploitability_bb": 0.08808070112940206,
+                  "exploitability_mbb_per_game": 88.08070112940206
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.331884040206205,
+                  "verification_seconds": 0.024342876014998183,
+                  "oop_ev_bb": -0.23341748731379727,
+                  "unilateral_gains_bb": [
+                    0.02042145496210071,
+                    0.018897999740037613
+                  ],
+                  "exploitability_bb": 0.01965972735106916,
+                  "exploitability_mbb_per_game": 19.65972735106916
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.456773087324109,
+                  "verification_seconds": 0.03036587603855878,
+                  "oop_ev_bb": -0.2325836352232025,
+                  "unilateral_gains_bb": [
+                    0.005072959245650016,
+                    0.0044109368760784085
+                  ],
+                  "exploitability_bb": 0.004741948060864212,
+                  "exploitability_mbb_per_game": 4.741948060864212
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 55.04094417847227,
+                  "verification_seconds": 0.03698575103771873,
+                  "oop_ev_bb": -0.2322535124322291,
+                  "unilateral_gains_bb": [
+                    0.001269688974058908,
+                    0.0010883633436828688
+                  ],
+                  "exploitability_bb": 0.0011790261588708884,
+                  "exploitability_mbb_per_game": 1.1790261588708884
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.456773087324109,
+                  "verification_seconds": 0.03036587603855878
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.456773087324109,
+                  "verification_seconds": 0.03036587603855878
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.055715708032948896,
+                  "verification_seconds": 0.006400624988600612,
+                  "oop_ev_bb": -0.16400218531458194,
+                  "unilateral_gains_bb": [
+                    0.30977826999917146,
+                    0.38578333098564527
+                  ],
+                  "exploitability_bb": 0.3477808004924084,
+                  "exploitability_mbb_per_game": 347.7808004924084
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2240741669666022,
+                  "verification_seconds": 0.012871457991423085,
+                  "oop_ev_bb": -0.22789611131670198,
+                  "unilateral_gains_bb": [
+                    0.3030016281026059,
+                    0.24455343940415644
+                  ],
+                  "exploitability_bb": 0.27377753375338115,
+                  "exploitability_mbb_per_game": 273.77753375338114
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8954976217937656,
+                  "verification_seconds": 0.019082041981164366,
+                  "oop_ev_bb": -0.23431729852427524,
+                  "unilateral_gains_bb": [
+                    0.09012051166088464,
+                    0.08604089059791947
+                  ],
+                  "exploitability_bb": 0.08808070112940206,
+                  "exploitability_mbb_per_game": 88.08070112940206
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.4358125669241417,
+                  "verification_seconds": 0.02518029199563898,
+                  "oop_ev_bb": -0.23341748731379727,
+                  "unilateral_gains_bb": [
+                    0.02042145496210071,
+                    0.018897999740037613
+                  ],
+                  "exploitability_bb": 0.01965972735106916,
+                  "exploitability_mbb_per_game": 19.65972735106916
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.801783241680823,
+                  "verification_seconds": 0.03162908399826847,
+                  "oop_ev_bb": -0.2325836352232025,
+                  "unilateral_gains_bb": [
+                    0.005072959245650016,
+                    0.0044109368760784085
+                  ],
+                  "exploitability_bb": 0.004741948060864212,
+                  "exploitability_mbb_per_game": 4.741948060864212
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 58.513095094356686,
+                  "verification_seconds": 0.03984679200220853,
+                  "oop_ev_bb": -0.2322535124322291,
+                  "unilateral_gains_bb": [
+                    0.001269688974058908,
+                    0.0010883633436828688
+                  ],
+                  "exploitability_bb": 0.0011790261588708884,
+                  "exploitability_mbb_per_game": 1.1790261588708884
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.801783241680823,
+                  "verification_seconds": 0.03162908399826847
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.801783241680823,
+                  "verification_seconds": 0.03162908399826847
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.06267654299153946,
+                  "verification_seconds": 0.00750891599454917,
+                  "oop_ev_bb": -0.16400218531458194,
+                  "unilateral_gains_bb": [
+                    0.30977826999917146,
+                    0.38578333098564527
+                  ],
+                  "exploitability_bb": 0.3477808004924084,
+                  "exploitability_mbb_per_game": 347.7808004924084
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2525705030129757,
+                  "verification_seconds": 0.014465290994849056,
+                  "oop_ev_bb": -0.22789611131670198,
+                  "unilateral_gains_bb": [
+                    0.3030016281026059,
+                    0.24455343940415644
+                  ],
+                  "exploitability_bb": 0.27377753375338115,
+                  "exploitability_mbb_per_game": 273.77753375338114
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 1.0598014909191988,
+                  "verification_seconds": 0.021329665993107483,
+                  "oop_ev_bb": -0.23431729852427524,
+                  "unilateral_gains_bb": [
+                    0.09012051166088464,
+                    0.08604089059791947
+                  ],
+                  "exploitability_bb": 0.08808070112940206,
+                  "exploitability_mbb_per_game": 88.08070112940206
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 4.23589328394155,
+                  "verification_seconds": 0.02801724898745306,
+                  "oop_ev_bb": -0.23341748731379727,
+                  "unilateral_gains_bb": [
+                    0.02042145496210071,
+                    0.018897999740037613
+                  ],
+                  "exploitability_bb": 0.01965972735106916,
+                  "exploitability_mbb_per_game": 19.65972735106916
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 16.033219064061996,
+                  "verification_seconds": 0.034947457985254005,
+                  "oop_ev_bb": -0.2325836352232025,
+                  "unilateral_gains_bb": [
+                    0.005072959245650016,
+                    0.0044109368760784085
+                  ],
+                  "exploitability_bb": 0.004741948060864212,
+                  "exploitability_mbb_per_game": 4.741948060864212
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 59.545592015521834,
+                  "verification_seconds": 0.04105187498498708,
+                  "oop_ev_bb": -0.2322535124322291,
+                  "unilateral_gains_bb": [
+                    0.001269688974058908,
+                    0.0010883633436828688
+                  ],
+                  "exploitability_bb": 0.0011790261588708884,
+                  "exploitability_mbb_per_game": 1.1790261588708884
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 16.033219064061996,
+                  "verification_seconds": 0.034947457985254005
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 16.033219064061996,
+                  "verification_seconds": 0.034947457985254005
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 46874624
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.456773087324109,
+              "median": 13.801783241680823,
+              "max": 16.033219064061996
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.487138963362668,
+              "median": 13.833412325679092,
+              "max": 16.06816652204725
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.456773087324109,
+              "median": 13.801783241680823,
+              "max": 16.033219064061996
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.487138963362668,
+              "median": 13.833412325679092,
+              "max": 16.06816652204725
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 6,
+      "board": "AhQh8c7d2s",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.00192529201740399,
+          "legal_pairs": 109530,
+          "unnormalized_mass": 221618.0,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05464700097218156,
+                  "verification_seconds": 0.006510832987260073,
+                  "oop_ev_bb": -0.27959492544195963,
+                  "unilateral_gains_bb": [
+                    0.35848572584446925,
+                    0.354755395736733
+                  ],
+                  "exploitability_bb": 0.3566205607906011,
+                  "exploitability_mbb_per_game": 356.62056079060113
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.21769795901491307,
+                  "verification_seconds": 0.012917290994664654,
+                  "oop_ev_bb": -0.3233855552818697,
+                  "unilateral_gains_bb": [
+                    0.2594826684941895,
+                    0.24536992441959765
+                  ],
+                  "exploitability_bb": 0.2524262964568936,
+                  "exploitability_mbb_per_game": 252.42629645689357
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8685552949609701,
+                  "verification_seconds": 0.019297832972370088,
+                  "oop_ev_bb": -0.3255690684187607,
+                  "unilateral_gains_bb": [
+                    0.08150193385601276,
+                    0.0736600591918779
+                  ],
+                  "exploitability_bb": 0.07758099652394533,
+                  "exploitability_mbb_per_game": 77.58099652394533
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.547437916859053,
+                  "verification_seconds": 0.026033999980427325,
+                  "oop_ev_bb": -0.31524635801349754,
+                  "unilateral_gains_bb": [
+                    0.018422942795253028,
+                    0.016729848507939404
+                  ],
+                  "exploitability_bb": 0.017576395651596216,
+                  "exploitability_mbb_per_game": 17.576395651596215
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.983080390840769,
+                  "verification_seconds": 0.03212312498362735,
+                  "oop_ev_bb": -0.31294484589088234,
+                  "unilateral_gains_bb": [
+                    0.004408922339592725,
+                    0.004071646456730971
+                  ],
+                  "exploitability_bb": 0.004240284398161848,
+                  "exploitability_mbb_per_game": 4.240284398161847
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 54.073378985747695,
+                  "verification_seconds": 0.038317915983498096,
+                  "oop_ev_bb": -0.31244700273313514,
+                  "unilateral_gains_bb": [
+                    0.0010956870540609898,
+                    0.0009850453055599284
+                  ],
+                  "exploitability_bb": 0.001040366179810459,
+                  "exploitability_mbb_per_game": 1.040366179810459
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.983080390840769,
+                  "verification_seconds": 0.03212312498362735
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.983080390840769,
+                  "verification_seconds": 0.03212312498362735
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.051992248045280576,
+                  "verification_seconds": 0.006015833001583815,
+                  "oop_ev_bb": -0.27959492544195963,
+                  "unilateral_gains_bb": [
+                    0.35848572584446925,
+                    0.354755395736733
+                  ],
+                  "exploitability_bb": 0.3566205607906011,
+                  "exploitability_mbb_per_game": 356.62056079060113
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.2073859581432771,
+                  "verification_seconds": 0.012065165996318683,
+                  "oop_ev_bb": -0.3233855552818697,
+                  "unilateral_gains_bb": [
+                    0.2594826684941895,
+                    0.24536992441959765
+                  ],
+                  "exploitability_bb": 0.2524262964568936,
+                  "exploitability_mbb_per_game": 252.42629645689357
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8357987851486541,
+                  "verification_seconds": 0.018194873991888016,
+                  "oop_ev_bb": -0.3255690684187607,
+                  "unilateral_gains_bb": [
+                    0.08150193385601276,
+                    0.0736600591918779
+                  ],
+                  "exploitability_bb": 0.07758099652394533,
+                  "exploitability_mbb_per_game": 77.58099652394533
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.3513838141807355,
+                  "verification_seconds": 0.02422754099825397,
+                  "oop_ev_bb": -0.31524635801349754,
+                  "unilateral_gains_bb": [
+                    0.018422942795253028,
+                    0.016729848507939404
+                  ],
+                  "exploitability_bb": 0.017576395651596216,
+                  "exploitability_mbb_per_game": 17.576395651596215
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.619024822954088,
+                  "verification_seconds": 0.030600625002989545,
+                  "oop_ev_bb": -0.31294484589088234,
+                  "unilateral_gains_bb": [
+                    0.004408922339592725,
+                    0.004071646456730971
+                  ],
+                  "exploitability_bb": 0.004240284398161848,
+                  "exploitability_mbb_per_game": 4.240284398161847
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 53.926812388177495,
+                  "verification_seconds": 0.03663233300903812,
+                  "oop_ev_bb": -0.31244700273313514,
+                  "unilateral_gains_bb": [
+                    0.0010956870540609898,
+                    0.0009850453055599284
+                  ],
+                  "exploitability_bb": 0.001040366179810459,
+                  "exploitability_mbb_per_game": 1.040366179810459
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.619024822954088,
+                  "verification_seconds": 0.030600625002989545
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.619024822954088,
+                  "verification_seconds": 0.030600625002989545
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.051446458033751696,
+                  "verification_seconds": 0.005992291000438854,
+                  "oop_ev_bb": -0.27959492544195963,
+                  "unilateral_gains_bb": [
+                    0.35848572584446925,
+                    0.354755395736733
+                  ],
+                  "exploitability_bb": 0.3566205607906011,
+                  "exploitability_mbb_per_game": 356.62056079060113
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.20581258303718641,
+                  "verification_seconds": 0.012196208001114428,
+                  "oop_ev_bb": -0.3233855552818697,
+                  "unilateral_gains_bb": [
+                    0.2594826684941895,
+                    0.24536992441959765
+                  ],
+                  "exploitability_bb": 0.2524262964568936,
+                  "exploitability_mbb_per_game": 252.42629645689357
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.8216679530742113,
+                  "verification_seconds": 0.018197375000454485,
+                  "oop_ev_bb": -0.3255690684187607,
+                  "unilateral_gains_bb": [
+                    0.08150193385601276,
+                    0.0736600591918779
+                  ],
+                  "exploitability_bb": 0.07758099652394533,
+                  "exploitability_mbb_per_game": 77.58099652394533
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.3098570730362553,
+                  "verification_seconds": 0.02426008298061788,
+                  "oop_ev_bb": -0.31524635801349754,
+                  "unilateral_gains_bb": [
+                    0.018422942795253028,
+                    0.016729848507939404
+                  ],
+                  "exploitability_bb": 0.017576395651596216,
+                  "exploitability_mbb_per_game": 17.576395651596215
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.251154711499112,
+                  "verification_seconds": 0.030446415999904275,
+                  "oop_ev_bb": -0.31294484589088234,
+                  "unilateral_gains_bb": [
+                    0.004408922339592725,
+                    0.004071646456730971
+                  ],
+                  "exploitability_bb": 0.004240284398161848,
+                  "exploitability_mbb_per_game": 4.240284398161847
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 55.47013428842183,
+                  "verification_seconds": 0.03645570800290443,
+                  "oop_ev_bb": -0.31244700273313514,
+                  "unilateral_gains_bb": [
+                    0.0010956870540609898,
+                    0.0009850453055599284
+                  ],
+                  "exploitability_bb": 0.001040366179810459,
+                  "exploitability_mbb_per_game": 1.040366179810459
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.251154711499112,
+                  "verification_seconds": 0.030446415999904275
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.251154711499112,
+                  "verification_seconds": 0.030446415999904275
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 46841856
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.251154711499112,
+              "median": 13.619024822954088,
+              "max": 13.983080390840769
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.281601127499016,
+              "median": 13.649625447957078,
+              "max": 14.015203515824396
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.251154711499112,
+              "median": 13.619024822954088,
+              "max": 13.983080390840769
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.281601127499016,
+              "median": 13.649625447957078,
+              "max": 14.015203515824396
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    },
+    {
+      "hole_cards": 6,
+      "board": "7c7dJcQs3h",
+      "combos": 512,
+      "status": "measured",
+      "estimated_array_bytes": 4325376,
+      "estimated_pair_visits_per_run": 25787105280,
+      "methods": {
+        "dcfr": {
+          "setup_seconds": 0.0017451249877922237,
+          "legal_pairs": 109568,
+          "unnormalized_mass": 222583.04081632654,
+          "runs": [
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05190099999890663,
+                  "verification_seconds": 0.006005958013702184,
+                  "oop_ev_bb": -0.14174431175442967,
+                  "unilateral_gains_bb": [
+                    0.3194083092055636,
+                    0.4405772869637429
+                  ],
+                  "exploitability_bb": 0.37999279808465325,
+                  "exploitability_mbb_per_game": 379.99279808465326
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.20684399997116998,
+                  "verification_seconds": 0.012023791030514985,
+                  "oop_ev_bb": -0.1958616240481873,
+                  "unilateral_gains_bb": [
+                    0.27944750876112806,
+                    0.26136458986897027
+                  ],
+                  "exploitability_bb": 0.2704060493150492,
+                  "exploitability_mbb_per_game": 270.4060493150492
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.821515114948852,
+                  "verification_seconds": 0.018098958011250943,
+                  "oop_ev_bb": -0.22667592046401724,
+                  "unilateral_gains_bb": [
+                    0.09349055933708794,
+                    0.08558890777717582
+                  ],
+                  "exploitability_bb": 0.08953973355713188,
+                  "exploitability_mbb_per_game": 89.53973355713188
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.2947671449219342,
+                  "verification_seconds": 0.024163167021470144,
+                  "oop_ev_bb": -0.21627873546748488,
+                  "unilateral_gains_bb": [
+                    0.021092032781515807,
+                    0.018416187750000146
+                  ],
+                  "exploitability_bb": 0.019754110265757976,
+                  "exploitability_mbb_per_game": 19.754110265757976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 13.266703329893062,
+                  "verification_seconds": 0.030158375011524186,
+                  "oop_ev_bb": -0.21405664833152827,
+                  "unilateral_gains_bb": [
+                    0.005067482882264357,
+                    0.004329012281145628
+                  ],
+                  "exploitability_bb": 0.004698247581704992,
+                  "exploitability_mbb_per_game": 4.698247581704992
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 54.0373712820583,
+                  "verification_seconds": 0.036838125000940636,
+                  "oop_ev_bb": -0.213494523587277,
+                  "unilateral_gains_bb": [
+                    0.001256330242210918,
+                    0.0010819526490863929
+                  ],
+                  "exploitability_bb": 0.0011691414456486554,
+                  "exploitability_mbb_per_game": 1.1691414456486555
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.266703329893062,
+                  "verification_seconds": 0.030158375011524186
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 13.266703329893062,
+                  "verification_seconds": 0.030158375011524186
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.05611179297557101,
+                  "verification_seconds": 0.0064725000120233744,
+                  "oop_ev_bb": -0.14174431175442967,
+                  "unilateral_gains_bb": [
+                    0.3194083092055636,
+                    0.4405772869637429
+                  ],
+                  "exploitability_bb": 0.37999279808465325,
+                  "exploitability_mbb_per_game": 379.99279808465326
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.222686458932003,
+                  "verification_seconds": 0.013045125000644475,
+                  "oop_ev_bb": -0.1958616240481873,
+                  "unilateral_gains_bb": [
+                    0.27944750876112806,
+                    0.26136458986897027
+                  ],
+                  "exploitability_bb": 0.2704060493150492,
+                  "exploitability_mbb_per_game": 270.4060493150492
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.89057770796353,
+                  "verification_seconds": 0.01957962501910515,
+                  "oop_ev_bb": -0.22667592046401724,
+                  "unilateral_gains_bb": [
+                    0.09349055933708794,
+                    0.08558890777717582
+                  ],
+                  "exploitability_bb": 0.08953973355713188,
+                  "exploitability_mbb_per_game": 89.53973355713188
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.599444836989278,
+                  "verification_seconds": 0.02595529201789759,
+                  "oop_ev_bb": -0.21627873546748488,
+                  "unilateral_gains_bb": [
+                    0.021092032781515807,
+                    0.018416187750000146
+                  ],
+                  "exploitability_bb": 0.019754110265757976,
+                  "exploitability_mbb_per_game": 19.754110265757976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.67228201686521,
+                  "verification_seconds": 0.03243187500629574,
+                  "oop_ev_bb": -0.21405664833152827,
+                  "unilateral_gains_bb": [
+                    0.005067482882264357,
+                    0.004329012281145628
+                  ],
+                  "exploitability_bb": 0.004698247581704992,
+                  "exploitability_mbb_per_game": 4.698247581704992
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 70.07598715132917,
+                  "verification_seconds": 0.039258417004020885,
+                  "oop_ev_bb": -0.213494523587277,
+                  "unilateral_gains_bb": [
+                    0.001256330242210918,
+                    0.0010819526490863929
+                  ],
+                  "exploitability_bb": 0.0011691414456486554,
+                  "exploitability_mbb_per_game": 1.1691414456486555
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.67228201686521,
+                  "verification_seconds": 0.03243187500629574
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.67228201686521,
+                  "verification_seconds": 0.03243187500629574
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            },
+            {
+              "checkpoints": [
+                {
+                  "iteration": 8,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.056166249996749684,
+                  "verification_seconds": 0.006677458004560322,
+                  "oop_ev_bb": -0.14174431175442967,
+                  "unilateral_gains_bb": [
+                    0.3194083092055636,
+                    0.4405772869637429
+                  ],
+                  "exploitability_bb": 0.37999279808465325,
+                  "exploitability_mbb_per_game": 379.99279808465326
+                },
+                {
+                  "iteration": 32,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.22276653902372345,
+                  "verification_seconds": 0.013232249999418855,
+                  "oop_ev_bb": -0.1958616240481873,
+                  "unilateral_gains_bb": [
+                    0.27944750876112806,
+                    0.26136458986897027
+                  ],
+                  "exploitability_bb": 0.2704060493150492,
+                  "exploitability_mbb_per_game": 270.4060493150492
+                },
+                {
+                  "iteration": 128,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 0.886198410007637,
+                  "verification_seconds": 0.01962562502012588,
+                  "oop_ev_bb": -0.22667592046401724,
+                  "unilateral_gains_bb": [
+                    0.09349055933708794,
+                    0.08558890777717582
+                  ],
+                  "exploitability_bb": 0.08953973355713188,
+                  "exploitability_mbb_per_game": 89.53973355713188
+                },
+                {
+                  "iteration": 512,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 3.5290450629545376,
+                  "verification_seconds": 0.025844291027169675,
+                  "oop_ev_bb": -0.21627873546748488,
+                  "unilateral_gains_bb": [
+                    0.021092032781515807,
+                    0.018416187750000146
+                  ],
+                  "exploitability_bb": 0.019754110265757976,
+                  "exploitability_mbb_per_game": 19.754110265757976
+                },
+                {
+                  "iteration": 2048,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 14.0392263023532,
+                  "verification_seconds": 0.0323772500269115,
+                  "oop_ev_bb": -0.21405664833152827,
+                  "unilateral_gains_bb": [
+                    0.005067482882264357,
+                    0.004329012281145628
+                  ],
+                  "exploitability_bb": 0.004698247581704992,
+                  "exploitability_mbb_per_game": 4.698247581704992
+                },
+                {
+                  "iteration": 8192,
+                  "parameters": [
+                    1.5,
+                    0.0,
+                    2.0
+                  ],
+                  "solve_seconds": 54.1035861329583,
+                  "verification_seconds": 0.03839962501660921,
+                  "oop_ev_bb": -0.213494523587277,
+                  "unilateral_gains_bb": [
+                    0.001256330242210918,
+                    0.0010819526490863929
+                  ],
+                  "exploitability_bb": 0.0011691414456486554,
+                  "exploitability_mbb_per_game": 1.1691414456486555
+                }
+              ],
+              "targets_pot_fraction": {
+                "0.001": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.0392263023532,
+                  "verification_seconds": 0.0323772500269115
+                },
+                "0.0005": {
+                  "iteration": 2048,
+                  "solve_seconds": 14.0392263023532,
+                  "verification_seconds": 0.0323772500269115
+                },
+                "0.0001": null
+              },
+              "stopping_reason": "fixed_horizon",
+              "iterations": 8192,
+              "precision": "float64",
+              "infosets": 2048,
+              "terminal_evaluations_during_solve": 0,
+              "storage_bytes": {
+                "joint": 16384,
+                "showdown": 8192,
+                "averages": 32768,
+                "regrets": 32768
+              },
+              "terminal_matvecs_during_solve": 98304
+            }
+          ],
+          "peak_rss_bytes": 46940160
+        }
+      },
+      "summaries": {
+        "dcfr": {
+          "0.001": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.266703329893062,
+              "median": 14.0392263023532,
+              "max": 14.67228201686521
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.296861704904586,
+              "median": 14.071603552380111,
+              "max": 14.704713891871506
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0005": {
+            "reached": 3,
+            "repetitions": 3,
+            "solve_seconds": {
+              "min": 13.266703329893062,
+              "median": 14.0392263023532,
+              "max": 14.67228201686521
+            },
+            "solve_plus_verification_seconds": {
+              "min": 13.296861704904586,
+              "median": 14.071603552380111,
+              "max": 14.704713891871506
+            },
+            "iterations": [
+              2048,
+              2048,
+              2048
+            ]
+          },
+          "0.0001": {
+            "reached": 0,
+            "repetitions": 3
+          }
+        }
+      }
+    }
+  ]
+}

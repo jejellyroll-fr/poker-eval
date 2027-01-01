@@ -69,6 +69,10 @@ add_executable(pe-monker-validate pe_monker_validate.c)
 target_include_directories(pe-monker-validate PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-monker-validate PRIVATE poker_eval_modular m)
 
+add_executable(pe-studio-lock-demo pe_studio_lock_demo.c)
+target_include_directories(pe-studio-lock-demo PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-studio-lock-demo PRIVATE poker_eval_modular m)
+
 add_executable(pe-vector-sim pe_vector_sim.c)
 target_include_directories(pe-vector-sim PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-vector-sim PRIVATE poker_eval_modular m)
@@ -91,6 +95,10 @@ if(TARGET poker_metal_regret)
     target_link_libraries(pe-metal-cfr-bench PRIVATE poker_eval_modular m)
 endif()
 
+add_executable(pe-cuda-cfr-bench pe_cuda_cfr_bench.c)
+target_include_directories(pe-cuda-cfr-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-cuda-cfr-bench PRIVATE poker_eval_modular m)
+
 add_executable(pe-omaha-turn-bench pe_omaha_turn_bench.c)
 target_include_directories(pe-omaha-turn-bench PRIVATE ${TOOLS_COMMON_INCLUDES})
 # --threads fans the candidate rivers out over pthreads. glibc and macOS keep
@@ -105,6 +113,10 @@ target_include_directories(pe-plo4-certify PRIVATE
     ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
 target_link_libraries(pe-plo4-certify PRIVATE poker_eval_modular m)
 
+add_executable(pe-plo4-lock-solve pe_plo4_lock_solve.c)
+target_include_directories(pe-plo4-lock-solve PRIVATE ${TOOLS_COMMON_INCLUDES})
+target_link_libraries(pe-plo4-lock-solve PRIVATE poker_eval_modular m)
+
 # Deterministic quality/memory comparison for the versioned abstraction port.
 add_executable(pe-abstraction-policy-tradeoff pe_abstraction_policy_tradeoff.c)
 target_include_directories(pe-abstraction-policy-tradeoff PRIVATE
@@ -114,6 +126,8 @@ target_link_libraries(pe-abstraction-policy-tradeoff PRIVATE
 if(BUILD_TESTS)
     add_test(NAME test_abstraction_wide_mapping
         COMMAND pe-abstraction-policy-tradeoff --wide-mapping)
+    add_test(NAME test_abstraction_multiboard_mixed
+        COMMAND pe-abstraction-policy-tradeoff --sweep --board mixed)
 endif()
 
 add_executable(pe-plo4-lane-a pe_plo4_lane_a.c)
@@ -143,6 +157,22 @@ target_link_libraries(pe-fgs PRIVATE poker_eval_modular m)
 add_executable(pe-fgs-future pe_fgs_future.c)
 target_include_directories(pe-fgs-future PRIVATE ${TOOLS_COMMON_INCLUDES})
 target_link_libraries(pe-fgs-future PRIVATE poker_eval_modular m)
+
+add_executable(pe-multiboard-sample pe_multiboard_sample.c
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr/jsmn.c)
+target_include_directories(pe-multiboard-sample PRIVATE ${TOOLS_COMMON_INCLUDES}
+    ${CMAKE_SOURCE_DIR}/src/engine/solvers/cfr)
+target_link_libraries(pe-multiboard-sample PRIVATE poker_eval_modular m)
+if(BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME test_native_multiboard_sample_cli
+            COMMAND ${CMAKE_COMMAND} -E env
+                PE_MULTIBOARD_SAMPLE_BIN=$<TARGET_FILE:pe-multiboard-sample>
+                ${Python3_EXECUTABLE} -m unittest discover
+                -s ${CMAKE_SOURCE_DIR}/research/multiboard -p test_native_sample_cli.py)
+    endif()
+endif()
 
 add_executable(pe-hrc-import pe_hrc_import.c)
 target_include_directories(pe-hrc-import PRIVATE ${TOOLS_COMMON_INCLUDES})
@@ -253,10 +283,15 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
         # Studio launches the command-line runners for Solve.  Make the
         # native target self-contained so building only poker-eval-studio
         # also places both runners beside it.
-        add_dependencies(poker-eval-studio pe-preflop-solve pe-vector-sim)
+        add_dependencies(poker-eval-studio pe-preflop-solve pe-vector-sim pe-studio-lock-demo)
         target_include_directories(poker-eval-studio PRIVATE
             ${TOOLS_COMMON_INCLUDES}
             ${PE_NAPPGUI_ROOT}/src)
+        target_compile_definitions(poker-eval-studio PRIVATE
+            PE_STUDIO_LOCK_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_strategy_locks.py"
+            PE_STUDIO_PLO4_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_plo4_locks.py"
+            PE_STUDIO_LOCK_SOLVER="$<TARGET_FILE:pe-studio-lock-demo>"
+            PE_STUDIO_BOARD_SCRIPT="${CMAKE_CURRENT_SOURCE_DIR}/studio_board_studies.py")
         target_compile_options(poker-eval-studio PRIVATE
             -Wno-error -Wno-cast-qual -Wno-undef)
         target_link_libraries(poker-eval-studio PRIVATE
@@ -280,6 +315,21 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
             target_link_directories(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARY_DIRS})
             target_link_libraries(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARIES})
         endif()
+        # Opt-in regression executable using the same parser as the native UI.
+        add_executable(pe-studio-report-test EXCLUDE_FROM_ALL
+            ../tests/test_studio_report.c pe_tree_editor_model.c
+            pe_tree_outline.c pe_analysis_model.c)
+        target_include_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,COMPILE_DEFINITIONS>)
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(pe-studio-report-test PRIVATE -Wno-error)
+        endif()
+        target_link_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_DIRECTORIES>)
+        target_link_libraries(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_LIBRARIES>)
     else()
         message(WARNING "PE_NAPPGUI_ROOT does not expose the expected NAppGUI targets; poker-eval-studio will not be built.")
     endif()

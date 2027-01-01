@@ -1043,16 +1043,14 @@ static pe_solver_status_t cert_capture_average_profile(
     return captured > 0u ? PE_SOLVER_OK : PE_SOLVER_ERR_EXECUTION;
 }
 
-static pe_solver_status_t cert_emit_turn_average_strategy(
+static pe_solver_status_t cert_emit_average_strategy(
     const pe_plo4_cert_spec_t *spec, pe_solver_t *solver,
     pe_plo4_cert_average_strategy_fn callback, void *user)
 {
     size_t index;
     size_t emitted = 0u;
 
-    if (!spec || !solver || !callback ||
-        spec->tree || mask_popcount(spec->board) !=
-                          (int)PE_PLO4_CERT_TURN_BOARD_CARDS)
+    if (!spec || !solver || !callback || spec->tree)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     if (pe_solver_strategy_count(solver) != PE_PLO4_CERT_INFOSET_COUNT)
         return PE_SOLVER_ERR_EXECUTION;
@@ -1068,10 +1066,27 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         uint16_t action;
         int actor;
         int facing;
+        const pe_storage_ops_t *store = pe_solver_get_storage(solver);
+        void *storage = pe_solver_get_storage_instance(solver);
+        const double *locked = NULL;
+        size_t locked_length = 0u;
 
         if (pe_solver_strategy_key_at(solver, (uint32_t)index, &key) !=
                 PE_SOLVER_OK || key > 3u)
             return PE_SOLVER_ERR_EXECUTION;
+        if (store && store->find && store->get_flags && storage)
+        {
+            uint8_t flags = 0u;
+            pe_infoset_id_t id = store->find(storage, key);
+            if (id == PE_INFOSET_ID_INVALID || store->get_flags(storage, id, &flags))
+                return PE_SOLVER_ERR_EXECUTION;
+            if (flags & PE_INFOSET_LOCKED)
+            {
+                locked = store->values_const(storage, id, PE_VALUES_LOCKED,
+                                              &locked_length);
+                if (!locked) return PE_SOLVER_ERR_EXECUTION;
+            }
+        }
         actor = (int)(key >> 1);
         facing = (int)(key & 1u);
         query.infoset = (uint32_t)index;
@@ -1079,7 +1094,8 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         if (pe_solver_strategy(solver, &query, &view) != PE_SOLVER_OK ||
             !view.values || view.action_count != 2u ||
             view.combo_count == 0u ||
-            view.combo_count < spec->ranges[actor].count)
+            view.combo_count < spec->ranges[actor].count ||
+            (locked && locked_length != 2u * (size_t)view.combo_count))
             return PE_SOLVER_ERR_EXECUTION;
         combo_present = (uint8_t *)calloc(view.combo_count,
                                           sizeof(*combo_present));
@@ -1112,10 +1128,9 @@ static pe_solver_status_t cert_emit_turn_average_strategy(
         }
         for (action = 0u; action < view.action_count; ++action)
             for (combo = 0u; combo < spec->ranges[actor].count; ++combo)
-                probabilities[(size_t)action * spec->ranges[actor].count +
-                              combo] =
-                    view.values[pe_storage_slot_at(view.combo_count, action,
-                                                   (pe_combo_id_t)combo)];
+                probabilities[(size_t)action * spec->ranges[actor].count + combo] =
+                    (locked ? locked : view.values)[pe_storage_slot_at(
+                        view.combo_count, action, (pe_combo_id_t)combo)];
         row.infoset_key = key;
         row.actor = (uint8_t)actor;
         row.facing_bet = (uint8_t)facing;
@@ -2261,6 +2276,67 @@ static int pe_plo4_cert_forward_showdown_reach(
                    ? observer->showdown_reach_user : observer->user);
 }
 
+/* Seed a fresh solver's RAM store before its first traversal. The fixed-bet
+ * river adapter has exactly two legal actions at each of its four keys. */
+static pe_solver_status_t cert_seed_range_locks(
+    const pe_plo4_cert_spec_t *spec, const plo4_cert_ctx_t *ctx,
+    pe_solver_t *solver, const pe_plo4_cert_range_lock_t *locks, size_t count)
+{
+    const pe_storage_ops_t *store = pe_solver_get_storage(solver);
+    void *storage = pe_solver_get_storage_instance(solver);
+    unsigned seen = 0u;
+    if (!store || !storage || !store->resolve || !store->values || !store->values_const ||
+        !store->set_flags || !pe_storage_serves(store, PE_VALUES_LOCKED) ||
+        count > PE_PLO4_CERT_INFOSET_COUNT)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (size_t i = 0u; i < count; ++i)
+    {
+        uint64_t key = locks[i].infoset_key;
+        size_t width;
+        if (key >= PE_PLO4_CERT_INFOSET_COUNT || (seen & (1u << key)))
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        seen |= 1u << key;
+        width = spec->ranges[key >> 1].count;
+        if (!locks[i].probabilities || width > SIZE_MAX / 2u ||
+            locks[i].probability_count != 2u * width)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        int selected = 0;
+        for (size_t c = 0u; c < width; ++c)
+        {
+            double a = locks[i].probabilities[c];
+            double b = locks[i].probabilities[width + c];
+            if (a >= -1.0 && a <= -1.0 && b >= -1.0 && b <= -1.0) continue;
+            selected = 1;
+            if (!finite_nonnegative(a) || !finite_nonnegative(b) ||
+                a > 1.0 || b > 1.0 || fabs(a + b - 1.0) > 1e-9)
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+        }
+        if (!selected) return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    for (size_t i = 0u; i < count; ++i)
+    {
+        uint64_t key = locks[i].infoset_key;
+        size_t width = spec->ranges[key >> 1].count, length = 0u;
+        pe_infoset_id_t id = store->resolve(storage, key, 2u, ctx->combo_count,
+                                            PE_STREET_UNKNOWN);
+        double *values;
+        if (id == PE_INFOSET_ID_INVALID ||
+            !(values = store->values(storage, id, PE_VALUES_LOCKED, &length)) ||
+            length != 2u * (size_t)ctx->combo_count)
+            return PE_SOLVER_ERR_EXECUTION;
+        int partial = 0;
+        for (size_t c = 0u; c < width; ++c)
+            if (locks[i].probabilities[c] < 0.0) partial = 1;
+        for (size_t c = 0u; c < ctx->combo_count; ++c)
+            for (size_t a = 0u; a < 2u; ++a)
+                values[a * ctx->combo_count + c] = c < width
+                    ? locks[i].probabilities[a * width + c] : partial ? -1.0 : 0.5;
+        if (store->set_flags(storage, id, partial ? PE_INFOSET_PARTIAL_LOCKED : PE_INFOSET_LOCKED, 0u))
+            return PE_SOLVER_ERR_EXECUTION;
+    }
+    return PE_SOLVER_OK;
+}
+
 static pe_solver_status_t pe_plo4_cert_solve_impl(
     const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
@@ -2270,7 +2346,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     const pe_plo4_weighted_range_t *profile_ranges, mask_t profile_board,
     pe_plo4_tree_profile_t *out_profile,
     pe_plo4_cert_average_strategy_fn strategy_callback, void *strategy_user,
-    pe_plo4_cert_solve_timing_t *timing, pe_storage_adaptive_usage_t *usage)
+    pe_plo4_cert_solve_timing_t *timing, pe_storage_adaptive_usage_t *usage,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count)
 {
     plo4_cert_ctx_t ctx;
     pe_betting_rules_t rules;
@@ -2298,9 +2375,10 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         (use_delta_sweep &&
          mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return PE_SOLVER_ERR_INVALID_CONFIG;
-    if (strategy_callback &&
-        (spec->tree || mask_popcount(spec->board) !=
-                           (int)PE_PLO4_CERT_TURN_BOARD_CARDS || out_profile))
+    if (strategy_callback && (spec->tree || out_profile))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    if (lock_count && (!locks || spec->tree || use_delta_sweep ||
+                       mask_popcount(spec->board) != (int)PE_PLO4_CERT_RIVER_BOARD_CARDS))
         return PE_SOLVER_ERR_INVALID_CONFIG;
     if (out_profile)
     {
@@ -2313,6 +2391,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             return PE_SOLVER_ERR_INVALID_CONFIG;
     }
     cfg = config ? *config : pe_solver_config_default();
+    if (lock_count && cfg.execution.precision != PE_PREC_F64)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     if (use_delta_sweep)
     {
         /* Periodic in-loop best-response checks traverse terminal reaches too;
@@ -2389,6 +2469,17 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
         pe_betting_vector_game_destroy(&game);
         free_ctx(&ctx);
         return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    if (lock_count)
+    {
+        status = cert_seed_range_locks(spec, &ctx, solver, locks, lock_count);
+        if (status != PE_SOLVER_OK)
+        {
+            pe_solver_destroy(solver);
+            pe_betting_vector_game_destroy(&game);
+            free_ctx(&ctx);
+            return status;
+        }
     }
     {
         double started = timing ? cert_now_seconds() : 0.;
@@ -2501,7 +2592,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
 
     if (strategy_callback)
     {
-        status = cert_emit_turn_average_strategy(
+        status = cert_emit_average_strategy(
             spec, solver, strategy_callback, strategy_user);
         if (status != PE_SOLVER_OK)
         {
@@ -2538,7 +2629,57 @@ pe_solver_status_t pe_plo4_cert_solve(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL);
+                                   NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!spec || !spec->ranges || !locks || !lock_count ||
+        lock_count > PE_PLO4_CERT_INFOSET_COUNT)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (size_t i = 0u; i < lock_count; ++i)
+    {
+        uint64_t key = locks[i].infoset_key;
+        size_t width;
+        if (key >= PE_PLO4_CERT_INFOSET_COUNT || !locks[i].probabilities)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        width = spec->ranges[key >> 1].count;
+        if (width > SIZE_MAX / 2u || locks[i].probability_count != 2u * width)
+            return PE_SOLVER_ERR_INVALID_CONFIG;
+        for (size_t j = 0u; j < locks[i].probability_count; ++j)
+            if (locks[i].probabilities[j] < 0.0) return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
+        NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
+        NULL, NULL, locks, lock_count);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!locks || !lock_count || lock_count > PE_PLO4_CERT_INFOSET_COUNT)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
+        NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
+        NULL, NULL, locks, lock_count);
+}
+
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!on_average_strategy_row) return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
+        NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
+        NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed(
@@ -2547,7 +2688,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL);
+                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
@@ -2558,9 +2699,11 @@ pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
 {
     if (!on_average_strategy_row)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (!spec || mask_popcount(spec->board) != (int)PE_PLO4_CERT_TURN_BOARD_CARDS)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(
         spec, config, observer, 0, out_result, NULL, NULL, NULL, 0u, NULL,
-        on_average_strategy_row, average_strategy_user, NULL, NULL);
+        on_average_strategy_row, average_strategy_user, NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_tree_profile(
@@ -2573,7 +2716,7 @@ pe_solver_status_t pe_plo4_cert_solve_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL);
+                                   NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
@@ -2587,7 +2730,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL);
+                                   NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
@@ -2605,7 +2748,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
                                    NULL, NULL, ranges, board, out_profile,
-                                   NULL, NULL, NULL, usage);
+                                   NULL, NULL, NULL, usage, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
@@ -2618,7 +2761,7 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, 1, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, NULL, NULL, NULL, NULL);
+        NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_timed(
@@ -2633,7 +2776,7 @@ pe_solver_status_t pe_plo4_cert_solve_timed(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, use_delta_sweep, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, NULL, NULL, timing, NULL);
+        NULL, 0u, NULL, NULL, NULL, timing, NULL, NULL, 0u);
 }
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)

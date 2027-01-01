@@ -346,3 +346,31 @@ The [workflow snapshot](release-candidate-1.3.7-00f07d91-workflows.json)
 shows the four required workflows queued at observation time. The hosted
 gate remains unpassed. These local results do not authorize a release or
 an FPDB dependency change.
+
+## Hosted gate refresh for 00f07d91
+
+The [December 31 snapshot](release-candidate-1.3.7-00f07d91-workflows-20261231.json)
+records all 36 runs returned for the exact candidate revision at 11:09 UTC.
+The required [macOS arm64 run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318)
+completed with `cancelled`. CI Pipeline, CMake Build and Install Test (Matrix)
+were still queued. The workflow gate remains unpassed. The prior snapshot is
+retained for comparison. Local evidence does not replace these hosted checks.
+
+## macOS retry for 00f07d91
+
+The [retry snapshot](release-candidate-1.3.7-00f07d91-workflows-retry.json)
+records the second attempt of the cancelled macOS arm64 run on the same
+candidate SHA. At observation time the retry and the other three required
+workflows were queued. The workflow gate remains unpassed. The previous
+cancelled snapshot is retained, and no release is authorized by this retry.
+
+## macOS retry outcome for 00f07d91
+
+The [refreshed workflow snapshot](release-candidate-1.3.7-00f07d91-workflows-final-20261231.json)
+records attempt 2 of the [macOS arm64 run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/52856698318)
+as completed with failure. The [job evidence](release-candidate-1.3.7-00f07d91-macos-jobs-attempt2.json)
+shows all three jobs cancelled with no recorded steps. This does not establish
+a code failure or a successful native build. CI Pipeline, CMake Build and
+Install Test (Matrix) were still queued at the recorded observation time.
+The hosted gate remains unpassed. A successful native run on the pinned SHA
+and the other required workflow results are still needed before release.
