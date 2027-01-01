@@ -4,7 +4,7 @@ import unittest
 from fractions import Fraction as F
 
 from .plo_river_campaign import SPOTS, exact_gap
-from .wide_river_reference import fixture, policy_artifact, solve, verify
+from .wide_river_reference import fixture, measure, policy_artifact, solve, verify, verify_report
 from research.node_lock_wave1.plo4 import omaha
 from research.sequence_form.plo_reference import omaha_high_rank
 
@@ -43,6 +43,18 @@ class WideRiverReferenceTests(unittest.TestCase):
             artifact["body"]["probabilities"][0] = -1
             with self.assertRaises(ValueError):
                 verify(game, artifact)
+
+    def test_report_rejects_empty_duplicate_and_false_target(self):
+        spots = json.loads(SPOTS.read_text())["spots"]
+        row = measure(spots[0], 5, 2, 2)
+        report = {"schema": "wide-river-reference/v1", "cases": [row]}
+        expected = {(spots[0]["id"], 5, 2)}
+        self.assertEqual(verify_report(report, spots, expected), 1)
+        with self.assertRaises(ValueError):
+            verify_report(report, spots)
+        for rows in ([], [row, row], [dict(row, target_reached=not row["target_reached"])]):
+            with self.subTest(rows=len(rows)), self.assertRaises(ValueError):
+                verify_report(dict(report, cases=rows), spots, expected)
 
     def test_plo4_rank_parity_and_invalid_inputs(self):
         spot = json.loads(SPOTS.read_text())["spots"][0]

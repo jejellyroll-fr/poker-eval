@@ -107,6 +107,40 @@ def measure(spot, holes, hands, rounds):
             "process_peak_rss_bytes": rss if sys.platform == "darwin" else rss*1024}
 
 
+def verify_report(report, spots, expected_cases=None):
+    if report.get("schema") != "wide-river-reference/v1":
+        raise ValueError("invalid report schema")
+    rows = report.get("cases")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("empty report cases")
+    if expected_cases is None:
+        expected_cases = {(spot["id"], holes, hands) for spot in (spots[0], spots[2])
+                          for holes in (5, 6) for hands in (4, 8, 16, 32)}
+    seen = set()
+    for row in rows:
+        key = (row["spot"], row["holes"], row["hands_per_seat"])
+        if (type(row["holes"]) is not int or type(row["hands_per_seat"]) is not int or
+                key not in expected_cases or key in seen):
+            raise ValueError("unexpected or duplicate report case")
+        seen.add(key)
+        spot = next((s for s in spots if s["id"] == row["spot"]), None)
+        if spot is None:
+            raise ValueError("unknown report spot")
+        game = fixture(spot, row["holes"], row["hands_per_seat"])
+        gap = verify(game, row["policy_artifact"])
+        target = game["half"] * 2 / 100
+        if (game["game_hash"] != row["game_sha256"] or
+                row["policy_artifact"]["sha256"] != row["policy_sha256"] or
+                row["compatible_pairs"] != len(game["pairs"]) or
+                not math.isclose(float(gap), row["nashconv"], rel_tol=1e-12, abs_tol=1e-12) or
+                not math.isclose(float(target), row["target"], rel_tol=1e-12, abs_tol=1e-12) or
+                type(row["target_reached"]) is not bool or row["target_reached"] != (gap <= target)):
+            raise ValueError("report certificate mismatch")
+    if seen != set(expected_cases):
+        raise ValueError("incomplete report cases")
+    return len(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, default=50)
@@ -117,17 +151,7 @@ def main():
     if args.verify_report:
         with open(args.verify_report) as file:
             report = json.load(file)
-        if report.get("schema") != "wide-river-reference/v1":
-            parser.error("invalid report schema")
-        for row in report["cases"]:
-            spot = next(s for s in spots if s["id"] == row["spot"])
-            game = fixture(spot, row["holes"], row["hands_per_seat"])
-            gap = verify(game, row["policy_artifact"])
-            if (game["game_hash"] != row["game_sha256"] or
-                    row["policy_artifact"]["sha256"] != row["policy_sha256"] or
-                    not math.isclose(float(gap), row["nashconv"], rel_tol=1e-12, abs_tol=1e-12)):
-                raise ValueError("report certificate mismatch")
-        print(json.dumps({"verified_cases": len(report["cases"])}))
+        print(json.dumps({"verified_cases": verify_report(report, spots)}))
         return
     if args.worker:
         name, holes, hands = args.worker
