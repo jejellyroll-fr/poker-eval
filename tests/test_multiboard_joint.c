@@ -50,8 +50,60 @@ static int visit_interleaved(const pe_mb_joint_boards_t *b, void *user)
         }
     return 0;
 }
+typedef struct { uint64_t seen[10]; unsigned calls; int bad; unsigned first[4]; } four_board_visit_t;
+
+static int visit_four_boards(const pe_mb_joint_boards_t *boards, void *user)
+{
+    four_board_visit_t *v = user;
+    unsigned code = 0, used = 0;
+    if (boards->board_count != 4) { v->bad = 1; return 1; }
+    for (unsigned b = 0; b < 4; ++b) {
+        if (boards->count[b] != 1) { v->bad = 1; return 1; }
+        unsigned card = boards->cards[b][0];
+        if (!v->calls) v->first[b] = card;
+        if (card < 2 || card > 6) { v->bad = 1; return 1; }
+        unsigned bit = 1u << (card - 2);
+        if (used & bit) { v->bad = 1; return 1; }
+        used |= bit;
+        code = code * 5 + (card - 2);
+    }
+    uint64_t bit = UINT64_C(1) << (code % 64);
+    if (v->seen[code / 64] & bit) v->bad = 1;
+    v->seen[code / 64] |= bit;
+    ++v->calls;
+    return 0;
+}
+
+static int test_four_board_schedule(void)
+{
+    pe_mb_joint_config_t config = {0};
+    four_board_visit_t normal = {{0}, 0, 0}, scheduled = {{0}, 0, 0};
+    const uint8_t schedule[] = {3, 1, 0, 2};
+    uint64_t count = 0;
+    config.deck_count = 7; config.private_count = 1; config.dead_count = 1;
+    config.board_count = 4;
+    for (unsigned i = 0; i < 7; ++i) config.deck[i] = (uint8_t)i;
+    config.private_cards[0] = 0; config.dead[0] = 1;
+    /* Five available cards give 5P4 distinct ordered assignments. */
+    for (unsigned b = 0; b < 4; ++b) config.draw_count[b] = 1;
+    CHECK(pe_mb_joint_enumerate(&config, 120, visit_four_boards, &normal, &count)
+          == PE_MB_JOINT_OK);
+    CHECK(count == 120 && normal.calls == 120 && !normal.bad);
+    CHECK(pe_mb_joint_enumerate_scheduled(&config, schedule, 4, 120,
+          visit_four_boards, &scheduled, &count) == PE_MB_JOINT_OK);
+    CHECK(count == 120 && scheduled.calls == 120 && !scheduled.bad);
+    CHECK(!memcmp(normal.seen, scheduled.seen, sizeof(normal.seen)));
+    CHECK(normal.first[0] == 2 && normal.first[1] == 3 && normal.first[2] == 4 && normal.first[3] == 5);
+    CHECK(scheduled.first[3] == 2 && scheduled.first[1] == 3 && scheduled.first[0] == 4 && scheduled.first[2] == 5);
+    count = 999;
+    CHECK(pe_mb_joint_enumerate_scheduled(&config, schedule, 4, 119,
+          NULL, NULL, &count) == PE_MB_JOINT_BUDGET && count == 999);
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!test_four_board_schedule());
     pe_mb_joint_config_t c = {0}, bad;
     visit_t v = {0};
     uint64_t count = 999;
