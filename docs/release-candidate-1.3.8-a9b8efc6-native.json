@@ -1,9 +1,9 @@
 {
-  "candidate_sha": "a6e54f4de9f6ffad455002d098e261120ff42d8a",
+  "candidate_sha": "a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29",
   "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
   "architecture": "arm64",
-  "archive": "poker-eval-candidate-a6e54f4de9f6ffad455002d098e261120ff42d8a-macos.tar.gz",
-  "sha256": "bf11ae6af9c58c8bec348d9a1f9f2575138195fff285d2014d17f32a23c83001",
+  "archive": "poker-eval-candidate-a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29-macos.tar.gz",
+  "sha256": "2647c26e608fec64f8dcc1fe544b08505184f342aab613d55b3ab564fca64475",
   "members": [
     "./bin/adaptive_gpu_example",
     "./bin/advanced_range_example",

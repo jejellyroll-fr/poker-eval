@@ -1,25 +1,25 @@
 # 1.3.8 candidate
 
-## Current master rehearsal at a6e54f4d
+## Current master rehearsal at a9b8efc6
 
-The candidate `a6e54f4de9f6ffad455002d098e261120ff42d8a` was rebuilt on
-macOS ARM64 with CPython 3.13.13. The [installed evidence](release-candidate-1.3.8-a6e54f4d.json)
+The candidate `a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29` was rebuilt on
+macOS ARM64 with CPython 3.13.13. The [installed evidence](release-candidate-1.3.8-a9b8efc6.json)
 records 55 cases, 1,716 subtests, zero failures or errors, and one optional
 oracle skip. The independent probe and pinned FPDB trial passed. The repaired
-wheel SHA-256 is `9fdd2e2dd169492dbbc42714e46673b97a1c998e3965bb064fbb1131ca88acd3`.
+wheel SHA-256 is `07611b15be7e0736d3d89255e458fd4a4955b0e71436dc6be749372cb0045a84`.
 
-The [native rehearsal](release-candidate-1.3.8-a6e54f4d-native.json) passed
+The [native rehearsal](release-candidate-1.3.8-a9b8efc6-native.json) passed
 strict portability, runtime provenance, extracted `pokenum` and the injected
 copy-failure control. Its archive SHA-256 is
-`bf11ae6af9c58c8bec348d9a1f9f2575138195fff285d2014d17f32a23c83001`.
+`2647c26e608fec64f8dcc1fe544b08505184f342aab613d55b3ab564fca64475`.
 
-The [hosted snapshot](release-candidate-1.3.8-a6e54f4d-workflows.json) collected
-all pages for each of the four required workflows at this SHA. At
-2027-01-01 15:55 UTC all four were queued, including the second macOS attempt.
-The hosted gate remains unpassed. No tag or release was created.
+The [hosted snapshot](release-candidate-1.3.8-a9b8efc6-workflows.json) queried
+all pages of each required workflow for this SHA. At 2027-01-01 15:57 UTC
+none of the four had a run for this documentation-only merge. The hosted gate
+remains unpassed. No tag or release was created.
 
-These are local ARM64 results. Rehearse other platforms and require the hosted
-gate on the exact candidate before any publication decision.
+These are local ARM64 results. Require the hosted gate on the exact candidate
+before any publication decision.
 
 This is preparation evidence for #796. 1.3.8 ships the Badeucey ace-high fix
 (#985) and the Badugi hand-type table fix (#1101). v1.3.7 ranks the Badeucey

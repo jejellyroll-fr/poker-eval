@@ -355,7 +355,7 @@
       "verdict": "failed"
     }
   },
-  "candidate_sha": "a6e54f4de9f6ffad455002d098e261120ff42d8a",
+  "candidate_sha": "a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29",
   "fpdb_weighted_checks": {
     "190": {
       "normalized": [
@@ -386,16 +386,16 @@
     "binding": {
       "abi": "cpython-313-darwin",
       "architecture": "arm64",
-      "candidate_sha": "a6e54f4de9f6ffad455002d098e261120ff42d8a",
-      "extension_path": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pypokereval.so",
+      "candidate_sha": "a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29",
+      "extension_path": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pypokereval.so",
       "extension_sha256": "743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a",
-      "junit_sha256": "64b69be06ab7dcfaf500ceb81a116995b48c783c38d5f7d9c1f9ad02113e417d",
+      "junit_sha256": "3e18adaafaf0f003455711edcd6f6afb03756017a941225a0ccd84fff8316b88",
       "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
       "pytest_exit_code": 0,
       "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
       "wheel": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
-      "wheel_sha256": "9fdd2e2dd169492dbbc42714e46673b97a1c998e3965bb064fbb1131ca88acd3",
-      "wrapper_path": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pokereval.py"
+      "wheel_sha256": "07611b15be7e0736d3d89255e458fd4a4955b0e71436dc6be749372cb0045a84",
+      "wrapper_path": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pokereval.py"
     },
     "errors": 0,
     "failures": 0,
@@ -408,7 +408,7 @@
       "test_python_split_draw": 7,
       "test_range_equity": 9
     },
-    "sha256": "64b69be06ab7dcfaf500ceb81a116995b48c783c38d5f7d9c1f9ad02113e417d",
+    "sha256": "3e18adaafaf0f003455711edcd6f6afb03756017a941225a0ccd84fff8316b88",
     "skipped": [
       {
         "class": "test_python_draw_oracles.ExternalOracleTest",
@@ -420,7 +420,7 @@
     "test_cases": 55
   },
   "probe": {
-    "extension": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pypokereval.so",
+    "extension": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pypokereval.so",
     "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
     "routes": {
       "omaha/4": {
@@ -761,12 +761,12 @@
         ]
       }
     },
-    "wrapper": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pokereval.py"
+    "wrapper": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pokereval.py"
   },
   "schema": "pe-installed-candidate-evidence/v2",
   "scope": "local installed wheel and isolated FPDB equity adapter",
   "trial": {
-    "candidate_sha": "a6e54f4de9f6ffad455002d098e261120ff42d8a",
+    "candidate_sha": "a9b8efc6e9ab8e6f4a45c482ad9bc7d6b6aaca29",
     "exact": {
       "27_triple_draw": [
         1.0,
@@ -799,7 +799,7 @@
         1.0
       ]
     },
-    "extension_path": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pypokereval.so",
+    "extension_path": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pypokereval.so",
     "extension_sha256": "743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a",
     "fpdb_equity_sha256": "d88d7e86c50e50fa67846d920cbb7fdd4f6c079f00e6797b50483945eb130110",
     "fpdb_revision": "f994fa512a4af6fda0c33a08413096a0b6d0c197",
@@ -838,7 +838,7 @@
       ]
     },
     "wheel": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
-    "wheel_sha256": "9fdd2e2dd169492dbbc42714e46673b97a1c998e3965bb064fbb1131ca88acd3",
-    "wrapper_path": "/private/tmp/poker-796-a6e54-venv/lib/python3.13/site-packages/pokereval.py"
+    "wheel_sha256": "07611b15be7e0736d3d89255e458fd4a4955b0e71436dc6be749372cb0045a84",
+    "wrapper_path": "/private/tmp/poker-796-a9b8-venv/lib/python3.13/site-packages/pokereval.py"
   }
 }
