@@ -21,7 +21,12 @@ class TiledTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(source.read()).hexdigest(), report["fixture_sha256"])
         self.assertEqual(len(report["cases"]), 6)
         self.assertEqual(report["repeats"], 1)
+        self.assertIn("deterministic", report["solver_randomness"])
+        regenerated = []
         for case in report["cases"]:
+            self.assertEqual(case["fixture_seeds"],
+                             [wide.fixture_seed(case["board"], case["hole_cards"], s) for s in range(2)])
+            regenerated.append(wide.fixture(case["board"], case["hole_cards"], case["combos"]))
             self.assertEqual(case["status"], "measured")
             self.assertEqual(set(case["methods"]), set(hs.METHODS))
             for name, method in case["methods"].items():
@@ -36,6 +41,8 @@ class TiledTests(unittest.TestCase):
                         first = next((p for p in points if p["exploitability_bb"] <= 10 * float(target)), None)
                         self.assertEqual(None if hit is None else hit["iteration"],
                                          None if first is None else first["iteration"])
+        payload = json.dumps(regenerated, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(payload).hexdigest(), report["fixture_sha256"])
 
     def test_recorded_stages_and_fixture_hashes(self):
         directory = Path(__file__).parent / "experiments/issue284_tiled"
