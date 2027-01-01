@@ -52,6 +52,17 @@ class PairedReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(self.base, root_ev=1.)
 
+    def test_rare_board_chance_cannot_match_zero_or_different_mass(self):
+        tiny = replace(self.x, chance=1e-20)
+        base = replace(self.base, rows=(tiny,))
+        for chance in (0., 2e-20):
+            with self.subTest(chance=chance):
+                scenario = replace(self.scenario, rows=(replace(tiny, chance=chance),))
+                with self.assertRaisesRegex(ValueError, "chance weights differ"):
+                    paired_report(base, scenario, [self.a])
+        close = replace(self.scenario, rows=(replace(tiny, chance=1e-20 * (1 + 1e-11)),))
+        paired_report(base, close, [self.a])
+
     def test_order_and_retries(self):
         shuffled = replace(self.scenario, rows=(self.y, self.x, self.y))
         self.assertEqual(paired_report(self.base, self.scenario, [self.a, self.b]),
