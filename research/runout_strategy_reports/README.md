@@ -68,6 +68,19 @@ It multiplies chance and conditional reach once. Policy rows must leave
 distribution by convention and contributes zero exposure. The adapter requires
 explicit evidence and does not infer a policy or certify a solve.
 
+Both adapters are available through the existing CLI. Add `joint_deals` to a
+`next_card` or `ordered_runout` manifest and leave each decision's `reach` null.
+Each deal contains `pockets`, an unnormalized `weight`, and a `reach` list.
+For `next_card`, entries are `[card, reach]`. For `ordered_runout`, entries
+are `[turn, river, reach]`. Supply exactly one entry for every legal outcome
+of each deal, excluding its private cards, the board and dead cards. Rational
+strings such as `"1/2"` are accepted. Do not also supply public chance weights.
+The CLI rejects duplicate entries and incomplete reach evidence before writing
+the report. The joint input does not establish policy coverage on its own.
+
+The CLI and API are checked against the same reduced-deck fixtures with
+`python3 -m unittest discover -s tests -p test_runout_joint_chance.py -v`.
+
 ## Parallel policy loading
 
 Pass `--workers 4` to load independent policy exports concurrently. The default

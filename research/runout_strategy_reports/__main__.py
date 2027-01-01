@@ -26,6 +26,28 @@ def decision(data):
     return Decision(**data)
 
 
+def joint_deals(rows, ordered):
+    """Decode explicit private deals without silently merging duplicate reach keys."""
+    from .joint_chance import JointDeal, OrderedJointDeal
+    result = []
+    for row in rows:
+        pockets = tuple(tuple(pocket) for pocket in row["pockets"])
+        reach = {}
+        for entry in row["reach"]:
+            if not isinstance(entry, list) or len(entry) != (3 if ordered else 2):
+                raise ValueError("invalid joint reach entry")
+            cards = entry[:-1]
+            if any(type(card) is not int or not 0 <= card < 52 for card in cards):
+                raise ValueError("invalid joint reach card")
+            key = tuple(cards) if ordered else cards[0]
+            if key in reach:
+                raise ValueError("duplicate joint reach entry")
+            reach[key] = entry[-1]
+        cls = OrderedJointDeal if ordered else JointDeal
+        result.append(cls(pockets, row["weight"], reach))
+    return result
+
+
 def resolve_rows(data, manifest_path, workers):
     """Load independent policy exports in input order, optionally in parallel."""
     if not 1 <= workers <= 32:
@@ -66,11 +88,21 @@ def main():
             raise ValueError("unsupported input schema")
         template = identity(data["template"])
         rows, bindings = resolve_rows(data, args.manifest, args.workers)
+        joint = data.get("joint_deals")
+        if "joint_deals" in data and (not isinstance(joint, list) or
+                data["mode"] not in ("next_card", "ordered_runout") or
+                any(key in data for key in ("chance_weights", "turn_weights", "river_weights"))):
+            raise ValueError("joint deals require a card mode without separate chance weights")
         if data["mode"] == "next_card":
             weights = data.get("chance_weights")
             if weights is not None:
                 weights = {int(card): weight for card, weight in weights.items()}
-            report = next_card_report(data["board"], data["dead"], template, rows, weights)
+            if joint is not None:
+                from .joint_chance import next_card_joint_report
+                report = next_card_joint_report(data["board"], data["dead"], template, rows,
+                                                joint_deals(joint, False))
+            else:
+                report = next_card_report(data["board"], data["dead"], template, rows, weights)
         elif data["mode"] == "ordered_runout":
             turns = data.get("turn_weights")
             rivers = data.get("river_weights")
@@ -79,7 +111,12 @@ def main():
             if rivers is not None:
                 rivers = {int(turn): {int(card): weight for card, weight in weights.items()}
                           for turn, weights in rivers.items()}
-            report = ordered_runout_report(data["board"], data["dead"], template, rows, turns, rivers)
+            if joint is not None:
+                from .joint_chance import ordered_runout_joint_report
+                report = ordered_runout_joint_report(data["board"], data["dead"], template, rows,
+                                                     joint_deals(joint, True))
+            else:
+                report = ordered_runout_report(data["board"], data["dead"], template, rows, turns, rivers)
         elif data["mode"] == "flop_jobs":
             campaign = None
             if "campaign" in data:
