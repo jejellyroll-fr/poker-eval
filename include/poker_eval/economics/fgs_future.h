@@ -117,7 +117,9 @@ typedef struct {
 
 /* Cash-only, with bounty_mode=0 and zero bounty balances. Supply exactly one
  * distribution for every reachable elimination event. Outputs are unchanged
- * on failure. The policy variant uses the same callback contract as above. */
+ * on failure. The policy variant uses the same callback contract as above.
+ * Sampling first validates all reachable paths, bounded separately by
+ * max_nodes; it fails if that validation cannot finish within the bound. */
 int pe_future_evaluate_joint_mystery_moments(const pe_future_config_t *config,
     const pe_future_joint_mystery_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);

@@ -52,6 +52,8 @@ static int check_joint_mystery(void)
     saved=exact;
     CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,2,0,0,4,&exact)!=0);
     CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,2,2,7,20,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
     rows[2]=rows[0];
     CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,3,0,0,4,&exact)!=0);
     rows[2]=(pe_future_joint_mystery_distribution_t){0,2,7,7,constant,1};
