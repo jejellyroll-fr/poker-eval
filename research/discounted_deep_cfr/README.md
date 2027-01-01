@@ -28,6 +28,42 @@ Strategy samples are weighted by the inverse of the traverser's sampled
 prefix reach. This removes the traverser's exploratory visitation bias while
 retaining the opponent's own realization reach.
 
+## Matched-alpha small-game comparison
+
+The [48-run snapshot](results/small-game-matched-alpha-v1.json) uses the
+corrected strategy sampling, alpha 2 for both variants, 20 iterations, 40
+trajectories per player per iteration and four seeds. Other budgets use the
+runner defaults. The [independent sequence-form audit](results/small-game-matched-alpha-audit-v1.json)
+checks every exported policy hash and solves both best-response LPs. The
+largest absolute difference from OpenSpiel exploitability was 1.05e-7.
+The snapshot records the OpenSpiel binary hash because the local source build
+had no installed distribution version metadata.
+
+| Game | Discounted learned | Discounted zero | Predictive learned | Predictive zero |
+| --- | ---: | ---: | ---: | ---: |
+| Kuhn | 0.08777 | 0.11983 | 0.11804 | 0.13671 |
+| Leduc | 0.16745 | 0.19093 | 0.15983 | 0.16291 |
+| Liar's Dice, one die and three sides | 0.40494 | 0.43311 | 0.47354 | 0.40821 |
+
+Values are median normalized exploitability, lower is better. Median learned
+to zero root variance ratios were 0.919, 1.005 and 0.912 respectively, with
+variance reduced in 14/16, 3/16 and 15/16 fixed-policy comparisons. Median
+training times were 0.454, 1.235 and 0.672 seconds, and peak process RSS
+medians were 279.1, 306.5 and 282.8 MiB on the recorded host. These small
+budgets do not reproduce the paper's convergence curves or establish a
+consistent predictive or variance-reduction advantage. Production remains
+no-go pending larger independent experiments.
+
+To regenerate and audit the frozen exports with the optional dependencies
+installed, run from the repository root.
+
+```sh
+python research/discounted_deep_cfr/compare.py --output /tmp/discounted-matched \
+  --alpha 2 --iterations 20 --traversals 40
+python research/discounted_deep_cfr/audit_exports.py --results /tmp/discounted-matched
+python -m unittest research.discounted_deep_cfr.test_audit_exports
+```
+
 ## Historical local smoke comparison, 31 December 2026
 
 The snapshot below predates the sampling-reach correction. Its exported
