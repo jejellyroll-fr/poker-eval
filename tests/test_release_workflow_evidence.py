@@ -21,8 +21,19 @@ def report(runs, required=("macOS arm64",)):
 
 class WorkflowEvidence(unittest.TestCase):
     def test_current_candidate_evidence_is_consistent(self):
+        for prefix in ("release-candidate-1.3.7-0e9d140d", "release-candidate-1.3.8-bce149b3"):
+            with self.subTest(prefix=prefix):
+                self.check_candidate_evidence(prefix)
+
+    def test_1_3_8_candidate_ships_the_badeucey_fix(self):
         root = Path(__file__).resolve().parents[1] / "docs"
-        prefix = "release-candidate-1.3.7-0e9d140d"
+        installed = json.loads((root / "release-candidate-1.3.8-bce149b3.json").read_text())
+        self.assertEqual(installed["trial"]["version"], "1.3.8")
+        self.assertEqual(installed["junit"]["modules"]["test_python_split_draw"], 7)
+        self.assertEqual(installed["junit"]["test_cases"], 55)
+
+    def check_candidate_evidence(self, prefix):
+        root = Path(__file__).resolve().parents[1] / "docs"
         installed = json.loads((root / (prefix + ".json")).read_text())
         native = json.loads((root / (prefix + "-native.json")).read_text())
         workflows = json.loads((root / (prefix + "-workflows.json")).read_text())
