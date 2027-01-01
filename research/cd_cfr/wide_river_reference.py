@@ -107,17 +107,21 @@ def measure(spot, holes, hands, rounds):
             "process_peak_rss_bytes": rss if sys.platform == "darwin" else rss*1024}
 
 
-def verify_report(report, spots):
+def verify_report(report, spots, expected_cases=None):
     if report.get("schema") != "wide-river-reference/v1":
         raise ValueError("invalid report schema")
     rows = report.get("cases")
     if not isinstance(rows, list) or not rows:
         raise ValueError("empty report cases")
+    if expected_cases is None:
+        expected_cases = {(spot["id"], holes, hands) for spot in (spots[0], spots[2])
+                          for holes in (5, 6) for hands in (4, 8, 16, 32)}
     seen = set()
     for row in rows:
         key = (row["spot"], row["holes"], row["hands_per_seat"])
-        if key in seen:
-            raise ValueError("duplicate report case")
+        if (type(row["holes"]) is not int or type(row["hands_per_seat"]) is not int or
+                key not in expected_cases or key in seen):
+            raise ValueError("unexpected or duplicate report case")
         seen.add(key)
         spot = next((s for s in spots if s["id"] == row["spot"]), None)
         if spot is None:
@@ -132,6 +136,8 @@ def verify_report(report, spots):
                 not math.isclose(float(target), row["target"], rel_tol=1e-12, abs_tol=1e-12) or
                 type(row["target_reached"]) is not bool or row["target_reached"] != (gap <= target)):
             raise ValueError("report certificate mismatch")
+    if seen != set(expected_cases):
+        raise ValueError("incomplete report cases")
     return len(rows)
 
 

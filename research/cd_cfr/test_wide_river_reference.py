@@ -48,10 +48,13 @@ class WideRiverReferenceTests(unittest.TestCase):
         spots = json.loads(SPOTS.read_text())["spots"]
         row = measure(spots[0], 5, 2, 2)
         report = {"schema": "wide-river-reference/v1", "cases": [row]}
-        self.assertEqual(verify_report(report, spots), 1)
+        expected = {(spots[0]["id"], 5, 2)}
+        self.assertEqual(verify_report(report, spots, expected), 1)
+        with self.assertRaises(ValueError):
+            verify_report(report, spots)
         for rows in ([], [row, row], [dict(row, target_reached=not row["target_reached"])]):
             with self.subTest(rows=len(rows)), self.assertRaises(ValueError):
-                verify_report(dict(report, cases=rows), spots)
+                verify_report(dict(report, cases=rows), spots, expected)
 
     def test_plo4_rank_parity_and_invalid_inputs(self):
         spot = json.loads(SPOTS.read_text())["spots"][0]
