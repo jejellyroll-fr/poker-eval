@@ -22,6 +22,14 @@ explicit `allow_synthetic=True` testing option. Detached storage is not
 attached to a running CFR solver. Live propagation and integration with #789
 require separate validation.
 
+`NativeLockStore.apply_batch([(selection, policy), ...])` resolves every
+request against the full snapshot and publishes the combined detached writes
+in one transaction. Identical writes coalesce. Conflicting writes, stale
+snapshots and cancellation leave the batch unpublished. The receipt includes
+sorted request and policy identities for deterministic replay. Counts refer
+to newly changed slots, so replay can report zero changes. Batch receipts use
+`pe-runout-lock-batch/v1` and do not establish live CFR enforcement.
+
 The audit manifest records separate request, resolution, tree, strategy and
 baseline identities. Reach is reported only for supplied weights, and
 unrepresented runouts retain unknown reach. A whole-bucket opt-in reports

@@ -1,0 +1,29 @@
+# Matched original-game quality on turn and river
+
+The [recorded experiment](matched_turn_quality_results.json) compares identity,
+card-only, action-only and combined abstractions on the bounded PLO4/5/6
+fixtures. Each run uses the same weighted private hands, ordered public cards,
+betting rules and payoff for its width. The original-game evaluator permits
+the removed opening bet in a best response. It never observes the opposing
+hand or future cards.
+
+Run from the repository root with a new output path.
+
+```sh
+python3 -m research.abstraction_eval.matched_turn_quality \
+  --output /tmp/matched-turn-quality.json --checkpoints 10 100 500 --repeats 3
+python3 -m unittest research.abstraction_eval.test_matched_turn_quality
+```
+
+The target is the sum of unilateral gains in BB. A crossing is the first
+observed checkpoint and includes the preceding checkpoint as a lower bracket.
+An unreached target is censored. Speed ratios require both the candidate and
+identity to reach the same target in every repetition. Solve time excludes
+verification. End-to-end time includes cold preprocessing, solve and cumulative
+checkpoint verification, and excludes process startup. Peak RSS is measured
+in a fresh process for each repetition. Wall timings vary by machine.
+
+At 500 iterations, identity reaches approximately 0.236, 0.240 and 0.121 BB
+original NashConv for PLO4/5/6. Card-only reaches 0.194, 0.195 and 0.251 BB.
+Action-only and combined remain above 8 BB. These small fixtures do not
+establish full-deck quality or production speed.

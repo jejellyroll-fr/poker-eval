@@ -250,6 +250,39 @@ int BadaceyRules_HandVal_print(HandVal handval)
     return length;
 }
 
+/*
+ * The Badugi part of a Badeucy value (StdDeck_BadeucyRules_EVAL_N) packs
+ * ace-high codes, highest card first: 12 is a deuce and 0 an ace.  Decode
+ * them as ranks before naming them, so 5-4-3-2 reads "Badugi (5432)".  The
+ * modulo keeps a malformed field inside the rank names.
+ */
+static const char *badeucy_rank_name(int field)
+{
+    return rank_to_string_ace_low(
+        (StdDeck_Rank_ACE - field + StdDeck_Rank_COUNT) % StdDeck_Rank_COUNT);
+}
+
+static int badeucy_badugi_toString_n(HandVal handval, int handType,
+                                     char *outString, size_t size)
+{
+    static const char *const labels[] = {"One-card", "Two-card", "Three-card", "Badugi"};
+    const int fields[4] = {HandVal_TOP_CARD(handval), HandVal_SECOND_CARD(handval),
+                           HandVal_THIRD_CARD(handval), HandVal_FOURTH_CARD(handval)};
+    int count = handType - BadeucyRules_HandType_ONE + 1;
+    int i, length = 0;
+
+    length = advance_cursor(length, size,
+        snprintf(outString + length, room_left(size, length), "%s (", labels[count - 1]));
+    for (i = 0; i < count; i++)
+        length = advance_cursor(length, size,
+            snprintf(outString + length, room_left(size, length), "%s",
+                     badeucy_rank_name(fields[i])));
+    length = advance_cursor(length, size,
+        snprintf(outString + length, room_left(size, length), ")"));
+
+    return length;
+}
+
 /* Badeucy hand value to string */
 int BadeucyRules_HandVal_toString_n(HandVal handval, char *outString, size_t size)
 {
@@ -264,12 +297,11 @@ int BadeucyRules_HandVal_toString_n(HandVal handval, char *outString, size_t siz
                               snprintf(outString, size, "%s", "Invalid"));
     }
 
-    if (handType <= BadeucyRules_HandType_ONE)
+    if (handType >= BadeucyRules_HandType_ONE &&
+        handType <= BadeucyRules_HandType_BADUGI)
     {
-        /* Badugi portion */
-        /* Delegate to the bounded variant: the wrapper would assume
-         * POKER_EVAL_HANDVAL_STRING_MAX and ignore the caller's size. */
-        return BadugiRules_HandVal_toString_n(handval, outString, size);
+        /* Badugi portion, ranked with the ace high. */
+        return badeucy_badugi_toString_n(handval, handType, outString, size);
     }
     else
     {

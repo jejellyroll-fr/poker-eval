@@ -36,7 +36,7 @@ typedef enum {
 #define PE_SPLIT_HALF_UNITS 2520u
 
 typedef struct {
-    BadugiHandVal badugi_value;  /* Higher is better, ace low. */
+    BadugiHandVal badugi_value;  /* Higher is better; ace low for Badacey, ace high for Badeucey. */
     StdDeck_CardMask badugi_cards;
     LowHandVal low_value;       /* Lower is better, rule-specific. */
     StdDeck_CardMask low_cards;
@@ -52,9 +52,11 @@ typedef struct {
 
 /*
  * Rank one complete five-card holding. The Badugi half uses the best legal
- * subset, with ace low in both games. The other half uses all five cards,
+ * subset: ace low for Badacey (4-3-2-A best) and ace high for Badeucey
+ * (5-4-3-2 best, as in the WSOP rules). The other half uses all five cards,
  * unrestricted A-5 for Badacey and ace-high 2-7 for Badeucey. The two
- * values use different encodings and must never be compared to each other.
+ * values use different encodings and must never be compared to each other,
+ * nor Badugi values across the two rules.
  * Outputs are defined only on success. A zero-to-four-card holding returns
  * INSUFFICIENT. More than five cards or bits outside the deck are invalid.
  */

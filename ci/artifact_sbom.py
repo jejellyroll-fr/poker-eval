@@ -101,10 +101,41 @@ def archive_files(path):
         raise ValueError("artifact must be a ZIP, tar archive, or Debian package")
     if not result:
         raise ValueError("artifact contains no regular files")
-    names = [name for name, *_ in result]
-    if len(names) != len(set(names)):
-        raise ValueError("artifact contains duplicate file paths")
-    return sorted(result)
+    canonical = []
+    names = set()
+    for name, content, kind, comment in result:
+        # Validate before checking notices or emitting SPDX paths. Tar permits
+        # names that are ambiguous on Windows, even when read on Unix.
+        parts = name.split("/")
+        if (not name or name.startswith("/") or "\\" in name or "\0" in name or
+                ".." in parts or (parts[0].endswith(":"))):
+            raise ValueError(f"unsafe archive path: {name}")
+        normalized = posixpath.normpath(name)
+        if normalized == "." or (len(normalized) >= 2 and normalized[0].isalpha() and normalized[1] == ":"):
+            raise ValueError(f"unsafe archive path: {name}")
+        if normalized in names:
+            raise ValueError("artifact contains duplicate file paths")
+        names.add(normalized)
+        canonical.append((normalized, content, kind, comment))
+    return sorted(canonical)
+
+
+def canonical_entries(entries):
+    """Reject ambiguous paths before assigning SPDX file identities."""
+    normalized, seen = [], set()
+    for name, content, kind, comment in entries:
+        if (not name or name.startswith("/") or "\\" in name or
+                ".." in name.split("/")):
+            raise ValueError(f"unsafe archive path: {name}")
+        canonical = posixpath.normpath(name)
+        if (canonical == "." or (len(canonical) >= 2 and canonical[0].isalpha()
+                                  and canonical[1] == ":")):
+            raise ValueError(f"unsafe archive path: {name}")
+        if canonical in seen:
+            raise ValueError(f"duplicate normalized archive path: {canonical}")
+        seen.add(canonical)
+        normalized.append((canonical, content, kind, comment))
+    return sorted(normalized)
 
 
 def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None):
@@ -112,7 +143,7 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
     payload = artifact.read_bytes()
     package_name = package_name or artifact.name
     created = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    entries = archive_files(artifact)
+    entries = canonical_entries(archive_files(artifact))
     if notice_root is not None:
         # Compare actual regular-file bytes with the declared reference set.
         # Presence alone cannot detect empty, stale, or substituted notices.
@@ -137,10 +168,6 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
         "relatedSpdxElement": package_id,
     }]
     for index, (name, content, file_type, comment) in enumerate(entries):
-        while name.startswith("./"):
-            name = name[2:]
-        if name.startswith("/") or ".." in name.split("/"):
-            raise ValueError(f"unsafe archive path: {name}")
         file_id = f"SPDXRef-File-{index}"
         file_record = {
             "fileName": "./" + posixpath.normpath(name),
