@@ -223,8 +223,13 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
     for label, rows in (("training_rows", training_rows), ("heldout_rows", heldout_rows)):
         _require(isinstance(rows, list) and rows,
                  f"{label} must be a non-empty list")
-    _require(training_rows != heldout_rows,
-             "training_rows and heldout_rows must be distinct exports")
+    # Exact exported rows must never cross the split, even when reordered or
+    # embedded in otherwise different exports. Grouped board/trajectory
+    # leakage still requires the campaign split manifest.
+    training_hashes = {canonical_json_hash(row) for row in training_rows}
+    heldout_hashes = {canonical_json_hash(row) for row in heldout_rows}
+    _require(not training_hashes.intersection(heldout_hashes),
+             "training_rows and heldout_rows share an identical exported row")
     raw_runs = fixture.get("recorded_runs")
     _require(isinstance(raw_runs, list) and raw_runs,
              "recorded_runs must be a non-empty list")

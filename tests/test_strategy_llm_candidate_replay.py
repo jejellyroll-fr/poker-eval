@@ -288,6 +288,22 @@ class LlmCandidateReplayTests(unittest.TestCase):
             decision["evaluated_run_ids_below_best_baseline_with_insufficient_coverage"],
             ["mock-llm-run-0"])
 
+    def test_partial_and_reordered_export_leakage_is_rejected(self) -> None:
+        for index in range(len(self.fixture["training_rows"])):
+            with self.subTest(training_row=index):
+                leaked = copy.deepcopy(self.fixture)
+                row = copy.deepcopy(leaked["training_rows"][index])
+                leaked["heldout_rows"].insert(1, dict(reversed(list(row.items()))))
+                with self.assertRaisesRegex(ReplayError, "identical exported row"):
+                    validate_fixture(leaked)
+
+    def test_same_features_with_different_labels_are_not_exact_duplicates(self) -> None:
+        distinct = copy.deepcopy(self.fixture)
+        row = copy.deepcopy(distinct["training_rows"][0])
+        row["conditional_action_ev"]["0"] += 0.125
+        distinct["heldout_rows"].append(row)
+        validate_fixture(distinct)
+
     def test_tampered_candidate_content_breaks_provenance(self) -> None:
         tampered = copy.deepcopy(self.fixture)
         tampered["recorded_runs"][0]["candidate"]["rules"][0]["threshold"] = 6

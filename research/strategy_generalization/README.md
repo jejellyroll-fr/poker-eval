@@ -775,3 +775,8 @@ This adapter cannot recover combo identities missing from an existing profile.
 It does not alter frozen v2 donor or fallback files and does not compute EV.
 Profiles without explicit combo order remain unavailable to candidate
 composition.
+
+The offline LLM replay rejects identical exported rows across training and
+held-out sets, including partial overlaps and reordered objects. This check
+cannot identify suit isomorphs or shared trajectories. Use the grouped
+campaign split manifest for those guarantees.
