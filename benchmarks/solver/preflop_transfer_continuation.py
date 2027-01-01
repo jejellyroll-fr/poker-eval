@@ -176,7 +176,16 @@ def _focal_best_response(roots, native, focal, total_weight, native_value, trans
             for action, probability in opponent_row(info, branches).items():
                 collect(branches[action], reach * probability, depth)
 
+    from functools import lru_cache
+
+    nodes = {}
     def evaluate(node):
+        nodes[id(node)] = node
+        return evaluate_cached(id(node))
+
+    @lru_cache(maxsize=None)
+    def evaluate_cached(node_id):
+        node = nodes[node_id]
         if "utility" in node:
             return rational(node["utility"])
         info, branches = node["info"], node["actions"]
