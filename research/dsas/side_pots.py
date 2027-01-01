@@ -15,6 +15,8 @@ def layers(invested, folded):
         contributors = tuple(i for i, x in enumerate(invested) if x >= level)
         amount = (level - previous) * len(contributors)
         if len(contributors) == 1:
+            if folded[contributors[0]]:
+                raise ValueError("uncalled contribution belongs to a folded seat")
             refunds[contributors[0]] += amount
         else:
             eligible = tuple(i for i in contributors if not folded[i])

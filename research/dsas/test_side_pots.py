@@ -56,9 +56,16 @@ class SidePotTests(unittest.TestCase):
     def test_invalid_layers(self):
         for invested, folded in (((-1, 2, 3), (False,) * 3),
                                  ((1, 2, 3), (True,) * 3),
+                                 ((1, 2, 3), (False, False, True)),
                                  ((1, 3, 3), (False, True, True))):
             with self.assertRaises(ValueError):
                 layers(invested, folded)
+
+    def test_folded_seat_cannot_receive_an_uncalled_refund(self):
+        ranges = [[hand(0, 3)], [hand(4, 2)], [hand(8, 1)]]
+        for settle in (sparse_side_pots, direct_side_pots):
+            with self.assertRaisesRegex(ValueError, "folded seat"):
+                settle(ranges, (1, 2, 3), (False, False, True))
 
 
 if __name__ == "__main__":
