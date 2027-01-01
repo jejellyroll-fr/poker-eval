@@ -302,7 +302,8 @@ class CampaignValidationTests(unittest.TestCase):
     def test_river_options_reject_duplicate_cards_and_hands(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             _, _, config, _ = self.river_fixture(Path(raw))
-            for option, value in (("--board", "KsKs4c2hTs"),
+            for option, value in (("--range0", "KsAsKdQd"),
+                                  ("--board", "KsKs4c2hTs"),
                                   ("--range0", "AsAsKdQd"),
                                   ("--range0", "AsAhKdQd,AhAsQdKd"),
                                   ("--range0", "AsAhKdQd:0")):

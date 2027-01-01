@@ -58,6 +58,8 @@ def validate(config):
             hand, _, weight = item.partition(":")
             cards = re.findall(r"[2-9TJQKA][hdcs]", hand)
             identity = frozenset(cards)
+            if identity.intersection(board):
+                raise ValueError("PLO4 hole cards overlap the board")
             if len(identity) != 4 or identity in seen:
                 raise ValueError("duplicate card or hand in PLO4 range")
             if weight and (not math.isfinite(float(weight)) or float(weight) <= 0):
