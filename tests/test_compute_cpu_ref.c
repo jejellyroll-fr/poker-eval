@@ -211,6 +211,19 @@ static void test_lcfr_weights_regret_and_average_by_iteration(void)
         CHECK(regrets && average && fabs(regrets[0] - 3.0) < 1e-12 &&
                   fabs(average[0] - 4.0) < 1e-12,
               "LCFR did not multiply regret and average contributions by t");
+        batch.iteration = 3u;
+        batch.count = 0u;
+        CHECK(pe_update_batch_push(&batch,
+                                   (pe_update_t){id, 0u, 0u, -2.0, 0.5}) == 0,
+              "LCFR second update push failed");
+        CHECK(ops->apply_update_batch(backend, &batch) == 0,
+              "LCFR second update failed");
+        regrets = storage_ops->values(storage, id, PE_VALUES_REGRET, &length);
+        average = storage_ops->values_const(storage, id, PE_VALUES_AVERAGE,
+                                            &length);
+        CHECK(regrets && average && fabs(regrets[0] + 3.0) < 1e-12 &&
+                  fabs(average[0] - 5.5) < 1e-12,
+              "LCFR must retain signed weighted regret and average");
         ops->destroy(backend);
     }
     pe_update_batch_destroy(&batch);

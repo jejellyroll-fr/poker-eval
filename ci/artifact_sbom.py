@@ -120,12 +120,30 @@ def archive_files(path):
     return sorted(canonical)
 
 
+def canonical_entries(entries):
+    """Reject ambiguous paths before assigning SPDX file identities."""
+    normalized, seen = [], set()
+    for name, content, kind, comment in entries:
+        if (not name or name.startswith("/") or "\\" in name or
+                ".." in name.split("/")):
+            raise ValueError(f"unsafe archive path: {name}")
+        canonical = posixpath.normpath(name)
+        if (canonical == "." or (len(canonical) >= 2 and canonical[0].isalpha()
+                                  and canonical[1] == ":")):
+            raise ValueError(f"unsafe archive path: {name}")
+        if canonical in seen:
+            raise ValueError(f"duplicate normalized archive path: {canonical}")
+        seen.add(canonical)
+        normalized.append((canonical, content, kind, comment))
+    return sorted(normalized)
+
+
 def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None):
     artifact = Path(artifact)
     payload = artifact.read_bytes()
     package_name = package_name or artifact.name
     created = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    entries = archive_files(artifact)
+    entries = canonical_entries(archive_files(artifact))
     if notice_root is not None:
         # Compare actual regular-file bytes with the declared reference set.
         # Presence alone cannot detect empty, stale, or substituted notices.

@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "c26e7483165eb37c120ef10a52b141574cafb093f36e3013d9f84f2c6ce18f5d",
+  "bin_entries": 123,
+  "candidate_sha": "00f07d9144101999089d35fd5131d58bd898067f",
+  "checks": {
+    "archive_after_copy_failure": false,
+    "extracted_binary": "passed",
+    "injected_copy_failure": "rejected",
+    "notices": "passed",
+    "strict_macos_portability": "passed"
+  },
+  "cmake_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBUILD_TESTS=OFF",
+    "-DBUILD_EXAMPLES=ON",
+    "-DBUILD_BINDINGS=ON",
+    "-DENABLE_OPENMP=OFF",
+    "-DENABLE_ZSTD=OFF",
+    "-DPE_SDL2_LIBRARY=OFF"
+  ],
+  "lib_entries": 42,
+  "limitations": [
+    "OpenMP, compressed snapshots and SDL trainer GUI disabled",
+    "Local archive only; hosted CI and publication remain pending"
+  ],
+  "members": 506,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "schema": "pe-native-candidate/v1"
+}

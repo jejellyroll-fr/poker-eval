@@ -122,6 +122,11 @@ pe_storage_t *pe_storage_create_precision(size_t expected_infosets,
 /** Numeric representation selected at creation time. */
 pe_precision_mode_t pe_storage_precision(const pe_storage_t *storage);
 
+/** Read adaptive diagnostics without flushing spans. Returns -1 for a
+ * non-adaptive storage or invalid arguments. */
+int pe_storage_adaptive_usage(const pe_storage_t *storage,
+                              pe_storage_adaptive_usage_t *out);
+
 /** Read or restore one adaptive controller block. Restore requires decoded
  * values and the fixed16 scale used to produce them, and preserves both the
  * exact representation tier and its error certificate. */

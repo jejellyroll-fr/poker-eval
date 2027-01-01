@@ -1,0 +1,144 @@
+{
+  "schema": "pe-pac-cfr-matched-summary/v3",
+  "groups": [
+    {
+      "spot": "a7_dry",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9438287259364877,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.025956284153005438,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "a7_dry",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.920098866526261,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.021947873799725626,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "a7_dry",
+      "method": "dcfr",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9333354774243445,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.028806584362139898,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "k9_certified",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9195390098532399,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.022068965517241468,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "k9_certified",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.918134850028034,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.04539007092198588,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "k9_certified",
+      "method": "dcfr",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9390772290078143,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.023513139695712226,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "qj_wet",
+      "method": "cfr_plus",
+      "target_mbb": 250.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9276459554427795,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.028688524590164022,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    },
+    {
+      "spot": "qj_wet",
+      "method": "cfr_plus",
+      "target_mbb": 500.0,
+      "precision": "adaptive",
+      "paired_solver_seeds": [
+        11,
+        23,
+        37
+      ],
+      "distinct_range_pairs": 1,
+      "end_to_end_speedup": 0.9381083995678694,
+      "managed_storage_reduction": -0.8800036445362327,
+      "peak_rss_reduction": -0.03415300546448097,
+      "sampled_peak_storage_reduction": -0.8800036445362327
+    }
+  ],
+  "distinct_range_pairs_by_spot": {
+    "a7_dry": 1,
+    "k9_certified": 1,
+    "qj_wet": 1
+  },
+  "excluded_candidate_cells": {
+    "fixed16": 36,
+    "adaptive": 12
+  },
+  "scope": "valid paired solver seeds on fixed ranges; sampled storage peak at exact BR checkpoints and final, not a continuous high-water mark",
+  "quality": "independent CPU FP64 BR and matrix parity gates"
+}

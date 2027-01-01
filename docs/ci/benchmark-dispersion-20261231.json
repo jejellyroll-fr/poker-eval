@@ -1,0 +1,92 @@
+{
+  "revision": "ff9dd16ae2872e100f9b07b0c99d115a1e1266a7",
+  "machine_label": "Apple M5 arm64, local macOS, Release, Apple Clang",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "binary_sha256": "7aff5d2524680ff6c4000cc5f8dfd05f6785638a5b64689696ff67770c7b35a5",
+  "arguments": [
+    "--backend",
+    "cpu_ref",
+    "--quick",
+    "--no-terminal",
+    "--csv"
+  ],
+  "warmup": 2,
+  "runs": 10,
+  "diagnostics": [
+    "solver_simd=requested:auto selected:neon precision:f32-strategy+f64-updates threads:1"
+  ],
+  "cases": [
+    {
+      "case": {
+        "backend": "cpu_ref",
+        "kernel": "strategy_batch",
+        "batch": "100000",
+        "actions": "2",
+        "combos": "0"
+      },
+      "ns_per_element": [
+        1.463672,
+        1.438516,
+        1.441328,
+        1.498633,
+        1.394531,
+        1.604883,
+        1.468906,
+        1.782305,
+        1.821562,
+        1.641523
+      ],
+      "median": 1.4837695000000002,
+      "mad": 0.06724600000000025,
+      "cv": 0.09675098120529613
+    },
+    {
+      "case": {
+        "backend": "cpu_ref",
+        "kernel": "strategy_batch",
+        "batch": "100000",
+        "actions": "5",
+        "combos": "0"
+      },
+      "ns_per_element": [
+        1.038438,
+        1.080828,
+        1.030984,
+        1.0325,
+        1.083953,
+        1.132766,
+        1.43225,
+        1.234922,
+        1.282172,
+        1.231813
+      ],
+      "median": 1.1083595,
+      "mad": 0.0766175,
+      "cv": 0.11522498168065255
+    },
+    {
+      "case": {
+        "backend": "cpu_ref",
+        "kernel": "apply_update_batch",
+        "batch": "100000",
+        "actions": "5",
+        "combos": "1326"
+      },
+      "ns_per_element": [
+        2.535822,
+        2.579421,
+        2.541714,
+        2.957673,
+        2.535822,
+        2.62302,
+        2.971814,
+        2.713754,
+        2.635982,
+        2.886972
+      ],
+      "median": 2.629501,
+      "mad": 0.09073299999999995,
+      "cv": 0.06524463064559702
+    }
+  ]
+}

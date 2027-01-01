@@ -3,6 +3,7 @@
 #define POKER_EVAL_ECONOMICS_BOUNTY_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #ifndef ICM_MAX_PLAYERS
 #define ICM_MAX_PLAYERS 23
@@ -27,7 +28,8 @@ typedef struct {
     double bounty_before[ICM_MAX_PLAYERS];
     /* [victim][recipient], supplied by the hand settlement and tournament
      * rules. Each newly eliminated player's shares must sum to one. All other
-     * rows must be zero. Only surviving other players can receive shares. */
+     * rows must be zero. By default only surviving other players can receive
+     * shares. An explicit self-cash rule can also pay the victim. */
     double knockout_share[ICM_MAX_PLAYERS][ICM_MAX_PLAYERS];
 } pe_bounty_input_t;
 
@@ -44,6 +46,17 @@ typedef struct {
  * produced by this function. */
 int pe_bounty_apply(const pe_bounty_input_t *input, pe_bounty_result_t *result);
 
+typedef enum {
+    PE_BOUNTY_SELF_REJECT = 0,
+    /* A self-attributed share is paid entirely in cash to the eliminated
+       player, including in progressive mode. No balance survives. */
+    PE_BOUNTY_SELF_CASH = 1
+} pe_bounty_self_rule_t;
+/* Explicit room rule for self attribution. Other eliminated recipients remain
+   invalid. The default pe_bounty_apply always rejects self attribution. */
+int pe_bounty_apply_with_rule(const pe_bounty_input_t *input,
+                              pe_bounty_self_rule_t self_rule, pe_bounty_result_t *result);
+
 typedef struct {
     double reward;
     double probability;
@@ -55,6 +68,24 @@ typedef struct {
  * squared currency units respectively. Outputs are unchanged on failure. */
 int pe_bounty_mystery_moments(const pe_bounty_outcome_t *outcomes, size_t count,
                              double *mean, double *variance);
+
+/* A room-specific distribution for a particular event and recipient. The
+ * eligibility mask is part of the event state. Outcome storage remains owned
+ * by the caller. */
+typedef struct {
+    uint64_t event_state;
+    uint32_t eligible_mask;
+    int recipient;
+    const pe_bounty_outcome_t *outcomes;
+    size_t count;
+} pe_bounty_conditional_distribution_t;
+
+/* Resolve exactly one matching event/recipient distribution. Missing,
+ * ambiguous, ineligible or inconsistent states fail without changing outputs. */
+int pe_bounty_mystery_conditional(
+    const pe_bounty_conditional_distribution_t *distributions, size_t count,
+    uint64_t event_state, uint32_t eligible_mask, int num_players, int recipient,
+    double *mean, double *variance);
 
 #ifdef __cplusplus
 }

@@ -25,18 +25,21 @@ class PlayerTree:
         groups = {}
         fixed = fixed or {}
         for key, (parent, actions, ids) in game.infos[player].items():
-            if len(actions) != 2:
-                raise ValueError("two actions per information set required")
+            if not actions:
+                raise ValueError("empty action set")
             d = depth[parent] + 1
             depth[list(ids)] = d
-            groups.setdefault(d, []).append((parent, ids, fixed.get(key)))
+            groups.setdefault((d, len(actions)), []).append((parent, ids, fixed.get(key)))
         self.groups = []
         for _, rows in sorted(groups.items()):
             parents = np.array([r[0] for r in rows], dtype=int)
             ids = np.array([r[1] for r in rows], dtype=int)
             mask = np.array([r[2] is not None for r in rows])
-            probabilities = np.array([r[2] if r[2] is not None else (.5, .5)
+            probabilities = np.array([r[2] if r[2] is not None else
+                                      (1 / len(r[1]),) * len(r[1])
                                       for r in rows], dtype=float)
+            if any(len(r[2]) != len(r[1]) for r in rows if r[2] is not None):
+                raise ValueError("fixed policy action count mismatch")
             self.groups.append((parents, ids, mask, probabilities))
 
     def realization(self, policies):
@@ -74,14 +77,15 @@ class PlayerTree:
 
     def initial_policy(self):
         import numpy as np
-        return [np.where(mask[:, None], probs, .5) for _, _, mask, probs in self.groups]
+        return [probs.copy() for _, _, _, probs in self.groups]
 
     def regret_policy(self, regrets):
         import numpy as np
         policies = []
         for (_, _, fixed, probs), regret in zip(self.groups, regrets):
             mass = regret.sum(axis=1, keepdims=True)
-            policy = np.divide(regret, mass, out=np.full_like(regret, .5), where=mass > 0)
+            policy = np.divide(regret, mass, out=np.full_like(regret, 1 / regret.shape[1]),
+                               where=mass > 0)
             policy[fixed] = probs[fixed]
             policies.append(policy)
         return policies
@@ -112,15 +116,32 @@ def train(payoff, trees, tolerance=.01, iterations=5000, check_every=100):
     return x, y, iteration, max(0., gap)
 
 
-def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=False):
+def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=False,
+          raises="none", lock_turn="2d", include_half=False):
     hands = (HANDS[1], HANDS[0]) if swap_seats else HANDS
-    game = FullGame(turns, rivers, hands)
+    if raises not in ("none", "river", "all"):
+        raise ValueError("unknown raise abstraction")
+    if lock_turn not in ("2d", "any"):
+        raise ValueError("unknown lock turn")
+    if include_half and raises == "none":
+        raise ValueError("half-pot experiment requires a raise abstraction")
+
+    def matches_lock(key):
+        return is_lock(key) if lock_turn == "2d" else (
+            key[0] == 0 and key[2] == ("check",) * 5 + ("bet_pot",) and bool(key[3]))
+    if raises == "none":
+        game = FullGame(turns, rivers, hands)
+    else:
+        from .plo4_river_raise import betting_tree
+        game = FullGame(turns, rivers, hands, betting_tree(
+            all_street_raises=raises == "all", include_half=include_half))
     payoff, flows = game.matrices()
     locks = {}
     for key, (_, actions, _) in game.infos[0].items():
-        if is_lock(key):
+        if matches_lock(key):
             fold = (.8, .2)[game.hands[0].index(key[1])]
-            locks[key] = tuple({"fold": fold, "call": 1 - fold}[a] for a in actions)
+            locks[key] = tuple({"fold": fold, "call": 1 - fold, "raise_pot": 0.}[a]
+                               for a in actions)
     if not locks:
         raise ValueError("no matching lock")
     free = [PlayerTree(game, p) for p in (0, 1)]
@@ -152,7 +173,7 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
         return {"root_oop_ev_bb": root, "admissible_oop_gain_bb": max(0., legal0 - root),
                 "unrestricted_gain_bb": [max(0., free0 - root), max(0., negative_free1 + root)],
                 "gap_bb": gap, "street_decisions": _street_summary(infos),
-                "target_path_probability": sum(r["reach"] for r in infos if is_lock(
+                "target_path_probability": sum(r["reach"] for r in infos if matches_lock(
                     (r["player"], r["hand"], r["history"], r["turn"], r["river"])))}, infos
 
     a, ai = report(xa, ya, free, ga)
@@ -161,6 +182,16 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
     if abs(c["root_oop_ev_bb"] - br) > 1e-8:
         raise ArithmeticError("frozen response replay mismatch")
     spec = specification(turns, rivers, game.hands)
+    if lock_turn != "2d":
+        spec["lock_turn"] = lock_turn
+    if raises != "none":
+        spec["actions"] = ("check, pot, fold, call; one legal pot raise on river"
+                           if raises == "river" else
+                           "check, pot, fold, call; one legal pot raise per street")
+        spec["stack_bb"] = "100"
+        spec["raise_probability_when_locked"] = 0
+    if include_half:
+        spec["actions"] = spec["actions"].replace("check, pot", "check, half-pot, pot")
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return {"schema": "plo4-full-cfr/v1", "fixture_sha256": digest, "specification": spec,
             "ordered_deals": len(game.deals),
@@ -168,7 +199,8 @@ def solve(turns=None, rivers=None, tolerance=.01, iterations=5000, swap_seats=Fa
             "gap_tolerance_bb": tolerance, "converged": ga <= tolerance and gb <= tolerance,
             "root_change_b_minus_a_bb": b["root_oop_ev_bb"] - a["root_oop_ev_bb"],
             "c_opponent": "B IP policy frozen at every decision",
-            "scope": "two hands per seat; no raises; float64 finite tree",
+            "scope": (f"two hands per seat; raises={raises}; "
+                      + ("half_pot=True; " if include_half else "") + "float64 finite tree"),
             "modes": {"A": a, "B": b, "C": c},
             "range_drift_a_b": _drift(ai, bi), "range_drift_b_c": _drift(bi, ci)}
 
@@ -179,6 +211,10 @@ if __name__ == "__main__":
     parser.add_argument("--full-deck", action="store_true")
     parser.add_argument("--swap-seats", action="store_true",
                         help="swap the two private ranges to test a different position")
+    parser.add_argument("--raises", choices=("none", "river", "all"), default="none")
+    parser.add_argument("--half-pot", action="store_true",
+                        help="include half-pot opening bets alongside pot bets")
+    parser.add_argument("--lock-turn", choices=("2d", "any"), default="2d")
     parser.add_argument("--iterations", type=int, default=5000)
     parser.add_argument("--tolerance", type=float, default=.01)
     parser.add_argument("--output-dir", type=Path)
@@ -190,7 +226,8 @@ if __name__ == "__main__":
         parser.error("report.json already exists")
     try:
         result = solve(None if args.full_deck else TURNS, None if args.full_deck else RIVERS,
-                       args.tolerance, args.iterations, args.swap_seats)
+                       args.tolerance, args.iterations, args.swap_seats, args.raises,
+                       args.lock_turn, args.half_pot)
         result["status"] = "ok" if result["converged"] else "unconverged"
     except (ValueError, ArithmeticError, RuntimeError) as error:
         result = {"status": "refused", "reason": str(error)}

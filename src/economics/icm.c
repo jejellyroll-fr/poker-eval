@@ -147,3 +147,39 @@ int pe_icm_chop(const icm_input_t *input, double *out_payouts)
     }
     return 0;
 }
+
+int pe_icm_satellite_qualification(const double *stacks, int num_players,
+                                   int seats, double *probabilities)
+{
+    icm_input_t input = {0};
+    icm_result_t result = {0};
+    double total = 0.0;
+    if (!stacks || !probabilities || num_players < 1 || num_players > ICM_MAX_PLAYERS ||
+        seats < 1 || seats > num_players)
+        return -1;
+    input.num_players = num_players;
+    input.num_payouts = seats;
+    for (int i = 0; i < num_players; ++i) {
+        if (!pe_finite_double(stacks[i]) || !(stacks[i] > 0.0))
+            return -1;
+        total += stacks[i];
+        input.stacks[i] = stacks[i];
+    }
+    if (!pe_finite_double(total))
+        return -1;
+    if (seats == num_players) {
+        for (int i = 0; i < num_players; ++i)
+            probabilities[i] = 1.0;
+        return 0;
+    }
+    /* recursive_icm processes positions 0 through 20 only. */
+    if (seats > 21)
+        return -1;
+    for (int i = 0; i < seats; ++i)
+        input.payouts[i] = 1.0;
+    if (pe_icm_calculate(&input, &result) != 0)
+        return -1;
+    for (int i = 0; i < num_players; ++i)
+        probabilities[i] = result.icm_ev[i];
+    return 0;
+}

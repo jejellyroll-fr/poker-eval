@@ -1,0 +1,1 @@
+{"exploitability": 0.004828858645223755, "limitations": ["finite two-player Kuhn only"], "status": "verified", "verifier": "independent exhaustive Kuhn normal-form best responses"}

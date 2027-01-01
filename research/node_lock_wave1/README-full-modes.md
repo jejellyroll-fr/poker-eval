@@ -88,3 +88,27 @@ It also clones a baseline checkpoint, runs a river-only solve without
 changing the ancestor, resets the accumulated history, compares a clean
 flop re-solve, saves and reloads the result, and checks cancellation without
 committing partial updates. The baseline remains unchanged.
+
+## Independent report for native A/B/C
+
+After building `test_plo4_multistreet_abc`, run
+
+```sh
+python3 -m research.node_lock_wave1.native_report \
+  --native /path/to/build/tests/test_plo4_multistreet_abc \
+  --output-dir /tmp/plo4-native-abc-report
+```
+
+The output directory must be empty. The native test exports all behavioral
+rows, including zero-reach rows. The independent Python game replays these
+policies, sums hidden-hand and chance weights before choosing each best
+response, and checks root EV, deviation gains and lock-path mass against the
+native output. The report includes per-street action frequencies and
+conditional EVs, range total variation by street, profile hashes and a fixture
+digest. B's OOP admissible gain respects the lock. C freezes B's IP policy
+at every information set and reports unrestricted OOP response gains.
+
+The fixture uses the swapped two-by-two private ranges and two turn and river
+cards, with no raises. The 0.05 BB tolerance is checked against the independent
+best response. The report does not certify full-deck or general PLO4 play.
+CTest runs the round trip when a Python interpreter is available.

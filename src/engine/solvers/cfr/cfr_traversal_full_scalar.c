@@ -22,6 +22,7 @@
 
 #include "cfr_locks.h"
 #include "cfr_traversal.h"
+#include "../../../solver/domain/finite_double.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -40,6 +41,7 @@ void cfr_traverse_recursive(
     void *user_data,
     double *scratch,
     int depth_limit,
+    double chance_reach,
     cfr_walk_ctx_t *walk)
 {
     int actions[CFR_MAX_ACTIONS];
@@ -63,7 +65,7 @@ void cfr_traverse_recursive(
     for (int p = 0; p < num_players; ++p)
         out_util[p] = 0.0;
 
-    if (config->stop_flag && *config->stop_flag)
+    if (walk->utility_failed || (config->stop_flag && *config->stop_flag))
         return;
 
     walk->recursion_depth++;
@@ -101,6 +103,12 @@ void cfr_traverse_recursive(
     if (game->is_terminal(game, state_key, user_data))
     {
         cfr_traversal_terminal_utilities(game, state_key, num_players, out_util, user_data);
+        for (int p = 0; p < num_players; ++p)
+            if (!pe_finite_double(out_util[p])) {
+                walk->utility_failed = 1;
+                for (int q = 0; q < num_players; ++q) out_util[q] = 0.0;
+                goto cfr_exit;
+            }
         if (storage)
             cfr_storage_accumulate_ev_at_street(storage, infoset_key, street, out_util[0]);
         goto cfr_exit;
@@ -116,27 +124,32 @@ void cfr_traverse_recursive(
         /* FEAT-14 (#150): weight chance outcomes (card bunching) and
            normalize by the total weight instead of assuming equally-likely
            outcomes. */
-        double chance_weight_sum = 0.0;
+        double chance_weight_sum = 0.0, max_weight = 0.0;
         for (int p = 0; p < num_players; ++p)
             out_util[p] = 0.0;
         for (int c = 0; c < outcomes; ++c)
         {
             double w = cfr_chance_weight(game, state_key, c, user_data);
-            chance_weight_sum += w;
+            if (!pe_finite_double(w)) { walk->utility_failed = 1; goto cfr_exit; }
+            if (w > max_weight) max_weight = w;
+        }
+        for (int c = 0; c < outcomes && max_weight > 0.0; ++c)
+            chance_weight_sum += cfr_chance_weight(game, state_key, c, user_data) / max_weight;
+        for (int c = 0; c < outcomes && chance_weight_sum > 0.0; ++c)
+        {
+            double w = cfr_chance_weight(game, state_key, c, user_data) / max_weight;
+            if (w <= 0.0) continue;
             uint64_t child_key = game->apply_chance(game, state_key, c, user_data);
             cfr_traverse_recursive(game, storage, config, algo, child_key,
                                    reach, num_players, iter, child_util,
-                                   user_data, scratch, depth_limit, walk);
-            for (int p = 0; p < num_players; ++p)
-                out_util[p] += w * child_util[p];
+                                   user_data, scratch, depth_limit,
+                                   chance_reach * (w / chance_weight_sum), walk);
             if (game->release_state)
                 game->release_state(game, child_key, user_data);
+            if (walk->utility_failed) goto cfr_exit;
+            for (int p = 0; p < num_players; ++p)
+                out_util[p] += (w / chance_weight_sum) * child_util[p];
         }
-        double chance_norm = (chance_weight_sum > 0.0)
-                                 ? chance_weight_sum
-                                 : (double)outcomes;
-        for (int p = 0; p < num_players; ++p)
-            out_util[p] /= chance_norm;
         goto cfr_exit;
     }
 
@@ -174,7 +187,17 @@ void cfr_traverse_recursive(
     regret_delta = scratch + frame_off + (size_t)CFR_MAX_ACTIONS;
     action_util = scratch + frame_off + 2u * (size_t)CFR_MAX_ACTIONS;
 
-    cfr_storage_get_strategy_at_street(storage, infoset_key, num_actions, street, strategy);
+    const double *cached_strategy = NULL;
+    if (walk->strategy_cache)
+    {
+        if (cfr_storage_get_locked_strategy(walk->strategy_cache, infoset_key,
+                                             num_actions, &cached_strategy))
+            for (int i = 0; i < num_actions; ++i) strategy[i] = cached_strategy[i];
+        else
+            cfr_storage_get_strategy_at_street(storage, infoset_key, num_actions, street, strategy);
+    }
+    else
+        cfr_storage_get_strategy_at_street(storage, infoset_key, num_actions, street, strategy);
 
     /* Whether this node is pinned, and to what, is the lock module's business
        (EXT-08); the traversal only needs to know whether to update below. */
@@ -189,6 +212,14 @@ void cfr_traverse_recursive(
     lock_node.street = street;
     lock_node.acting_player = acting_player;
     cfr_lock_begin_node(&lock_node, config, iter, strategy, &lock_state);
+    if (cached_strategy)
+        for (int i = 0; i < num_actions; ++i) strategy[i] = cached_strategy[i];
+    else if (walk->strategy_cache && cfr_storage_set_locked_strategy(
+                 walk->strategy_cache, infoset_key, strategy, num_actions) != 0)
+    {
+        walk->utility_failed = 1;
+        goto cfr_exit;
+    }
     for (int p = 0; p < num_players; ++p)
         node_util_vec[p] = 0.0;
 
@@ -210,12 +241,12 @@ void cfr_traverse_recursive(
         cfr_traverse_recursive(
             game, storage, config, algo, next_state_key,
             next_reach, num_players, iter, child_util, user_data,
-            scratch, depth_limit, walk);
+            scratch, depth_limit, chance_reach, walk);
 
         if (game->release_state)
             game->release_state(game, next_state_key, user_data);
 
-        if (config->stop_flag && *config->stop_flag)
+        if (walk->utility_failed || (config->stop_flag && *config->stop_flag))
             goto cfr_exit;
 
         action_util[i] = child_util[acting_player];
@@ -246,6 +277,7 @@ void cfr_traverse_recursive(
         flow_weight = flow;
     }
 
+    reach_others *= chance_reach;
     for (int i = 0; i < num_actions; ++i)
         regret_delta[i] = (action_util[i] - node_util_acting) * reach_others * flow_weight;
 
@@ -259,7 +291,8 @@ void cfr_traverse_recursive(
 
         avg_weight = algo->average_weight(algo, iter, reach[acting_player],
                                           flow_weight, walk->use_flow_focus);
-        cfr_storage_update_avg_at_street(storage, infoset_key, num_actions, street, strategy, avg_weight);
+        cfr_storage_update_avg_at_street(storage, infoset_key, num_actions, street, strategy,
+                                         avg_weight * chance_reach);
     }
     else if (lock_state.relock_mode)
     {

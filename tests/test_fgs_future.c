@@ -1,0 +1,267 @@
+#include <poker_eval/economics/fgs_future.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
+#define NEAR(a,b) (fabs((a)-(b))<1e-8)
+
+static int check_mystery_moments(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, repeat={0}, saved;
+    pe_future_result_t legacy={0};
+    const pe_bounty_outcome_t outcomes[]={{0,.5},{20,.5}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,outcomes,2},
+        {pe_future_mystery_event(0,3,1,0),2,1,outcomes,2}
+    };
+    c.players=2; c.payouts=2; c.hands=1; c.button=0;
+    c.stacks[0]=c.stacks[1]=10; c.big_blind[0]=10;
+    c.winner_weight[0]=3; c.winner_weight[1]=1; c.prize[0]=100;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&exact));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,0,0,3,&legacy));
+    CHECK(!memcmp(&legacy,&exact.result,sizeof(legacy)));
+    CHECK(NEAR(exact.result.total_ev[0],82.5) && NEAR(exact.result.total_ev[1],27.5));
+    CHECK(NEAR(exact.path_variance[0],2268.75) && NEAR(exact.path_variance[1],2268.75));
+    CHECK(NEAR(exact.reward_variance[0],75) && NEAR(exact.reward_variance[1],25));
+    CHECK(NEAR(exact.total_variance[0],2343.75) && NEAR(exact.total_variance[1],2293.75));
+    CHECK(exact.total_standard_error[0]==0);
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,50000,123,100000,&legacy));
+    CHECK(!memcmp(&legacy,&mc.result,sizeof(legacy)));
+    for (int p=0;p<2;++p) {
+        CHECK(fabs(mc.total_variance[p]-exact.total_variance[p])<30);
+        CHECK(mc.total_standard_error[p]>mc.result.standard_error[p]);
+        CHECK(NEAR(mc.total_standard_error[p],sqrt(mc.total_variance[p]/50000)));
+    }
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_moments(&c,rows,1,0,0,3,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    rows[1]=rows[0];
+    CHECK(pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.hands=0;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,NULL,0,0,0,1,&exact));
+    CHECK(NEAR(exact.path_variance[0],0) && NEAR(exact.reward_variance[0],0));
+    return 0;
+}
+
+static int check_extreme_moments(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t m={0};
+    pe_bounty_outcome_t zero[]={{0,1}}, draw[]={{0,.5},{2e153,.5}}, fixed[]={{1e308,1}};
+    pe_bounty_conditional_distribution_t rows[6];
+    c.players=2; c.payouts=2; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=c.stacks[1]=10;
+    c.winner_weight[0]=1e-17; c.winner_weight[1]=1; c.prize[0]=1e9;
+    rows[0]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(0,3,0,1),1,0,zero,1};
+    rows[1]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(0,3,1,0),2,1,zero,1};
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&m));
+    CHECK(fabs(m.path_variance[0]-10)<1e-6 && fabs(m.path_variance[1]-10)<1e-6);
+    c.winner_weight[0]=c.winner_weight[1]=1; c.prize[0]=0;
+    rows[0].outcomes=rows[1].outcomes=draw; rows[0].count=rows[1].count=2;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,400,123,800,&m));
+    CHECK(isfinite(m.total_variance[0]) && m.total_variance[0]>1e305);
+    draw[1].reward=2e-160;
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,50000,123,100000,&m));
+    CHECK(m.total_variance[0]>0 && m.total_standard_error[0]>0);
+    c.players=3; c.payouts=3;
+    draw[1].reward=2e154;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.winner_weight[p]=1; }
+    int i=0;
+    for (int w=0;w<3;++w) for (int v=0;v<3;++v) if (w!=v)
+        rows[i++]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(0,7,w,v),1u<<w,w,draw,2};
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,6,0,0,4,&m));
+    for (int p=0;p<3;++p) CHECK(fabs(m.total_variance[p]/1.555555555555556e308-1)<1e-12);
+    memset(&c,0,sizeof(c));
+    c.players=2; c.payouts=2; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=c.stacks[1]=10; c.winner_weight[0]=1e-310; c.winner_weight[1]=1;
+    c.prize[0]=1e308;
+    rows[0]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(0,3,0,1),1,0,fixed,1};
+    rows[1]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(0,3,1,0),2,1,zero,1};
+    CHECK(!pe_future_evaluate_mystery_moments(&c,rows,2,0,0,3,&m));
+    CHECK(fabs(m.path_variance[0]/4e306-1)<1e-12);
+    return 0;
+}
+
+static int short_stack_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    int *calls=user, best=-1;
+    ++*calls;
+    for (int p=0;p<view->players;++p) {
+        weights[p]=0;
+        if ((view->active_mask & (1u<<p)) && (best<0 || view->stacks[p]<view->stacks[best])) best=p;
+    }
+    if (best<0) return -1;
+    weights[best]=1;
+    return 0;
+}
+
+static int invalid_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)view; (void)user;
+    weights[0]=NAN;
+    return 0;
+}
+
+static int stack_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=view->stacks[p];
+    return 0;
+}
+
+static int inactive_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=1;
+    return 0;
+}
+
+static int check_state_policy(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, saved;
+    int calls=0;
+    c.players=2; c.payouts=1; c.hands=2; c.button=0;
+    c.stacks[0]=c.stacks[1]=15; c.prize[0]=100;
+    c.big_blind[0]=10; c.big_blind[1]=20;
+    /* Default weights are deliberately absent. First seat 0 wins, then the
+       shorter seat 1 wins the capped five-chip stake. Final stacks 20:10. */
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,3,&exact));
+    CHECK(calls==2 && exact.nodes==3);
+    CHECK(NEAR(exact.prize_ev[0],200.0/3) && NEAR(exact.prize_ev[1],100.0/3));
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,100,123,300,&mc));
+    CHECK(NEAR(mc.prize_ev[0],exact.prize_ev[0]) && NEAR(mc.standard_error[0],0));
+    saved=exact;
+    CHECK(pe_future_evaluate_policy(&c,invalid_policy,NULL,0,0,10,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_policy(&c,NULL,NULL,0,0,10,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,2,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,0,0,7,&exact));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,50000,123,150000,&mc));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,50000,123,150000,&saved));
+    CHECK(!memcmp(&mc,&saved,sizeof(mc)));
+    for (int p=0;p<2;++p) CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    /* A policy may not assign probability to a seat eliminated earlier. */
+    c.players=3; c.stacks[0]=c.stacks[1]=5; c.stacks[2]=10;
+    c.big_blind[0]=c.big_blind[1]=5;
+    CHECK(pe_future_evaluate_policy(&c,inactive_policy,NULL,0,0,20,&exact)!=0 && !memcmp(&saved,&exact,sizeof(exact)));
+    c.players=2;
+    c.hands=0; calls=0;
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,1,&exact) && calls==0);
+    return 0;
+}
+
+static int check_mystery(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, saved;
+    const pe_bounty_outcome_t first[]={{10,.5},{30,.5}}, second[]={{8,1}};
+    pe_bounty_conditional_distribution_t rows[6];
+    c.players=3; c.payouts=3; c.hands=1; c.button=0;
+    c.big_blind[0]=10; c.small_blind[0]=5;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.winner_weight[p]=1; }
+    c.winner_weight[0]=2;
+    size_t i=0;
+    for (int winner=0;winner<3;++winner) for (int victim=0;victim<3;++victim) if (winner!=victim) {
+        rows[i].event_state=pe_future_mystery_event(0,7,winner,victim);
+        rows[i].eligible_mask=1u<<winner; rows[i].recipient=winner;
+        rows[i].outcomes=victim==0?second:first;
+        rows[i].count=victim==0?1:2;
+        ++i;
+    }
+    CHECK(pe_future_mystery_event(0,7,0,0)==UINT64_MAX);
+    CHECK(!pe_future_evaluate_mystery(&c,rows,6,0,0,4,&exact));
+    /* Each victim has mean 20, except seat zero with mean 8. */
+    CHECK(NEAR(exact.bounty_ev[0],20) && NEAR(exact.bounty_ev[1],7) && NEAR(exact.bounty_ev[2],7));
+    CHECK(NEAR(exact.prize_ev[0],40) && NEAR(exact.prize_ev[1],30) && NEAR(exact.prize_ev[2],30));
+    CHECK(!pe_future_evaluate_mystery(&c,rows,6,50000,123,100000,&mc));
+    for (int p=0;p<3;++p) CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery(&c,rows,5,0,0,4,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    rows[5]=rows[0];
+    CHECK(pe_future_evaluate_mystery(&c,rows,6,0,0,4,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    CHECK(pe_future_evaluate_mystery(&c,rows,0,0,0,4,&exact)!=0);
+    /* No elimination in hand zero. The rotated button changes hand one odds. */
+    memset(&c,0,sizeof(c));
+    c.players=2; c.payouts=2; c.hands=2; c.button=0;
+    c.stacks[0]=c.stacks[1]=15; c.prize[0]=100;
+    c.winner_weight[0]=3; c.winner_weight[1]=1;
+    c.big_blind[0]=c.big_blind[1]=10;
+    rows[0]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(1,3,0,1),1,0,first,2};
+    rows[1]=(pe_bounty_conditional_distribution_t){pe_future_mystery_event(1,3,1,0),2,1,second,1};
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,0,0,7,&exact));
+    CHECK(NEAR(exact.bounty_ev[0],3.75) && NEAR(exact.bounty_ev[1],1.5));
+    return 0;
+}
+
+int main(void)
+{
+    CHECK(!check_state_policy());
+    CHECK(!check_mystery());
+    CHECK(!check_mystery_moments());
+    CHECK(!check_extreme_moments());
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;
+    c.players=2; c.payouts=2; c.button=0;
+    c.stacks[0]=60; c.stacks[1]=40; c.prize[0]=100;
+    c.winner_weight[0]=3; c.winner_weight[1]=1;
+    CHECK(!pe_future_evaluate(&c,0,0,1,&exact));
+    CHECK(NEAR(exact.prize_ev[0],60) && NEAR(exact.prize_ev[1],40));
+    CHECK(NEAR(exact.bounty_ev[0],0) && exact.nodes==1);
+    c.hands=2; c.small_blind[0]=5; c.big_blind[0]=10;
+    c.small_blind[1]=10; c.big_blind[1]=20;
+    c.stacks[0]=c.stacks[1]=100;
+    CHECK(!pe_future_evaluate(&c,0,0,7,&exact));
+    /* Independent four-path enumeration with the button rotating. */
+    CHECK(NEAR(exact.prize_ev[0],.1875*65+.5625*45+.0625*55+.1875*35));
+    CHECK(NEAR(exact.prize_ev[1],100-exact.prize_ev[0]) && exact.nodes==7);
+    saved=exact;
+    CHECK(pe_future_evaluate(&c,0,0,6,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.hands=1; c.big_blind[0]=10; c.stacks[0]=c.stacks[1]=10;
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    c.bounty[0]=20; c.bounty[1]=30;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&exact));
+    CHECK(NEAR(exact.prize_ev[0],75) && NEAR(exact.bounty_ev[0],22.5));
+    CHECK(NEAR(exact.prize_ev[1],25) && NEAR(exact.bounty_ev[1],5));
+    c.bounty_mode=PE_BOUNTY_PROGRESSIVE; c.cash_fraction=.5;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&exact));
+    CHECK(NEAR(exact.bounty_ev[0],11.25) && NEAR(exact.bounty_ev[1],2.5));
+    CHECK(!pe_future_evaluate(&c,50000,123,100000,&mc));
+    CHECK(!pe_future_evaluate(&c,50000,123,100000,&repeat));
+    CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
+    for (int p=0;p<2;++p)
+        CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    c.prize[1]=101;
+    CHECK(pe_future_evaluate(&c,0,0,100,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    c.prize[1]=0; c.bounty[0]=-1;
+    CHECK(pe_future_evaluate(&c,0,0,100,&exact)!=0);
+    c.bounty[0]=20;
+    CHECK(pe_future_evaluate(&c,1,0,100,&exact)!=0);
+    CHECK(pe_future_evaluate(&c,100,0,10,&exact)!=0);
+    /* Two simultaneous eliminations split the remaining places. */
+    memset(&c,0,sizeof(c));
+    c.players=3; c.payouts=3; c.hands=1; c.button=0;
+    c.big_blind[0]=10; c.small_blind[0]=5;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.bounty[p]=10*(p+1); c.winner_weight[p]=1; }
+    c.winner_weight[0]=2;
+    CHECK(!pe_future_evaluate(&c,0,0,4,&exact));
+    CHECK(NEAR(exact.prize_ev[0],40) && NEAR(exact.prize_ev[1],30) && NEAR(exact.prize_ev[2],30));
+    CHECK(NEAR(exact.bounty_ev[0],25) && NEAR(exact.bounty_ev[1],10) && NEAR(exact.bounty_ev[2],7.5));
+    c.hands=0; c.bounty_mode=0; c.cash_fraction=0;
+    for (int p=0;p<3;++p) c.bounty[p]=0;
+    c.prize[0]=50; c.prize[1]=50; c.prize[2]=0;
+    CHECK(!pe_future_evaluate(&c,0,0,1,&exact));
+    for (int p=0;p<3;++p) CHECK(NEAR(exact.prize_ev[p],100.0/3));
+    c.stacks[0]=NAN;
+    CHECK(pe_future_evaluate(&c,0,0,1,&exact)!=0);
+    return 0;
+}

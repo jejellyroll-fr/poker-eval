@@ -15,7 +15,8 @@ name: macOS arm64
 #                                        nightly build keep their arm64 coverage),
 #                                        except a push that touches only Markdown
 #                                        files or docs/ on master/development
-#   pull_request                       -> run only with the `macos-arm64` label
+#   pull_request                       -> Metal parity always runs; other legs
+#                                         use the `macos-arm64` label
 #
 # Add the label to a pull request when the arm64 legs are worth the wait, and
 # remove it when the pool is starving; nothing here guesses the pool's state.
@@ -33,7 +34,6 @@ on:
       - '**.md'
       - 'docs/**'
   pull_request:
-    branches: [ master, development ]
     # Adding or removing the label must (re)start the legs; the default types
     # would leave a labelled pull request without an arm64 run until its next
     # push.
@@ -67,6 +67,33 @@ permissions:
   contents: read
 
 jobs:
+  metal-parity:
+    name: Metal parity (arm64)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v5
+    - name: Configure Metal test build
+      run: |
+        cmake -S . -B build-metal -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=ON -DENABLE_OPENMP=OFF -DENABLE_NATIVE_ARCH=OFF
+        cmake --build build-metal --target pe-metal-cfr-bench test_compute_regret_gpu --parallel 2
+    - name: Require both Metal tests to execute
+      run: |
+        set -euo pipefail
+        tests='^(pe_metal_cfr_parity|test_compute_regret_gpu)$'
+        ctest --test-dir build-metal -N -R "$tests" | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-metal --no-tests=error --output-on-failure \
+          -R "$tests" --output-junit "$PWD/metal-results.xml"
+        python3 - <<'PY'
+        import xml.etree.ElementTree as ET
+        cases = list(ET.parse('metal-results.xml').getroot().iter('testcase'))
+        if len(cases) != 2 or any(c.find('skipped') is not None or
+                                  c.attrib.get('status') != 'run' for c in cases):
+            raise SystemExit('Metal parity did not execute both tests')
+        PY
+
   build:
     name: CMake Release (arm64)
     # Every event except `pull_request` runs the legs; a pull request opts in
@@ -261,7 +288,7 @@ jobs:
         CIBW_BUILD: "cp311-*"
         CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
         # Same exercise as release-check.yml: the installed wheel, not the tree.
-        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py"
+        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_python_omaha56_routes.py"
 
     - name: Retain tested pull request wheel
       if: github.event_name == 'pull_request'

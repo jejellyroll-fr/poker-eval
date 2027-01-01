@@ -65,6 +65,10 @@ typedef struct
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
     uint64_t terminal_showdown_batches;
+    size_t storage_bytes;
+    uint64_t adaptive_fixed16_blocks;
+    uint64_t adaptive_f32_blocks;
+    uint64_t adaptive_f64_blocks;
 } lane_checkpoint_t;
 
 typedef struct
@@ -133,6 +137,14 @@ static void lane_history_add(const pe_plo4_cert_checkpoint_t *checkpoint,
         checkpoint->terminal_value_slots;
     history->items[history->count].terminal_showdown_batches =
         checkpoint->terminal_showdown_batches;
+    history->items[history->count].storage_bytes =
+        checkpoint->metrics.storage_memory.storage_bytes;
+    history->items[history->count].adaptive_fixed16_blocks =
+        checkpoint->metrics.storage_memory.adaptive_fixed16_blocks;
+    history->items[history->count].adaptive_f32_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f32_blocks;
+    history->items[history->count].adaptive_f64_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f64_blocks;
     ++history->count;
 }
 
@@ -179,6 +191,7 @@ typedef struct
     int all_in_action;
     int short_all_in;
     int preflight_only;
+    int preflight_profile;
     uint64_t preflight_host_bytes;
     int preflight_budget_set;
 } options_t;
@@ -816,6 +829,7 @@ static void usage(const char *program)
             "  --tree-version N      tree schema version (must be 1)\n"
             "  --tree-manifest PATH  write the canonical tree/range manifest\n"
             "  --preflight-only      report bounded river memory without solving\n"
+            "  --preflight-profile   include a frozen strategy in a dry-run estimate\n"
             "  --preflight-host-bytes N  check the estimate before solving and\n"
             "                        enforce the host budget at runtime\n"
             "  --frozen-strategy PATH  write the solved average profile bound to\n"
@@ -867,6 +881,8 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 "\"terminal_value_batches\":%llu,"
                 "\"terminal_value_slots\":%llu,"
                 "\"terminal_showdown_batches\":%llu,"
+                "\"storage_bytes\":%llu,"
+                "\"adaptive_tier_blocks\":{\"fixed16\":%llu,\"f32\":%llu,\"f64\":%llu},"
                 "\"br_gap\":[%.17g,%.17g]}",
                 (unsigned long long)checkpoint->iteration,
                 checkpoint->elapsed_seconds, checkpoint->solve_seconds,
@@ -877,6 +893,10 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 (unsigned long long)checkpoint->terminal_value_batches,
                 (unsigned long long)checkpoint->terminal_value_slots,
                 (unsigned long long)checkpoint->terminal_showdown_batches,
+                (unsigned long long)checkpoint->storage_bytes,
+                (unsigned long long)checkpoint->adaptive_fixed16_blocks,
+                (unsigned long long)checkpoint->adaptive_f32_blocks,
+                (unsigned long long)checkpoint->adaptive_f64_blocks,
                 checkpoint->br_gap[0] * scale,
                 checkpoint->br_gap[1] * scale);
     }
@@ -894,11 +914,38 @@ static int resolve_params(const options_t *options, uint64_t iteration,
         iteration == 0u ? 1u : iteration, out);
 }
 
-/* Peak resident set size in bytes, or 0 when the platform does not expose one.
- * ru_maxrss is bytes on macOS and kilobytes on Linux. */
+/* Peak resident set size in bytes, or 0 when unavailable. Linux VmHWM
+ * excludes the launcher's pre-exec high-water mark. macOS ru_maxrss is bytes. */
 static uint64_t peak_rss_bytes(void)
 {
 #if defined(_WIN32)
+    return 0u;
+#elif defined(__linux__)
+    FILE *status = fopen("/proc/self/status", "r");
+    char line[256];
+    if (!status) return 0u;
+    while (fgets(line, sizeof(line), status))
+    {
+        if (strncmp(line, "VmHWM:", 6) == 0)
+        {
+            const char *cursor = line + 6;
+            uint64_t kib = 0u;
+            fclose(status);
+            cursor += strspn(cursor, " \t");
+            if (*cursor < '0' || *cursor > '9') return 0u;
+            while (*cursor >= '0' && *cursor <= '9')
+            {
+                uint64_t digit = (uint64_t)(*cursor++ - '0');
+                if (kib > (UINT64_MAX - digit) / 10u) return 0u;
+                kib = kib * 10u + digit;
+            }
+            cursor += strspn(cursor, " \t");
+            if (strncmp(cursor, "kB", 2) != 0 ||
+                (cursor[2] != '\n' && cursor[2] != '\0')) return 0u;
+            return kib <= UINT64_MAX / 1024u ? kib * 1024u : 0u;
+        }
+    }
+    fclose(status);
     return 0u;
 #else
     struct rusage usage;
@@ -917,7 +964,8 @@ static int write_report(const char *path, const options_t *options,
                         const char *board_text, const lane_history_t *history,
                         const pe_plo4_cert_solve_result_t *result,
                         const pe_plo4_river_tree_t *tree,
-                        const pe_plo4_weighted_range_t ranges[2])
+                        const pe_plo4_weighted_range_t ranges[2],
+                        const pe_storage_adaptive_usage_t *usage)
 {
     FILE *file = path ? fopen(path, "w") : stdout;
     const pe_metrics_t *metrics = &result->metrics;
@@ -929,7 +977,9 @@ static int write_report(const char *path, const options_t *options,
     char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
+    size_t sampled_peak_storage = metrics->storage_memory.storage_bytes;
     char peak_rss_text[32];
+    char usage_text[320];
     mask_t report_board = MASK_EMPTY;
     int turn_board;
     size_t index;
@@ -939,8 +989,23 @@ static int write_report(const char *path, const options_t *options,
         fprintf(stderr, "pe-plo4-lane-a: cannot write %s\n", path);
         return -1;
     }
+    if (usage)
+        snprintf(usage_text, sizeof(usage_text),
+                 "{\"fixed16_commits\":%llu,\"f32_commits\":%llu,"
+                 "\"f64_commits\":%llu,\"f64_fallbacks\":%llu,"
+                 "\"controller_bytes\":%llu}",
+                 (unsigned long long)usage->fixed16_commits,
+                 (unsigned long long)usage->f32_commits,
+                 (unsigned long long)usage->f64_commits,
+                 (unsigned long long)usage->f64_fallbacks,
+                 (unsigned long long)usage->controller_bytes);
+    else
+        snprintf(usage_text, sizeof(usage_text), "null");
     turn_board = parse_cards(board_text, &report_board) == 0 &&
                  mask_popcount(report_board) == 4;
+    for (index = 0u; index < history->count; ++index)
+        if (history->items[index].storage_bytes > sampled_peak_storage)
+            sampled_peak_storage = history->items[index].storage_bytes;
     if (history->count > 0u)
         params_iteration = history->items[history->count - 1u].iteration;
     else if (result->iterations > 0u)
@@ -1000,12 +1065,17 @@ static int write_report(const char *path, const options_t *options,
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
             "\"bytes_per_infoset\":%.17g,"
+            "\"sampled_peak_storage_bytes\":%llu,"
+            "\"storage_peak_scope\":\"exact_br_checkpoints_and_final\","
             "\"full_vector_update_passes\":%llu,"
             "\"full_vector_update_passes_available\":%s,"
             "\"storage_memory\":{\"metadata_bytes\":%llu,"
+            "\"staging_bytes\":%llu,\"retained_strategy_bytes\":%llu,"
+            "\"allocator_overhead_bytes\":%llu,"
             "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
             "\"f32\":%llu,\"f64\":%llu},"
             "\"adaptive_promotions\":%llu,\"adaptive_demotions\":%llu,"
+            "\"adaptive_usage\":%s,"
             "\"adaptive_max_accumulated_error_bound\":%.17g},"
             "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
             "\"terminal_value_slots\":%llu,"
@@ -1051,14 +1121,19 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
             metrics->storage_memory.bytes_per_infoset,
+            (unsigned long long)sampled_peak_storage,
             (unsigned long long)metrics->full_vector_update_passes,
             metrics->full_vector_update_passes_available ? "true" : "false",
             (unsigned long long)metrics->storage_memory.metadata_bytes,
+            (unsigned long long)metrics->storage_memory.staging_bytes,
+            (unsigned long long)metrics->storage_memory.retained_strategy_bytes,
+            (unsigned long long)metrics->storage_memory.allocator_overhead_bytes,
             (unsigned long long)metrics->storage_memory.adaptive_fixed16_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f32_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f64_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_promotions,
             (unsigned long long)metrics->storage_memory.adaptive_demotions,
+            usage_text,
             metrics->storage_memory.adaptive_max_accumulated_error_bound,
             (unsigned long long)metrics->storage_memory.total_infosets,
             (unsigned long long)result->terminal_value_batches,
@@ -1180,20 +1255,26 @@ static int lane_preflight(const pe_plo4_river_tree_t *tree,
 
 static void lane_preflight_print(const pe_river_preflight_report_t *r)
 {
+    uint64_t span_peak = 0u;
+    if (r->plan.host_bytes >= r->plan.storage_bytes &&
+        r->plan.host_bytes - r->plan.storage_bytes >= r->plan.scratch_bytes)
+        span_peak = r->plan.host_bytes - r->plan.storage_bytes - r->plan.scratch_bytes;
     printf("{\"schema\":\"pe-plo4-lane-a-preflight/v1\",\"model\":\"plo4\","
            "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
-           "\"tree_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
+           "\"tree_hash\":\"%s\",\"estimate_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
            "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
            "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"span_peak_bytes\":%llu,"
            "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
            "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
            r->verdict == PE_PREFLIGHT_FITS ? "fits" :
            r->verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
-           r->reason, r->tree_hash, r->nodes, r->decisions,
+           r->reason, r->tree_hash, r->estimate_hash, r->nodes, r->decisions,
            (unsigned long long)r->actions, (unsigned long long)r->slots,
            r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
            (unsigned long long)r->plan.scratch_bytes,
+           (unsigned long long)span_peak,
            (unsigned long long)r->thread_scratch_bytes,
            (unsigned long long)r->locked_bytes,
            (unsigned long long)r->terminal_bytes,
@@ -1208,6 +1289,8 @@ int main(int argc, char **argv)
     pe_plo4_cert_spec_t spec;
     pe_solver_config_t config = pe_solver_config_default();
     pe_plo4_cert_solve_result_t result;
+    pe_storage_adaptive_usage_t adaptive_usage = {0};
+    int adaptive_usage_available = 0;
     lane_history_t history = {0};
     pe_plo4_cert_observer_t observer;
     reach_trace_writer_t trace_writer = {0};
@@ -1299,6 +1382,12 @@ int main(int argc, char **argv)
         if (strcmp(name, "--preflight-only") == 0)
         {
             options.preflight_only = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--preflight-profile") == 0)
+        {
+            options.preflight_profile = 1;
             ++arg;
             continue;
         }
@@ -1565,6 +1654,11 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: the multi-size tree requires a river board\n");
         return 2;
     }
+    if (options.preflight_profile && !options.preflight_only)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: --preflight-profile requires --preflight-only\n");
+        return 2;
+    }
     if ((options.preflight_only || options.preflight_budget_set) && !options.tree_mode)
     {
         fprintf(stderr, "pe-plo4-lane-a: preflight requires a versioned river tree\n");
@@ -1823,7 +1917,8 @@ int main(int argc, char **argv)
         {
             pe_river_preflight_report_t report;
             if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
-                               options.preflight_host_bytes, options.frozen_output != NULL, &report) != 0)
+                               options.preflight_host_bytes,
+                               options.frozen_output != NULL || options.preflight_profile, &report) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
                 exit_code = 3;
@@ -1896,9 +1991,18 @@ int main(int argc, char **argv)
     }
     if (options.frozen_output)
     {
-        if (pe_plo4_cert_solve_observed_tree_profile(
+        pe_solver_status_t solve_status;
+        if (options.precision == PE_PREC_ADAPTIVE)
+        {
+            solve_status = pe_plo4_cert_solve_observed_tree_profile_usage(
                 &spec, &config, &observer, &weighted[0], board, &profile,
-                &result) != PE_SOLVER_OK)
+                &result, &adaptive_usage);
+            adaptive_usage_available = solve_status == PE_SOLVER_OK;
+        }
+        else
+            solve_status = pe_plo4_cert_solve_observed_tree_profile(
+                &spec, &config, &observer, &weighted[0], board, &profile, &result);
+        if (solve_status != PE_SOLVER_OK)
         {
             fprintf(stderr,
                     "pe-plo4-lane-a: solve or frozen profile failed\n");
@@ -1977,7 +2081,7 @@ int main(int argc, char **argv)
     }
     if (write_report(options.output, &options, options.board_text, &history,
                      &result, tree_built ? &tree : NULL,
-                     manifest_ranges) != 0)
+                     manifest_ranges, adaptive_usage_available ? &adaptive_usage : NULL) != 0)
     {
         exit_code = 1;
         goto cleanup;

@@ -1,0 +1,531 @@
+{
+  "schema": "pe-plo4-multiway-flop/v1",
+  "fixture_digest": "d168395248b37862c7bcd76f987250627f39b20dc119f4d761833701a16e55aa",
+  "fixture": {
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "runouts": [
+      [
+        "2d",
+        "3s"
+      ],
+      [
+        "Th",
+        "Qh"
+      ]
+    ],
+    "ranges": [
+      [
+        [
+          "Ac Ad Qc Jh",
+          2
+        ],
+        [
+          "Ah Kh Qd Jc",
+          1
+        ]
+      ],
+      [
+        [
+          "As Kd Tc 8c",
+          1
+        ],
+        [
+          "Qc Td 8h 7c",
+          2
+        ]
+      ],
+      [
+        [
+          "2c 3c 4h 5h",
+          3
+        ],
+        [
+          "As 3d 7d 8s",
+          1
+        ]
+      ]
+    ],
+    "rules": "one pot bet on flop; calls or folds; forced runout; no rake",
+    "ante": 1,
+    "bet": 3,
+    "initial_pot": 3,
+    "stack_behind": 3,
+    "runout_weight": "uniform over the listed legal ordered runouts per joint deal",
+    "payoff": "net BB including ante; split ties equally"
+  },
+  "joint_deals": 4,
+  "target_nash_conv_bb": "3",
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3",
+    "logical_cpus": 10,
+    "workers": 1,
+    "precision": "rational"
+  },
+  "timing_source": "synthetic seconds; no measured solver speed",
+  "results": [
+    {
+      "method": "volatile",
+      "seed": 11,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.0021679580095224082,
+          "policy_digest": "cbcdf992648e2f3ce42c024837049a42cc369ae654456c87889fcbe5e2642cee",
+          "policy_value_bb": [
+            "707747170649/340000000000",
+            "-613391616653/170000000000",
+            "519036062657/340000000000"
+          ],
+          "unilateral_gains_bb": [
+            "47231139351/340000000000",
+            "445653106653/170000000000",
+            "105410288643/340000000000"
+          ],
+          "nash_conv_bb": "10439476413/3400000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.002105208986904472,
+          "policy_digest": "5896d23f402e7d4746c47c60c7efe2f0a1301065235556211a41b8b418f64d55",
+          "policy_value_bb": [
+            "156068750249/340000000000",
+            "-139968451853/170000000000",
+            "123868153457/340000000000"
+          ],
+          "unilateral_gains_bb": [
+            "554643749751/340000000000",
+            "333202459353/170000000000",
+            "419986773843/340000000000"
+          ],
+          "nash_conv_bb": "16410354423/3400000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.002092041977448389,
+          "policy_digest": "f5ff2339c5e6cbd169e0a51933fae4b4a611ba45b51b8cc85134ea370116d12f",
+          "policy_value_bb": [
+            "29470304497/20000000000",
+            "-17945533309/10000000000",
+            "6420762121/20000000000"
+          ],
+          "unilateral_gains_bb": [
+            "16042195503/20000000000",
+            "9519903309/10000000000",
+            "19377670779/20000000000"
+          ],
+          "nash_conv_bb": "544596729/200000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "3/5",
+      "target": {
+        "lower_seconds": 2,
+        "upper_seconds": 3,
+        "censored": false
+      }
+    },
+    {
+      "method": "volatile",
+      "seed": 23,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.0020492500043474138,
+          "policy_digest": "39e14e7c91cc7f3eb6a264f75242ea2b1a5a960fe673749f1827253b67f01e44",
+          "policy_value_bb": [
+            "883153/425000",
+            "-12395671/3400000",
+            "5330447/3400000"
+          ],
+          "unilateral_gains_bb": [
+            "54297/425000",
+            "9033471/3400000",
+            "964383/3400000"
+          ],
+          "nash_conv_bb": "1043223/340000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.0015509999939240515,
+          "policy_digest": "0ffdd4e69be6d39b9d004c99c053d52fba0bfe91520e92a8231b3521601c2f2d",
+          "policy_value_bb": [
+            "49393/106250",
+            "-2770759/3400000",
+            "1190183/3400000"
+          ],
+          "unilateral_gains_bb": [
+            "1389231/850000",
+            "6338109/3400000",
+            "4132647/3400000"
+          ],
+          "nash_conv_bb": "100173/21250",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.0009922499884851277,
+          "policy_digest": "08411107f008171c7f7a1171089768c13fec6eef27b685642de117abd8621c8e",
+          "policy_value_bb": [
+            "409/272",
+            "-2003/1088",
+            "367/1088"
+          ],
+          "unilateral_gains_bb": [
+            "105/136",
+            "1083/1088",
+            "1047/1088"
+          ],
+          "nash_conv_bb": "1485/544",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "3/5",
+      "target": {
+        "lower_seconds": 2,
+        "upper_seconds": 3,
+        "censored": false
+      }
+    },
+    {
+      "method": "volatile",
+      "seed": 37,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.001040667004417628,
+          "policy_digest": "31d3a52bf58e15cd2c42e7bb2a56e2e39578eb8d0a657f2831ff1549c3031bbc",
+          "policy_value_bb": [
+            "692067107/332031250",
+            "-592693679/166015625",
+            "493320251/332031250"
+          ],
+          "unilateral_gains_bb": [
+            "49777893/332031250",
+            "429276804/166015625",
+            "111569949/332031250"
+          ],
+          "nash_conv_bb": "20398029/6640625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.0013371669920161366,
+          "policy_digest": "e5ef4ce1246426b135ea494ab6e31ab6c7fe8253626fa246ab969ba116e4d932",
+          "policy_value_bb": [
+            "151096007/332031250",
+            "-138447479/166015625",
+            "125798951/332031250"
+          ],
+          "unilateral_gains_bb": [
+            "269959809/166015625",
+            "683896833/332031250",
+            "417258249/332031250"
+          ],
+          "nash_conv_bb": "32821494/6640625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.0010292920051142573,
+          "policy_digest": "681aca5c1552137f32dc3b9823a50e96823c1b832fafc1fff5c0da6ce6ef66bf",
+          "policy_value_bb": [
+            "479103557/332031250",
+            "-290290829/166015625",
+            "101478101/332031250"
+          ],
+          "unilateral_gains_bb": [
+            "276365193/332031250",
+            "150892704/166015625",
+            "323740599/332031250"
+          ],
+          "nash_conv_bb": "18037824/6640625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "3/5",
+      "target": {
+        "lower_seconds": 2,
+        "upper_seconds": 3,
+        "censored": false
+      }
+    },
+    {
+      "method": "steady",
+      "seed": 11,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.0010518329800106585,
+          "policy_digest": "f25415ef08d944626cfd8189d1cccd67123cd897381b0afc17198c005b73a464",
+          "policy_value_bb": [
+            "200962069799/340000000000",
+            "-141547106453/170000000000",
+            "82132143107/340000000000"
+          ],
+          "unilateral_gains_bb": [
+            "536750430201/340000000000",
+            "198685888953/170000000000",
+            "373116452193/340000000000"
+          ],
+          "nash_conv_bb": "13072386603/3400000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.0010501249926164746,
+          "policy_digest": "f25415ef08d944626cfd8189d1cccd67123cd897381b0afc17198c005b73a464",
+          "policy_value_bb": [
+            "200962069799/340000000000",
+            "-141547106453/170000000000",
+            "82132143107/340000000000"
+          ],
+          "unilateral_gains_bb": [
+            "536750430201/340000000000",
+            "198685888953/170000000000",
+            "373116452193/340000000000"
+          ],
+          "nash_conv_bb": "13072386603/3400000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.0010408749803900719,
+          "policy_digest": "f25415ef08d944626cfd8189d1cccd67123cd897381b0afc17198c005b73a464",
+          "policy_value_bb": [
+            "200962069799/340000000000",
+            "-141547106453/170000000000",
+            "82132143107/340000000000"
+          ],
+          "unilateral_gains_bb": [
+            "536750430201/340000000000",
+            "198685888953/170000000000",
+            "373116452193/340000000000"
+          ],
+          "nash_conv_bb": "13072386603/3400000000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "0",
+      "target": {
+        "lower_seconds": 3,
+        "upper_seconds": null,
+        "censored": true
+      }
+    },
+    {
+      "method": "steady",
+      "seed": 23,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.0010089160059578717,
+          "policy_digest": "efcbf43f79f9d2477ba56d37c056d886ab68309cdd645822c2e57fd3c696535e",
+          "policy_value_bb": [
+            "32513/53125",
+            "-44857/53125",
+            "12344/53125"
+          ],
+          "unilateral_gains_bb": [
+            "83112/53125",
+            "58932/53125",
+            "57876/53125"
+          ],
+          "nash_conv_bb": "2352/625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.0009945000056177378,
+          "policy_digest": "efcbf43f79f9d2477ba56d37c056d886ab68309cdd645822c2e57fd3c696535e",
+          "policy_value_bb": [
+            "32513/53125",
+            "-44857/53125",
+            "12344/53125"
+          ],
+          "unilateral_gains_bb": [
+            "83112/53125",
+            "58932/53125",
+            "57876/53125"
+          ],
+          "nash_conv_bb": "2352/625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.0009880000143311918,
+          "policy_digest": "efcbf43f79f9d2477ba56d37c056d886ab68309cdd645822c2e57fd3c696535e",
+          "policy_value_bb": [
+            "32513/53125",
+            "-44857/53125",
+            "12344/53125"
+          ],
+          "unilateral_gains_bb": [
+            "83112/53125",
+            "58932/53125",
+            "57876/53125"
+          ],
+          "nash_conv_bb": "2352/625",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "0",
+      "target": {
+        "lower_seconds": 3,
+        "upper_seconds": null,
+        "censored": true
+      }
+    },
+    {
+      "method": "steady",
+      "seed": 37,
+      "eligible": true,
+      "checkpoints": [
+        {
+          "seconds": 1,
+          "certification_seconds": 0.001828291016863659,
+          "policy_digest": "0b284d4c14fd0f6ce7cb6fb39668ddad95c13d6beedd6a0012050323b2809177",
+          "policy_value_bb": [
+            "1517586781/2656250000",
+            "-514219243/625000000",
+            "2671380007/10625000000"
+          ],
+          "unilateral_gains_bb": [
+            "2113667547/1328125000",
+            "13085980881/10625000000",
+            "11753356143/10625000000"
+          ],
+          "nash_conv_bb": "208743387/53125000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 2,
+          "certification_seconds": 0.002083958010189235,
+          "policy_digest": "0b284d4c14fd0f6ce7cb6fb39668ddad95c13d6beedd6a0012050323b2809177",
+          "policy_value_bb": [
+            "1517586781/2656250000",
+            "-514219243/625000000",
+            "2671380007/10625000000"
+          ],
+          "unilateral_gains_bb": [
+            "2113667547/1328125000",
+            "13085980881/10625000000",
+            "11753356143/10625000000"
+          ],
+          "nash_conv_bb": "208743387/53125000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        },
+        {
+          "seconds": 3,
+          "certification_seconds": 0.002079167024930939,
+          "policy_digest": "0b284d4c14fd0f6ce7cb6fb39668ddad95c13d6beedd6a0012050323b2809177",
+          "policy_value_bb": [
+            "1517586781/2656250000",
+            "-514219243/625000000",
+            "2671380007/10625000000"
+          ],
+          "unilateral_gains_bb": [
+            "2113667547/1328125000",
+            "13085980881/10625000000",
+            "11753356143/10625000000"
+          ],
+          "nash_conv_bb": "208743387/53125000",
+          "guarantee": "exact finite-game BR; three-player NashConv"
+        }
+      ],
+      "mean_policy_change": "0",
+      "target": {
+        "lower_seconds": 3,
+        "upper_seconds": null,
+        "censored": true
+      }
+    },
+    {
+      "method": "partial",
+      "seed": 11,
+      "eligible": false,
+      "reason": "no complete frozen policy",
+      "target": null
+    },
+    {
+      "method": "partial",
+      "seed": 23,
+      "eligible": false,
+      "reason": "no complete frozen policy",
+      "target": null
+    },
+    {
+      "method": "partial",
+      "seed": 37,
+      "eligible": false,
+      "reason": "no complete frozen policy",
+      "target": null
+    }
+  ],
+  "summary": {
+    "volatile": {
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "eligible_runs": 3,
+      "three_seed_coverage": true,
+      "censored_runs": 0,
+      "final_nash_conv_median_bb": "544596729/200000000",
+      "final_nash_conv_range_bb": [
+        "18037824/6640625",
+        "1485/544"
+      ],
+      "crossing_seconds_median": 3,
+      "crossing_seconds_range": [
+        3,
+        3
+      ]
+    },
+    "steady": {
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "eligible_runs": 3,
+      "three_seed_coverage": true,
+      "censored_runs": 3,
+      "final_nash_conv_median_bb": "13072386603/3400000000",
+      "final_nash_conv_range_bb": [
+        "2352/625",
+        "208743387/53125000"
+      ],
+      "crossing_seconds_median": null,
+      "crossing_seconds_range": null
+    },
+    "partial": {
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "eligible_runs": 0,
+      "three_seed_coverage": false,
+      "censored_runs": 0,
+      "final_nash_conv_median_bb": null,
+      "final_nash_conv_range_bb": null,
+      "crossing_seconds_median": null,
+      "crossing_seconds_range": null
+    }
+  },
+  "peak_process_rss_bytes": 26345472
+}

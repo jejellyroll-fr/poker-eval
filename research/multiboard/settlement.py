@@ -83,7 +83,7 @@ def settle_pots(player_count: int, button: int, board_count: int,
     for pot in pots:
         if not isinstance(pot, dict) or set(pot) != {"amount", "eligible", "winners"}:
             raise ModelError("invalid pot fields")
-        amount = integer(pot["amount"], "amount", 1, 10**15)
+        amount = integer(pot["amount"], "amount", 1, 8 * 10**15)
         eligible, winners = pot["eligible"], pot["winners"]
         if not isinstance(eligible, list) or not eligible or not isinstance(winners, list) or len(winners) != board_count:
             raise ModelError("invalid eligibility or board allocations")
@@ -101,6 +101,43 @@ def settle_pots(player_count: int, button: int, board_count: int,
             clockwise = sorted(winning, key=lambda p: (p - button - 1) % player_count)
             for index, player in enumerate(clockwise):
                 awards[player] += each + (index < odd)
+    return awards
+
+
+def settle_hilo_pots(player_count: int, button: int, board_count: int,
+                     pots: list[dict[str, Any]]) -> list[int]:
+    """Split each board share high/low, giving the odd chip to high.
+
+    An empty low winner set means that no qualifying low exists. Tied shares
+    follow the same clockwise odd-chip rule as high-only settlement.
+    """
+    if not isinstance(pots, list) or not pots or any(
+            not isinstance(p, dict) or set(p) != {"amount", "eligible", "winners", "low_winners"}
+            for p in pots):
+        raise ModelError("invalid high/low pot fields")
+    # Validate high winners and all shared pot fields through the high-only port.
+    settle_pots(player_count, button, board_count,
+                [{k: p[k] for k in ("amount", "eligible", "winners")} for p in pots])
+    awards = [0] * player_count
+    for pot in pots:
+        lows = pot["low_winners"]
+        if not isinstance(lows, list) or len(lows) != board_count:
+            raise ModelError("invalid low board allocations")
+        for board, low in enumerate(lows):
+            if not isinstance(low, list):
+                raise ModelError("invalid low winners")
+            low = [integer(p, "low winner", 0, player_count - 1) for p in low]
+            if len(set(low)) != len(low) or not set(low).issubset(pot["eligible"]):
+                raise ModelError("duplicate or ineligible low winner")
+            share = pot["amount"] // board_count + (board < pot["amount"] % board_count)
+            high_share = (share + 1) // 2 if low else share
+            for amount, winners in ((high_share, pot["winners"][board]), (share - high_share, low)):
+                if not winners:
+                    continue
+                each, odd = divmod(amount, len(winners))
+                clockwise = sorted(winners, key=lambda p: (p - button - 1) % player_count)
+                for index, player in enumerate(clockwise):
+                    awards[player] += each + (index < odd)
     return awards
 
 
