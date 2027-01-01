@@ -42,6 +42,11 @@ def verify_checkpoint_metadata(game, run, gap, version):
             point["iteration"] == version and value == gap
             for point, value in zip(checkpoints, values)):
         raise ValueError("best checkpoint mismatch")
+    total_updates, total_seconds = run["updates"], run["total_seconds"]
+    if (type(total_updates) is not int or total_updates != previous_updates
+            or type(total_seconds) not in (int, float) or not math.isfinite(total_seconds)
+            or total_seconds < previous_time or run["termination"] not in ("time_budget", "iteration_budget")):
+        raise ValueError("checkpoint totals or termination mismatch")
     targets = run["targets"]
     if set(targets) != set(map(str, campaign.TARGET_POT_FRACTIONS)):
         raise ValueError("target coverage mismatch")
@@ -50,7 +55,7 @@ def verify_checkpoint_metadata(game, run, gap, version):
         first = next((point for point, value in zip(checkpoints, values)
                       if value <= threshold), None)
         target = targets[str(fraction)]
-        if (type(target.get("censored")) is not bool or
+        if (not isinstance(target, dict) or type(target.get("censored")) is not bool or
                 target["censored"] != (first is None) or
                 target.get("first_checkpoint") != first):
             raise ValueError("target checkpoint mismatch")
@@ -105,6 +110,10 @@ def verify(report, spots_bytes):
             if key in seen:
                 raise ValueError("duplicate run")
             seen.add(key)
+            rounds = report["parameters"]["rounds"]
+            if (type(rounds) is not int or rounds < 1 or run["iterations"] > rounds
+                    or (run["termination"] == "iteration_budget" and run["iterations"] != rounds)):
+                raise ValueError("run exceeds or contradicts campaign round limit")
             verify_run(game, run)
             checked += 1
         expected = {(mode, repeat) for mode in campaign.MODES

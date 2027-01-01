@@ -105,6 +105,25 @@ class ReplayTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 replay.verify_run(self.game, run)
 
+    def test_reject_invalid_totals_targets_and_round_limit(self):
+        original = self.report["spots"][0]["runs"][0]
+        for field in ("updates", "total_seconds", "termination", "target"):
+            run = copy.deepcopy(original)
+            if field == "updates":
+                run["updates"] = 0
+            elif field == "total_seconds":
+                run["total_seconds"] = 0
+            elif field == "termination":
+                run["termination"] = "invented"
+            else:
+                run["targets"][next(iter(run["targets"]))] = None
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                replay.verify_run(self.game, run)
+        report = copy.deepcopy(self.report)
+        report["parameters"]["rounds"] = 1
+        with self.assertRaises(ValueError):
+            replay.verify(report, self.spots)
+
     def test_reject_changed_source_and_missing_runs(self):
         with self.assertRaises(ValueError):
             replay.verify(self.report, self.spots + b" ")
