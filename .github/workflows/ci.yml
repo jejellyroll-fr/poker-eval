@@ -48,6 +48,11 @@ jobs:
           scripts/ci/tests/test_master_failure_report.py -v
         node --test scripts/ci/tests/aggregate_required_gate.test.cjs
 
+    - name: Check neural CFR sampling against the exact oracle
+      run: |
+        python3 -m unittest research.discounted_deep_cfr.test_advantage_oracle \
+          research.discounted_deep_cfr.test_traversal research.discounted_deep_cfr.test_kernels -v
+
     - name: Set up ccache
       uses: ./.github/actions/setup-ccache
       with:

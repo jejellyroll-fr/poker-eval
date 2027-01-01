@@ -6,6 +6,75 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
 #define NEAR(a,b) (fabs((a)-(b))<1e-8)
 
+static int short_stack_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    int *calls=user, best=-1;
+    ++*calls;
+    for (int p=0;p<view->players;++p) {
+        weights[p]=0;
+        if ((view->active_mask & (1u<<p)) && (best<0 || view->stacks[p]<view->stacks[best])) best=p;
+    }
+    if (best<0) return -1;
+    weights[best]=1;
+    return 0;
+}
+
+static int invalid_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)view; (void)user;
+    weights[0]=NAN;
+    return 0;
+}
+
+static int stack_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=view->stacks[p];
+    return 0;
+}
+
+static int inactive_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=1;
+    return 0;
+}
+
+static int check_state_policy(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, saved;
+    int calls=0;
+    c.players=2; c.payouts=1; c.hands=2; c.button=0;
+    c.stacks[0]=c.stacks[1]=15; c.prize[0]=100;
+    c.big_blind[0]=10; c.big_blind[1]=20;
+    /* Default weights are deliberately absent. First seat 0 wins, then the
+       shorter seat 1 wins the capped five-chip stake. Final stacks 20:10. */
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,3,&exact));
+    CHECK(calls==2 && exact.nodes==3);
+    CHECK(NEAR(exact.prize_ev[0],200.0/3) && NEAR(exact.prize_ev[1],100.0/3));
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,100,123,300,&mc));
+    CHECK(NEAR(mc.prize_ev[0],exact.prize_ev[0]) && NEAR(mc.standard_error[0],0));
+    saved=exact;
+    CHECK(pe_future_evaluate_policy(&c,invalid_policy,NULL,0,0,10,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_policy(&c,NULL,NULL,0,0,10,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,2,&exact)!=0 && !memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,0,0,7,&exact));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,50000,123,150000,&mc));
+    CHECK(!pe_future_evaluate_policy(&c,stack_policy,NULL,50000,123,150000,&saved));
+    CHECK(!memcmp(&mc,&saved,sizeof(mc)));
+    for (int p=0;p<2;++p) CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    saved=exact;
+    /* A policy may not assign probability to a seat eliminated earlier. */
+    c.players=3; c.stacks[0]=c.stacks[1]=5; c.stacks[2]=10;
+    c.big_blind[0]=c.big_blind[1]=5;
+    CHECK(pe_future_evaluate_policy(&c,inactive_policy,NULL,0,0,20,&exact)!=0 && !memcmp(&saved,&exact,sizeof(exact)));
+    c.players=2;
+    c.hands=0; calls=0;
+    CHECK(!pe_future_evaluate_policy(&c,short_stack_policy,&calls,0,0,1,&exact) && calls==0);
+    return 0;
+}
+
 static int check_mystery(void)
 {
     pe_future_config_t c={0};
@@ -53,6 +122,7 @@ static int check_mystery(void)
 
 int main(void)
 {
+    CHECK(!check_state_policy());
     CHECK(!check_mystery());
     pe_future_config_t c={0};
     pe_future_result_t exact={0}, mc={0}, repeat={0}, saved;

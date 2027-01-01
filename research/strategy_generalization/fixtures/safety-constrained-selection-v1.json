@@ -1,0 +1,66 @@
+{
+  "frontier": {
+    "adverse_models": [
+      "overfold_stress_seat0",
+      "underfold_stress_seat0"
+    ],
+    "reference": "A"
+  },
+  "matrix_sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+  "priors": {
+    "stress_weighted": {
+      "certified_transfer_seat0": 0.08928571428571429,
+      "check_call_passive_seat0": 0.08928571428571429,
+      "overfold_stress_seat0": 0.1875,
+      "same_aggregate_different_combo_seat0": 0.08928571428571429,
+      "same_aggregate_different_combo_seat0@v2": 0.08928571428571429,
+      "target_category_argmax_seat0": 0.08928571428571429,
+      "target_mixed_fit_seat0": 0.08928571428571429,
+      "target_solver_seat0": 0.08928571428571429,
+      "underfold_stress_seat0": 0.1875
+    },
+    "uniform_model_ids": {
+      "certified_transfer_seat0": 0.1111111111111111,
+      "check_call_passive_seat0": 0.1111111111111111,
+      "overfold_stress_seat0": 0.1111111111111111,
+      "same_aggregate_different_combo_seat0": 0.1111111111111111,
+      "same_aggregate_different_combo_seat0@v2": 0.1111111111111111,
+      "target_category_argmax_seat0": 0.1111111111111111,
+      "target_mixed_fit_seat0": 0.1111111111111111,
+      "target_solver_seat0": 0.1111111111111111,
+      "underfold_stress_seat0": 0.1111111111111111
+    }
+  },
+  "scenarios": {
+    "joint_safety": [
+      {
+        "type": "max_regret",
+        "value": 0.6
+      },
+      {
+        "model": "check_call_passive_seat0",
+        "type": "min_ev",
+        "value": 22.0
+      },
+      {
+        "model": "overfold_stress_seat0",
+        "reference": "A",
+        "type": "max_downside",
+        "value": 0.25
+      }
+    ],
+    "regret_0_6": [
+      {
+        "type": "max_regret",
+        "value": 0.6
+      }
+    ],
+    "strict_regret_0_1": [
+      {
+        "type": "max_regret",
+        "value": 0.1
+      }
+    ]
+  },
+  "schema": "pe-safety-selection-config/v1"
+}
