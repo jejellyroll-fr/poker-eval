@@ -30,6 +30,9 @@ def measure(ranges, board, repeats):
         raise ValueError("positive repeats required")
     times = {"direct": [], "sparse": []}
     reference = direct(ranges, board, pot=3, invested=1)
+    if (not reference or any(not row for row in reference) or
+            any(not math.isfinite(float(x)) for row in reference for x in row)):
+        raise ArithmeticError("invalid reference result shape or value")
     max_error = 0.
     stats = {}
     terms = 0
