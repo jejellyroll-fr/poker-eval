@@ -67,8 +67,16 @@ Supply the canonical digest of the manifest from its trusted producer and
 the native seat order. The manifest contains an unordered board, so bind the
 ordered turn/river and preceding streets with `snapshot_from_port` as well.
 The native manifest contains range hashes, not combo identities. Combo and
-bucket membership still require the port projection. All-in actions and
-non-integral chip amounts are outside this verifier's supported contract.
+bucket membership still require the port projection. Non-integral chip
+amounts remain outside this verifier's supported contract.
+
+For all-ins, use `StackAction` with explicit `stack_before` and
+`min_raise_before` in integer chips. The native verifier checks both against
+the node, along with the committed amount and the full-raise reopening rule.
+Supported descriptors are `all_in_call` and chip-sized `all_in_bet`,
+`all_in_raise_to` and `all_in_raise_by` with a reopening suffix. Short
+all-ins must use `no_reopen` when the increment is below the minimum raise.
+Unbound all-in actions are rejected.
 
 Pass `native_bindings={state: NativeRiverBinding(manifest, seats, digest)}` to
 `snapshot_from_port` to require a binding for every projected state. The

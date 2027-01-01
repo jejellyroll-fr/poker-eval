@@ -12,7 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from research.runout_locks.native_projection import NativeRiverBinding, verify_native_river_projection
 from research.runout_locks.selector import (
-    Action, Combo, Decision, GAME, projection_digest, snapshot_from_port,
+    Action, Combo, Decision, GAME, StackAction, projection_digest, snapshot_from_port,
 )
 from research.strategic_constraints.analysis_contract import canonical_digest
 from research.strategic_constraints.solver_bridge import CampaignSolverV3Port
@@ -49,6 +49,72 @@ def main(executable):
             with self.assertRaisesRegex(ValueError, "history"):
                 self.verify(replace(decision, history=history[:-1] + (
                     replace(history[-1], seat="BB"),)))
+
+        def test_short_all_in_bound_to_native_stack_and_reopening(self):
+            native = json.loads(subprocess.check_output(
+                [executable, "--selector-all-in-manifest"], text=True))
+            all_in = StackAction("BB", "river", "all_in_raise_by:5chips:no_reopen",
+                                 "all_in", 15, 30, to_call=10,
+                                 stack_before=15, min_raise_before=10)
+            short = replace(decision, history=history[:-1] + (
+                Action("BTN", "river", "bet:0.5pot", "bet", 10, 20),),
+                actions=(Action("BB", "river", "fold", "fold", to_call=10),
+                         Action("BB", "river", "call", "call", to_call=10), all_in))
+            result = self.verify(short, native)
+            self.assertEqual(result["action_ids"][-1], "all-in")
+            for change in ({"stack_before": 14}, {"min_raise_before": 9},
+                           {"id": "all_in_raise_by:5chips:reopens"},
+                           {"id": "all_in_raise_by:6chips:no_reopen"},
+                           {"amount": 14}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    self.verify(replace(short, actions=short.actions[:-1] + (
+                        replace(all_in, **change),)), native)
+
+        def test_native_all_in_bet_and_short_call(self):
+            native = json.loads(subprocess.check_output(
+                [executable, "--selector-all-in-manifest"], text=True))
+            root = replace(decision, history=history[:1], actions=(
+                Action("BB", "river", "check", "check"),
+                Action("BB", "river", "bet:0.5pot", "bet", 10, 20),
+                StackAction("BB", "river", "all_in_bet:15chips:reopens", "all_in",
+                            15, 20, stack_before=15, min_raise_before=2)))
+            self.assertEqual(self.verify(root, native)["path"], "r")
+            facing = replace(decision, history=history[:-1] + (
+                Action("BTN", "river", "bet:1pot", "bet", 20, 20),), actions=(
+                Action("BB", "river", "fold", "fold", to_call=20),
+                StackAction("BB", "river", "all_in_call", "all_in", 15, 40,
+                            to_call=20, stack_before=15, min_raise_before=20)))
+            self.assertEqual(self.verify(facing, native)["path"], "r/check/bet:1")
+
+        def test_short_all_in_in_history(self):
+            native = json.loads(subprocess.check_output(
+                [executable, "--selector-all-in-manifest"], text=True))
+            jam = StackAction("BB", "river", "all_in_raise_by:5chips:no_reopen", "all_in",
+                              15, 30, to_call=10, stack_before=15, min_raise_before=10)
+            target = replace(decision, actor="BTN", history=history[:-1] + (
+                Action("BTN", "river", "bet:0.5pot", "bet", 10, 20), jam), actions=(
+                Action("BTN", "river", "fold", "fold", to_call=5, committed=10),
+                Action("BTN", "river", "call", "call", to_call=5, committed=10)))
+            self.assertEqual(self.verify(target, native)["path"], "r/check/bet:0.5/all-in")
+            with self.assertRaisesRegex(ValueError, "history"):
+                self.verify(replace(target, history=target.history[:-1] + (
+                    replace(jam, min_raise_before=9),)), native)
+
+        def test_all_in_contract_sizes_and_limits(self):
+            from research.runout_locks.selector import _port_action
+            bet = StackAction("BB", "river", "all_in_bet:20chips:reopens", "all_in",
+                              20, 20, stack_before=20, min_raise_before=2)
+            call = StackAction("BB", "river", "all_in_call", "all_in", 7, 20,
+                               to_call=10, stack_before=7, min_raise_before=10)
+            _port_action(bet)
+            _port_action(call)
+            _port_action(StackAction("BB", "river", "all_in_raise_to:18chips:reopens",
+                                    "all_in", 15, 30, to_call=10, committed=3,
+                                    stack_before=15, min_raise_before=5))
+            for invalid in (replace(bet, pot_before=19), replace(call, to_call=6),
+                            replace(bet, stack_before=None)):
+                with self.assertRaises(ValueError):
+                    _port_action(invalid)
 
         def test_identity_board_and_amount(self):
             with self.assertRaisesRegex(ValueError, "digest"):

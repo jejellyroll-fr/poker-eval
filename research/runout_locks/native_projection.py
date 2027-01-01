@@ -7,7 +7,7 @@ import math
 import struct
 
 from research.strategic_constraints.analysis_contract import canonical_digest
-from .selector import _action, _cards, _port_action
+from .selector import StackAction, _action, _cards, _port_action
 
 
 @dataclass(frozen=True)
@@ -130,7 +130,13 @@ def verify_prepared_native_river_projection(prepared, flop, decision, seats):
         player = node["player"]
         if player not in (0, 1) or seats[player] != action.seat or action.street != "river":
             return False
-        if edge["kind"] != action.kind or edge.get("all_in"):
+        if action.kind == "all_in":
+            if (not isinstance(action, StackAction) or edge["kind"] != "all-in" or
+                    edge.get("all_in") is not True or
+                    number(node["stacks"][player]) != action.stack_before or
+                    number(node["min_raise"]) != action.min_raise_before):
+                return False
+        elif edge["kind"] != action.kind or edge.get("all_in"):
             return False
         committed = number(node["round_contrib"][player])
         owed = max(Fraction(0), number(node["to_call"]) - committed)
@@ -138,6 +144,8 @@ def verify_prepared_native_river_projection(prepared, flop, decision, seats):
                 (action.pot_before is not None and number(node["pot"]) != action.pot_before)):
             return False
         amount = number(edge["amount"])
+        if action.kind == "all_in":
+            return amount == action.amount and action.pot_before is not None
         if action.kind in ("bet", "raise"):
             return amount == action.amount and action.pot_before is not None
         if action.kind == "call":

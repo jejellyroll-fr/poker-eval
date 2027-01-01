@@ -44,6 +44,14 @@ class Action:
 
 
 @dataclass(frozen=True)
+class StackAction(Action):
+    """An all-in with the pre-action stack and minimum raise explicitly bound."""
+
+    stack_before: int | None = None
+    min_raise_before: int | None = None
+
+
+@dataclass(frozen=True)
 class Combo:
     id: str
     cards: tuple[str, ...]
@@ -226,7 +234,32 @@ def _port_action(action: Action) -> None:
     if expected != action.kind:
         raise ValueError("projection action kind differs from port descriptor")
     if kind.startswith("all_in"):
-        raise ValueError("all-in port sizing requires an explicit stack contract")
+        if not isinstance(action, StackAction):
+            raise ValueError("all-in port sizing requires an explicit stack contract")
+        stack, minimum = action.stack_before, action.min_raise_before
+        if (type(stack) is not int or stack <= 0 or type(minimum) is not int or minimum <= 0
+                or action.amount != stack or type(action.pot_before) is not int
+                or action.pot_before <= 0 or action.to_call < 0 or action.committed < 0):
+            raise ValueError("invalid all-in stack contract")
+        if kind == "all_in_call":
+            if not 0 < stack <= action.to_call:
+                raise ValueError("invalid all-in call")
+        else:
+            _, size, reopening = descriptor.split(":")
+            if not size.endswith("chips"):
+                raise ValueError("all-in projection requires exact chip sizing")
+            if kind == "all_in_bet":
+                if action.to_call or stack > action.pot_before:
+                    raise ValueError("invalid pot-limit all-in bet")
+                expected, increment = stack, stack
+            else:
+                if not 0 < action.to_call < stack <= action.pot_before + 2 * action.to_call:
+                    raise ValueError("invalid pot-limit all-in raise")
+                increment = stack - action.to_call
+                expected = stack + action.committed if kind == "all_in_raise_to" else increment
+            if Fraction(size[:-5]) != expected or reopening != (
+                    "reopens" if increment >= minimum else "no_reopen"):
+                raise ValueError("all-in size or reopening differs from stack contract")
     if kind == "bet":
         size = descriptor.split(":", 1)[1]
         if size.endswith("pot"):
