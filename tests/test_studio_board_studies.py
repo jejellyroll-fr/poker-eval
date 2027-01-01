@@ -119,6 +119,105 @@ class StudyTests(unittest.TestCase):
             process.kill.assert_called_once()
             job.close.assert_called_once()
 
+    def test_portable_retry_cancel_resume(self):
+        # Exercise the real protocol and batch worker with Python fixtures on
+        # every platform. Only the native solve and certificate are replaced.
+        solver = self.root / "solver.py"
+        verifier = self.root / "verifier.py"
+        solver.write_text(
+            "import json,sys,time\nfrom pathlib import Path\n"
+            "output,artifact,seed,root=sys.argv[1:]\n"
+            "marker=Path(root)/('seed-'+seed)\n"
+            "if seed in ('22','33') and not marker.exists():\n"
+            " marker.touch()\n"
+            " if seed=='22': sys.exit(3)\n"
+            " time.sleep(30)\n"
+            "Path(artifact).write_text('policy')\n"
+            "Path(output).write_text(json.dumps({'quality':{'metric':'exploitability',"
+            "'direction':'lower_is_better','estimate':1,'target':10,'method':'fixture'}}))\n",
+            encoding="utf-8")
+        verifier.write_text(
+            "import json,sys\nfrom pathlib import Path\n"
+            "Path(sys.argv[1]).write_text(json.dumps({'status':'verified','verifier':'fixture',"
+            "'limitations':['synthetic']}))\n", encoding="utf-8")
+        first = self.document["boards"][0]
+        self.document["boards"] = [dict(copy.deepcopy(first), seed=n) for n in (11, 22, 33)]
+        self.save_plan()
+        prepare = native.prepare
+
+        def fixture_prepare(*args):
+            campaign = prepare(*args)
+            for job in native.read(campaign)["jobs"]:
+                path = Path(job["command_spec"])
+                spec = native.read(path)
+                seed = spec["conditions"]["seed"]
+                spec["command"] = [sys.executable, str(solver), "{solver_output}",
+                                   "{strategy_artifact}", str(seed), str(self.root)]
+                spec["verifier_command"] = [sys.executable, str(verifier), "{verifier_output}"]
+                native.write(path, spec)
+            return campaign
+
+        with patch.object(native, "prepare", side_effect=fixture_prepare), \
+             patch.object(native, "preflight", return_value={"host_peak_bytes": 100, "estimate_hash": "x"}):
+            preview = study.preview(self.plan, self.bins, 1000)
+            cancel = threading.Event()
+            done = threading.Event()
+            second = {}
+            deadline = time.monotonic() + 30
+
+            def other_study():
+                try:
+                    second["result"] = study.run_study(self.plan, self.bins, preview, self.root / "other",
+                        False, lambda: False, lambda _: None)
+                except Exception as error:
+                    second["error"] = error
+                finally:
+                    done.set()
+
+            other = threading.Thread(target=other_study)
+
+            def update(_):
+                if (self.root / "seed-33").exists() and other.ident is None:
+                    other.start()
+                if done.is_set() or time.monotonic() > deadline:
+                    cancel.set()
+
+            dest = self.root / "run"
+            partial = study.run_study(self.plan, self.bins, preview, dest, False, cancel.is_set, update)
+            if other.ident is not None:
+                other.join(timeout=30)
+            self.assertTrue((self.root / "seed-33").exists())
+            self.assertTrue(done.is_set())
+            self.assertNotIn("error", second)
+            self.assertEqual(second["result"]["counts"]["complete"], 3)
+            self.assertEqual(partial["counts"]["complete"], 2)
+            final = study.run_study(self.plan, self.bins, preview, dest, True, lambda: False, lambda _: None)
+            self.assertEqual(final["counts"]["complete"], 3)
+            self.assertEqual([j["attempts"] for j in final["jobs"]], [1, 2, 2])
+            reference = self.root / "reference.json"
+            subprocess.run([sys.executable, str(ROOT / "benchmarks/solver/batch_orchestrator.py"),
+                            "run", str(dest / "inputs/campaign.json"), "--output-dir",
+                            str(self.root / "reference"), "--output", str(reference)], check=True)
+            report = native.read(dest / "batch-report.json")
+            self.assertEqual(report["summary"], native.read(reference)["summary"])
+            self.assertEqual(len(list((dest / "results").glob("*.json"))), 3)
+
+    def test_worker_failure_and_unavailable_runner(self):
+        with patch.object(native, "preflight", return_value={"host_peak_bytes": 100, "estimate_hash": "x"}):
+            preview = study.preview(self.plan, self.bins, 1000)
+            start = study.start_worker
+
+            def crash(command):
+                return start([command[0], command[1], "_worker", str(self.root / "missing"), command[3]])
+
+            for name, launch, error in (("crash", crash, RuntimeError),
+                                        ("missing", FileNotFoundError("runner"), FileNotFoundError)):
+                dest = self.root / name
+                with patch.object(study, "start_worker", side_effect=launch):
+                    with self.assertRaises(error):
+                        study.run_study(self.plan, self.bins, preview, dest, False, lambda: False, lambda _: None)
+                self.assertFalse((dest / ".studio-running").exists())
+
     @unittest.skipUnless(os.name == "nt", "requires Windows job objects")
     def test_windows_job_stops_descendants_only(self):
         from studio_windows_job import WindowsJob

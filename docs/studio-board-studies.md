@@ -15,7 +15,7 @@ cmake --build build --target poker-eval-studio pe-plo4-lane-a pe-plo4-certify
 ```
 
 The window requires Python 3 with Tk. Studio uses
-`/usr/bin/python3` on macOS and `python3` on Linux and Windows. Set
+`/usr/bin/python3` on macOS, `python3` on Linux and `python` on Windows. Set
 `PE_STUDIO_PYTHON` to an absolute interpreter path to override it. The
 source checkout must remain available to the Studio build. On Windows, use
 the directory containing the native `.exe` files. The worker is assigned to

@@ -10455,6 +10455,8 @@ static uint32_t i_board_studies_main(App *app)
     {
 #if defined(__APPLE__)
         python = "/usr/bin/python3";
+#elif defined(_WIN32)
+        python = "python";
 #else
         python = "python3";
 #endif
@@ -10490,7 +10492,7 @@ static void i_board_studies_end(App *app, const uint32_t code)
     app->board_studies_open = 0;
     label_text(app->board_studies_status, code == 0u
         ? "Study window closed."
-        : "Could not open study window. Check Python 3 and Tk availability.");
+        : "Could not open study window. Check Python 3 and Tk, or set PE_STUDIO_PYTHON to the interpreter path.");
 }
 
 static void i_on_board_studies(App *app, Event *event)
