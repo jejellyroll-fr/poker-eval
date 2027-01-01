@@ -315,6 +315,21 @@ if(PE_NAPPGUI_ROOT AND EXISTS "${PE_NAPPGUI_ROOT}/CMakeLists.txt")
             target_link_directories(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARY_DIRS})
             target_link_libraries(poker-eval-studio PRIVATE ${PE_GTK3_LIBRARIES})
         endif()
+        # Opt-in regression executable using the same parser as the native UI.
+        add_executable(pe-studio-report-test EXCLUDE_FROM_ALL
+            ../tests/test_studio_report.c pe_tree_editor_model.c
+            pe_tree_outline.c pe_analysis_model.c)
+        target_include_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,INCLUDE_DIRECTORIES>)
+        target_compile_definitions(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,COMPILE_DEFINITIONS>)
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(pe-studio-report-test PRIVATE -Wno-error)
+        endif()
+        target_link_directories(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_DIRECTORIES>)
+        target_link_libraries(pe-studio-report-test PRIVATE
+            $<TARGET_PROPERTY:poker-eval-studio,LINK_LIBRARIES>)
     else()
         message(WARNING "PE_NAPPGUI_ROOT does not expose the expected NAppGUI targets; poker-eval-studio will not be built.")
     endif()
