@@ -109,3 +109,33 @@ records attempt 2 as queued. CI Pipeline, CMake Build and Install Test
 (Matrix) were also queued. The workflow gate remains unpassed. The previous
 attempt and local artifact evidence remain in the earlier snapshot.
 Check the native job conclusions and artifact provenance when the run finishes.
+
+## Installed and native rehearsal for ff47647f
+
+The [installed evidence](release-candidate-1.3.8-ff47647f.json) pins
+`ff47647fdffda482e301d91a86c670cac3022d90`. A fresh environment outside
+the checkout loaded the locally built 1.3.8 wheel on macOS ARM64 with
+CPython 3.11. The wheel SHA-256 is
+`9f3df74960f6a302cfe5b89b48b3c11529cda7313fdd49289a838f43a56d8096`.
+The extension SHA-256 is
+`df0395f9d6fe6f3afe0ecc00a00fb534557ab59619e178f2aa52bf26ecfec3af`.
+The seven modules produced 55 cases, 1,716 subtests and one optional
+external-oracle skip. The independent probe and isolated FPDB trial passed
+against FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+The comparison uses the committed 1.3.6 seven-module baseline.
+
+The [native rehearsal](release-candidate-1.3.8-ff47647f-native.json)
+passed dependency and runtime provenance checks, ran extracted `pokenum`
+and detected the injected copy failure. Its archive SHA-256 is
+`cc73e57a97f2ec79058eb27242c40306eb953d50279213406ea042b7e60e458c`.
+The local release-style build used shared libraries, examples and the C API,
+with NAppGUI source at `e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9`.
+An initial build failed because `nrc` required macOS 27.2 while
+`pokenum` targeted 27.0. The successful retry explicitly targeted 27.2.
+This does not establish compatibility with older macOS versions.
+Project notices were checked separately with the scoped notice verifier.
+
+The [hosted snapshot](release-candidate-1.3.8-ff47647f-workflows.json)
+at 2027-01-01 21:51 UTC shows all four required workflows queued.
+The hosted gate remains unpassed. These local artifacts do not authorize
+publication, tagging or an FPDB dependency change.
