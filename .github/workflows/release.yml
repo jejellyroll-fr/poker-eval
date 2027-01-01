@@ -335,6 +335,7 @@ jobs:
             [ -f "$asset" ] || continue
             name=$(basename "$asset")
             python3 ci/artifact_sbom.py "$asset" --name "$name" --require-notices \
+              --notice-root . --normalize-notice-newlines \
               --output "release_sboms/${name}.spdx.json"
             pyspdxtools --infile "release_sboms/${name}.spdx.json"
             count=$((count + 1))

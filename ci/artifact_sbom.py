@@ -188,13 +188,16 @@ def verify_wheel_record(path):
     return len(seen) - 1
 
 
-def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None):
+def make_sbom(artifact, package_name=None, created=None, require_notices=False, notice_root=None,
+              normalize_notice_newlines=False):
     artifact = Path(artifact)
     payload = artifact.read_bytes()
     package_name = package_name or artifact.name
     created = created or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = canonical_entries(archive_files(artifact))
     wheel_files = verify_wheel_record(artifact) if artifact.suffix.lower() == ".whl" else None
+    if normalize_notice_newlines and notice_root is None:
+        raise ValueError("newline normalization requires a notice root")
     if notice_root is not None:
         # Compare actual regular-file bytes with the declared reference set.
         # Presence alone cannot detect empty, stale, or substituted notices.
@@ -204,7 +207,11 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
             if len(matches) != 1 or matches[0][2] is not None:
                 raise ValueError(f"artifact must contain exactly one regular notice: {required}")
             reference = (Path(notice_root) / required).read_bytes()
-            if not reference or matches[0][1] != reference:
+            observed = matches[0][1]
+            if normalize_notice_newlines:
+                reference = reference.replace(b"\r\n", b"\n")
+                observed = observed.replace(b"\r\n", b"\n")
+            if not reference or observed != reference:
                 raise ValueError(f"artifact notice differs from reference: {required}")
     if require_notices:
         present = {PurePosixPath(name).name for name, *_ in entries}
@@ -279,9 +286,11 @@ def main():
     parser.add_argument("--name", help="package name in the SBOM (defaults to archive filename)")
     parser.add_argument("--require-notices", action="store_true", help="require both license texts and third-party notices in the archive")
     parser.add_argument("--notice-root", type=Path, help="compare required notices with reference files in this directory")
+    parser.add_argument("--normalize-notice-newlines", action="store_true",
+                        help="allow CRLF/LF differences when comparing notice files")
     args = parser.parse_args()
     sbom = make_sbom(args.artifact, args.name, require_notices=args.require_notices,
-                     notice_root=args.notice_root)
+                     notice_root=args.notice_root, normalize_notice_newlines=args.normalize_notice_newlines)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote SPDX 2.3 SBOM for {args.artifact}: {len(sbom['files'])} archive files, licenses unresolved.")
