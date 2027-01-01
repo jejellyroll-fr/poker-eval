@@ -29,6 +29,28 @@ static double invalid_policy(int p, uint8_t t, uint64_t h, void *u)
 static double quarter_policy(int p, uint8_t t, uint64_t h, void *u)
 { (void)p; (void)t; (void)h; (void)u; return 0.25; }
 
+static int count_settlements(size_t deal, const int64_t *contributions, uint32_t folded,
+                             double *awards, void *user)
+{
+    unsigned *calls=user;
+    if (deal>=64 || folded || ++calls[deal]!=1) return -1;
+    awards[0]=(double)(contributions[0]+contributions[1]+contributions[2]);
+    return 0;
+}
+
+static int check_single_settlement(void)
+{
+    pe_mb_multi_rules_t rules={3,0,2,{2,2,2},0,PE_MB_MULTI_NL};
+    pe_mb_multi_deal_t deals[64]={0};
+    unsigned calls[64]={0};
+    for (int d=0;d<64;++d) deals[d].weight=1;
+    pe_mb_multi_context_t *ctx=pe_mb_multi_create(&rules,deals,64,count_settlements,calls,NULL,NULL);
+    CHECK(ctx);
+    for (int d=0;d<64;++d) CHECK(calls[d]==1);
+    pe_mb_multi_destroy(ctx);
+    return 0;
+}
+
 static int check_ranked_settlement(void)
 {
     pe_mb_multi_rules_t rules = {3, 0, 2, {12, 7, 12}, 0, PE_MB_MULTI_NL};
@@ -169,6 +191,7 @@ int main(void)
     fixture_t f1 = {rows_1, sizeof(rows_1)/sizeof(rows_1[0]), 5};
     fixture_t f2 = {rows_2, sizeof(rows_2)/sizeof(rows_2[0]), 6};
     CHECK(!check_ranked_settlement());
+    CHECK(!check_single_settlement());
     CHECK(!check_rules());
     {
         pe_mb_multi_context_t *ctx = pe_mb_multi_create(&r, deals_0, 3, settle, &f0, quarter_policy, NULL);
