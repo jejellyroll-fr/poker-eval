@@ -334,8 +334,13 @@ jobs:
           for asset in release_assets/*; do
             [ -f "$asset" ] || continue
             name=$(basename "$asset")
+            notice_args=()
+            case "$asset" in
+              *.whl) ;;
+              *) notice_args=(--notice-prefix share/licenses/poker-eval) ;;
+            esac
             python3 ci/artifact_sbom.py "$asset" --name "$name" --require-notices \
-              --notice-root . --normalize-notice-newlines \
+              --notice-root . "${notice_args[@]}" --normalize-notice-newlines \
               --output "release_sboms/${name}.spdx.json"
             pyspdxtools --infile "release_sboms/${name}.spdx.json"
             count=$((count + 1))
