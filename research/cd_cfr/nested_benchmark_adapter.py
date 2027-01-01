@@ -51,11 +51,13 @@ def solve(mode, game):
             "game": game_identity(game), "stages": stages}
 
 
-def verify(game, artifact):
+def verify(game, artifact, expected_mode=None):
     if (artifact.get("schema") != "plo4-nested-benchmark/v1" or artifact.get("mode") not in MODES or
             artifact.get("game") != game_identity(game)):
         raise ValueError("benchmark identity mismatch")
     mode, stages = artifact["mode"], artifact["stages"]
+    if expected_mode is not None and mode != expected_mode:
+        raise ValueError("benchmark mode differs from requested mode")
     if len(stages) != {"baseline": 1, "outer": 2, "nested": 3, "relaxed": 2}[mode]:
         raise ValueError("invalid stage count")
     policies = [restore(game, stage) for stage in stages]
@@ -102,9 +104,9 @@ def main():
               "quality": {"metric": "whole_game_nashconv", "direction": "lower_is_better",
                           "estimate": None, "method": "independent full-game sequence-form BR", "target": .01}})
     else:
-        if args.output is None:
-            parser.error("verify requires --output")
-        write(args.output, verify(game, json.loads(args.strategy_artifact.read_text())))
+        if args.output is None or args.mode is None:
+            parser.error("verify requires --output and --mode")
+        write(args.output, verify(game, json.loads(args.strategy_artifact.read_text()), args.mode))
 
 
 if __name__ == "__main__":
