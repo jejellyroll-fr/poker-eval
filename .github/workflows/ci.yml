@@ -46,7 +46,7 @@ jobs:
         python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py \
           scripts/ci/tests/test_validation_gates.py \
           scripts/ci/tests/test_master_failure_report.py -v
-        node --test scripts/ci/tests/aggregate_required_gate.test.cjs
+        node --test scripts/ci/tests/aggregate_required_gate.test.cjs scripts/ci/tests/master_failure_report.test.cjs
 
     - name: Check neural CFR sampling against the exact oracle
       run: |
