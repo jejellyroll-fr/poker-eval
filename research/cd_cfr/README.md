@@ -78,3 +78,36 @@ Times include full traversal and certification and are short, so these
 measurements do not establish the proposed PLO speed gate. Peak RSS is for
 the entire process, not an isolated per-variant measurement. No convergence
 guarantee is asserted for selective updates.
+
+## PLO4 scheduling ablations
+
+`plo_ablations` runs uniform and selective updates on the five bounded river
+spots. It varies cost, priority, minimum visits, maximum wait, evidence
+freshness and certification frequency one at a time. Each run uses a separate
+process, records peak RSS, and replays its best frozen policy with the rational
+response oracle. Stale evidence is rejected by the scheduler and the universal
+payoff bound is reissued for the current snapshot before solving.
+
+```sh
+cc -std=c11 -O2 -dynamiclib -I include src/solver/domain/cd_cfr_scheduler.c \
+  -o /tmp/libcd_cfr_scheduler.dylib
+python3 -m research.cd_cfr.plo_ablations \
+  --library /tmp/libcd_cfr_scheduler.dylib --rounds 80 --hands 8 \
+  --batch 8 --interval 20 --repeats 3 --output /tmp/plo-ablations.json.gz
+```
+
+On Linux use `-shared -fPIC` and a `.so` output. An optional `--seconds`
+limit stops cooperatively after an iteration and still certifies the final
+snapshot. `--spot` can be repeated to restrict the suite. Outputs must be new.
+Target times include fixture setup and certification, and exclude interpreter
+startup. Process wall time is recorded separately. A speed gate requires all
+paired runs to reach the target and a median speedup of at least 1.25.
+Unreached targets remain censored. Small bounded fixtures and short timings do
+not establish a production PLO speedup or a convergence guarantee.
+
+The recorded `results/plo_ablations_macos_arm64.json.gz` covers 80 rounds,
+8 hands per seat and three repetitions on all five spots. The selective
+baseline passed none of the 15 spot/target speed gates. Sparse certification
+passed one gate on `a7_dry` at 5% of pot. These short measurements are
+exploratory. The report retains individual runs, censored targets, process RSS,
+and policies for independent replay.

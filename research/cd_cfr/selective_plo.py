@@ -58,18 +58,30 @@ def selected_delta(game, policy, index, keys):
     return result
 
 
-def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None):
+def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
+        priority_model="observed", cost_model="pairs", minimum_visits=1,
+        max_wait_epochs=8, stale_evidence=False):
     if mode not in ("uniform", "selective") or min(rounds, batch, interval) < 1:
         raise ValueError("invalid run configuration")
     if seconds is not None and (not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("invalid time budget")
+    if (priority_model not in ("observed", "flat", "inverted") or cost_model not in ("pairs", "unit")
+            or type(minimum_visits) is not int or not 1 <= minimum_visits < 2**64
+            or type(max_wait_epochs) is not int or not 1 <= max_wait_epochs < 2**64
+            or type(stale_evidence) is not bool):
+        raise ValueError("invalid scheduling configuration")
+    if mode == "uniform" and (priority_model != "observed" or cost_model != "pairs" or
+                              minimum_visits != 1 or max_wait_epochs != 8 or stale_evidence):
+        raise ValueError("scheduling ablations require selective mode")
     n = game["hands"]
     count = 4 * n
     if batch > count:
         raise ValueError("batch exceeds information sets")
     start = time.perf_counter()
     index = index_pairs(game) if mode == "selective" else None
-    costs = [1. + len(pairs) for pairs in index] if index is not None else None
+    costs = None
+    if index is not None:
+        costs = [1. + len(pairs) for pairs in index] if cost_model == "pairs" else [1.] * count
     # Every action payoff lies in [-(half+bet), half+bet]. A local
     # counterfactual gain cannot exceed their difference, since total reach
     # excluding the acting player is at most one.
@@ -79,14 +91,15 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None):
     upper = float(bound)
     if F.from_float(upper) < bound:
         upper = math.nextafter(upper, math.inf)
-    config = ScheduleConfig(1e-12, 1, 8)
+    config = ScheduleConfig(1e-12, minimum_visits, max_wait_epochs)
     regrets = [[0., 0.] for _ in range(count)]
     averages = [[0., 0.] for _ in range(count)]
     visits, last, priority = [0] * count, [0] * count, [1.] * count
     best, best_policy, best_gap, best_id = Best(), None, None, None
     checkpoints = []
     timing = dict(setup=0., traversal=0., scheduling=0., certification=0., averaging=0.)
-    pair_visits = updates = 0
+    pair_visits = updates = recertifications = max_observed_wait = 0
+    previous_cert = None
     timing["setup"] = time.perf_counter() - start
     for iteration in range(1, rounds + 1):
         policy = [b / (a + b) if a + b else 0.5
@@ -96,14 +109,31 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None):
             tick = time.perf_counter()
             sid = river.snapshot(game, policy, iteration)
             cert = Certificate(sid, 1, 0, 0., upper, 0., 0)
-            candidates = (Candidate * count)(*[
-                Candidate(k + 1, cert, priority[k], costs[k], visits[k], last[k])
-                for k in range(count)])
-            work = (Work * count)()
-            size = lib.pe_cd_cfr_schedule(candidates, count, C.byref(sid), iteration,
-                                          C.byref(config), work, count, None)
-            if size != count or any(item.action != 0 for item in work):
+            estimates = (priority if priority_model == "observed" else [1.] * count
+                         if priority_model == "flat" else [1. / (1. + p) for p in priority])
+
+            def schedule(evidence):
+                candidates = (Candidate * count)(*[
+                    Candidate(k + 1, evidence, estimates[k], costs[k], visits[k], last[k])
+                    for k in range(count)])
+                work = (Work * count)()
+                size = lib.pe_cd_cfr_schedule(candidates, count, C.byref(sid), iteration,
+                                              C.byref(config), work, count, None)
+                if size != count:
+                    raise RuntimeError("scheduler rejected candidates")
+                return work
+
+            work = schedule(previous_cert if stale_evidence and previous_cert is not None else cert)
+            stale = sum(item.action == 1 for item in work)
+            if stale:
+                recertifications += stale
+                # The payoff-range bound applies to every snapshot. Reissue it
+                # for the current snapshot before any solve action is used.
+                work = schedule(cert)
+            if any(item.action != 0 for item in work):
                 raise RuntimeError("scheduler rejected current bounded evidence")
+            previous_cert = cert
+            max_observed_wait = max(max_observed_wait, max(item.waited_epochs for item in work))
             chosen = [item.candidate_index for item in work[:batch]]
             timing["scheduling"] += time.perf_counter() - tick
         tick = time.perf_counter()
@@ -160,6 +190,10 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None):
         raise RuntimeError("best policy failed independent replay")
     timing["certification"] += time.perf_counter() - tick
     return dict(mode=mode, iterations=iteration, termination="time_budget" if timeout else "iteration_budget",
+                scheduling=dict(priority_model=priority_model, cost_model=cost_model,
+                                minimum_visits=minimum_visits, max_wait_epochs=max_wait_epochs,
+                                stale_evidence=stale_evidence),
+                recertifications=recertifications, max_observed_wait_epochs=max_observed_wait,
                 updates=updates, visits=visits, pair_visits=pair_visits, seconds=timing,
                 total_seconds=time.perf_counter() - start, checkpoints=checkpoints, targets=targets,
                 best_policy=best_policy, best_nashconv=str(best_gap), best_snapshot=best_id)
