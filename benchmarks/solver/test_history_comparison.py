@@ -226,6 +226,23 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertEqual(comparison["matched_pair_count"], 0)
         self.assertEqual(comparison["ambiguous_baseline_pairs"], ["same"])
 
+    def test_replicate_label_cannot_pair_different_seeds(self) -> None:
+        entries = [
+            self.add_entry(make_report(self.manifest, BASE_COMMIT, 11, "base", 0.8,
+                                       10.0, 1000, replicate_id="repeat-1")),
+            self.add_entry(make_report(self.manifest, CANDIDATE_COMMIT, 23, "candidate", 0.7,
+                                       9.0, 900, replicate_id="repeat-1")),
+        ]
+        document = build_history(entries, BASE_COMMIT)
+        self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
+        comparison = document["comparisons"][0]
+        self.assertEqual(comparison["matched_pair_count"], 0)
+        self.assertEqual(comparison["seed_mismatch_pairs"], ["repeat-1"])
+        self.assertEqual(comparison["unmatched_baseline_pairs"], ["repeat-1"])
+        self.assertEqual(comparison["unmatched_candidate_pairs"], ["repeat-1"])
+        self.assertEqual(comparison["time_to_target_status"], "no_common_pairs")
+        self.assertEqual(comparison["quality_worsening"]["n"], 0)
+
     def test_invalid_replicate_id_is_rejected_by_run_schema(self) -> None:
         report = make_report(self.manifest, BASE_COMMIT, 0, "bad-id", 0.8,
                              10.0, 1000, replicate_id="not safe")

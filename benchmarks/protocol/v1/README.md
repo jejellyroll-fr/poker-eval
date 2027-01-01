@@ -193,6 +193,9 @@ python3 benchmarks/protocol/v1/history.py \
 For deterministic methods, include the same `conditions.replicate_id` (for
 example `repeat-1`) in the baseline and candidate command specs. For stochastic
 methods, omit `replicate_id`; the run seed remains the pairing key.
+When a replicate ID is present, the compared runs must also retain the same
+seed. A mismatched seed is listed in `seed_mismatch_pairs` and excluded from
+paired statistics, even if the replicate IDs match.
 
 This command derives a comparison from immutable #348 records; it does not
 create or mutate a second results database. Ineligible or incompatible records
