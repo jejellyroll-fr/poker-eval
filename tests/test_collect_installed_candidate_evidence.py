@@ -5,7 +5,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from ci.collect_installed_candidate_evidence import BASELINE_SHA, REQUIRED_MODULES, collect
+from ci.collect_installed_candidate_evidence import (BASELINE_SHA, MIN_TEST_CASES,
+                                                      REQUIRED_MODULES, collect)
 
 
 class CandidateEvidenceTests(unittest.TestCase):
@@ -35,13 +36,17 @@ class CandidateEvidenceTests(unittest.TestCase):
         self.baseline = {"schema": "pe-installed-baseline/v1", "candidate_sha": BASELINE_SHA,
                          "identity": {"candidate_sha": BASELINE_SHA}, "cases": cases,
                          "probe": {}, "fpdb": {}}
-        xml = '<testsuite tests="48" failures="0" errors="0">' + "".join(
-            '<testcase classname="%s" name="%s"/>' % (c["class"], c["name"]) for c in cases
-        ) + "</testsuite>"
-        self.paths[2].write_text(xml)
+        self.cases = cases
+        self.paths[2].write_text(self.junit(cases))
         self.binding = {k: self.trial[k] for k in ("candidate_sha", "wheel_sha256",
                         "extension_sha256", "extension_path", "wrapper_path")}
         self.binding.update(junit_sha256=digest(self.paths[2]), pytest_exit_code=0)
+
+    @staticmethod
+    def junit(cases):
+        return ('<testsuite tests="%d" failures="0" errors="0">' % len(cases) + "".join(
+            '<testcase classname="%s" name="%s"/>' % (c["class"], c["name"]) for c in cases
+        ) + "</testsuite>")
 
     def collect(self):
         t, p, j, b, base = self.paths
@@ -50,7 +55,29 @@ class CandidateEvidenceTests(unittest.TestCase):
         return collect(t, p, j, self.wheel, b, base)
 
     def test_complete_evidence(self):
-        self.assertEqual(len(self.collect()["baseline_comparison"]["cases"]), 48)
+        result = self.collect()
+        self.assertEqual(len(result["baseline_comparison"]["cases"]), len(self.cases))
+        self.assertEqual(result["junit"]["modules"]["test_python_split_draw"], 8)
+
+    def test_split_draw_module_required(self):
+        self.assertIn("test_python_split_draw", REQUIRED_MODULES)
+        cases = [dict(c, **{"class": c["class"].replace("test_python_split_draw", "other")})
+                 for c in self.cases]
+        self.assertGreaterEqual(len(cases), MIN_TEST_CASES)
+        self.baseline["cases"] = cases
+        self.paths[2].write_text(self.junit(cases))
+        self.binding["junit_sha256"] = hashlib.sha256(self.paths[2].read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "missing required modules"):
+            self.collect()
+
+    def test_case_floor(self):
+        cases = [c for c in self.cases if c["name"] == "test_0"]
+        self.assertLess(len(cases), MIN_TEST_CASES)
+        self.baseline["cases"] = cases
+        self.paths[2].write_text(self.junit(cases))
+        self.binding["junit_sha256"] = hashlib.sha256(self.paths[2].read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "missing required modules"):
+            self.collect()
 
     def test_binding_and_extension_are_verified(self):
         self.binding["candidate_sha"] = "b" * 40

@@ -199,6 +199,16 @@ install it in a fresh environment and run the copied test modules
 `--junitxml` output and the probe and FPDB trial JSON files. Combine them
 with `ci/collect_installed_candidate_evidence.py`.
 
+From the next candidate on, the collector also requires
+`test_python_split_draw`, so the installed set has seven modules and at least
+55 test cases. The module covers the Badacey and Badeucey split profiles
+after the Badeucey ace-high fix (#985). It guards against regressions only:
+its v1.3.7 copy passes on a v1.3.7 wheel, which ranks Badeucey ace low. The
+recorded evidence above used six modules and stays as recorded. The 1.3.6
+baseline must be regenerated with the same seven modules, because the
+collector requires identical baseline and candidate case sets. The 1.3.6
+wheel has no split-draw API, so its split-draw cases are expected to fail.
+
 Hosted CI, distribution-profile selection and publication remain open.
 No release or consumer dependency was changed.
 

@@ -8,8 +8,10 @@ import xml.etree.ElementTree as ET  # nosec B405 # nosemgrep
 
 REQUIRED_MODULES = (
     "test_explicit_ranking_oracles", "test_multiway_equity", "test_python_draw_oracles",
-    "test_python_low27_routing", "test_python_shortdeck_profiles", "test_range_equity",
+    "test_python_low27_routing", "test_python_shortdeck_profiles", "test_python_split_draw",
+    "test_range_equity",
 )
+MIN_TEST_CASES = 55
 BASELINE_SHA = "e2ac55be773486728185649839ade7d296b48d24"
 
 
@@ -40,7 +42,7 @@ def junit_cases(path):
         cases[(cls, name)] = "skipped" if skip is not None else "passed"
     modules = {module: sum(cls.split(".")[0] == module for cls, _ in cases)
                for module in REQUIRED_MODULES}
-    if len(cases) < 48 or not all(modules.values()):
+    if len(cases) < MIN_TEST_CASES or not all(modules.values()):
         raise ValueError("JUnit is missing required modules or cases")
     suite_count = sum(int(s.get("tests", 0)) for s in suites)
     if suite_count < len(cases):
