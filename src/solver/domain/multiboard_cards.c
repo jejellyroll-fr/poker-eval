@@ -172,6 +172,7 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     uint32_t *weights=NULL;
     pe_mb_multi_context_t *ctx=NULL;
     uint64_t total;
+    int holes, status;
     if (!rules || !flops || !deck || !count_out || !deck_count ||
         deck_count > PE_MB_JOINT_CARDS || !budget || budget > PE_MB_MULTI_MAX_WEIGHT ||
         !capacity || capacity > PE_MB_MULTI_EXT_MAX_DEALS ||
@@ -189,7 +190,7 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     joint.deck_count = (uint8_t)deck_count;
     memcpy(joint.deck, deck, deck_count);
     joint.board_count = (uint8_t)flops->boards;
-    int holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
+    holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
     for (int p = 0; p < flops->players; ++p)
         for (int h = 0; h < holes; ++h)
             joint.private_cards[joint.private_count++] = flops->private_cards[p][h];
@@ -207,7 +208,7 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     memcpy(collection.base.dead, flops->dead, joint.dead_count);
     for (int p = 0; p < flops->players; ++p)
         memcpy(collection.base.private_cards[p], flops->private_cards[p], (size_t)holes);
-    int status = sampled
+    status = sampled
         ? pe_mb_joint_sample_scheduled(&joint, schedule, schedule_count, budget, seed,
                                        collect_scheduled, &collection, &total)
         : pe_mb_joint_enumerate_scheduled(&joint, schedule, schedule_count, budget,
