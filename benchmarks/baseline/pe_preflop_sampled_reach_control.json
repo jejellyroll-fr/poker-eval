@@ -1,0 +1,79 @@
+{
+  "estimate": {
+    "combo_reaches": [
+      {
+        "hand": "6c7c8c9c",
+        "history_conditioned_interval": [
+          0.0,
+          0.8269681956506096
+        ],
+        "history_conditioned_weight": 0.0,
+        "joint_reached_interval": [
+          0.0,
+          0.011264073232232021
+        ],
+        "joint_reached_probability": 0.0
+      },
+      {
+        "hand": "TcJdQdKc",
+        "history_conditioned_interval": [
+          0.3767987820950382,
+          1.0
+        ],
+        "history_conditioned_weight": 1.0,
+        "joint_reached_interval": [
+          0.01362092676777021,
+          0.03614907323223425
+        ],
+        "joint_reached_probability": 0.02488500000000223
+      }
+    ],
+    "confidence": 0.95,
+    "draws": 20000,
+    "exact": false,
+    "global_exploitability_claim": false,
+    "history_reach_interval": [
+      0.052365204998382896,
+      0.15215157616456265
+    ],
+    "history_reach_probability": 0.10000000000000897,
+    "interval_method": "simultaneous_hoeffding_iid_draws",
+    "legal_draws": 4977,
+    "legal_probability": 0.24885,
+    "legal_probability_interval": [
+      0.23758592676776796,
+      0.260114073232232
+    ],
+    "reached_probability": 0.02488500000000223,
+    "reached_probability_interval": [
+      0.01362092676777021,
+      0.03614907323223425
+    ],
+    "seed": 459,
+    "status": "sampled_estimate"
+  },
+  "exact_control": {
+    "combo_reaches": [
+      {
+        "hand": "6c7c8c9c",
+        "history_conditioned_weight": 0.0,
+        "root_joint_reach_weight": 0.0
+      },
+      {
+        "hand": "TcJdQdKc",
+        "history_conditioned_weight": 1.0,
+        "root_joint_reach_weight": 0.10000000000000002
+      }
+    ],
+    "history_joint_mass": 0.30000000000000004,
+    "history_reach_probability": 0.10000000000000002,
+    "legal_joint_assignments": 1,
+    "max_assignments": 100,
+    "range_joint_mass": 3.0,
+    "reason": null,
+    "status": "exact",
+    "theoretical_assignments": 4
+  },
+  "fixture_sha256": "c95d7d3dd3fb9c64c429bfeb73817804d61af4ad0c5ddfa21a7303408f29b5d3",
+  "schema": "pe-preflop-sampled-reach/v1"
+}

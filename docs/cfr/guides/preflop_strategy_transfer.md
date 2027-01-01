@@ -54,6 +54,66 @@ legal RFI raise sizes into its declared legal isolation size. The probabilities
 are synthetic path weights for exercising the manifest contract; they are not
 population estimates, range-conditioned reach measurements or solver output.
 
+## Optional sampled multiway reach
+
+The active multiway campaign accepts `--reach-samples N` to estimate reach
+when exact enumeration exceeds `--max-range-assignments`. The default is off.
+Each draw independently samples all six weighted seat ranges, rejects card
+collisions, and multiplies the frozen history-action probabilities. Folded
+seats retain their private-card blockers. The seed is derived from the
+campaign seed and case identity. The exact summary remains unsupported when
+its budget is exceeded. A separate `sampled_reach_estimate` contains the
+estimated local metrics and intervals when all decision rows are available.
+
+The intervals use a simultaneous Hoeffding bound for legal mass, reached
+mass and each BTN combo, at the requested `--reach-confidence` per estimate.
+They assume independent draws from the declared ranges. Conditional ratios
+remain uninformative when the denominator cannot be bounded away from zero.
+Intervals describe sampling uncertainty in reach only. They exclude solver
+policy and action-EV uncertainty and provide no global equilibrium certificate.
+
+Run the synthetic PLO4 control with a new output path
+
+```sh
+python3 benchmarks/solver/preflop_transfer_sampled_reach.py \
+  benchmarks/solver/preflop_sampled_reach_control.json --draws 20000 --seed 459 \
+  --confidence 0.95 --exact-max-assignments 100 --output /tmp/pe-reach-control.json
+python3 -m unittest discover -s benchmarks/solver -p test_preflop_transfer_sampled_reach.py
+```
+
+The recorded [control](../../../benchmarks/baseline/pe_preflop_sampled_reach_control.json)
+includes the exact result for comparison. It is a synthetic reach control,
+with no population or solver-quality claim.
+
+## Matched sampled and exact campaigns
+
+The [campaign comparison](../../../benchmarks/baseline/pe_preflop_sampled_reach_campaign_comparison.json)
+uses six-seat synthetic Hold'em and PLO4 trees at 20, 40 and 100 BB.
+The two runs use the same frozen solver inputs and action-EV exports. Of 36
+case/stack combinations, 30 had comparable reach estimates and 240 local
+metric intervals were checked. All covered the corresponding exact value
+in this run. Six cases lacked comparable reach evidence and six further
+cases lacked complete decision rows for local metrics. The result
+does not establish coverage for future draws or solver EV accuracy.
+
+With `pe-preflop-tree`, `pe-preflop-solve` and `pe-strategy-transfer-report`
+built in Release, reproduce the two campaigns in new output directories.
+Set `TOOLS` to their build directory.
+
+```bash
+common=(--tree-builder "$TOOLS/pe-preflop-tree" --solver "$TOOLS/pe-preflop-solve"
+  --transfer-report "$TOOLS/pe-strategy-transfer-report" --iterations 20 --ev-samples 8
+  --holdem-ranges "AsKd,AhKc" AhKc AdKs AcKh QsJd QhJc
+  --plo4-ranges "AsKdQhJc,AhKsQdJs" KsQdJhTc QsJdTh9c JsTd9h8c Ts9d8h7c 9s8d7h6c)
+python3 benchmarks/solver/preflop_transfer_active_multiway.py "${common[@]}" \
+  --output-dir /tmp/reach-sampled --max-range-assignments 1 --reach-samples 2000
+python3 benchmarks/solver/preflop_transfer_active_multiway.py "${common[@]}" \
+  --output-dir /tmp/reach-exact --max-range-assignments 100
+python3 benchmarks/solver/compare_preflop_sampled_reach.py \
+  /tmp/reach-sampled/active-multiway-transfer-campaign.json \
+  /tmp/reach-exact/active-multiway-transfer-campaign.json --output /tmp/reach-comparison.json
+```
+
 Each structural case declares a BTN stack sweep of 20, 40 and 100 BB against
 opponents with at least 100 BB. The validator requires the declared base BTN
 stack to equal the largest sweep point, requires opponent stacks to cover it,
