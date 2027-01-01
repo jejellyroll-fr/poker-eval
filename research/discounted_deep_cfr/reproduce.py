@@ -24,20 +24,31 @@ from research.discounted_deep_cfr.kernels import (
 from research.discounted_deep_cfr.traversal import estimator_moments, index_histories, traverse
 
 
-def mlp(inputs, hidden, outputs, zero=False):
-    network = nn.Sequential(nn.Linear(inputs, hidden), nn.ReLU(), nn.Linear(hidden, hidden),
-                            nn.ReLU(), nn.Linear(hidden, outputs))
+def mlp(inputs, hidden, outputs, zero=False, hidden_layers=2):
+    if hidden_layers < 1:
+        raise ValueError("at least one hidden layer is required")
+    layers = []
+    for _ in range(hidden_layers):
+        layers.extend((nn.Linear(inputs, hidden), nn.ReLU()))
+        inputs = hidden
+    network = nn.Sequential(*layers, nn.Linear(hidden, outputs))
     if zero:
         nn.init.zeros_(network[-1].weight)
         nn.init.zeros_(network[-1].bias)
     return network
 
 
+def fresh_instant_network(inputs, hidden, outputs, learning_rate, hidden_layers=2):
+    """Create a new instantaneous network and an optimizer for its parameters."""
+    network = mlp(inputs, hidden, outputs, hidden_layers=hidden_layers)
+    return network, torch.optim.Adam(network.parameters(), lr=learning_rate)
+
+
 class HistoryValue(nn.Module):
-    def __init__(self, histories, hidden, actions):
+    def __init__(self, histories, hidden, actions, hidden_layers=2):
         super().__init__()
         self.embedding = nn.Embedding(histories, hidden)
-        self.head = mlp(hidden, hidden, actions, zero=True)
+        self.head = mlp(hidden, hidden, actions, zero=True, hidden_layers=hidden_layers)
 
     def forward(self, history):
         return self.head(self.embedding(history))
@@ -95,6 +106,8 @@ class FrozenPolicy(policy.Policy):
 
 def run(game, args):
     rng = np.random.default_rng(args.seed)
+    regret_fallback = getattr(args, "regret_fallback", "uniform")
+    hidden_layers = getattr(args, "hidden_layers", 2)
     tree = CachedChanceGame(game)
     histories, states = index_histories(tree, args.max_nodes)
     size = game.information_state_tensor_size()
@@ -102,10 +115,10 @@ def run(game, args):
     utility_scale = max(abs(game.min_utility()), abs(game.max_utility()))
     if utility_scale <= 0:
         raise ValueError("game must have nonzero utility bounds")
-    cumulative = [mlp(size, args.hidden_size, actions, zero=True) for _ in range(2)]
-    instant = [mlp(size, args.hidden_size, actions, zero=True) for _ in range(2)]
-    average = [mlp(size, args.hidden_size, actions) for _ in range(2)]
-    value = HistoryValue(len(states), args.hidden_size, actions)
+    cumulative = [mlp(size, args.hidden_size, actions, zero=True, hidden_layers=hidden_layers) for _ in range(2)]
+    instant = [mlp(size, args.hidden_size, actions, zero=True, hidden_layers=hidden_layers) for _ in range(2)]
+    average = [mlp(size, args.hidden_size, actions, hidden_layers=hidden_layers) for _ in range(2)]
+    value = HistoryValue(len(states), args.hidden_size, actions, hidden_layers)
     optim = lambda net: torch.optim.Adam(net.parameters(), lr=args.learning_rate)
     opt_r, opt_i, opt_a = [[optim(net) for net in group] for group in (cumulative, instant, average)]
     opt_q = optim(value)
@@ -124,8 +137,8 @@ def run(game, args):
         previous = predict(cumulative[player], tensor, legal)
         if args.variant == "predictive":
             predicted = predict(instant[player], tensor, legal)
-            return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha)
-        return regret_match(previous)
+            return predictive_strategy(previous, predicted, policy_iteration[player], args.alpha, regret_fallback)
+        return regret_match(previous, regret_fallback)
 
     def store_strategy(t, player, tensor, legal, sigma, importance):
         strategy_buffer.add((t, player, tensor, legal, sigma, importance))
@@ -156,6 +169,9 @@ def run(game, args):
                                  args.train_steps, args.batch_size, rng)
             loss_i = None
             if args.variant == "predictive":
+                if getattr(args, "reset_instant", False):
+                    instant[player], opt_i[player] = fresh_instant_network(
+                        size, args.hidden_size, actions, args.learning_rate, hidden_layers)
                 loss_i = fit_vectors(instant[player], opt_i[player], samples, actions,
                                      args.train_steps, args.batch_size, rng)
             policy_iteration[player] = iteration + 1
@@ -275,8 +291,13 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--capacity", type=int, default=10000)
     parser.add_argument("--hidden-size", type=int, default=64)
+    parser.add_argument("--hidden-layers", type=int, default=2)
     parser.add_argument("--learning-rate", type=float, default=0.001)
     parser.add_argument("--epsilon", type=float, default=0.2)
+    parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform",
+                        help="policy when no action has positive predicted or cumulative advantage")
+    parser.add_argument("--reset-instant", action="store_true",
+                        help="reinitialize the predictive network and Adam before each fit")
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--gamma", type=float, default=2.0)
     parser.add_argument("--max-nodes", type=int, default=200000)
@@ -288,7 +309,7 @@ def main():
     if args.alpha is None:
         args.alpha = 2.3 if args.variant == "predictive" else 2.0
     if min(args.iterations, args.traversals, args.train_steps, args.value_steps, args.average_steps,
-           args.batch_size, args.capacity, args.hidden_size, args.max_nodes) <= 0:
+           args.batch_size, args.capacity, args.hidden_size, args.hidden_layers, args.max_nodes) <= 0:
         parser.error("budgets must be positive")
     if not (0 < args.epsilon <= 1 and np.isfinite(args.alpha) and args.alpha > 0 and
             np.isfinite(args.gamma) and args.gamma >= 0 and np.isfinite(args.learning_rate) and

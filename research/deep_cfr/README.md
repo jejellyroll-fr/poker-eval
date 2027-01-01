@@ -75,3 +75,32 @@ size and hashes. Mean exploitability was 0.342470 ± 0.008584 on turn and
 All six exports matched the independent LP within 1e-6. This is a tiny
 synthetic check/bet/fold/call tree with fixed bet units, and does not establish
 performance on full PLO4 betting trees. **No-go for production integration.**
+
+## Held-out PLO4 transfer
+
+`evaluate_plo4_transfer.py` restores Deep CFR, discounted CFR or predictive
+discounted CFR policies without retraining. It verifies the source export and
+evaluates each street on a new board with shared or disjoint private hands.
+The target policies are checked against the sequence-form LP. Use checkpoints
+from the bounded Deep CFR pilot or `research/discounted_deep_cfr/reproduce_plo4.py`.
+All artifacts in one invocation must have the same algorithm, street and
+training budget with distinct seeds.
+
+```sh
+f=research/sequence_form/fixtures
+python research/deep_cfr/evaluate_plo4_transfer.py --street turn \
+  --artifact /tmp/plo4-turn-1 --artifact /tmp/plo4-turn-2 --artifact /tmp/plo4-turn-3 \
+  --source-fixture "$f/weighted_plo4_showdown_v1.json" \
+  --target-fixture "$f/weighted_plo4_heldout_board_v1.json" \
+  --target-fixture "$f/weighted_plo4_heldout_ranges_v1.json" \
+  --output /tmp/plo4-transfer-turn
+```
+
+The [snapshot](results/plo4-transfer-v1.json) covers both streets, three seeds,
+the Deep CFR baseline and both discounted variants with learned and zero
+baselines. All 60 target exports agreed with the independent LP within 1e-6.
+It records seed variation, source and checkpoint hashes, resource costs and
+exact best responses. The comparison uses one synthetic held-out board and
+small ranges, with different training budgets across methods. It cannot rank
+methods at equal compute or establish full PLO4 generalization. All methods
+remain **no-go for production**.

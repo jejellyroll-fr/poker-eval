@@ -81,6 +81,31 @@ class NativePolicyTests(unittest.TestCase):
             self.assertAlmostEqual(report["frequencies"][0], .65)
             self.assertEqual(report["native_policy_bindings"][0]["context_hash"], self.header["decision_context_hash"])
 
+    def test_parallel_native_load_matches_serial_and_rejects_bad_workers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rows = [dict(row, hand_id=hex(sum(1 << c for c in range(20 + 4*i, 24 + 4*i))))
+                    for i, row in enumerate(self.rows)]
+            (root / "policy.jsonl").write_text("\n".join(json.dumps(r) for r in [self.header, *rows]))
+            identity = asdict(self.identity)
+            binding = {"path": "policy.jsonl", "context_hash": self.header["decision_context_hash"],
+                       "action_ids": list(self.identity.actions), "total_weight": 8}
+            manifest = {"schema": "pe-reach-input/v1", "mode": "next_card", "board": [0, 1, 2, 3],
+                        "dead": [], "template": dict(identity, board=[0, 1, 2, 3]),
+                        "rows": [{"id": card, "identity": dict(identity, board=[0, 1, 2, 3, card]),
+                                  "native_policy": binding} for card in (4, 5)]}
+            path = root / "input.json"
+            path.write_text(json.dumps(manifest))
+            command = [sys.executable, "-m", "research.runout_strategy_reports", str(path)]
+            serial = subprocess.check_output(command + ["--workers", "1"])
+            self.assertEqual(serial, subprocess.check_output(command + ["--workers", "3"]))
+            manifest["rows"].reverse()
+            path.write_text(json.dumps(manifest))
+            self.assertEqual(serial, subprocess.check_output(command + ["--workers", "3"]))
+            failed = subprocess.run(command + ["--workers", "0"], capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(failed.stdout, b"")
+
 
 if __name__ == "__main__":
     unittest.main()
