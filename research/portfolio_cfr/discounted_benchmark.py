@@ -37,8 +37,20 @@ def launch(name, mode):
 
 
 
+def gate_passes(cases):
+    held_out = [case for case in cases if case["held_out"]]
+    return bool(held_out) and all(
+        c["rmplus_over_hs15_time"] >= 1.25 and
+        c["modes"]["portfolio_hs15"]["peak_traced_bytes"] <= 262144 and
+        c["modes"]["portfolio_hs15"]["isolated_peak_rss_bytes"] <= RSS_BUDGET and
+        all(c["modes"][mode]["samples"] and
+            all(sample["reached"] for sample in c["modes"][mode]["samples"])
+            for mode in ("rmplus", "portfolio_hs15"))
+        for c in held_out)
+
+
 def benchmark(repeats=5):
-    if repeats < 1:
+    if type(repeats) is not int or repeats < 1:
         raise ValueError("positive repeat count required")
     cases = []
     for name in NAMES:
@@ -67,11 +79,7 @@ def benchmark(repeats=5):
         cases.append({"name": name, "fixture_sha256": identity(game), "held_out": name != NAMES[0],
             "modes": modes, "rmplus_over_hs15_time":
             modes["rmplus"]["median_seconds"] / modes["portfolio_hs15"]["median_seconds"]})
-    passed = all(c["rmplus_over_hs15_time"] >= 1.25 and
-        c["modes"]["portfolio_hs15"]["peak_traced_bytes"] <= 262144 and
-        c["modes"]["portfolio_hs15"]["isolated_peak_rss_bytes"] <= RSS_BUDGET and
-        all(s["reached"] for s in c["modes"]["portfolio_hs15"]["samples"])
-        for c in cases if c["held_out"])
+    passed = gate_passes(cases)
     return {"schema": "portfolio-hs15-ablation/v2", "platform": platform.platform(),
         "python": platform.python_version(), "repeats": repeats, "horizon": 1000, "interval": 50,
         "target": "1% pot NashConv", "memory_budget_traced_bytes": 262144,
