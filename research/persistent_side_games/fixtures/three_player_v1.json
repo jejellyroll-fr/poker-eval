@@ -1,0 +1,10 @@
+{
+  "schema": "pe-side-game-fixture/v1",
+  "rules": {"penalty": "10", "chip_to_utility": "1", "unit": "utility"},
+  "state": {"players": 3, "seats": [0, 1, 2], "marked": [], "hand": 0},
+  "actions": {
+    "mark_self": [{"winners": [0], "chips": ["0", "0", "0"], "probability": "1"}],
+    "take_chip": [{"winners": [1], "chips": ["1", "-1", "0"], "probability": "1"}]
+  },
+  "future_policy": {"id": "always-player-one/v1", "winner_player": 1, "horizon": 1}
+}

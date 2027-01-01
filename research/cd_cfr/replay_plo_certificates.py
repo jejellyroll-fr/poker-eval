@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 from research.cd_cfr import plo_river_campaign as campaign
+from research.cd_cfr.response_oracle import best_response_gap
 
 MAX_REPORT_BYTES = 64 * 1024 * 1024
 
@@ -26,7 +27,7 @@ def verify_run(game, run):
     if (saved["game_hash"] != actual.game_hash or
             saved["strategy_hash"] != actual.strategy_hash):
         raise ValueError("snapshot identity mismatch")
-    gap = campaign.exact_gap(game, policy)
+    gap = best_response_gap(game, policy)
     if gap != Fraction(run["best_nashconv"]):
         raise ValueError("frozen policy certificate mismatch")
     checkpoints = run["checkpoints"]

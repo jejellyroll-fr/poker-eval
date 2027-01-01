@@ -56,6 +56,9 @@ INST = {"install-test (ubuntu-latest)", "install-test (macos-26-intel)",
 WHEELS = {"Wheel (ubuntu-latest)", "Wheel (macos-26-intel)"}
 FREEBSD, INVENTORY = "Build (FreeBSD x86_64)", "inventory"
 STALL = "Script verdicts"
+METAL = "Metal parity (arm64)"
+INSTALLED_WHEEL = "installed-wheel"
+RELEASE_CANDIDATE = "Linux x86_64 release candidate evidence"
 OMAHA = "PLO6 n=2000 fingerprint and time envelope"
 SBOM, SEQ = "research image SBOM", "Kuhn mutations and AKQ exact value"
 SMOKE = "Cross-variant deterministic smoke"
@@ -89,7 +92,8 @@ CORPUS = {
         'DOC = ROOT / "docs" / "used.md"\nfrom research.pkg.mod import run\n'
         "# see docs/comment.md\n"
         "# rebuilt from benchmarks/baseline/c.json\n"
-        'BASELINE = "benchmarks/baseline/c.json"\n',
+        'BASELINE = "benchmarks/baseline/c.json"\n'
+        'EQUITY = "benchmarks/equity/fixture.json"\n',
     "tests/CMakeLists.txt": "add_test(x ${CMAKE_SOURCE_DIR}/docs/fixture.md)\n",
     ".github/workflows/sequence-form.yml": "      run: cat docs/seq.md examples/nlhe_hu/b.json\n",
     "scripts/ci/reader.py": 'open("docs/infra.md")\n',
@@ -155,6 +159,7 @@ GOLDEN = {
         (FULL_SUITE | PARTIAL_TESTS | {SMOKE}, {"benchmarks"}, False),
     "benchmarks/baseline/a.json": ({RELEASE}, {"benchmarks"}, False),
     "benchmarks/baseline/c.json": (FULL_SUITE, {"benchmarks"}, False),
+    "benchmarks/equity/fixture.json": (FULL_SUITE | {METAL}, {"benchmarks"}, False),
     "docs/infra.md": (set(), {"documentation"}, True),
     "docs/macro.md": (FULL_SUITE, {"documentation"}, False),
     "scripts/benchmarks/a.py": ({SMOKE}, {"benchmarks"}, False),
@@ -192,6 +197,36 @@ GOLDEN = {
     "ci/licensing_inventory.py": (set(), {"ci-infrastructure"}, True),
     "scripts/ci/change_impact.py": (set(), {"ci-infrastructure"}, True),
 }
+# The Metal job reads native and CTest inputs on every PR. The two independent
+# wheel workflows also have their own path filters, including tests and bindings.
+for path in (
+    "src/core/a.c", "include/poker_eval/solver/pe_solver.h",
+    "src/solver/domain/plo4_river_tree.c", "src/gpu/kernel.cu",
+    "src/gpu/opencl/kernel.cl", "include/poker_eval/gpu/a.h", "CMakeLists.txt",
+    "tools/pe_a.c", "tests/test_a.c", "tests/unity", "tests/test_a.py",
+    "tests/test_python_rng_seed.py", "tests/fixtures/wave1-ranking-v1.json",
+    "bindings/CMakeLists.txt", "benchmarks/solver/a.py", "benchmarks/solver/a.c",
+    "benchmarks/baseline/c.json", "docs/macro.md", "scripts/research/generate_stud_draw_a.py",
+    "scripts/run_gpu_multigame_validation.sh", "docs/used.md", "docs/fixture.md",
+    "docs/chain/evidence.md", "research/pkg/mod.py", "research/pkg/sibling.json",
+    "examples/nlhe_hu/a.json", "examples/nlhe_hu/b.json",
+):
+    jobs, domains, full = GOLDEN[path]
+    GOLDEN[path] = (jobs | {METAL}, domains, full)
+
+for path in (
+    "src/core/a.c", "include/poker_eval/solver/pe_solver.h",
+    "src/solver/domain/plo4_river_tree.c", "src/gpu/kernel.cu",
+    "src/gpu/opencl/kernel.cl", "include/poker_eval/gpu/a.h", "src/examples/a.c",
+    "src/benchmarks/a.c", "CMakeLists.txt", "tests/test_a.c", "tests/unity",
+    "tests/test_a.py", "tests/test_python_rng_seed.py", "tests/fixtures/wave1-ranking-v1.json",
+    "tests/notes.md", "bindings/python/pypokereval.c", "bindings/c/poker_eval_api.c",
+    "bindings/CMakeLists.txt", "bindings/java/org/A.java", "bindings/python/README.md",
+    "pyproject.toml",
+):
+    jobs, domains, full = GOLDEN[path]
+    GOLDEN[path] = (jobs | {INSTALLED_WHEEL}, domains, full)
+
 # Schedule-only jobs are reported, never selected.
 GOLDEN_SCHEDULE = {
     "src/core/a.c": {WEEKLY_SAN, WEEKLY_BENCH},
@@ -232,7 +267,7 @@ def golden_failures(module, config, workflows, first_only=False) -> list:
         if set(plan["impacted_domains"]) != domains:
             failures.append(f"{path}: domains={plan['impacted_domains']}")
         labelled = {A_REL, A_NAT, A_WHEEL}  # the plan is computed with the label
-        if not full and selected != jobs | REQUIRED | {INVENTORY} | labelled:
+        if not full and selected != jobs | REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE} | labelled:
             failures.append(f"{path}: selection differs from impact+required+inventory")
         if full and not (NATIVE | {INVENTORY, OMAHA, SMOKE, ORACLE, SEQ, SBOM, STALL}
                          | CACHE) - GONE <= selected:
@@ -378,7 +413,7 @@ def git_failures(module, repos, first_only=False) -> list:
     base = repos.base
     scenario("docs only", lambda: (lambda p: not p["full_validation"] and not impacted(p)
                                    and {j["check"] for j in p["required_jobs"]}
-                                   == REQUIRED | {INVENTORY})(plan(base, repos.docs)))
+                                   == REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE})(plan(base, repos.docs)))
     scenario("fixture doc", lambda: GCC in impacted(plan(base, repos.used))
              and INST.isdisjoint(impacted(plan(base, repos.used))))
     scenario("deleted fixture", lambda: GCC in impacted(plan(base, repos.delete)))
@@ -633,7 +668,7 @@ class GoldenTest(Base):
             self.config, self.workflows, corpus, ["head"])
         impacted = {j["check"] for j in plan["required_jobs"] if j["impacted"]}
         self.assertEqual(impacted, {GUI_L, GUI_M, GUI_W, CROSS, GCC, CLANG, MACOS, MSVC,
-                                    FREEBSD})
+                                    FREEBSD, INSTALLED_WHEEL})
         self.assertFalse(plan["full_validation"])
 
     def test_one_unknown_file_makes_a_mixed_change_full(self):

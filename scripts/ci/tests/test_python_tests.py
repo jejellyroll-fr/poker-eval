@@ -44,6 +44,22 @@ class Repository(unittest.TestCase):
 
 
 class Discovery(Repository):
+    def test_unittest_discovery_does_not_register_patterns_or_flags(self):
+        self.write("tests/test_a.py", PASSING)
+        self.write("tests/test_b.py", PASSING)
+        self.write("tests/helper.py", "VALUE = 1\n")
+        self.write("tests/CMakeLists.txt", """
+add_test(NAME discovered COMMAND Python3::Interpreter -m unittest discover
+    -s ${PROJECT_SOURCE_DIR}/tests -p test_*.py)
+add_test(NAME flag COMMAND tool -DOUTPUT=tests/helper.py)
+""")
+        registered = python_tests.cmake_registrations(self.root)
+        self.assertNotIn("tests/test_a.py", registered)
+        self.assertNotIn("tests/test_b.py", registered)
+        self.assertNotIn("tests/helper.py", registered)
+        self.assertNotIn("test_*.py", registered)
+        self.assertNotIn("discover.py", registered)
+
     def test_an_unlisted_new_file_is_run_without_being_registered(self):
         self.write("tests/test_added_by_a_stacked_change.py", PASSING)
         tests, problems = self.inventory()

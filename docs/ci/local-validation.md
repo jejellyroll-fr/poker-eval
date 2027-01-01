@@ -110,6 +110,10 @@ The macOS command disables leak detection because that runtime aborts with it
 enabled. The Linux weekly workflow retains leak detection.
 Reconfigure with `-DPE_WEEKLY_SANITIZER_TIMEOUT=3600` to override the
 per-test limits for this label.
+The instrumented preflop-to-flop solve receives twice that limit, including
+when the cache value is overridden. With 3600 seconds it receives 7200 seconds
+because a local ASan/UBSan run exceeded 3600 seconds. The weekly job retains
+its overall 360-minute limit.
 
 ```sh
 ASAN_OPTIONS=halt_on_error=1:detect_leaks=0 \

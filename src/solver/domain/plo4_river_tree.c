@@ -1294,7 +1294,7 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
 {
     tree_text_t text;
     memset(&text, 0, sizeof(text));
-    tree_text_append(&text, "pe-river-preflight/v1|");
+    tree_text_append(&text, "pe-river-preflight/v2|");
     tree_text_append(&text, tree_hash);
 #define ADD_INTEGER(value) do { tree_text_append(&text, "|"); \
     tree_text_append_u64(&text, (uint64_t)(value)); } while (0)
@@ -1305,6 +1305,7 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
     ADD_INTEGER(cfg->host_budget_bytes); ADD_INTEGER(cfg->device_budget_bytes);
     ADD_INTEGER(cfg->thread_scratch_bytes); ADD_INTEGER(cfg->locked_bytes);
     ADD_INTEGER(cfg->terminal_bytes); ADD_INTEGER(cfg->checkpoint_bytes);
+    ADD_INTEGER(cfg->checkpoint_budget_bytes);
     ADD_INTEGER(cfg->device_extra_bytes); ADD_INTEGER(cfg->shared_bytes);
     ADD_INTEGER(cfg->device_available); ADD_INTEGER(cfg->unified_memory);
     ADD_INTEGER(plan->traversal); ADD_INTEGER(plan->regret); ADD_INTEGER(plan->policy);
@@ -1467,11 +1468,13 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     }
     out->verdict = ((config->host_budget_bytes && total > config->host_budget_bytes) ||
                     (config->device_budget_bytes &&
-                     out->device_peak_bytes > config->device_budget_bytes))
+                     out->device_peak_bytes > config->device_budget_bytes) ||
+                    (config->checkpoint_budget_bytes &&
+                     out->checkpoint_bytes > config->checkpoint_budget_bytes))
                        ? PE_PREFLIGHT_EXCEEDS : PE_PREFLIGHT_FITS;
     out->reason = out->verdict == PE_PREFLIGHT_FITS
-                      ? "estimated peak fits declared budgets"
-                      : "estimated peak exceeds a declared budget";
+                      ? "estimated memory and checkpoint size fit declared budgets"
+                      : "estimated memory or checkpoint size exceeds a declared budget";
     return 0;
 }
 

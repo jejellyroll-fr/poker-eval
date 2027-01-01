@@ -1,0 +1,92 @@
+{
+  "generator": "research.cd_cfr.plo_river_campaign.fixture",
+  "hands": 4,
+  "identity": {
+    "bet": "45",
+    "board": [
+      "As",
+      "7c",
+      "5d",
+      "3h",
+      "2s"
+    ],
+    "pot": "60",
+    "ranges": [
+      [
+        [
+          "4c",
+          "6d",
+          "Ac",
+          "Kc"
+        ],
+        [
+          "4h",
+          "6d",
+          "Jc",
+          "Th"
+        ],
+        [
+          "5c",
+          "Ac",
+          "Ah",
+          "Kh"
+        ],
+        [
+          "6s",
+          "Ah",
+          "Kd",
+          "Td"
+        ]
+      ],
+      [
+        [
+          "3s",
+          "5s",
+          "9h",
+          "Qc"
+        ],
+        [
+          "5s",
+          "9d",
+          "Ah",
+          "Ts"
+        ],
+        [
+          "6d",
+          "9s",
+          "Qd",
+          "Td"
+        ],
+        [
+          "Ad",
+          "Jd",
+          "Jh",
+          "Th"
+        ]
+      ]
+    ],
+    "tree": "check-bet-fold-call-v1",
+    "weights": [
+      [
+        2,
+        3,
+        3,
+        3
+      ],
+      [
+        2,
+        3,
+        3,
+        2
+      ]
+    ]
+  },
+  "spot": {
+    "bet_size": 45.0,
+    "board": "As7c5d3h2s",
+    "id": "a7_dry",
+    "note": "rainbow, no straight or flush possible",
+    "pot": 60.0,
+    "stack": 75.0
+  }
+}

@@ -12,6 +12,7 @@
 #include <limits.h>
 
 #include "../../../solver/domain/finite_double.h"
+#include "cfr_traversal.h"
 
 #ifdef PE_LEGACY_CFR_OPENMP
 #include <omp.h>
@@ -252,12 +253,12 @@ void cfr_storage_set_strategy_mode(int use_ecfr, double ecfr_lambda)
     (void)ecfr_lambda;
 }
 
-cfr_storage_t *cfr_storage_create(void)
+static cfr_storage_t *cfr_storage_create_capacity(size_t capacity)
 {
     cfr_storage_t *s = (cfr_storage_t *)calloc(1, sizeof(cfr_storage_t));
     if (!s)
         return NULL;
-    s->cap = 1 << 16; /* 65536 */
+    s->cap = capacity;
     /* calloc leaves ecfr_lambda at 0.0, which would turn exp(lambda * r) into
        a constant and silently produce a uniform policy. The neutral
        temperature is 1.0, so it is set rather than assumed. */
@@ -271,6 +272,16 @@ cfr_storage_t *cfr_storage_create(void)
         return NULL;
     }
     return s;
+}
+
+cfr_storage_t *cfr_storage_create(void)
+{
+    return cfr_storage_create_capacity((size_t)1 << 16);
+}
+
+cfr_storage_t *cfr_storage_create_strategy_cache(void)
+{
+    return cfr_storage_create_capacity(64);
 }
 
 void cfr_storage_set_memory_masks(cfr_storage_t *s, uint32_t avg_mask, uint32_t ev_mask)
@@ -439,6 +450,8 @@ int cfr_storage_set_locked_strategy(cfr_storage_t *s, uint64_t infoset, const do
         return -1;
     }
     entry_t *e = get_entry(s, infoset, n);
+    if (!e)
+        return -1;
     double *locked = (double *)calloc((size_t)n, sizeof(double));
     if (!locked)
         return -1;

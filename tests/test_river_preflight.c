@@ -261,6 +261,24 @@ int main(int argc, char **argv)
           strcmp(plo_hash, report.tree_hash) == 0 &&
           strcmp(estimate_hash, report.estimate_hash) != 0);
     cfg.host_budget_bytes = 0;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0);
+    {
+        uint64_t host = report.budgeted_host_bytes;
+        char unlimited_hash[72];
+        memcpy(unlimited_hash, report.estimate_hash, sizeof(unlimited_hash));
+        cfg.checkpoint_bytes = 4096;
+        cfg.checkpoint_budget_bytes = 4096;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_FITS && report.budgeted_host_bytes == host &&
+              strcmp(unlimited_hash, report.estimate_hash) != 0);
+        cfg.checkpoint_budget_bytes = 4095;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_EXCEEDS && report.budgeted_host_bytes == host);
+        cfg.checkpoint_bytes = UINT64_MAX;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_INDETERMINATE);
+        cfg.checkpoint_bytes = cfg.checkpoint_budget_bytes = 0;
+    }
     plan.precision = PE_PREC_F32;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
           strcmp(plo_hash, report.tree_hash) == 0 &&

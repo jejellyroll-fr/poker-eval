@@ -1,0 +1,20 @@
+{
+  "schema": "pe-studio-board-plan/v1",
+  "boards": [
+    {
+      "board": "Ks9d4c2hTs",
+      "ranges": [
+        [{"hand": "AhAdQcJc", "weight": 1}, {"hand": "KhKdQdJd", "weight": 0.5}],
+        [{"hand": "AcAsQhJh", "weight": 1}, {"hand": "KhKdQdJd", "weight": 2}]
+      ],
+      "pot": 63, "stack": 40, "big_blind": 2, "min_raise": 2,
+      "bet_fractions": [0.5, 1], "raise_fractions": [1],
+      "iterations": 20, "seed": 11, "target_percent": 1,
+      "source_commit": "0000000000000000000000000000000000000000"
+    },
+    {
+      "board": "As7c5d3h2s",
+      "enabled": false
+    }
+  ]
+}

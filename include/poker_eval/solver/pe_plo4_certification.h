@@ -417,6 +417,41 @@ pe_solver_status_t pe_plo4_cert_solve(
     const pe_solver_config_t *config,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* A complete explicit policy for one fixed-bet river infoset. Probabilities
+ * are action-major in the acting player's declared range order. All hands in
+ * that range are locked. Partial-combo locks and multi-street trees are not
+ * supported by this entry point. */
+typedef struct
+{
+    uint64_t infoset_key;
+    const double *probabilities;
+    size_t probability_count;
+} pe_plo4_cert_range_lock_t;
+
+/* Fresh solve with explicit range locks. The reported BR metrics remain
+ * unrestricted. The optional callback exports the completed policy; a
+ * callback failure aborts the operation. Inputs are borrowed synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Fixed-bet river only. As for range locks, but a hand is free when both
+ * action-major entries are -1. Every lock must select at least one hand.
+ * Other columns must contain a complete probability distribution. */
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve without locks and export the completed fixed-bet policy synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Same solve, additionally reporting every exact checkpoint in order. */
 pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,

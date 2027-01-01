@@ -1,0 +1,585 @@
+{
+  "environment": {
+    "machine": "Apple M5 arm64",
+    "open_spiel": "1.2",
+    "python": "3.11",
+    "torch": "2.7.1"
+  },
+  "fixtures": [
+    {
+      "comparisons": [
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.14185168763420558,
+          "peak_rss_native": 68993024,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2882,
+          "policy_sha256": "6e04ab569b0bbe30c40e30a3ab842d90e38c513dd3066be293c6e94dee46891f",
+          "profile_value_player_0": 0.0361668936098765,
+          "scope": "finite fixture only",
+          "seed": 1,
+          "sequence_form_exploitability": 0.14185168763420558,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 1
+          },
+          "source_costs": {
+            "checkpoint_bytes": 93396,
+            "checkpoint_verify_and_exact_br_seconds": 0.01382812499650754,
+            "peak_rss_native": 313212928,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 5.523038915998768
+          },
+          "source_report_sha256": "383207948f9f8819bd3b51e9cf50e90d7a249123513fab83389d3d4d0613402a",
+          "verification_seconds": 0.002238832996226847
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.29652524581085,
+          "peak_rss_native": 69074944,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2877,
+          "policy_sha256": "27ce54c0a30c57ec967449ba6c98854df8d064ece251362848eeb76714f71fba",
+          "profile_value_player_0": -0.035406093718069215,
+          "scope": "finite fixture only",
+          "seed": 1,
+          "sequence_form_exploitability": 0.29652524581085005,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 1,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2210831,
+            "exact_br_seconds": 0.0018852499779313803,
+            "freeze_seconds": 0.018212958006188273,
+            "peak_rss_native": 319881216,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 2.0982472090108786
+          },
+          "source_report_sha256": "671c837e850cc1d3bc7c3a096a69b8f412efec8737fc40914d4540c724abe031",
+          "verification_seconds": 0.002632499992614612
+        },
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.13748570482048858,
+          "peak_rss_native": 69091328,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2880,
+          "policy_sha256": "29e9ebaf946d440c64301582b8cc6dca2d1cb065ad86b9ecf0e67253c9adc994",
+          "profile_value_player_0": 0.03765505426144419,
+          "scope": "finite fixture only",
+          "seed": 2,
+          "sequence_form_exploitability": 0.1374857048204886,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 2
+          },
+          "source_costs": {
+            "checkpoint_bytes": 93396,
+            "checkpoint_verify_and_exact_br_seconds": 0.01836541699594818,
+            "peak_rss_native": 309526528,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 4.679008000006434
+          },
+          "source_report_sha256": "4ffb070b672ded8c3be1853176fdac41c49de08c613ec4bbf29b19c4a64b9015",
+          "verification_seconds": 0.0017697919975034893
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.302966021348883,
+          "peak_rss_native": 69124096,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2875,
+          "policy_sha256": "1dff008bb14165549c01eb8997071ebbed394fd3b57b18839625696d97fb2d2a",
+          "profile_value_player_0": 0.10164478926241496,
+          "scope": "finite fixture only",
+          "seed": 2,
+          "sequence_form_exploitability": 0.30296602134888306,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 2,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2210831,
+            "exact_br_seconds": 0.0009716660133562982,
+            "freeze_seconds": 0.022808417008491233,
+            "peak_rss_native": 311738368,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 2.0182397500029765
+          },
+          "source_report_sha256": "f6cd33283b18dd86c037077f459bd76280873ed009bba87578ced4f3c95b20dc",
+          "verification_seconds": 0.0017050830065272748
+        },
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.12861701801029105,
+          "peak_rss_native": 69124096,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2879,
+          "policy_sha256": "32fbfcfd49bba82aa88d1c2deb00a44620995415df80ecf11020c0a5c3ad41c8",
+          "profile_value_player_0": 0.02606538306124547,
+          "scope": "finite fixture only",
+          "seed": 3,
+          "sequence_form_exploitability": 0.12861701801029107,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 3
+          },
+          "source_costs": {
+            "checkpoint_bytes": 93396,
+            "checkpoint_verify_and_exact_br_seconds": 0.013181666989112273,
+            "peak_rss_native": 336101376,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 4.634669874998508
+          },
+          "source_report_sha256": "2ed6a9bffc8acca9e84dd6a7b49804e9e45abca42fc2f71a9a877e1c294609f8",
+          "verification_seconds": 0.001621959003387019
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "kuhn_poker_v1",
+            "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+            "manifest": "research/fixtures/kuhn_poker_v1.json",
+            "source": "OpenSpiel v1.2 game implementation"
+          },
+          "information_states": [
+            6,
+            6
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 58,
+          "openspiel_exploitability": 0.34182633939948703,
+          "peak_rss_native": 69140480,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 2869,
+          "policy_sha256": "6b1948b88f5e1f55ee8769db2c2329b938d2d0d811363205ab644f49b5940b28",
+          "profile_value_player_0": -0.0731908699179798,
+          "scope": "finite fixture only",
+          "seed": 3,
+          "sequence_form_exploitability": 0.34182633939948714,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": null,
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 3,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2210831,
+            "exact_br_seconds": 0.0005281659832689911,
+            "freeze_seconds": 0.027086750022135675,
+            "peak_rss_native": 295174144,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 2.196589416998904
+          },
+          "source_report_sha256": "10687dcb6d6b38b2b3497d6304151260e99242fdc44530fb53d6111bf76c6fd8",
+          "verification_seconds": 0.0016074589802883565
+        }
+      ],
+      "fixture": {
+        "fixture_id": "kuhn_poker_v1",
+        "fixture_sha256": "273dba2469e8967edce0e234b2eafc7a82a3edf867374d720d8fccf957074a71",
+        "manifest": "research/fixtures/kuhn_poker_v1.json",
+        "source": "OpenSpiel v1.2 game implementation"
+      },
+      "scope": "frozen endpoints on one finite game; budgets may differ"
+    },
+    {
+      "comparisons": [
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 2.156219406814235,
+          "peak_rss_native": 96075776,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 346298,
+          "policy_sha256": "294cff7b05c807d94a9f435b28d62dbd86083b1a35412a79631026b0bfc065b2",
+          "profile_value_player_0": -1.0858797223366754,
+          "scope": "finite fixture only",
+          "seed": 1,
+          "sequence_form_exploitability": 2.1562194068142344,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 1
+          },
+          "source_costs": {
+            "checkpoint_bytes": 113876,
+            "checkpoint_verify_and_exact_br_seconds": 0.1765116660099011,
+            "peak_rss_native": 467533824,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 3.718531749997055
+          },
+          "source_report_sha256": "185b06697fba8807c6b43bd46066688b637f37a715f8704f24765289356694cc",
+          "verification_seconds": 0.13822195801185444
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 2.47050669536057,
+          "peak_rss_native": 96534528,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 345779,
+          "policy_sha256": "081bf78d9cb420333ce504cf886885ffce41caf88ccec88b884ac4ceb47312f4",
+          "profile_value_player_0": -0.23033828332047027,
+          "scope": "finite fixture only",
+          "seed": 1,
+          "sequence_form_exploitability": 2.4705066953605694,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 1,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2722831,
+            "exact_br_seconds": 0.08867283302242868,
+            "freeze_seconds": 1.2023236250097398,
+            "peak_rss_native": 381632512,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 1.6651976249995641
+          },
+          "source_report_sha256": "2af6d412f3930b2e3ec2525ac2e3705cfe7e29676329911d6d59c23aa84dc068",
+          "verification_seconds": 0.13234024998382665
+        },
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 2.10569674765598,
+          "peak_rss_native": 96567296,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 346127,
+          "policy_sha256": "b4dfb9f6c79c6bf8c08a7c08b0062e4fadcdfddadff08eb6b4ea1800170feb04",
+          "profile_value_player_0": -0.45647426524787194,
+          "scope": "finite fixture only",
+          "seed": 2,
+          "sequence_form_exploitability": 2.10569674765598,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 2
+          },
+          "source_costs": {
+            "checkpoint_bytes": 113876,
+            "checkpoint_verify_and_exact_br_seconds": 0.17882637499133125,
+            "peak_rss_native": 472219648,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 4.42333449999569
+          },
+          "source_report_sha256": "1a1fd2d2135cb518d319049ae308c959618c1973a8dc5f81cd94bb40f799952a",
+          "verification_seconds": 0.12961425000685267
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 2.1120507658345344,
+          "peak_rss_native": 96567296,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 345690,
+          "policy_sha256": "e14da1b36fe287e79fb38f66a4f051de21fdb4197aee4500e10f5587c933fcbc",
+          "profile_value_player_0": -0.25093143959193204,
+          "scope": "finite fixture only",
+          "seed": 2,
+          "sequence_form_exploitability": 2.112050765834535,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 2,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2722831,
+            "exact_br_seconds": 0.09063716599484906,
+            "freeze_seconds": 0.9874807920132298,
+            "peak_rss_native": 381304832,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 1.5548059159773402
+          },
+          "source_report_sha256": "5c85005551a0a5addfa84780fb41f6f44df13e5e53d37b500c83e1b5c55245f9",
+          "verification_seconds": 0.13637483300408348
+        },
+        {
+          "algorithm": "nfsp",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 1.9045040715299664,
+          "peak_rss_native": 96583680,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 345886,
+          "policy_sha256": "7d84b57a8911dd661505b9b090d388f1ba7f243196026dcd38373977c2505419",
+          "profile_value_player_0": -0.4587819637045015,
+          "scope": "finite fixture only",
+          "seed": 3,
+          "sequence_form_exploitability": 1.904504071529967,
+          "source_config": {
+            "anticipatory": 0.1,
+            "batch_size": 32,
+            "buffer_capacity": 100000,
+            "episodes": 10000,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "learn_every": 32,
+            "max_nodes": 200000,
+            "seed": 3
+          },
+          "source_costs": {
+            "checkpoint_bytes": 113876,
+            "checkpoint_verify_and_exact_br_seconds": 0.20326474998728372,
+            "peak_rss_native": 466534400,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 4.349183749989606
+          },
+          "source_report_sha256": "5dd34d4935ea228e9e662971fc9b2e6a4a1446f5028bce5124bb726884679c96",
+          "verification_seconds": 0.13150074999430217
+        },
+        {
+          "algorithm": "single_deep_cfr",
+          "fixture": {
+            "fixture_id": "leduc_poker_v1",
+            "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+            "manifest": "research/fixtures/leduc_poker_v1.json",
+            "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+          },
+          "information_states": [
+            468,
+            468
+          ],
+          "lp_agreement_tolerance": 1e-06,
+          "nodes": 9457,
+          "openspiel_exploitability": 2.0642919802739828,
+          "peak_rss_native": 96878592,
+          "peak_rss_unit": "bytes",
+          "policy_bytes": 345238,
+          "policy_sha256": "6ad5bebed2df98d58b5929d566d72004e3880a844b6573aedf087bbee5275c3e",
+          "profile_value_player_0": -0.13049052323207166,
+          "scope": "finite fixture only",
+          "seed": 3,
+          "sequence_form_exploitability": 2.0642919802739823,
+          "source_config": {
+            "batch_size": 32,
+            "fixture": "research/fixtures/leduc_poker_v1.json",
+            "game": null,
+            "hidden_size": 64,
+            "iterations": 50,
+            "learning_rate": 0.001,
+            "max_nodes": 200000,
+            "memory_capacity": 100000,
+            "seed": 3,
+            "train_steps": 5,
+            "traversals": 20
+          },
+          "source_costs": {
+            "checkpoint_bytes": 2722831,
+            "exact_br_seconds": 0.08915237500332296,
+            "freeze_seconds": 1.0582785829901695,
+            "peak_rss_native": 382042112,
+            "peak_rss_unit": "bytes",
+            "training_seconds": 1.5717635830224026
+          },
+          "source_report_sha256": "9167ec61a52c299d4ad28d2fb58f77e65bf38aba08bd0d4c4c6137abbe0b94a1",
+          "verification_seconds": 0.13152379100210965
+        }
+      ],
+      "fixture": {
+        "fixture_id": "leduc_poker_v1",
+        "fixture_sha256": "64ad25e2f65bca5e2db967af9f3768ca7843e537ece7641910cea3401a16aa01",
+        "manifest": "research/fixtures/leduc_poker_v1.json",
+        "source": "OpenSpiel v1.2 leduc_poker default game parameters"
+      },
+      "scope": "frozen endpoints on one finite game; budgets may differ"
+    }
+  ],
+  "scope": "Separate training runs on Kuhn and Leduc; not held-out board generalization."
+}
