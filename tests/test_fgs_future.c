@@ -6,6 +6,74 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed %d: %s\n",__LINE__,#x); return 1; } } while (0)
 #define NEAR(a,b) (fabs((a)-(b))<1e-8)
 
+static int stack_policy(const pe_future_policy_view_t *view, double *weights, void *user);
+
+static int joint_path_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=view->hand==0 ? (p==0) : 1.;
+    return 0;
+}
+
+static int check_joint_mystery(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, saved;
+    const pe_bounty_outcome_t correlated[]={{0,.5},{40,.5}}, constant[]={{20,1}};
+    pe_future_joint_mystery_distribution_t rows[3];
+    c.players=3; c.payouts=3; c.hands=1; c.big_blind[0]=10;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    for (int p=0;p<3;++p) {
+        c.stacks[p]=10; c.winner_weight[p]=1;
+        rows[p]=(pe_future_joint_mystery_distribution_t){0,p,7u,7u^(1u<<p),correlated,2};
+    }
+    CHECK(!pe_future_evaluate_joint_mystery_moments(&c,rows,3,0,0,4,&exact));
+    CHECK(!pe_future_evaluate_joint_mystery_moments_policy(&c,stack_policy,NULL,rows,3,0,0,4,&mc));
+    for (int p=0;p<3;++p) {
+        CHECK(NEAR(exact.result.prize_ev[p],100./3));
+        CHECK(NEAR(exact.result.bounty_ev[p],20./3));
+        CHECK(NEAR(exact.result.total_ev[p],40));
+        CHECK(NEAR(exact.path_variance[p],800));
+        CHECK(NEAR(exact.reward_variance[p],400./3));
+        CHECK(NEAR(exact.total_variance[p],800+400./3));
+        CHECK(NEAR(mc.total_variance[p],exact.total_variance[p]));
+    }
+    CHECK(!pe_future_evaluate_joint_mystery_moments(&c,rows,3,50000,123,100000,&mc));
+    for (int p=0;p<3;++p) {
+        CHECK(fabs(mc.result.total_ev[p]-exact.result.total_ev[p])<5*mc.total_standard_error[p]);
+        CHECK(fabs(mc.reward_variance[p]-exact.reward_variance[p])<5);
+    }
+    for (int p=0;p<3;++p) { rows[p].outcomes=constant; rows[p].count=1; }
+    CHECK(!pe_future_evaluate_joint_mystery_moments(&c,rows,3,0,0,4,&exact));
+    for (int p=0;p<3;++p) {
+        CHECK(NEAR(exact.reward_variance[p],0));
+        CHECK(NEAR(exact.result.bounty_ev[p],20./3));
+    }
+    saved=exact;
+    CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,2,0,0,4,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,2,2,7,20,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    rows[2]=rows[0];
+    CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,3,0,0,4,&exact)!=0);
+    rows[2]=(pe_future_joint_mystery_distribution_t){0,2,7,7,constant,1};
+    CHECK(pe_future_evaluate_joint_mystery_moments(&c,rows,3,0,0,4,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_joint_mystery_moments_policy(&c,NULL,NULL,rows,3,0,0,4,&exact)!=0);
+    {
+        const pe_bounty_outcome_t awards[]={{30,1},{60,1},{90,1}};
+        c.hands=2; c.big_blind[1]=20;
+        for (int p=0;p<3;++p) {
+            c.stacks[p]=30;
+            rows[p]=(pe_future_joint_mystery_distribution_t){1,p,7,
+                p==0 ? 6u : p==1 ? 4u : 2u, &awards[p],1};
+        }
+        CHECK(!pe_future_evaluate_joint_mystery_moments_policy(&c,joint_path_policy,NULL,rows,3,0,0,5,&exact));
+        for (int p=0;p<3;++p) CHECK(NEAR(exact.result.bounty_ev[p],10.*(p+1)));
+    }
+    return 0;
+}
+
 static int check_mystery_moments(void)
 {
     pe_future_config_t c={0};
@@ -260,6 +328,7 @@ static int check_mystery(void)
 
 int main(void)
 {
+    CHECK(!check_joint_mystery());
     CHECK(!check_state_policy());
     CHECK(!check_mystery_policy());
     CHECK(!check_mystery());

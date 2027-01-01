@@ -58,6 +58,26 @@ def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weigh
 class FutureOracleTests(unittest.TestCase):
     binary = None
 
+    def test_joint_mystery_cli(self):
+        args = [self.binary, '--stacks', '10,10,10', '--payouts', '60,30,10',
+                '--weights', '1,1,1', '--hands', '1', '--big-blinds', '10', '--small-blinds', '5',
+                '--joint-rewards', '0,40', '--joint-probabilities', '0.5,0.5']
+        exact = json.loads(subprocess.check_output(args, text=True))
+        self.assertEqual(exact['reward_model'], 'joint-event-total')
+        for player in exact['players']:
+            self.assertAlmostEqual(player['prize_ev'], 100 / 3)
+            self.assertAlmostEqual(player['bounty_ev'], 20 / 3)
+            self.assertAlmostEqual(player['path_variance'], 800)
+            self.assertAlmostEqual(player['reward_variance'], 400 / 3)
+            self.assertAlmostEqual(player['total_variance'], 800 + 400 / 3)
+        for invalid in (args[:-2], args[:-1] + ['0.1,0.1'], args[:-1] + ['nan,1']):
+            self.assertNotEqual(subprocess.run(invalid, capture_output=True).returncode, 0)
+        sampled_args = args + ['--samples', '10000', '--seed', '123', '--max-nodes', '20000']
+        sampled = json.loads(subprocess.check_output(sampled_args, text=True))
+        self.assertEqual(sampled, json.loads(subprocess.check_output(sampled_args, text=True)))
+        for player in sampled['players']:
+            self.assertLess(abs(player['total_ev'] - 40), 5 * player['total_standard_error'])
+
     def test_multiway_paths(self):
         stacks, prizes, heads = [12, 18, 30], [60, 30, 10], [10, 20, 40]
         blinds, antes = [6, 12, 16], [0, 1, 2]

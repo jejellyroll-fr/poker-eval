@@ -10,6 +10,7 @@ extern "C" {
 
 #define PE_FUTURE_MAX_PLAYERS 6
 #define PE_FUTURE_MAX_HANDS 8
+#define PE_FUTURE_MAX_JOINT_DISTRIBUTIONS 16384
 
 typedef struct {
     int players, payouts, hands, button;
@@ -102,6 +103,30 @@ int pe_future_evaluate_mystery_moments_policy(const pe_future_config_t *config,
     const pe_bounty_conditional_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes,
     pe_future_mystery_moments_t *result);
+
+/* A joint cash reward distribution for one hand. Each outcome is the total
+ * paid to the winner for all victims in victims_mask. This permits correlated
+ * simultaneous knockout rewards. Different hands remain conditionally
+ * independent given the policy path. */
+typedef struct {
+    int hand, winner;
+    uint32_t active_mask, victims_mask;
+    const pe_bounty_outcome_t *outcomes;
+    size_t count;
+} pe_future_joint_mystery_distribution_t;
+
+/* Cash-only, with bounty_mode=0 and zero bounty balances. Supply exactly one
+ * distribution for every reachable elimination event. Outputs are unchanged
+ * on failure. The policy variant uses the same callback contract as above.
+ * Sampling first validates all reachable paths, bounded separately by
+ * max_nodes; it fails if that validation cannot finish within the bound. */
+int pe_future_evaluate_joint_mystery_moments(const pe_future_config_t *config,
+    const pe_future_joint_mystery_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
+int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user,
+    const pe_future_joint_mystery_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
 
 #ifdef __cplusplus
 }
