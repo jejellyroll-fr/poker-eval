@@ -3,6 +3,7 @@
 #include <poker_eval/core/handval_low.h>
 #include <poker_eval/core/low_eval.h>
 #include <poker_eval/core/low_qualifier.h>
+#include <string.h>
 
 static int take_card(uint64_t *used, unsigned card)
 {
@@ -111,5 +112,97 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
         cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, policy, policy_user);
     if (ctx && derived)
         for (size_t d = 0; d < count; ++d) derived[d] = deals[d];
+    return ctx;
+}
+
+typedef struct {
+    pe_mb_scheduled_deal_t deals[PE_MB_MULTI_MAX_DEALS];
+    size_t count;
+    pe_mb_cards_t base;
+} scheduled_collection_t;
+
+static int collect_scheduled(const pe_mb_joint_boards_t *boards, void *user)
+{
+    scheduled_collection_t *collection = user;
+    pe_mb_cards_t cards = collection->base;
+    for (int b = 0; b < cards.boards; ++b) {
+        for (int i = 0; i < 3; ++i) cards.board_cards[b][i] = boards->cards[b][i];
+        /* Future betting is forced check-through, so turn/river order does
+           not affect any decision or the terminal hand rank. */
+        uint8_t a = boards->cards[b][3], c = boards->cards[b][4];
+        cards.board_cards[b][3] = a < c ? a : c;
+        cards.board_cards[b][4] = a < c ? c : a;
+    }
+    for (size_t d = 0; d < collection->count; ++d) {
+        int same = 1;
+        for (int b = 0; b < cards.boards; ++b)
+            if (memcmp(cards.board_cards[b], collection->deals[d].cards.board_cards[b], 5))
+                same = 0;
+        if (same) {
+            ++collection->deals[d].weight;
+            return 0;
+        }
+    }
+    if (collection->count == PE_MB_MULTI_MAX_DEALS) return 1;
+    collection->deals[collection->count].cards = cards;
+    collection->deals[collection->count++].weight = 1;
+    return 0;
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, uint64_t max_ordered,
+    pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
+    size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user)
+{
+    pe_mb_joint_config_t joint = {0};
+    scheduled_collection_t collection = {0};
+    pe_mb_cards_t cards[PE_MB_MULTI_MAX_DEALS];
+    pe_mb_multi_deal_t local_derived[PE_MB_MULTI_MAX_DEALS];
+    uint32_t weights[PE_MB_MULTI_MAX_DEALS];
+    uint64_t total;
+    if (!rules || !flops || !deck || !count_out || !deck_count ||
+        deck_count > PE_MB_JOINT_CARDS || !max_ordered || max_ordered > PE_MB_MULTI_MAX_WEIGHT ||
+        flops->variant < PE_MB_CARDS_NLHE || flops->variant > PE_MB_CARDS_PLO4_HILO8 ||
+        flops->players < 3 || flops->players > PE_MB_MULTI_MAX_PLAYERS ||
+        flops->players != rules->players || flops->boards < 2 || flops->boards > PE_MB_SETTLE_BOARDS ||
+        flops->dead_count < 0 || flops->dead_count > PE_MB_JOINT_CARDS ||
+        schedule_count != (size_t)(2 * flops->boards)) return NULL;
+    joint.deck_count = (uint8_t)deck_count;
+    for (size_t i = 0; i < deck_count; ++i) joint.deck[i] = deck[i];
+    joint.board_count = (uint8_t)flops->boards;
+    int holes = flops->variant == PE_MB_CARDS_NLHE ? 2 : 4;
+    for (int p = 0; p < flops->players; ++p)
+        for (int h = 0; h < holes; ++h)
+            joint.private_cards[joint.private_count++] = flops->private_cards[p][h];
+    joint.dead_count = (uint8_t)flops->dead_count;
+    for (size_t i = 0; i < joint.dead_count; ++i) joint.dead[i] = flops->dead[i];
+    for (int b = 0; b < flops->boards; ++b) {
+        joint.prefix_count[b] = 3;
+        joint.draw_count[b] = 2;
+        for (int i = 0; i < 3; ++i) joint.prefix[b][i] = flops->board_cards[b][i];
+    }
+    collection.base.variant = flops->variant;
+    collection.base.players = flops->players;
+    collection.base.boards = flops->boards;
+    collection.base.dead_count = flops->dead_count;
+    for (size_t i = 0; i < joint.dead_count; ++i) collection.base.dead[i] = flops->dead[i];
+    for (int p = 0; p < flops->players; ++p)
+        for (int i = 0; i < holes; ++i) collection.base.private_cards[p][i] = flops->private_cards[p][i];
+    if (pe_mb_joint_enumerate_scheduled(&joint, schedule, schedule_count, max_ordered,
+            collect_scheduled, &collection, &total) != PE_MB_JOINT_OK) return NULL;
+    for (size_t d = 0; d < collection.count; ++d) {
+        cards[d] = collection.deals[d].cards;
+        weights[d] = collection.deals[d].weight;
+    }
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_cards(rules, cards, weights,
+        collection.count, local_derived, policy, policy_user);
+    if (!ctx) return NULL;
+    for (size_t d = 0; d < collection.count; ++d) {
+        if (deals_out) deals_out[d] = collection.deals[d];
+        if (derived) derived[d] = local_derived[d];
+    }
+    *count_out = collection.count;
+    if (ordered_count) *ordered_count = total;
     return ctx;
 }
