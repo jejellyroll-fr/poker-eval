@@ -183,7 +183,7 @@ def choose_dot_precision(left, right, *, absolute, relative, formats=("f16", "f3
 def regret_matching_bounds(regrets, fmt, *, order):
     """Bound clipped regret normalization for a declared reduction order.
 
-    A uniform policy is established only when every regret is nonpositive.
+    A uniform policy is established for zero support or mass below the GPU cutoff.
     If positive mass is uncertain, no probability interval is certified.
     """
     regrets = list(regrets)
@@ -195,7 +195,14 @@ def regret_matching_bounds(regrets, fmt, *, order):
         return {"status": "uniform_zero_support",
                 "policy": [Interval.point(uniform).rounded(fmt) for _ in positive]}
     mass = sum_budget(positive, fmt, order=order)
-    if mass.low <= 0:
+    # CUDA and OpenCL regret matching use the binary32 1e-9f cutoff.
+    import struct
+    threshold = Fraction.from_float(struct.unpack("f", struct.pack("f", 1e-9))[0])
+    if mass.high <= threshold:
+        uniform = Fraction(1, len(positive))
+        return {"status": "uniform_threshold",
+                "policy": [Interval.point(uniform).rounded(fmt) for _ in positive]}
+    if mass.low <= threshold:
         return {"status": "unverified_thin_mass", "policy": None}
     bounds = []
     for value in positive:
@@ -205,11 +212,11 @@ def regret_matching_bounds(regrets, fmt, *, order):
 
 
 def regret_update_budget(regret, delta, fmt, *, discount, clip):
-    """Bound a rounded multiply/add and optional positive-regret clipping."""
+    """Bound a rounded multiply/add with optional clipping of the previous regret."""
     if type(clip) is not bool or discount.low < 0 or discount.high > 1:
         raise ValueError("invalid discount or clipping mode")
-    updated = regret.multiply(discount).rounded(fmt).add(delta).rounded(fmt)
-    return updated.clip_nonnegative() if clip else updated
+    prior = regret.clip_nonnegative() if clip else regret
+    return prior.multiply(discount).rounded(fmt).add(delta).rounded(fmt)
 
 
 def normalized_mass(weight, mass, *, legal, fmt):

@@ -127,10 +127,19 @@ class NumericalBudgetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             regret_matching_bounds([], F32, order="sequential")
 
+    def test_gpu_threshold_and_preupdate_clipping(self):
+        tiny = [Interval.point("1e-12"), Interval.point("2e-12")]
+        result = regret_matching_bounds(tiny, F32, order="sequential")
+        self.assertEqual(result["status"], "uniform_threshold")
+        self.assertTrue(all(p.contains(Fraction(1, 2)) for p in result["policy"]))
+        updated = regret_update_budget(Interval.point(-4), Interval.point(3), F32,
+                                       discount=Interval.point("0.5"), clip=True)
+        self.assertTrue(updated.contains(3))
+
     def test_regret_update_clipping_and_discount(self):
         r, delta, discount = Interval.point(2), Interval.point(-2), Interval.point("0.5")
         self.assertTrue(regret_update_budget(r, delta, F32, discount=discount,
-                                             clip=True).contains(0))
+                                             clip=True).contains(-1))
         self.assertTrue(regret_update_budget(r, delta, F32, discount=discount,
                                              clip=False).contains(-1))
         with self.assertRaises(ValueError):
