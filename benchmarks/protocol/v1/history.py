@@ -10,11 +10,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
 import re
 import statistics
 import sys
+import tempfile
 from typing import Any
 
 from validate import load, validate_document, validate_report_for_manifest
@@ -288,6 +290,22 @@ def build_history(entries: list[dict[str, Any]], baseline_commit: str) -> dict[s
     }
 
 
+def publish_history(path: Path, document: dict) -> None:
+    """Publish a complete report without replacing or following the final path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False)
+    try:
+        with handle:
+            json.dump(document, handle, indent=2, sort_keys=True, allow_nan=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(handle.name, path)
+    finally:
+        Path(handle.name).unlink(missing_ok=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entry", action="append", nargs=2, metavar=("REPORT", "MANIFEST"),
@@ -321,8 +339,8 @@ def main() -> int:
                              "reason": error})
         else:
             entries.append(entry)
-    output_path = args.output.resolve()
-    if output_path in input_paths:
+    output_path = args.output.absolute()
+    if output_path.resolve() in input_paths:
         parser.error("--output must not overwrite an input report, manifest, or action-tree artifact")
     if not entries:
         print("no eligible benchmark reports", file=sys.stderr)
@@ -333,11 +351,11 @@ def main() -> int:
     if schema_errors:
         print("invalid history comparison: " + "; ".join(schema_errors), file=sys.stderr)
         return 1
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    # Exclusive creation also protects against another writer racing this run.
-    with output_path.open("x", encoding="utf-8") as output:
-        json.dump(document, output, indent=2, sort_keys=True)
-        output.write("\n")
+    try:
+        publish_history(output_path, document)
+    except OSError as error:
+        print(f"cannot publish history without overwriting evidence: {error}", file=sys.stderr)
+        return 1
     print(json.dumps({"schema": document["schema"],
                       "comparisons": len(document["comparisons"]),
                       "excluded": len(document["excluded"]),
