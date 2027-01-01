@@ -852,6 +852,11 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_plo_original_local_gaps PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 60)
 
+    add_test(NAME pe_selective_plo_replay
+        COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_selective_plo)
+    set_tests_properties(pe_selective_plo_replay PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 60)
+
     add_test(NAME pe_multiboard_reference
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
     set_tests_properties(pe_multiboard_reference PROPERTIES
