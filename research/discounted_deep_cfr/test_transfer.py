@@ -1,7 +1,7 @@
 import copy
 import json
 import os
-import subprocess
+import subprocess  # nosec B404: local test execution
 import sys
 import tempfile
 import unittest
@@ -22,7 +22,7 @@ class TransferTest(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=os.pathsep.join(
                 filter(None, (str(root), os.environ.get("PYTHONPATH")))))
             def execute(arguments):
-                subprocess.run([sys.executable, *map(str, arguments)], cwd=root, env=env,
+                subprocess.run([sys.executable, *map(str, arguments)], cwd=root, env=env,  # nosec B603: local test command
                                check=True, stdout=subprocess.DEVNULL, timeout=120)
             for seed in (1, 2):
                 execute([script / "reproduce.py", "--variant", "discounted", "--fixture",
