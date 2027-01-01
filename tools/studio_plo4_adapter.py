@@ -13,6 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = Path(__file__).resolve()
 
 
+def binary_name(name):
+    return name + (".exe" if sys.platform == "win32" else "")
+
+
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -73,7 +77,7 @@ def validate(config):
         raise ValueError("source_commit must be a full revision")
     for key in ("lane", "certify"):
         path = Path(config[key])
-        expected = "pe-plo4-lane-a" if key == "lane" else "pe-plo4-certify"
+        expected = binary_name("pe-plo4-lane-a" if key == "lane" else "pe-plo4-certify")
         if not path.is_absolute() or path.name != expected or not path.is_file() or digest(path) != config[key + "_sha256"]:
             raise ValueError("native binary identity differs")
     return config
@@ -186,7 +190,7 @@ def prepare(plan, destination, binaries, budget):
         c["schema"] = "pe-studio-plo4-board/v1"
         c["memory_budget_bytes"] = int(budget)
         for key, name in (("lane", "pe-plo4-lane-a"), ("certify", "pe-plo4-certify")):
-            c[key] = str(binaries / name)
+            c[key] = str(binaries / binary_name(name))
             c[key + "_sha256"] = digest(c[key])
         validate(c)
         stem = "board-" + str(index)

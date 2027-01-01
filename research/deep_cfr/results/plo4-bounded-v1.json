@@ -1,0 +1,368 @@
+{
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3",
+    "torch": "2.7.1"
+  },
+  "runs": [
+    {
+      "advantage_buffer_samples": [
+        888,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "e21cb659eb7e73dd0fe76febd30c947ed1995a3844ef6b28b54db5c3c73d0835",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 1,
+        "street": "turn",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.035847082996042445,
+      "exploitability": 0.33658309339821163,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.042904250003630295,
+      "peak_rss_native": 379944960,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.006397000019205734,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 0.00010550001752562821,
+      "policy_loss": 2.664430856704712,
+      "policy_sha256": "f50ecca390f8f495e133d8aedd87e3e649f1350d1793665a502fa905ff177e7d",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 1081,
+        "openspiel_exploitability": 0.33658309339821163,
+        "profile_value_player_0": 0.2717011577863168,
+        "sequence_form_exploitability": 0.33658309339821224
+      },
+      "strategy_buffer_samples": 2001,
+      "street": "turn",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.3263096669979859
+    },
+    {
+      "advantage_buffer_samples": [
+        916,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "e80e28107b062b0008b38f7928f0e3fc3382c882e5c007dd66d102b8a4903ec2",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 2,
+        "street": "turn",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.03418933297507465,
+      "exploitability": 0.33850750198198953,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.04111895902315155,
+      "peak_rss_native": 379355136,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.006063084001652896,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 9.416593820787966e-05,
+      "policy_loss": 2.2081518173217773,
+      "policy_sha256": "f7abcf05c8ee821205b1080e956999cb0c76ea8d51a2b4d45f24a2bdeebaa386",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 1081,
+        "openspiel_exploitability": 0.33850750198198953,
+        "profile_value_player_0": 0.2705720829918761,
+        "sequence_form_exploitability": 0.338507501981989
+      },
+      "strategy_buffer_samples": 2010,
+      "street": "turn",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.32416425002156757
+    },
+    {
+      "advantage_buffer_samples": [
+        905,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "4de60f5ffc8c7da6632f00e23ae748223aa1dc4b1cfe386a5d3ebb045fcea544",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 3,
+        "street": "turn",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.03308225001092069,
+      "exploitability": 0.3523189273692636,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.03972912498284131,
+      "peak_rss_native": 379355136,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.005867250001756474,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 9.670696454122663e-05,
+      "policy_loss": 2.5819954872131348,
+      "policy_sha256": "b6d11c72e333775844deb870464ef7003cb12ae136e3d624e2e39928be6b8613",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 1081,
+        "openspiel_exploitability": 0.3523189273692636,
+        "profile_value_player_0": 0.2688897232392467,
+        "sequence_form_exploitability": 0.35231892736926324
+      },
+      "strategy_buffer_samples": 2006,
+      "street": "turn",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.3071570000029169
+    },
+    {
+      "advantage_buffer_samples": [
+        852,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "37016b70b942bda2dc7f0424b6de6b77a75edc69589e3c1243c743f920c6b424",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 1,
+        "street": "river",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.0010579169902484864,
+      "exploitability": 0.3311432822526433,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.0021103330072946846,
+      "peak_rss_native": 378404864,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005425419949460775,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 8.808504207991064e-05,
+      "policy_loss": 2.486985921859741,
+      "policy_sha256": "c6314d545b83f798fdea3a49c065049543dc84d2df42092f9414a01b9d904412",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.3311432822526433,
+        "profile_value_player_0": 0.2795612915981882,
+        "sequence_form_exploitability": 0.3311432822526433
+      },
+      "strategy_buffer_samples": 2017,
+      "street": "river",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.29986137500964105
+    },
+    {
+      "advantage_buffer_samples": [
+        906,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "da36b52d517a2d3c46cfc51d6f2cf26c499b06c633d7da360cf39936315c52e9",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 2,
+        "street": "river",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.0011044999992009252,
+      "exploitability": 0.3338958787963967,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.002362750004976988,
+      "peak_rss_native": 378667008,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005327920080162585,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 8.691698894836009e-05,
+      "policy_loss": 3.250886917114258,
+      "policy_sha256": "709690ff2f1cc60e08f66ead9c0c3f62c30c35a2a941e775fb481d5f8ba00dcd",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.3338958787963967,
+        "profile_value_player_0": 0.2729829567242676,
+        "sequence_form_exploitability": 0.3338958787963967
+      },
+      "strategy_buffer_samples": 1966,
+      "street": "river",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.3006271249905694
+    },
+    {
+      "advantage_buffer_samples": [
+        912,
+        600
+      ],
+      "algorithm": "deep_cfr",
+      "checkpoint_bytes": 49289,
+      "checkpoint_policy_verified": true,
+      "checkpoint_resume_training": false,
+      "checkpoint_sha256": "320b9049793122cdd1d09d06959b8ec5128b32a69c68095de3d5e2e047717ffb",
+      "config": {
+        "batch_size": 8,
+        "capacity": 10000,
+        "fixture": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json",
+        "hidden_size": 32,
+        "iterations": 30,
+        "learning_rate": 0.001,
+        "max_flow_cells": 10000000,
+        "max_nodes": 200000,
+        "seed": 3,
+        "street": "river",
+        "train_steps": 3,
+        "traversals": 20
+      },
+      "device": "cpu",
+      "exact_br_seconds": 0.0011484170099720359,
+      "exploitability": 0.34611599131084464,
+      "fixture": {
+        "fixture_id": "weighted_plo4_showdown_v1",
+        "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+        "manifest": "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
+      },
+      "game": "research_weighted_plo_neural",
+      "independent_verification_seconds": 0.0020824169914703816,
+      "peak_rss_native": 378929152,
+      "peak_rss_unit": "bytes",
+      "policy_export_seconds": 0.0005459999956656247,
+      "policy_forward_calls": 8,
+      "policy_forward_seconds": 8.583208546042442e-05,
+      "policy_loss": 2.2597579956054688,
+      "policy_sha256": "cb87b86526792d113de17030f6d6ee5a86b8b02dd59fa6e02b78789d9f1d06dc",
+      "scope": "bounded one-street synthetic PLO4 subgame",
+      "sequence_form_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.34611599131084464,
+        "profile_value_player_0": 0.25993397517703004,
+        "sequence_form_exploitability": 0.3461159913108446
+      },
+      "strategy_buffer_samples": 1973,
+      "street": "river",
+      "torch_version": "2.7.1",
+      "training_seconds": 0.3029521249991376
+    }
+  ],
+  "summary": {
+    "river": {
+      "mean_exploitability": 0.3370517174532949,
+      "sample_stddev": 0.007969629373858355
+    },
+    "turn": {
+      "mean_exploitability": 0.34246984091648824,
+      "sample_stddev": 0.008583659771042413
+    }
+  },
+  "uncertainty": "Sample standard deviation across three training seeds on each fixed synthetic subgame."
+}

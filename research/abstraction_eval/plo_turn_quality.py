@@ -172,7 +172,7 @@ def evaluate(rows, policy, mode="identity", responder=None, *, abstract_response
     return sum(w * v for w, v in zip(weights, values))
 
 
-def train(rows, mode, checkpoints=(10, 100, 500)):
+def train(rows, mode, checkpoints=(10, 100, 500), *, timing=False):
     if mode not in MODES or not checkpoints or any(
             n < 1 or (i and n <= checkpoints[i-1]) for i, n in enumerate(checkpoints)):
         raise ValueError("invalid mode or checkpoints")
@@ -180,6 +180,7 @@ def train(rows, mode, checkpoints=(10, 100, 500)):
     averages = defaultdict(lambda: [0., 0.])
     records = []
     started = time.perf_counter()
+    verification_seconds = 0.
     for iteration in range(1, checkpoints[-1] + 1):
         delta = defaultdict(lambda: [0., 0.])
 
@@ -214,6 +215,7 @@ def train(rows, mode, checkpoints=(10, 100, 500)):
                 regrets[k][a] += values[a]
         if iteration in checkpoints:
             elapsed = time.perf_counter() - started
+            verify_start = time.perf_counter()
             policy = {k: v[1] / sum(v) if sum(v) else .5 for k, v in averages.items()}
             value = evaluate(rows, policy, mode)
             br0 = evaluate(rows, policy, mode, responder=0)
@@ -229,6 +231,11 @@ def train(rows, mode, checkpoints=(10, 100, 500)):
                             "abstract_nashconv_bb": max(0., abstract_br0 - abstract_br1),
                             "zero_reach_rows_uniform": sum(not sum(v) for v in averages.values()),
                             "missing_policy_rows": 0, "policy_rows": len(policy)})
+            if timing:
+                previous_verification = verification_seconds
+                verification_seconds += time.perf_counter() - verify_start
+                records[-1]["solve_seconds"] = elapsed - previous_verification
+                records[-1]["verification_seconds"] = verification_seconds
     return records
 
 

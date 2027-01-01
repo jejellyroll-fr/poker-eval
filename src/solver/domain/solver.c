@@ -705,6 +705,7 @@ static int pe_solver_vector_strategy_from_storage(
                                 &combo_count, NULL) != 0 ||
         action >= action_count || combo_count != out->n)
         return -1;
+    const double *partial = NULL;
     if (pe_storage_serves(adapter->storage, PE_VALUES_LOCKED) &&
         adapter->storage->get_flags)
     {
@@ -736,6 +737,12 @@ static int pe_solver_vector_strategy_from_storage(
             }
             return 0;
         }
+        if (flags & PE_INFOSET_PARTIAL_LOCKED)
+        {
+            partial = adapter->storage->values_const(adapter->storage_self, id,
+                                                      PE_VALUES_LOCKED, &length);
+            if (!partial || length != (size_t)action_count * combo_count) return -1;
+        }
     }
     if (adapter->game->strategy)
         return adapter->game->strategy(state, infoset_key, action, out,
@@ -747,9 +754,21 @@ static int pe_solver_vector_strategy_from_storage(
     for (combo = 0u; combo < combo_count; ++combo)
     {
         double total = 0.0;
+        uint16_t candidate;
+        if (partial && partial[combo] >= 0.0)
+        {
+            for (candidate = 0u; candidate < action_count; ++candidate)
+            {
+                double p = partial[pe_storage_slot_at(combo_count, candidate, (pe_combo_id_t)combo)];
+                if (!finite_double(p) || p < 0.0 || p > 1.0) return -1;
+                total += p;
+            }
+            if (fabs(total - 1.0) > 1e-9) return -1;
+            out->v[combo] = partial[pe_storage_slot_at(combo_count, action, (pe_combo_id_t)combo)] / total;
+            continue;
+        }
         double value = average[pe_storage_slot_at(
             combo_count, action, (pe_combo_id_t)combo)];
-        uint16_t candidate;
         for (candidate = 0u; candidate < action_count; ++candidate)
         {
             double candidate_value = average[pe_storage_slot_at(
@@ -2567,8 +2586,22 @@ static pe_solver_status_t pe_solver_strategy_read(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     const double *average = solver->storage->values_const(
         solver->storage_self, query->infoset, PE_VALUES_AVERAGE, &out->count);
+    const double *partial = NULL;
+    uint8_t flags = 0u;
     if (average == NULL)
         return PE_SOLVER_ERR_INVALID_STATE;
+    if (solver->storage->get_flags && solver->storage->get_flags(
+            solver->storage_self, query->infoset, &flags))
+        return PE_SOLVER_ERR_EXECUTION;
+    if (flags & PE_INFOSET_PARTIAL_LOCKED)
+    {
+        size_t length = 0u;
+        if (!solver->storage->values_const || !pe_storage_serves(solver->storage, PE_VALUES_LOCKED) ||
+            !(partial = solver->storage->values_const(solver->storage_self, query->infoset,
+                                                      PE_VALUES_LOCKED, &length)) ||
+            length != (size_t)out->action_count * out->combo_count)
+            return PE_SOLVER_ERR_EXECUTION;
+    }
     if (collect_presence &&
         (combo_presence == NULL ||
          combo_presence_capacity < (size_t)out->combo_count))
@@ -2588,6 +2621,25 @@ static pe_solver_status_t pe_solver_strategy_read(
     for (pe_combo_id_t combo = 0u; combo < out->combo_count; ++combo)
     {
         double total = 0.0;
+        if (partial && partial[combo] >= 0.0)
+        {
+            for (uint16_t action = 0u; action < out->action_count; ++action)
+            {
+                size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
+                double p = partial[slot];
+                if (!finite_double(p) || p < 0.0 || p > 1.0)
+                    return PE_SOLVER_ERR_EXECUTION;
+                total += p;
+            }
+            if (fabs(total - 1.0) > 1e-9) return PE_SOLVER_ERR_EXECUTION;
+            if (collect_presence) combo_presence[combo] = 1u;
+            for (uint16_t action = 0u; action < out->action_count; ++action)
+            {
+                size_t slot = pe_storage_slot_at(out->combo_count, action, combo);
+                solver->strategy_cache->values[slot] = partial[slot] / total;
+            }
+            continue;
+        }
         for (uint16_t action = 0u; action < out->action_count; ++action)
         {
             size_t slot = pe_storage_slot_at(out->combo_count, action, combo);

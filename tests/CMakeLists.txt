@@ -795,6 +795,34 @@ set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;d
 # side without the other must fail the suite instead of passing silently.
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME mr_mccfr_frozen
+        COMMAND Python3::Interpreter -m unittest research.mr_mccfr.test_estimator)
+    set_tests_properties(mr_mccfr_frozen PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME studio_plo4_locks
+        COMMAND Python3::Interpreter -m unittest tests.test_studio_plo4_locks)
+    set_tests_properties(studio_plo4_locks PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    if(TARGET pe-plo4-lock-solve)
+        add_test(NAME studio_plo4_native
+            COMMAND ${CMAKE_COMMAND} -E env
+                "PE_PLO4_LOCK_SOLVE=$<TARGET_FILE:pe-plo4-lock-solve>"
+                ${Python3_EXECUTABLE} -m unittest tests.test_studio_plo4_native)
+        set_tests_properties(studio_plo4_native PROPERTIES
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    endif()
+    if(TARGET pe-studio-lock-demo)
+        add_test(NAME studio_strategy_locks
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_studio_strategy_locks.py
+                $<TARGET_FILE:pe-studio-lock-demo>)
+    endif()
+    add_test(NAME dsas_disjoint_mass
+        COMMAND Python3::Interpreter -m unittest research.dsas.test_operator)
+    set_tests_properties(dsas_disjoint_mass PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
     add_test(NAME portfolio_cfr_kuhn
         COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
     set_tests_properties(portfolio_cfr_kuhn PROPERTIES
@@ -1100,6 +1128,10 @@ if(Python3_Interpreter_FOUND)
             ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
     set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
         LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
+    if(TARGET pe-plo4-lane-a)
+        set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>")
+    endif()
     add_test(NAME pe_population_calibration_heldout_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
@@ -1651,6 +1683,11 @@ add_poker_test(test_pe_compute_layout)
 set_tests_properties(test_pe_compute_layout PROPERTIES LABELS "solver;solver-v3;gpu06")
 add_poker_test(test_compute_cuda)
 set_tests_properties(test_compute_cuda PROPERTIES LABELS "solver;solver-v3;gpu03")
+if(TARGET pe-cuda-cfr-bench)
+    add_test(NAME test_cuda_cfr_bench_smoke COMMAND pe-cuda-cfr-bench --quick)
+    set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
+        LABELS "solver;solver-v3;gpu;iss239")
+endif()
 add_poker_test(test_compute_opencl)
 set_tests_properties(test_compute_opencl PROPERTIES LABELS "solver;solver-v3;gpu04")
 
@@ -2035,6 +2072,9 @@ add_poker_test(test_omaha_river_hoisted)
 # table to half its capacity, the deepest probe any test builds under
 # instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+add_poker_test(test_wide_blockers)
+set_tests_properties(test_wide_blockers PROPERTIES
+    LABELS "solver;solver-v3;omaha;blockers;oracle" TIMEOUT 120)
 # Property-based differential fuzzing of the same entry point. Fixed seed,
 # bounded duration; runs in the sanitizer lane so a shape nobody thought of
 # still has to agree with the oracle under instrumentation.
@@ -3620,4 +3660,11 @@ if(DEFINED PE_WEEKLY_SANITIZER_TIMEOUT)
         set_property(TEST pe_preflop_tree_flop_resolves_with_mpf
             PROPERTY TIMEOUT ${_pe_preflop_timeout})
     endif()
+endif()
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME cgar_kuhn
+        COMMAND Python3::Interpreter -m unittest research.cgar.test_kuhn)
+    set_tests_properties(cgar_kuhn PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()

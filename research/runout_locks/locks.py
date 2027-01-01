@@ -256,6 +256,57 @@ class NativeLockStore:
         if resolution["abstention_reasons"]:
             raise UnsupportedPolicy(", ".join(resolution["abstention_reasons"]))
         compiled, policy_digest = self._compile(resolution, policy)
+        revision, changed = self._publish(compiled, cancel)
+        return {
+            "schema": "pe-runout-lock-transaction/v1", "backend": self.capabilities["backend"],
+            "request_digest": resolution["request_digest"],
+            "resolved_digest": resolution["resolved_digest"], "policy_digest": policy_digest,
+            "policy_identity": policy.identity, "revision": revision,
+            "applied_infosets": len(changed),
+            "applied_combos": sum(len(self._layout[name][2]) for name in changed),
+            "live_cfr": False,
+        }
+
+    def apply_batch(self, requests, *, texture_id=None, cancel=None, target="detached"):
+        """Publish explicit (selection, policy) requests as one detached transaction.
+
+        Every selection resolves against the complete snapshot. Conflicts or
+        cancellation leave all requests unpublished. Identical writes coalesce.
+        """
+        if target != "detached":
+            raise UnsupportedPolicy("live CFR attachment and propagation are unavailable")
+        if canonical_digest(asdict(self.snapshot)) != self._fingerprint:
+            raise StaleStore("source snapshot changed")
+        compiled, entries = {}, []
+        for selection, policy in requests:
+            if cancel is not None and cancel():
+                raise TransactionCancelled("lock transaction cancelled")
+            if not isinstance(policy, (ComboPolicy, NodePolicy)):
+                raise UnsupportedPolicy("aggregate or observed frequencies cannot be compiled into policies")
+            if not isinstance(policy.identity, str) or not policy.identity:
+                raise ValueError("explicit policy identity is required")
+            resolution = resolve(self.snapshot, selection, texture_id)
+            if resolution["abstention_reasons"]:
+                raise UnsupportedPolicy(", ".join(resolution["abstention_reasons"]))
+            writes, digest = self._compile(resolution, policy)
+            for name, values in writes.items():
+                if name in compiled and compiled[name] != values:
+                    raise LockConflict(f"conflicting batch lock for {name}")
+                compiled[name] = values
+            entries.append({"request_digest": resolution["request_digest"],
+                            "resolved_digest": resolution["resolved_digest"],
+                            "policy_identity": policy.identity, "policy_digest": digest})
+        if not entries:
+            raise ValueError("empty lock batch")
+        revision, changed = self._publish(compiled, cancel)
+        entries = sorted(entries, key=canonical_digest)
+        return {"schema": "pe-runout-lock-batch/v1", "backend": self.capabilities["backend"],
+                "entries": entries, "batch_digest": canonical_digest(entries), "revision": revision,
+                "applied_infosets": len(changed),
+                "applied_combos": sum(len(self._layout[name][2]) for name in changed), "live_cfr": False}
+
+    def _publish(self, compiled, cancel):
+        """Stage and publish a validated set of infoset writes once."""
 
         def check_cancel():
             if cancel is not None and cancel():
@@ -293,15 +344,7 @@ class NativeLockStore:
         finally:
             if staged is not None:
                 staged.close()
-        return {
-            "schema": "pe-runout-lock-transaction/v1", "backend": self.capabilities["backend"],
-            "request_digest": resolution["request_digest"],
-            "resolved_digest": resolution["resolved_digest"], "policy_digest": policy_digest,
-            "policy_identity": policy.identity, "revision": revision,
-            "applied_infosets": len(changed),
-            "applied_combos": sum(len(self._layout[name][2]) for name in changed),
-            "live_cfr": False,
-        }
+        return revision, changed
 
     def _compile(self, resolution, policy):
         rows = resolution["rows"]

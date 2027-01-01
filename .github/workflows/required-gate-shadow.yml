@@ -1,0 +1,43 @@
+name: Required gate shadow
+
+on:
+  workflow_run:
+    workflows: [CMake Build, CI Pipeline, 'Sanitizers, Valgrind & Static Analysis']
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: required-gate-shadow-${{ github.event.workflow_run.id }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # workflow_run has a privileged context. Always execute trusted default-branch code.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { collect } = require('./scripts/ci/aggregate_required_gate.cjs');
+            const run = context.payload.workflow_run;
+            const prs = run.pull_requests || [];
+            if (!prs.length) {
+              await core.summary.addRaw('Pending: no associated pull request; no verdict.').write();
+              return;
+            }
+            for (const pr of prs) {
+              const result = await collect(github, context.repo, run.head_sha, pr.number);
+              await core.summary.addHeading(`PR #${pr.number} — ${run.head_sha}`)
+                .addCodeBlock(JSON.stringify(result, null, 2), 'json').write();
+              if (result.verdict === 'failure') core.setFailed('A required job did not succeed.');
+            }

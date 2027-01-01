@@ -91,3 +91,66 @@ includes process RSS and traced allocations.
 Do not promote the experiment. No native solver default changes or PLO4
 performance claims follow from these results. The native port, larger
 games, additional experts and matched PLO4 certification remain open.
+
+## Weighted PLO4 river pilot
+
+The `plo4` campaign uses the existing weighted river fixture and its exact
+rational best-response evaluator. Four hands per seat are sampled
+deterministically from each declared board. The game has check, pot bet,
+fold and call actions without raises. Incompatible private deals are removed
+before normalization. The traversal supplies each local expert the same
+unnormalized action-value difference. Own reach weights the played policy
+average. The checkpoint binds the fixture identity and all local state.
+
+Run from the repository root
+
+```sh
+python3 -m unittest research.portfolio_cfr.test_plo4 -v
+python3 -m research.portfolio_cfr.plo4_benchmark
+```
+
+The [paired measurements](plo4_paired_results.json) cover five rotated
+runs per mode. The development board is `k9_certified`. The two held-out
+boards are `a7_dry` and `qj_wet`. The target is NashConv at most 1% of
+the pot, checked every 50 rounds with a 1,000-round cap. Timing includes
+exact certification. Separate runs measure traced Python allocation and
+process peak RSS. The declared traced-allocation budget is 256 KiB.
+Equal-time results use a separate 50 ms solve horizon.
+
+The recorded gate failed. The portfolio did not achieve a 20% median
+time reduction against the preselected synchronous RM+ baseline on both
+held-out boards. Short timing measurements are sensitive to machine load.
+The result gives no basis for native promotion. Native integration,
+additional experts and larger PLO4 ranges remain open.
+
+## Optional HS15 regret expert
+
+`portfolio_hs15` adds a third local expert to the same RM/RM+ mixture.
+It discounts the previous signed regrets before adding the current shared
+feedback, using the HS15 alpha and beta schedules with the declared horizon.
+The played policy retains the common unweighted own-reach average. This is
+an HS15 regret expert, not a full independently averaged HS-DCFR solver.
+The reference RM bound still applies to the shared sequence. The Hedge term
+uses `log(3)` in place of `log(2)` and makes no regret claim for the
+discounted expert itself.
+
+```sh
+python3 -m unittest research.portfolio_cfr.test_discounted -v
+python3 -m research.portfolio_cfr.discounted_benchmark
+```
+
+The [paired ablation](discounted_results.json) uses five rotated runs, the
+same four-hand fixtures, 1,000-round cap, 50-round checks and 1% pot target.
+It compares synchronous RM+, the two-expert portfolio and the HS15 portfolio.
+Timing includes certification. The separate traced-allocation measurement
+excludes the interpreter and does not measure process RSS. On the two held-out
+boards, the HS15 portfolio took approximately 2.35 and 1.63 times the RM+
+median time. All runs reached the target. Short timings are host dependent.
+The time gate failed, so no native integration is justified by this ablation.
+
+The [isolated RSS report](discounted_rss_results.json) additionally measures
+each mode and board in a fresh process. Peak RSS includes the interpreter,
+fixture construction and certification. The 128 MiB RSS limit supplements
+the 256 KiB traced-allocation budget. The HS15 time gate still fails on both
+held-out boards. Reproduce with
+`python3 -m research.portfolio_cfr.discounted_benchmark`.

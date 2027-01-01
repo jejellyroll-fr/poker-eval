@@ -25,8 +25,9 @@ commit. A missing or incompatible replay raises an error. Checkpoint cursors
 reconstruct the solver by replaying the recorded prefix. Verification checks
 the schedule identity and each recorded curve point. This is a research
 interface. Native PCFR+ does not
-consume the learned DDCFR checkpoint. A separately trained DPCFR+ policy and
-native dynamic gamma integration remain unvalidated. DPCFR+ learns the
+consume the learned DDCFR checkpoint. A [separate DPCFR+ pilot](DPCFR.md)
+trains and evaluates an averaging policy in Python. Native dynamic gamma
+integration remains unvalidated. DPCFR+ learns the
 averaging schedule of predictive CFR+, while PDCFR+ is a separate algorithm.
 
 ## Reproduce
@@ -92,6 +93,25 @@ separately.
 
 **No go for core integration or PLO4 deployment.** The reproduced training
 result and short held-out prefix do not establish a repeatable advantage on
-the project's PLO4 river fixtures. A distinct learned DPCFR+ policy,
-matched PLO4 BR experiments and measured training costs remain open.
+the project's PLO4 river fixtures. The [DPCFR+ pilot](DPCFR.md) measures a
+separate learned policy. Matched PLO4 BR experiments and native integration
+remain open.
 No held-out game was used for training in this experiment.
+
+## Frozen PLO4 schedule resume
+
+`plo4_replay_checkpoint` saves the bounded reference solver's regrets,
+predictions, previous policies, averages and next iteration. The checkpoint
+binds the game, mode and full schedule identity. The replay rejects a changed
+schedule or incompatible solver. The checksum detects corruption and does not
+authenticate an untrusted checkpoint.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -m unittest tests.test_plo4_schedule_resume -v
+```
+
+Tests compare resumed and uninterrupted states at the start, inside a block
+and at the end for learned and fixed schedules. The checkpoint replays
+recorded actions. Use the matched experiment's `verify` to check the original
+policy decisions and quality curve before trusting a schedule. Live learned
+inference after resume and native checkpoint compatibility remain unverified.

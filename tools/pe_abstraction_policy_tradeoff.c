@@ -120,7 +120,8 @@ static mask_t swap_diamond_heart(mask_t cards)
     return result;
 }
 
-static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole_cards)
+static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole_cards,
+                      mask_t excluded, int all_suits)
 {
     size_t count = 0u;
     uint32_t state = seed;
@@ -132,9 +133,10 @@ static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole
         while (cards < hole_cards)
         {
             unsigned int rank = next_random(&state) % 13u;
-            unsigned int suit = 1u + next_random(&state) % 2u;
+            unsigned int suit = all_suits ? next_random(&state) % 4u :
+                                            1u + next_random(&state) % 2u;
             mask_t candidate = (mask_t)1u << (suit * 13u + rank);
-            if ((hand & candidate) == 0u)
+            if ((hand & candidate) == 0u && (excluded & candidate) == 0u)
             {
                 hand |= candidate;
                 ++cards;
@@ -154,6 +156,23 @@ static int fill_range(pe_omaha_combo_t *combos, uint32_t seed, unsigned int hole
         }
     }
     return 0;
+}
+
+static mask_t multiboard_excluded(void)
+{
+    /* A common private range is legal on all three boards. Diamonds and
+     * hearts remain interchangeable at the board level. */
+    return card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_7, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_5, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_K, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_J, MODERN_SUIT_SPADES) |
+           card(MODERN_RANK_Q, MODERN_SUIT_CLUBS) |
+           card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
 }
 
 static double reference_action_probability(mask_t hand, size_t infoset)
@@ -441,8 +460,8 @@ static int wide_mapping(EvalContext *ctx, mask_t board, unsigned int width)
     };
     const char *names[] = {"none_identity", "lossless_suit"};
     size_t i, p, k;
-    fill_range(combos[0], 0x349a2026u, width);
-    fill_range(combos[1], 0x349b2026u, width);
+    fill_range(combos[0], 0x349a2026u, width, MASK_EMPTY, 0);
+    fill_range(combos[1], 0x349b2026u, width, MASK_EMPTY, 0);
     for (p = 0u; p < 2u; ++p)
         for (i = 0u; i < RANGE_COMBOS; ++i)
             hands[p * RANGE_COMBOS + i] = combos[p][i].cards;
@@ -528,7 +547,14 @@ int main(int argc, char **argv)
     mask_t board = MASK_EMPTY;
     size_t index;
     int result = 1;
+    const char *board_id = NULL;
     int sweep = argc == 2 && strcmp(argv[1], "--sweep") == 0;
+    if (argc == 4 && strcmp(argv[1], "--sweep") == 0 &&
+        strcmp(argv[2], "--board") == 0)
+    {
+        board_id = argv[3];
+        sweep = 1;
+    }
     int extended = sweep || (argc == 2 && strcmp(argv[1], "--lossy") == 0);
     pe_abstraction_config_t config = {0};
 
@@ -539,6 +565,25 @@ int main(int argc, char **argv)
             card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_J, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    if (board_id != NULL)
+    {
+        /* These boards leave diamonds and hearts available for the paired
+         * suit-swap fixture. Each sweep evaluates one exact board. */
+        if (strcmp(board_id, "mixed") == 0)
+            board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_5, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_K, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
+        else if (strcmp(board_id, "paired") == 0)
+            board = card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_7, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+                    card(MODERN_RANK_J, MODERN_SUIT_SPADES) |
+                    card(MODERN_RANK_A, MODERN_SUIT_CLUBS);
+        else if (strcmp(board_id, "monotone") != 0)
+            goto cleanup;
+    }
     if (argc == 2 && strcmp(argv[1], "--wide-mapping") == 0)
     {
         puts("{\"schema\":\"pe-abstraction-wide-mapping/v1\",\"scope\":\"mapping only\"}");
@@ -546,8 +591,10 @@ int main(int argc, char **argv)
         goto cleanup;
     }
     if (argc != 1 && !extended) goto cleanup;
-    fill_range(combos[0], 0x349a2026u, 4u);
-    fill_range(combos[1], 0x349b2026u, 4u);
+    fill_range(combos[0], 0x349a2026u, 4u,
+               board_id ? multiboard_excluded() : MASK_EMPTY, board_id != NULL);
+    fill_range(combos[1], 0x349b2026u, 4u,
+               board_id ? multiboard_excluded() : MASK_EMPTY, board_id != NULL);
     ranges[0].combos = combos[0];
     ranges[0].count = RANGE_COMBOS;
     ranges[1].combos = combos[1];
@@ -558,7 +605,15 @@ int main(int argc, char **argv)
         training_hands[RANGE_COMBOS + index] = combos[1][index].cards;
     }
 
-    if (sweep)
+    if (sweep && board_id)
+        printf("{\"schema\":\"pe-abstraction-policy-tradeoff/v4\",\"board_id\":\"%s\","
+               "\"board_mask\":\"%016llx\",\"game\":\"PLO4 river, heads-up, high-only, no rake\","
+               "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","
+               "\"quality\":\"exact original-game best-response exploitability\","
+               "\"projection\":\"seat-specific combo-prior average of synthetic hand policies\","
+               "\"texture_scope\":\"separate exact-board models\"}\n",
+               board_id, (unsigned long long)board);
+    else if (sweep)
         puts("{\"schema\":\"pe-abstraction-policy-tradeoff/v3\","
              "\"game\":\"PLO4 river, heads-up, high-only, no rake\","
              "\"fixture\":\"fixed-seed 32-combo weighted ranges per player\","

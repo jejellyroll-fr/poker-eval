@@ -1,0 +1,3634 @@
+{
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "interpretation": "Combo TV bounds any difference in a shared opponent response probability. A positive bound does not establish a realized response difference or causal effect.",
+  "negative_control_ids": [
+    "development-negative-control-1",
+    "development-negative-control-2",
+    "final_test-negative-control-1",
+    "final_test-negative-control-2",
+    "validation-negative-control-1",
+    "validation-negative-control-2"
+  ],
+  "pairs": {
+    "development-bluff_and_bluff_catcher-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/38",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "35/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "13/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "high_context": "development-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "19",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "compatible_mass": "19",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "5/24",
+        "removed_mass": "5"
+      },
+      "low_context": "development-bluff_and_bluff_catcher-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/38",
+      "structural_response_potential": true
+    },
+    "development-bluff_and_bluff_catcher-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "10/43",
+      "conditional_showdown_class_total_variation": "1/129",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "12",
+          "hero_wins": "6",
+          "tie": "0"
+        },
+        "compatible_mass": "18",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "2/3",
+          "hero_wins": "1/3",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/4",
+        "removed_mass": "6"
+      },
+      "high_context": "development-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "29/2",
+          "hero_wins": "7",
+          "tie": "0"
+        },
+        "compatible_mass": "43/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "29/43",
+          "hero_wins": "14/43",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/48",
+        "removed_mass": "5/2"
+      },
+      "low_context": "development-bluff_and_bluff_catcher-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "10/43",
+      "structural_response_potential": true
+    },
+    "development-medium_showdown-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/33",
+      "conditional_showdown_class_total_variation": "7/66",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "25/2",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "5/6",
+          "hero_wins": "1/6",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "13/2",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "high_context": "development-medium_showdown-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "12",
+          "hero_wins": "9/2",
+          "tie": "0"
+        },
+        "compatible_mass": "33/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "8/11",
+          "hero_wins": "3/11",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "7",
+          "hero_wins": "1/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/16",
+        "removed_mass": "15/2"
+      },
+      "low_context": "development-medium_showdown-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/33",
+      "structural_response_potential": true
+    },
+    "development-medium_showdown-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/22",
+      "conditional_showdown_class_total_variation": "5/54",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "8",
+          "hero_wins": "11/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "16/27",
+          "hero_wins": "11/27",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5",
+          "hero_wins": "11/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "development-medium_showdown-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "11",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "22",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/2",
+          "hero_wins": "1/2",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "1/12",
+        "removed_mass": "2"
+      },
+      "low_context": "development-medium_showdown-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/22",
+      "structural_response_potential": true
+    },
+    "development-non_nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "5/14",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "17/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "development-non_nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "development-non_nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "5/14",
+      "structural_response_potential": true
+    },
+    "development-non_nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "14/39",
+      "conditional_showdown_class_total_variation": "1/78",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "5/26",
+          "hero_wins": "21/26",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "17/2",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "development-non_nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "4",
+          "hero_wins": "31/2",
+          "tie": "0"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "8/39",
+          "hero_wins": "31/39",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "development-non_nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "14/39",
+      "structural_response_potential": true
+    },
+    "development-non_nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/45",
+      "conditional_showdown_class_total_variation": "13/480",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "29/2",
+          "tie": "0"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/32",
+          "hero_wins": "29/32",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "7",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "high_context": "development-non_nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "45/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/15",
+          "hero_wins": "14/15",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "1/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/16",
+        "removed_mass": "3/2"
+      },
+      "low_context": "development-non_nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/45",
+      "structural_response_potential": true
+    },
+    "development-non_nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/23",
+      "conditional_showdown_class_total_variation": "7/736",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "31/2",
+          "tie": "0"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/32",
+          "hero_wins": "31/32",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "8",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "high_context": "development-non_nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "45/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/46",
+          "hero_wins": "45/46",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_fraction": "1/24",
+        "removed_mass": "1"
+      },
+      "low_context": "development-non_nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/23",
+      "structural_response_potential": true
+    },
+    "development-non_nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "20/43",
+      "conditional_showdown_class_total_variation": "31/989",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9",
+          "tie": "5/2"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "18/23",
+          "tie": "5/23"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "3/2"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "development-non_nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "35/2",
+          "tie": "4"
+        },
+        "compatible_mass": "43/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "35/43",
+          "tie": "8/43"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/48",
+        "removed_mass": "5/2"
+      },
+      "low_context": "development-non_nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "20/43",
+      "structural_response_potential": true
+    },
+    "development-non_nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "2/5",
+      "conditional_showdown_class_total_variation": "3/10",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "5",
+          "tie": "5"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "development-non_nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "14",
+          "tie": "5"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/20",
+          "hero_wins": "7/10",
+          "tie": "1/4"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "4",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "development-non_nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "2/5",
+      "structural_response_potential": true
+    },
+    "development-nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "18/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "development-nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "development-nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "18/41",
+      "structural_response_potential": true
+    },
+    "development-nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "19/35",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "compatible_mass": "9",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "1"
+        },
+        "removed_fraction": "5/8",
+        "removed_mass": "15"
+      },
+      "high_context": "development-nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "35/2",
+          "tie": "0"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11/2",
+          "tie": "1"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "low_context": "development-nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "19/35",
+      "structural_response_potential": true
+    },
+    "development-nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/10",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "27/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "development-nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "15",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "low_context": "development-nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/10",
+      "structural_response_potential": true
+    },
+    "development-nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/3",
+      "conditional_showdown_class_total_variation": "1/39",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "1"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "12/13",
+          "tie": "1/13"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "development-nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "1"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "37/39",
+          "tie": "2/39"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9/2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "development-nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/3",
+      "structural_response_potential": true
+    },
+    "development-nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "15/41",
+      "conditional_showdown_class_total_variation": "3/41",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19/2",
+          "tie": "3/2"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "development-nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19",
+          "tie": "3/2"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "38/41",
+          "tie": "3/41"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "development-nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "15/41",
+      "structural_response_potential": true
+    },
+    "development-nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "17/42",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "compatible_mass": "25/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "10",
+          "tie": "3/2"
+        },
+        "removed_fraction": "23/48",
+        "removed_mass": "23/2"
+      },
+      "high_context": "development-nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "3/2",
+          "tie": "3/2"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "development-nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "17/42",
+      "structural_response_potential": true
+    },
+    "development-quads_high_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "6/17",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "development-quads_high_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "6",
+          "tie": "0"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "low_context": "development-quads_high_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "6/17",
+      "structural_response_potential": true
+    },
+    "development-quads_high_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "5/14",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "27/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19/2",
+          "tie": "1"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "development-quads_high_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "2",
+          "tie": "1"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "development-quads_high_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "5/14",
+      "structural_response_potential": true
+    },
+    "development-quads_low_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "2/5",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "29/2",
+          "tie": "0"
+        },
+        "compatible_mass": "29/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19/2",
+          "tie": "0"
+        },
+        "removed_fraction": "19/48",
+        "removed_mass": "19/2"
+      },
+      "high_context": "development-quads_low_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "45/2",
+          "tie": "0"
+        },
+        "compatible_mass": "45/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/16",
+        "removed_mass": "3/2"
+      },
+      "low_context": "development-quads_low_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "2/5",
+      "structural_response_potential": true
+    },
+    "development-quads_low_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "14/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "17/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "development-quads_low_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "development-quads_low_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "14/41",
+      "structural_response_potential": true
+    },
+    "development-straight_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/19",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "development-straight_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19",
+          "tie": "0"
+        },
+        "compatible_mass": "19",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5",
+          "tie": "0"
+        },
+        "removed_fraction": "5/24",
+        "removed_mass": "5"
+      },
+      "low_context": "development-straight_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/19",
+      "structural_response_potential": true
+    },
+    "development-straight_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/38",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "compatible_mass": "25/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "removed_fraction": "23/48",
+        "removed_mass": "23/2"
+      },
+      "high_context": "development-straight_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19",
+          "tie": "0"
+        },
+        "compatible_mass": "19",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5",
+          "tie": "0"
+        },
+        "removed_fraction": "5/24",
+        "removed_mass": "5"
+      },
+      "low_context": "development-straight_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/38",
+      "structural_response_potential": true
+    },
+    "development-strong_non_nut-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "17/40",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "development-strong_non_nut-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "20",
+          "tie": "0"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "4",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "development-strong_non_nut-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "17/40",
+      "structural_response_potential": true
+    },
+    "development-strong_non_nut-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/37",
+      "conditional_showdown_class_total_variation": "1/11",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "15",
+          "tie": "3/2"
+        },
+        "compatible_mass": "33/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "10/11",
+          "tie": "1/11"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "11/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/16",
+        "removed_mass": "15/2"
+      },
+      "high_context": "development-strong_non_nut-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "35/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "2/37",
+          "hero_wins": "35/37",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "3",
+          "tie": "3/2"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "development-strong_non_nut-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/37",
+      "structural_response_potential": true
+    },
+    "final_test-bluff_and_bluff_catcher-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "33/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "compatible_mass": "33/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "15/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "5/16",
+        "removed_mass": "15/2"
+      },
+      "high_context": "final_test-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "37/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "11/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-bluff_and_bluff_catcher-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/37",
+      "structural_response_potential": true
+    },
+    "final_test-bluff_and_bluff_catcher-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/32",
+      "conditional_showdown_class_total_variation": "67/800",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "19/2",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "compatible_mass": "25/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "19/25",
+          "hero_wins": "6/25",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "19/2",
+          "hero_wins": "1",
+          "tie": "1"
+        },
+        "removed_fraction": "23/48",
+        "removed_mass": "23/2"
+      },
+      "high_context": "final_test-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "25/2",
+          "hero_wins": "5/2",
+          "tie": "1"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "25/32",
+          "hero_wins": "5/32",
+          "tie": "1/16"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "13/2",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "low_context": "final_test-bluff_and_bluff_catcher-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/32",
+      "structural_response_potential": true
+    },
+    "final_test-medium_showdown-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/39",
+      "conditional_showdown_class_total_variation": "46/663",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "16",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "16/17",
+          "hero_wins": "1/17",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "7/2",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "high_context": "final_test-medium_showdown-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "17",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "34/39",
+          "hero_wins": "5/39",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "final_test-medium_showdown-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/39",
+      "structural_response_potential": true
+    },
+    "final_test-medium_showdown-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "4/9",
+      "conditional_showdown_class_total_variation": "11/513",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "9",
+          "hero_wins": "1/2",
+          "tie": "0"
+        },
+        "compatible_mass": "19/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "18/19",
+          "hero_wins": "1/19",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "25/2",
+          "hero_wins": "2",
+          "tie": "0"
+        },
+        "removed_fraction": "29/48",
+        "removed_mass": "29/2"
+      },
+      "high_context": "final_test-medium_showdown-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "25/2",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "25/27",
+          "hero_wins": "2/27",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "9",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "low_context": "final_test-medium_showdown-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "4/9",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "18/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "final_test-non_nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "final_test-non_nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "18/41",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/3",
+      "conditional_showdown_class_total_variation": "3/406",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "29/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "6/29",
+          "hero_wins": "23/29",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "13/2",
+          "tie": "0"
+        },
+        "removed_fraction": "19/48",
+        "removed_mass": "19/2"
+      },
+      "high_context": "final_test-non_nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "9/2",
+          "hero_wins": "33/2",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/14",
+          "hero_wins": "11/14",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "final_test-non_nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/3",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/38",
+      "conditional_showdown_class_total_variation": "6/247",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/13",
+          "hero_wins": "12/13",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "final_test-non_nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "18",
+          "tie": "0"
+        },
+        "compatible_mass": "19",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/19",
+          "hero_wins": "18/19",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5",
+          "tie": "0"
+        },
+        "removed_fraction": "5/24",
+        "removed_mass": "5"
+      },
+      "low_context": "final_test-non_nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/38",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "17/37",
+      "conditional_showdown_class_total_variation": "16/259",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "compatible_mass": "21/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/7",
+          "hero_wins": "6/7",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "1"
+        },
+        "removed_fraction": "9/16",
+        "removed_mass": "27/2"
+      },
+      "high_context": "final_test-non_nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/37",
+          "hero_wins": "34/37",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9/2",
+          "tie": "1"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-non_nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "17/37",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "3/10",
+      "conditional_showdown_class_total_variation": "27/280",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "5/28",
+          "hero_wins": "23/28",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "6",
+          "tie": "3/2"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "final_test-non_nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "4",
+          "hero_wins": "29/2",
+          "tie": "3/2"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/5",
+          "hero_wins": "29/40",
+          "tie": "3/40"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "final_test-non_nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "3/10",
+      "structural_response_potential": true
+    },
+    "final_test-non_nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/36",
+      "conditional_showdown_class_total_variation": "26/207",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "4",
+          "hero_wins": "7",
+          "tie": "1/2"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "8/23",
+          "hero_wins": "14/23",
+          "tie": "1/23"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "3/2"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "final_test-non_nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "4",
+          "hero_wins": "12",
+          "tie": "2"
+        },
+        "compatible_mass": "18",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "2/9",
+          "hero_wins": "2/3",
+          "tie": "1/9"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "6",
+          "tie": "0"
+        },
+        "removed_fraction": "1/4",
+        "removed_mass": "6"
+      },
+      "low_context": "final_test-non_nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/36",
+      "structural_response_potential": true
+    },
+    "final_test-nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "6/17",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "final_test-nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7",
+          "tie": "0"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "low_context": "final_test-nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "6/17",
+      "structural_response_potential": true
+    },
+    "final_test-nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/20",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "final_test-nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "20",
+          "tie": "0"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "4",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "final_test-nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/20",
+      "structural_response_potential": true
+    },
+    "final_test-nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/34",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "final_test-nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "6",
+          "tie": "0"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "low_context": "final_test-nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/34",
+      "structural_response_potential": true
+    },
+    "final_test-nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "3/7",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "12",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/2",
+        "removed_mass": "12"
+      },
+      "high_context": "final_test-nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "final_test-nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "3/7",
+      "structural_response_potential": true
+    },
+    "final_test-nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "19/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "3/2"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "final_test-nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "2",
+          "tie": "3/2"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "final_test-nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "19/41",
+      "structural_response_potential": true
+    },
+    "final_test-nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "14/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "final_test-nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11/2",
+          "tie": "0"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "14/37",
+      "structural_response_potential": true
+    },
+    "final_test-quads_high_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "15/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "final_test-quads_high_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-quads_high_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "15/37",
+      "structural_response_potential": true
+    },
+    "final_test-quads_high_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/33",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "12",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "19/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/2",
+        "removed_mass": "12"
+      },
+      "high_context": "final_test-quads_high_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "33/2",
+          "tie": "0"
+        },
+        "compatible_mass": "33/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "5",
+          "tie": "0"
+        },
+        "removed_fraction": "5/16",
+        "removed_mass": "15/2"
+      },
+      "low_context": "final_test-quads_high_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/33",
+      "structural_response_potential": true
+    },
+    "final_test-quads_low_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/23",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "15",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "high_context": "final_test-quads_low_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23",
+          "tie": "0"
+        },
+        "compatible_mass": "23",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_fraction": "1/24",
+        "removed_mass": "1"
+      },
+      "low_context": "final_test-quads_low_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/23",
+      "structural_response_potential": true
+    },
+    "final_test-quads_low_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "15/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "final_test-quads_low_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-quads_low_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/37",
+      "structural_response_potential": true
+    },
+    "final_test-straight_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "5/14",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "27/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "final_test-straight_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "final_test-straight_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "5/14",
+      "structural_response_potential": true
+    },
+    "final_test-straight_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "18/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19/2",
+          "tie": "0"
+        },
+        "compatible_mass": "19/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "29/2",
+          "tie": "0"
+        },
+        "removed_fraction": "29/48",
+        "removed_mass": "29/2"
+      },
+      "high_context": "final_test-straight_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11/2",
+          "tie": "0"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "final_test-straight_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "18/37",
+      "structural_response_potential": true
+    },
+    "final_test-strong_non_nut-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/35",
+      "conditional_showdown_class_total_variation": "9/140",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "19/2",
+          "tie": "3/2"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/14",
+          "hero_wins": "19/28",
+          "tie": "3/28"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "19/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "final_test-strong_non_nut-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "13",
+          "tie": "3/2"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "6/35",
+          "hero_wins": "26/35",
+          "tie": "3/35"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1/2",
+          "hero_wins": "6",
+          "tie": "0"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "low_context": "final_test-strong_non_nut-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/35",
+      "structural_response_potential": true
+    },
+    "final_test-strong_non_nut-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/3",
+      "conditional_showdown_class_total_variation": "19/144",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "15",
+          "tie": "0"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/16",
+          "hero_wins": "15/16",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "high_context": "final_test-strong_non_nut-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "7/2",
+          "hero_wins": "29/2",
+          "tie": "0"
+        },
+        "compatible_mass": "18",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "7/36",
+          "hero_wins": "29/36",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "1/4",
+        "removed_mass": "6"
+      },
+      "low_context": "final_test-strong_non_nut-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/3",
+      "structural_response_potential": true
+    },
+    "validation-bluff_and_bluff_catcher-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/39",
+      "conditional_showdown_class_total_variation": "8/1365",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "33/2",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "33/35",
+          "hero_wins": "2/35",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "high_context": "validation-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "37/2",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "37/39",
+          "hero_wins": "2/39",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "validation-bluff_and_bluff_catcher-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/39",
+      "structural_response_potential": true
+    },
+    "validation-bluff_and_bluff_catcher-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "10/33",
+      "conditional_showdown_class_total_variation": "32/429",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "12",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "12/13",
+          "hero_wins": "1/13",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "19/2",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "validation-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "14",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "compatible_mass": "33/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "28/33",
+          "hero_wins": "5/33",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "15/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "5/16",
+        "removed_mass": "15/2"
+      },
+      "low_context": "validation-bluff_and_bluff_catcher-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "10/33",
+      "structural_response_potential": true
+    },
+    "validation-medium_showdown-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/39",
+      "conditional_showdown_class_total_variation": "1/195",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "12",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "4/5",
+          "hero_wins": "1/5",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "8",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "high_context": "validation-medium_showdown-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "31/2",
+          "hero_wins": "4",
+          "tie": "0"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "31/39",
+          "hero_wins": "8/39",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "9/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "validation-medium_showdown-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/39",
+      "structural_response_potential": true
+    },
+    "validation-medium_showdown-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/35",
+      "conditional_showdown_class_total_variation": "3/35",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "15",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "15/2",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "high_context": "validation-medium_showdown-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "16",
+          "hero_wins": "3/2",
+          "tie": "0"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "32/35",
+          "hero_wins": "3/35",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "13/2",
+          "hero_wins": "0",
+          "tie": "0"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "low_context": "validation-medium_showdown-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/35",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/23",
+      "conditional_showdown_class_total_variation": "28/345",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "7/2",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "7/30",
+          "hero_wins": "23/30",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "high_context": "validation-non_nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "7/2",
+          "hero_wins": "39/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "7/46",
+          "hero_wins": "39/46",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_fraction": "1/24",
+        "removed_mass": "1"
+      },
+      "low_context": "validation-non_nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/23",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/22",
+      "conditional_showdown_class_total_variation": "13/132",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "9/2",
+          "hero_wins": "9",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/3",
+          "hero_wins": "2/3",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "6",
+          "hero_wins": "9/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "validation-non_nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "19/2",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "compatible_mass": "22",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "19/44",
+          "hero_wins": "25/44",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_fraction": "1/12",
+        "removed_mass": "2"
+      },
+      "low_context": "validation-non_nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/22",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/20",
+      "conditional_showdown_class_total_variation": "13/270",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "4/27",
+          "hero_wins": "23/27",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "validation-non_nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "2",
+          "hero_wins": "18",
+          "tie": "0"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/10",
+          "hero_wins": "9/10",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "4",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "validation-non_nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/20",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "17/43",
+      "conditional_showdown_class_total_variation": "85/1118",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "5/26",
+          "hero_wins": "21/26",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "validation-non_nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "19",
+          "tie": "0"
+        },
+        "compatible_mass": "43/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "5/43",
+          "hero_wins": "38/43",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/48",
+        "removed_mass": "5/2"
+      },
+      "low_context": "validation-non_nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "17/43",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/6",
+      "conditional_showdown_class_total_variation": "1/45",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "2/9",
+          "hero_wins": "7/9",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "6",
+          "hero_wins": "9/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "validation-non_nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "15",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "1/5",
+          "hero_wins": "4/5",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "6",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "3/8",
+        "removed_mass": "9"
+      },
+      "low_context": "validation-non_nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/6",
+      "structural_response_potential": true
+    },
+    "validation-non_nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "10/41",
+      "conditional_showdown_class_total_variation": "127/1435",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3",
+          "hero_wins": "27/2",
+          "tie": "1"
+        },
+        "compatible_mass": "35/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "6/35",
+          "hero_wins": "27/35",
+          "tie": "2/35"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "5/2",
+          "hero_wins": "3/2",
+          "tie": "5/2"
+        },
+        "removed_fraction": "13/48",
+        "removed_mass": "13/2"
+      },
+      "high_context": "validation-non_nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "4",
+          "hero_wins": "14",
+          "tie": "5/2"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "8/41",
+          "hero_wins": "28/41",
+          "tie": "5/41"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "1",
+          "tie": "1"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "validation-non_nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "10/41",
+      "structural_response_potential": true
+    },
+    "validation-nut_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "15/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "27/2",
+          "tie": "0"
+        },
+        "compatible_mass": "27/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/16",
+        "removed_mass": "21/2"
+      },
+      "high_context": "validation-nut_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "validation-nut_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "15/41",
+      "structural_response_potential": true
+    },
+    "validation-nut_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "19/43",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "12",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "removed_fraction": "1/2",
+        "removed_mass": "12"
+      },
+      "high_context": "validation-nut_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "43/2",
+          "tie": "0"
+        },
+        "compatible_mass": "43/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "5/48",
+        "removed_mass": "5/2"
+      },
+      "low_context": "validation-nut_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "19/43",
+      "structural_response_potential": true
+    },
+    "validation-nut_full_house-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "15/37",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "0"
+        },
+        "compatible_mass": "23/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "23/2",
+          "tie": "1"
+        },
+        "removed_fraction": "25/48",
+        "removed_mass": "25/2"
+      },
+      "high_context": "validation-nut_full_house-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "37/2",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9/2",
+          "tie": "1"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "validation-nut_full_house-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "15/37",
+      "structural_response_potential": true
+    },
+    "validation-nut_full_house-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "15/41",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "10",
+          "tie": "0"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "validation-nut_full_house-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "41/2",
+          "tie": "0"
+        },
+        "compatible_mass": "41/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "5/2",
+          "tie": "0"
+        },
+        "removed_fraction": "7/48",
+        "removed_mass": "7/2"
+      },
+      "low_context": "validation-nut_full_house-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "15/41",
+      "structural_response_potential": true
+    },
+    "validation-nut_straight-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "16/31",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "15/2",
+          "tie": "0"
+        },
+        "compatible_mass": "15/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "15",
+          "tie": "3/2"
+        },
+        "removed_fraction": "11/16",
+        "removed_mass": "33/2"
+      },
+      "high_context": "validation-nut_straight-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "31/2",
+          "tie": "0"
+        },
+        "compatible_mass": "31/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7",
+          "tie": "3/2"
+        },
+        "removed_fraction": "17/48",
+        "removed_mass": "17/2"
+      },
+      "low_context": "validation-nut_straight-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "16/31",
+      "structural_response_potential": true
+    },
+    "validation-nut_straight-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "1/3",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "10",
+          "tie": "1"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "validation-nut_straight-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "39/2",
+          "tie": "0"
+        },
+        "compatible_mass": "39/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "7/2",
+          "tie": "1"
+        },
+        "removed_fraction": "3/16",
+        "removed_mass": "9/2"
+      },
+      "low_context": "validation-nut_straight-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "1/3",
+      "structural_response_potential": true
+    },
+    "validation-quads_high_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/42",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "16",
+          "tie": "0"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "8",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "high_context": "validation-quads_high_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "validation-quads_high_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/42",
+      "structural_response_potential": true
+    },
+    "validation-quads_high_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/18",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "11",
+          "tie": "0"
+        },
+        "compatible_mass": "11",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "1"
+        },
+        "removed_fraction": "13/24",
+        "removed_mass": "13"
+      },
+      "high_context": "validation-quads_high_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "18",
+          "tie": "0"
+        },
+        "compatible_mass": "18",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5",
+          "tie": "1"
+        },
+        "removed_fraction": "1/4",
+        "removed_mass": "6"
+      },
+      "low_context": "validation-quads_high_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/18",
+      "structural_response_potential": true
+    },
+    "validation-quads_low_call_removal-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/20",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "16",
+          "tie": "0"
+        },
+        "compatible_mass": "16",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "7",
+          "tie": "0"
+        },
+        "removed_fraction": "1/3",
+        "removed_mass": "8"
+      },
+      "high_context": "validation-quads_low_call_removal-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "20",
+          "tie": "0"
+        },
+        "compatible_mass": "20",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "1",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/6",
+        "removed_mass": "4"
+      },
+      "low_context": "validation-quads_low_call_removal-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/20",
+      "structural_response_potential": true
+    },
+    "validation-quads_low_call_removal-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "11/36",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "25/2",
+          "tie": "0"
+        },
+        "compatible_mass": "25/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "10",
+          "tie": "3/2"
+        },
+        "removed_fraction": "23/48",
+        "removed_mass": "23/2"
+      },
+      "high_context": "validation-quads_low_call_removal-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "18",
+          "tie": "0"
+        },
+        "compatible_mass": "18",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "9/2",
+          "tie": "3/2"
+        },
+        "removed_fraction": "1/4",
+        "removed_mass": "6"
+      },
+      "low_context": "validation-quads_low_call_removal-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "11/36",
+      "structural_response_potential": true
+    },
+    "validation-straight_flush-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "7/19",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "compatible_mass": "12",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "12",
+          "tie": "0"
+        },
+        "removed_fraction": "1/2",
+        "removed_mass": "12"
+      },
+      "high_context": "validation-straight_flush-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "19",
+          "tie": "0"
+        },
+        "compatible_mass": "19",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "5",
+          "tie": "0"
+        },
+        "removed_fraction": "5/24",
+        "removed_mass": "5"
+      },
+      "low_context": "validation-straight_flush-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "7/19",
+      "structural_response_potential": true
+    },
+    "validation-straight_flush-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "8/21",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "14",
+          "tie": "0"
+        },
+        "compatible_mass": "14",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "10",
+          "tie": "0"
+        },
+        "removed_fraction": "5/12",
+        "removed_mass": "10"
+      },
+      "high_context": "validation-straight_flush-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "21",
+          "tie": "0"
+        },
+        "compatible_mass": "21",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "3",
+          "tie": "0"
+        },
+        "removed_fraction": "1/8",
+        "removed_mass": "3"
+      },
+      "low_context": "validation-straight_flush-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "8/21",
+      "structural_response_potential": true
+    },
+    "validation-strong_non_nut-family-1": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "9/37",
+      "conditional_showdown_class_total_variation": "9/1258",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "31/2",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/34",
+          "hero_wins": "31/34",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "5",
+          "tie": "1/2"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "high_context": "validation-strong_non_nut-family-1-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "37/2",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "3/37",
+          "hero_wins": "34/37",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "3/2",
+          "hero_wins": "7/2",
+          "tie": "1/2"
+        },
+        "removed_fraction": "11/48",
+        "removed_mass": "11/2"
+      },
+      "low_context": "validation-strong_non_nut-family-1-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "9/37",
+      "structural_response_potential": true
+    },
+    "validation-strong_non_nut-family-2": {
+      "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE",
+      "conditional_combo_total_variation": "13/34",
+      "conditional_showdown_class_total_variation": "0",
+      "high": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "13",
+          "tie": "0"
+        },
+        "compatible_mass": "13",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "10",
+          "tie": "1"
+        },
+        "removed_fraction": "11/24",
+        "removed_mass": "11"
+      },
+      "high_context": "validation-strong_non_nut-family-2-high_blocker",
+      "low": {
+        "compatible_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "17",
+          "tie": "0"
+        },
+        "compatible_mass": "17",
+        "conditional_showdown_probabilities": {
+          "hero_loses": "0",
+          "hero_wins": "1",
+          "tie": "0"
+        },
+        "removed_by_showdown_class": {
+          "hero_loses": "0",
+          "hero_wins": "6",
+          "tie": "1"
+        },
+        "removed_fraction": "7/24",
+        "removed_mass": "7"
+      },
+      "low_context": "validation-strong_non_nut-family-2-low_blocker",
+      "native_response_and_action_mapping": "NOT CHECKED",
+      "shared_response_probability_difference_upper_bound": "13/34",
+      "structural_response_potential": true
+    }
+  },
+  "rank_oracle_sha256": "5bf0f48b0cfedbfd40e6eba8c52fd1a86582468d2458929aa1eedb138143e821",
+  "schema": "pe-factorial-structural-identifiability/v1",
+  "scope": "Structural support only. No native solver, policy outcomes or EVs were evaluated.",
+  "summary": {
+    "development": {
+      "pairs": 24,
+      "positive_class_tv": 11,
+      "positive_combo_tv": 24
+    },
+    "final_test": {
+      "pairs": 24,
+      "positive_class_tv": 10,
+      "positive_combo_tv": 24
+    },
+    "validation": {
+      "pairs": 24,
+      "positive_class_tv": 11,
+      "positive_combo_tv": 24
+    }
+  }
+}

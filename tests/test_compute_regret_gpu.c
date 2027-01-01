@@ -1,5 +1,5 @@
 /*
- * test_compute_regret_gpu.c - GPU-02/GPU-03: the regret-only device backends.
+ * test_compute_regret_gpu.c - compare device regret paths with cpu_ref.
  *
  * HIP and Metal carry the ragged strategy and regret-update kernels but no
  * batched terminal evaluator, so the GPU-05 terminal parity test cannot cover
@@ -10,7 +10,7 @@
  * batch.
  *
  * A backend that cannot be created is skipped, not failed: this test runs on
- * machines with neither device.
+ * machines without a supported device. CUDA is included for its regret path.
  */
 
 #include <poker_eval/solver/pe_compute.h>
@@ -243,13 +243,14 @@ cleanup:
 
 int main(void)
 {
+    run_backend(pe_compute_cuda_ops(), "cuda");
     run_backend(pe_compute_hip_ops(), "hip");
     run_backend(pe_compute_metal_ops(), "metal");
     if (failures != 0)
         return 1;
     if (exercised == 0)
     {
-        puts("test_compute_regret_gpu: no HIP or Metal device available");
+        puts("test_compute_regret_gpu: no CUDA, HIP or Metal device available");
         return 77; /* CTest SKIP */
     }
     puts("test_compute_regret_gpu: all regret backends matched cpu_ref");

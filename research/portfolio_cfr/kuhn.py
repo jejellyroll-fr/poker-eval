@@ -15,6 +15,7 @@ KEYS = tuple((p, card, hist) for p, histories in ((0, ("", "pb")), (1, ("p", "b"
              for card in range(3) for hist in histories)
 DEALS = tuple(itertools.permutations(range(3), 2))
 MODES = ("rm", "rmplus", "portfolio")
+PORTFOLIO_MODES = ("portfolio", "portfolio_hs15")
 
 def dot(a, b):
     return sum(x*y for x, y in zip(a, b))
@@ -30,21 +31,22 @@ def regret_policy(regrets):
 class Local:
     """One synchronous, unweighted local update with a fixed horizon."""
     def __init__(self, mode, horizon, bound):
-        if mode not in MODES or type(horizon) is not int or horizon < 1:
+        if mode not in MODES + ("portfolio_hs15",) or type(horizon) is not int or horizon < 1:
             raise ValueError("invalid mode or horizon")
         if not math.isfinite(bound) or bound <= 0:
             raise ValueError("invalid utility bound")
         self.mode, self.horizon, self.bound = mode, horizon, bound
-        self.eta = math.sqrt(8 * math.log(2) / horizon)
-        self.regrets = [[0., 0.] for _ in range(2 if mode == "portfolio" else 1)]
-        self.log_weights = [0., 0.] if mode == "portfolio" else []
+        count = 3 if mode == "portfolio_hs15" else 2 if mode == "portfolio" else 1
+        self.eta = math.sqrt(8 * math.log(max(2, count)) / horizon)
+        self.regrets = [[0., 0.] for _ in range(count)]
+        self.log_weights = [0.] * count if mode in PORTFOLIO_MODES else []
         self.rounds = 0
 
     def proposals(self):
         return [regret_policy(r) for r in self.regrets]
 
     def weights(self):
-        if self.mode != "portfolio":
+        if self.mode not in PORTFOLIO_MODES:
             return [1.]
         top = max(self.log_weights)
         w = [math.exp(x-top) for x in self.log_weights]
@@ -66,14 +68,22 @@ class Local:
         for k in range(len(experts)):
             row = []
             for a in range(2):
-                r = self.regrets[k][a] + (utility[a] - rewards[k])
+                previous = self.regrets[k][a]
+                if self.mode == "portfolio_hs15" and k == 2:
+                    # Discount the previous regret before adding this round's feedback.
+                    t = self.rounds + 1
+                    progress = min(1., t / self.horizon)
+                    exponent = 1 + 3*progress if previous >= 0 else -1 - 2*progress
+                    powered = t ** exponent
+                    previous *= powered / (powered + 1)
+                r = previous + (utility[a] - rewards[k])
                 if not math.isfinite(r):
                     raise ValueError("regret overflow")
-                plus = self.mode == "rmplus" or (self.mode == "portfolio" and k == 1)
+                plus = self.mode == "rmplus" or (self.mode in PORTFOLIO_MODES and k == 1)
                 row.append(max(0., r) if plus else r)
             updated.append(row)
             # Subtract a common reward to keep the log weights well scaled.
-            if self.mode == "portfolio":
+            if self.mode in PORTFOLIO_MODES:
                 self.log_weights[k] += self.eta * (rewards[k]-min(rewards)) / self.bound
         if self.log_weights:
             offset = max(self.log_weights)
@@ -91,13 +101,14 @@ class Local:
     def restore(cls, state):
         obj = cls(state["mode"], state["horizon"], state["bound"])
         r, w, t = state["regrets"], state["log_weights"], state["rounds"]
-        count = 2 if obj.mode == "portfolio" else 1
+        count = len(obj.regrets)
         if (len(r) != count or any(len(row) != 2 for row in r) or
-            len(w) != (2 if obj.mode == "portfolio" else 0) or
+            len(w) != (count if obj.mode in PORTFOLIO_MODES else 0) or
             type(t) is not int or not 0 <= t <= obj.horizon or
             any(not math.isfinite(x) for row in r for x in row) or
             any(not math.isfinite(x) for x in w) or
-            ((obj.mode == "rmplus" or obj.mode == "portfolio") and min(r[-1]) < 0)):
+            (obj.mode == "rmplus" and min(r[0]) < 0) or
+            (obj.mode in PORTFOLIO_MODES and min(r[1]) < 0)):
             raise ValueError("invalid local checkpoint")
         obj.regrets = [row[:] for row in r]
         obj.log_weights = w[:]
