@@ -267,6 +267,15 @@ finite empirical game, not a certificate for the full-deck game. Record the
 seed, sample count, deck and schedule with any reported result. Repeat with
 independent seeds to assess sampling sensitivity.
 
+For larger empirical games, use `pe_mb_multi_create_sampled_extended`.
+The caller supplies the capacity of the optional output arrays. Up to 256
+distinct assignments and 4,096 total weighted outcomes are supported.
+Exceeding capacity rejects the entire construction. The ranked and card
+constructors also accept up to 256 supplied deals. The game allocates
+per-deal cursor and terminal-value storage and includes it in
+`footprint_bytes`; memory grows with the number of distinct deals.
+The original sampled constructor retains its eight-entry output contract.
+
 The joint test checks deterministic replay, different seeds and all 24
 outcomes of a reduced-deck distribution. The card-game test checks full-deck
 sampling, legal cards, frequency weights and refusal above the deal limit.

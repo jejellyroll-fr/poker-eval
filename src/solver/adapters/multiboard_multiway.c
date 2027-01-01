@@ -20,14 +20,14 @@ typedef struct { uint16_t deal, node; } cursor_t;
 struct pe_mb_multi_context {
     pe_external_game_t game;
     pe_mb_multi_rules_t rules;
-    pe_mb_multi_deal_t deals[PE_MB_MULTI_MAX_DEALS];
+    pe_mb_multi_deal_t deals[PE_MB_MULTI_EXT_MAX_DEALS];
     size_t count;
     uint32_t outcome_count;
     uint16_t outcomes[PE_MB_MULTI_MAX_WEIGHT];
     int nodes;
     node_t tree[MAX_NODES];
-    cursor_t root, cursors[PE_MB_MULTI_MAX_DEALS][MAX_NODES];
-    double values[PE_MB_MULTI_MAX_DEALS][MAX_NODES][PE_MB_MULTI_MAX_PLAYERS];
+    cursor_t root, (*cursors)[MAX_NODES];
+    double (*values)[MAX_NODES][PE_MB_MULTI_MAX_PLAYERS];
 };
 
 static int bits(unsigned mask)
@@ -184,13 +184,17 @@ static int sample(const void *s, pe_rng_t *rng, pe_chance_sample_t *out, void *u
     out->importance_ratio = 1;
     return 0;
 }
-static size_t footprint(void *u) { (void)u; return sizeof(pe_mb_multi_context_t); }
+static size_t footprint(void *u)
+{
+    const pe_mb_multi_context_t *c=u;
+    return sizeof(*c)+c->count*(sizeof(*c->cursors)+sizeof(*c->values));
+}
 
 pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
     void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    if (!r || !deals || !settle || !count || count > PE_MB_MULTI_MAX_DEALS ||
+    if (!r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         r->players < 3 || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
         r->button >= r->players || r->ante <= 0 || r->ante > MAX_CHIPS ||
         r->limit < PE_MB_MULTI_NL || r->limit > PE_MB_MULTI_FL ||
@@ -211,10 +215,15 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     }
     pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
+    c->cursors=calloc(count,sizeof(*c->cursors));
+    c->values=calloc(count,sizeof(*c->values));
+    if (!c->cursors || !c->values) { pe_mb_multi_destroy(c); return NULL; }
     c->rules = *r; c->count = count; c->outcome_count = total;
-    for (size_t d = 0; d < count && d < PE_MB_MULTI_MAX_DEALS; ++d)
+    for (size_t d = 0; d < count; ++d)
         c->deals[d] = deals[d];
-    if (build(c, initial, settle, settle_user, policy, policy_user) != 0) { free(c); return NULL; }
+    if (build(c, initial, settle, settle_user, policy, policy_user) != 0) {
+        pe_mb_multi_destroy(c); return NULL;
+    }
     uint32_t k = 0;
     for (size_t d = 0; d < count; ++d) {
         for (int i = 0; i < c->nodes; ++i) { c->cursors[d][i].deal = (uint16_t)d; c->cursors[d][i].node = (uint16_t)i; }
@@ -230,7 +239,10 @@ pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
     return c;
 }
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *c) { return c ? &c->game : NULL; }
-void pe_mb_multi_destroy(pe_mb_multi_context_t *c) { free(c); }
+void pe_mb_multi_destroy(pe_mb_multi_context_t *c)
+{
+    if (c) { free(c->cursors); free(c->values); free(c); }
+}
 
 typedef struct {
     const pe_mb_multi_rules_t *rules;
@@ -266,7 +278,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_ranked(const pe_mb_multi_rules_t *rule
     const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
     int boards, int hilo, pe_mb_multi_policy_fn policy, void *policy_user)
 {
-    if (!rules || !deals || !ranks || !count || count > PE_MB_MULTI_MAX_DEALS ||
+    if (!rules || !deals || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
         boards < 2 || boards > PE_MB_SETTLE_BOARDS || (hilo != 0 && hilo != 1)) return NULL;
     uint32_t seats = (1u << rules->players) - 1u;

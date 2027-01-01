@@ -62,6 +62,16 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rul
     const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
     size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user);
+
+/* Extended empirical game. capacity bounds distinct deals and the length
+   of each non-NULL output array, up to PE_MB_MULTI_EXT_MAX_DEALS. Sampling
+   fails without writing outputs if that capacity is exceeded. The existing
+   total-weight limit still applies. */
+pe_mb_multi_context_t *pe_mb_multi_create_sampled_extended(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, uint64_t samples, uint64_t seed,
+    size_t capacity, pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
+    size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user);
 #ifdef __cplusplus
 }
 #endif
