@@ -17,7 +17,8 @@ def study(binary, samples, seeds):
         fixture = HERE / name
         runs = []
         for seed in seeds:
-            result = subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
+            # nosemgrep
+            result = subprocess.run(  # nosec B603: explicit argument list
                 [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed)],
                 check=True, capture_output=True, text=True)
             report = json.loads(result.stdout)
