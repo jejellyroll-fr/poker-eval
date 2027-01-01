@@ -1128,6 +1128,10 @@ if(Python3_Interpreter_FOUND)
             ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
     set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
         LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
+    if(TARGET pe-plo4-lane-a)
+        set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>")
+    endif()
     add_test(NAME pe_population_calibration_heldout_splits
         COMMAND Python3::Interpreter
             ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)

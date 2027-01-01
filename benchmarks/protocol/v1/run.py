@@ -188,9 +188,12 @@ def main() -> int:
                         help="directory for raw outputs and command logs")
     parser.add_argument("--cpu-model", help="exact host CPU model for provenance")
     parser.add_argument("--source-commit", help="immutable source commit for solver metadata")
+    parser.add_argument("--working-directory", type=Path,
+                        help="working directory for commands (defaults to the spec directory)")
     args = parser.parse_args()
     try:
         spec_path = args.spec.resolve()
+        command_dir = args.working_directory.resolve() if args.working_directory else spec_path.parent
         spec = load(spec_path)
         errors = validate_document(spec, "command-run-spec.schema.json")
         if errors:
@@ -245,7 +248,7 @@ def main() -> int:
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
         solver_process_seconds, windows_peak = run_command(
-            solver_command, spec_path.parent, solver_log, timeout
+            solver_command, command_dir, solver_log, timeout
         )
         solver_peak = windows_peak if windows_peak is not None else peak_rss_bytes()
         payload = load(solver_output)
@@ -255,7 +258,7 @@ def main() -> int:
             raise ValueError("solver did not write the declared strategy artifact")
         verifier_command = expand_command(spec["verifier_command"], values)
         verification_seconds, _ = run_command(
-            verifier_command, spec_path.parent, verifier_log, timeout
+            verifier_command, command_dir, verifier_log, timeout
         )
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":

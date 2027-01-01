@@ -29,6 +29,11 @@ import tempfile
 import time
 from typing import Any
 
+if __package__:
+    from . import river_batch_job
+else:
+    import river_batch_job
+
 HERE = Path(__file__).resolve().parent
 PROTOCOL_DIR = HERE.parent / "protocol" / "v1"
 if str(PROTOCOL_DIR) not in sys.path:
@@ -89,9 +94,9 @@ class Campaign:
     max_total_host_bytes: int | None = None
 
 
-def _river_reservation(entry: dict[str, Any], spec: dict[str, Any],
-                       campaign_dir: Path, label: str) -> tuple[int, str]:
-    """Read pinned CPU river evidence; the job declares its estimate identity."""
+def _river_reservation(entry: dict[str, Any], spec: dict[str, Any], manifest: dict[str, Any],
+                       manifest_path: Path, campaign_dir: Path, label: str) -> tuple[int, str]:
+    """Verify the pinned report against the exact supported adapter command."""
     reference = entry.get("river_preflight")
     if not reference or not entry.get("job_id"):
         raise CampaignError(f"{label}: host admission requires river_preflight and a pinned job_id")
@@ -106,16 +111,46 @@ def _river_reservation(entry: dict[str, Any], spec: dict[str, Any],
         raise CampaignError(f"{label}: river preflight digest mismatch")
     if not isinstance(report, dict):
         raise CampaignError(f"{label}: invalid river preflight report")
-    identity = spec["solver"].get("parameters", {}).get("river_estimate_hash")
-    size = report.get("budgeted_host_bytes")
-    if (report.get("scope") != "synthetic river" or report.get("verdict") != "fits"
-            or report.get("traversal") != "full" or report.get("update_device") != "cpu"
-            or report.get("device_bytes") != 0 or report.get("precision") != spec["conditions"]["precision"]
-            or not isinstance(identity, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", identity)
-            or report.get("estimate_hash") != identity
-            or type(size) is not int or size <= 0):
-        raise CampaignError(f"{label}: incompatible or indeterminate river preflight")
-    return size, digest
+    try:
+        config = spec["solver"]["parameters"]["river_job"]
+        options = river_batch_job.validate(config)
+        if (spec["command"] != river_batch_job.command_for(config)
+                or config["report_sha256"] != digest or config["game_sha256"] != canonical_hash(manifest)
+                or spec["solver"]["name"] != "pe-plo4-lane-a" or spec["solver"]["algorithm"] != "dcfr"
+                or options["--precision"] != spec["conditions"]["precision"]
+                or spec["conditions"]["threads"] != 1
+                or int(options["--seed"]) != spec["conditions"]["seed"]
+                or spec["stop_cause"] != "max_iterations"
+                or manifest["rules"]["variant"] != "plo4" or manifest["state"]["street"] != "river"
+                or "".join(manifest["state"]["board"]) != options["--board"]
+                or manifest["state"]["next_to_act"] != int(options["--first-to-act"])
+                or manifest["state"]["pot"] != float(options["--pot"])
+                or any(p["stack"] != float(options["--stack"]) for p in manifest["players"])
+                or len(manifest["players"]) != 2):
+            raise ValueError("command or game does not match the river job")
+        for seat in range(2):
+            declared = {}
+            for item in options[f"--range{seat}"].split(","):
+                hand, _, weight = item.partition(":")
+                if hand in declared:
+                    raise ValueError("duplicate range hand")
+                declared[hand] = float(weight or 1)
+            actual = {row["hand"]: row["weight"] for row in manifest["ranges"][seat]}
+            if len(actual) != len(manifest["ranges"][seat]) or actual != declared:
+                raise ValueError("range does not match the river job")
+        tree_ref = manifest["action_tree"]
+        tree = load((manifest_path.parent / tree_ref["artifact"]).resolve())
+        if (tree_ref["format"] != "pe-plo4-river-tree/v1"
+                or not isinstance(tree, dict)
+                or tree.get("schema") != "pe-plo4-river-tree/v1"
+                or tree.get("tree_hash") != report.get("tree_hash")
+                or not report.get("tree_hash")):
+            raise ValueError("betting tree does not match the river preflight")
+        if river_batch_job.preflight(config) != report:
+            raise ValueError("native report differs from pinned report")
+    except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError) as error:
+        raise CampaignError(f"{label}: incompatible river preflight: {error}") from error
+    return config["host_bytes"], digest
 
 
 def _json_text(value: Any) -> str:
@@ -270,7 +305,8 @@ def load_campaign(path: Path) -> Campaign:
         seen_ids[job_id] = label
         reservation, preflight_sha = 0, None
         if max_host is not None:
-            reservation, preflight_sha = _river_reservation(entry, spec, path.parent, label)
+            reservation, preflight_sha = _river_reservation(
+                entry, spec, manifest, manifest_path, path.parent, label)
             if reservation > max_host:
                 raise CampaignError(f"{label}: host reservation exceeds max_total_host_bytes")
         elif "river_preflight" in entry:
@@ -385,10 +421,17 @@ def _run_attempt(
     attempt_dir.mkdir(parents=True, exist_ok=False)
     run_dir = attempt_dir / "run"
     report_path = attempt_dir / "benchmark.json"
+    # Execute the validated in-memory spec, never a queued mutable file.
+    snapshot = dict(job.spec)
+    snapshot["game_manifest"] = str(job.game_manifest_path)
+    spec_path = attempt_dir / "command-spec.json"
+    _write_exclusive(spec_path, snapshot)
     command = [
         sys.executable,
         str(run_script),
-        str(job.command_spec_path),
+        str(spec_path),
+        "--working-directory",
+        str(job.command_spec_path.parent),
         "--run-dir",
         str(run_dir),
         "--output",
@@ -455,6 +498,11 @@ def _run_attempt(
         return result
     if report.get("game_sha256") != job.game_sha256:
         result["error"] = "report game_sha256 does not match the campaign game manifest"
+        return result
+    if (report.get("solver") != job.spec["solver"] or
+            report.get("conditions") != job.spec["conditions"] or
+            report.get("stop_cause") != job.spec["stop_cause"]):
+        result["error"] = "report execution metadata does not match the pinned job"
         return result
     result.update({
         "status": "completed",

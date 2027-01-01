@@ -5,6 +5,9 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "campaign_id", "jobs"],
+  "if": {"required": ["max_total_host_bytes"]},
+  "then": {"properties": {"jobs": {"items": {"required": ["job_id", "river_preflight"]}}}},
+  "else": {"properties": {"jobs": {"items": {"not": {"required": ["river_preflight"]}}}}},
   "properties": {
     "schema": {"const": "pe-solver-batch-campaign/v1"},
     "campaign_id": {
