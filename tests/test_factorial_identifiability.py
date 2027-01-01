@@ -63,6 +63,24 @@ class IdentifiabilityTests(unittest.TestCase):
                 with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                     audit.inspect_context(bad)
 
+    def test_coverage_rejects_empty_missing_and_leaking_splits(self):
+        contexts = self.fixture["contexts"]
+        counts = self.fixture["counts"]
+        audit.validate_coverage(contexts, counts)
+        with self.assertRaisesRegex(ValueError, "every split"):
+            audit.validate_coverage([], counts)
+        missing = [c for c in contexts if not (
+            c["split"] == "final_test" and c["design_slot"] == "negative_abstention_control_slot")]
+        with self.assertRaisesRegex(ValueError, "every split"):
+            audit.validate_coverage(missing, counts)
+        leaking = copy.deepcopy(contexts)
+        leaking[0]["board_family_id"] = next(c["board_family_id"] for c in contexts
+                                             if c["split"] == "final_test")
+        with self.assertRaisesRegex(ValueError, "overlaps splits"):
+            audit.validate_coverage(leaking, counts)
+        with self.assertRaisesRegex(ValueError, "declared coverage"):
+            audit.validate_coverage(contexts, {**counts, "materialized_contexts": 0})
+
     def test_frozen_report_and_digest_gate(self):
         with self.assertRaises(ValueError):
             audit.build_report(FIXTURE, "0" * 64)

@@ -129,6 +129,38 @@ def compare_pair(high, low):
             "causal_blocker_effect": "UNIDENTIFIED WITHOUT MATCHED RESPONSE EVIDENCE"}
 
 
+
+def validate_coverage(contexts, counts):
+    """Check declared materialized coverage and keep board families in one split."""
+    splits = {"development", "validation", "final_test"}
+    slots = {"positive_context_slot", "negative_abstention_control_slot"}
+    coverage = {(split, slot): 0 for split in splits for slot in slots}
+    families = {}
+    positive_families = set()
+    for context in contexts:
+        split, slot = context["split"], context["design_slot"]
+        family = context["board_family_id"]
+        if (split, slot) not in coverage or not isinstance(family, str) or not family:
+            raise ValueError("invalid coverage identity")
+        if family in families and families[family] != split:
+            raise ValueError("board family overlaps splits")
+        families[family] = split
+        coverage[split, slot] += 1
+        if slot == "positive_context_slot":
+            positive_families.add(family)
+    if not all(coverage.values()):
+        raise ValueError("every split requires positive contexts and abstention controls")
+    expected = {
+        "materialized_contexts": sum(coverage.values()),
+        "positive_context_slots": sum(coverage[s, "positive_context_slot"] for s in splits),
+        "negative_control_slots": sum(coverage[s, "negative_abstention_control_slot"] for s in splits),
+        "materialized_board_family_units": len(positive_families),
+    }
+    for key, actual in expected.items():
+        if type(counts.get(key)) is not int or counts[key] != actual:
+            raise ValueError(f"declared coverage differs: {key}")
+
+
 def build_report(path, expected_sha256):
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -139,6 +171,7 @@ def build_report(path, expected_sha256):
             or fixture.get("candidate_outcomes_read") is not False
             or fixture.get("materialization_generation") != "physical-v2.1-generation-6"):
         raise ValueError("unexpected physical fixture generation")
+    validate_coverage(fixture["contexts"], fixture["counts"])
     pairs, controls, ids = defaultdict(dict), [], set()
     for context in fixture["contexts"]:
         cid = context["context_id"]
