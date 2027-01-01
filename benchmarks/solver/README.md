@@ -1293,3 +1293,10 @@ measurements, the gap analysis and what a matched comparison still needs are in
 The [19,000-combo campaign](../../docs/cfr/research/issue284_wide_weighted.md)
 records independently certified checkpoints, complete ranges and separate solve
 and verification costs for CFR, DCFR and HS-DCFR(30).
+
+The optional `include_best_response=True` argument computes an exact focal
+best response against the frozen opponents using information-set
+counterfactual reach and backward induction. It reports gains over native
+and transferred policies and action values under optimal continuation.
+The calculation requires opponent policies on counterfactual branches.
+These local action values and one player's gain do not establish NashConv.
