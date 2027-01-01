@@ -34,6 +34,13 @@ and eligibility mask must identify that winner. Simultaneous eliminations
 each use their own distribution. Missing or duplicate events fail evaluation
 when required. The table is read only during the call.
 
+In sampled mode, both the per-victim and joint APIs first traverse all
+positive-probability paths to validate event coverage. This traversal has its
+own `max_nodes` limit, separate from the sampled path budget. An incomplete
+table or an exhausted validation budget fails the evaluation even if the
+missing event would not have appeared in the samples. State-dependent policy
+callbacks must be deterministic across validation and sampling.
+
 The evaluator adds each conditional mean to the winner's cash EV. Rewards
 have no effect on future stacks or policy. Monte Carlo standard errors cover
 sampled policy paths and exclude mystery-reward variance. This per-victim

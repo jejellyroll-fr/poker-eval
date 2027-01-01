@@ -326,8 +326,47 @@ static int check_mystery(void)
     return 0;
 }
 
+static int rare_winner_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)view; (void)user;
+    weights[0]=1; weights[1]=1e-100;
+    return 0;
+}
+
+static int check_sampled_mystery_coverage(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t result={0}, saved;
+    pe_future_mystery_moments_t moments={0}, saved_moments;
+    const pe_bounty_outcome_t reward[]={{10,1}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,reward,1},
+        {pe_future_mystery_event(0,3,1,0),2,1,reward,1}
+    };
+    c.players=2; c.payouts=1; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=c.stacks[1]=10; c.prize[0]=100;
+    c.winner_weight[0]=1; c.winner_weight[1]=1e-100;
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,2,123,4,&result));
+    saved=result;
+    /* The rare winner is almost certainly absent from both samples, but its
+       positive-probability event must still have a supplied distribution. */
+    CHECK(pe_future_evaluate_mystery(&c,rows,1,2,123,4,&result)!=0);
+    CHECK(!memcmp(&saved,&result,sizeof(saved)));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,rare_winner_policy,NULL,
+          rows,2,2,123,4,&moments));
+    saved_moments=moments;
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,rare_winner_policy,NULL,
+          rows,1,2,123,4,&moments)!=0);
+    CHECK(!memcmp(&saved_moments,&moments,sizeof(moments)));
+    /* Validation has its own bounded traversal, even for complete tables. */
+    CHECK(pe_future_evaluate_mystery(&c,rows,2,2,123,2,&result)!=0);
+    CHECK(!memcmp(&saved,&result,sizeof(saved)));
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());
     CHECK(!check_state_policy());
     CHECK(!check_mystery_policy());

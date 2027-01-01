@@ -73,7 +73,9 @@ uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int vict
    config must have bounty_mode=0 and zero bounty balances. Each distribution
    uses the event key above, recipient=winner and eligible_mask=1<<winner.
    Missing or invalid events fail. Rewards are integrated by their means.
-   MC standard errors cover sampled policy paths, excluding reward variance. */
+   MC standard errors cover sampled policy paths, excluding reward variance.
+   Sampling first validates every reachable event, bounded separately by
+   max_nodes. An incomplete table or exhausted validation budget fails. */
 int pe_future_evaluate_mystery(const pe_future_config_t *config,
     const pe_bounty_conditional_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);

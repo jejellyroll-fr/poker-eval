@@ -371,7 +371,7 @@ static double uniform(uint64_t *state)
 
 /* Sampling alone cannot establish that every reachable reward row exists.
    Walk all positive-probability branches before drawing any samples. */
-static int validate_joint_paths(const pe_future_config_t *c,const future_state *s,
+static int validate_mystery_paths(const pe_future_config_t *c,const future_state *s,
     int hand,const mystery_table *mystery,const future_policy *policy,
     uint64_t *nodes,uint64_t limit)
 {
@@ -383,7 +383,7 @@ static int validate_joint_paths(const pe_future_config_t *c,const future_state *
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
         if (transition(c,s,hand,p,&next,mystery) ||
-            validate_joint_paths(c,&next,hand+1,mystery,policy,nodes,limit)) return -1;
+            validate_mystery_paths(c,&next,hand+1,mystery,policy,nodes,limit)) return -1;
     }
     return 0;
 }
@@ -401,9 +401,9 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
     for (int p=0;p<c->players;++p) {
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
     }
-    if (samples && mystery && mystery->joint) {
+    if (samples && mystery) {
         uint64_t validation_nodes=0;
-        if (validate_joint_paths(c,&initial,0,mystery,policy,&validation_nodes,max_nodes)) return -1;
+        if (validate_mystery_paths(c,&initial,0,mystery,policy,&validation_nodes,max_nodes)) return -1;
     }
     if (!samples) {
         if (exact(c,&initial,0,mass_normalize(1.,0),max_nodes,&r,mystery,moments,policy)) return -1;
