@@ -8,6 +8,7 @@ import io
 from pathlib import Path
 
 from ci.artifact_sbom import make_sbom
+from ci.verify_release_asset_notices import verify_assets
 
 
 class ReleaseNoticeContentTests(unittest.TestCase):
@@ -81,6 +82,21 @@ class ReleaseNoticeContentTests(unittest.TestCase):
             for name, data in files.items():
                 archive.writestr(name, data)
         make_sbom(wheel, notice_root=self.root)
+        self.assertEqual(verify_assets([wheel], notice_root=self.root), [wheel])
+
+    def test_release_check_compares_native_project_notices(self):
+        prefix = "share/licenses/poker-eval/"
+        def package(substitute=False):
+            with zipfile.ZipFile(self.archive, "w") as archive:
+                for name in self.names:
+                    data = (self.root / name).read_bytes().replace(b"\n", b"\r\n")
+                    archive.writestr(prefix + name, b"substituted" if substitute and name == "LICENSE" else data)
+                archive.writestr("share/licenses/dependency/LICENSE", b"dependency")
+        package()
+        self.assertEqual(verify_assets([self.archive], notice_root=self.root), [self.archive])
+        package(substitute=True)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            verify_assets([self.archive], notice_root=self.root)
 
 
 if __name__ == "__main__":

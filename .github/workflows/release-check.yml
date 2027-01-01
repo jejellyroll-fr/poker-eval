@@ -139,7 +139,7 @@ jobs:
           CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_python_omaha56_routes.py && python {project}/tests/test_multiway_equity.py && python {project}/tests/test_range_equity.py"
 
       - name: Verify built wheel license and notice files
-        run: python3 ci/verify_release_asset_notices.py wheelhouse
+        run: python3 ci/verify_release_asset_notices.py wheelhouse --notice-root .
 
       - name: Retain tested pull request wheels
         if: github.event_name == 'pull_request'
@@ -185,4 +185,4 @@ jobs:
             python3 ci/verify_release_native.py poker-eval-release-check-freebsd.tar.gz
 
       - name: Verify FreeBSD archive license and notice files
-        run: python3 ci/verify_release_asset_notices.py poker-eval-release-check-freebsd.tar.gz
+        run: python3 ci/verify_release_asset_notices.py poker-eval-release-check-freebsd.tar.gz --notice-root .
