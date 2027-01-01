@@ -18,7 +18,7 @@ int pe_mb_multi_rank_cards(const pe_mb_cards_t *cards, pe_mb_multi_ranks_t *rank
     pe_mb_multi_ranks_t result = {0};
     uint64_t used = 0;
     if (!cards || !ranks || cards->variant < PE_MB_CARDS_NLHE ||
-        cards->variant > PE_MB_CARDS_PLO4_HILO8 || cards->players < 3 ||
+        cards->variant > PE_MB_CARDS_PLO4_HILO8 || cards->players < 2 ||
         cards->players > PE_MB_MULTI_MAX_PLAYERS || cards->boards < 2 ||
         cards->boards > PE_MB_SETTLE_BOARDS || cards->dead_count < 0 ||
         cards->dead_count > PE_MB_JOINT_CARDS) return -1;
@@ -91,7 +91,7 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
     unsigned types[PE_MB_MULTI_MAX_PLAYERS] = {0};
     uint32_t total = 0;
     if (!rules || !cards || !weights || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
-        rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS) return NULL;
+        rules->players < (streets ? 2 : 3) || rules->players > PE_MB_MULTI_MAX_PLAYERS) return NULL;
     ranks=calloc(count,sizeof(*ranks));
     deals=calloc(count,sizeof(*deals));
     private_sets=calloc(count,sizeof(*private_sets));

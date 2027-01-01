@@ -291,7 +291,7 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     void *street_user)
 {
     if (!r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
-        r->players < 3 || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
+        r->players < (runouts ? 2 : 3) || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
         r->button >= r->players || r->ante <= 0 || r->ante > MAX_CHIPS ||
         r->limit < PE_MB_MULTI_NL || r->limit > PE_MB_MULTI_FL ||
         (r->limit == PE_MB_MULTI_FL ? r->fixed_raise <= 0 || r->fixed_raise > MAX_CHIPS : r->fixed_raise != 0)) return NULL;
@@ -429,7 +429,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked(const pe_mb_multi_rules
     pe_mb_multi_street_policy_fn policy, void *policy_user)
 {
     if (!rules || !deals || !runouts || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
-        rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
+        rules->players < 2 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
         (hilo != 0 && hilo != 1)) return NULL;
     uint32_t seats = (1u << rules->players) - 1u;
     for (size_t d = 0; d < count; ++d)

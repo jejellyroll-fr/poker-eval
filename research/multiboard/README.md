@@ -358,7 +358,7 @@ street and fold/call responses. Unmatched chips are refunded at each street
 close. A fold to one player or an all-in runout ends betting early. The
 existing flop-only constructors retain their original behavior.
 
-The constructor accepts three to six players, at most 256 distinct supplied
+The constructor accepts two to six players, at most 256 distinct supplied
 deals and total weight 4,096. It refuses trees above 16,384 nodes or
 256 MiB of adapter storage. These are construction limits, not guarantees
 that a particular game fits. Exact best responses apply to the supplied

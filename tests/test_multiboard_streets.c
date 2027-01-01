@@ -220,6 +220,33 @@ int main(void)
         CHECK(fabs(sum)<1e-10);
         pe_mb_multi_destroy(street);
     }
+    {
+        pe_mb_multi_rules_t hu={2,0,10,{20,20},0,PE_MB_MULTI_NL};
+        pe_mb_cards_t cards[2]={card_cases[0].cards,card_cases[0].cards};
+        uint32_t weights[2]={1,2};
+        cards[0].players=cards[1].players=2;
+        cards[1].board_cards[0][4]=0; /* Different hidden river, same turn. */
+        pe_mb_multi_context_t *street=pe_mb_multi_create_street_cards(&hu,cards,weights,2,NULL,NULL,NULL);
+        CHECK(street);
+        const pe_external_game_t *a=pe_mb_multi_game(street);
+        const void *roots[3]={a->apply_chance(a->root,0,a->user),
+                              a->apply_chance(a->root,1,a->user),NULL};
+        double mass[3]={1.0/3,2.0/3,0};
+        CHECK(a->infoset_key(roots[0],a->user)==a->infoset_key(roots[1],a->user));
+        const void *turn0=checks(a,roots[0],2), *turn1=checks(a,roots[1],2);
+        CHECK(a->infoset_key(turn0,a->user)==a->infoset_key(turn1,a->user));
+        const void *river0=checks(a,turn0,2), *river1=checks(a,turn1,2);
+        CHECK(a->infoset_key(river0,a->user)!=a->infoset_key(river1,a->user));
+        pe_external_br_config_t config=pe_external_br_config_default();
+        config.max_br_nodes=1000000;
+        for (int p=0;p<2;++p) {
+            pe_external_br_result_t result;
+            CHECK(pe_external_best_response_exact(a,(uint8_t)p,&config,&result)==PE_BR_OK);
+            CHECK(fabs(result.br_value-belief_br(a,roots,mass,2,p))<1e-8);
+        }
+        pe_mb_multi_destroy(street);
+        CHECK(!pe_mb_multi_create_cards(&hu,cards,weights,2,NULL,NULL,NULL));
+    }
     puts("Multi-board multi-street information sets and exact BR passed");
     return 0;
 }
