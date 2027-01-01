@@ -17,6 +17,7 @@ from .numerical_budget import F32, F64, Interval, power_of_two, within_tolerance
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name("cpu_numeric_probe.c")
 KERNEL = ROOT / "src/solver/adapters/compute_simd.c"
+PRECISION_PATH = "cpu-f64-dot/f32-regret/f64-update"
 CASES = {
     "positive": ([0.25, 0.5, 0.75], [2., 1., 0.5]),
     "cancellation": ([2.**53, 1., -(2.**53)], [1., 1., 1.]),
@@ -214,7 +215,8 @@ def build_and_run(compiler="cc"):
         # Query the explicitly selected local compiler without a shell.
         # nosemgrep
         version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]  # nosec B603  # nosemgrep
-        return {"schema": "pac-cpu-numeric-probe/v2", "platform": platform.platform(),
+        return {"schema": "pac-cpu-numeric-probe/v2", "precision_path": PRECISION_PATH,
+                "platform": platform.platform(),
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
                 "evaluator_sha256": digest(Path(__file__)),
