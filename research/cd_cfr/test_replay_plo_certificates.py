@@ -84,6 +84,27 @@ class ReplayTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay.verify_run(self.game, run)
 
+    def test_reject_inconsistent_checkpoint_and_target_metadata(self):
+        original = self.report["spots"][0]["runs"][0]
+        for field in ("duplicate", "negative", "time", "updates", "target", "censor", "end"):
+            run = copy.deepcopy(original)
+            if field == "duplicate":
+                run["checkpoints"][1]["iteration"] = run["checkpoints"][0]["iteration"]
+            elif field == "negative":
+                run["checkpoints"][0]["nashconv"] = "-1"
+            elif field == "time":
+                run["checkpoints"][0]["seconds"] = float("nan")
+            elif field == "updates":
+                run["checkpoints"][1]["updates"] = -1
+            elif field == "target":
+                run["targets"]["0.05"]["first_checkpoint"] = None
+            elif field == "censor":
+                run["targets"]["0.01"]["censored"] = False
+            else:
+                run["iterations"] += 1
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                replay.verify_run(self.game, run)
+
     def test_reject_changed_source_and_missing_runs(self):
         with self.assertRaises(ValueError):
             replay.verify(self.report, self.spots + b" ")
