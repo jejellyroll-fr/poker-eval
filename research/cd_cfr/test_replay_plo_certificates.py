@@ -29,7 +29,7 @@ class ReplayTests(unittest.TestCase):
         self.assertFalse(result["historical_checkpoints_verified"])
 
     def test_independent_response_oracle_matches_campaign(self):
-        rng = random.Random(356)
+        rng = random.Random(356)  # nosec B311: deterministic test data
         n = self.game["hands"]
         for _ in range(12):
             policy = [Fraction(rng.randrange(9), 8) for _ in range(4 * n)]
@@ -55,7 +55,7 @@ class ReplayTests(unittest.TestCase):
                 total += Fraction(weight, 10) * (x * bet_root + (1 - x) * check_root)
             return total
 
-        rng = random.Random(3561)
+        rng = random.Random(3561)  # nosec B311: deterministic test data
         for _ in range(10):
             policy = [Fraction(rng.randrange(5), 4) for _ in range(8)]
             results = []
