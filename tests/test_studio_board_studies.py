@@ -219,6 +219,20 @@ class StudyTests(unittest.TestCase):
                         study.run_study(self.plan, self.bins, preview, dest, False, lambda: False, lambda _: None)
                 self.assertFalse((dest / ".studio-running").exists())
 
+    def test_failed_resume_launch_preserves_previous_report(self):
+        with patch.object(native, "preflight", return_value={"host_peak_bytes": 100, "estimate_hash": "x"}):
+            preview = study.preview(self.plan, self.bins, 1000)
+            dest = self.root / "run"
+            with patch.object(study, "start_worker", side_effect=FileNotFoundError("runner")):
+                with self.assertRaises(FileNotFoundError):
+                    study.run_study(self.plan, self.bins, preview, dest, False, lambda: False, lambda _: None)
+                report = {"jobs": [], "summary": {"complete_jobs": 1}}
+                native.write(dest / "batch-report.json", report)
+                with self.assertRaises(FileNotFoundError):
+                    study.run_study(self.plan, self.bins, preview, dest, True, lambda: False, lambda _: None)
+            self.assertEqual(native.read(dest / "batch-report.json"), report)
+            self.assertFalse((dest / ".studio-running").exists())
+
     def test_closing_window_cancels_active_study(self):
         # Drive the actual window callbacks without requiring a display.
         tk = MagicMock()

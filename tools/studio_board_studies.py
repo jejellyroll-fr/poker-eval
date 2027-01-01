@@ -173,9 +173,16 @@ def run_study(plan, binaries, data, root, resume, cancelled, update):
             batch._write_atomic(marker, {"schema": "pe-studio-study/v1",
                 "identity": data["identity"], "input_hashes": hashes})
         campaign = batch.load_campaign(campaign_path)
-        (root / "batch-report.json").unlink(missing_ok=True)
+        report_path = root / "batch-report.json"
+        previous_report = native.read(report_path) if report_path.exists() else None
+        report_path.unlink(missing_ok=True)
         command = [sys.executable, str(Path(__file__).resolve()), "_worker", str(campaign_path), str(root)]
-        process = start_worker(command)
+        try:
+            process = start_worker(command)
+        except BaseException:
+            if previous_report is not None:
+                batch._write_atomic(report_path, previous_report)
+            raise
         while process.poll() is None:
             if cancelled():
                 stop_tree(process)
