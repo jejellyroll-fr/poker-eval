@@ -147,3 +147,10 @@ excludes the interpreter and does not measure process RSS. On the two held-out
 boards, the HS15 portfolio took approximately 2.35 and 1.63 times the RM+
 median time. All runs reached the target. Short timings are host dependent.
 The time gate failed, so no native integration is justified by this ablation.
+
+The [isolated RSS report](discounted_rss_results.json) additionally measures
+each mode and board in a fresh process. Peak RSS includes the interpreter,
+fixture construction and certification. The 128 MiB RSS limit supplements
+the 256 KiB traced-allocation budget. The HS15 time gate still fails on both
+held-out boards. Reproduce with
+`python3 -m research.portfolio_cfr.discounted_benchmark`.

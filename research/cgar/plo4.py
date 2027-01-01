@@ -1,6 +1,7 @@
 """Bounded card-only CGAR on the existing weighted PLO4 river game."""
 import hashlib
 import json
+import math
 import random
 import time
 
@@ -122,9 +123,15 @@ def solve(game, mapping, rounds=200):
     return {k: a[1]/sum(a) if sum(a) else .5 for k,a in averages.items()}
 
 
-def witnesses(game, p):
+def witnesses(game, p, selection="all"):
     n = game["hands"]
-    result = [p[:], [.5]*(4*n)]
+    if selection not in ("all", "policy", "uniform", "best_response"):
+        raise ValueError("invalid witness selection")
+    if selection == "policy":
+        return [p[:]]
+    if selection == "uniform":
+        return [[.5]*(4*n)]
+    result = [p[:], [.5]*(4*n)] if selection == "all" else []
     br0 = p[:]
     q = values(game, br0)
     for i in range(n):
@@ -165,10 +172,14 @@ def advantage_distance(a, b):
     return abs((a[1] - a[0]) - (b[1] - b[0])) / 2
 
 
-def propose(game, mapping, policy, strategy, rng):
+def propose(game, mapping, policy, strategy, rng, witness_set="all", min_reach=1e-12):
     n = game["hands"]
     candidates = []
-    signature = [values(game, w) for w in witnesses(game, policy)] if strategy in ("witness", "advantage") else []
+    if witness_set not in ("all", "policy", "uniform", "best_response") or not math.isfinite(min_reach) or min_reach < 0:
+        raise ValueError("invalid witness settings")
+    signature = []
+    if strategy in ("witness", "advantage"):
+        signature = [values(game, w) for w in witnesses(game, policy, witness_set)]
     for seat in (0, 1):
         for bucket in sorted(set(mapping[seat])):
             members = [i for i, b in enumerate(mapping[seat]) if b == bucket]
@@ -184,7 +195,7 @@ def propose(game, mapping, policy, strategy, rng):
                             a, b = witness[block*n+i], witness[block*n+j]
                             if a[2] and b[2]:
                                 weight = 2*a[2]*b[2]/(a[2]+b[2])
-                                if weight >= 1e-12:
+                                if weight >= min_reach:
                                     distance = (advantage_distance(a, b) if strategy == "advantage"
                                                 else max(abs(a[0]-b[0]), abs(a[1]-b[1])))
                                     score = max(score, weight * distance)
@@ -204,7 +215,7 @@ def propose(game, mapping, policy, strategy, rng):
     return new
 
 
-def run(game, mode, rounds=200, seed=359, target=None):
+def run(game, mode, rounds=200, seed=359, target=None, witness_set="all", min_reach=1e-12):
     if mode not in ("fixed", "witness", "advantage", "random", "uniform"):
         raise ValueError("invalid mode")
     start = time.perf_counter()
@@ -231,7 +242,7 @@ def run(game, mode, rounds=200, seed=359, target=None):
         if target is not None and gap <= target:
             break
         if mode in ("witness", "advantage", "random"):
-            mapping = propose(game, mapping, original, mode, rng)
+            mapping = propose(game, mapping, original, mode, rng, witness_set, min_reach)
             if mapping is None:
                 break
     return {"fixture_sha256": identity(game), "mode": mode, "rounds_per_candidate": rounds,

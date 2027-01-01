@@ -118,3 +118,20 @@ and raw-value witnesses reached the same best gaps on these fixtures. Neither
 reached the target on both held-out boards, so the 20% gate remains unpassed.
 The timings are short and sensitive to host load. No warm-start or production
 integration is enabled.
+
+## Witness coverage and reach stress
+
+Run `python3 -m research.cgar.witness_stress` to reproduce the
+[recorded ablation](witness_stress_results.json). It compares the full witness
+set with the current policy, uniform policy and best responses individually,
+using three reach filters. Each candidate is certified on the original game
+by the independent rational BR. The first board is developmental and the
+other two are held out for this diagnostic. The experiment keeps the
+existing two-split budget and 200 CFR rounds per candidate.
+
+The reach filters did not change the best gaps on these fixtures. On QJ,
+the uniform witness produced a lower best gap than the full set, while the
+policy-only witness produced a higher gap. Neither reached the target there.
+The result shows sensitivity to witness coverage and supplies no evidence
+that a larger witness set improves every refinement. Low-reach behavior
+outside these bounded fixtures remains unverified.

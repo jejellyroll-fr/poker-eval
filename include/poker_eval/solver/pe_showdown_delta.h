@@ -88,6 +88,18 @@ pe_solver_status_t pe_showdown_delta_snapshot(
     size_t mass_capacity,
     pe_showdown_delta_metrics_t *out_metrics);
 
+/* Bounds on gross share divided by compatible mass for each hero. When
+ * positive mass cannot be established from the error budget, return [0, pot]
+ * and set out_defined to 0 for that row. A zero mass has no conditional value.
+ * All output arrays must be disjoint and have at least hero_count elements.
+ * These are terminal EV intervals, not a game-level exploitability certificate.
+ */
+pe_solver_status_t pe_showdown_delta_conditional_bounds(
+    const pe_showdown_delta_t *state,
+    double *out_lower, size_t lower_capacity,
+    double *out_upper, size_t upper_capacity,
+    uint8_t *out_defined, size_t defined_capacity);
+
 void pe_showdown_delta_destroy(pe_showdown_delta_t *state);
 
 #ifdef __cplusplus

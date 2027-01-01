@@ -32,8 +32,42 @@ static int draw(draw_ctx_t *ctx, unsigned depth, uint64_t used)
     return 0;
 }
 
-int pe_mb_joint_enumerate(const pe_mb_joint_config_t *c, uint64_t max_deals,
-                          pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+static uint64_t random_word(uint64_t *state)
+{
+    uint64_t z=(*state+=UINT64_C(0x9e3779b97f4a7c15));
+    z=(z^(z>>30))*UINT64_C(0xbf58476d1ce4e5b9);
+    z=(z^(z>>27))*UINT64_C(0x94d049bb133111eb);
+    return z^(z>>31);
+}
+
+static unsigned random_below(uint64_t *state, unsigned n)
+{
+    uint64_t bound=n, threshold=(UINT64_C(0)-bound)%bound, word;
+    do { word=random_word(state); } while (word<threshold);
+    return (unsigned)(word%bound);
+}
+
+static int sample(draw_ctx_t *ctx, uint64_t count, uint64_t seed)
+{
+    for (uint64_t i=0;i<count;++i) {
+        uint8_t remaining[PE_MB_JOINT_CARDS];
+        for (unsigned j=0;j<ctx->remaining_count;++j) remaining[j]=ctx->remaining[j];
+        for (unsigned d=0;d<ctx->slots;++d) {
+            unsigned pick=d+random_below(&seed,ctx->remaining_count-d);
+            uint8_t card=remaining[pick];
+            remaining[pick]=remaining[d];
+            remaining[d]=card;
+            ctx->boards.cards[ctx->board[d]][ctx->slot[d]]=card;
+        }
+        if (ctx->visit(&ctx->boards,ctx->user)) return PE_MB_JOINT_CANCELLED;
+    }
+    return PE_MB_JOINT_OK;
+}
+
+static int enumerate(const pe_mb_joint_config_t *c, const uint8_t *schedule,
+                     size_t schedule_count, int scheduled, uint64_t max_deals,
+                     pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count,
+                     uint64_t samples, uint64_t seed)
 {
     uint64_t deck = 0, used = 0, count = 1;
     draw_ctx_t ctx = {0};
@@ -63,20 +97,62 @@ int pe_mb_joint_enumerate(const pe_mb_joint_config_t *c, uint64_t max_deals,
             ctx.slot[ctx.slots++] = (uint8_t)(prefix + s);
         }
     }
+    if (scheduled) {
+        uint8_t next[PE_MB_JOINT_BOARDS];
+        if (schedule_count != ctx.slots || (schedule_count && !schedule))
+            return PE_MB_JOINT_INVALID;
+        for (size_t i = 0; i < sizeof(next); ++i) next[i] = c->prefix_count[i];
+        for (size_t i = 0; i < schedule_count; ++i) {
+            unsigned board = schedule[i];
+            if (board >= c->board_count || next[board] >= ctx.boards.count[board])
+                return PE_MB_JOINT_INVALID;
+            ctx.board[i] = (uint8_t)board;
+            ctx.slot[i] = next[board]++;
+        }
+    }
     if (used & ~deck) return PE_MB_JOINT_INVALID;
     for (unsigned i = 0; i < c->deck_count; ++i)
         if (!(used & (UINT64_C(1) << c->deck[i]))) ctx.remaining[ctx.remaining_count++] = c->deck[i];
     if (ctx.slots > ctx.remaining_count) return PE_MB_JOINT_INVALID;
+    ctx.visit = visit; ctx.user = user;
+    if (samples) {
+        if (visit) {
+            int status=sample(&ctx,samples,seed);
+            if (status) return status;
+        }
+        *out_count=samples;
+        return PE_MB_JOINT_OK;
+    }
     for (unsigned i = 0; i < ctx.slots; ++i) {
         unsigned choices = ctx.remaining_count - i;
         if (count > max_deals / choices) return PE_MB_JOINT_BUDGET;
         count *= choices;
     }
-    ctx.visit = visit; ctx.user = user;
     if (visit) {
         int status = draw(&ctx, 0, 0);
         if (status) return status;
     }
     *out_count = count;
     return PE_MB_JOINT_OK;
+}
+
+int pe_mb_joint_enumerate(const pe_mb_joint_config_t *config, uint64_t max_deals,
+                          pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+{
+    return enumerate(config, NULL, 0, 0, max_deals, visit, user, out_count, 0, 0);
+}
+
+int pe_mb_joint_enumerate_scheduled(const pe_mb_joint_config_t *config,
+    const uint8_t *schedule, size_t schedule_count, uint64_t max_deals,
+    pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+{
+    return enumerate(config, schedule, schedule_count, 1, max_deals, visit, user, out_count, 0, 0);
+}
+
+int pe_mb_joint_sample_scheduled(const pe_mb_joint_config_t *config,
+    const uint8_t *schedule, size_t schedule_count, uint64_t sample_count, uint64_t seed,
+    pe_mb_joint_visit_fn visit, void *user, uint64_t *out_count)
+{
+    if (!sample_count || sample_count>PE_MB_JOINT_MAX_DEALS) return PE_MB_JOINT_INVALID;
+    return enumerate(config,schedule,schedule_count,1,1,visit,user,out_count,sample_count,seed);
 }
