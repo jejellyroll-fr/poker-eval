@@ -1,0 +1,119 @@
+{
+  "fixture_id": "weighted_plo4_heldout_board_v1",
+  "game": {
+    "variant": "pot-limit omaha high",
+    "players": 2,
+    "dynamics": "sequential",
+    "utility": "zero_sum",
+    "source": "Repository synthetic held-out PLO4 fixture; independent exact-two/exact-three evaluation"
+  },
+  "parameters": {
+    "numHoleCards": 4,
+    "deck": "standard_52_card"
+  },
+  "scenarios": [
+    {
+      "street": "turn",
+      "board_cards": [
+        "Ac",
+        "8d",
+        "9h",
+        "Ts"
+      ],
+      "weighted_ranges": [
+        [
+          {
+            "cards": [
+              "As",
+              "Kd",
+              "Qc",
+              "Jh"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "5s",
+              "6d",
+              "7h",
+              "Tc"
+            ],
+            "weight": 0.25
+          }
+        ],
+        [
+          {
+            "cards": [
+              "Ad",
+              "Ks",
+              "Qd",
+              "Jc"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "As",
+              "5d",
+              "6h",
+              "7s"
+            ],
+            "weight": 2.0
+          }
+        ]
+      ]
+    },
+    {
+      "street": "river",
+      "board_cards": [
+        "Ac",
+        "8d",
+        "9h",
+        "Ts",
+        "Jd"
+      ],
+      "weighted_ranges": [
+        [
+          {
+            "cards": [
+              "As",
+              "Kd",
+              "Qc",
+              "Jh"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "5s",
+              "6d",
+              "7h",
+              "Tc"
+            ],
+            "weight": 0.25
+          }
+        ],
+        [
+          {
+            "cards": [
+              "Ad",
+              "Ks",
+              "Qd",
+              "Jc"
+            ],
+            "weight": 1.0
+          },
+          {
+            "cards": [
+              "As",
+              "5d",
+              "6h",
+              "7s"
+            ],
+            "weight": 2.0
+          }
+        ]
+      ]
+    }
+  ]
+}
