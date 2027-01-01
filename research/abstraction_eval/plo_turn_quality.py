@@ -172,7 +172,7 @@ def evaluate(rows, policy, mode="identity", responder=None, *, abstract_response
     return sum(w * v for w, v in zip(weights, values))
 
 
-def train(rows, mode, checkpoints=(10, 100, 500), *, timing=False):
+def train(rows, mode, checkpoints=(10, 100, 500), *, timing=False, policy_observer=None):
     if mode not in MODES or not checkpoints or any(
             n < 1 or (i and n <= checkpoints[i-1]) for i, n in enumerate(checkpoints)):
         raise ValueError("invalid mode or checkpoints")
@@ -217,6 +217,8 @@ def train(rows, mode, checkpoints=(10, 100, 500), *, timing=False):
             elapsed = time.perf_counter() - started
             verify_start = time.perf_counter()
             policy = {k: v[1] / sum(v) if sum(v) else .5 for k, v in averages.items()}
+            if policy_observer is not None:
+                policy_observer(iteration, dict(policy))
             value = evaluate(rows, policy, mode)
             br0 = evaluate(rows, policy, mode, responder=0)
             br1 = evaluate(rows, policy, mode, responder=1)
