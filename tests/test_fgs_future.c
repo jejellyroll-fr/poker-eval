@@ -160,6 +160,7 @@ static int check_mystery_policy(void)
     CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,0,0,3,&exact));
     CHECK(NEAR(exact.result.bounty_ev[0],7.5) && NEAR(exact.result.bounty_ev[1],0));
     CHECK(NEAR(exact.reward_variance[0],75) && NEAR(exact.reward_variance[1],0));
+    CHECK(NEAR(exact.path_variance[0],675) && NEAR(exact.total_variance[0],750));
     CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&mc));
     CHECK(!pe_future_evaluate_mystery_moments_policy(&c,stack_policy,NULL,rows,2,50000,123,100000,&repeat));
     CHECK(!memcmp(&mc,&repeat,sizeof(mc)));
@@ -167,6 +168,8 @@ static int check_mystery_policy(void)
     CHECK(fabs(mc.path_variance[0]-exact.path_variance[0])<40);
     CHECK(fabs(mc.reward_variance[0]-exact.reward_variance[0])<2);
     CHECK(fabs(mc.total_variance[0]-exact.total_variance[0])<40);
+    CHECK(NEAR(mc.total_variance[0],mc.path_variance[0]+mc.reward_variance[0]));
+    CHECK(NEAR(mc.total_standard_error[0],sqrt(mc.total_variance[0]/50000)));
     saved=exact;
     CHECK(pe_future_evaluate_mystery_moments_policy(&c,invalid_policy,NULL,rows,2,0,0,3,&exact)!=0);
     CHECK(!memcmp(&saved,&exact,sizeof(saved)));
