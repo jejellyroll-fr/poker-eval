@@ -58,6 +58,14 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
                        const pe_execution_plan_t *plan,
                        pe_river_preflight_report_t *out);
 
+/* Account for the PLO4 lane A vector traversal, optional blocker cache and
+   optional frozen profile. The tree must have been built by the river tree
+   builder. This shares the lane's allocation model with dry-run callers. */
+int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
+    const uint32_t combos[2], const pe_execution_plan_t *plan,
+    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile,
+    pe_river_preflight_report_t *out);
+
 #ifdef __cplusplus
 }
 #endif

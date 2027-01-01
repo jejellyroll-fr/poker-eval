@@ -104,7 +104,9 @@ Studio offers a bounded river fixture preview in Solver Setup. Select Hold'em
 or PLO4, enter the combo count per seat, host budget in bytes and comma-separated
 bet and raise fractions, then select **Preview river fixture**. The report uses
 the selected precision and the fixture's pot of 20, stacks of 80 and blind
-of 2. Additional allocations default to zero. A zero budget is unlimited.
+of 2. The PLO4 preview uses the same vector-lane scratch and cached-blocker
+accounting as `pe-plo4-lane-a`, without a frozen profile. NLHE additional
+allocations default to zero. A zero budget is unlimited.
 The detailed report appears in the status view. Preview never starts a solve.
 
 Studio currently launches the general sampled preflop solver. Its imported

@@ -1191,66 +1191,16 @@ static int lane_preflight(const pe_plo4_river_tree_t *tree,
                           pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen,
                           pe_river_preflight_report_t *report)
 {
-    pe_river_preflight_config_t cfg = {0};
     pe_execution_plan_t plan;
-    size_t width = ranges[0].count > ranges[1].count
-                       ? ranges[0].count : ranges[1].count;
-    if (!tree || !width || width > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
+    uint32_t combos[2];
+    if (!tree || ranges[0].count > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
+        ranges[1].count > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
         pe_plan_resolve(solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR)
         return -1;
-    cfg.model = PE_RIVER_PLO4;
-    cfg.betting = tree->config;
-    cfg.combos[0] = (uint32_t)ranges[0].count;
-    cfg.combos[1] = (uint32_t)ranges[1].count;
-    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
-    cfg.host_budget_bytes = budget;
-    /* The vector batch retains every visited decision's action/combo spans.
-       Tree and range limits bound these products well below UINT64_MAX. */
-    {
-        uint64_t actions = 0u, values, value_capacity = 64u;
-        uint64_t groups = 16u, index_capacity = 32u;
-        uint64_t depth = PE_PLO4_RIVER_TREE_MAX_DEPTH + 1u;
-        uint64_t frame;
-        size_t i;
-        for (i = 0u; i < tree->node_count; ++i)
-            if (!tree->nodes[i].terminal)
-                actions += tree->nodes[i].action_count;
-        values = actions * (uint64_t)width;
-        while (value_capacity < values) value_capacity *= 2u;
-        while (groups < tree->decision_count) groups *= 2u;
-        while (index_capacity < 2u * tree->decision_count) index_capacity *= 2u;
-        cfg.thread_scratch_bytes =
-            2u * value_capacity * sizeof(double) +
-            groups * sizeof(pe_update_group_t) +
-            index_capacity * sizeof(uint32_t);
-        /* Bound live vector frames and allow for arena block growth and
-           per-node strategy/child allocations. The baseline is also kept. */
-        frame = ((uint64_t)tree->max_action_count * 2u + 1u) *
-                    (uint64_t)width * sizeof(double) +
-                ((uint64_t)tree->max_action_count * 2u + 3u) *
-                    2u * (uint64_t)width * sizeof(double) +
-                (uint64_t)tree->max_action_count * 2u * sizeof(pe_value_vec_t);
-        cfg.thread_scratch_bytes += depth * (4u * frame + 65536u);
-        if (frozen)
-            cfg.locked_bytes = (uint64_t)tree->decision_count *
-                                   sizeof(pe_plo4_tree_profile_row_t) +
-                               values * sizeof(double) +
-                               sizeof(pe_plo4_tree_profile_t);
-    }
-    /* River masks, strengths, priors, shares and compatible mass. */
-    cfg.terminal_bytes = (uint64_t)width *
-        (2u * (sizeof(mask_t) + sizeof(int64_t) + sizeof(double)) +
-         2u * sizeof(double));
-    if (mass_mode == PE_PLO4_BLOCKER_MASS_CACHED &&
-        width >= PE_SHOWDOWN_PLO4_MIN_OPPONENTS)
-    {
-        uint64_t index_bytes;
-        if (pe_plo4_mass_index_estimate(width, &index_bytes) != 0 ||
-            UINT64_MAX - cfg.terminal_bytes < index_bytes)
-            return -1;
-        cfg.terminal_bytes += index_bytes;
-    }
-    return pe_river_preflight(&cfg, &plan, report);
+    combos[0] = (uint32_t)ranges[0].count;
+    combos[1] = (uint32_t)ranges[1].count;
+    return pe_plo4_lane_river_preflight(tree, combos, &plan, budget,
+        mass_mode == PE_PLO4_BLOCKER_MASS_CACHED, frozen, report);
 }
 
 static void lane_preflight_print(const pe_river_preflight_report_t *r)
