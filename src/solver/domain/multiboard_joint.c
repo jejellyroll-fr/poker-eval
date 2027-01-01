@@ -101,7 +101,7 @@ static int enumerate(const pe_mb_joint_config_t *c, const uint8_t *schedule,
         uint8_t next[PE_MB_JOINT_BOARDS];
         if (schedule_count != ctx.slots || (schedule_count && !schedule))
             return PE_MB_JOINT_INVALID;
-        memcpy(next, c->prefix_count, sizeof(next));
+        for (size_t i = 0; i < sizeof(next); ++i) next[i] = c->prefix_count[i];
         for (size_t i = 0; i < schedule_count; ++i) {
             unsigned board = schedule[i];
             if (board >= c->board_count || next[board] >= ctx.boards.count[board])
