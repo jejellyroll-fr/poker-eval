@@ -44,6 +44,47 @@ static mask_t hand4(int r0, int s0, int r1, int s1,
     return mask_set(result, MODERN_MAKE_CARD(r3, s3));
 }
 
+static int test_checked_model_load(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig cfg = eval_config_holdem(), other_cfg = eval_config_holdem();
+    EvalContext *ctx = eval_context_create(&cfg), *other = NULL;
+    pe_abstraction_model_t *model = NULL, *loaded = NULL;
+    pe_abstraction_model_info_t info;
+    pe_abstraction_policy_plan_t plan = {PE_ABSTRACTION_PLAN_VERSION,
+        PE_ABSTRACTION_CARDS_IDENTITY, PE_ABSTRACTION_BOARD_EXACT,
+        PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE};
+    pe_abstraction_policy_plan_t wrong = plan;
+    mask_t board = card(8, 0) | card(9, 1) | card(10, 2);
+    mask_t hands[] = {hand(0, 0, 1, 1), hand(2, 0, 3, 1)};
+    char path[512] = {0};
+    uint64_t bad_fingerprint;
+    int status = 1;
+    other_cfg.deck_type = EVAL_DECK_SHORT;
+    other = eval_context_create(&other_cfg);
+    if (!ops || !ctx || !other || test_tmp_path(path, sizeof(path), "poker_checked_abs.pe_abs")) goto done;
+    if (pe_abstraction_train_plan(&model,ctx,board,hands,2,NULL,&plan) ||
+        pe_abstraction_model_info(model,&info) || ops->save(model,path)) goto done;
+    bad_fingerprint = info.fingerprint_fnv1a64 ^ UINT64_C(1);
+    wrong.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+    if (pe_abstraction_model_matches(model,ctx,board,2,&plan,&info.fingerprint_fnv1a64) ||
+        !pe_abstraction_model_matches(model,ctx,board,4,&plan,NULL) ||
+        !pe_abstraction_model_matches(model,other,board,2,&plan,NULL) ||
+        !pe_abstraction_model_matches(model,ctx,board | card(11, 0),2,&plan,NULL) ||
+        !pe_abstraction_model_matches(model,ctx,board,2,&wrong,NULL) ||
+        !pe_abstraction_load_checked(&loaded,path,ctx,board,2,&plan,&bad_fingerprint) || loaded ||
+        !pe_abstraction_load_checked(&loaded,path,ctx,board,2,&wrong,NULL) || loaded) goto done;
+    if (pe_abstraction_load_checked(&loaded,path,ctx,board,2,&plan,&info.fingerprint_fnv1a64) ||
+        pe_abstraction_model_matches(loaded,ctx,board,2,&plan,&info.fingerprint_fnv1a64)) goto done;
+    status = 0;
+done:
+    if (ops) { ops->destroy(loaded); ops->destroy(model); }
+    eval_context_destroy(other);
+    eval_context_destroy(ctx);
+    if (*path) remove(path);
+    return status;
+}
+
 static int test_street_plans(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -743,6 +784,11 @@ int main(void)
         test_tmp_path(path_buffer, sizeof(path_buffer),
                       "poker_eval_abs01.pe_sbk") != 0)
         return 1;
+    if (test_checked_model_load() != 0) {
+        fprintf(stderr, "checked abstraction model load failed\n");
+        eval_context_destroy(ctx);
+        return 1;
+    }
     if (test_plo4_cert_rejects_omaha8() != 0) {
         fprintf(stderr, "PLO4 certification accepted an Omaha8 model\n");
         eval_context_destroy(ctx);
