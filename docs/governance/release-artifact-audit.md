@@ -26,6 +26,12 @@ payload but no license or copyright documentation. Debian package contents
 are read from the `data.tar` member in its ar container; SPDX generation does
 not invoke an external package utility.
 
+The release workflow checks each new archive's required notices against the
+files at the release tag. CRLF and LF line endings are treated as equivalent.
+Missing, duplicate, empty, or substituted notices fail validation before
+publication. This check does not establish file-level rights or resolve
+historical release contents.
+
 ## Historical artifact SBOMs
 
 Conservative SPDX 2.3 inventories were generated for all 109 ZIP, tar, wheel,
