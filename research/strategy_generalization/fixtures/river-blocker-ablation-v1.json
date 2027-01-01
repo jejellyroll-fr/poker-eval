@@ -1,0 +1,493 @@
+{
+  "schema": "pe-strategy-generalization-river-blocker-ablation-campaign/v1",
+  "campaign_id": "plo4-river-blocker-ablation-synthetic-v1",
+  "variant": "plo4",
+  "near_indifference_gap": "1/2",
+  "non_inferiority_margin_ev": "1/2",
+  "absolute_loss_ceiling_ev": "3",
+  "minimum_coverage": "4/5",
+  "baseline": "uniform_legal_action",
+  "tuning": {
+    "safety_margin_grid": [
+      "0",
+      "1/10",
+      "1/2"
+    ],
+    "max_tuning_states": 3,
+    "max_feature_dimensions": 12
+  },
+  "contexts": [
+    {
+      "context_id": "dev-board-range-v1",
+      "context_split": "development",
+      "board_family": "board-dev-v1",
+      "range_family": "range-dev-v1",
+      "source_campaign": {
+        "schema": "pe-population-plo4-blocker-sensitivity-campaign/v1",
+        "campaign_id": "plo4-river-blocker-ablation-dev-v1",
+        "variant": "plo4",
+        "hand_card_count": 4,
+        "board": "2c7d9hKs3d",
+        "dead": "4c",
+        "hero_range": [
+          {
+            "combo_id": "H1-AsQsJsTs",
+            "cards": "AsQsJsTs",
+            "weight": 1
+          },
+          {
+            "combo_id": "H2-AcKcQcJc",
+            "cards": "AcKcQcJc",
+            "weight": 1
+          },
+          {
+            "combo_id": "H3-8s8c8h8d",
+            "cards": "8s8c8h8d",
+            "weight": 1
+          }
+        ],
+        "opponent_range": [
+          {
+            "combo_id": "O1-AhKhQhJh",
+            "cards": "AhKhQhJh",
+            "weight": 1
+          },
+          {
+            "combo_id": "O2-AdKdQdJd",
+            "cards": "AdKdQdJd",
+            "weight": 1
+          },
+          {
+            "combo_id": "O3-AsQsTs9s",
+            "cards": "AsQsTs9s",
+            "weight": 2
+          },
+          {
+            "combo_id": "O4-QcJcTc9c",
+            "cards": "QcJcTc9c",
+            "weight": 1
+          },
+          {
+            "combo_id": "O5-8d8h7h7s",
+            "cards": "8d8h7h7s",
+            "weight": 1
+          },
+          {
+            "combo_id": "O6-6c6d6h6s",
+            "cards": "6c6d6h6s",
+            "weight": 0
+          }
+        ],
+        "actions": [
+          "check",
+          "bet:10chips",
+          "bet:20chips"
+        ],
+        "response_actions": [
+          "fold",
+          "call",
+          "raise"
+        ],
+        "pot": 20,
+        "stack": 100,
+        "rake": 1,
+        "hero_reach": 1,
+        "tie_tolerance": "1/1000000000",
+        "aggregate_tolerance": "1/1000000000",
+        "models": [
+          {
+            "model_id": "nominal-balanced",
+            "model_split": "nominal",
+            "policies": {
+              "O1-AhKhQhJh": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O2-AdKdQdJd": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O3-AsQsTs9s": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O4-QcJcTc9c": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              },
+              "O5-8d8h7h7s": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              }
+            }
+          },
+          {
+            "model_id": "compatible-call-heavy",
+            "model_split": "compatible",
+            "policies": {
+              "O1-AhKhQhJh": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O2-AdKdQdJd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-AsQsTs9s": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O4-QcJcTc9c": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O5-8d8h7h7s": {
+                "fold": "0",
+                "call": "0",
+                "raise": "1"
+              }
+            }
+          },
+          {
+            "model_id": "compatible-raised",
+            "model_split": "compatible",
+            "policies": {
+              "O1-AhKhQhJh": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O2-AdKdQdJd": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              },
+              "O3-AsQsTs9s": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O4-QcJcTc9c": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O5-8d8h7h7s": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              }
+            }
+          },
+          {
+            "model_id": "heldout-no-raise",
+            "model_split": "held_out",
+            "policies": {
+              "O1-AhKhQhJh": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O2-AdKdQdJd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-AsQsTs9s": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O4-QcJcTc9c": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O5-8d8h7h7s": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              }
+            }
+          },
+          {
+            "model_id": "misspecified-call-all",
+            "model_split": "misspecified",
+            "policies": {
+              "O1-AhKhQhJh": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O2-AdKdQdJd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-AsQsTs9s": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O4-QcJcTc9c": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O5-8d8h7h7s": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "context_id": "heldout-board-range-v1",
+      "context_split": "held_out",
+      "board_family": "board-heldout-v1",
+      "range_family": "range-heldout-v1",
+      "source_campaign": {
+        "schema": "pe-population-plo4-blocker-sensitivity-campaign/v1",
+        "campaign_id": "plo4-river-blocker-ablation-heldout-v1",
+        "variant": "plo4",
+        "hand_card_count": 4,
+        "board": "5cTdQh3s6d",
+        "dead": "7c",
+        "hero_range": [
+          {
+            "combo_id": "H1-4s2sAsKs",
+            "cards": "4s2sAsKs",
+            "weight": 1
+          },
+          {
+            "combo_id": "H2-4c3c2cAc",
+            "cards": "4c3c2cAc",
+            "weight": 1
+          },
+          {
+            "combo_id": "H3-JsJcJhJd",
+            "cards": "JsJcJhJd",
+            "weight": 1
+          }
+        ],
+        "opponent_range": [
+          {
+            "combo_id": "O1-4h3h2hAh",
+            "cards": "4h3h2hAh",
+            "weight": 1
+          },
+          {
+            "combo_id": "O2-4d3d2dAd",
+            "cards": "4d3d2dAd",
+            "weight": 1
+          },
+          {
+            "combo_id": "O3-4s2sKsQs",
+            "cards": "4s2sKsQs",
+            "weight": 2
+          },
+          {
+            "combo_id": "O4-2cAcKcQc",
+            "cards": "2cAcKcQc",
+            "weight": 1
+          },
+          {
+            "combo_id": "O5-JdJhThTs",
+            "cards": "JdJhThTs",
+            "weight": 1
+          },
+          {
+            "combo_id": "O6-9c9d9h9s",
+            "cards": "9c9d9h9s",
+            "weight": 0
+          }
+        ],
+        "actions": [
+          "check",
+          "bet:10chips",
+          "bet:20chips"
+        ],
+        "response_actions": [
+          "fold",
+          "call",
+          "raise"
+        ],
+        "pot": 20,
+        "stack": 100,
+        "rake": 1,
+        "hero_reach": 1,
+        "tie_tolerance": "1/1000000000",
+        "aggregate_tolerance": "1/1000000000",
+        "models": [
+          {
+            "model_id": "nominal-balanced",
+            "model_split": "nominal",
+            "policies": {
+              "O1-4h3h2hAh": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O2-4d3d2dAd": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O3-4s2sKsQs": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O4-2cAcKcQc": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              },
+              "O5-JdJhThTs": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              }
+            }
+          },
+          {
+            "model_id": "compatible-call-heavy",
+            "model_split": "compatible",
+            "policies": {
+              "O1-4h3h2hAh": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O2-4d3d2dAd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-4s2sKsQs": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O4-2cAcKcQc": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O5-JdJhThTs": {
+                "fold": "0",
+                "call": "0",
+                "raise": "1"
+              }
+            }
+          },
+          {
+            "model_id": "compatible-raised",
+            "model_split": "compatible",
+            "policies": {
+              "O1-4h3h2hAh": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O2-4d3d2dAd": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              },
+              "O3-4s2sKsQs": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O4-2cAcKcQc": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O5-JdJhThTs": {
+                "fold": "0",
+                "call": "1/2",
+                "raise": "1/2"
+              }
+            }
+          },
+          {
+            "model_id": "heldout-no-raise",
+            "model_split": "held_out",
+            "policies": {
+              "O1-4h3h2hAh": {
+                "fold": "1",
+                "call": "0",
+                "raise": "0"
+              },
+              "O2-4d3d2dAd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-4s2sKsQs": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O4-2cAcKcQc": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              },
+              "O5-JdJhThTs": {
+                "fold": "1/2",
+                "call": "1/2",
+                "raise": "0"
+              }
+            }
+          },
+          {
+            "model_id": "misspecified-call-all",
+            "model_split": "misspecified",
+            "policies": {
+              "O1-4h3h2hAh": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O2-4d3d2dAd": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O3-4s2sKsQs": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O4-2cAcKcQc": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              },
+              "O5-JdJhThTs": {
+                "fold": "0",
+                "call": "1",
+                "raise": "0"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

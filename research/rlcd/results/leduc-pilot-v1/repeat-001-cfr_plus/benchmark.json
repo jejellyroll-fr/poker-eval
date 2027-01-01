@@ -1,0 +1,53 @@
+{
+  "conditions": {
+    "environment_sha256": "0ca582262f4e56c6adf1737e42e1946502103ae90efaefd41090f49c1b67eaf7",
+    "hardware": {
+      "cpu": "Apple M5",
+      "gpu": null,
+      "memory_bytes": null,
+      "os": "macOS-27.0.1-arm64-arm-64bit"
+    },
+    "precision": "f64",
+    "seed": 20261131,
+    "temperature": "cold",
+    "threads": 1
+  },
+  "game_sha256": "cee6216b744e2063aa0032e06620c74742f316c8634b0b4004774437769eca83",
+  "quality": {
+    "direction": "lower_is_better",
+    "estimate": 1.1951131391231191,
+    "method": "independent best response",
+    "metric": "exploitability",
+    "target": 0.05
+  },
+  "resources": {
+    "disk_bytes": 47627,
+    "peak_memory_bytes": 75399168,
+    "solve_seconds": 1.136656790971756,
+    "solver_process_seconds": 1.8486057499831077,
+    "verification_seconds": 0.4483249170007184,
+    "wall_seconds": 2.296930666983826
+  },
+  "run_id": "cars-leduc-1-cfr_plus",
+  "schema": "pe-benchmark-run/v1",
+  "solver": {
+    "algorithm": "cfr_plus",
+    "commit": "ea1c38b454b0ecd58e4468190163eeab60a0584f",
+    "name": "cfr_plus",
+    "parameters": {
+      "traversal_seconds": 1.0
+    },
+    "version": "cars-fixture-v1"
+  },
+  "stop_cause": "traversal_time_horizon",
+  "strategy_artifact_sha256": "f3b74c894c3e86b4eaf0f3c3886958a534ba03e19c0215f0805b2df91fb8d0da",
+  "track": "A",
+  "verification": {
+    "limitations": [
+      "bounded fixture only"
+    ],
+    "report_sha256": "ccc06fedfbe49a85d22111ad019bd3cd4aafbba79b32970a495d0b58cd7a76de",
+    "status": "verified",
+    "verifier": "OpenSpiel BR"
+  }
+}

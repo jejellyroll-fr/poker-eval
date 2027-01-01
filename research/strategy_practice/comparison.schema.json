@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-practice-equal-budget-plans-v1.json",
+  "title": "Equal-budget offline practice schedule plans",
+  "type": "object",
+  "required": ["schema", "comparison_sha256", "seed", "session_budget", "study_time_budget_seconds", "plans", "equal_item_budget", "equal_time_budget", "time_budget_enforcement", "assessment_outcomes", "human_learning_effectiveness"],
+  "properties": {
+    "schema": {"const": "pe-strategy-practice-equal-budget-plans/v1"},
+    "comparison_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "seed": {"type": "integer", "minimum": 0},
+    "session_budget": {"type": "integer", "minimum": 1},
+    "study_time_budget_seconds": {"type": "integer", "minimum": 1},
+    "plans": {
+      "type": "object",
+      "required": ["adaptive", "fixed_curriculum", "uniform_random", "ev_only"],
+      "properties": {
+        "adaptive": {"$ref": "#/$defs/planReference"},
+        "fixed_curriculum": {"$ref": "#/$defs/planReference"},
+        "uniform_random": {"$ref": "#/$defs/planReference"},
+        "ev_only": {"$ref": "#/$defs/planReference"}
+      },
+      "additionalProperties": false
+    },
+    "equal_item_budget": {"const": true},
+    "equal_time_budget": {"const": true},
+    "time_budget_enforcement": {"const": "caller_declared"},
+    "assessment_outcomes": {"const": "not_run"},
+    "human_learning_effectiveness": {"type": "object", "required": ["status", "claim"], "properties": {"status": {"const": "not_evaluated"}, "claim": {"const": "none"}}}
+  },
+  "$defs": {
+    "planReference": {
+      "type": "object",
+      "required": ["path", "plan_sha256", "selected_exercise_ids", "coverage"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "plan_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "selected_exercise_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "coverage": {"type": "object"}
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -166,6 +166,8 @@ static int is_hilo(enum_game_t game) {
         case game_pineapple8:
         case game_archie:
         case game_badugi_hilo:
+        case game_badacey:
+        case game_badeucy:
             return 1;
         case game_holdem:
         case game_omaha:
@@ -182,6 +184,7 @@ static int is_hilo(enum_game_t game) {
         case game_lowball:
         case game_lowball27:
         case game_sdholdem:
+        case game_sdholdem_straight_first:
         case game_doubleflop_holdem:
         case game_drawmaha:
         case game_pineapple:
@@ -189,8 +192,6 @@ static int is_hilo(enum_game_t game) {
         case game_pineapple_lazy:
         case game_27_triple_draw:
         case game_a5_triple_draw:
-        case game_badacey:
-        case game_badeucy:
         case game_badugi:
         case game_fusion:
         case game_courchevel:

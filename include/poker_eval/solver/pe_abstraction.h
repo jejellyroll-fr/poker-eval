@@ -60,6 +60,43 @@ typedef struct
 const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
     pe_abstraction_policy_id_t id);
 
+/** Explicit dimensions supported by the existing abstraction port. */
+typedef enum
+{
+    PE_ABSTRACTION_CARDS_IDENTITY = 0,
+    PE_ABSTRACTION_CARDS_SUIT_ORBITS = 1,
+    PE_ABSTRACTION_CARDS_EHS_EHS2 = 2
+} pe_abstraction_card_policy_t;
+
+typedef enum
+{
+    PE_ABSTRACTION_BOARD_EXACT = 0,
+    PE_ABSTRACTION_BOARD_TEXTURE = 1
+} pe_abstraction_board_policy_t;
+
+typedef enum
+{
+    PE_ABSTRACTION_ACTION_EXACT = 0
+} pe_abstraction_action_policy_t;
+
+#define PE_ABSTRACTION_PLAN_VERSION 1u
+
+typedef struct
+{
+    uint32_t version;
+    pe_abstraction_card_policy_t cards;
+    pe_abstraction_board_policy_t board;
+    pe_abstraction_action_policy_t actions;
+    pe_texture_filter_level_t texture_filter;
+} pe_abstraction_policy_plan_t;
+
+/**
+ * Resolve a plan to an existing policy ID. Unsupported combinations fail
+ * without changing the output. Exact actions preserve the caller's game tree.
+ */
+int pe_abstraction_resolve_plan(const pe_abstraction_policy_plan_t *plan,
+                                pe_abstraction_policy_id_t *out_id);
+
 typedef struct
 {
     pe_strength_cluster_opts_t strength;
@@ -107,6 +144,45 @@ int pe_abstraction_train_with_policy(pe_abstraction_model_t **out,
                                      size_t hand_count,
                                      const pe_abstraction_config_t *config,
                                      pe_abstraction_policy_id_t policy_id);
+
+/** Train through the existing port using a validated plan and strength options. */
+int pe_abstraction_train_plan(pe_abstraction_model_t **out,
+                              const EvalContext *ctx, mask_t board,
+                              const mask_t *hands, size_t hand_count,
+                              const pe_strength_cluster_opts_t *strength,
+                              const pe_abstraction_policy_plan_t *plan);
+
+/** Inputs for one street, using the existing plan and training port. */
+typedef struct
+{
+    mask_t board;
+    const mask_t *hands;
+    size_t hand_count;
+    pe_strength_cluster_opts_t strength;
+    pe_abstraction_policy_plan_t plan;
+} pe_abstraction_street_spec_t;
+
+/**
+ * Train independently configured models for selected postflop streets.
+ * Array indices 0, 1, 2 denote flop, turn, river. selected_streets is a
+ * nonempty combination of PE_ABSTRACTION_STREET_* bits. Selected boards must
+ * form a nested sequence with the corresponding card counts. Selected
+ * ranges must use the same hole-card count. Unselected specs are ignored.
+ *
+ * out_models must contain three empty slots. On failure all slots are NULL
+ * and any models created during the call are destroyed. On success each
+ * selected model is owned by the caller and uses the existing port's
+ * save/load/destroy, provenance and mapping operations. No game tree or
+ * action policy is changed.
+ */
+int pe_abstraction_train_streets(
+    const EvalContext *ctx, uint32_t selected_streets,
+    const pe_abstraction_street_spec_t specs[3],
+    pe_abstraction_model_t *out_models[3]);
+
+/** Recover the resolved plan of a versioned model. */
+int pe_abstraction_model_plan(const pe_abstraction_model_t *model,
+                              pe_abstraction_policy_plan_t *out_plan);
 
 /** Copy the per-bucket training distribution; pass NULL/0 to query its size. */
 int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,

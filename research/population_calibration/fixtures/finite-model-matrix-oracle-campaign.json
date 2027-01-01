@@ -1,0 +1,37 @@
+{
+  "schema": "pe-population-robust-campaign/v1",
+  "campaign_id": "finite-model-matrix-oracle-v1",
+  "context_sha256": "sha256:63567708947b9c8c248455476921b3128068374c6824b494acfedbf34d6e7319",
+  "legal_actions_sha256": "sha256:e13e18fbeca991a81cd7dae9d4e9ac2a76c51c5f1a2f1d84495081d09844cd8a",
+  "uncertainty_multiplier": 1.0,
+  "actions": [
+    "action_0",
+    "action_1"
+  ],
+  "scenarios": [
+    {
+      "model_sha256": "sha256:2682a2c1bea586c3e1cda07c462602af72f1cab4288b61f6a420a68649aedc9e",
+      "weight": 0.8,
+      "action_ev": {
+        "action_0": 2.0,
+        "action_1": 1.25
+      },
+      "standard_errors": {
+        "action_0": 0.1,
+        "action_1": 0.2
+      }
+    },
+    {
+      "model_sha256": "sha256:c4eae81d058d6ebe13bf69f03208a34c3c15eaea12d395d9c980738b0a82b312",
+      "weight": 0.2,
+      "action_ev": {
+        "action_0": 0.5,
+        "action_1": 1.75
+      },
+      "standard_errors": {
+        "action_0": 0.2,
+        "action_1": 0.1
+      }
+    }
+  ]
+}

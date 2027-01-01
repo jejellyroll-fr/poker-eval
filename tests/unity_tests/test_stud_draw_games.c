@@ -168,7 +168,7 @@ static void test_badacey_game_params(void) {
   TEST_ASSERT_NOT_NULL(params);
   TEST_ASSERT_EQUAL_INT(game_badacey, params->game);
   TEST_ASSERT_EQUAL_INT(5, params->maxpocket);
-  TEST_ASSERT_EQUAL_INT(5, params->maxboard);
+  TEST_ASSERT_EQUAL_INT(0, params->maxboard);
   TEST_ASSERT_EQUAL_INT(1, params->haslopot);
   TEST_ASSERT_EQUAL_INT(1, params->hashipot);
 }
@@ -179,7 +179,7 @@ static void test_badeucy_game_params(void) {
   TEST_ASSERT_NOT_NULL(params);
   TEST_ASSERT_EQUAL_INT(game_badeucy, params->game);
   TEST_ASSERT_EQUAL_INT(5, params->maxpocket);
-  TEST_ASSERT_EQUAL_INT(5, params->maxboard);
+  TEST_ASSERT_EQUAL_INT(0, params->maxboard);
   TEST_ASSERT_EQUAL_INT(1, params->haslopot);
   TEST_ASSERT_EQUAL_INT(1, params->hashipot);
 }

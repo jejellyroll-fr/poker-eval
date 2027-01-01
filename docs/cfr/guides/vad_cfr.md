@@ -50,6 +50,9 @@ uniform policy or as a convergence measurement.
 This reproduces the published reference rules; it does not establish a
 convergence theorem or a PLO performance improvement. The paper reports
 benchmarks on OpenSpiel games, not this repository's PLO4 spots.
+OpenSpiel-compatible Kuhn and Leduc fixtures, held-out 4-player Kuhn curves and
+the measured 3-player Leduc resource limit are summarized in
+`docs/cfr/research/issue341_five_spot_status.md`.
 
 The two-iteration production API fixture in
 `tests/test_pe_solver_api.c::test_pe_solver_api` checks the adaptive regret

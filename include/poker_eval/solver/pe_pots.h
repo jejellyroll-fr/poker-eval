@@ -17,7 +17,9 @@ typedef struct
     uint8_t eligible_mask;
 } pe_pot_slice_t;
 
-/* Build contribution-level slices, including dead money already in pot. */
+/* Build contribution-level slices, including carried money already in pot.
+   Carried money is the main pot, and leads as its own slice when a live seat
+   invested nothing on this street (an all-in from an earlier one). */
 int pe_pot_slices_build(const pe_betting_state_t *state,
                         pe_pot_slice_t *out, uint8_t capacity,
                         uint8_t *out_count);

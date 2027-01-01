@@ -229,6 +229,8 @@ static void process_matchup_batch(
             StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, hands[p]);
         }
         StdDeck_CardMask_OR(effective_dead_cards, effective_dead_cards, board);
+        if (game == game_sdholdem || game == game_sdholdem_straight_first)
+            effective_dead_cards = dead_cards_initial;
 
         int num_cards_on_board = StdDeck_numCards(board);
         int ret_eval;
@@ -266,6 +268,7 @@ int CalculateEquityForRanges_MT_v3(
     enum_result_t* aggregated_results,
     int num_threads
 ) {
+    if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     // Validate inputs
     if (num_players <= 0 || num_players > ENUM_MAXPLAYERS) {
         if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);

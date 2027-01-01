@@ -150,6 +150,23 @@ static void test_rejections(void)
     CHECK(pe_monker_tree_read_header(path, &header) == PE_MONKER_ERR_BAD_SIGNATURE,
           "unknown signature was not rejected explicitly");
 
+    /* Signatures from 33489 on add seat names and a game field this reader
+       does not consume; they are refused rather than misread. */
+    for (unsigned later = 33489u; later <= 33490u; ++later)
+    {
+        at = 0u;
+        put_i64(bytes, &at, (int64_t)later);
+        put_i32(bytes, &at, 1);
+        put_i32(bytes, &at, 2);
+        put_i32(bytes, &at, 0);
+        put_i32(bytes, &at, 0);
+        CHECK(write_path_fixture(path, bytes, at) == 0,
+              "later signature fixture write failed");
+        CHECK(pe_monker_tree_read_header(path, &header) ==
+                  PE_MONKER_ERR_BAD_SIGNATURE,
+              "unsupported later signature %u was accepted", later);
+    }
+
     /* Little-endian is the exact mistake this reader used to make. It must be
        a rejection now, not a successful read. */
     at = 0u;

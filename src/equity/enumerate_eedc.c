@@ -833,13 +833,16 @@ static int eedc_enumerate_board_slices(int *deck,
     if (ndeck < n_needed)
         return 1;
 
-    int worker_count = eedc_resolve_worker_count(total_boards);
-    enum_result_t *thread_results = (enum_result_t *)calloc(worker_count, sizeof(enum_result_t));
-    if (!thread_results)
+    /* Ordering histograms can be several GiB. Evaluate directly into the
+       destination to avoid allocating and clearing one per worker per chunk. */
+    int worker_count = result->ordering ? 0 : eedc_resolve_worker_count(total_boards);
+    enum_result_t *thread_results = worker_count ? (enum_result_t *)calloc(worker_count, sizeof(enum_result_t)) : NULL;
+    if (worker_count && !thread_results)
         return 1;
     for (int t = 0; t < worker_count; ++t)
     {
         eedc_result_prepare(&thread_results[t], result->game, result->nplayers);
+
     }
 
     int chunk_size = eedc_get_chunk_size();
@@ -848,6 +851,7 @@ static int eedc_enumerate_board_slices(int *deck,
     StdDeck_CardMask *chunk_boards = (StdDeck_CardMask *)malloc(sizeof(StdDeck_CardMask) * (size_t)chunk_size);
     if (!chunk_boards)
     {
+        for (int t = 0; t < worker_count; ++t) enumResultFree(&thread_results[t]);
         free(thread_results);
         return 1;
     }
@@ -871,6 +875,11 @@ static int eedc_enumerate_board_slices(int *deck,
         StdDeck_CardMask_OR(fullBoard, board, sharedCards);
         if (!eedc_canonicalizer_accept(&canon, fullBoard))
             continue;
+        if (result->ordering)
+        {
+            eval_fn(fullBoard, userdata, result);
+            continue;
+        }
         chunk_boards[chunk_count++] = fullBoard;
         if (chunk_count == chunk_size)
         {
@@ -888,6 +897,7 @@ static int eedc_enumerate_board_slices(int *deck,
 
     eedc_canonicalizer_destroy(&canon);
     free(chunk_boards);
+    for (int t = 0; t < worker_count; ++t) enumResultFree(&thread_results[t]);
     free(thread_results);
     return 0;
 }

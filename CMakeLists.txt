@@ -13,7 +13,7 @@ endif()
 
 # Project definition
 project(poker-eval
-    VERSION 1.3.3
+    VERSION 1.3.7
     DESCRIPTION "Fast poker hand evaluation library"
     LANGUAGES C CXX)
 
@@ -593,6 +593,10 @@ else()
     message(STATUS "zlib not found, compressed .mkr archive support disabled")
 endif()
 
+# Compiler cache: must come after the global compile options (it looks for
+# -march=native in them) and before the first target.
+include(CompilerCache)
+
 # Modular sources (core/games/equity/utils/etc.)
 add_subdirectory(src)
 add_subdirectory(tools)
@@ -644,6 +648,18 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/poker_config.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/poker_eval/core
 )
 
+# Preserve both current and historical license records in installed packages.
+# This does not claim that either text applies to every installed component.
+install(FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+    "${CMAKE_CURRENT_SOURCE_DIR}/LICENCE"
+    "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/licensing.md"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/license-matrix.md"
+    "${CMAKE_CURRENT_SOURCE_DIR}/docs/governance/downstream-guide.md"
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME}
+)
+
 # Package configuration
 include(CMakePackageConfigHelpers)
 
@@ -685,7 +701,7 @@ set(CPACK_PACKAGE_DESCRIPTION_SUMMARY ${PROJECT_DESCRIPTION})
 # TGZ is produced and then CPack aborts on "Debian package requires a
 # maintainer for a package".
 set(CPACK_PACKAGE_CONTACT "https://github.com/jejellyroll-fr/poker-eval")
-set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENCE")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY_NOTICES.md")
 set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
 
 # Source package

@@ -37,11 +37,19 @@ endforeach()
 # complete external context/action identity. The trainer must use its EVs.
 file(SHA256 "${solution}" solution_hash)
 set(evidence "${WORK_DIR}/trainer_ev_evidence.tsv")
+set(ev_source "${WORK_DIR}/trainer_ev_source.json")
+set(action_labels "${WORK_DIR}/trainer_action_labels.csv")
+file(WRITE "${ev_source}" "{\"schema\":\"trainer-test-source/v1\",\"fixture\":\"frozen\"}\n")
+file(SHA256 "${ev_source}" ev_source_hash)
+file(WRITE "${action_labels}"
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
 file(WRITE "${evidence}"
     "pe-trainer-ev-evidence/v1\n"
     "solution_sha256\tsha256:${solution_hash}\n"
     "units\tbb\n"
-    "ev_provenance_sha256\tsha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "ev_provenance_sha256\tsha256:${ev_source_hash}\n"
     "ev_tolerance\t0.01\n"
     "uncertainty_multiplier\t1.96\n"
     "columns\trow\tinfoset_key\tdecision_context_hash\tfrozen_policy_hash\tlegal_actions_hash\taction_descriptors\tconditional_action_ev\taction_ev_standard_error\n"
@@ -55,7 +63,9 @@ execute_process(
         --rounds 1
         --seed 123
         --scoring-mode economic
+        --labels "${action_labels}"
         --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
         --session-json "${evidence_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE evidence_result
@@ -65,6 +75,103 @@ if(NOT evidence_result EQUAL 0)
     message(FATAL_ERROR
         "Trainer rejected valid EV evidence (${evidence_result}): ${evidence_error}${evidence_output}")
 endif()
+
+# A .pe_sol stores action probabilities by index, so the EV sidecar alone
+# cannot verify which semantic action each index means. Economic scoring must
+# have an explicit per-infoset action map before it consumes those EVs.
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    RESULT_VARIABLE no_labels_result
+    OUTPUT_QUIET
+    ERROR_VARIABLE no_labels_error)
+if(no_labels_result EQUAL 0 OR
+   NOT no_labels_error MATCHES "--ev-evidence requires --labels")
+    message(FATAL_ERROR
+        "Trainer accepted EV evidence without an action map: ${no_labels_error}")
+endif()
+
+# Action labels are not enough if they describe a different decision context.
+file(WRITE "${WORK_DIR}/trainer_context_mismatch_labels.csv"
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,0,call,0,sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n")
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --labels "${WORK_DIR}/trainer_context_mismatch_labels.csv"
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE context_mismatch_result
+    OUTPUT_QUIET
+    ERROR_QUIET)
+if(context_mismatch_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted EV evidence with a mismatched decision context")
+endif()
+
+# An evidence map must contain exactly one label for every legal action. A
+# duplicate index or an out-of-range extra row makes the source order
+# ambiguous and must not be resolved by taking the first matching row.
+foreach(invalid_map IN ITEMS duplicate extra)
+    set(invalid_labels "${WORK_DIR}/trainer_${invalid_map}_labels.csv")
+    file(WRITE "${invalid_labels}"
+        "key,street,board,action,label,next_key,decision_context_hash\n")
+    file(APPEND "${invalid_labels}"
+        "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    if(invalid_map STREQUAL "duplicate")
+        file(APPEND "${invalid_labels}"
+            "0x1234,preflop,AsKdQc,0,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    endif()
+    file(APPEND "${invalid_labels}"
+        "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    if(invalid_map STREQUAL "extra")
+        file(APPEND "${invalid_labels}"
+            "0x1234,preflop,AsKdQc,2,fold,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+    endif()
+    execute_process(
+        COMMAND "${TRAINER}"
+            --solution "${solution}"
+            --rounds 1
+            --scoring-mode economic
+            --labels "${invalid_labels}"
+            --ev-evidence "${evidence}"
+            --ev-source "${ev_source}"
+        INPUT_FILE "${evidence_answers}"
+        RESULT_VARIABLE invalid_map_result
+        OUTPUT_QUIET
+        ERROR_QUIET)
+    if(invalid_map_result EQUAL 0)
+        message(FATAL_ERROR "Trainer accepted ${invalid_map} action map rows")
+    endif()
+endforeach()
+
+file(WRITE "${WORK_DIR}/trainer_malformed_action_labels.csv"
+    "key,street,board,action,label,next_key,decision_context_hash\n"
+    "0x1234,preflop,AsKdQc,not-an-index,call,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+    "0x1234,preflop,AsKdQc,1,raise_to:2bb,0,sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")
+execute_process(
+    COMMAND "${TRAINER}"
+        --solution "${solution}"
+        --rounds 1
+        --scoring-mode economic
+        --labels "${WORK_DIR}/trainer_malformed_action_labels.csv"
+        --ev-evidence "${evidence}"
+        --ev-source "${ev_source}"
+    INPUT_FILE "${evidence_answers}"
+    RESULT_VARIABLE malformed_map_result
+    OUTPUT_QUIET
+    ERROR_QUIET)
+if(malformed_map_result EQUAL 0)
+    message(FATAL_ERROR "Trainer accepted a malformed action index")
+endif()
+
 file(READ "${evidence_session}" evidence_report)
 foreach(expected IN ITEMS
         "\\\"schema\\\":\\\"pe-trainer-ev-evidence/v1\\\""
@@ -87,7 +194,8 @@ file(WRITE "${loss_path}" "${loss_evidence}")
 set(loss_session "${WORK_DIR}/trainer_economic_loss.json")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${loss_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${loss_path}" --ev-source "${ev_source}"
         --session-json "${loss_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE loss_result OUTPUT_QUIET ERROR_VARIABLE loss_error)
@@ -109,7 +217,8 @@ file(WRITE "${uncertain_path}" "${uncertain_evidence}")
 set(uncertain_session "${WORK_DIR}/trainer_economic_uncertain.json")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${uncertain_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${uncertain_path}" --ev-source "${ev_source}"
         --session-json "${uncertain_session}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE uncertain_result OUTPUT_QUIET ERROR_VARIABLE uncertain_error)
@@ -127,20 +236,23 @@ file(WRITE "${WORK_DIR}/trainer_mismatch.tsv"
     "solution_sha256\tsha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1
-        --scoring-mode economic --ev-evidence "${WORK_DIR}/trainer_mismatch.tsv"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${WORK_DIR}/trainer_mismatch.tsv"
+        --ev-source "${ev_source}"
     RESULT_VARIABLE mismatch_result
     OUTPUT_QUIET ERROR_QUIET)
 if(mismatch_result EQUAL 0)
     message(FATAL_ERROR "Trainer accepted EV evidence for a different .pe_sol")
 endif()
 
-string(REPLACE "call|raise_to:2bb\t0.125|0.125\t0.001|0.001"
-    "call\t0.125\t0.001" wrong_actions_evidence "${evidence_template}")
+string(REPLACE "call|raise_to:2bb" "raise_to:2bb|call"
+    wrong_actions_evidence "${evidence_template}")
 set(wrong_actions_path "${WORK_DIR}/trainer_ev_wrong_actions.tsv")
 file(WRITE "${wrong_actions_path}" "${wrong_actions_evidence}")
 execute_process(
     COMMAND "${TRAINER}" --solution "${solution}" --rounds 1 --seed 123
-        --scoring-mode economic --ev-evidence "${wrong_actions_path}"
+        --scoring-mode economic --labels "${action_labels}"
+        --ev-evidence "${wrong_actions_path}" --ev-source "${ev_source}"
     INPUT_FILE "${evidence_answers}"
     RESULT_VARIABLE wrong_actions_result OUTPUT_QUIET ERROR_QUIET)
 if(wrong_actions_result EQUAL 0)
@@ -184,10 +296,73 @@ foreach(expected IN ITEMS
     endif()
 endforeach()
 
+# Repeated practice decisions at the same context are scored from the
+# learner's observed distribution, separately from the target-frequency
+# metric. Equal-valued actions incur no economic loss.
+set(mix_evidence_answers "${WORK_DIR}/trainer_mix_evidence_answers.txt")
+file(WRITE "${mix_evidence_answers}" "0\n1\n")
+set(mix_evidence_session "${WORK_DIR}/trainer_mix_evidence.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 2 --seed 123
+        --scoring-mode mix-practice --labels "${action_labels}"
+        --ev-evidence "${evidence}" --ev-source "${ev_source}"
+        --session-json "${mix_evidence_session}"
+    INPUT_FILE "${mix_evidence_answers}"
+    RESULT_VARIABLE mix_evidence_result
+    OUTPUT_VARIABLE mix_evidence_output
+    ERROR_VARIABLE mix_evidence_error)
+if(NOT mix_evidence_result EQUAL 0)
+    message(FATAL_ERROR
+        "Trainer rejected repeated mix EV evidence (${mix_evidence_result}): ${mix_evidence_error}${mix_evidence_output}")
+endif()
+file(READ "${mix_evidence_session}" mix_evidence_report)
+foreach(expected IN ITEMS
+        "\"repeated_contexts_scored\":1"
+        "\"within_tolerance\":1"
+        "\"estimated_ev_loss_sum\":0")
+    if(NOT mix_evidence_report MATCHES "${expected}")
+        message(FATAL_ERROR
+            "Observed mix EV report missing ${expected}: ${mix_evidence_report}")
+    endif()
+endforeach()
+
+# A repeated distribution that always chooses the materially worse action is
+# reported as economic loss, even when it is a valid mix-practice session.
+set(mix_loss_answers "${WORK_DIR}/trainer_mix_loss_answers.txt")
+file(WRITE "${mix_loss_answers}" "1\n1\n")
+set(mix_loss_session "${WORK_DIR}/trainer_mix_loss.json")
+execute_process(
+    COMMAND "${TRAINER}" --solution "${solution}" --rounds 2 --seed 123
+        --scoring-mode mix-practice --labels "${action_labels}"
+        --ev-evidence "${loss_path}" --ev-source "${ev_source}"
+        --session-json "${mix_loss_session}"
+    INPUT_FILE "${mix_loss_answers}"
+    RESULT_VARIABLE mix_loss_result
+    OUTPUT_VARIABLE mix_loss_output
+    ERROR_VARIABLE mix_loss_error)
+if(NOT mix_loss_result EQUAL 0)
+    message(FATAL_ERROR
+        "Trainer rejected repeated mix loss evidence (${mix_loss_result}): ${mix_loss_error}${mix_loss_output}")
+endif()
+file(READ "${mix_loss_session}" mix_loss_report)
+foreach(expected IN ITEMS
+        "\"repeated_contexts_scored\":1"
+        "\"materially_worse\":1"
+        "\"estimated_ev_loss_sum\":0\.149")
+    if(NOT mix_loss_report MATCHES "${expected}")
+        message(FATAL_ERROR
+            "Observed mix loss report missing ${expected}: ${mix_loss_report}")
+    endif()
+endforeach()
+
 file(REMOVE "${solution}" "${answers}"
     "${WORK_DIR}/trainer_frequency.json"
     "${WORK_DIR}/trainer_economic.json"
-    "${WORK_DIR}/trainer_mix-practice.json")
-file(REMOVE "${evidence}" "${evidence_session}" "${evidence_answers}"
+    "${WORK_DIR}/trainer_mix-practice.json"
+    "${mix_evidence_answers}" "${mix_evidence_session}"
+    "${mix_loss_answers}" "${mix_loss_session}")
+file(REMOVE "${evidence}" "${ev_source}" "${evidence_session}" "${evidence_answers}"
+    "${action_labels}"
+    "${WORK_DIR}/trainer_context_mismatch_labels.csv"
     "${loss_path}" "${loss_session}" "${uncertain_path}" "${uncertain_session}"
     "${WORK_DIR}/trainer_mismatch.tsv" "${wrong_actions_path}")

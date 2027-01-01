@@ -133,7 +133,7 @@ def validate(report: Any, envelope: float) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--bench", type=Path,
                         help="the pe-omaha-turn-bench binary to run")
     parser.add_argument("--report", type=Path,

@@ -86,8 +86,12 @@ typedef struct
      * multiway opens on 2) cannot express. */
     int has_root_posts;
     double root_posts[PE_PREFLOP_ALLIN_MAX_PLAYERS];
-    /* Money already in the pot that belongs to nobody (a Monker header's
-     * dead money).  Read only with has_root_posts. */
+    /* An externally funded splash: money already in the pot that belongs to
+     * nobody (a room's contribution, a Monker header's dead money).  It goes
+     * in the root pot and is nobody's investment, so it raises neither a
+     * seat's post, nor the bet to call, nor the minimum raise.  A preflop
+     * root takes it with or without has_root_posts.  A postflop root refuses
+     * it: there root_pot is already the whole pot. */
     double root_dead_money;
     /* The ante every seat's root_posts include (0 without one).  It is not
      * part of the live bet: the root minimum raise is the largest post less
@@ -175,6 +179,7 @@ typedef struct
     int street;
     int first_to_act;
     double pot;
+    double dead_money; /* externally funded part of pot, 0 when none */
     double min_raise; /* smallest legal raise increment at the root */
     double posts[PE_PREFLOP_ALLIN_MAX_PLAYERS];
     double behind[PE_PREFLOP_ALLIN_MAX_PLAYERS];
@@ -195,6 +200,22 @@ int pe_preflop_allin_tree_actor(const pe_preflop_allin_game_t *game,
  * are sampled by policy instead of uniformly. */
 void pe_preflop_allin_game_set_storage(pe_preflop_allin_game_t *game,
                                        pe_storage_t *storage);
+
+/* Select the policy exposed by action_probability after a solve.  The
+ * default is regret matching for traversal sampling.  Reports that evaluate
+ * the exported average strategy set this before running frozen-policy
+ * rollouts. In this mode, a missing infoset or an average row with no mass
+ * returns a non-finite probability unless the explicit uniform fallback
+ * below is enabled. */
+void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
+                                              int enabled);
+
+/* Complete an average policy at infosets with no accumulated average mass
+ * using a uniform distribution. This is opt-in because it defines behavior
+ * the solve did not learn. It is intended for conditional rollouts and must
+ * be recorded as part of their policy provenance. */
+void pe_preflop_allin_game_set_average_policy_uniform_fallback(
+    pe_preflop_allin_game_t *game, int enabled);
 
 /* Bound the description table to `max_bytes` (0 = unbounded, the default).
  *

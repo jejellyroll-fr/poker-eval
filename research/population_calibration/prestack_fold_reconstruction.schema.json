@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-prestack-fold-campaign-v1.json",
+  "title": "Bounded fold-conditioned pre-stack-off reconstruction campaign",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaign_id", "variant", "board", "folders",
+    "continuers", "hero_id", "actions", "opportunity_mass",
+    "hero_decision_policies"],
+  "properties": {
+    "schema": {"const": "pe-population-prestack-fold-campaign/v1"},
+    "campaign_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "variant": {"const": "holdem"},
+    "board": {"type": "array", "minItems": 5, "maxItems": 5,
+      "uniqueItems": true, "items": {"$ref": "#/$defs/card"}},
+    "folders": {"type": "array", "minItems": 1, "maxItems": 4,
+      "items": {"$ref": "#/$defs/folder"}},
+    "continuers": {"type": "array", "minItems": 2, "maxItems": 4,
+      "items": {"$ref": "#/$defs/continuer"}},
+    "hero_id": {"$ref": "#/$defs/id"},
+    "actions": {"type": "array", "const": ["fold", "call"]},
+    "opportunity_mass": {"type": "number", "exclusiveMinimum": 0},
+    "hero_decision_policies": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseline", "candidate"],
+      "properties": {
+        "baseline": {"$ref": "#/$defs/decision_policies"},
+        "candidate": {"$ref": "#/$defs/decision_policies"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$"},
+    "card": {"type": "string", "pattern": "^[2-9TJQKA][cdhs]$"},
+    "probability": {"type": "number", "minimum": 0, "maximum": 1},
+    "combo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["combo_id", "cards", "weight"],
+      "properties": {
+        "combo_id": {"$ref": "#/$defs/id"},
+        "cards": {"type": "array", "minItems": 2, "maxItems": 2,
+          "uniqueItems": true, "items": {"$ref": "#/$defs/card"}},
+        "weight": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "fold_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseline", "candidate"],
+      "properties": {
+        "baseline": {"type": "object", "additionalProperties": {"$ref": "#/$defs/probability"}},
+        "candidate": {"type": "object", "additionalProperties": {"$ref": "#/$defs/probability"}}
+      }
+    },
+    "folder": {
+      "type": "object", "additionalProperties": false,
+      "required": ["player_id", "committed", "range", "fold_policy"],
+      "properties": {
+        "player_id": {"$ref": "#/$defs/id"},
+        "committed": {"type": "number", "exclusiveMinimum": 0},
+        "range": {"type": "array", "minItems": 1, "maxItems": 32,
+          "items": {"$ref": "#/$defs/combo"}},
+        "fold_policy": {"$ref": "#/$defs/fold_policy"}
+      }
+    },
+    "continuer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["player_id", "committed", "range"],
+      "properties": {
+        "player_id": {"$ref": "#/$defs/id"},
+        "committed": {"type": "number", "exclusiveMinimum": 0},
+        "committed_before_decision": {"type": "number", "minimum": 0},
+        "range": {"type": "array", "minItems": 1, "maxItems": 32,
+          "items": {"$ref": "#/$defs/combo"}}
+      }
+    },
+    "decision_policies": {
+      "type": "object", "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["fold", "call"],
+        "properties": {
+          "fold": {"$ref": "#/$defs/probability"},
+          "call": {"$ref": "#/$defs/probability"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "pe-population-prestack-fold-campaign/v1",
+  "campaign_id": "prestack-fold-conditioned-v1",
+  "variant": "holdem",
+  "board": ["2c", "3d", "4h", "5s", "9c"],
+  "folders": [
+    {
+      "player_id": "utg",
+      "committed": 10,
+      "range": [
+        {"combo_id": "AsAh", "cards": ["As", "Ah"], "weight": 2},
+        {"combo_id": "ThTd", "cards": ["Th", "Td"], "weight": 1}
+      ],
+      "fold_policy": {
+        "baseline": {"AsAh": 0.25, "ThTd": 1.0},
+        "candidate": {"AsAh": 0.75, "ThTd": 0.0}
+      }
+    }
+  ],
+  "continuers": [
+    {
+      "player_id": "btn",
+      "committed": 20,
+      "committed_before_decision": 5,
+      "range": [
+        {"combo_id": "AsKc", "cards": ["As", "Kc"], "weight": 1},
+        {"combo_id": "6hTh", "cards": ["6h", "Th"], "weight": 1},
+        {"combo_id": "6c7c", "cards": ["6c", "7c"], "weight": 1}
+      ]
+    },
+    {
+      "player_id": "bb",
+      "committed": 30,
+      "range": [
+        {"combo_id": "KhKd", "cards": ["Kh", "Kd"], "weight": 1},
+        {"combo_id": "6s7s", "cards": ["6s", "7s"], "weight": 1}
+      ]
+    }
+  ],
+  "hero_id": "btn",
+  "actions": ["fold", "call"],
+  "opportunity_mass": 300,
+  "hero_decision_policies": {
+    "baseline": {
+      "AsKc": {"fold": 1.0, "call": 0.0},
+      "6hTh": {"fold": 1.0, "call": 0.0},
+      "6c7c": {"fold": 1.0, "call": 0.0}
+    },
+    "candidate": {
+      "AsKc": {"fold": 1.0, "call": 0.0},
+      "6hTh": {"fold": 0.0, "call": 1.0},
+      "6c7c": {"fold": 0.0, "call": 1.0}
+    }
+  }
+}

@@ -1,0 +1,76 @@
+name: Compiler Cache Measurement
+
+# Evidence for the compiler cache: cold, warm, invalidation and hit rate on the
+# hosted runners. It runs when the cache machinery itself changes, or by hand;
+# it gates nothing, so the path filter cannot leave a required check pending.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ccache-measure.yml'
+      - '.github/actions/setup-ccache/**'
+      - '.github/actions/ccache-report/**'
+      - 'cmake/CompilerCache.cmake'
+      - 'scripts/ci/measure_ccache.py'
+      - 'scripts/ci/tests/test_compiler_cache.py'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: ccache ${{ matrix.compiler }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cxx: g++
+            alt: clang
+            alt_cxx: clang++
+          - compiler: clang
+            cxx: clang++
+            alt: gcc
+            alt_cxx: g++
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install ccache
+        run: |
+          apt_options=(
+            -o "Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources"
+            -o "Dir::Etc::sourceparts=-"
+            -o "Acquire::Retries=3"
+          )
+          sudo apt-get update "${apt_options[@]}"
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            --no-install-recommends ccache
+
+      - name: Test the cache module
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pytest
+          "$RUNNER_TEMP/venv/bin/python" -m pytest -q scripts/ci/tests/test_compiler_cache.py
+
+      - name: Measure
+        run: |
+          python3 scripts/ci/measure_ccache.py \
+            --cc ${{ matrix.compiler }} --cxx ${{ matrix.cxx }} \
+            --alt-cc ${{ matrix.alt }} --alt-cxx ${{ matrix.alt_cxx }} \
+            --cmake-arg=-DENABLE_NATIVE_ARCH=OFF \
+            --jobs "$(nproc)" \
+            --json ccache-${{ matrix.compiler }}.json \
+            --markdown ccache-${{ matrix.compiler }}.md
+
+      - name: Upload measurement
+        uses: actions/upload-artifact@v6
+        with:
+          name: ccache-measurement-${{ matrix.compiler }}
+          path: ccache-${{ matrix.compiler }}.*

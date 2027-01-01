@@ -329,7 +329,7 @@ static void test_ragged_strategy_matches_cpu_ref(void)
     reference->destroy(reference_backend);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
 #ifndef _OPENMP
     const pe_compute_ops_t *ops = pe_compute_cpu_par_ops();
@@ -342,9 +342,15 @@ int main(void)
           "cpu_par must be unavailable without OpenMP");
     if (failures != 0)
         return 1;
+    if (argc == 2 && strcmp(argv[1], "--refusal-only") == 0) {
+        puts("cpu_par refused construction without OpenMP");
+        return 0;
+    }
     puts("test_pe_compute_cpu_par: skipped (OpenMP unavailable)");
-    return 0;
+    return 77;
 #else
+    (void)argc;
+    (void)argv;
     test_registration_and_capabilities();
     test_invalid_config_is_refused();
     test_update_batch_reaches_storage();

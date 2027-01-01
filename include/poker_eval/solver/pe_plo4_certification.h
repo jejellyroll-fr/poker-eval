@@ -62,10 +62,14 @@
 #include <stdint.h>
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/solver/pe_actions.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_solver_config.h>
+#include <poker_eval/solver/pe_plo4_river_tree.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_showdown.h>
+#include <poker_eval/solver/pe_strategy_analysis.h>
 #include <poker_eval/solver/pe_traversal.h>
 #include <poker_eval/solver/pe_vector.h>
 
@@ -80,6 +84,7 @@ extern "C" {
 #define PE_PLO4_CERT_INFOSET_FACING_P1 3u
 #define PE_PLO4_CERT_INFOSET_COUNT 4u
 #define PE_PLO4_CERT_ACTION_COUNT 2u
+#define PE_PLO4_CERT_PLAYERS 2u
 
 typedef enum
 {
@@ -125,6 +130,88 @@ typedef int (*pe_plo4_cert_strategy_fn)(void *user, uint16_t infoset,
                                         uint16_t action,
                                         pe_value_vec_t *probabilities);
 
+typedef enum
+{
+    PE_PLO4_CERT_ACTION_EV_UNAVAILABLE = 0,
+    PE_PLO4_CERT_ACTION_EV_EXACT_FROZEN_CONTINUATION = 1
+} pe_plo4_cert_action_ev_kind_t;
+
+/*
+ * A bounded batch of concrete-combo rows from one frozen PLO4 policy.
+ * reach_weights[i] is the exact joint-range probability that this decision
+ * context is reached with combo_masks[i], normalized by the legal root
+ * joint range mass. It includes both players' range priors, blockers and all
+ * preceding behavioral action probabilities. A zero-reach combo is retained.
+ *
+ * action_probabilities is action-major: action a, row i is at
+ * action_probabilities[a * combo_count + i]. The action descriptors and
+ * decision-context fields identify the exact one-street node. When requested,
+ * conditional_action_ev contains action-major EVs under the frozen
+ * continuation policy, conditional on this combo and the legal opponent
+ * distribution at this context. An unavailable entry is distinguished from
+ * a zero EV by conditional_action_ev_available.
+ *
+ * All pointers are borrowed for the synchronous callback only. A callback
+ * error stops the operation; callers that persist rows should write to a
+ * temporary artifact and publish it only after the API returns PE_SOLVER_OK.
+ */
+typedef struct
+{
+    uint64_t infoset_key;
+    pe_strategy_context_v1_t context;
+    uint8_t acting_player;
+    uint8_t first_to_act;
+    uint16_t action_count;
+    uint32_t combo_offset;
+    size_t combo_count;
+    mask_t board;
+    double pot;
+    double invested[PE_PLO4_CERT_PLAYERS];
+    double stacks[PE_PLO4_CERT_PLAYERS];
+    double bet_size;
+    double big_blind;
+    const mask_t *combo_masks;
+    const double *reach_weights;
+    const double *action_probabilities;
+    /* Chips per hero hand, conditional on the current context and combo. */
+    const double *conditional_action_ev;
+    const uint8_t *conditional_action_ev_available;
+    pe_plo4_cert_action_ev_kind_t conditional_action_ev_kind;
+    pe_action_t actions[PE_PLO4_CERT_ACTION_COUNT];
+} pe_plo4_cert_strategy_rows_v1_t;
+
+typedef int (*pe_plo4_cert_strategy_rows_fn)(
+    const pe_plo4_cert_strategy_rows_v1_t *rows, void *user);
+
+typedef struct
+{
+    /* Maximum concrete combos delivered in one synchronous callback. */
+    size_t max_batch_combos;
+    /* Required cap for the immutable 8 * combo_count policy snapshot. */
+    size_t max_policy_bytes;
+    /* Optional cap for exact conditional action EV workspace and output
+       batches. Zero disables EV calculation and leaves its row pointers NULL.
+       Delta-sweep terminal approximations cannot be used when enabled; frozen
+       multi-size trees use pe_plo4_cert_evaluate_tree_profile() instead. */
+    size_t max_action_ev_bytes;
+    /* Four complete source identities indexed by infoset key 0..3. The
+       caller supplies canonical hashes; the evaluator checks compatibility
+       with the declared PLO4 board, actors, actions and shared game fields. */
+    const pe_strategy_context_v1_t *contexts;
+    pe_plo4_cert_strategy_rows_fn on_rows;
+    void *user;
+} pe_plo4_cert_strategy_rows_options_v1_t;
+
+/* Compatible-mass aggregation mode (issue #633).  CACHED is the default:
+   plo4_combo_mass answers from a precomputed subset-key index.  LEGACY keeps
+   the full showdown sweep of pe_showdown_vector_mass for measurements that
+   compare the two paths or need the old numeric order. */
+typedef enum
+{
+    PE_PLO4_BLOCKER_MASS_CACHED = 0,
+    PE_PLO4_BLOCKER_MASS_LEGACY = 1
+} pe_plo4_blocker_mass_mode_t;
+
 typedef struct
 {
     /* Four-card turn board or five-card river board. */
@@ -148,6 +235,14 @@ typedef struct
     /* Seat that acts first at the root: 0 (default) or 1. The tree is the
        same river value/bluff tree either way. */
     uint8_t first_to_act;
+    /* Optional versioned multi-size tree (issue 629).  When NULL the legacy
+       fixed-bet tree above is used unchanged.  When set, pot, invested,
+       stacks and first_to_act must match the tree configuration; bet_size is
+       ignored and the strategy callback receives decision-node IDs as
+       infoset keys with each node's own action count. */
+    const pe_plo4_river_tree_t *tree;
+    /* Optional compatible-mass path; zero initializes to CACHED. */
+    pe_plo4_blocker_mass_mode_t blocker_mass_mode;
 } pe_plo4_cert_spec_t;
 
 typedef struct
@@ -283,6 +378,28 @@ typedef struct
 typedef int (*pe_plo4_cert_reach_trace_fn)(
     const pe_plo4_cert_reach_trace_t *trace, void *user);
 
+/* A completed average-policy row from the native fixed-bet turn game. The
+ * probability buffer is borrowed for the synchronous callback and is laid
+ * out action-major, then combo index. `combo_count` is the declared range
+ * width for `actor` (padded internal slots are omitted). Infoset keys encode
+ * actor and facing-bet state in this bounded game; they do not carry a
+ * multi-street action history. */
+typedef struct
+{
+    uint64_t infoset_key;
+    uint8_t actor;
+    uint8_t facing_bet;
+    uint16_t action_count;
+    size_t combo_count;
+    const double *action_probabilities;
+    /* Borrowed alongside action_probabilities. False marks a declared range
+       combo that is absent from the solver's reachable strategy storage. */
+    const uint8_t *combo_present;
+} pe_plo4_cert_average_strategy_row_t;
+
+typedef int (*pe_plo4_cert_average_strategy_fn)(
+    const pe_plo4_cert_average_strategy_row_t *row, void *user);
+
 typedef struct
 {
     void (*on_checkpoint)(const pe_plo4_cert_checkpoint_t *checkpoint,
@@ -300,11 +417,58 @@ pe_solver_status_t pe_plo4_cert_solve(
     const pe_solver_config_t *config,
     pe_plo4_cert_solve_result_t *out_result);
 
+/* A complete explicit policy for one fixed-bet river infoset. Probabilities
+ * are action-major in the acting player's declared range order. All hands in
+ * that range are locked. Partial-combo locks and multi-street trees are not
+ * supported by this entry point. */
+typedef struct
+{
+    uint64_t infoset_key;
+    const double *probabilities;
+    size_t probability_count;
+} pe_plo4_cert_range_lock_t;
+
+/* Fresh solve with explicit range locks. The reported BR metrics remain
+ * unrestricted. The optional callback exports the completed policy; a
+ * callback failure aborts the operation. Inputs are borrowed synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Fixed-bet river only. As for range locks, but a hand is free when both
+ * action-major entries are -1. Every lock must select at least one hand.
+ * Other columns must contain a complete probability distribution. */
+pe_solver_status_t pe_plo4_cert_solve_locked_combos(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve without locks and export the completed fixed-bet policy synchronously. */
+pe_solver_status_t pe_plo4_cert_solve_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row, void *user,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /* Same solve, additionally reporting every exact checkpoint in order. */
 pe_solver_status_t pe_plo4_cert_solve_observed(
     const pe_plo4_cert_spec_t *spec,
     const pe_solver_config_t *config,
     const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Solve the bounded fixed-bet turn game and emit its completed average
+ * strategy synchronously. The callback and its borrowed buffers are valid
+ * only during the call. A nonzero callback result aborts the export. This
+ * separate entry point preserves the layout of pe_plo4_cert_observer_t. */
+pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *average_strategy_user,
     pe_plo4_cert_solve_result_t *out_result);
 
 /* Experimental river-only solve. During CFR traversal, the showdown adapter
@@ -319,6 +483,20 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     const pe_solver_config_t *config,
     pe_plo4_cert_delta_solve_result_t *out_result);
 
+/* Timings exclude game construction and process startup. Solve time excludes
+ * measured best-response work; BR time includes all solver measurements and
+ * the final exact measurement on the experimental delta path. */
+typedef struct
+{
+    double solve_seconds;
+    double best_response_seconds;
+} pe_plo4_cert_solve_timing_t;
+
+pe_solver_status_t pe_plo4_cert_solve_timed(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing);
+
 /*
  * Measure the fixed strategy against both best responses.
  *
@@ -331,6 +509,76 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
 pe_solver_status_t pe_plo4_cert_evaluate(
     const pe_plo4_cert_spec_t *spec,
     const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/*
+ * Evaluate a frozen weighted-range multi-size tree profile (issue 632).
+ * The profile is validated before any traversal: hashes and board must match
+ * the declared tree/ranges, every decision node must have exactly one row in
+ * tree order, action identities and order must match, and every row must be
+ * normalized over the full combo width.  The strategy is then measured by
+ * the same independent exact best response as pe_plo4_cert_evaluate().
+ */
+pe_solver_status_t pe_plo4_cert_evaluate_tree_profile(
+    const pe_plo4_river_tree_t *tree,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    const pe_plo4_tree_profile_t *profile,
+    const pe_best_response_vector_config_t *config,
+    pe_plo4_cert_result_t *out_result);
+
+/*
+ * Solve the declared weighted multi-size tree and capture the solver's average
+ * policy as a complete frozen profile bound to the tree and range hashes.
+ * The profile is validated before it is returned.
+ */
+pe_solver_status_t pe_plo4_cert_solve_tree_profile(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/* Same solve with checkpoints/reach observers and a frozen profile. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2],
+    mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result);
+
+/** As the observed tree-profile solve, with RAM adaptive usage diagnostics.
+ * The requested precision must be ADAPTIVE. Counters are read before
+ * destruction without flushing pending spans. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2], mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result, pe_storage_adaptive_usage_t *usage);
+
+/*
+ * Freeze and stream all four information sets of a fixed strategy, then
+ * evaluate that same immutable snapshot with the independent exact
+ * best-response operator. The policy snapshot is bounded by
+ * max_policy_bytes; rows are emitted in batches no larger than
+ * max_batch_combos. The returned certificate and streamed rows therefore
+ * refer to byte-for-byte identical behavioral probabilities.
+ *
+ * This reports local source-policy probabilities and exact root-to-decision
+ * reach for the declared turn/river ranges. When max_action_ev_bytes is set,
+ * it also reports exact continuation-policy EVs for each legal action, under
+ * the same frozen policy and declared one-street game. These are computed
+ * values, not imported source-EV provenance, and do not extend the certificate
+ * outside the declared game.
+ */
+pe_solver_status_t pe_plo4_cert_evaluate_profile_rows_v1(
+    const pe_plo4_cert_spec_t *spec,
+    const pe_best_response_vector_config_t *config,
+    const pe_plo4_cert_strategy_rows_options_v1_t *rows_options,
     pe_plo4_cert_result_t *out_result);
 
 /* Experimental PLO4 river evaluation through the incremental opponent-reach

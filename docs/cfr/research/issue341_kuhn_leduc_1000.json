@@ -11,7 +11,7 @@
     "compute": "CPU F64 reference",
     "policy_value": "independent exhaustive tree enumeration",
     "nashconv": "exact best-response vector evaluator; raw sum of unilateral gains",
-    "note": "A deterministic integration check of the repository presets, not a reproduction of the paper's full learning curves or convergence claims."
+    "note": "A deterministic integration check of the repository presets; the Leduc fixture is the OpenSpiel-compatible 5,520-terminal game (936 infosets), which replaces the earlier simplified 3,000-terminal fixture. Kuhn values are unchanged."
   },
   "games": {
     "kuhn": {
@@ -29,17 +29,19 @@
       }
     },
     "leduc": {
+      "infosets": 936,
       "private_card_deals": 30,
       "public_card_outcomes_per_deal": 4,
-      "terminal_histories": 3000,
+      "terminal_histories": 5520,
+      "rules": "OpenSpiel Leduc: fold, raises of 2 (round 1) and 4 (round 2), at most two raises per round, ante 1",
       "results": {
         "wop_cfr": {
-          "policy_value_player_0": -0.22644744,
-          "nashconv": 0.12325414
+          "policy_value_player_0": -0.08560318,
+          "nashconv": 0.02475959
         },
         "vad_cfr": {
-          "policy_value_player_0": -0.22554599,
-          "nashconv": 0.25984748
+          "policy_value_player_0": -0.08704674,
+          "nashconv": 0.0394104
         }
       }
     }

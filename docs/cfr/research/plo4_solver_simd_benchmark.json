@@ -1,0 +1,204 @@
+{
+  "schema": "pe-solver-simd-benchmark/v1",
+  "issue": 628,
+  "host": {
+    "system": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64",
+    "processor": "arm",
+    "logical_cpus": 10
+  },
+  "kernel": {
+    "requested": "auto",
+    "selected": "neon",
+    "precision": "f32-strategy+f64-updates",
+    "kernels": {
+      "scalar": {
+        "available": true,
+        "reason": ""
+      },
+      "neon": {
+        "available": true,
+        "reason": ""
+      },
+      "avx2": {
+        "available": false,
+        "reason": "AVX2 is not compiled in this build"
+      },
+      "avx512": {
+        "available": false,
+        "reason": "AVX-512 is not compiled in this build"
+      }
+    }
+  },
+  "single_thread": {
+    "backend": "cpu_ref",
+    "threads": 1,
+    "scalar": {
+      "requested": "scalar",
+      "selected": "scalar",
+      "precision": "f32-strategy+f64-updates",
+      "threads": "1"
+    },
+    "simd": {
+      "requested": "auto",
+      "selected": "neon",
+      "precision": "f32-strategy+f64-updates",
+      "threads": "1"
+    },
+    "speedup": {
+      "geomean_speedup": 0.9919240447977637,
+      "entries": [
+        {
+          "operation": "apply_update_batch",
+          "batch": 100000,
+          "actions": 5,
+          "combos": 1326,
+          "scalar_ns_per_element": 2.644231,
+          "simd_ns_per_element": 2.740856,
+          "scalar_elements_per_s": 378181818.182,
+          "simd_elements_per_s": 364849527.085,
+          "speedup": 0.9647464149886021
+        },
+        {
+          "operation": "strategy_batch",
+          "batch": 100000,
+          "actions": 2,
+          "combos": 0,
+          "scalar_ns_per_element": 1.910859,
+          "simd_ns_per_element": 1.962617,
+          "scalar_elements_per_s": 523324747.537,
+          "simd_elements_per_s": 509523714.746,
+          "speedup": 0.9736280690526985
+        },
+        {
+          "operation": "strategy_batch",
+          "batch": 100000,
+          "actions": 5,
+          "combos": 0,
+          "scalar_ns_per_element": 1.388813,
+          "simd_ns_per_element": 1.336641,
+          "scalar_elements_per_s": 720039602.178,
+          "simd_elements_per_s": 748144251.564,
+          "speedup": 1.039032170941936
+        }
+      ]
+    },
+    "note": "CPU_REF is single-threaded by contract; these gains contain no parallel-scaling contribution"
+  },
+  "parallel_scaling": {
+    "measured": true,
+    "backend": "cpu_par",
+    "threads": 4,
+    "scalar": {
+      "requested": "scalar",
+      "selected": "scalar",
+      "precision": "f32-strategy+f64-updates",
+      "threads": "4"
+    },
+    "simd": {
+      "requested": "auto",
+      "selected": "neon",
+      "precision": "f32-strategy+f64-updates",
+      "threads": "4"
+    },
+    "speedup": {
+      "geomean_speedup": 0.9866709307941929,
+      "entries": [
+        {
+          "operation": "apply_update_batch",
+          "batch": 100000,
+          "actions": 5,
+          "combos": 1326,
+          "scalar_ns_per_element": 1.568392,
+          "simd_ns_per_element": 1.663839,
+          "scalar_elements_per_s": 637595792.637,
+          "simd_elements_per_s": 601019830.028,
+          "speedup": 0.9426344736479911
+        },
+        {
+          "operation": "strategy_batch",
+          "batch": 100000,
+          "actions": 2,
+          "combos": 0,
+          "scalar_ns_per_element": 2.74375,
+          "simd_ns_per_element": 2.82125,
+          "scalar_elements_per_s": 364464692.483,
+          "simd_elements_per_s": 354452813.469,
+          "speedup": 0.9725299069561364
+        },
+        {
+          "operation": "strategy_batch",
+          "batch": 100000,
+          "actions": 5,
+          "combos": 0,
+          "scalar_ns_per_element": 2.330266,
+          "simd_ns_per_element": 2.224,
+          "scalar_elements_per_s": 429135626.974,
+          "simd_elements_per_s": 449640287.77,
+          "speedup": 1.0477814748201437
+        }
+      ]
+    },
+    "note": "compare single_thread and parallel geomeans separately; this section never feeds the single-thread speedup"
+  },
+  "time_to_target": {
+    "fixture": "generated deterministic 32-combo PLO4 river ranges on Ks9d4c2hTs with 0.5/1 multi-size tree",
+    "target_mbb_per_game": 700.0,
+    "iterations_cap": 128,
+    "scalar": {
+      "kernel": "scalar",
+      "precision": "f32-strategy+f64-updates",
+      "threads": 1,
+      "wall_seconds_median": 0.17720249999999993,
+      "solve_seconds_median": 0.0941009996458888,
+      "iterations": 64,
+      "target_reached": true,
+      "exploitability_mbb_per_game": 642.1634698918201,
+      "nash_conv_chips": 2.5686538795672806,
+      "certified": true,
+      "certificate_nash_conv_chips": 2.5686538795672806,
+      "strategy_hash": "sha256:104c2d20a9bcb48e8878ea32b636c3b21674c118b2502b65d3a3bf5da1c72192"
+    },
+    "simd": {
+      "kernel": "neon",
+      "precision": "f32-strategy+f64-updates",
+      "threads": 1,
+      "wall_seconds_median": 0.17305420799999993,
+      "solve_seconds_median": 0.08968099998310208,
+      "iterations": 64,
+      "target_reached": true,
+      "exploitability_mbb_per_game": 642.163469891821,
+      "nash_conv_chips": 2.568653879567284,
+      "certified": true,
+      "certificate_nash_conv_chips": 2.568653879567284,
+      "strategy_hash": "sha256:4edc2ba1fa2b18d1314c1528fdb599bbadf530832a12c925f4489890a48c6a7a"
+    },
+    "wall_speedup": 1.0239710553585615,
+    "solve_speedup": 1.0492857981469825,
+    "strategies_identical": false,
+    "certificate_nash_conv_equal": false
+  },
+  "verification": {
+    "differential_test": "test_pe_compute_simd",
+    "frozen_policy": "both profiles independently certified by pe-plo4-certify; verdict=certified",
+    "per_isa": {
+      "scalar": {
+        "available": true,
+        "reason": ""
+      },
+      "neon": {
+        "available": true,
+        "reason": ""
+      },
+      "avx2": {
+        "available": false,
+        "reason": "AVX2 is not compiled in this build"
+      },
+      "avx512": {
+        "available": false,
+        "reason": "AVX-512 is not compiled in this build"
+      }
+    }
+  }
+}

@@ -12,12 +12,14 @@
  * out per case instead of being built by the solver.
  *
  * It covers what the PLO4 oracle cannot: five and six holes, Hi/Lo, whose low
- * strength lives in the second hoisted table, and a three-way pot whose second
- * slice pays only two of the three players.  The deal count, the deal mass and
- * the values are compared bit for bit, because the reference walks in the
- * terminal's order, sums the same products, and splits a slice by the same
- * rule; a comparison that only agrees approximately would not tell the two
- * apart from a re-associated sum.
+ * strength lives in the second hoisted table, and three-way pots whose second
+ * slice pays only two eligible players.  The issue #558 fixtures add equal-mass
+ * continuing ranges with different blocker-conditioned deal mass and a tie in
+ * both the main and side pot.  The deal count, deal mass and values are
+ * compared bit for bit, because the reference walks in the terminal's order,
+ * sums the same products, and splits a slice by the same rule; a comparison
+ * that only agrees approximately would not tell the two apart from a
+ * re-associated sum.
  */
 
 #include <poker_eval/core/eval_context.h>
@@ -199,7 +201,62 @@ typedef struct
     size_t expected_deals;
 } river_case_t;
 
-static void run_case(const river_case_t *test)
+static int issue558_multiway_semantics_complete(
+    const river_case_t *test, const char *continuation_contract)
+{
+    uint8_t player;
+    double slice_total = 0.0;
+    uint8_t eligible_mask;
+
+    if (!test || !test->label || !continuation_contract ||
+        strcmp(continuation_contract, "conditional_on_stack_off") != 0 ||
+        test->player_count != 3u ||
+        test->hole_cards != 4u || !test->board ||
+        mask_popcount(mask_of(test->board)) != 5 ||
+        !test->slices || test->slice_count != 2u ||
+        !isfinite(test->pot) || test->pot <= 0.0)
+        return 0;
+    eligible_mask = (uint8_t)((1u << test->player_count) - 1u);
+    for (size_t slice = 0u; slice < test->slice_count; ++slice)
+    {
+        if (!isfinite(test->slices[slice].amount) ||
+            test->slices[slice].amount <= 0.0 ||
+            test->slices[slice].eligible_mask == 0u ||
+            (test->slices[slice].eligible_mask &
+             (uint8_t)~eligible_mask) != 0u)
+            return 0;
+        slice_total += test->slices[slice].amount;
+    }
+    if (fabs(slice_total - test->pot) > TOL)
+        return 0;
+    for (player = 0u; player < test->player_count; ++player)
+    {
+        if (!test->hands[player] || test->hand_counts[player] == 0u ||
+            test->hand_counts[player] > RANGE_MAX ||
+            !isfinite(test->invested[player]) || test->invested[player] < 0.0)
+            return 0;
+        for (size_t combo = 0u; combo < test->hand_counts[player]; ++combo)
+        {
+            mask_t cards = mask_of(test->hands[player][combo].cards);
+            double weight = test->hands[player][combo].weight;
+            if (mask_popcount(cards) != test->hole_cards ||
+                (cards & mask_of(test->board)) != 0 || !isfinite(weight) ||
+                weight <= 0.0)
+                return 0;
+        }
+    }
+    return 1;
+}
+
+typedef struct
+{
+    double mass;
+    double values[MAX_PLAYERS];
+    size_t deals;
+} river_result_t;
+
+static void run_case_with_result(const river_case_t *test,
+                                 river_result_t *out_result)
 {
     pe_omaha_combo_t combos[MAX_PLAYERS][RANGE_MAX];
     pe_omaha_range_t ranges[MAX_PLAYERS];
@@ -219,6 +276,8 @@ static void run_case(const river_case_t *test)
     uint8_t player;
     size_t i;
 
+    if (out_result)
+        memset(out_result, 0, sizeof(*out_result));
     memset(&reference, 0, sizeof(reference));
     memset(&state, 0, sizeof(state));
     reference.board = mask_of(test->board);
@@ -274,6 +333,13 @@ static void run_case(const river_case_t *test)
         return;
     for (player = 0u; player < test->player_count; ++player)
         reference.values[player] /= reference.mass;
+    if (out_result)
+    {
+        out_result->mass = reference.mass;
+        out_result->deals = reference_deals;
+        memcpy(out_result->values, reference.values,
+               sizeof(out_result->values));
+    }
     if (test->expected_deals != 0u)
         CHECK(reference_deals == test->expected_deals,
               "%s: the reference priced %zu deals, the hand count says %zu",
@@ -320,6 +386,11 @@ static void run_case(const river_case_t *test)
     CHECK(fabs(sum) <= TOL,
           "%s: the terminal is not zero-sum (%.17g)", test->label, sum);
     eval_context_destroy(context);
+}
+
+static void run_case(const river_case_t *test)
+{
+    run_case_with_result(test, NULL);
 }
 
 /* Five holes, high only: the width the PLO4 oracle cannot reach. */
@@ -410,6 +481,98 @@ static void test_three_way_side_pot_matches_per_deal(void)
     run_case(&test);
 }
 
+/* Equal-mass continuing ranges produce different joint mass and EV once
+ * blockers are respected.  The side pot is independently paid only between
+ * the covering players by reference_deal()/pe_test_pay_slices(). */
+static void test_equal_mass_ranges_have_blocker_aware_payoffs(void)
+{
+    static const entry_t p0_unblocked[] = {
+        {"3c4c5h6h", 1.0},
+        {"4d5h6c8d", 1.0},
+    };
+    static const entry_t p0_blocking[] = {
+        {"AsKsJd4d", 1.0},
+        {"AhKh6d8h", 1.0},
+    };
+    static const entry_t p1[] = {
+        {"JdJh4s4h", 1.0},
+        {"9s9h3s3h", 1.0},
+    };
+    static const entry_t p2[] = {
+        {"TsTc5s5c", 1.0},
+        {"6d6s5c5d", 1.0},
+    };
+    static const pe_pot_slice_t slices[] = {{30.0, 0x07u}, {20.0, 0x06u}};
+    static const river_case_t unblocked = {
+        "equal-mass unblocked continuing range", 4u, 0, "2c7dThJsQc", 3u,
+        {p0_unblocked, p1, p2}, {2u, 2u, 2u}, 50.0,
+        {10.0, 20.0, 20.0}, slices, 2u, NULL, 8u,
+    };
+    static const river_case_t blocking = {
+        "equal-mass blocker-sensitive continuing range", 4u, 0,
+        "2c7dThJsQc", 3u, {p0_blocking, p1, p2}, {2u, 2u, 2u}, 50.0,
+        {10.0, 20.0, 20.0}, slices, 2u, NULL, 4u,
+    };
+    river_result_t unblocked_result;
+    river_result_t blocking_result;
+    river_case_t incomplete = unblocked;
+    double unblocked_mass = p0_unblocked[0].weight + p0_unblocked[1].weight;
+    double blocking_mass = p0_blocking[0].weight + p0_blocking[1].weight;
+
+    CHECK(issue558_multiway_semantics_complete(
+              &unblocked, "conditional_on_stack_off") &&
+              issue558_multiway_semantics_complete(
+                  &blocking, "conditional_on_stack_off"),
+          "continuation ranges and pot eligibility must be fully specified");
+    incomplete.hands[1] = NULL;
+    CHECK(!issue558_multiway_semantics_complete(
+              &incomplete, "conditional_on_stack_off"),
+          "a missing continuing range must fail closed");
+    incomplete = unblocked;
+    incomplete.slices = NULL;
+    CHECK(!issue558_multiway_semantics_complete(
+              &incomplete, "conditional_on_stack_off"),
+          "missing main/side-pot eligibility must fail closed");
+    CHECK(!issue558_multiway_semantics_complete(&unblocked, NULL),
+          "missing continuation semantics must fail closed");
+    CHECK(fabs(unblocked_mass - blocking_mass) <= TOL,
+          "continuing ranges must have identical aggregate mass");
+    run_case_with_result(&unblocked, &unblocked_result);
+    run_case_with_result(&blocking, &blocking_result);
+    CHECK(unblocked_result.deals == 8u && blocking_result.deals == 4u,
+          "joint deal counts must preserve the two blocker patterns");
+    CHECK(fabs(unblocked_result.mass - 8.0) <= TOL &&
+              fabs(blocking_result.mass - 4.0) <= TOL,
+          "joint masses must be computed after blocker removal");
+    CHECK(fabs(unblocked_result.values[0] - blocking_result.values[0]) > TOL,
+          "equal aggregate range mass must retain distinct blocker-aware EV "
+          "(unblocked %.17g, blocker-sensitive %.17g)",
+          unblocked_result.values[0], blocking_result.values[0]);
+    printf("issue558 equal-mass PLO4: range mass %.1f; joint mass %.1f vs %.1f; "
+           "player-0 root EV %.6f vs %.6f\n",
+           unblocked_mass, unblocked_result.mass, blocking_result.mass,
+           unblocked_result.values[0], blocking_result.values[0]);
+}
+
+/* A-K on each player's four-card hand makes the same Broadway straight from
+ * the shared T-J-Q board.  The main pot ties three ways; the side pot ties
+ * only between the two players eligible to contest it. */
+static void test_three_way_main_and_side_pot_ties(void)
+{
+    static const entry_t p0[] = {{"AsKd3d4d", 1.0}};
+    static const entry_t p1[] = {{"AdKs3c4c", 1.0}};
+    static const entry_t p2[] = {{"AhKc5h6h", 1.0}};
+    static const pe_pot_slice_t slices[] = {{30.0, 0x07u}, {20.0, 0x06u}};
+    static const double expected[] = {0.0, 0.0, 0.0};
+    static const river_case_t test = {
+        "three-way main and side-pot ties", 4u, 0, "2c7dThJsQc", 3u,
+        {p0, p1, p2}, {1u, 1u, 1u}, 50.0, {10.0, 20.0, 20.0}, slices, 2u,
+        expected, 1u,
+    };
+
+    run_case(&test);
+}
+
 /* Hi/Lo where one player takes the high half and the other the low: both
  * hoisted tables have to come into play on the same deal. */
 static void test_hilo_split_matches_per_deal(void)
@@ -459,6 +622,8 @@ int main(void)
     test_plo5_matches_per_deal();
     test_plo6_matches_per_deal();
     test_three_way_side_pot_matches_per_deal();
+    test_equal_mass_ranges_have_blocker_aware_payoffs();
+    test_three_way_main_and_side_pot_ties();
     test_hilo_split_matches_per_deal();
     test_hilo_no_low_matches_per_deal();
     if (g_failures != 0)

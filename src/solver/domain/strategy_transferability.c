@@ -68,7 +68,6 @@ pe_strategy_transfer_status_v1_t pe_strategy_transfer_assess_v1(
     pe_strategy_transfer_result_v1_t result;
     pe_strategy_action_vocabulary_t source_vocabulary, target_vocabulary;
     double transferred[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
-    uint8_t target_used[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0u};
     pe_strategy_context_compatibility_t compatibility;
 
     if (!input || !out_result || input->version != PE_STRATEGY_TRANSFER_VERSION_1 ||
@@ -130,9 +129,6 @@ pe_strategy_transfer_status_v1_t pe_strategy_transfer_assess_v1(
                 return PE_STRATEGY_TRANSFER_NOT_TRANSFERABLE;
             continue;
         }
-        if (target_used[target])
-            return PE_STRATEGY_TRANSFER_ERR_ACTION_MAPPING;
-        target_used[target] = 1u;
         if (compatibility == PE_STRATEGY_CONTEXT_EXACT_MATCH &&
             strcmp(source_vocabulary.descriptors[
                        source_vocabulary.source_to_canonical[source]],

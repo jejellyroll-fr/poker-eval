@@ -95,6 +95,32 @@ histories, map the result into a different game tree, or establish whole-game
 quality. Those require a complete profile adapter and the independent
 original-game evaluator.
 
+`pe_strategy_rules_resolve_policy_v1` provides the row-level primitive for
+such an adapter: given one hand's features and the exact context, it returns
+the matching rule distribution or applies the explicitly selected source
+policy fallback. With abstention selected, an unmatched row returns
+`PE_STRATEGY_RULE_ERR_UNRESOLVED`. It validates normalized source and rule
+distributions and leaves all caller outputs untouched on failure.
+
+The `pe_strategy_rules_vector_adapter_v1_t` bridge wraps one rule result and a
+`pe_vector_game_t`, forwards its chance, payoff, blocker and prior ports, and
+replaces only its strategy callback. Version 2 accepts multiple complete rule
+results, one for each exact decision context in a full profile. The caller
+provides them sorted by context hash; initialization checks strict ordering and
+rejects duplicate or malformed results. Context lookup uses binary search, so
+the number of rule contexts does not add a linear scan to each combo query.
+The game adapter supplies exact context/features and, when requested, the
+frozen source policy for every reachable combo. Each row is routed only to a
+rule result with an exact context match. With source-policy fallback selected,
+contexts not covered by a rule set (including newly reachable histories or
+contexts with a different legal action count) use the supplied source policy
+after validating its full action distribution; with abstention selected, they
+abort evaluation. An action-count mismatch inside a context that was matched
+is always an error.
+Invalid rules, source policies or rows abort the strategy callback, so the
+independent exploitability API refuses to publish a certificate for an
+incomplete profile. The v1 adapter remains available for existing callers.
+
 ## Pairwise matched tradeoff (#458)
 
 `pe_strategy_rules_compare_v1` compares two complete row evaluations only when
@@ -120,21 +146,43 @@ the pair by qualifying rule count. Results retain the input threshold order:
 pe-strategy-rules --context-csv context.csv --rows-csv rows.csv \
   --mode dominant --sweep-baseline-dominance-fraction 0.70 \
   --sweep-dominance-fractions 0.50,0.70,0.85,0.95 \
-  --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01
+  --sweep-coverage-tolerance 0.02 --sweep-ev-loss-tolerance 0.01 \
+  --sweep-weight-ev-loss 1 --sweep-weight-uncovered 1 \
+  --sweep-weight-frequency-tv 1 --sweep-weight-complexity 0.01 \
+  --sweep-min-coverage 0.90 --sweep-max-total-variation 0.25 \
+  --sweep-max-ev-loss 0.02 --sweep-max-rules 12 \
+  --sweep-max-rule-complexity 48 \
+  --heldout-rows-csv heldout.csv --heldout-split-id board-fold-1
 ```
 
-The machine-readable `pe-strategy-rule-sweep/v1` artifact includes the frozen
-decision-context hash, threshold, rule count, covered-reach fraction,
-reach-weighted distribution distance, local conditional-EV rule loss and
-signed source-policy value delta for each complete point. Pairwise comparison
-fields report matched coverage and complexity, and leave economic comparison
-undefined when conditional EV evidence is absent or the compared EV reach
-denominators differ. Thresholds and comparison tolerances are explicit; the
-candidate, rule and batch limits remain bounded. Sweep output is a descriptive
-row-level tradeoff curve for one frozen context. It is not a held-out estimate,
-a Pareto optimality certificate, or a full-game EV/BR/NashConv result. Sweep
-mode requires `--mode dominant` and caps each of the two simultaneously
-retained candidate buffers at 20,000 entries.
+When a held-out file and split ID are supplied, extraction uses only
+`--rows-csv`, while the independent evaluator scores each rule set on the
+held-out rows. Both streams must share the exact frozen decision context and
+legal action order; their row counts may differ. The report hashes both input
+files and records the evaluation split ID. Without a hold-out, the report
+explicitly marks its results `in_sample`.
+
+The machine-readable `pe-strategy-rule-sweep/v2` artifact includes the frozen
+decision-context hash, training and evaluation data hashes, split identity,
+threshold, rule and predicate complexity, covered-reach fraction,
+reach-weighted distribution distance, local conditional-EV rule loss, signed
+source-policy value delta, feasibility and objective score for each complete
+point. Pairwise comparison fields still report matched coverage and complexity.
+
+The objective minimizes the configured weighted sum of local conditional-EV
+loss, uncovered reach, reach-weighted frequency total variation, and rule
+complexity (qualifying rule count plus predicate dimensions). A point must also
+satisfy the serialized coverage, total-variation, EV-loss, rule-count, and
+predicate-dimension limits. The selected point is the lowest-scoring feasible
+point, with ties resolved by the lower dominance threshold. Economic scoring or
+an EV-loss constraint requires conditional-action EVs for every evaluation
+row and refuses abstentions; without it, the objective is explicitly
+frequency-only. An undefined total-variation value makes a point infeasible.
+The report includes a constrained feasible Pareto set alongside the existing
+domain Pareto front over baseline and sweep points. The frontiers cover only
+these evaluated rows; neither is a certificate of global optimality or a
+full-game EV/BR/NashConv result. Sweep mode requires `--mode dominant` and caps
+each of the two simultaneously retained candidate buffers at 20,000 entries.
 
 CI also compares a source mix and its resolved deterministic simplification in
 a manually enumerated one-decision zero-sum game, then checks the exact BR

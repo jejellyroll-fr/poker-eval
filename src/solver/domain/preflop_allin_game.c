@@ -60,12 +60,22 @@ struct pe_preflop_allin_game_t
     pe_holdem_range_t holdem_ranges[PE_PREFLOP_ALLIN_MAX_PLAYERS];
     pe_omaha_range_t omaha_ranges[PE_PREFLOP_ALLIN_MAX_PLAYERS];
     pe_preflop_deal_sampler_t sampler;
+    /* Every legal root deal, player_count masks per deal, when the root deal
+     * is the game's only chance event and all deals are equally likely
+     * (preflop_root_deals_build).  NULL leaves the game sampled only.  It is
+     * what lets the exact best response (#233) walk a river-root game: the
+     * sampled one decides from a dealt history and sees the opponents' cards
+     * (#579). */
+    mask_t *root_deals;
+    size_t root_deal_count;
     pe_betting_rules_t betting_rules;
     pe_preflop_betting_state_t root_betting;
     pe_preflop_betting_ops_t ops;
     pe_preflop_betting_game_t betting_game;
     pe_external_game_t external;
     pe_storage_t *storage;
+    int average_policy;
+    int average_policy_uniform_fallback;
     EvalContext *eval_ctx;
     /* Descriptions live in fixed-size chunks rather than one array.  A
      * description is ~1.3 KB and a long solve materialises millions of them,
@@ -253,8 +263,6 @@ static int tree_action_to_semantic_in_state(const mpf_tree_node_t *node,
     else if (out->kind == PE_ACTION_RAISE && betting->to_call <= PREFLOP_EPSILON)
     {
         out->kind = PE_ACTION_BET;
-        out->amount_kind = PE_AMOUNT_CHIPS;
-        out->amount = out->amount;
     }
     return 0;
 }
@@ -1223,6 +1231,41 @@ static int preflop_draw_public_cards(const pe_preflop_betting_state_t *source,
     return 0;
 }
 
+/* Seat a root deal: hole cards in, board and betting carried over.  Shared by
+ * the sampled chance node and the enumerated one, so both build the same
+ * child from the same holes. */
+static void preflop_place_root_deal(const pe_preflop_allin_game_t *game,
+                                    const pe_preflop_betting_state_t *source,
+                                    const mask_t *holes,
+                                    pe_preflop_betting_state_t *child)
+{
+    child->betting = source->betting;
+    child->is_chance = 0;
+    /* The child is a fresh allocation: carry the tree position, or a
+     * tree whose root is not its first node restarts at node 0. */
+    child->tree_node_index = source->tree_node_index;
+    for (int p = 0; p < game->rules.player_count; ++p)
+        child->holes[p] = holes[p];
+    child->board = source->board;
+    child->dead_cards = source->dead_cards;
+    child->postflop_decision = source->postflop_decision;
+    for (int p = 0; p < game->rules.player_count; ++p)
+        child->dead_cards |= holes[p];
+    child->street = source->street;
+    /* A root whose round is already over (every seat all in from its
+     * post, or the only live seat already matched) has no decision:
+     * go on to the board, or end on the river. */
+    if (child->betting.round_complete && !child->betting.terminal &&
+        (game->rules.postflop_streets || game->rules.tree_showdown))
+    {
+        child->tree_node_index = -1;
+        if (child->street == PE_HOLDEM_RIVER)
+            child->betting.terminal = 1;
+        else
+            child->is_chance = 1;
+    }
+}
+
 static int preflop_chance_child(const pe_preflop_betting_state_t *source,
                                 pe_rng_t *rng, pe_chance_sample_t *sample,
                                 pe_preflop_betting_state_t *child, void *user)
@@ -1250,31 +1293,7 @@ static int preflop_chance_child(const pe_preflop_betting_state_t *source,
             pe_preflop_deal_sample_t deal;
             if (pe_preflop_deal_sampler_sample(&game->sampler, rng, &deal) != 0)
                 return -1;
-            child->betting = source->betting;
-            child->is_chance = 0;
-            /* The child is a fresh allocation: carry the tree position, or a
-             * tree whose root is not its first node restarts at node 0. */
-            child->tree_node_index = source->tree_node_index;
-            for (int p = 0; p < game->rules.player_count; ++p)
-                child->holes[p] = deal.holes[p];
-            child->board = source->board;
-            child->dead_cards = source->dead_cards;
-            child->postflop_decision = source->postflop_decision;
-            for (int p = 0; p < game->rules.player_count; ++p)
-                child->dead_cards |= deal.holes[p];
-            child->street = source->street;
-            /* A root whose round is already over (every seat all in from its
-             * post, or the only live seat already matched) has no decision:
-             * go on to the board, or end on the river. */
-            if (child->betting.round_complete && !child->betting.terminal &&
-                (game->rules.postflop_streets || game->rules.tree_showdown))
-            {
-                child->tree_node_index = -1;
-                if (child->street == PE_HOLDEM_RIVER)
-                    child->betting.terminal = 1;
-                else
-                    child->is_chance = 1;
-            }
+            preflop_place_root_deal(game, source, deal.holes, child);
             sample->outcome = 0;
             sample->importance_ratio = deal.importance_ratio;
             return 0;
@@ -1360,6 +1379,131 @@ static int preflop_chance_child(const pe_preflop_betting_state_t *source,
 }
 
 /* ------------------------------------------------------------------ *
+ * Enumerated root deal (exact best response)
+ * ------------------------------------------------------------------ */
+
+/* Above this many joint deals the list is not built and the game stays
+ * sampled: 2^20 two-player deals is 16 MB of masks, and an exact best
+ * response over more would not fit its node budget anyway. */
+#define PREFLOP_ROOT_DEAL_LIMIT ((size_t)1u << 20)
+
+typedef struct
+{
+    mask_t *deals;
+    size_t count;
+    size_t capacity;
+    double weight;
+    int failed; /* unequal weights, too many deals or out of memory */
+} preflop_root_deal_list_t;
+
+static int preflop_root_deal_visit(const mask_t *holes, uint8_t player_count,
+                                   double weight, void *user)
+{
+    preflop_root_deal_list_t *list = user;
+    /* Exact chance outcomes are equiprobable (pe_preflop_betting_ops_t), so
+     * the range product must be the same for every legal deal.  Weighted
+     * ranges would need explicit outcome probabilities. */
+    if (list->count == 0u)
+        list->weight = weight;
+    else if (fabs(weight - list->weight) > 1e-12 * fabs(list->weight))
+    {
+        list->failed = 1;
+        return 1;
+    }
+    if (list->count >= PREFLOP_ROOT_DEAL_LIMIT)
+    {
+        list->failed = 1;
+        return 1;
+    }
+    if (list->count == list->capacity)
+    {
+        size_t capacity = list->capacity ? list->capacity * 2u : 256u;
+        mask_t *grown = realloc(list->deals,
+                                capacity * player_count * sizeof(*grown));
+        if (!grown)
+        {
+            list->failed = 1;
+            return 1;
+        }
+        list->deals = grown;
+        list->capacity = capacity;
+    }
+    memcpy(&list->deals[list->count * player_count], holes,
+           player_count * sizeof(*holes));
+    list->count++;
+    return 0;
+}
+
+/* List every root deal when the deal is the game's only chance event and all
+ * deals are equally likely: a river root (no board left to deal) over
+ * explicit Hold'em ranges whose weights make every joint deal the same mass.
+ * Anything else leaves root_deals NULL, and the exact best response reports
+ * PE_BR_ERR_CHANCE_NOT_ENUMERABLE as before.  Returns -1 on a bad argument
+ * only: a game that cannot be enumerated is not an error. */
+static int preflop_root_deals_build(pe_preflop_allin_game_t *game)
+{
+    preflop_root_deal_list_t list;
+    size_t deal_count = 0u;
+    double weight_sum = 0.0;
+    int status;
+    if (!game)
+        return -1;
+    if (game->rules.variant != PE_PREFLOP_HOLDEM ||
+        game->rules.root_street != (int)PE_HOLDEM_RIVER ||
+        game->rules.complete_ranges || game->sampler.complete_mask != 0u)
+        return 0;
+    memset(&list, 0, sizeof(list));
+    status = pe_holdem_deals_enumerate(
+        (mask_t)game->rules.root_board, game->holdem_ranges,
+        (uint8_t)game->rules.player_count, preflop_root_deal_visit, &list,
+        &deal_count, &weight_sum);
+    if (status != 0 || list.failed || list.count == 0u ||
+        list.count > (size_t)UINT32_MAX)
+    {
+        free(list.deals);
+        return 0;
+    }
+    game->root_deals = list.deals;
+    game->root_deal_count = list.count;
+    return 0;
+}
+
+static int preflop_holes_empty(const pe_preflop_allin_game_t *game,
+                               const pe_preflop_betting_state_t *state)
+{
+    for (int p = 0; p < game->rules.player_count; ++p)
+        if (state->holes[p] != MASK_EMPTY)
+            return 0;
+    return 1;
+}
+
+static uint32_t preflop_chance_outcome_count(
+    const pe_preflop_betting_state_t *state, void *user)
+{
+    const pe_preflop_allin_game_t *game = user;
+    if (!game || !state || !game->root_deals ||
+        !preflop_holes_empty(game, state))
+        return 0u;
+    return (uint32_t)game->root_deal_count;
+}
+
+static int preflop_apply_chance(const pe_preflop_betting_state_t *source,
+                                uint32_t outcome,
+                                pe_preflop_betting_state_t *child, void *user)
+{
+    const pe_preflop_allin_game_t *game = user;
+    if (!game || !source || !child || !game->root_deals ||
+        outcome >= game->root_deal_count ||
+        !preflop_holes_empty(game, source))
+        return -1;
+    preflop_place_root_deal(
+        game, source,
+        &game->root_deals[(size_t)outcome * (size_t)game->rules.player_count],
+        child);
+    return 0;
+}
+
+/* ------------------------------------------------------------------ *
  * Policy for opponent sampling
  * ------------------------------------------------------------------ */
 
@@ -1375,22 +1519,32 @@ static double preflop_action_probability(const void *state, uint64_t key,
     if (count == 0u || action >= count)
         return 0.0;
     if (!game->storage)
-        return 1.0 / (double)count;
+        return game->average_policy && !game->average_policy_uniform_fallback
+            ? NAN : 1.0 / (double)count;
     {
         pe_infoset_id_t id = pe_storage_find(game->storage, key);
-        const double *regrets;
-        double positive_sum = 0.0;
+        const double *values;
+        double mass = 0.0;
         if (id == PE_INFOSET_ID_INVALID)
-            return 1.0 / (double)count;
-        regrets = pe_storage_values_const(game->storage, id, PE_VALUES_REGRET);
-        if (!regrets)
-            return 1.0 / (double)count;
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
+        values = pe_storage_values_const(
+            game->storage, id, game->average_policy ? PE_VALUES_AVERAGE
+                                                    : PE_VALUES_REGRET);
+        if (!values)
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
         for (uint16_t i = 0u; i < count; ++i)
-            if (regrets[i] > 0.0)
-                positive_sum += regrets[i];
-        if (positive_sum <= 0.0)
-            return 1.0 / (double)count;
-        return regrets[action] > 0.0 ? regrets[action] / positive_sum : 0.0;
+        {
+            const double value = game->average_policy
+                ? values[i] : (values[i] > 0.0 ? values[i] : 0.0);
+            if (value > 0.0)
+                mass += value;
+        }
+        if (mass <= 0.0)
+            return game->average_policy && !game->average_policy_uniform_fallback
+                ? NAN : 1.0 / (double)count;
+        return values[action] > 0.0 ? values[action] / mass : 0.0;
     }
 }
 
@@ -1441,13 +1595,19 @@ pe_preflop_allin_game_t *pe_preflop_allin_game_create(
     }
     else if (rules->root_street == 0)
     {
+        /* The classic blind root takes an external splash: it enters the pot
+         * and leaves every post, the bet to call and the minimum raise where
+         * the blinds put them. */
         if (!(rules->small_blind > 0.0) || !(rules->big_blind > 0.0) ||
             rules->big_blind < rules->small_blind ||
             !(rules->ante >= 0.0) || rules->ante > DBL_MAX ||
-            rules->ante >= rules->big_blind)
+            rules->ante >= rules->big_blind ||
+            !(rules->root_dead_money >= 0.0) ||
+            rules->root_dead_money > DBL_MAX)
             return NULL;
     }
     else if (!(rules->root_pot > 0.0) ||
+             fabs(rules->root_dead_money) > 0.0 ||
              mask_popcount((mask_t)rules->root_board) !=
                  (rules->root_street == (int)PE_HOLDEM_FLOP ? 3u :
                   rules->root_street == (int)PE_HOLDEM_TURN ? 4u : 5u))
@@ -1680,8 +1840,10 @@ pe_preflop_allin_game_t *pe_preflop_allin_game_create(
     for (player = 0; player < rules->player_count; ++player)
         game->root_betting.betting.pot += posts[player];
     /* Dead money is in the pot but nobody's investment: pot-sized actions
-     * count it and the payoffs hand it to the winner as a carried pot. */
-    if (rules->root_street == 0 && rules->has_root_posts)
+     * count it and the payoffs hand it to the winner as a carried pot.  It
+     * sits outside every seat's invested amount, so with or without
+     * postflop play the sum of the terminal utilities is the splash. */
+    if (rules->root_street == 0)
         game->root_betting.betting.pot += rules->root_dead_money;
 
     if (rules->root_street != 0)
@@ -1737,6 +1899,16 @@ pe_preflop_allin_game_t *pe_preflop_allin_game_create(
     game->ops.is_terminal = preflop_is_terminal;
     game->ops.after_action = preflop_after_action;
     game->ops.chance_child = preflop_chance_child;
+    if (preflop_root_deals_build(game) != 0)
+    {
+        pe_preflop_allin_game_destroy(game);
+        return NULL;
+    }
+    if (game->root_deals)
+    {
+        game->ops.chance_outcome_count = preflop_chance_outcome_count;
+        game->ops.apply_chance = preflop_apply_chance;
+    }
 
     if (pe_preflop_betting_game_init(&game->betting_game, &game->sampler,
                                      &game->betting_rules, &game->root_betting,
@@ -1780,6 +1952,7 @@ void pe_preflop_allin_game_destroy(pe_preflop_allin_game_t *game)
         free(game->desc_chunks[chunk]);
     free(game->desc_chunks);
     free(game->desc_index);
+    free(game->root_deals);
     free(game->tree_actor);
     free(game);
 }
@@ -1806,6 +1979,8 @@ int pe_preflop_allin_root_view(const pe_preflop_allin_game_t *game,
     out->street = (int)game->root_betting.street;
     out->first_to_act = betting->to_act;
     out->pot = betting->pot;
+    out->dead_money = game->rules.root_street == 0
+                          ? game->rules.root_dead_money : 0.0;
     out->min_raise = betting->min_raise;
     for (int player = 0; player < game->rules.player_count; ++player)
     {
@@ -1829,6 +2004,20 @@ void pe_preflop_allin_game_set_storage(pe_preflop_allin_game_t *game,
 {
     if (game)
         game->storage = storage;
+}
+
+void pe_preflop_allin_game_set_average_policy(pe_preflop_allin_game_t *game,
+                                              int enabled)
+{
+    if (game)
+        game->average_policy = enabled != 0;
+}
+
+void pe_preflop_allin_game_set_average_policy_uniform_fallback(
+    pe_preflop_allin_game_t *game, int enabled)
+{
+    if (game)
+        game->average_policy_uniform_fallback = enabled != 0;
 }
 
 void pe_preflop_allin_game_set_desc_limit(pe_preflop_allin_game_t *game,

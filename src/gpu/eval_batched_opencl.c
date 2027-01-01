@@ -437,11 +437,11 @@ gpu_eval_context_t* gpu_eval_init_opencl(const gpu_eval_config_t* config) {
 
     /* Allocate counter buffers for equity */
     ctx->d_wins = clCreateBuffer(ctx->context, CL_MEM_READ_WRITE,
-                                 sizeof(uint64_t), NULL, &err);
+                                 sizeof(cl_uint), NULL, &err);
     ctx->d_ties = clCreateBuffer(ctx->context, CL_MEM_READ_WRITE,
-                                 sizeof(uint64_t), NULL, &err);
+                                 sizeof(cl_uint), NULL, &err);
     ctx->d_losses = clCreateBuffer(ctx->context, CL_MEM_READ_WRITE,
-                                   sizeof(uint64_t), NULL, &err);
+                                   sizeof(cl_uint), NULL, &err);
 
     /* Allocate Hi/Lo output buffers */
     ctx->d_hi_values = clCreateBuffer(ctx->context, CL_MEM_WRITE_ONLY,
@@ -1025,7 +1025,8 @@ int gpu_eval_equity_holdem_opencl(
 ) {
     gpu_eval_context_opencl_t* ctx = (gpu_eval_context_opencl_t*)ctx_opaque;
     if (!ctx || !hero_hand || !villain_hand || !boards ||
-        !out_wins || !out_ties || !out_losses || num_boards == 0) {
+        !out_wins || !out_ties || !out_losses || num_boards == 0 ||
+        num_boards > UINT32_MAX || num_boards > ctx->boards_buffer_size / 5) {
         return -1;
     }
 
@@ -1041,15 +1042,15 @@ int gpu_eval_equity_holdem_opencl(
                                0, boards_size, boards, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
 
-    cl_ulong zero = 0;
-    err = clEnqueueFillBuffer(ctx->queue, ctx->d_wins, &zero, sizeof(cl_ulong),
-                              0, sizeof(cl_ulong), 0, NULL, NULL);
+    cl_uint zero = 0;
+    err = clEnqueueWriteBuffer(ctx->queue, ctx->d_wins, CL_TRUE,
+                               0, sizeof(cl_uint), &zero, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
-    err = clEnqueueFillBuffer(ctx->queue, ctx->d_ties, &zero, sizeof(cl_ulong),
-                              0, sizeof(cl_ulong), 0, NULL, NULL);
+    err = clEnqueueWriteBuffer(ctx->queue, ctx->d_ties, CL_TRUE,
+                               0, sizeof(cl_uint), &zero, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
-    err = clEnqueueFillBuffer(ctx->queue, ctx->d_losses, &zero, sizeof(cl_ulong),
-                              0, sizeof(cl_ulong), 0, NULL, NULL);
+    err = clEnqueueWriteBuffer(ctx->queue, ctx->d_losses, CL_TRUE,
+                               0, sizeof(cl_uint), &zero, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
 
     cl_kernel kernel = ctx->kernel_equity;
@@ -1082,15 +1083,15 @@ int gpu_eval_equity_holdem_opencl(
                                  &global_size, &local_size, 0, NULL, &event);
     CL_CHECK_ERR(err, -1);
 
-    cl_ulong wins = 0, ties = 0, losses = 0;
+    cl_uint wins = 0, ties = 0, losses = 0;
     err = clEnqueueReadBuffer(ctx->queue, ctx->d_wins, CL_TRUE,
-                              0, sizeof(cl_ulong), &wins, 1, &event, NULL);
+                              0, sizeof(cl_uint), &wins, 1, &event, NULL);
     CL_CHECK_ERR(err, -1);
     err = clEnqueueReadBuffer(ctx->queue, ctx->d_ties, CL_TRUE,
-                              0, sizeof(cl_ulong), &ties, 0, NULL, NULL);
+                              0, sizeof(cl_uint), &ties, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
     err = clEnqueueReadBuffer(ctx->queue, ctx->d_losses, CL_TRUE,
-                              0, sizeof(cl_ulong), &losses, 0, NULL, NULL);
+                              0, sizeof(cl_uint), &losses, 0, NULL, NULL);
     CL_CHECK_ERR(err, -1);
 
     ctx->last_event = event;

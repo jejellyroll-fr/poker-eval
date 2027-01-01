@@ -1,0 +1,610 @@
+{
+  "schema": "pe-strategy-generalization-llm-replay-fixture/v1",
+  "context": {
+    "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+    "variant_id": 4,
+    "street": "river",
+    "acting_seat": 1,
+    "seat_count": 2,
+    "legal_actions": [
+      0,
+      1
+    ],
+    "board_family": "dev-board-rank-pattern-0",
+    "range_family": "dev-four-combo-profile-0",
+    "tree_family": "fold-call-v1"
+  },
+  "allowed_features": [
+    "made_hand_score",
+    "blocker_strength"
+  ],
+  "budget": {
+    "max_rules": 2,
+    "max_features": 1
+  },
+  "training_rows": [
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 6,
+        "blocker_strength": 0
+      },
+      "reach_weight": 1.0,
+      "source_probabilities": {
+        "0": 0.5,
+        "1": 0.5
+      },
+      "conditional_action_ev": {
+        "0": 4.0,
+        "1": 10.0
+      }
+    },
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 1,
+        "blocker_strength": 5
+      },
+      "reach_weight": 1.0,
+      "source_probabilities": {
+        "0": 0.25,
+        "1": 0.75
+      },
+      "conditional_action_ev": {
+        "0": 2.0,
+        "1": 8.0
+      }
+    }
+  ],
+  "heldout_rows": [
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 6,
+        "blocker_strength": 0
+      },
+      "reach_weight": 1.0,
+      "source_probabilities": {
+        "0": 0.5,
+        "1": 0.5
+      },
+      "conditional_action_ev": {
+        "0": 10.0,
+        "1": 4.0
+      }
+    },
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 1,
+        "blocker_strength": 5
+      },
+      "reach_weight": 1.0,
+      "source_probabilities": {
+        "0": 0.25,
+        "1": 0.75
+      },
+      "conditional_action_ev": {
+        "0": 2.0,
+        "1": 8.0
+      }
+    },
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 3,
+        "blocker_strength": 5
+      },
+      "reach_weight": 1.0,
+      "source_probabilities": {
+        "0": 0.5,
+        "1": 0.5
+      },
+      "conditional_action_ev": {
+        "0": 0.0,
+        "1": 0.0
+      }
+    },
+    {
+      "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+      "legal_actions": [
+        0,
+        1
+      ],
+      "features": {
+        "made_hand_score": 8,
+        "blocker_strength": 5
+      },
+      "reach_weight": 2.0,
+      "source_probabilities": {
+        "0": 0.2,
+        "1": 0.8
+      },
+      "conditional_action_ev": {
+        "0": 1.0,
+        "1": 6.0
+      }
+    }
+  ],
+  "recorded_runs": [
+    {
+      "run_id": "mock-llm-run-0",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 7
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 120,
+      "tokens_out": 64,
+      "wall_time_ms": 12.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-threshold-ge5-le2-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          },
+          {
+            "feature": "made_hand_score",
+            "operator": "le",
+            "threshold": 2,
+            "action_scores": {
+              "0": 0,
+              "1": 1
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.8,
+          "mean_local_regret_when_covered": 2.5,
+          "signed_ev_delta_vs_source_when_covered": -0.875
+        }
+      },
+      "candidate_sha256": "1dade4414fa4bdd0de88b7206e281b9b4189a53cf6b1c36988e8f74f9065da4a"
+    },
+    {
+      "run_id": "mock-llm-run-1",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 8
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 118,
+      "tokens_out": 52,
+      "wall_time_ms": 11.0,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-threshold-ge5-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.6,
+          "mean_local_regret_when_covered": 3.0,
+          "certificate": "self-claimed"
+        }
+      },
+      "candidate_sha256": "533ec49d5087e605f3ea6d3320cd7b04a5b47064f48775204f25001b472a25cd"
+    },
+    {
+      "run_id": "mock-llm-run-2",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 9
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 115,
+      "tokens_out": 48,
+      "wall_time_ms": 10.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-threshold-gt100-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "gt",
+            "threshold": 100,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.0
+        }
+      },
+      "candidate_sha256": "6a2fcd7201e84f05f8f3c34ae8f18eafa64f6a3ce1196f9fb3a67726e2a27e91"
+    },
+    {
+      "run_id": "mock-llm-run-3",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 10
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 121,
+      "tokens_out": 60,
+      "wall_time_ms": 13.0,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-fabricated-feature-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score",
+          "spr_bucket"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "spr_bucket",
+            "operator": "ge",
+            "threshold": 2,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.5
+        }
+      },
+      "candidate_sha256": "8192c362da31a99039dd5a5f3e1b10940dba2bb0c05d22651b925b7791529d89"
+    },
+    {
+      "run_id": "mock-llm-run-4",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 11
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 119,
+      "tokens_out": 58,
+      "wall_time_ms": 12.0,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-illegal-action-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0,
+              "2": 2
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.5
+        }
+      },
+      "candidate_sha256": "a00aeadd5fa8807ba661547311d340c1f921b9c99d89dd763de9f5fbfca12ef0"
+    },
+    {
+      "run_id": "mock-llm-run-5",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 12
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 117,
+      "tokens_out": 55,
+      "wall_time_ms": 11.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-wrong-context-v1",
+        "context_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.5
+        }
+      },
+      "candidate_sha256": "3828d6c15a39c0478121f2147a61267063c25ac0425717ebaf369480c7e3b709"
+    },
+    {
+      "run_id": "mock-llm-run-6",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 13
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 122,
+      "tokens_out": 66,
+      "wall_time_ms": 13.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-contradictory-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          },
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 1,
+            "action_scores": {
+              "0": 0,
+              "1": 1
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.5
+        }
+      },
+      "candidate_sha256": "fd77c4e9ce88a9bfe91da90e3ed941b7fbcd7e8f910b9cc4e28dd744bf0866a7"
+    },
+    {
+      "run_id": "mock-llm-run-7",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 14
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 125,
+      "tokens_out": 80,
+      "wall_time_ms": 14.0,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-unbounded-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "gt",
+            "threshold": 100,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          },
+          {
+            "feature": "made_hand_score",
+            "operator": "gt",
+            "threshold": 101,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          },
+          {
+            "feature": "made_hand_score",
+            "operator": "gt",
+            "threshold": 102,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.0
+        }
+      },
+      "candidate_sha256": "bf58eca6355de8286ac0134b4a72fb3fa1a3466f90f9961eb4fdd4b55839dc30"
+    },
+    {
+      "run_id": "mock-llm-run-8",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 15
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 120,
+      "tokens_out": 63,
+      "wall_time_ms": 12.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-tampered-provenance-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ],
+        "claims": {
+          "coverage": 0.6
+        }
+      },
+      "candidate_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "run_id": "mock-llm-run-9",
+      "model_id": "recorded-mock-llm-v1",
+      "prompt_version": "candidate-prompt-v1",
+      "settings": {
+        "temperature": 0.0,
+        "max_tokens": 256,
+        "seed": 16
+      },
+      "license": "offline-recorded-mock; no live model",
+      "tokens_in": 116,
+      "tokens_out": 40,
+      "wall_time_ms": 9.5,
+      "cost_usd": 0.0,
+      "candidate": {
+        "schema": "pe-strategy-generalization-candidate/v1",
+        "name": "mock-llm-malformed-v1",
+        "context_sha256": "13579bdf02468ace13579bdf02468ace13579bdf02468ace13579bdf02468ace",
+        "features": [
+          "made_hand_score"
+        ],
+        "legal_actions": [
+          0,
+          1
+        ],
+        "rules": [
+          {
+            "feature": "made_hand_score",
+            "operator": "ge",
+            "threshold": 5,
+            "action_scores": {
+              "0": 1,
+              "1": 0
+            }
+          }
+        ]
+      },
+      "candidate_sha256": "f890d68c93e0787d3eed19d108f6847601caefd13eb146fc2ca11f7992ca2526"
+    }
+  ]
+}

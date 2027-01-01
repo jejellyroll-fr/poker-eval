@@ -59,6 +59,8 @@ typedef struct {
     int players;
     uint64_t iterations;
     int verbose;
+    uint32_t ev_samples;
+    const char *ev_output;
     uint64_t max_ram_bytes;
     uint64_t desc_limit_bytes;
     int desc_limit_set;
@@ -73,6 +75,7 @@ typedef struct {
     int allow_nonallin_call;
     int postflop_streets;
     uint64_t br_samples;
+    pe_br_mode_t br_mode;
     uint64_t exploitability_interval;
     double target_mbb;
     double target_nash_conv_mbb;
@@ -109,6 +112,11 @@ typedef struct {
     int board_texture_level;
     double pot;
     int have_pot;
+    double root_posts[PE_PREFLOP_ALLIN_MAX_PLAYERS];
+    int root_post_count;
+    int have_root_posts;
+    double root_dead_money;
+    int have_root_dead_money;
     int to_act;
     int have_to_act;
     pe_algorithm_preset_t algorithm;
@@ -206,101 +214,6 @@ static void report_tree_action_label(const mpf_tree_node_t *node, int index,
         snprintf(out, capacity, "ACTION");
 }
 
-/* A result EV is measured by replaying the sampled deal from the decision,
- * following the current regret-matching policy and sampling future chance.
- * It is deliberately labelled empirical: Lane B does not enumerate the full
- * game tree. */
-static double rollout_value(const pe_external_game_t *external,
-                            const void *state, int player, pe_rng_t *rng,
-                            int depth)
-{
-    int actor;
-    uint16_t count;
-    if (!external || !state || !rng || depth > 48)
-        return 0.0;
-    if (external->is_terminal(state, external->user))
-        return external->terminal_value(state, player, external->user);
-    actor = external->acting_player(state, external->user);
-    if (actor < 0)
-    {
-        pe_chance_sample_t sample;
-        const void *child = external->sample_chance_child
-            ? external->sample_chance_child(state, rng, &sample, external->user)
-            : NULL;
-        double value = child ? rollout_value(external, child, player, rng, depth + 1) : 0.0;
-        if (child && external->release_state)
-            external->release_state(child, external->user);
-        return value * (child ? sample.importance_ratio : 0.0);
-    }
-    count = external->action_count(state, external->user);
-    if (count == 0u)
-        return external->terminal_value(state, player, external->user);
-    {
-        double total = 0.0;
-        double draw;
-        uint16_t selected = 0u;
-        for (uint16_t action = 0u; action < count; ++action)
-        {
-            double probability = external->action_probability
-                ? external->action_probability(state,
-                                               external->infoset_key(state, external->user),
-                                               action, external->user)
-                : 1.0 / (double)count;
-            if (probability > 0.0 && pe_finite_double(probability))
-                total += probability;
-        }
-        if (!(total > 0.0))
-            total = (double)count;
-        draw = pe_rng_uniform01(rng) * total;
-        for (uint16_t action = 0u; action < count; ++action)
-        {
-            double probability = external->action_probability
-                ? external->action_probability(state,
-                                               external->infoset_key(state, external->user),
-                                               action, external->user)
-                : 1.0 / (double)count;
-            if (!(probability > 0.0) || !pe_finite_double(probability))
-                probability = 0.0;
-            draw -= probability;
-            if (draw <= 0.0) { selected = action; break; }
-        }
-        {
-            const void *child = external->apply_action(state, selected, external->user);
-            double value = child ? rollout_value(external, child, player, rng, depth + 1) : 0.0;
-            if (child && external->release_state)
-                external->release_state(child, external->user);
-            return value;
-        }
-    }
-}
-
-static double action_ev(const pe_external_game_t *external,
-                        const pe_preflop_betting_state_t *state,
-                        uint16_t action, int player, uint64_t seed)
-{
-    const void *child;
-    double total = 0.0;
-    /* Per-row EV is a display estimate.  Keep it cheap so report
-     * materialisation cannot hide the strategy table for minutes after the
-     * solver has reached its stop condition. */
-    const int samples = 1;
-    if (!external || !state)
-        return 0.0;
-    child = external->apply_action(state, action, external->user);
-    if (!child)
-        return 0.0;
-    for (int sample = 0; sample < samples; ++sample)
-    {
-        pe_rng_t rng;
-        pe_rng_seed(&rng, pe_rng_derive(seed, (uint64_t)sample +
-                                         ((uint64_t)state->tree_node_index << 16) + action));
-        total += rollout_value(external, child, player, &rng, 0);
-    }
-    if (external->release_state)
-        external->release_state(child, external->user);
-    return total / (double)samples;
-}
-
 /* Do two boards name the same spot, under the rule this run keyed its
  * infosets with?  Exact suit isomorphism normally; the texture id when a
  * board abstraction is on, so a query reads the solve the same way the solve
@@ -320,6 +233,113 @@ static int strategy_has_data(const pe_strategy_view_t *strategy)
     return 0;
 }
 
+static void write_json_string(FILE *file, const char *value)
+{
+    fputc('"', file);
+    for (const unsigned char *p = (const unsigned char *)value; *p; ++p)
+    {
+        if (*p == '"' || *p == '\\')
+            fprintf(file, "\\%c", *p);
+        else if (*p < 0x20u)
+            fprintf(file, "\\u%04x", (unsigned)*p);
+        else
+            fputc(*p, file);
+    }
+    fputc('"', file);
+}
+
+static void i_format_hex64(char *out, uint64_t value);
+
+static void write_ev_manifest(FILE *file, const options_t *options,
+                              uint64_t game_fingerprint,
+                              size_t solver_count, int querying)
+{
+    /* The export names the game it measured, with the same fingerprint the
+     * report publishes and the checkpoint stores.  Without it two splash
+     * games produced interchangeable EV files.  The identity is the game, not
+     * the full per-decision context, so context_identity_complete stays false. */
+    char fingerprint_hex[19];
+    i_format_hex64(fingerprint_hex, game_fingerprint);
+    fprintf(file, "{\"record\":\"manifest\",\"schema\":"
+                  "\"pe-preflop-action-ev/v1\",\"source_kind\":"
+                  "\"in-memory-pe-preflop-solve\",\"trainer_compatible\":false,"
+                  "\"context_identity\":\"%s\","
+                  "\"context_identity_kind\":\"game_fingerprint\","
+                  "\"context_identity_complete\":false,"
+                  "\"untrained_infoset_policy\":",
+            fingerprint_hex);
+    write_json_string(file, options->ev_samples > 0u ? "uniform" : "unavailable");
+    fputs(",\"frozen_policy_scope\":"
+          "\"average strategy held fixed during report evaluation\","
+          "\"ev_kind\":\"empirical conditional action value\","
+          "\"units\":\"big_blinds\",\"game\":", file);
+    write_json_string(file, options->game);
+    fprintf(file,
+            ",\"players\":%d,\"algorithm\":\"%s\",\"policy\":\"%s\","
+            "\"seed\":\"%" PRIu64 "\",\"iteration_limit\":\"%" PRIu64 "\","
+            "\"samples_per_action\":%u,\"solver_infosets\":%zu,"
+            "\"scope\":\"%s\",\"report_row_limit\":%zu}\n",
+            options->players, pe_preset_name(options->algorithm),
+            "average_strategy", options->seed, options->iterations,
+            options->ev_samples, solver_count,
+            querying ? "complete-board-query" : "strategy-report",
+            options->report_rows);
+}
+
+static void write_ev_row(FILE *file, uint64_t key,
+                         const pe_preflop_infodesc_view_t *view,
+                         const pe_preflop_betting_state_t *state,
+                         const pe_strategy_view_t *strategy,
+                         const pe_external_action_ev_result_t *result,
+                         int ev_status, double big_blind)
+{
+    char board_text[32] = {0};
+    char compact_board[32] = {0};
+    size_t board_length = 0u;
+    if (mask_popcount(state->board) > 0)
+        (void)mask_to_string(state->board, board_text, sizeof(board_text));
+    for (size_t i = 0u; board_text[i] && board_length + 1u < sizeof(compact_board); ++i)
+        if (board_text[i] != ' ')
+            compact_board[board_length++] = board_text[i];
+    compact_board[board_length] = '\0';
+
+    fprintf(file, "{\"record\":\"decision\",\"infoset_key\":\"0x%016" PRIx64
+                  "\",\"hand\":", key);
+    write_json_string(file, view->hand);
+    fprintf(file, ",\"tree_node_index\":%d,\"actor\":%u,\"board\":",
+            view->tree_node_index, (unsigned)view->actor);
+    if (board_length)
+        write_json_string(file, compact_board);
+    else
+        fputs("null", file);
+    fprintf(file, ",\"pot_bb\":%.17g,\"to_call_bb\":%.17g,\"actions\":[",
+            view->pot / big_blind, view->to_call / big_blind);
+    for (uint16_t a = 0u; a < view->action_count; ++a)
+    {
+        if (a) fputc(',', file);
+        fputs("{\"descriptor\":", file);
+        write_json_string(file, view->actions[a]);
+        fprintf(file, ",\"probability\":%.17g,\"ev_bb\":",
+                a < strategy->action_count
+                    ? strategy->values[(size_t)a * strategy->combo_count]
+                    : 0.0);
+        if (ev_status == PE_BR_OK && result->action_count == strategy->action_count &&
+            strategy->action_count == view->action_count && a < result->action_count)
+            fprintf(file, "%.17g,\"standard_error_bb\":%.17g,\"samples\":%llu}",
+                    result->actions[a].mean / big_blind,
+                    result->actions[a].standard_error / big_blind,
+                    (unsigned long long)result->actions[a].samples);
+        else
+            fputs("null,\"standard_error_bb\":null,\"samples\":0}", file);
+    }
+    fputs("],\"context_identity\":null,\"status\":", file);
+    write_json_string(file, ev_status == PE_BR_OK &&
+                      result->action_count == strategy->action_count
+                      && strategy->action_count == view->action_count
+                          ? "estimated" : "unavailable");
+    fputs("}\n", file);
+}
+
 static int query_board_matches(mask_t a, mask_t b, int level)
 {
     int na = (int)mask_popcount(a);
@@ -336,28 +356,60 @@ static int query_board_matches(mask_t a, mask_t b, int level)
            strcmp(ka, kb) == 0;
 }
 
-static void print_strategy_report(const options_t *options,
+static int print_strategy_report(const options_t *options,
                                   pe_preflop_allin_game_t *game,
                                   pe_solver_t *solver,
-                                  const mpf_tree_def_t *tree)
+                                  const mpf_tree_def_t *tree,
+                                  uint64_t game_fingerprint)
 {
     size_t desc_count = pe_preflop_allin_infodesc_count(game);
     size_t solver_count = pe_solver_strategy_count(solver);
     const pe_external_game_t *external = pe_preflop_allin_external(game);
     size_t report_rows = options->report_rows;
     size_t emitted = 0u;
+    size_t unknown_scope_rows = 0u;
+    FILE *ev_file = NULL;
     char grid[13][13][8];
     for (int row = 0; row < 13; ++row)
         for (int col = 0; col < 13; ++col)
             snprintf(grid[row][col], sizeof(grid[row][col]), "--");
     printf("report_phase=starting rows=%zu infosets=%zu\n", solver_count, desc_count);
-    printf("STRATEGY REPORT variant=%s rows=%zu/%zu ev=empirical-rollout samples=1\n",
+    printf("STRATEGY REPORT variant=%s rows=%zu/%zu ev=",
            options->game, solver_count, desc_count);
+    if (options->ev_samples > 0u)
+        printf("frozen-policy-conditional samples=%u\n", options->ev_samples);
+    else
+        printf("unavailable (disabled by --ev-samples 0)\n");
     fflush(stdout);
     if (desc_count == 0u || solver_count == 0u)
     {
         printf("No sampled decision infosets were materialised.\n");
-        return;
+        if (options->ev_output)
+        {
+            ev_file = fopen(options->ev_output, "w");
+            if (!ev_file)
+            {
+                fprintf(stderr, "cannot write %s: %s\n", options->ev_output,
+                        strerror(errno));
+                return -1;
+            }
+            write_ev_manifest(ev_file, options, game_fingerprint, solver_count,
+                              options->query_board != NULL);
+            fprintf(ev_file,
+                    "{\"record\":\"summary\",\"emitted_rows\":0,"
+                    "\"scope_complete\":%s,\"completeness_reason\":\"%s\"}\n",
+                    solver_count == 0u ? "true" : "false",
+                    solver_count == 0u
+                        ? "no sampled decision infosets were materialised"
+                        : "solver infosets exist but no descriptions are available; board membership is unknown");
+            if (fclose(ev_file) != 0)
+            {
+                fprintf(stderr, "cannot finish EV output %s: %s\n",
+                        options->ev_output, strerror(errno));
+                return -1;
+            }
+        }
+        return 0;
     }
     printf("DECISION STEPS (tree branches)\n");
     if (tree)
@@ -431,6 +483,10 @@ static void print_strategy_report(const options_t *options,
     }
     fflush(stdout);
     fflush(stdout);
+    /* The step summary above has its own 64-row cap.  Start a fresh count for
+     * the hand table so report-row limits and export summaries count only
+     * decision rows. */
+    emitted = 0u;
     printf("HAND TABLE\nhand\tnode\tactor\tfrequencies\tEV by action\n");
     /* A query walks every infoset and keeps only the matching boards, so the
      * row cap does not apply: the point is to return a board's COMPLETE hand
@@ -445,6 +501,33 @@ static void print_strategy_report(const options_t *options,
                options->query_board,
                options->board_abstraction ? options->board_abstraction : "none");
         fflush(stdout);
+    }
+    /* The displayed policy comes from PE_VALUES_AVERAGE.  Make continuation
+     * rollouts use that same frozen policy instead of the traversal's current
+     * regret-matching policy. */
+    pe_preflop_allin_game_set_average_policy(game, 1);
+    /* Conditional action values may visit infosets the sampled solve never
+     * materialised. Define those continuation decisions explicitly as
+     * uniform; the EV manifest records this completion rule. */
+    pe_preflop_allin_game_set_average_policy_uniform_fallback(
+        game, options->ev_samples > 0u);
+    if (options->ev_output)
+    {
+        ev_file = fopen(options->ev_output, "w");
+        if (!ev_file)
+        {
+            fprintf(stderr, "cannot write %s: %s\n", options->ev_output,
+                    strerror(errno));
+            return -1;
+        }
+        write_ev_manifest(ev_file, options, game_fingerprint, solver_count,
+                          querying);
+        if (ferror(ev_file))
+        {
+            fprintf(stderr, "cannot write EV manifest to %s\n", options->ev_output);
+            fclose(ev_file);
+            return -1;
+        }
     }
     /* Share the row budget between the tree's decision nodes instead of
      * handing it out first-come-first-served.
@@ -528,7 +611,8 @@ static void print_strategy_report(const options_t *options,
      * regret matching starts from.  Taking the first N by id filled the grid
      * with 50/50 cells that say nothing: at node 7, 165 of 338 rows.  Rows
      * with data are what a reader wants; the rest only fill leftover quota. */
-    for (int sweep = 0; sweep < 2 && (querying || report_rows == 0u ||
+    for (int sweep = 0; sweep < (querying || report_rows == 0u ? 1 : 2) &&
+                                      (querying || report_rows == 0u ||
                                       emitted < report_rows); ++sweep)
     for (size_t id = 0u; id < solver_count &&
                         (querying || report_rows == 0u || emitted < report_rows); ++id)
@@ -541,10 +625,16 @@ static void print_strategy_report(const options_t *options,
         pe_preflop_betting_state_t state;
         int row_node;
         if (pe_solver_strategy_key_at(solver, (uint32_t)id, &key) != PE_SOLVER_OK)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         if (pe_preflop_allin_infodesc_find(game, key, &desc_index) != 0 ||
             pe_preflop_allin_infodesc_state_at(game, desc_index, &state) != 0)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         row_node = state.tree_node_index;
         if (row_node < 0 || row_node >= (int)PE_REPORT_MAX_NODES)
             row_node = (int)PE_REPORT_MAX_NODES - 1;
@@ -559,10 +649,16 @@ static void print_strategy_report(const options_t *options,
                                  options->board_texture_level))
             continue;
         if (pe_preflop_allin_infodesc_view_at(game, desc_index, &view) != 0)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         query.infoset = (uint32_t)id;
         if (pe_solver_strategy(solver, &query, &strategy) != PE_SOLVER_OK)
+        {
+            ++unknown_scope_rows;
             continue;
+        }
         /* An infoset nobody reached still holds the uniform strategy.  Sweep 0
          * takes everything else, sweep 1 takes these. */
         if (!querying && report_rows > 0u &&
@@ -605,12 +701,39 @@ static void print_strategy_report(const options_t *options,
         fflush(stdout);
         printf("ev_update\t%s\t%d\tP%d\t", view.hand,
                view.tree_node_index, view.actor + 1);
+        pe_external_action_ev_config_t ev_config =
+            pe_external_action_ev_config_default();
+        pe_external_action_ev_result_t ev_result;
+        ev_config.samples_per_action = options->ev_samples;
+        ev_config.seed = options->seed;
+        int ev_status = options->ev_samples > 0u
+            ? pe_external_evaluate_action_values(
+                  external, &state, (uint8_t)view.actor, &ev_config, &ev_result)
+            : PE_BR_ERR_INVALID;
         for (uint16_t a = 0u; a < strategy.action_count; ++a)
-            printf("%s%s=%.2f", a ? "," : "",
-                   a < view.action_count ? view.actions[a] : "action",
-                   action_ev(external, &state, a, view.actor, options->seed));
+        {
+            printf("%s%s=", a ? "," : "",
+                   a < view.action_count ? view.actions[a] : "action");
+            if (ev_status == PE_BR_OK && ev_result.action_count == strategy.action_count)
+                printf("%.3f+/-%.3f[n=%llu]", ev_result.actions[a].mean,
+                       ev_result.actions[a].standard_error,
+                       (unsigned long long)ev_result.actions[a].samples);
+            else
+                printf("unavailable");
+        }
         putchar('\n');
         fflush(stdout);
+        if (ev_file)
+        {
+            write_ev_row(ev_file, key, &view, &state, &strategy,
+                         &ev_result, ev_status, options->big_blind);
+            if (ferror(ev_file))
+            {
+                fprintf(stderr, "cannot write EV rows to %s\n", options->ev_output);
+                fclose(ev_file);
+                return -1;
+            }
+        }
         if (strcmp(options->game, "holdem") == 0 &&
             strnlen(view.hand, sizeof(view.hand)) >= 4u)
         {
@@ -653,6 +776,30 @@ static void print_strategy_report(const options_t *options,
                report_rows, solver_count);
     printf("report_phase=complete rows=%zu\n", emitted);
     fflush(stdout);
+    if (ev_file)
+    {
+        fprintf(ev_file,
+                "{\"record\":\"summary\",\"emitted_rows\":%zu,"
+                "\"scope_complete\":%s,\"completeness_reason\":\"%s\"}\n",
+                emitted,
+                (querying ? unknown_scope_rows == 0u
+                          : emitted == solver_count && unknown_scope_rows == 0u)
+                    ? "true" : "false",
+                querying && unknown_scope_rows > 0u
+                    ? "some infosets lack descriptions or readable strategy; board membership is unknown"
+                    : querying ? "all rows matching the requested board were visited"
+                    : emitted == solver_count && unknown_scope_rows == 0u
+                             ? "all solver infosets fit the report scope"
+                             : "report row cap may omit solver infosets");
+        int close_status = fclose(ev_file);
+        if (close_status != 0)
+        {
+            fprintf(stderr, "cannot finish EV output %s: %s\n",
+                    options->ev_output, strerror(errno));
+            return -1;
+        }
+    }
+    return 0;
 }
 
 static void usage(FILE *stream)
@@ -671,6 +818,10 @@ static void usage(FILE *stream)
         "  --allow-calls                allow calls before all-in\n"
         "  --postflop                   continue through flop, turn and river\n"
         "  --tree FILE                 import a Monker preflop tree and run it to showdown\n"
+        "  --root-posts CSV --root-dead-money BB\n"
+        "                              explicit preflop JSON-tree commitments\n"
+        "  --root-dead-money BB         externally funded splash on the blinds root\n"
+        "                              (with --root-posts: the tree's dead money)\n"
         "  --interactive               after the report, keep running and answer\n"
         "                              \"query <cards>\" lines on stdin with that board\'s\n"
         "                              hand table; \"quit\" or EOF ends the process.\n"
@@ -681,6 +832,10 @@ static void usage(FILE *stream)
         "                              the texture id when --board-abstraction is set).\n"
         "  --report-rows N             hand rows printed in the report (default 2000,\n"
         "                              0 = every sampled infoset)\n"
+        "  --ev-samples N              continuation samples per action (default 8,\n"
+        "                              0 disables these estimates)\n"
+        "  --ev-output FILE            write conditional action EV estimates as JSONL\n"
+        "                               (not trainer evidence; context is incomplete)\n"
         "  --street NAME               root street: preflop (default), flop, turn or river.\n"
         "                              With a tree, the tree decisions are followed on every\n"
         "                              street the tree declares; other streets roll out.\n"
@@ -721,6 +876,16 @@ static void usage(FILE *stream)
         "  --threads N                  worker threads for cpu_par\n"
         "  --show-capabilities          print detected CPU/SIMD/backend capabilities\n"
         "  --br-samples N               sampled unilateral BR rollouts\n"
+        "  --br-mode NAME               sampled (default), exact or auto: how the\n"
+        "                               exploitability is measured.  exact walks the\n"
+        "                               whole game and fails when its chance cannot\n"
+        "                               be enumerated (only a river root over equal-\n"
+        "                               weight Hold'em ranges can be today); auto\n"
+        "                               tries exact, then falls back to sampled and\n"
+        "                               reports br_mode=sampled.  The sampled BR\n"
+        "                               decides from the dealt history, so it sees\n"
+        "                               the opponents' cards (issue #579): use exact\n"
+        "                               on any game small enough to enumerate.\n"
         "  --br-priority-KEY VALUE      how the BR sample cap is spread over the\n"
         "                               decisions (issue #271): policy, min-visits,\n"
         "                               epsilon, buckets, bucket-ratio,\n"
@@ -745,9 +910,13 @@ static void usage(FILE *stream)
         "  --verbose                    emit the per-iteration debug counters\n"
 "  --seed N                     deterministic RNG seed\n"
         "  --output FILE                write a JSON run report\n"
-"  --checkpoint FILE            save a v2 checkpoint (at completion and every --checkpoint-interval\\n"
-        "  --resume FILE               load a v2 checkpoint and continue the solve\\n"
-        "  --checkpoint-interval N     save a checkpoint every N iterations (0=off\\n"
+"  --checkpoint FILE            save a v2 checkpoint (at completion and every --checkpoint-interval)\n"
+        "  --resume FILE               load a v2 checkpoint and continue the solve; refused when\n"
+        "                              the game fingerprint differs (splash, posts, stacks, ranges)\n"
+        "                              or when the file predates the root fingerprint, which the\n"
+        "                              old hash could not tell apart by splash: restart the solve\n"
+        "                              without --resume\n"
+        "  --checkpoint-interval N     save a checkpoint every N iterations (0=off)\n"
         "  --help                       show this help\n", stream);
     /* Split out: the single usage literal was over the 4095-char limit C99
      * guarantees, which -Woverlength-strings rejects. */
@@ -808,7 +977,9 @@ typedef struct {
     pthread_mutex_t lock;
 } solver_runner_t;
 
-static uint64_t spot_hash(const options_t *options, const mpf_tree_def_t *tree);
+static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
+                          const options_t *options,
+                          const mpf_tree_def_t *tree);
 
 /* A stop requested by SIGINT/SIGTERM only sets this flag (async-signal-safe) ;
  * a dedicated watcher thread calls pe_solver_stop() fromits own stack so the
@@ -851,7 +1022,7 @@ static int i_solver_runner_done(solver_runner_t *runner)
 }
 
 static int i_save_checkpoint(pe_solver_t *solver, const options_t *options,
-                             const mpf_tree_def_t *tree)
+                             uint64_t game_fingerprint)
 {
     pe_persist_target_t target;
     pe_progress_t progress;
@@ -860,7 +1031,10 @@ static int i_save_checkpoint(pe_solver_t *solver, const options_t *options,
         return 0;
     memset(&target, 0, sizeof(target));
     target.path = options->checkpoint_path;
-    target.game_hash = spot_hash(options, tree);
+    /* The v2 header stores two hashes and the loader compares both.  The game
+     * fingerprint already covers the tree content, so one value serves for
+     * both; a second hash would only repeat it. */
+    target.game_hash = game_fingerprint;
     target.tree_hash = target.game_hash;
     if (pe_solver_save(solver, &target) != PE_SOLVER_OK)
     {
@@ -885,6 +1059,39 @@ static void i_hash_str(uint64_t *hash, const char *text)
         return;
     for (const unsigned char *p = (const unsigned char *)text; *p; ++p)
         i_hash_byte(hash, *p);
+}
+
+static void i_hash_u64(uint64_t *hash, uint64_t value)
+{
+    for (unsigned i = 0; i < 8u; ++i)
+        i_hash_byte(hash, (unsigned char)((value >> (8u * i)) & 0xFFu));
+}
+
+static void i_hash_i32(uint64_t *hash, int value)
+{
+    i_hash_u64(hash, (uint64_t)(int64_t)value);
+}
+
+/* Doubles enter the hash as their bit pattern.  No comparison is made, so a
+ * 0.0 and a -0.0 stay distinguishable and no float equality is needed.  The
+ * union puns the representation in one place; no buffer size is involved. */
+static void i_hash_double(uint64_t *hash, double value)
+{
+    union { double number; uint64_t bits; } pun;
+    pun.number = value;
+    i_hash_u64(hash, pun.bits);
+}
+
+/* Lower-case 0x-prefixed hex, built by hand so no format string carries the
+ * value.  19 bytes including the terminator. */
+static void i_format_hex64(char *out, uint64_t value)
+{
+    static const char digits[] = "0123456789abcdef";
+    out[0] = '0';
+    out[1] = 'x';
+    for (unsigned i = 0u; i < 16u; ++i)
+        out[2u + i] = digits[(value >> (4u * (15u - i))) & 0xFu];
+    out[18] = '\0';
 }
 
 /* Board abstraction levels, in the vocabulary board_texture.h already uses.
@@ -942,35 +1149,72 @@ static int range_is_complete(const char *text)
     return strcmp(text, "100%") == 0 || strcmp(text, "random") == 0;
 }
 
-/* Deterministic fingerprint of the solve spot; the checkpoint adapter stores it
- * so it can refuse to resume a checkpoint saved on a different spot. */
-static uint64_t spot_hash(const options_t *options, const mpf_tree_def_t *tree)
+/* Deterministic fingerprint of the solved game.  The checkpoint adapter stores
+ * it so it can refuse to resume a checkpoint saved on a different spot, and
+ * the report publishes it so a consumer can tell which game a result belongs
+ * to.
+ *
+ * The ROOT is part of the identity, not just the command line.  A room's
+ * externally funded splash only changes the root dead money (and pot), while
+ * every option stays the same, so without these fields a checkpoint trained
+ * on a zero-splash game was accepted for a splash run and silently resumed. */
+static uint64_t spot_hash(const pe_preflop_allin_rules_t *rules,
+                          const options_t *options,
+                          const mpf_tree_def_t *tree)
 {
     uint64_t h = UINT64_C(0x50455f5052464c42);
-    i_hash_str(&h, options->game);
-    i_hash_str(&h, options->tree);
-    i_hash_str(&h, options->street);
-    i_hash_str(&h, options->board);
+    /* The game, street, board and abstraction enter in parsed form through
+     * `rules` below, so "" and "preflop" -- the same game -- hash the same.
+     * The tree's PATH is not hashed either; its content is, so two copies of
+     * one tree name one game.  Only the ranges have no parsed form here. */
+    if (!rules)
+        i_hash_str(&h, options->game);
+    for (int player = 0; player < options->players &&
+                            player < PE_PREFLOP_ALLIN_MAX_PLAYERS; ++player)
+        i_hash_str(&h, options->range[player]);
+    if (rules)
     {
-        double v = options->target_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
+        i_hash_i32(&h, (int)rules->variant);
+        i_hash_i32(&h, rules->player_count);
+        i_hash_i32(&h, rules->postflop_streets);
+        i_hash_i32(&h, rules->raise_cap);
+        i_hash_i32(&h, rules->raise_count);
+        i_hash_i32(&h, rules->allow_nonallin_call);
+        i_hash_i32(&h, rules->root_street);
+        i_hash_i32(&h, rules->root_to_act);
+        i_hash_i32(&h, rules->has_root_posts);
+        i_hash_i32(&h, rules->tree_actors_from_betting);
+        i_hash_i32(&h, rules->board_texture_level);
+        i_hash_u64(&h, rules->root_board);
+        i_hash_double(&h, rules->small_blind);
+        i_hash_double(&h, rules->big_blind);
+        i_hash_double(&h, rules->ante);
+        i_hash_double(&h, rules->min_raise);
+        i_hash_double(&h, rules->root_ante);
+        /* The splash lives here: an externally funded dead-money root is a
+         * different game even when every other option is identical. */
+        i_hash_double(&h, rules->root_dead_money);
+        i_hash_double(&h, rules->root_pot);
+        if (rules->player_count > 0 &&
+            rules->player_count <= PE_PREFLOP_ALLIN_MAX_PLAYERS)
+        {
+            for (int player = 0; player < rules->player_count; ++player)
+            {
+                i_hash_double(&h, rules->root_posts[player]);
+                i_hash_double(&h, rules->stacks[player]);
+            }
+        }
+        for (size_t i = 0u;
+             i < sizeof(rules->raise_sizes) / sizeof(rules->raise_sizes[0]);
+             ++i)
+            i_hash_double(&h, rules->raise_sizes[i]);
     }
-    {
-        double v = options->target_nash_conv_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
-    {
-        double v = options->target_max_br_gap_mbb;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
-    {
-        double v = options->have_pot ? options->pot : 0.0;
-        for (unsigned i = 0; i < sizeof(v); ++i)
-            i_hash_byte(&h, ((const unsigned char *)&v)[i]);
-    }
+    /* Stopping targets are not gameplay, but a resume must not swap one
+     * run's stopping rule for another's.  The postflop root pot is already
+     * hashed with the rest of the root. */
+    i_hash_double(&h, options->target_mbb);
+    i_hash_double(&h, options->target_nash_conv_mbb);
+    i_hash_double(&h, options->target_max_br_gap_mbb);
     /* The tree's CONTENT, not just its path.  Editing a tree in place --
      * changing a bet size, rewiring an action -- leaves the path identical,
      * so without this a checkpoint full of regrets for the old betting was
@@ -1005,6 +1249,24 @@ static uint64_t spot_hash(const options_t *options, const mpf_tree_def_t *tree)
     return h;
 }
 
+
+/* Parse an unsigned decimal MiB budget while checking the byte conversion. */
+static int parse_mib_bytes(const char *text, uint64_t *out)
+{
+    const uint64_t limit = UINT64_MAX / (UINT64_C(1024) * 1024u);
+    uint64_t value = 0u;
+    if (!text || !*text || !out) return -1;
+    for (const char *p = text; *p; ++p)
+    {
+        unsigned digit;
+        if (*p < '0' || *p > '9') return -1;
+        digit = (unsigned)(*p - '0');
+        if (value > (limit - digit) / 10u) return -1;
+        value = value * 10u + digit;
+    }
+    *out = value * UINT64_C(1024) * 1024u;
+    return 0;
+}
 
 /* Like parse_u64 but 0 is a meaningful value (--report-rows 0 = no cap). */
 static int parse_u64_allow_zero(const char *text, uint64_t *out)
@@ -1119,6 +1381,7 @@ static int parse_options(int argc, char **argv, options_t *options)
     options->players = 2;
     options->iterations = DEFAULT_ITERATIONS;
     options->verbose = 0;
+    options->ev_samples = 8u;
     options->max_ram_bytes = default_ram_budget_bytes();
     options->desc_limit_bytes = 0u;
     options->desc_limit_set = 0;
@@ -1130,6 +1393,7 @@ static int parse_options(int argc, char **argv, options_t *options)
     options->ante = 0.0;
     options->min_raise = DEFAULT_MIN_RAISE;
     options->br_samples = 256u;
+    options->br_mode = PE_BR_SAMPLED;
     /* Issue #274: the default measurement is the confidence-guided one,
        whose bias is bounded; --br-max-samples 0 selects the historical
        one-rollout estimator explicitly. */
@@ -1197,8 +1461,12 @@ options->checkpoint_interval =0u;
              strcmp(arg, "--street") == 0 ||
              strcmp(arg, "--board") == 0 ||
              strcmp(arg, "--pot") == 0 ||
+             strcmp(arg, "--root-posts") == 0 ||
+             strcmp(arg, "--root-dead-money") == 0 ||
              strcmp(arg, "--to-act") == 0 ||
              strcmp(arg, "--report-rows") == 0 ||
+             strcmp(arg, "--ev-samples") == 0 ||
+             strcmp(arg, "--ev-output") == 0 ||
              strcmp(arg, "--board-abstraction") == 0 ||
              strcmp(arg, "--query-board") == 0 ||
              strcmp(arg, "--checkpoint-interval") == 0) &&
@@ -1245,20 +1513,30 @@ options->checkpoint_interval =0u;
             options->verbose = 1;
             continue;
         } else if (strcmp(arg, "--max-ram") == 0) {
-            uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (parse_mib_bytes(value, &options->max_ram_bytes) != 0)
                 return -1;
-            options->max_ram_bytes = megabytes * 1024u * 1024u;
         } else if (strcmp(arg, "--desc-limit") == 0) {
-            uint64_t megabytes;
-            if (parse_u64(value, &megabytes) != 0)
+            if (parse_mib_bytes(value, &options->desc_limit_bytes) != 0)
                 return -1;
-            options->desc_limit_bytes = megabytes * 1024u * 1024u;
             options->desc_limit_set = 1;
         } else if (strcmp(arg, "--br-samples") == 0) {
             if (parse_u64(value, &options->br_samples) != 0 ||
                 options->br_samples == 0u || options->br_samples > UINT32_MAX)
                 return -1;
+        } else if (strcmp(arg, "--br-mode") == 0) {
+            /* Tested before the --br- branch below, which would otherwise
+               claim the prefix. */
+            if (strcmp(value, "sampled") == 0)
+                options->br_mode = PE_BR_SAMPLED;
+            else if (strcmp(value, "exact") == 0)
+                options->br_mode = PE_BR_EXACT;
+            else if (strcmp(value, "auto") == 0)
+                options->br_mode = PE_BR_AUTO;
+            else {
+                fprintf(stderr, "invalid --br-mode value: %s "
+                                "(sampled, exact or auto)\n", value);
+                return -1;
+            }
         } else if (strncmp(arg, "--br-priority-", 14) == 0) {
             /* Issue #271: --br-priority-policy, --br-priority-min-visits,
                --br-priority-epsilon, --br-priority-buckets,
@@ -1323,6 +1601,15 @@ options->checkpoint_interval =0u;
             uint64_t rows;
             if (parse_u64_allow_zero(value, &rows) != 0) return -1;
             options->report_rows = (size_t)rows;
+        } else if (strcmp(arg, "--ev-samples") == 0) {
+            uint64_t samples;
+            if (parse_u64(value, &samples) != 0 ||
+                (samples > 0u && samples < 2u) ||
+                samples > PE_EXTERNAL_ACTION_EV_MAX_SAMPLES)
+                return -1;
+            options->ev_samples = (uint32_t)samples;
+        } else if (strcmp(arg, "--ev-output") == 0) {
+            options->ev_output = value;
         } else if (strcmp(arg, "--street") == 0) {
             options->street = value;
         } else if (strcmp(arg, "--board") == 0) {
@@ -1330,6 +1617,38 @@ options->checkpoint_interval =0u;
         } else if (strcmp(arg, "--pot") == 0) {
             if (parse_positive_double(value, &options->pot) != 0) return -1;
             options->have_pot = 1;
+        } else if (strcmp(arg, "--root-posts") == 0) {
+            const char *cursor = value;
+            options->root_post_count = 0;
+            while (*cursor) {
+                size_t length = 0u;
+                char number[64];
+                while (cursor[length] != '\0' && cursor[length] != ',') {
+                    if (length + 1u >= sizeof(number))
+                        return -1;
+                    number[length] = cursor[length];
+                    ++length;
+                }
+                if (length == 0u ||
+                    options->root_post_count >= PE_PREFLOP_ALLIN_MAX_PLAYERS)
+                    return -1;
+                number[length] = '\0';
+                if (parse_nonnegative_double(
+                        number,
+                        &options->root_posts[options->root_post_count]) != 0)
+                    return -1;
+                ++options->root_post_count;
+                if (cursor[length] == '\0')
+                    break;
+                if (cursor[length + 1u] == '\0')
+                    return -1;
+                cursor += length + 1u;
+            }
+            options->have_root_posts = options->root_post_count > 0;
+        } else if (strcmp(arg, "--root-dead-money") == 0) {
+            if (parse_nonnegative_double(value, &options->root_dead_money) != 0)
+                return -1;
+            options->have_root_dead_money = 1;
         } else if (strcmp(arg, "--to-act") == 0) {
             uint64_t seat;
             if (parse_u64(value, &seat) != 0) return -1;
@@ -1419,6 +1738,17 @@ options->checkpoint_interval =0u;
         }
         ++i;
     }
+    if (options->ev_output && options->ev_samples == 0u)
+    {
+        fprintf(stderr, "--ev-output requires --ev-samples greater than zero\n");
+        return -1;
+    }
+    if (options->ev_output && options->output &&
+        strcmp(options->ev_output, options->output) == 0)
+    {
+        fprintf(stderr, "--ev-output and --output must use different files\n");
+        return -1;
+    }
     if (parse_variant(options->game) == (pe_preflop_variant_t)-1 ||
         options->players < 2 || options->players > PE_PREFLOP_ALLIN_MAX_PLAYERS ||
         options->big_blind < options->small_blind ||
@@ -1455,7 +1785,7 @@ static void write_report_root(FILE *file, const options_t *options,
                               const pe_preflop_allin_game_t *game)
 {
     pe_preflop_root_view_t root;
-    const char *source = rules->has_root_posts ? "tree-header"
+    const char *source = rules->has_root_posts ? "explicit-posts"
                        : rules->root_street != 0 ? "postflop"
                        : "blinds";
     if (pe_preflop_allin_root_view(game, &root) != 0)
@@ -1465,8 +1795,7 @@ static void write_report_root(FILE *file, const options_t *options,
             "\"pot\":%.17g,\"dead_money\":%.17g,\"min_raise\":%.17g,"
             "\"posts\":[",
             source, root.street, root.first_to_act, root.pot,
-            rules->has_root_posts ? rules->root_dead_money : 0.0,
-            root.min_raise);
+            root.dead_money, root.min_raise);
     for (int player = 0; player < options->players; ++player)
         fprintf(file, "%s%.17g", player ? "," : "", root.posts[player]);
     fprintf(file, "],\"stacks\":[");
@@ -1479,16 +1808,23 @@ static void write_report_root(FILE *file, const options_t *options,
 static void write_report(const char *path, const options_t *options,
                          const pe_preflop_allin_rules_t *rules,
                          const pe_preflop_allin_game_t *game,
+                         uint64_t game_fingerprint,
                          const pe_metrics_t *metrics, pe_progress_t *progress,
                          size_t infosets, simd_capability_t detected_simd,
                          int metrics_measured)
 {
     FILE *file = fopen(path, "w");
-    if (!file) {
+    if (!file)
+    {
         fprintf(stderr, "cannot write %s: %s\n", path, strerror(errno));
         return;
     }
-    fputs("{\"schema\":\"pe-preflop-solve/v1\",", file);
+    /* The same value the checkpoint stores as its game hash.  A report can
+     * name another splash game, but it cannot pretend to be this one. */
+    char fingerprint_hex[19];
+    i_format_hex64(fingerprint_hex, game_fingerprint);
+    fprintf(file, "{\"schema\":\"pe-preflop-solve/v1\","
+                  "\"game_fingerprint\":\"%s\",", fingerprint_hex);
     write_report_root(file, options, rules, game);
     fprintf(file,
         "\"game\":\"%s\",\"players\":%d,"
@@ -1575,6 +1911,10 @@ int main(int argc, char **argv)
     pe_range_t *ranges[PE_PREFLOP_ALLIN_MAX_PLAYERS] = {NULL};
     pe_preflop_allin_rules_t rules;
     pe_preflop_allin_game_t *game = NULL;
+    /* Assigned once the root rules are final.  Declared here, not at the
+     * assignment, because main has goto fail cleanups after that point and a
+     * jump may not skip a variable's initialization. */
+    uint64_t game_fingerprint = 0u;
     pe_solver_config_t config;
     pe_solver_deps_t deps;
     pe_telemetry_ops_t telemetry_sink;
@@ -1607,6 +1947,29 @@ int main(int argc, char **argv)
         usage(stderr);
             return 2;
         }
+    }
+    /* A dead money amount can stand alone: the classic blind root plus a
+     * room-funded splash needs no per-seat post.  Seat-by-seat posts still
+     * need their matching amount and a preflop JSON tree. */
+    if (options.have_root_posts &&
+        (!options.have_root_dead_money || !options.tree ||
+         !tree_path_is_json(options.tree) ||
+         options.root_post_count != options.players ||
+         (options.street && strcmp(options.street, "preflop") != 0)))
+    {
+        fprintf(stderr,
+                "explicit root posts require matching --root-posts and "
+                "--root-dead-money with a preflop JSON tree\n");
+        return 2;
+    }
+    if (!options.have_root_posts && options.have_root_dead_money &&
+        options.street && strcmp(options.street, "preflop") != 0)
+    {
+        fprintf(stderr,
+                "--root-dead-money without --root-posts roots the preflop "
+                "from the blinds; --street %s posts nothing\n",
+                options.street);
+        return 2;
     }
     if (options.show_capabilities)
     {
@@ -1729,6 +2092,16 @@ int main(int argc, char **argv)
                     "tree street must match --street %s and contain %d players (got street=%u players=%u)\n",
                     options.street ? options.street : "preflop",
                     options.players, tree_header.street, tree_header.player_count);
+            goto fail;
+        }
+        if (options.have_root_posts &&
+            (root_street != 0 || !tree_path_is_json(options.tree) ||
+             !options.have_root_dead_money ||
+             options.root_post_count != options.players))
+        {
+            fprintf(stderr,
+                    "--root-posts and --root-dead-money require a preflop "
+                    "JSON tree and one post per player\n");
             goto fail;
         }
         /* A tree may span several streets: when the round-closing action of
@@ -1915,6 +2288,17 @@ int main(int argc, char **argv)
         rules.root_to_act = tree_header.first_to_act;
     else
         rules.root_to_act = 0;
+    if (options.have_root_posts)
+    {
+        rules.has_root_posts = 1;
+        rules.root_dead_money = options.root_dead_money;
+        rules.root_ante = options.ante;
+        for (int player = 0; player < options.players; ++player)
+            rules.root_posts[player] = options.root_posts[player];
+    }
+    else if (options.have_root_dead_money)
+        /* Blinds root plus a room-funded splash: no seat is debited. */
+        rules.root_dead_money = options.root_dead_money;
     /* A Monker .tree stores no actor per node; the reader labels each one
      * "the next seat", which misses folded and all-in seats.  Let the game
      * replay the tree through the betting engine instead.  JSON trees name
@@ -1958,17 +2342,27 @@ int main(int argc, char **argv)
             /* Falling back to the command-line root would solve a game the
              * header does not describe: its posts, stacks and dead money
              * would be silently dropped. */
-            fprintf(stderr,
-                    "could not seat Monker tree %s: its header's posts give "
-                    "no big blind to anchor on (the big blind seat -- seat %d "
-                    "-- is all in from its post, or no seat shows the ante "
-                    "and the blind posts do not fit --sb/--bb)\n",
-                    options.tree, options.players == 2 ? 1 : 2);
+            if (!(tree_header.dead_money >= 0.0))
+                fprintf(stderr,
+                        "could not seat Monker tree %s: its header's dead "
+                        "money is negative or non-finite (%g)\n",
+                        options.tree, tree_header.dead_money);
+            else
+                fprintf(stderr,
+                        "could not seat Monker tree %s: its header's posts "
+                        "give no big blind to anchor on (the big blind seat "
+                        "-- seat %d -- is all in from its post, or no seat "
+                        "shows the ante and the blind posts do not fit "
+                        "--sb/--bb)\n",
+                        options.tree, options.players == 2 ? 1 : 2);
             goto fail;
         }
     }
     for (size_t i = 0u; i < sizeof(rules.raise_sizes) / sizeof(rules.raise_sizes[0]); ++i)
         rules.raise_sizes[i] = options.raise_sizes[i];
+    /* One fingerprint for the whole run: it keys the checkpoint and it is
+     * published in the report, so the two cannot name different games. */
+    game_fingerprint = spot_hash(&rules, &options, tree);
     game = pe_preflop_allin_game_create(&rules, ranges);
     if (game)
     {
@@ -1985,6 +2379,24 @@ int main(int argc, char **argv)
     if (!game) {
         fprintf(stderr, "could not create preflop game\n");
         goto fail;
+    }
+    /* An exact best response needs chance it can enumerate.  Only a river
+     * root over equal-weight Hold'em ranges enumerates today, so a preflop
+     * root -- with or without a splash -- always deals by sampling.  Refuse
+     * it here with a plain reason: the solver's own failure carries only a
+     * status number, which tells a caller nothing it can act on. */
+    if (options.br_mode == PE_BR_EXACT)
+    {
+        const pe_external_game_t *external = pe_preflop_allin_external(game);
+        if (!external || !external->chance_outcome_count)
+        {
+            fprintf(stderr,
+                    "The exact best response cannot enumerate the deals of "
+                    "this root: only a river root over equal-weight Hold'em "
+                    "ranges can be enumerated.  Use --br-mode sampled or "
+                    "--br-mode auto.\n");
+            goto fail;
+        }
     }
 
     config = pe_solver_config_default();
@@ -2057,6 +2469,7 @@ int main(int argc, char **argv)
     config.target_max_br_gap_mbb = options.target_max_br_gap_mbb;
     config.exploitability_interval = options.exploitability_interval;
     config.br_samples = (uint32_t)options.br_samples;
+    config.br_mode = options.br_mode;
     config.br_sampling = options.br_sampling;
     config.br_priority = options.br_priority;
     config.seed = options.seed;
@@ -2078,10 +2491,17 @@ int main(int argc, char **argv)
         pe_persist_source_t src;
         memset(&src, 0, sizeof(src));
         src.path = options.resume_path;
-        src.game_hash = spot_hash(&options, tree);
+        src.game_hash = game_fingerprint;
         src.tree_hash = src.game_hash;
         if (pe_solver_load(solver, &src) != PE_SOLVER_OK) {
-            fprintf(stderr, "could not resume checkpoint %s\n", options.resume_path);
+            char fingerprint_hex[19];
+            i_format_hex64(fingerprint_hex, game_fingerprint);
+            fprintf(stderr,
+                    "could not resume checkpoint %s: it belongs to a "
+                    "different game or configuration (a changed splash/dead "
+                    "money, root posts, blinds, stacks, ranges, board, tree "
+                    "or stopping target).  This run is %s\n",
+                    options.resume_path, fingerprint_hex);
             status = PE_SOLVER_ERR_EXECUTION;
         } else {
             pe_progress_t p;
@@ -2123,7 +2543,8 @@ int main(int argc, char **argv)
                     {
                         pe_progress_t checkpoint_progress;
                         (void)pe_solver_progress(solver, &checkpoint_progress);
-                        (void)i_save_checkpoint(solver, &options, tree);
+                        (void)i_save_checkpoint(solver, &options,
+                                                game_fingerprint);
                         next_checkpoint = checkpoint_progress.iteration +
                                           options.checkpoint_interval;
                         if (!i_solver_runner_done(&runner) && !g_stop_requested)
@@ -2157,7 +2578,7 @@ int main(int argc, char **argv)
         g_stop_requested = 1;
         if (stop_watcher_started)
             pthread_join(g_stop_watcher,NULL);
-        (void)i_save_checkpoint(solver, &options, tree);
+        (void)i_save_checkpoint(solver, &options, game_fingerprint);
         g_solver = NULL;
     }
     if (solver)
@@ -2272,7 +2693,9 @@ int main(int argc, char **argv)
                (unsigned long long)metrics.storage_memory.recomputable_strategy_bytes,
                (unsigned long long)metrics.recompute_calls,
                (unsigned long long)metrics.bytes_saved_vs_full);
-        print_strategy_report(&options, game, solver, tree);
+        if (print_strategy_report(&options, game, solver, tree,
+                                  game_fingerprint) != 0)
+            goto fail;
         /* Serve after an interrupt too.  Stopping a run is the normal way to
          * say "that is enough, let me look at it" -- and with an iteration
          * cap disabled it is the ONLY way a run ever ends, so refusing to
@@ -2305,14 +2728,18 @@ int main(int argc, char **argv)
                 {
                     options_t query_options = options;
                     query_options.query_board = line + 6;
-                    print_strategy_report(&query_options, game, solver, tree);
+                    query_options.ev_output = NULL;
+                    if (print_strategy_report(&query_options, game, solver,
+                                              tree, game_fingerprint) != 0)
+                        break;
                 }
                 printf("query_done\n");
                 fflush(stdout);
             }
         }
         if (options.output)
-            write_report(options.output, &options, &rules, game, &metrics,
+            write_report(options.output, &options, &rules, game,
+                         game_fingerprint, &metrics,
                          &progress, infosets, detected_simd, metrics_measured);
     }
     pe_solver_destroy(solver);

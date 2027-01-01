@@ -311,7 +311,7 @@ def summary(found, windows, gaps, stop, cases, ended, start, end, threshold):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("log", help="job log of Native Tests (arm64)")
     parser.add_argument(
         "--threshold",

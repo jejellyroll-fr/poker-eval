@@ -304,6 +304,8 @@ static void evaluate_multiway_matchup(
         StdDeck_CardMask_OR(effective_dead, effective_dead, current_selection[p]);
     }
     StdDeck_CardMask_OR(effective_dead, effective_dead, agg->board);
+    if (agg->game == game_sdholdem || agg->game == game_sdholdem_straight_first)
+        effective_dead = agg->dead_cards_initial;
 
     int ret_eval;
     int orderflag = agg->options->orderflag ? agg->options->orderflag : 1;
@@ -436,6 +438,7 @@ int CalculateMultiwayEquity(
     if (!state || !state->ranges || state->num_players <= 0 || state->num_players > ENUM_MAXPLAYERS || !result) {
         return -1;
     }
+    if (range_combo_validate_shortdeck(game, state->ranges, state->num_players) != 0) return -1;
     MULTIWAY_DEBUG("Multiway: CalculateMultiwayEquity(game=%d, players=%d)\n", game, state->num_players);
 
     MultiwayEquityOptions options_buffer;

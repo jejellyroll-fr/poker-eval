@@ -30,15 +30,21 @@ static uint64_t cpu_ref_capabilities(void *self)
 static int cpu_ref_create(void **self, const pe_compute_config_t *cfg)
 {
     pe_cpu_ref_t *backend;
+    pe_simd_kernel_t selected;
+    char reason[PE_SIMD_KERNEL_REASON_MAX];
 
     if (self == NULL || cfg == NULL || cfg->cpu_threads < 0 ||
         cfg->cpu_threads > 1 || cfg->deterministic != 1 ||
         ((cfg->storage == NULL) != (cfg->storage_self == NULL)))
         return -1;
+    if (pe_simd_kernel_resolve(cfg->simd_kernel, &selected, reason,
+                               sizeof(reason)) != 0)
+        return -1;
     backend = (pe_cpu_ref_t *)calloc(1u, sizeof(*backend));
     if (backend == NULL)
         return -1;
     backend->config = *cfg;
+    backend->config.simd_kernel = selected;
     *self = backend;
     return 0;
 }
@@ -566,14 +572,14 @@ static int cpu_ref_apply_soa(const pe_cpu_ref_t *backend,
             }
             if (fast_safe && (weighted_update
                     ? pe_compute_simd_apply_weighted(
-                          regrets, average,
+                          backend->config.simd_kernel, regrets, average,
                           batch->soa.deltas + group->offset,
                           batch->soa.average_deltas + group->offset,
                           values, positive_factor, negative_factor,
                           average_scale,
                           backend->config.regret_mode == PE_REGRET_PLUS)
                     : pe_compute_simd_apply_uniform(
-                          regrets, average,
+                          backend->config.simd_kernel, regrets, average,
                           batch->soa.deltas + group->offset,
                           batch->soa.average_deltas + group->offset,
                           values,
@@ -758,12 +764,13 @@ static int cpu_ref_strategy_batch(void *self, const pe_infoset_batch_t *in,
         for (action = 0u; action < actions; ++action)
             if (!pe_finite_double(in->regrets[begin + action]))
                 return -1;
-        positive = pe_compute_simd_positive_sum(in->regrets + begin, actions);
+        positive = pe_compute_simd_positive_sum(
+            backend->config.simd_kernel, in->regrets + begin, actions);
         if (!pe_finite_double(positive))
             return -1;
         if (positive > 0.0f && pe_compute_simd_regret_match(
-                in->regrets + begin, out->strategies + begin, actions,
-                positive))
+                backend->config.simd_kernel, in->regrets + begin,
+                out->strategies + begin, actions, positive))
         {
             for (uint32_t slot = begin + actions; slot < end; ++slot)
                 out->strategies[slot] = 0.0f;

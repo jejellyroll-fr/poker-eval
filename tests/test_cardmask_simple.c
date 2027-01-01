@@ -20,11 +20,15 @@ int main() {
     // Test 2: Single card conversion
     StdDeck_CardMask single_cardmask;
     StdDeck_CardMask_RESET(single_cardmask);
-    StdDeck_CardMask_SET(single_cardmask, 0);  // 2 of clubs
+    StdDeck_CardMask_SET(single_cardmask,
+                         StdDeck_MAKE_CARD(StdDeck_Rank_2, StdDeck_Suit_CLUBS));
 
     mask_t single_mask = cardmask_to_mask_t(single_cardmask);
     assert(mask_popcount(single_mask) == 1);
-    assert(mask_is_set(single_mask, 0));  // Should be card 0 (2c)
+    /* Legacy suits run hearts, diamonds, clubs, spades, so legacy card 0 is
+       the 2h, not the 2c. The modern mask puts clubs first. */
+    assert(mask_is_set(single_mask,
+                       MODERN_MAKE_CARD(MODERN_RANK_2, MODERN_SUIT_CLUBS)));
     printf("✅ Single card conversion\n");
 
     // Test 3: Population count

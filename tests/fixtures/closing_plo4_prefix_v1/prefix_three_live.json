@@ -1,0 +1,120 @@
+{
+  "actions": [
+    {
+      "added": "10.5",
+      "index": 0,
+      "kind": "bet",
+      "seat": "s0",
+      "to": "10.5"
+    },
+    {
+      "added": "26.3",
+      "index": 1,
+      "kind": "raise",
+      "seat": "s1",
+      "to": "26.3"
+    },
+    {
+      "added": "26.3",
+      "index": 2,
+      "kind": "call",
+      "seat": "s2",
+      "to": "26.3"
+    },
+    {
+      "added": "36",
+      "index": 3,
+      "kind": "raise",
+      "seat": "s0",
+      "to": "46.5"
+    },
+    {
+      "added": "20.2",
+      "index": 4,
+      "kind": "call",
+      "seat": "s1",
+      "to": "46.5"
+    }
+  ],
+  "actor": "s2",
+  "boards": [
+    "Ks9d6d"
+  ],
+  "decision_key": "local-synthetic-plo4-call",
+  "eligible_pots": 1,
+  "game": "plo4_high_cash",
+  "hero_cards": "6c6s7s8c",
+  "pending": [
+    "s2"
+  ],
+  "pot": "649/5",
+  "preflop_actions": [
+    {
+      "added": "0.5",
+      "index": 0,
+      "kind": "post",
+      "seat": "s0",
+      "to": "0.5"
+    },
+    {
+      "added": "1",
+      "index": 1,
+      "kind": "post",
+      "seat": "s1",
+      "to": "1"
+    },
+    {
+      "added": "3.5",
+      "index": 2,
+      "kind": "raise",
+      "seat": "s2",
+      "to": "3.5"
+    },
+    {
+      "added": "3",
+      "index": 3,
+      "kind": "call",
+      "seat": "s0",
+      "to": "3.5"
+    },
+    {
+      "added": "2.5",
+      "index": 4,
+      "kind": "call",
+      "seat": "s1",
+      "to": "3.5"
+    }
+  ],
+  "schema": "closing-plo4-prefix/v1",
+  "seats": [
+    {
+      "prior": "3.5",
+      "remaining": "0",
+      "seat": "s0",
+      "starting_stack": "50",
+      "status": "live",
+      "street": "93/2",
+      "total": "50"
+    },
+    {
+      "prior": "3.5",
+      "remaining": "0",
+      "seat": "s1",
+      "starting_stack": "50",
+      "status": "live",
+      "street": "93/2",
+      "total": "50"
+    },
+    {
+      "prior": "3.5",
+      "remaining": "101/5",
+      "seat": "s2",
+      "starting_stack": "50",
+      "status": "live",
+      "street": "263/10",
+      "total": "149/5"
+    }
+  ],
+  "street": "flop",
+  "units": "BB"
+}

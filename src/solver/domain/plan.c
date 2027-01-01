@@ -406,6 +406,14 @@ static int pe_check_enum_ranges(const pe_solver_config_t *cfg,
                     "terminal evaluation backend %d is out of range",
                     (int)cfg->execution.stages.terminal_eval);
     }
+    if ((int)cfg->execution.simd_kernel < 0 ||
+        cfg->execution.simd_kernel >= PE_SIMD_KERNEL_COUNT)
+    {
+        valid = 0;
+        pe_diag_add(diag, PE_VALID_ERROR,
+                    "SIMD kernel %d is out of range",
+                    (int)cfg->execution.simd_kernel);
+    }
     return valid;
 }
 
@@ -601,6 +609,18 @@ pe_valid_severity_t pe_plan_resolve(const pe_solver_config_t *cfg,
     pe_check_ranges(cfg, out_diag);
 
     memset(&plan, 0, sizeof(plan));
+    {
+        pe_simd_kernel_t selected = PE_SIMD_KERNEL_AUTO;
+        char reason[PE_SIMD_KERNEL_REASON_MAX];
+        if (pe_simd_kernel_resolve(cfg->execution.simd_kernel, &selected,
+                                   reason, sizeof(reason)) != 0)
+            pe_diag_add(out_diag, PE_VALID_ERROR,
+                        "SIMD kernel %s is unavailable: %s",
+                        pe_simd_kernel_name(cfg->execution.simd_kernel),
+                        reason);
+        else
+            plan.simd_kernel = selected;
+    }
     plan.preset = cfg->algorithm.preset;
     plan.traversal = algo.traversal;
     plan.regret = algo.regret;
@@ -984,6 +1004,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  "  stage/traversal %s\n"
                  "  stage/update    %s\n"
                  "  stage/terminal  %s\n"
+                 "  simd kernel     %s\n"
                  "  cpu threads     %d\n"
                  "  deterministic   %s\n"
                  "  requires        %s\n",
@@ -1006,6 +1027,7 @@ size_t pe_plan_to_string(const pe_execution_plan_t *plan, char *buf, size_t bufl
                  pe_compute_kind_name(plan->stages.traversal),
                  pe_compute_kind_name(plan->stages.update),
                  pe_compute_kind_name(plan->stages.terminal_eval),
+                 pe_simd_kernel_name(plan->simd_kernel),
                  plan->cpu_threads,
                  plan->deterministic ? "yes" : "no",
                  caps);

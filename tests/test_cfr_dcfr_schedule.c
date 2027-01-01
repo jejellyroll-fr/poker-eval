@@ -33,7 +33,7 @@ static int failures;
         }                                                         \
     } while (0)
 
-static int near(double left, double right, double tolerance)
+static int close_enough(double left, double right, double tolerance)
 {
     return fabs(left - right) <= tolerance * (1.0 + fabs(right));
 }
@@ -75,40 +75,40 @@ static void test_schedule_endpoints(void)
     CHECK(pe_dcfr_params_resolve(NULL, PE_DCFR_SCHEDULE_HS15, 1000u, 1u,
                                  &resolved) == 0,
           "hs15 rejected its first iteration");
-    CHECK(near(resolved.alpha, 1.003, 1e-12),
+    CHECK(close_enough(resolved.alpha, 1.003, 1e-12),
           "hs15 alpha at t=1 is %.17g", resolved.alpha);
-    CHECK(near(resolved.beta, -1.002, 1e-12),
+    CHECK(close_enough(resolved.beta, -1.002, 1e-12),
           "hs15 beta at t=1 is %.17g", resolved.beta);
-    CHECK(near(resolved.gamma, 14.995, 1e-12),
+    CHECK(close_enough(resolved.gamma, 14.995, 1e-12),
           "hs15 gamma at t=1 is %.17g", resolved.gamma);
 
     CHECK(pe_dcfr_params_resolve(NULL, PE_DCFR_SCHEDULE_HS30, 1000u, 1000u,
                                  &resolved) == 0,
           "hs30 rejected its horizon");
-    CHECK(near(resolved.alpha, 4.0, 1e-12), "hs30 alpha at n is %.17g",
+    CHECK(close_enough(resolved.alpha, 4.0, 1e-12), "hs30 alpha at n is %.17g",
           resolved.alpha);
-    CHECK(near(resolved.beta, -3.0, 1e-12), "hs30 beta at n is %.17g",
+    CHECK(close_enough(resolved.beta, -3.0, 1e-12), "hs30 beta at n is %.17g",
           resolved.beta);
-    CHECK(near(resolved.gamma, 25.0, 1e-12), "hs30 gamma at n is %.17g",
+    CHECK(close_enough(resolved.gamma, 25.0, 1e-12), "hs30 gamma at n is %.17g",
           resolved.gamma);
 
     CHECK(pe_dcfr_params_resolve(NULL, PE_DCFR_SCHEDULE_HS15, 1000u, 500u,
                                  &resolved) == 0,
           "hs15 rejected its midpoint");
-    CHECK(near(resolved.alpha, 2.5, 1e-12), "hs15 alpha at n/2 is %.17g",
+    CHECK(close_enough(resolved.alpha, 2.5, 1e-12), "hs15 alpha at n/2 is %.17g",
           resolved.alpha);
-    CHECK(near(resolved.beta, -2.0, 1e-12), "hs15 beta at n/2 is %.17g",
+    CHECK(close_enough(resolved.beta, -2.0, 1e-12), "hs15 beta at n/2 is %.17g",
           resolved.beta);
-    CHECK(near(resolved.gamma, 12.5, 1e-12), "hs15 gamma at n/2 is %.17g",
+    CHECK(close_enough(resolved.gamma, 12.5, 1e-12), "hs15 gamma at n/2 is %.17g",
           resolved.gamma);
 
     /* Past the horizon the parameters stay at their final values. */
     CHECK(pe_dcfr_params_resolve(NULL, PE_DCFR_SCHEDULE_HS30, 1000u, 4000u,
                                  &resolved) == 0,
           "hs30 rejected an iteration past the horizon");
-    CHECK(near(resolved.alpha, 4.0, 1e-12) &&
-              near(resolved.beta, -3.0, 1e-12) &&
-              near(resolved.gamma, 25.0, 1e-12),
+    CHECK(close_enough(resolved.alpha, 4.0, 1e-12) &&
+              close_enough(resolved.beta, -3.0, 1e-12) &&
+              close_enough(resolved.gamma, 25.0, 1e-12),
           "hs30 extrapolated past the horizon: %f %f %f", resolved.alpha,
           resolved.beta, resolved.gamma);
 }
@@ -174,7 +174,7 @@ static void test_negative_beta_discount(void)
           "the scheduled negative beta was rejected");
     expected = -2.0 * (pow(1000.0, resolved.beta) /
                        (pow(1000.0, resolved.beta) + 1.0));
-    CHECK(near(regret, expected, 1e-12),
+    CHECK(close_enough(regret, expected, 1e-12),
           "discounted regret is %.17g, expected %.17g", regret, expected);
 }
 

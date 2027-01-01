@@ -1,0 +1,2618 @@
+{
+  "candidate_by_opponent": {
+    "certified_transfer": {
+      "certified_transfer_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__certified_transfer_seat0.json",
+        "combined_profile_sha256": "2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54",
+        "historical_v1_candidate_ev_chips": 21.731343283582092,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.731343283582092
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__certified_transfer_seat0.json",
+          "certificate_sha256": "cb0303e46ca7ae263618c19e3dcc04b5558278d27f5c4b664f84d2cfd61b368f",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.73134328358209
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "model_id": "certified_transfer_seat0",
+          "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+          "registry_ref": {
+            "model_id": "certified_transfer_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "check_call_passive_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:871db00f73b77aa1e1fcb5c965083d94f54c83bffe5af6d1b3f8743cc5310980",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__check_call_passive_seat0.json",
+        "combined_profile_sha256": "caa55ec571766e912fb33fea79e6c14a7bb7f0dd4b8a8db76f361d223cc7dca1",
+        "historical_v1_candidate_ev_chips": 23.28358208955224,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          28.71641791044776,
+          23.28358208955224
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__check_call_passive_seat0.json",
+          "certificate_sha256": "854deb17116f9eb511062f55991bfb19e674c86ecb27558fea172ea9c68c7bde",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          28.71641791044776,
+          23.283582089552237
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+          "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+          "model_id": "check_call_passive_seat0",
+          "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+          "registry_ref": {
+            "model_id": "check_call_passive_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "overfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:93fae9707a3800334e0e8d30ac0bb06e4b650f7985c4ea3c194c9289771b73d0",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__overfold_stress_seat0.json",
+        "combined_profile_sha256": "c9ba29be73c2a1a5f0742b95c7012d499c36c5510b51557fa5b025a4e8237bba",
+        "historical_v1_candidate_ev_chips": 15.180559152184943,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          36.819440847815066,
+          15.180559152184943
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__overfold_stress_seat0.json",
+          "certificate_sha256": "6190bacddc1f1c9b085f815400d502d51f3ada61314dea98f45d21d820e449dc",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          36.81944084781506,
+          15.180559152184943
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+          "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+          "model_id": "overfold_stress_seat0",
+          "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+          "registry_ref": {
+            "model_id": "overfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:5816ba1a116a4e6f3d51e6e7906667f7a867bba8349098b6929034ef958a4269",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__same_aggregate_different_combo_seat0.json",
+        "combined_profile_sha256": "73dfe96955a3b179a4806c4b5cee02b97bc31db934ff8812349ccfaa7876d971",
+        "historical_v1_candidate_ev_chips": 15.833440181243509,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          36.166559818756504,
+          15.833440181243509
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__same_aggregate_different_combo_seat0.json",
+          "certificate_sha256": "0694003aee52e46659bf538dc1485fa8c47b0594a8591f101535b92004c453a7",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          36.1665598187565,
+          15.833440181243507
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+          "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0@v2": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:8484b6b168a905d83edf8eef810e7518e19243524af314732ee65de7ef0be22a",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__same_aggregate_different_combo_seat0@v2.json",
+        "combined_profile_sha256": "9ef19042ed6c8fec24fdbd354135d9b86d4f4149d2e2c3f1d0f62f089cb30ead",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          36.14764502157528,
+          15.852354978424726
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__same_aggregate_different_combo_seat0@v2.json",
+          "certificate_sha256": "abacc0ef30f9352ac1e358ee2771148d80865245a38887b7de8d1d7bf54d3233",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          36.14764502157527,
+          15.852354978424728
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+          "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v2"
+          },
+          "revision": "v2",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_category_argmax_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__target_category_argmax_seat0.json",
+        "combined_profile_sha256": "2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54",
+        "historical_v1_candidate_ev_chips": 21.731343283582092,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.731343283582092
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_category_argmax_seat0.json",
+          "certificate_sha256": "8de49e8336ad38bbbfef224aa7c7dc35fdecbf8dcc892b6ffe12158d71e1023d",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.73134328358209
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "model_id": "target_category_argmax_seat0",
+          "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+          "registry_ref": {
+            "model_id": "target_category_argmax_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_mixed_fit_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:cc6760c8333d7f6bf8318306e655165b839b9e5c2ffbbeba1d0c8062073f5071",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__target_mixed_fit_seat0.json",
+        "combined_profile_sha256": "09b46c4a4434eec03e9fc4f4eb485332800c0e5c07cfb4d4b9b4ccb7eb1d205c",
+        "historical_v1_candidate_ev_chips": 16.868100485084877,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          35.13189951491513,
+          16.868100485084877
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_mixed_fit_seat0.json",
+          "certificate_sha256": "70ba1efa9928fdb3e28cef8873891ba5b1346152ea3a7a94a604cb02b3b396e0",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          35.13189951491513,
+          16.868100485084874
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+          "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+          "model_id": "target_mixed_fit_seat0",
+          "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+          "registry_ref": {
+            "model_id": "target_mixed_fit_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_solver_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__target_solver_seat0.json",
+        "combined_profile_sha256": "a04fb28fe24b22bdaa68a1e821c057ebb1dc0308eee8d53b06151d5b694c96b8",
+        "historical_v1_candidate_ev_chips": 15.911052121542015,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          36.088947878457994,
+          15.911052121542015
+        ],
+        "max_abs_python_native_delta_chips": 0.0,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__target_solver_seat0.json",
+          "certificate_sha256": "31531398b549fabf5410bfadfc1d6dfd1da88cc02d641fe2cb435c88789355e8",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          36.088947878457994,
+          15.911052121542015
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "model_id": "target_solver_seat0",
+          "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+          "registry_ref": {
+            "model_id": "target_solver_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "underfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+          "candidate_source": "certified_transfer",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+        },
+        "combined_policy_hash": "sha256:24129e149247ce18130fb4af74306725a2ca95823132d49f994b57a405bab5da",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/certified_transfer__vs__underfold_stress_seat0.json",
+        "combined_profile_sha256": "2f66930094c8518582c7407d63a51f9137e6c7ae283617ecca9a46b48afce7d7",
+        "historical_v1_candidate_ev_chips": 18.26926235038412,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          33.73073764961589,
+          18.26926235038412
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/certified_transfer__vs__underfold_stress_seat0.json",
+          "certificate_sha256": "356757bc2433f9bab2fa42cd20eeebd12b314c6dce59ab8fc4cdc170973b08b3",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          33.73073764961589,
+          18.269262350384118
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+          "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+          "model_id": "underfold_stress_seat0",
+          "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+          "registry_ref": {
+            "model_id": "underfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      }
+    },
+    "same_aggregate_different_combo_seat1": {
+      "certified_transfer_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:9f000fa1e0323525089c8568baf558f6dbefed5f68a39282cf958a6472855e26",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__certified_transfer_seat0.json",
+        "combined_profile_sha256": "51d039517a8879fff3c7f43a46470a713d215faecff5968dc0ad445703bbcc36",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          45.95307910992665,
+          6.046920890073358
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__certified_transfer_seat0.json",
+          "certificate_sha256": "0dc7f18dab6310b5076790484b191a67bbcd21a97c5a5713d381546456cb09b2",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          45.95307910992664,
+          6.046920890073359
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "model_id": "certified_transfer_seat0",
+          "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+          "registry_ref": {
+            "model_id": "certified_transfer_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "check_call_passive_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:6359aede5dff99c777491d85a671d4ca178a4d0dc7b49f4e43d9f8fbbb9e6db0",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__check_call_passive_seat0.json",
+        "combined_profile_sha256": "c53ab9071b68d4b64dd6194cb6b5c7c711c6017625f81e72f2d3fdfe04857bc8",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          29.88868809372617,
+          22.11131190627383
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__check_call_passive_seat0.json",
+          "certificate_sha256": "11efea6737b4d03831dcdbcb3f9fd9f8a0910a0383adc4c6d399b899515568c4",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          29.88868809372617,
+          22.111311906273826
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+          "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+          "model_id": "check_call_passive_seat0",
+          "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+          "registry_ref": {
+            "model_id": "check_call_passive_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "overfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:c9ecac17741b21c450a17927ec7560b260503b76aad6413e6f50ecadf721a9bf",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__overfold_stress_seat0.json",
+        "combined_profile_sha256": "d7f372aecc3cde22e98c05d2cf04ebf0948ac023a925e86149edf3c1abfe27aa",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          43.47711364391757,
+          8.52288635608244
+        ],
+        "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__overfold_stress_seat0.json",
+          "certificate_sha256": "92cb3ee66242d18945c142afc0015f72c0ed724a52ff526ddae2e46201cca3cf",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          43.477113643917555,
+          8.522886356082445
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+          "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+          "model_id": "overfold_stress_seat0",
+          "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+          "registry_ref": {
+            "model_id": "overfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:0a79058da58744f722dffe619ee3653e6e3feeb31b277e85671a28375655e0cd",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0.json",
+        "combined_profile_sha256": "d76c462e9467e64fa0f93548b1a2e35f4790b31c0867eb6a0c36fdc7f08b3780",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          42.713798439556804,
+          9.2862015604432
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0.json",
+          "certificate_sha256": "0929c283154346f8747f092b441f133b739964a6205a9bad0fb4ea88e718594f",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.7137984395568,
+          9.286201560443203
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+          "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0@v2": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:6f1c5fcb7fb3e10f5d26e30d30e30444946a0ffc9a266888e0f650d15cd63ce8",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0@v2.json",
+        "combined_profile_sha256": "bb2e8d12431f7ac367afa17941574328d48ce8f406e0101a29ce22a7854ce4db",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          42.70690023406523,
+          9.293099765934777
+        ],
+        "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__same_aggregate_different_combo_seat0@v2.json",
+          "certificate_sha256": "4d26fe5d864769041da59e4f7c85000832e1782262b5f63e42b681a835f9cd44",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.706900234065216,
+          9.29309976593478
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+          "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v2"
+          },
+          "revision": "v2",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_category_argmax_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:9f000fa1e0323525089c8568baf558f6dbefed5f68a39282cf958a6472855e26",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__target_category_argmax_seat0.json",
+        "combined_profile_sha256": "51d039517a8879fff3c7f43a46470a713d215faecff5968dc0ad445703bbcc36",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          45.95307910992665,
+          6.046920890073358
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_category_argmax_seat0.json",
+          "certificate_sha256": "73c05a277557196490d37e510a59909d73e04af78bdae1518a842e1936673e34",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          45.95307910992664,
+          6.046920890073359
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "model_id": "target_category_argmax_seat0",
+          "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+          "registry_ref": {
+            "model_id": "target_category_argmax_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_mixed_fit_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:81f8ef9f932eae116dfc76c55231e76a7310f8e4fb30ba7a4b7ddfcf5b03b3b1",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__target_mixed_fit_seat0.json",
+        "combined_profile_sha256": "f9f3e06f8fe76a25f5c1a4c01a0cd818ed85fac128fb1a1dbb5ee7dc4978583f",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          42.40479991127519,
+          9.595200088724813
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_mixed_fit_seat0.json",
+          "certificate_sha256": "28770908077fb8a06b39a7ddaa192340f036c5e3541bcb498e191bd79fa9d7b0",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.404799911275184,
+          9.595200088724814
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+          "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+          "model_id": "target_mixed_fit_seat0",
+          "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+          "registry_ref": {
+            "model_id": "target_mixed_fit_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_solver_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:29cc24dca7825ff7882b49e180cafe1650ac23e536a9f698d93c5d884b9943ed",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__target_solver_seat0.json",
+        "combined_profile_sha256": "21e201a25a3a21fa60297f576495865ce30f86388a70c40d9c08d64b5112e9ac",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          42.685493451263795,
+          9.314506548736201
+        ],
+        "max_abs_python_native_delta_chips": 1.0658141036401503e-14,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__target_solver_seat0.json",
+          "certificate_sha256": "5ee355d2c832e27656ea1499ed42bb5827a0cf0e78df0257957045b4a36d675b",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.68549345126379,
+          9.314506548736212
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "model_id": "target_solver_seat0",
+          "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+          "registry_ref": {
+            "model_id": "target_solver_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "underfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+          "candidate_source": "same_aggregate_different_combo_seat1",
+          "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+          "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat1",
+            "revision": "v2"
+          },
+          "registry_status": "REGISTERED_SEAT1_V2",
+          "seat": 1,
+          "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+        },
+        "combined_policy_hash": "sha256:a01626124d294d31d9aa1872643333fcb122cee354deb4812d6f99423117e5a7",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/same_aggregate_different_combo_seat1__vs__underfold_stress_seat0.json",
+        "combined_profile_sha256": "66a07a31a2f5f8d850f57f114436e7803fe573adeffb65335f821f545eaec361",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          40.19346536209829,
+          11.806534637901711
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/same_aggregate_different_combo_seat1__vs__underfold_stress_seat0.json",
+          "certificate_sha256": "d52eea1f4d28caeb50a869d7e862e3222fcf5ddc4cb4604d0168c08c988efce6",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          40.193465362098294,
+          11.806534637901711
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+          "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+          "model_id": "underfold_stress_seat0",
+          "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+          "registry_ref": {
+            "model_id": "underfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      }
+    },
+    "target_category_argmax": {
+      "certified_transfer_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__certified_transfer_seat0.json",
+        "combined_profile_sha256": "a7e2620d1879422c1942d68f275564fcf84427fca7caa7097bdf7ca2dda9e39e",
+        "historical_v1_candidate_ev_chips": 21.731343283582092,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.731343283582092
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__certified_transfer_seat0.json",
+          "certificate_sha256": "9b50e53cce75c8d2c60ddc5296db443d60431f693b20d923b8f4a18afd9692c6",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.73134328358209
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "model_id": "certified_transfer_seat0",
+          "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+          "registry_ref": {
+            "model_id": "certified_transfer_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "check_call_passive_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:3513568f824cafbc69e371e6393e397c32aafd46f4cf376ff6e9192a6775637b",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__check_call_passive_seat0.json",
+        "combined_profile_sha256": "9c6a406391b1e331a53c95d256b8506863f906d3b3b023ecf2c6f088c0e7e5f1",
+        "historical_v1_candidate_ev_chips": 21.731343283582092,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.731343283582092
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__check_call_passive_seat0.json",
+          "certificate_sha256": "1a809d9c1f55c803cab4e77cde7e9b848878bcc23027d3aa29f57ccf74444512",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.73134328358209
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+          "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+          "model_id": "check_call_passive_seat0",
+          "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+          "registry_ref": {
+            "model_id": "check_call_passive_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "overfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:024cbd65b50948f811d7e731a4a3cff14315e6f9106a3123357670ee117d3103",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__overfold_stress_seat0.json",
+        "combined_profile_sha256": "eb275e227a32d0c8a63624397e827f85aedbf9b262ff8710e10d6f42aac0316c",
+        "historical_v1_candidate_ev_chips": 17.677681400680292,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          34.32231859931971,
+          17.677681400680292
+        ],
+        "max_abs_python_native_delta_chips": 0.0,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__overfold_stress_seat0.json",
+          "certificate_sha256": "fd3e3b19a4cbf4f94ff65d9092603c7a1a30563639306902acd2d59320232883",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          34.32231859931971,
+          17.677681400680292
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+          "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+          "model_id": "overfold_stress_seat0",
+          "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+          "registry_ref": {
+            "model_id": "overfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:4963cdd42c19503bd8dc41ce514bdd5a86a69198e68a798284a4b35e789c09e7",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__same_aggregate_different_combo_seat0.json",
+        "combined_profile_sha256": "513b230e54e20daf5d706ae237f70d40f53aadbae0a66e4787d8d9d835aef028",
+        "historical_v1_candidate_ev_chips": 18.025737308209386,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          33.974262691790614,
+          18.025737308209386
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__same_aggregate_different_combo_seat0.json",
+          "certificate_sha256": "a96d041008c426a619503dc6efd981444b703ef2a47c2367b733bf9ce30f7817",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          33.97426269179061,
+          18.025737308209383
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+          "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0@v2": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:38df62d98a81cc950f70ef7d70e675caecf823b47600c02bf28c04a0f7a490a8",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__same_aggregate_different_combo_seat0@v2.json",
+        "combined_profile_sha256": "6fd4a20e988270b067a15e580546bbbb641629b7e09936ebe1abb13d1e107d67",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          33.974262691790614,
+          18.025737308209386
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__same_aggregate_different_combo_seat0@v2.json",
+          "certificate_sha256": "a27c266f04a947d427ce82239c4f281aba5346ce097f957ef0b2fca6e64b72ef",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          33.97426269179061,
+          18.025737308209383
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+          "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v2"
+          },
+          "revision": "v2",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_category_argmax_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__target_category_argmax_seat0.json",
+        "combined_profile_sha256": "a7e2620d1879422c1942d68f275564fcf84427fca7caa7097bdf7ca2dda9e39e",
+        "historical_v1_candidate_ev_chips": 21.731343283582092,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.731343283582092
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_category_argmax_seat0.json",
+          "certificate_sha256": "ba08d00a73b0a18776730ecb8df7a7b34d49edef3e7c43bb5744cd2eb9bb3f29",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          30.268656716417908,
+          21.73134328358209
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "model_id": "target_category_argmax_seat0",
+          "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+          "registry_ref": {
+            "model_id": "target_category_argmax_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_mixed_fit_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:c5f217a76130af8eb0e4cc1aa9e007b518548423c4ddbac046fada1a59d4c47c",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__target_mixed_fit_seat0.json",
+        "combined_profile_sha256": "8130e92dee0943b140e2296e9d33f81a3ec67e2f96e2b306f47806fc5be97f39",
+        "historical_v1_candidate_ev_chips": 18.031956294862276,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          33.968043705137724,
+          18.031956294862276
+        ],
+        "max_abs_python_native_delta_chips": 0.0,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_mixed_fit_seat0.json",
+          "certificate_sha256": "eeffe7f172deb62c39aae231eca96e05339820828c5ff56c620d6f193ea0e182",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          33.968043705137724,
+          18.031956294862276
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+          "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+          "model_id": "target_mixed_fit_seat0",
+          "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+          "registry_ref": {
+            "model_id": "target_mixed_fit_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_solver_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__target_solver_seat0.json",
+        "combined_profile_sha256": "c249d5ea5b5fe483355be39bc81cd3ff4676a0d39c528e9eee115ca91d4e1692",
+        "historical_v1_candidate_ev_chips": 18.025737308209386,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          33.974262691790614,
+          18.025737308209386
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__target_solver_seat0.json",
+          "certificate_sha256": "2ede3164c0981e0309568276b6c9d0a7ac5d4c405eae6bd8f558a97941c2c6d2",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          33.97426269179061,
+          18.025737308209383
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "model_id": "target_solver_seat0",
+          "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+          "registry_ref": {
+            "model_id": "target_solver_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "underfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+          "candidate_source": "target_category_argmax",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+        },
+        "combined_policy_hash": "sha256:c511ea8d6a517c29845244f4261d6f2adaf96c9a23ed8ee526962a88f3bea45b",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_category_argmax__vs__underfold_stress_seat0.json",
+        "combined_profile_sha256": "c8e8e46c64cf5d1db7a58eb0cc1de4e673d8d3d10322f72333d844b23dd58e21",
+        "historical_v1_candidate_ev_chips": 19.052971458443867,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          32.947028541556136,
+          19.052971458443867
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_category_argmax__vs__underfold_stress_seat0.json",
+          "certificate_sha256": "a648a7814801971e8cfffbacf9869e50572932804bbc8c4aacb74cf3524c1731",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                2,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          32.947028541556136,
+          19.052971458443864
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+          "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+          "model_id": "underfold_stress_seat0",
+          "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+          "registry_ref": {
+            "model_id": "underfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      }
+    },
+    "target_solver": {
+      "certified_transfer_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:51ba78f9cfdcd5d62335f15ddbff8b31d364ce45348d1898985eb2224967f67f",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__certified_transfer_seat0.json",
+        "combined_profile_sha256": "263784afd1dfe821c3d5426c04ee99562363a617bc95396dcc6ad64090ab2e4e",
+        "historical_v1_candidate_ev_chips": 6.046920890073358,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          45.95307910992665,
+          6.046920890073358
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__certified_transfer_seat0.json",
+          "certificate_sha256": "94028a25b9ef8cbeb9c3a32000f326a975814883bd572598819673174fb72c61",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          45.95307910992664,
+          6.046920890073359
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+          "model_id": "certified_transfer_seat0",
+          "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+          "registry_ref": {
+            "model_id": "certified_transfer_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "check_call_passive_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:b904df09aefeefa5506645cf5fc3c9276f6782623914065f7697b78fb9861036",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__check_call_passive_seat0.json",
+        "combined_profile_sha256": "40995d5cfaa2ad20bdc733608f81b52010ea5c163175c8a16ab478f46ea81691",
+        "historical_v1_candidate_ev_chips": 22.11131190627383,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          29.88868809372617,
+          22.11131190627383
+        ],
+        "max_abs_python_native_delta_chips": 3.552713678800501e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__check_call_passive_seat0.json",
+          "certificate_sha256": "977b7b4ca87d00604dd60d2cbc88460e124be955aca6bca711fd24c755ebcd49",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          29.88868809372617,
+          22.111311906273826
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+          "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+          "model_id": "check_call_passive_seat0",
+          "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+          "registry_ref": {
+            "model_id": "check_call_passive_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "overfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:90b200b5b0343a1a5c8378c5fa5b227628fbee9fdb69a441d1a1b4fad8f4cd9b",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__overfold_stress_seat0.json",
+        "combined_profile_sha256": "cbbcf9b4d4935c78a90cb4dd464b1c47dc4b3aad49cb9fad36b5a7ea9c5ddc2e",
+        "historical_v1_candidate_ev_chips": 8.522708732888239,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          43.47729126711177,
+          8.522708732888239
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__overfold_stress_seat0.json",
+          "certificate_sha256": "b81e0ab74514e7c8eae9f069787898de561518d569cdea5c3717bcb394e93aa6",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          43.47729126711176,
+          8.522708732888242
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+          "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+          "model_id": "overfold_stress_seat0",
+          "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+          "registry_ref": {
+            "model_id": "overfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:6c45da719abcb6e3a45fd2bf0f32e9590b0c5b3b10b47ab8c9ad706189503de0",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__same_aggregate_different_combo_seat0.json",
+        "combined_profile_sha256": "3b6503eb78cacc0aedf9c82dab03c009b95353c3b09d3d425c7bc4405b99c015",
+        "historical_v1_candidate_ev_chips": 9.285534400684698,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          42.714465599315304,
+          9.285534400684698
+        ],
+        "max_abs_python_native_delta_chips": 1.7763568394002505e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__same_aggregate_different_combo_seat0.json",
+          "certificate_sha256": "bb25f713cabd41a71c62bf1a7225616753539bcfe2bc09e62c1ceac3d6a882ca",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.714465599315304,
+          9.2855344006847
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+          "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "same_aggregate_different_combo_seat0@v2": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:07c6f6088ed833668b293c1a9fc7ea57fa31b111caae8c597fbb1a8247cc2f8d",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__same_aggregate_different_combo_seat0@v2.json",
+        "combined_profile_sha256": "7c5732d94512e99051a3333edbfc4013ec3159c2de7339e58e09b75b4f77ac6f",
+        "historical_v1_candidate_ev_chips": null,
+        "historical_v1_delta_chips": null,
+        "historical_v1_status": "NOT_APPLICABLE_NEW_POLICY_REVISION",
+        "independent_python_root_ev_chips_by_seat": [
+          42.70756739382373,
+          9.292432606176275
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__same_aggregate_different_combo_seat0@v2.json",
+          "certificate_sha256": "e3175337dc4cbcd5b56f94de5fe3751463737730e07b5c5bdc97695345e688fa",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.70756739382372,
+          9.292432606176275
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+          "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+          "model_id": "same_aggregate_different_combo_seat0",
+          "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+          "registry_ref": {
+            "model_id": "same_aggregate_different_combo_seat0",
+            "revision": "v2"
+          },
+          "revision": "v2",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_category_argmax_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:51ba78f9cfdcd5d62335f15ddbff8b31d364ce45348d1898985eb2224967f67f",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__target_category_argmax_seat0.json",
+        "combined_profile_sha256": "263784afd1dfe821c3d5426c04ee99562363a617bc95396dcc6ad64090ab2e4e",
+        "historical_v1_candidate_ev_chips": 6.046920890073358,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          45.95307910992665,
+          6.046920890073358
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_category_argmax_seat0.json",
+          "certificate_sha256": "d7d1deae264f85aa7fbc83172070c3cc17d9be0daa6ca82f41830ed889c77023",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                2
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          45.95307910992664,
+          6.046920890073359
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+          "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+          "model_id": "target_category_argmax_seat0",
+          "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+          "registry_ref": {
+            "model_id": "target_category_argmax_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_mixed_fit_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:9f166d572a4cadcb3218a850f47d8218c6f338c8562058b7e3b674a25c16a263",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__target_mixed_fit_seat0.json",
+        "combined_profile_sha256": "db482915226484d80a66e27a5e32092f7fce2352a2b7527f7d7a2c3f6a719d30",
+        "historical_v1_candidate_ev_chips": 9.594657710395438,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          42.40534228960456,
+          9.594657710395438
+        ],
+        "max_abs_python_native_delta_chips": 5.329070518200751e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_mixed_fit_seat0.json",
+          "certificate_sha256": "0069b56f77b955005635387268fc95058f06935fd23c888fb05a2449f46bfb2e",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.40534228960456,
+          9.594657710395444
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+          "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+          "model_id": "target_mixed_fit_seat0",
+          "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+          "registry_ref": {
+            "model_id": "target_mixed_fit_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "target_solver_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:3106c2650e570c5dfb2db5ac098aa67f9daadc45e47a860910b827f655b7ce38",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__target_solver_seat0.json",
+        "combined_profile_sha256": "7f74a18b0f0a36ac4864d3be4c17951966de53c4babaf7cc21ba7dca3dde453e",
+        "historical_v1_candidate_ev_chips": 9.313839388977703,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          42.6861606110223,
+          9.313839388977703
+        ],
+        "max_abs_python_native_delta_chips": 7.105427357601002e-15,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__target_solver_seat0.json",
+          "certificate_sha256": "326e47d38dcfc03fe82358f7a9273d9453e8369559d46ca8437d8ad366d83735",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          42.686160611022295,
+          9.313839388977707
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "model_id": "target_solver_seat0",
+          "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+          "registry_ref": {
+            "model_id": "target_solver_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      },
+      "underfold_stress_seat0": {
+        "candidate": {
+          "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+          "candidate_source": "target_solver",
+          "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+          "registry_record_hash": null,
+          "registry_ref": null,
+          "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+          "seat": 1,
+          "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+        },
+        "combined_policy_hash": "sha256:96173abbf93061cd5ead88ad7597812d2a7cb6f8838f906c67c8098f0897131c",
+        "combined_profile_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/combined-profiles/target_solver__vs__underfold_stress_seat0.json",
+        "combined_profile_sha256": "05fc8aa0a671e95b3e2d393c8acf6b3bf544f31f6ee83b79232b2f250abe79af",
+        "historical_v1_candidate_ev_chips": 11.804866208652928,
+        "historical_v1_delta_chips": 0.0,
+        "historical_v1_status": "MATCHED_PRESERVED_V1_MATRIX",
+        "independent_python_root_ev_chips_by_seat": [
+          40.19513379134707,
+          11.804866208652928
+        ],
+        "max_abs_python_native_delta_chips": 1.4210854715202004e-14,
+        "native_fixed_policy_certificate": {
+          "certificate_path": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2/registry-ev-matrix-v2/native-certificates/target_solver__vs__underfold_stress_seat0.json",
+          "certificate_sha256": "b6d70aa865907b1f23f8980008cfcc33b1968f26c17c14acacc7a6bcbcd5480e",
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "certification_cost": {
+              "br_iterations": [
+                3,
+                3
+              ],
+              "combo_width": 4,
+              "decision_nodes": 20,
+              "terminal_nodes": 37
+            },
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals",
+            "zero_reach_rows_required": true
+          },
+          "verdict": "certified"
+        },
+        "native_root_ev_chips_by_seat": [
+          40.19513379134708,
+          11.80486620865293
+        ],
+        "opponent": {
+          "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+          "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+          "model_id": "underfold_stress_seat0",
+          "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+          "registry_ref": {
+            "model_id": "underfold_stress_seat0",
+            "revision": "v1"
+          },
+          "revision": "v1",
+          "seat": 0
+        },
+        "ordered_range_hashes": [
+          "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+          "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+        ],
+        "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+      }
+    }
+  },
+  "candidate_set": [
+    {
+      "behavioral_policy_hash": "sha256:14defe7e0a850f856f97356b0da9a104f6275a2749477a46cfc9aa8232e64fbb",
+      "candidate_source": "certified_transfer",
+      "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "policy_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/v4-profile0-to-v3-profile1-certified_transfer-profile.json"
+    },
+    {
+      "behavioral_policy_hash": "sha256:0d02f6d3ffbc46f95c7f7dc7648954210c6b5a144c01a22c2205047a922b0cde",
+      "candidate_source": "same_aggregate_different_combo_seat1",
+      "full_policy_artifact_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+      "policy_hash": "sha256:b66616313e6a06dcff105ceae2ec784e2e2be212d8e9283b117fdcd7928bc652",
+      "registry_record_hash": "sha256:a4fcd7564279bb69c524fd83f47ecd510dd72e87cd44b2c9a57eeaa38eddde43",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat1",
+        "revision": "v2"
+      },
+      "registry_status": "REGISTERED_SEAT1_V2",
+      "seat": 1,
+      "source_artifact_or_procedure": "registry-constructed from same_aggregate_different_combo_seat1@v2 parameters"
+    },
+    {
+      "behavioral_policy_hash": "sha256:e4fe5fb5751e1fa03cc1a512a1fd49aaa64eb68614d69ef8748bd92233c8cc08",
+      "candidate_source": "target_category_argmax",
+      "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "policy_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/target-fit-made-category-argmax-profile.json"
+    },
+    {
+      "behavioral_policy_hash": "sha256:bd99ccebd88592899a15b06255d62ac1740477ec14f69a81814fc9bdc695726c",
+      "candidate_source": "target_solver",
+      "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "policy_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "registry_record_hash": null,
+      "registry_ref": null,
+      "registry_status": "HISTORICAL_CANDIDATE_PROFILE_NOT_REGISTERED_AS_SEAT1_MODEL",
+      "seat": 1,
+      "source_artifact_or_procedure": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-source-profile.json"
+    }
+  ],
+  "dependencies": {
+    "matrix_generator_sha256": "c55addd5f4af5e4f995e9ccaf7b99728a1bf5000dc16888cf295a89ca9df5056",
+    "native_certificate_contract_sha256": "89e16f3127cf9f613b3589a18877db6eec99801ff2e4fd2e0aab4f8b09d662bf",
+    "native_certifier_sha256": "7eb28cf3196d78bdf5e29b4e3c371ba1379f7be456c2cb5a5491a4ab1995bc31",
+    "ordered_range_hashes": [
+      "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+      "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+    ],
+    "output_root": "research/strategy_generalization/results/registry-ev-matrix-validated-20261226-r2",
+    "output_root_is_external": false,
+    "python_native_comparison_tolerance_chips": 1e-10,
+    "registry_artifact": "research/strategy_generalization/results/opponent-model-registry-v1.json",
+    "registry_bound_consumer_artifact": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "registry_bound_consumer_sha256": "062580221da6c53f3bccb644f0a4ba41552bad02245b0be38d26067c53ea80f8",
+    "registry_sha256": "ea9904c62d6873dea70fb5b27ae33b1154bf7aa81e92401e76ef6ddfe8d36511",
+    "reproduction_ranges": {
+      "range0": "AsAhQsQh:1,AcAdJcTh:0.5,KhKc9s9c:2,7c7d5h4c:1",
+      "range1": "AcAhKcKh:1,QcQdJdJh:2,9h9d7s7h:1,5c5d4h2c:0.5"
+    },
+    "source_robustness_artifact": "research/strategy_generalization/results/opponent-robustness-v1-historical-c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8.json",
+    "source_robustness_sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8",
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+    "tree_manifest": "research/strategy_generalization/results/fixed-opponent-plo4-v1/plo4-solver-two-raise-1-tree-manifest.json",
+    "tree_manifest_sha256": "5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+  },
+  "independent_reconstruction": {
+    "all_pairs_within_tolerance": true,
+    "max_abs_delta_chips": 1.4210854715202004e-14,
+    "method": "Python exhaustive_pair_policy_values independently enumerates compatible hand pairs, tree actions, and policy probabilities; compares both seats to native exact fixed-policy certificate root values."
+  },
+  "matrix_revision": "v2",
+  "opponent_set": [
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "full_policy_artifact_hash": "sha256:c91600ea453419b36c5089f9cf2c59549f0d9f2f0f5957c32ba751c284f02bec",
+      "model_id": "certified_transfer_seat0",
+      "record_hash": "sha256:cf2b5a43dfd614615d1e7733940be4ca838c2c79e5d4f0b360291ea5c2be956f",
+      "registry_ref": {
+        "model_id": "certified_transfer_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:1bf393e83707e7aba0a375a74cdb90f35e35ab03f21b2a821ea38a4a7edb7de4",
+      "full_policy_artifact_hash": "sha256:e6095fd4c51a42c3b62234f88b76125ebd8ef7edd01a42ae7b679632e5153d11",
+      "model_id": "check_call_passive_seat0",
+      "record_hash": "sha256:0e68fdae8757b58fcb5f6035980f5e1c1942321d55309201c02de5f95c4f5c17",
+      "registry_ref": {
+        "model_id": "check_call_passive_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:1a5c379e3d80861050323cd28c4b5ce1a2df128dd6cba98657042f41c3377a2a",
+      "full_policy_artifact_hash": "sha256:0117bcddbc277595616301438999065198be3dd6dae447396423cb735bde080b",
+      "model_id": "overfold_stress_seat0",
+      "record_hash": "sha256:99d236341b201bdb45342ce6da488a16328f21da1208773fc084c77194b19dd6",
+      "registry_ref": {
+        "model_id": "overfold_stress_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:807b3f744926d8d6bab1ff401d186d6d92f08b6dcac6113b5e1b7fbaaecf9623",
+      "full_policy_artifact_hash": "sha256:732d0536ab8a9363824ed0d3d083cafd521b0bf0f52c19d9235c46eb798d3549",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "record_hash": "sha256:d67b8f0d210ae6f55ec514279132452d7ece32111608b7b5955e099db2b27d02",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:ad1b71defe6f910e0e3690443ad523351977a6ced46633f8027906a3e8bddcb3",
+      "full_policy_artifact_hash": "sha256:fe9d4cadd952629f964fae332e09c66ca6886e3b61fa6dfe80b02f4e123a333a",
+      "model_id": "same_aggregate_different_combo_seat0",
+      "record_hash": "sha256:12842c760ff43d6877509ad308f6b3bc68a175871d09d0fd56b066d0d854ee61",
+      "registry_ref": {
+        "model_id": "same_aggregate_different_combo_seat0",
+        "revision": "v2"
+      },
+      "revision": "v2",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:879a6eecfa550ab9c67622cf9bc32f2728635042a94e23aeef65e0ad10aaa939",
+      "full_policy_artifact_hash": "sha256:ae6153cc7f441e120a19ac333531ece380b8f6790f4355db61ecbecf65919f7a",
+      "model_id": "target_category_argmax_seat0",
+      "record_hash": "sha256:ef38486a72af7a38704d690f185526b72e935812280bdc06ab3d52dae754a872",
+      "registry_ref": {
+        "model_id": "target_category_argmax_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:ae88c7e8a64d2e9c126f728a52cf48a86183542adea0344076dc5c056e90447e",
+      "full_policy_artifact_hash": "sha256:fef754a5cb8d87347163f1337de35a9c453e01ddb9e7840023d8c0afba626737",
+      "model_id": "target_mixed_fit_seat0",
+      "record_hash": "sha256:aaa80bd4d25b1ac1977c7e549ee938791e3e13833e7e61af28ecb0c6e9370f17",
+      "registry_ref": {
+        "model_id": "target_mixed_fit_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:429666bb3cc20902914c20755f9aec618fd9e1693235aa7b4f3eef7b6b716f84",
+      "full_policy_artifact_hash": "sha256:2363a06d654d04b0d89fa42d44ba73c3306e8911337b7d568df0d59ccb3f6fd1",
+      "model_id": "target_solver_seat0",
+      "record_hash": "sha256:07cd48cd33408769fc104fb2cb25acae3c13a4b8d2e9af52663c68d2282bba56",
+      "registry_ref": {
+        "model_id": "target_solver_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    },
+    {
+      "behavioral_policy_hash": "sha256:7d424786b74e589a87e860384a8adf222f9b2faaec32dfa3364864e5f447dadb",
+      "full_policy_artifact_hash": "sha256:2c6ab83d2998bb72ab2d66cd1575b93ad52b9fb2684a2381e671db1e8d5207ba",
+      "model_id": "underfold_stress_seat0",
+      "record_hash": "sha256:fd3725e2ebb2d6b2b5ccd4abb94ff0bc93e1fdd6aae5177ef73a15eea441406a",
+      "registry_ref": {
+        "model_id": "underfold_stress_seat0",
+        "revision": "v1"
+      },
+      "revision": "v1",
+      "seat": 0
+    }
+  ],
+  "schema": "pe-555-registry-native-root-ev-matrix/v1",
+  "scope": {
+    "candidate_count": 4,
+    "candidate_seat": 1,
+    "exactness": "exact fixed-policy root EV and exact best-response certificate on declared tree/ranges",
+    "native_certificate_convergence_semantics": "best-response measurement convergence only; not training-policy convergence",
+    "opponent_count": 9,
+    "opponent_seat": 0,
+    "origin_policy_convergence_claim": "not made; this matrix evaluates frozen policies and does not infer convergence of their historical training runs",
+    "pair_count": 36,
+    "root_ev_units": "chips per hand under declared weighted legal private-hand pair distribution",
+    "source_solver_convergence_claim": false
+  }
+}

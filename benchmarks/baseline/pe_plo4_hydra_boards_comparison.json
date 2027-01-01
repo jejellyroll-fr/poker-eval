@@ -1,0 +1,1308 @@
+{
+  "boards": [
+    {
+      "bet_size_bb": 20.0,
+      "board": "Ks9h6d3c2h",
+      "hydra_self_reported": {
+        "exploitability_mbb_per_hand_assumed": {
+          "100": 16.4,
+          "1000": 0.34,
+          "250": 3.2,
+          "500": 1.02
+        },
+        "exploitability_percent_of_pot": {
+          "100": 0.082,
+          "1000": 0.0017,
+          "250": 0.016,
+          "500": 0.0051
+        },
+        "hands": {
+          "big_blind": 19882,
+          "button": 18945
+        },
+        "peak_memory": "not_published",
+        "solve_seconds": "not_published"
+      },
+      "hydra_spot": "A",
+      "poker_eval": {
+        "cfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 120.46337443224583,
+              "median_mbb_per_hand": 119.06916524851975,
+              "median_percent_of_pot": 0.5953458262425987,
+              "min_mbb_per_hand": 117.02152019206547,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 2.6349347354995656,
+              "median_mbb_per_hand": 2.511023417286718,
+              "median_percent_of_pot": 0.012555117086433589,
+              "min_mbb_per_hand": 2.4709483814183866,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 29.036146160062746,
+              "median_mbb_per_hand": 28.581952375718373,
+              "median_percent_of_pot": 0.14290976187859186,
+              "min_mbb_per_hand": 27.94204514832432,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 8.769962393913216,
+              "median_mbb_per_hand": 8.548522829448501,
+              "median_percent_of_pot": 0.0427426141472425,
+              "min_mbb_per_hand": 8.30213707455565,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.1238390007056296,
+          "median_peak_rss_mib": 4.53125,
+          "median_solve_ms_per_iteration": 56.22677899943665,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 21.43306599976495,
+              "median_iteration": 350.0,
+              "median_solve_seconds": 21.00628099963069,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 260.08552279648717,
+              "median_mbb_per_hand": 257.29826178908297,
+              "median_percent_of_pot": 1.2864913089454149,
+              "min_mbb_per_hand": 257.0417441252066,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 23.85894967251372,
+              "median_mbb_per_hand": 23.73984835912933,
+              "median_percent_of_pot": 0.11869924179564666,
+              "min_mbb_per_hand": 23.643257578988194,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 106.19373387327668,
+              "median_mbb_per_hand": 105.83516099465278,
+              "median_percent_of_pot": 0.5291758049732639,
+              "min_mbb_per_hand": 104.77067165371881,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 49.78274193019628,
+              "median_mbb_per_hand": 49.68697924418599,
+              "median_percent_of_pot": 0.24843489622092996,
+              "min_mbb_per_hand": 49.68182020590605,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.1088479990139604,
+          "median_peak_rss_mib": 4.8125,
+          "median_solve_ms_per_iteration": 55.17605200083926,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr_hs30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 240.45008553080666,
+              "median_mbb_per_hand": 240.20620420410037,
+              "median_percent_of_pot": 1.2010310210205017,
+              "min_mbb_per_hand": 238.25172013159948,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 16.765001372185626,
+              "median_mbb_per_hand": 16.461480040500977,
+              "median_percent_of_pot": 0.08230740020250489,
+              "min_mbb_per_hand": 16.33809461484644,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 90.18535609006526,
+              "median_mbb_per_hand": 89.27121994515413,
+              "median_percent_of_pot": 0.4463560997257706,
+              "min_mbb_per_hand": 88.18283497366207,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 37.5206009105793,
+              "median_mbb_per_hand": 36.79043457829494,
+              "median_percent_of_pot": 0.18395217289147472,
+              "min_mbb_per_hand": 36.744475533744584,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0944080003537238,
+          "median_peak_rss_mib": 4.828125,
+          "median_solve_ms_per_iteration": 55.82120799925178,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 50.10316599998623,
+              "median_iteration": 850.0,
+              "median_solve_seconds": 49.179539000149816,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "hs_pcfr_plus_30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 11.524152364168609,
+              "median_mbb_per_hand": 9.945100006223539,
+              "median_percent_of_pot": 0.04972550003111769,
+              "min_mbb_per_hand": 9.60269030270755,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.4858638301397882,
+              "median_mbb_per_hand": 0.4434315344648069,
+              "median_percent_of_pot": 0.002217157672324034,
+              "min_mbb_per_hand": 0.3493375025982882,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 2.6754495979804482,
+              "median_mbb_per_hand": 2.451921041469557,
+              "median_percent_of_pot": 0.012259605207347785,
+              "min_mbb_per_hand": 2.1753227170095766,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 1.1455167787603422,
+              "median_mbb_per_hand": 0.995462182603297,
+              "median_percent_of_pot": 0.004977310913016485,
+              "min_mbb_per_hand": 0.9442591798386556,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0465309987775981,
+          "median_peak_rss_mib": 4.671875,
+          "median_solve_ms_per_iteration": 52.6000240012072,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 27.530931000132114,
+              "median_iteration": 500.0,
+              "median_solve_seconds": 26.98856700118631,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 16.63445800030604,
+              "median_iteration": 300.0,
+              "median_solve_seconds": 16.320326999761164,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 5.622661999892443,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 5.520457999780774,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "pcfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 10.674182340868436,
+              "median_mbb_per_hand": 10.462538382010926,
+              "median_percent_of_pot": 0.05231269191005463,
+              "min_mbb_per_hand": 9.859318785955125,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.3071179775142593,
+              "median_mbb_per_hand": 0.3032386639542135,
+              "median_percent_of_pot": 0.0015161933197710676,
+              "min_mbb_per_hand": 0.2049071521794273,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 2.4967316505368182,
+              "median_mbb_per_hand": 2.4924101035327646,
+              "median_percent_of_pot": 0.012462050517663824,
+              "min_mbb_per_hand": 2.309233004171621,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 0.883662998784524,
+              "median_mbb_per_hand": 0.7752245252364787,
+              "median_percent_of_pot": 0.003876122626182393,
+              "min_mbb_per_hand": 0.6986026042695748,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0484369997866452,
+          "median_peak_rss_mib": 4.609375,
+          "median_solve_ms_per_iteration": 90.25791199924424,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 42.22693199990317,
+              "median_iteration": 450.0,
+              "median_solve_seconds": 41.72265299921855,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 27.14304400002584,
+              "median_iteration": 300.0,
+              "median_solve_seconds": 26.831679999362677,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 9.278119999915361,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 9.171133999712765,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        }
+      },
+      "poker_eval_spot": "hydra_a_k9632",
+      "pot_bb": 20.0,
+      "stack_bb": 80.0
+    },
+    {
+      "bet_size_bb": 20.0,
+      "board": "QhJh8h4s3d",
+      "hydra_self_reported": {
+        "exploitability_mbb_per_hand_assumed": {
+          "100": 46.8,
+          "1000": 1.3,
+          "250": 10.6,
+          "500": 3.6
+        },
+        "exploitability_percent_of_pot": {
+          "100": 0.234,
+          "1000": 0.0065,
+          "250": 0.053,
+          "500": 0.018
+        },
+        "hands": {
+          "big_blind": 16790,
+          "button": 18369
+        },
+        "peak_memory": "not_published",
+        "solve_seconds": "not_published"
+      },
+      "hydra_spot": "B",
+      "poker_eval": {
+        "cfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 120.75694895598916,
+              "median_mbb_per_hand": 118.06849627593402,
+              "median_percent_of_pot": 0.59034248137967,
+              "min_mbb_per_hand": 114.60934709934278,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 2.2759382693897616,
+              "median_mbb_per_hand": 2.0387549062455803,
+              "median_percent_of_pot": 0.010193774531227901,
+              "min_mbb_per_hand": 1.969733234182011,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 25.498769862184407,
+              "median_mbb_per_hand": 24.144681367304145,
+              "median_percent_of_pot": 0.12072340683652073,
+              "min_mbb_per_hand": 22.471790754864575,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 7.5292799982395,
+              "median_mbb_per_hand": 7.002412630645481,
+              "median_percent_of_pot": 0.035012063153227406,
+              "min_mbb_per_hand": 6.627361152779835,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 0.9504890008829534,
+          "median_peak_rss_mib": 4.71875,
+          "median_solve_ms_per_iteration": 49.793909998610616,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 1,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 16.041707000229508,
+              "median_iteration": 300.0,
+              "median_solve_seconds": 15.746219000313431,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 273.494554172773,
+              "median_mbb_per_hand": 271.3553774664315,
+              "median_percent_of_pot": 1.3567768873321573,
+              "min_mbb_per_hand": 266.6838855823954,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 22.74846859652211,
+              "median_mbb_per_hand": 22.635212969855093,
+              "median_percent_of_pot": 0.11317606484927546,
+              "min_mbb_per_hand": 21.95409936743825,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 104.12703305579193,
+              "median_mbb_per_hand": 102.46771932270879,
+              "median_percent_of_pot": 0.512338596613544,
+              "min_mbb_per_hand": 99.57320758809117,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 47.79328764587684,
+              "median_mbb_per_hand": 47.52747451898228,
+              "median_percent_of_pot": 0.23763737259491138,
+              "min_mbb_per_hand": 46.21120304719776,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 0.9924649982713163,
+          "median_peak_rss_mib": 4.46875,
+          "median_solve_ms_per_iteration": 51.878270999062806,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr_hs30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 252.80978447224484,
+              "median_mbb_per_hand": 252.7635855033967,
+              "median_percent_of_pot": 1.2638179275169836,
+              "min_mbb_per_hand": 247.86515582197018,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 15.38288954366274,
+              "median_mbb_per_hand": 14.553418352594745,
+              "median_percent_of_pot": 0.07276709176297373,
+              "min_mbb_per_hand": 14.201880489205932,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 85.4583766984305,
+              "median_mbb_per_hand": 79.08405454329824,
+              "median_percent_of_pot": 0.3954202727164912,
+              "min_mbb_per_hand": 77.64242641591876,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 34.59600454299232,
+              "median_mbb_per_hand": 32.6531409461901,
+              "median_percent_of_pot": 0.16326570473095048,
+              "min_mbb_per_hand": 31.891245893194935,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0377549999393523,
+          "median_peak_rss_mib": 4.703125,
+          "median_solve_ms_per_iteration": 53.47189300041646,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 43.521403999999166,
+              "median_iteration": 800.0,
+              "median_solve_seconds": 42.69680300028995,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "hs_pcfr_plus_30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 9.659829596792516,
+              "median_mbb_per_hand": 8.39592576646178,
+              "median_percent_of_pot": 0.0419796288323089,
+              "min_mbb_per_hand": 8.315329293795488,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.42313913076230814,
+              "median_mbb_per_hand": 0.36340287019008505,
+              "median_percent_of_pot": 0.0018170143509504252,
+              "min_mbb_per_hand": 0.3386570812264521,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 2.3358078243601126,
+              "median_mbb_per_hand": 2.028588513569997,
+              "median_percent_of_pot": 0.010142942567849984,
+              "min_mbb_per_hand": 1.8893736590721864,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 0.9248557548789795,
+              "median_mbb_per_hand": 0.769416011267267,
+              "median_percent_of_pot": 0.003847080056336335,
+              "min_mbb_per_hand": 0.7466821740564904,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 0.928687000181526,
+          "median_peak_rss_mib": 4.828125,
+          "median_solve_ms_per_iteration": 48.3739490006119,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 19.99459100002423,
+              "median_iteration": 400.0,
+              "median_solve_seconds": 19.62175100017339,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 15.035027000121772,
+              "median_iteration": 300.0,
+              "median_solve_seconds": 14.755012999754399,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 5.0919409999623895,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 4.998272999655455,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "pcfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 9.805342333739034,
+              "median_mbb_per_hand": 9.768529063388534,
+              "median_percent_of_pot": 0.04884264531694267,
+              "min_mbb_per_hand": 8.532387687521046,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.2716246378734659,
+              "median_mbb_per_hand": 0.26513122399879924,
+              "median_percent_of_pot": 0.0013256561199939962,
+              "min_mbb_per_hand": 0.21128644792322462,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 2.3525250435495315,
+              "median_mbb_per_hand": 2.233085711873577,
+              "median_percent_of_pot": 0.011165428559367885,
+              "min_mbb_per_hand": 2.0222019880093707,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 0.7719070702915743,
+              "median_mbb_per_hand": 0.7575188712608801,
+              "median_percent_of_pot": 0.003787594356304401,
+              "min_mbb_per_hand": 0.6381708756109239,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 0.9352039997465909,
+          "median_peak_rss_mib": 4.265625,
+          "median_solve_ms_per_iteration": 82.645111000631,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 37.808795999735594,
+              "median_iteration": 450.0,
+              "median_solve_seconds": 37.381387000437826,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 25.514489999972284,
+              "median_iteration": 300.0,
+              "median_solve_seconds": 25.23183700023219,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 8.676567999646068,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 8.583310999907553,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        }
+      },
+      "poker_eval_spot": "hydra_b_qj843",
+      "pot_bb": 20.0,
+      "stack_bb": 80.0
+    },
+    {
+      "bet_size_bb": 20.0,
+      "board": "Ts9s8d7c2h",
+      "hydra_self_reported": {
+        "exploitability_mbb_per_hand_assumed": {
+          "100": 37.2,
+          "1000": 0.92,
+          "250": 8.4,
+          "500": 2.6
+        },
+        "exploitability_percent_of_pot": {
+          "100": 0.186,
+          "1000": 0.0046,
+          "250": 0.042,
+          "500": 0.013
+        },
+        "hands": {
+          "big_blind": 19593,
+          "button": 21100
+        },
+        "peak_memory": "not_published",
+        "solve_seconds": "not_published"
+      },
+      "hydra_spot": "C",
+      "poker_eval": {
+        "cfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 98.0671788265597,
+              "median_mbb_per_hand": 92.43158148851035,
+              "median_percent_of_pot": 0.46215790744255175,
+              "min_mbb_per_hand": 89.4324599687376,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 1.781433479683325,
+              "median_mbb_per_hand": 1.6233119300286551,
+              "median_percent_of_pot": 0.008116559650143277,
+              "min_mbb_per_hand": 1.50407504398276,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 20.82670668108121,
+              "median_mbb_per_hand": 18.272298425187177,
+              "median_percent_of_pot": 0.09136149212593589,
+              "min_mbb_per_hand": 17.82431411588072,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 6.135827244242413,
+              "median_mbb_per_hand": 5.479515677084569,
+              "median_percent_of_pot": 0.027397578385422845,
+              "min_mbb_per_hand": 5.143736752021515,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0469049992971122,
+          "median_peak_rss_mib": 4.34375,
+          "median_solve_ms_per_iteration": 50.487423000857234,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 46.506271000020206,
+              "median_iteration": 900.0,
+              "median_solve_seconds": 45.559945000801235,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 13.417195999994874,
+              "median_iteration": 250.0,
+              "median_solve_seconds": 13.148192000109702,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 256.84141772280196,
+              "median_mbb_per_hand": 246.1878170847839,
+              "median_percent_of_pot": 1.2309390854239195,
+              "min_mbb_per_hand": 235.95160580766697,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 21.62090013783173,
+              "median_mbb_per_hand": 20.33098341486135,
+              "median_percent_of_pot": 0.10165491707430675,
+              "min_mbb_per_hand": 19.80191302934534,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 96.50326529495248,
+              "median_mbb_per_hand": 90.29527211084846,
+              "median_percent_of_pot": 0.45147636055424234,
+              "min_mbb_per_hand": 86.20543619428231,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 45.47722983714648,
+              "median_mbb_per_hand": 42.591197717141846,
+              "median_percent_of_pot": 0.21295598858570922,
+              "min_mbb_per_hand": 40.9153170589728,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0399860013276339,
+          "median_peak_rss_mib": 4.96875,
+          "median_solve_ms_per_iteration": 49.28702899906784,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 1,
+              "status": "unreached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "dcfr_hs30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 246.03084644619864,
+              "median_mbb_per_hand": 229.3611023119043,
+              "median_percent_of_pot": 1.1468055115595215,
+              "min_mbb_per_hand": 223.54690549990477,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 14.743950327362425,
+              "median_mbb_per_hand": 12.947254006651505,
+              "median_percent_of_pot": 0.06473627003325753,
+              "min_mbb_per_hand": 12.907426161009859,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 79.86393288513027,
+              "median_mbb_per_hand": 69.42832768201018,
+              "median_percent_of_pot": 0.3471416384100509,
+              "min_mbb_per_hand": 68.56109332045841,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 33.00252295055863,
+              "median_mbb_per_hand": 28.81015915676498,
+              "median_percent_of_pot": 0.1440507957838249,
+              "min_mbb_per_hand": 28.703627565223098,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0383159993216395,
+          "median_peak_rss_mib": 4.296875,
+          "median_solve_ms_per_iteration": 49.76328099984676,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": null,
+              "median_iteration": null,
+              "median_solve_seconds": null,
+              "seeds": 3,
+              "seeds_reached": 0,
+              "status": "unreached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 40.90151000022888,
+              "median_iteration": 700.0,
+              "median_solve_seconds": 40.0902129993774,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "hs_pcfr_plus_30": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 8.326874153439794,
+              "median_mbb_per_hand": 8.214744647490063,
+              "median_percent_of_pot": 0.041073723237450316,
+              "min_mbb_per_hand": 7.166661529574073,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.3711958170213458,
+              "median_mbb_per_hand": 0.29597107380562565,
+              "median_percent_of_pot": 0.0014798553690281283,
+              "min_mbb_per_hand": 0.24239739525780737,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 1.860926906466694,
+              "median_mbb_per_hand": 1.8091805976397504,
+              "median_percent_of_pot": 0.009045902988198752,
+              "min_mbb_per_hand": 1.359001469628274,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 0.7828212884018303,
+              "median_mbb_per_hand": 0.6740336622537262,
+              "median_percent_of_pot": 0.0033701683112686313,
+              "min_mbb_per_hand": 0.6115902478676358,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0215579993091524,
+          "median_peak_rss_mib": 5.046875,
+          "median_solve_ms_per_iteration": 49.514982000458986,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 20.89065399998799,
+              "median_iteration": 400.0,
+              "median_solve_seconds": 20.483150999061763,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 12.773304999805987,
+              "median_iteration": 250.0,
+              "median_solve_seconds": 12.518982999958098,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 5.211713999975473,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 5.110392999835312,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        },
+        "pcfr_plus": {
+          "br_mode": [
+            "exact"
+          ],
+          "exploitability_at_iteration": {
+            "100": {
+              "max_mbb_per_hand": 8.942415925149579,
+              "median_mbb_per_hand": 7.828575813299705,
+              "median_percent_of_pot": 0.03914287906649852,
+              "min_mbb_per_hand": 7.368690892390368,
+              "seeds_measured": 3
+            },
+            "1000": {
+              "max_mbb_per_hand": 0.27027532720563197,
+              "median_mbb_per_hand": 0.20648472670680224,
+              "median_percent_of_pot": 0.0010324236335340113,
+              "min_mbb_per_hand": 0.17901853221948524,
+              "seeds_measured": 3
+            },
+            "250": {
+              "max_mbb_per_hand": 2.139457114823284,
+              "median_mbb_per_hand": 1.8880293672589044,
+              "median_percent_of_pot": 0.009440146836294521,
+              "min_mbb_per_hand": 1.7449411415110643,
+              "seeds_measured": 3
+            },
+            "500": {
+              "max_mbb_per_hand": 0.7218502006388291,
+              "median_mbb_per_hand": 0.6152932749622873,
+              "median_percent_of_pot": 0.0030764663748114366,
+              "min_mbb_per_hand": 0.544769467448642,
+              "seeds_measured": 3
+            }
+          },
+          "guarantee": [
+            "nash"
+          ],
+          "median_br_seconds_total": 1.0239779986441135,
+          "median_peak_rss_mib": 4.359375,
+          "median_solve_ms_per_iteration": 82.23094200110063,
+          "range_mode": [
+            "sampled"
+          ],
+          "seeds": [
+            11,
+            23,
+            37
+          ],
+          "time_to_target": {
+            "0.005": {
+              "median_elapsed_seconds": 33.491115000098944,
+              "median_iteration": 400.0,
+              "median_solve_seconds": 33.07904399931431,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 1.0
+            },
+            "0.01": {
+              "median_elapsed_seconds": 21.135553000029176,
+              "median_iteration": 250.0,
+              "median_solve_seconds": 20.87789199920371,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 2.0
+            },
+            "0.1": {
+              "median_elapsed_seconds": 8.404328000266105,
+              "median_iteration": 100.0,
+              "median_solve_seconds": 8.301225999835879,
+              "seeds": 3,
+              "seeds_reached": 3,
+              "status": "reached",
+              "target_mbb_per_hand": 20.0
+            }
+          }
+        }
+      },
+      "poker_eval_spot": "hydra_c_t9872",
+      "pot_bb": 20.0,
+      "stack_bb": 80.0
+    }
+  ],
+  "campaign": {
+    "combos": 1024,
+    "environment": {
+      "cpu_model": "Apple M5",
+      "logical_cores": 10,
+      "machine": "arm64",
+      "note": "Wall clocks and peak RSS are machine-specific evidence, not a CI speed gate.",
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "processor": "arm",
+      "python": "3.15.3"
+    },
+    "exploitability_interval": 50,
+    "iterations": 1000,
+    "schema": "pe-plo4-time-to-target/v13",
+    "seeds": [
+      11,
+      23,
+      37
+    ]
+  },
+  "comparability": "board_pot_stack_matched_only",
+  "comparable": false,
+  "issue": 284,
+  "reference_source": {
+    "measured_by_vendor": "2026-11-16 to 2026-11-22",
+    "note": "Vendor figures transcribed from the public proof page. Nothing here was re-measured by poker-eval.",
+    "retrieved": "2026-12-17",
+    "status": "self_reported",
+    "url": "https://hydrasolver.com/proofs/pot-limit-omaha/"
+  },
+  "schema": "pe-plo4-hydra-board-comparison/v1",
+  "targets_percent_of_pot": [
+    0.1,
+    0.01,
+    0.005
+  ],
+  "time_to_target_note": "read from exact-BR checkpoints: an upper bound at the checkpoint interval; solve seconds exclude best-response time",
+  "unmatched": [
+    "betting tree: lane A offers one pot-sized bet and no raise; Hydra declares 24 decisions with half-pot/pot bets and raises to all-in",
+    "ranges: lane A samples the legal hands uniformly per seed; Hydra uses top-10% (button) and top-5-15% (big blind) ranges it does not publish",
+    "range width: the campaign's --combos versus Hydra's ~17k-21k hands",
+    "normalization: Hydra's 'share of the pot' formula is not published; the conversion assumes half the NashConv per hand",
+    "algorithm, averaging, hardware and threads: not published by Hydra"
+  ]
+}

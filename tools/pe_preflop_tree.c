@@ -410,6 +410,7 @@ static void usage(const char *program)
 {
     fprintf(stderr, "usage: %s --players N --stack BB [--stack BB ...] --raises a,b,c\n"
                     "       [--game holdem|plo4|plo5|plo6] [--max-combos N]\n"
+                    "       [--raise-cap N] (0 = unlimited)\n"
                     "       [--street preflop|flop|turn|river --board CARDS]\n"
                     "       [--first-to-act N] [--pot BB] [--to-call BB] [--range PLAYER TEXT]\n"
                     "       --output FILE\n", program);
@@ -422,6 +423,7 @@ int main(int argc, char **argv)
     double stacks[PE_BETTING_MAX_PLAYERS] = {0.0};
     uint8_t players = 0u;
     int first = 0;
+    int raise_cap = 0;
     double pot = 0.0;
     double to_call = 0.0;
     const char *output_path = NULL;
@@ -441,6 +443,17 @@ int main(int argc, char **argv)
             if (!parse_game(argv[++i], &ctx.game)) { usage(argv[0]); return 2; }
         }
         else if (strcmp(argv[i], "--max-combos") == 0 && i + 1 < argc) ctx.max_combos = (size_t)strtoull(argv[++i], NULL, 10);
+        else if (strcmp(argv[i], "--raise-cap") == 0 && i + 1 < argc)
+        {
+            char *end = NULL;
+            long parsed = strtol(argv[++i], &end, 10);
+            if (!end || *end != '\0' || parsed < 0 || parsed > 64)
+            {
+                fprintf(stderr, "--raise-cap must be between 0 and 64\n");
+                return 2;
+            }
+            raise_cap = (int)parsed;
+        }
         else if (strcmp(argv[i], "--stack") == 0 && i + 1 < argc && stack_count < (int)PE_BETTING_MAX_PLAYERS)
             stacks[stack_count++] = strtod(argv[++i], NULL);
         else if (strcmp(argv[i], "--first-to-act") == 0 && i + 1 < argc) first = atoi(argv[++i]);
@@ -485,6 +498,7 @@ int main(int argc, char **argv)
         else { usage(argv[0]); return 2; }
     }
     pe_betting_rules_default(&ctx.rules, players);
+    ctx.rules.raise_cap = raise_cap;
     if (players < 2u || players > PE_BETTING_MAX_PLAYERS || stack_count != (int)players ||
         first < 0 || first >= (int)players || !output_path || ctx.raise_count == 0u)
     {

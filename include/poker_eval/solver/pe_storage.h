@@ -122,6 +122,11 @@ pe_storage_t *pe_storage_create_precision(size_t expected_infosets,
 /** Numeric representation selected at creation time. */
 pe_precision_mode_t pe_storage_precision(const pe_storage_t *storage);
 
+/** Read adaptive diagnostics without flushing spans. Returns -1 for a
+ * non-adaptive storage or invalid arguments. */
+int pe_storage_adaptive_usage(const pe_storage_t *storage,
+                              pe_storage_adaptive_usage_t *out);
+
 /** Read or restore one adaptive controller block. Restore requires decoded
  * values and the fixed16 scale used to produce them, and preserves both the
  * exact representation tier and its error certificate. */
@@ -217,6 +222,14 @@ uint64_t pe_storage_slot_count(const pe_storage_t *storage);
 
 /** Bytes currently held, metadata and map included. */
 size_t pe_storage_bytes(const pe_storage_t *storage);
+
+/* Estimate reserved dense storage capacity without allocating value arrays.
+   Returns -1 on overflow or invalid arguments. Adaptive promotion is bounded
+   conservatively. Decoded spans are
+   accounted separately by the execution plan. */
+int pe_storage_reserved_estimate(uint64_t infosets, uint64_t slots,
+                                 pe_precision_mode_t precision, uint32_t arrays,
+                                 uint64_t *out_bytes);
 
 /**
  * Subsystem memory breakdown (issue #235, phase 1).

@@ -65,17 +65,16 @@ int main(void)
         return 1;
     }
 
-    /* Spot values, taken from the running solver. Named so a failure says
-       which hand moved. */
+    /* Anchor hands of the solver numbering (PreflopAdvisor mkr_classes.py and
+       issue #658). Named so a failure says which hand moved. */
     {
         struct { int cards[4]; uint32_t expect; const char *name; } cases[] = {
-            { { 0,  1,  2,  3}, 0u,     "2s3s4s5s" },
-            { { 0,  1,  2, 13}, 10u,    "2s3s4s2h" },
-            { { 0, 13, 26, 39}, 3040u,  "2s2h2c2d" },
-            { { 0, 14, 28, 42}, 3407u,  "2s3h4c5d" },
-            { {48, 49, 50, 51}, 16299u, "JdQdKdAd" },
-            { {11, 12, 24, 25}, 16423u, "KsAsKhAh" },
-            { {12, 25, 38, 51}, 16431u, "AsAhAcAd" }
+            { { 0, 13, 26, 39}, 0u,     "2s2h2c2d" },
+            { {12, 25, 38, 51}, 1819u,  "AsAhAcAd" },
+            { {25, 11, 15,  1}, 10357u, "AhKs4h3s" },
+            { { 9, 10, 11, 12}, 16431u, "JsQsKsAs" },
+            { { 0,  1,  2,  3}, 15717u, "2s3s4s5s" },
+            { { 0, 14, 28, 42}, 104u,   "2s3h4c5d" }
         };
         size_t i;
         for (i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
@@ -85,6 +84,37 @@ int main(void)
                       PE_MONKER_OK && got == cases[i].expect,
                   "%s is class %u, format expects %u",
                   cases[i].name, got, cases[i].expect);
+        }
+    }
+
+    /* The solver blocks, in order: 1111, 211, 22, 31, 4. */
+    {
+        static const uint32_t starts[5] = {0u, 1820u, 8918u, 11999u, 15717u};
+        static const uint32_t ends[5] = {1820u, 8918u, 11999u, 15717u, 16432u};
+        static const unsigned suits[5] = {4u, 3u, 2u, 2u, 1u};
+        unsigned block;
+        for (block = 0u; block < 5u; ++block)
+        {
+            uint32_t index;
+            for (index = starts[block]; index < ends[block]; ++index)
+            {
+                int cards[4];
+                unsigned seen = 0u;
+                unsigned s;
+                unsigned suit;
+                unsigned distinct = 0u;
+                CHECK(pe_monker_class_representative(classes, index,
+                                                     cards) == PE_MONKER_OK,
+                      "class %u has no representative", index);
+                for (s = 0u; s < 4u; ++s)
+                    seen |= 1u << ((unsigned)cards[s] / 13u);
+                for (suit = 0u; suit < 4u; ++suit)
+                    if (seen & (1u << suit))
+                        distinct++;
+                CHECK(distinct == suits[block],
+                      "class %u uses %u suits, block %u expects %u",
+                      index, distinct, block, suits[block]);
+            }
         }
     }
 
@@ -124,6 +154,32 @@ int main(void)
         pe_monker_class_of(classes, spades_hearts, &a);
         pe_monker_class_of(classes, clubs_diamonds, &b);
         CHECK(a == b, "the same hand in other suits gave %u and %u", a, b);
+    }
+    {
+        int anchors[4][4] = {
+            {0, 13, 26, 39}, {12, 25, 38, 51},
+            {25, 11, 15, 1}, {9, 10, 11, 12}
+        };
+        unsigned hand;
+        for (hand = 0u; hand < 4u; ++hand)
+        {
+            uint32_t expect = 0u, got = 0u;
+            int relabelled[4];
+            unsigned suit;
+            pe_monker_class_of(classes, anchors[hand], &expect);
+            for (suit = 0u; suit < 4u; ++suit)
+            {
+                unsigned i;
+                for (i = 0u; i < 4u; ++i)
+                    relabelled[i] = (int)((((unsigned)anchors[hand][i] / 13u +
+                                            suit) % 4u) * 13u +
+                                           (unsigned)anchors[hand][i] % 13u);
+                pe_monker_class_of(classes, relabelled, &got);
+                CHECK(got == expect,
+                      "anchor hand %u relabelled by %u gave class %u, not %u",
+                      hand, suit, got, expect);
+            }
+        }
     }
 
     /* Degenerate input is refused rather than indexed. */
@@ -187,9 +243,9 @@ int main(void)
     CHECK(seen_max + 1u == PE_MONKER_CLASS_COUNT,
           "the enumeration produced %u classes, expected %u",
           seen_max + 1u, PE_MONKER_CLASS_COUNT);
-    CHECK(hash == 0x328313139b869cd5ULL,
+    CHECK(hash == 0xd3e2942a1097f18eULL,
           "the table hashes to 0x%016llx; expected hash is "
-          "0x328313139b869cd5", (unsigned long long)hash);
+          "0xd3e2942a1097f18e", (unsigned long long)hash);
 
 done:
     free(by_colex);

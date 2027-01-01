@@ -52,8 +52,10 @@ static uint64_t draw_apply_action(cfr_game_t *game, uint64_t key, int action, vo
     if (!next) return 0;
     *next = *old;
     next->discard = old->config->discard_actions[player][action];
-    if (pe_draw_chance_init(&next->chance, old->config->variant,
-                            old->hands[player], next->discard) != 0) {
+    next->discard_counts[player] = mask_popcount(next->discard);
+    if (pe_draw_chance_init_blocked(&next->chance, old->config->variant,
+                                    old->hands[player], next->discard,
+                                    old->hands[1 - player]) != 0) {
         free(next); return 0;
     }
     next->phase = player == 0 ? 1 : 3;
@@ -104,7 +106,15 @@ static uint64_t draw_infoset_key(const void *raw)
     key ^= (uint64_t)(unsigned)st->phase; key *= 1099511628211ULL;
     key ^= (uint64_t)st->hands[player]; key *= 1099511628211ULL;
     key ^= (uint64_t)st->discard; key *= 1099511628211ULL;
+    key ^= (uint64_t)(unsigned)st->discard_counts[0]; key *= 1099511628211ULL;
+    key ^= (uint64_t)(unsigned)st->discard_counts[1]; key *= 1099511628211ULL;
     return key;
+}
+
+static uint64_t draw_infoset_key_with_user(const void *raw, void *user)
+{
+    (void)user;
+    return draw_infoset_key(raw);
 }
 
 int pe_draw_cfr_build_game(const pe_draw_cfr_config_t *config,
@@ -130,6 +140,7 @@ int pe_draw_cfr_build_game(const pe_draw_cfr_config_t *config,
     out_game->apply_action = draw_apply_action;
     out_game->release_state = draw_release_state;
     out_game->get_infoset_key = draw_infoset_key;
+    out_game->get_infoset_key_with_user = draw_infoset_key_with_user;
     out_game->is_chance = draw_is_chance;
     out_game->get_chance_outcomes = draw_get_chance_outcomes;
     out_game->apply_chance = draw_apply_chance;

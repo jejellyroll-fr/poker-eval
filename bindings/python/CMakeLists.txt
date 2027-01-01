@@ -5,7 +5,7 @@ if(Python3_FOUND)
     message(STATUS "Python ${Python3_VERSION} found")
 
     # Create Python module
-    Python3_add_library(pypokereval MODULE pypokereval.c)
+    Python3_add_library(pypokereval MODULE pypokereval.c weighted_omaha_sample.c)
 
     # Link with poker-eval library
     if(TARGET poker_eval_modular)
@@ -76,10 +76,36 @@ if(Python3_FOUND)
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
+        add_test(NAME test_python_split_draw
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_split_draw.py)
+        set_tests_properties(test_python_split_draw PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;WAVE2_SOURCE_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}"
+            TIMEOUT 180
+        )
+
+        add_test(NAME test_python_shortdeck_profiles
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_shortdeck_profiles.py)
+        set_tests_properties(test_python_shortdeck_profiles PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;WAVE2_SOURCE_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}"
+            TIMEOUT 180
+        )
+
         add_test(NAME test_python_solver_v3
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_python_solver_v3.py)
         set_tests_properties(test_python_solver_v3 PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_persistent_side_games
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_persistent_side_games.py)
+        set_tests_properties(test_python_persistent_side_games PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 60)
+
+        add_test(NAME test_python_strategic_constraints
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_strategic_constraints.py)
+        set_tests_properties(test_python_strategic_constraints PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
@@ -102,6 +128,49 @@ if(Python3_FOUND)
                     ${CMAKE_SOURCE_DIR}/tests/test_python_range_interval.py)
         set_tests_properties(test_python_range_interval PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_hand_features
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_hand_features.py)
+        set_tests_properties(test_python_hand_features PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_card_string_leak
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_card_string_leak.py)
+        set_tests_properties(test_python_card_string_leak PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_soko
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_soko.py)
+        set_tests_properties(test_python_soko PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+
+        add_test(NAME test_python_draw_oracles
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_draw_oracles.py)
+        set_tests_properties(test_python_draw_oracles PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+        add_test(NAME test_python_low27_routing
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_python_low27_routing.py)
+        set_tests_properties(test_python_low27_routing PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+        )
+        add_test(NAME test_explicit_ranking_oracles
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/test_explicit_ranking_oracles.py)
+        # Exhaustive reference rankings: 34-51 s on the hosted runners run
+        # alone, 141 s on macOS Intel under `ctest --parallel`.
+        set_tests_properties(test_explicit_ranking_oracles PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
+            TIMEOUT 600
         )
     endif()
 else()

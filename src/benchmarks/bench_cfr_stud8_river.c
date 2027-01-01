@@ -231,6 +231,7 @@ int main(int argc, char **argv)
     const char *bet_sizes = NULL;
     int raise_cap = -1;
     int use_mccfvfp = 0;
+    int noqual = 0;
     double flow_pow = 1.0;
     const char *checkpoint_path = NULL;
     const char *resume_path = NULL;
@@ -276,8 +277,10 @@ int main(int argc, char **argv)
             bet_sizes = argv[++i];
     else if (!strcmp(argv[i], "--raise-cap") && i + 1 < argc)
         raise_cap = atoi(argv[++i]);
-    else if (!strcmp(argv[i], "--mccfvfp"))
-        use_mccfvfp = 1;
+            else if (!strcmp(argv[i], "--mccfvfp"))
+            use_mccfvfp = 1;
+        else if (!strcmp(argv[i], "--noqual"))
+            noqual = 1;
     else if (!strcmp(argv[i], "--flow-pow") && i + 1 < argc)
         flow_pow = strtod(argv[++i], NULL);
     else if (!strcmp(argv[i], "--checkpoint") && i + 1 < argc)
@@ -377,7 +380,10 @@ int main(int argc, char **argv)
         }
         cfr_game_t game;
         s8_state_t st;
-        s8_build_game(ctx, s0, s1, &game, &st);
+        if (noqual)
+            s8_build_game_qualifier(ctx, s0, s1, LOW_QUALIFIER_NONE, &game, &st);
+        else
+            s8_build_game(ctx, s0, s1, &game, &st);
         st.bucket_mode = (unsigned char)bucket_mode;
         st.bucket_bins = (unsigned char)(bucket_bins > 0 ? (bucket_bins > 16 ? 16 : bucket_bins) : 8);
         if (bucket_thresh && *bucket_thresh)

@@ -1,0 +1,26 @@
+{
+  "artifact_id": "v4-profile0-to-v3-profile1-identity",
+  "files": [
+    {
+      "bytes": 9059,
+      "path": "v4-profile0-to-v3-profile1-identity-identity_source_row_argmax-profile.json",
+      "sha256": "9e5520ac8b690cb4403482a52a142379049b762efb25b3c640e29d7223c2649e"
+    },
+    {
+      "bytes": 12603,
+      "path": "v4-profile0-to-v3-profile1-identity-target_solver-profile.json",
+      "sha256": "fc2525b60a3792f78d9511f6830a9e76f9570f3620e1cfaf5ba12a9fe3359e5b"
+    },
+    {
+      "bytes": 29699,
+      "path": "v4-profile0-to-v3-profile1-identity-tree-manifest.json",
+      "sha256": "5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+    }
+  ],
+  "profiles": [
+    "identity_source_row_argmax",
+    "target_solver"
+  ],
+  "schema": "pe-555-complete-policy-artifacts/v1",
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+}

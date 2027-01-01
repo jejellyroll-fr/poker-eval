@@ -33,7 +33,9 @@ typedef enum pe_strategy_context_compatibility_t {
 } pe_strategy_context_compatibility_t;
 
 /**
- * Immutable identity for one frozen strategy decision context.
+ * Immutable identity for one frozen strategy decision context. The card
+ * count cannot exceed 64 because board and concrete-hand identities use
+ * uint64 masks.
  *
  * Hash strings must be `sha256:` followed by 64 hexadecimal digits. The
  * caller computes each hash from its canonical serialization; this contract
@@ -101,7 +103,12 @@ typedef struct pe_strategy_action_vocabulary_t {
 } pe_strategy_action_vocabulary_t;
 
 /**
- * Validate and lexically canonicalize one ordered legal-action vocabulary.
+ * Validate and canonicalize one ordered legal-action vocabulary. Amounts use
+ * normalized decimal spelling (`6.0bb` becomes `6bb`), `chip` is normalized
+ * to `chips`, and percent-of-pot amounts are normalized to a pot fraction
+ * (`50%pot` becomes `0.5pot`). Different amount bases remain distinct because
+ * their equivalence depends on the decision context. Semantically duplicate
+ * descriptors are rejected after normalization.
  *
  * Supported descriptors are fold, check, call, all_in_call, and sized
  * bet/raise actions such as `bet:0.5pot`, `raise_to:6bb`, or
@@ -235,6 +242,43 @@ typedef struct pe_strategy_analysis_summary_v1_t {
     pe_strategy_analysis_coverage_v1_t coverage;
 } pe_strategy_analysis_summary_v1_t;
 
+/** Caller-owned state for incremental reduction of one frozen context. */
+typedef struct pe_strategy_analysis_accumulator_v1_t {
+    pe_strategy_analysis_summary_v1_t summary;
+    uint32_t metadata_bound;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
+    pe_strategy_weight_kind_v1_t weight_kind;
+    pe_strategy_ev_kind_v1_t ev_kind;
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+} pe_strategy_analysis_accumulator_v1_t;
+
+/** Initialize a caller-owned incremental summary for one frozen context. */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_init_v1(
+    pe_strategy_analysis_accumulator_v1_t *accumulator,
+    uint32_t action_count,
+    uint64_t rows_expected);
+
+/**
+ * Incrementally reduce one already-validated borrowed batch into a summary.
+ * This function has the same signature as the stream consumer callback, so it
+ * can be used directly with pull streams or push adapters. Batches must arrive
+ * in ordinal order, starting at zero, and must describe the accumulator's
+ * single context. The caller initializes the expected row count before
+ * consuming. Invalid batches leave the accumulator unchanged.
+ */
+int pe_strategy_analysis_summary_consume_batch_v1(
+    void *summary, const pe_strategy_context_v1_t *context,
+    const pe_strategy_action_vocabulary_t *actions,
+    pe_strategy_hand_mapping_v1_t hand_mapping,
+    pe_strategy_weight_kind_v1_t weight_kind,
+    pe_strategy_ev_kind_v1_t ev_kind,
+    const pe_strategy_analysis_row_v1_t *rows, size_t row_count);
+
+/** Copy a complete accumulated summary; reject a stream with missing rows. */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_summary_finish_v1(
+    const pe_strategy_analysis_accumulator_v1_t *accumulator,
+    pe_strategy_analysis_summary_v1_t *out_summary);
+
 /** Validate and synchronously stream a source in caller-bounded batches. */
 pe_strategy_analysis_status_v1_t pe_strategy_analysis_stream_v1(
     const pe_strategy_analysis_source_v1_t *source,
@@ -294,6 +338,112 @@ pe_strategy_decision_score_status_v1_t pe_strategy_decision_score_v1(
     double ev_tolerance,
     double uncertainty_multiplier,
     pe_strategy_decision_score_v1_t *out_score);
+
+typedef struct pe_strategy_mixed_decision_score_v1_t {
+    pe_strategy_decision_classification_v1_t classification;
+    uint32_t best_action;
+    uint8_t uncertainty_available;
+    double expected_policy_ev;
+    double estimated_ev_loss;
+    double uncertainty;
+    double loss_lower_bound;
+    double loss_upper_bound;
+} pe_strategy_mixed_decision_score_v1_t;
+
+/**
+ * Score a mixed policy by its expected EV, not by its most frequent action.
+ * The probability vector must describe the legal action distribution in the
+ * same frozen context as the conditional EVs. When standard errors are
+ * supplied, bounds use conservative per-action intervals and the weighted
+ * interval of the policy; no independence assumption is made. Missing EVs
+ * produce EV_UNAVAILABLE after validating the policy distribution.
+ */
+pe_strategy_decision_score_status_v1_t pe_strategy_mixed_decision_score_v1(
+    const double *policy_probabilities,
+    const double *conditional_action_ev,
+    const double *action_ev_standard_error,
+    size_t action_count,
+    double ev_tolerance,
+    double uncertainty_multiplier,
+    pe_strategy_mixed_decision_score_v1_t *out_score);
+
+#define PE_STRATEGY_ANALYSIS_ELIGIBILITY_VERSION_1 1u
+
+typedef enum pe_strategy_analysis_capability_v1_t {
+    PE_STRATEGY_CAPABILITY_DISPLAY = 1u << 0,
+    PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION = 1u << 1,
+    PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING = 1u << 2,
+    PE_STRATEGY_CAPABILITY_FULL_TREE_NAVIGATION = 1u << 3
+} pe_strategy_analysis_capability_v1_t;
+
+typedef enum pe_strategy_analysis_refusal_reason_v1_t {
+    PE_STRATEGY_REFUSAL_NONE = 0u,
+    PE_STRATEGY_REFUSAL_INCOMPLETE_CONTEXT = 1u << 0,
+    PE_STRATEGY_REFUSAL_CONTEXT_ARTIFACTS_UNVERIFIED = 1u << 1,
+    PE_STRATEGY_REFUSAL_INCOMPLETE_ROWS = 1u << 2,
+    PE_STRATEGY_REFUSAL_ACTIONS_NOT_CANONICAL = 1u << 3,
+    PE_STRATEGY_REFUSAL_UNSUPPORTED_ACTION_MAPPING = 1u << 4,
+    PE_STRATEGY_REFUSAL_ABSTRACTION_ONLY = 1u << 5,
+    PE_STRATEGY_REFUSAL_UNVERIFIED_WEIGHTS = 1u << 6,
+    PE_STRATEGY_REFUSAL_NO_POSITIVE_REACH = 1u << 7,
+    PE_STRATEGY_REFUSAL_CONDITIONAL_EV_UNAVAILABLE = 1u << 8,
+    PE_STRATEGY_REFUSAL_PARTIAL_CONDITIONAL_EV = 1u << 9,
+    PE_STRATEGY_REFUSAL_EV_UNCERTAINTY_INCOMPLETE = 1u << 10,
+    PE_STRATEGY_REFUSAL_MONKER_PROVENANCE_UNVERIFIED = 1u << 11,
+    PE_STRATEGY_REFUSAL_EV_UNITS_OR_PROVENANCE_UNVERIFIED = 1u << 12,
+    PE_STRATEGY_REFUSAL_FULL_TREE_TRANSITIONS_UNVERIFIED = 1u << 13
+} pe_strategy_analysis_refusal_reason_v1_t;
+
+/**
+ * Inputs for one frozen decision-context eligibility classification. The
+ * classification separates presentation from weighted aggregation, economic
+ * grading and full-tree navigation. It never infers missing provenance: a
+ * game fingerprint, unit fallback or Monker class key alone enables none of
+ * the stricter capabilities.
+ */
+typedef struct pe_strategy_analysis_eligibility_input_v1_t {
+    uint32_t version;
+    const pe_strategy_context_v1_t *context;
+    pe_strategy_hand_mapping_v1_t hand_mapping;
+    pe_strategy_weight_kind_v1_t weight_kind;
+    pe_strategy_ev_kind_v1_t ev_kind;
+    uint32_t actions_canonical;
+    uint32_t context_artifacts_verified;
+    uint32_t action_mapping_supported;
+    uint32_t monker_source;
+    uint32_t monker_decoder_version;
+    uint32_t ev_units_present;
+    uint32_t ev_provenance_verified;
+    uint32_t full_tree_transitions_verified;
+    uint64_t rows_expected;
+    uint64_t rows_read;
+    uint64_t rows_positive_reach;
+    uint64_t rows_with_conditional_ev;
+    uint64_t rows_with_ev_uncertainty;
+} pe_strategy_analysis_eligibility_input_v1_t;
+
+typedef struct pe_strategy_analysis_eligibility_v1_t {
+    uint32_t capabilities;
+    uint32_t refusal_reasons;
+} pe_strategy_analysis_eligibility_v1_t;
+
+/**
+ * Classify what one analysis context may be used for. Display requires a
+ * complete decision context, canonical ordered actions, a supported mapping
+ * and all expected rows. Weighted aggregation additionally needs declared
+ * non-fallback weights and positive reach. Economic grading additionally
+ * needs concrete hand identity, verified context artifacts, complete
+ * conditional action EVs and uncertainty, verified EV units/provenance, and
+ * verified Monker decoder provenance when applicable. Full-tree navigation
+ * additionally needs verified state transitions. Refusal reasons are a
+ * bitmask of PE_STRATEGY_REFUSAL_* values.
+ */
+pe_strategy_analysis_status_v1_t pe_strategy_analysis_eligibility_v1(
+    const pe_strategy_analysis_eligibility_input_v1_t *input,
+    pe_strategy_analysis_eligibility_v1_t *out_eligibility);
+
+const char *pe_strategy_analysis_capability_name_v1(uint32_t capability);
+const char *pe_strategy_analysis_refusal_reason_name_v1(uint32_t reason);
 
 #ifdef __cplusplus
 }

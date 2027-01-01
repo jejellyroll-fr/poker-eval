@@ -13,6 +13,7 @@ typedef struct {
     pe_draw_variant_t variant;
     mask_t hand;
     mask_t discard;
+    mask_t blocked; /* cards held by other seats; they cannot be drawn */
     unsigned draw_count;
 } pe_draw_chance_t;
 
@@ -20,6 +21,15 @@ int pe_draw_chance_init(pe_draw_chance_t *chance,
                         pe_draw_variant_t variant,
                         mask_t hand,
                         mask_t discard);
+
+/* Seat-aware variant: `blocked` lists the cards other seats hold. They are
+ * removed from the replacement pool, while the discarded cards return to it.
+ * `blocked` must not overlap the kept cards of `hand`. */
+int pe_draw_chance_init_blocked(pe_draw_chance_t *chance,
+                                pe_draw_variant_t variant,
+                                mask_t hand,
+                                mask_t discard,
+                                mask_t blocked);
 
 pe_chance_kind_t pe_draw_chance_kind(const pe_draw_chance_t *chance);
 uint64_t pe_draw_chance_outcome_count(const pe_draw_chance_t *chance);

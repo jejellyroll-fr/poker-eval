@@ -31,6 +31,7 @@ int pe_pot_slices_build(const pe_betting_state_t *state,
     uint8_t level_count = 0u;
     uint8_t player;
     uint8_t index;
+    int separate_dead = 0;
     if (!state || !out_count || (capacity > 0u && !out) ||
         state->player_count == 0u || state->player_count > PE_BETTING_MAX_PLAYERS ||
         !finite_double(state->pot) || state->pot < 0.0)
@@ -86,13 +87,37 @@ int pe_pot_slices_build(const pe_betting_state_t *state,
         return 0;
     }
     *out_count = 0u;
+    /* Carried money (a splash, or the pot from earlier streets) is the main
+     * pot and every live seat contests it.  A seat all in from an earlier
+     * street invested nothing here and would fail the level-0 test, so the
+     * carried money gets a leading slice.  That seat has invested 0, so
+     * level_count <= player_count - 1 and the extra slice still fits. */
+    if (dead_money > 1e-12)
+    {
+        for (player = 0u; player < state->player_count; ++player)
+            if (state->active[player] &&
+                state->invested[player] + 1e-9 < levels[0])
+            {
+                separate_dead = 1;
+                break;
+            }
+    }
+    if (separate_dead)
+    {
+        uint8_t eligible = 0u;
+        if (capacity < 1u)
+            return -2;
+        for (player = 0u; player < state->player_count; ++player)
+            if (state->active[player])
+                eligible = (uint8_t)(eligible | (1u << player));
+        out[0].amount = dead_money;
+        out[0].eligible_mask = eligible;
+        *out_count = 1u;
+    }
     for (index = 0u; index < level_count; ++index)
     {
         double delta = levels[index] - previous;
-        double amount = delta * (double)(state->player_count);
         uint8_t eligible = 0u;
-        if (index == 0u)
-            amount += dead_money;
         for (player = 0u; player < state->player_count; ++player)
         {
             /* Cast the whole result: `x |= c ? (uint8_t)b : 0u` is computed
@@ -105,21 +130,23 @@ int pe_pot_slices_build(const pe_betting_state_t *state,
         /* Contributions below this level do not pay into this slice. */
         {
             uint8_t contributors = 0u;
+            double amount;
             for (player = 0u; player < state->player_count; ++player)
                 if (state->invested[player] + 1e-9 >= levels[index])
                     ++contributors;
-            amount = delta * (double)contributors + (index == 0u ? dead_money : 0.0);
+            amount = delta * (double)contributors +
+                     (index == 0u && !separate_dead ? dead_money : 0.0);
+            if (amount <= 1e-12)
+            {
+                previous = levels[index];
+                continue;
+            }
+            if (*out_count >= capacity)
+                return -2;
+            out[*out_count].amount = amount;
+            out[*out_count].eligible_mask = eligible;
+            ++*out_count;
         }
-        if (amount <= 1e-12)
-        {
-            previous = levels[index];
-            continue;
-        }
-        if (*out_count >= capacity)
-            return -2;
-        out[*out_count].amount = amount;
-        out[*out_count].eligible_mask = eligible;
-        ++*out_count;
         previous = levels[index];
     }
     if (!nearly_equal(invested_sum + dead_money, state->pot))

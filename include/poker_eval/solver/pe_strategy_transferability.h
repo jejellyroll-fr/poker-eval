@@ -34,7 +34,8 @@ typedef struct pe_strategy_transfer_input_v1_t {
     size_t target_action_count;
     const double *source_policy;
     const double *target_native_policy;
-    /* One explicit target index per source action; -1 means unmapped. */
+    /* One explicit target index per source action; -1 means unmapped. A
+       validated many-to-one mapping sums the source probabilities. */
     const int16_t *source_to_target_action;
     /* Required proof hash when contexts/actions are mapped rather than exact. */
     const char *validated_mapping_hash;

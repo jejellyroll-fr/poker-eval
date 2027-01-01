@@ -141,8 +141,9 @@ static pe_solver_status_t rebuild_outputs(const pe_showdown_delta_t *state,
     return PE_SOLVER_OK;
 }
 
-static void reset_error_bounds(pe_showdown_delta_t *state,
-                               const double *reach)
+static pe_solver_status_t rebuild_error_bounds(
+    const pe_showdown_delta_t *state, const double *reach,
+    double *share_error, double *mass_error)
 {
     double reach_sum = 0.0;
     double mass_bound;
@@ -161,11 +162,16 @@ static void reset_error_bounds(pe_showdown_delta_t *state,
                       upper_sum(1.0,
                                 upper_product((double)subset_factor,
                                               reach_sum))));
+    if (!isfinite(mass_bound) || !isfinite(share_bound) ||
+        !isfinite(nextafter(mass_bound, INFINITY)) ||
+        !isfinite(nextafter(share_bound, INFINITY)))
+        return PE_SOLVER_ERR_INVALID_STATE;
     for (index = 0u; index < state->hero_count; ++index)
     {
-        state->mass_error[index] = nextafter(mass_bound, INFINITY);
-        state->share_error[index] = nextafter(share_bound, INFINITY);
+        mass_error[index] = nextafter(mass_bound, INFINITY);
+        share_error[index] = nextafter(share_bound, INFINITY);
     }
+    return PE_SOLVER_OK;
 }
 
 static void refresh_error_metrics(pe_showdown_delta_t *state)
@@ -301,7 +307,13 @@ pe_solver_status_t pe_showdown_delta_create(
         pe_showdown_delta_destroy(state);
         return status;
     }
-    reset_error_bounds(state, state->opponent_reach);
+    status = rebuild_error_bounds(state, state->opponent_reach,
+                                  state->share_error, state->mass_error);
+    if (status != PE_SOLVER_OK)
+    {
+        pe_showdown_delta_destroy(state);
+        return status;
+    }
     state->metrics.rebuild_count = 1u;
     state->metrics.resident_bytes = resident_bytes;
     state->metrics.peak_transient_bytes = transient_bytes;
@@ -310,8 +322,8 @@ pe_solver_status_t pe_showdown_delta_create(
     return PE_SOLVER_OK;
 }
 
-pe_solver_status_t pe_showdown_delta_update(
-    pe_showdown_delta_t *state, const double *new_opponent_reach)
+static pe_solver_status_t update_reach(
+    pe_showdown_delta_t *state, const double *new_opponent_reach, int force_rebuild)
 {
     double *next_share = NULL;
     double *next_mass = NULL;
@@ -339,8 +351,9 @@ pe_solver_status_t pe_showdown_delta_update(
             ++changed_count;
     }
     total_changed_count = changed_count;
-    rebuild = (double)changed_count / (double)state->opponent_count >
-              state->max_incremental_fraction;
+    rebuild = force_rebuild ||
+              (double)changed_count / (double)state->opponent_count >
+                  state->max_incremental_fraction;
     if (add_array_bytes(&update_transient_bytes, state->hero_count,
                         4u * sizeof(double)) != 0 ||
         add_array_bytes(&update_transient_bytes, state->opponent_count,
@@ -389,6 +402,9 @@ pe_solver_status_t pe_showdown_delta_update(
     {
         pe_solver_status_t status = rebuild_outputs(
             state, new_opponent_reach, next_share, next_mass);
+        if (status == PE_SOLVER_OK)
+            status = rebuild_error_bounds(state, new_opponent_reach,
+                                          next_share_error, next_mass_error);
         if (status != PE_SOLVER_OK)
         {
             free(changed_indices);
@@ -403,10 +419,11 @@ pe_solver_status_t pe_showdown_delta_update(
         {
             state->share[hero] = next_share[hero];
             state->mass[hero] = next_mass[hero];
+            state->share_error[hero] = next_share_error[hero];
+            state->mass_error[hero] = next_mass_error[hero];
         }
         for (index = 0u; index < state->opponent_count; ++index)
             state->opponent_reach[index] = new_opponent_reach[index];
-        reset_error_bounds(state, state->opponent_reach);
         ++state->metrics.rebuild_count;
     }
     else
@@ -432,6 +449,7 @@ pe_solver_status_t pe_showdown_delta_update(
                 double share_term;
                 double mass_term;
                 double difference_error;
+                double factor_error = 0.0;
                 double share_error;
                 double mass_error;
 
@@ -446,7 +464,12 @@ pe_solver_status_t pe_showdown_delta_update(
                     share_factor = state->pot;
                 else if (state->hero_strength[hero] ==
                          state->opponent_strength[index])
+                {
                     share_factor = state->pot * 0.5;
+                    /* Halving a normal pot can round in the subnormal range. */
+                    if (state->pot < 2.0 * DBL_MIN)
+                        factor_error = nextafter(0.0, INFINITY);
+                }
                 else
                     share_factor = 0.0;
                 share_term = change * share_factor;
@@ -468,14 +491,28 @@ pe_solver_status_t pe_showdown_delta_update(
                     roundoff_bound(next_mass[hero], mass_term));
                 share_error = upper_sum(
                     upper_product(fabs(share_factor), difference_error),
-                    upper_sum(roundoff_bound(share_term, 0.0),
-                              roundoff_bound(next_share[hero], share_term)));
+                    upper_sum(
+                        upper_product(factor_error,
+                                      upper_sum(fabs(change), difference_error)),
+                        upper_sum(roundoff_bound(share_term, 0.0),
+                                  roundoff_bound(next_share[hero], share_term))));
                 next_mass[hero] += mass_term;
                 next_share[hero] += share_term;
                 next_mass_error[hero] =
                     upper_sum(next_mass_error[hero], mass_error);
                 next_share_error[hero] =
                     upper_sum(next_share_error[hero], share_error);
+                if (!isfinite(next_mass_error[hero]) ||
+                    !isfinite(next_share_error[hero]))
+                {
+                    free(changed_indices);
+                    free(delta);
+                    free(next_mass_error);
+                    free(next_share_error);
+                    free(next_mass);
+                    free(next_share);
+                    return PE_SOLVER_ERR_INVALID_STATE;
+                }
             }
         }
         for (hero = 0u; hero < state->hero_count; ++hero)
@@ -508,6 +545,19 @@ pe_solver_status_t pe_showdown_delta_update(
     free(next_mass);
     free(next_share);
     return PE_SOLVER_OK;
+}
+
+pe_solver_status_t pe_showdown_delta_update(
+    pe_showdown_delta_t *state, const double *new_opponent_reach)
+{
+    return update_reach(state, new_opponent_reach, 0);
+}
+
+pe_solver_status_t pe_showdown_delta_rebuild(pe_showdown_delta_t *state)
+{
+    if (!state)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    return update_reach(state, state->opponent_reach, 1);
 }
 
 pe_solver_status_t pe_showdown_delta_snapshot(
@@ -543,6 +593,56 @@ pe_solver_status_t pe_showdown_delta_snapshot(
         out_mass[index] = mass;
     }
     *out_metrics = state->metrics;
+    return PE_SOLVER_OK;
+}
+
+static int output_overlap(const void *a, size_t na, const void *b, size_t nb)
+{
+    uintptr_t x = (uintptr_t)a, y = (uintptr_t)b;
+    if (x > UINTPTR_MAX - na || y > UINTPTR_MAX - nb)
+        return 1;
+    return x < y + nb && y < x + na;
+}
+
+pe_solver_status_t pe_showdown_delta_conditional_bounds(
+    const pe_showdown_delta_t *state,
+    double *out_lower, size_t lower_capacity,
+    double *out_upper, size_t upper_capacity,
+    uint8_t *out_defined, size_t defined_capacity)
+{
+    size_t i, bytes;
+    if (!state || !out_lower || !out_upper || !out_defined)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (lower_capacity < state->hero_count || upper_capacity < state->hero_count ||
+        defined_capacity < state->hero_count ||
+        state->hero_count > SIZE_MAX / sizeof(double))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    bytes = state->hero_count * sizeof(double);
+    if (output_overlap(out_lower, bytes, out_upper, bytes) ||
+        output_overlap(out_lower, bytes, out_defined, state->hero_count) ||
+        output_overlap(out_upper, bytes, out_defined, state->hero_count))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    for (i = 0u; i < state->hero_count; ++i)
+    {
+        double mass_low = nextafter(state->mass[i] - state->mass_error[i], -INFINITY);
+        double mass_high = nextafter(state->mass[i] + state->mass_error[i], INFINITY);
+        double share_low = nextafter(state->share[i] - state->share_error[i], -INFINITY);
+        double share_high = nextafter(state->share[i] + state->share_error[i], INFINITY);
+        double lower = 0.0, upper = state->pot;
+        out_defined[i] = mass_low > 0.0 ? 1u : 0u;
+        if (out_defined[i])
+        {
+            if (share_low > 0.0)
+                lower = nextafter(share_low / mass_high, -INFINITY);
+            upper = nextafter(share_high / mass_low, INFINITY);
+            if (lower < 0.0) lower = 0.0;
+            if (upper < 0.0) upper = 0.0;
+            if (lower > state->pot) lower = state->pot;
+            if (upper > state->pot) upper = state->pot;
+        }
+        out_lower[i] = lower;
+        out_upper[i] = upper;
+    }
     return PE_SOLVER_OK;
 }
 

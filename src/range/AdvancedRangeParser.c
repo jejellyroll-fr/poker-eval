@@ -666,6 +666,7 @@ static int arp_is_omaha_game(enum_game_t game_type)
     case game_lowball:
     case game_lowball27:
     case game_sdholdem:
+    case game_sdholdem_straight_first:
     case game_doubleflop_holdem:
     case game_drawmaha:
     case game_pineapple:

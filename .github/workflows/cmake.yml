@@ -11,8 +11,18 @@ on:
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   BUILD_TYPE: Release
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -49,7 +59,7 @@ jobs:
           # `macos-arm64` label, so an unassigned arm64 runner cannot fail this
           # workflow.
           - name: macOS Clang (Intel)
-            os: macos-15-intel
+            os: macos-26-intel
             compiler: clang
             preset: macos
             timeout: 60
@@ -76,17 +86,28 @@ jobs:
     
     - name: Install dependencies (Linux)
       if: runner.os == 'Linux'
+      shell: bash
       run: |
-        # Keep the runner's Azure-local mirror (the fast path here) and let apt
-        # retry the download; see the note in gpu-build.yml. A slow mirror must
-        # fail this step with the real apt error rather than be masked by
-        # `|| true` and surface later as a missing tool.
-        sudo DEBIAN_FRONTEND=noninteractive apt-get update \
-          -o Acquire::Retries=3 -o Acquire::http::Timeout=30 \
-          -o Acquire::https::Timeout=30
+        # These dependencies come from Ubuntu. Avoid the runner image's
+        # unrelated Microsoft feed, which can return 403 and fail apt update.
+        apt_update_options=(
+          -o "Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources"
+          -o "Dir::Etc::sourceparts=-"
+          -o "Acquire::Retries=3"
+          -o "Acquire::http::Timeout=30"
+          -o "Acquire::https::Timeout=30"
+        )
+        sudo DEBIAN_FRONTEND=noninteractive apt-get update "${apt_update_options[@]}"
         sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
           --no-install-recommends lcov libomp-dev
     
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: cmake-${{ matrix.preset }}
+        compiler: ${{ matrix.compiler }}
+
     - name: Install dependencies (macOS)
       if: runner.os == 'macOS'
       run: |
@@ -99,6 +120,7 @@ jobs:
     
     - name: Install dependencies (Windows MinGW)
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
+      id: msys2
       uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2
       with:
         msystem: UCRT64
@@ -110,15 +132,53 @@ jobs:
     - name: Configure MinGW environment
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
       shell: pwsh
+      env:
+        MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
       run: |
-        echo "CC=gcc" >> $env:GITHUB_ENV
-        echo "CXX=g++" >> $env:GITHUB_ENV
+        # The runner also ships C:/mingw64/bin. Use the compiler and runtime
+        # from the same MSYS2 installation to avoid incompatible DLLs.
+        $compilerBin = Join-Path $env:MSYS2_ROOT "ucrt64/bin"
+        $cc = Join-Path $compilerBin "gcc.exe"
+        $cxx = Join-Path $compilerBin "g++.exe"
+        if (!(Test-Path $cc) -or !(Test-Path $cxx)) {
+          throw "MSYS2 UCRT64 compilers not found in $compilerBin"
+        }
+        $compilerBin >> $env:GITHUB_PATH
+        "CC=$cc" >> $env:GITHUB_ENV
+        "CXX=$cxx" >> $env:GITHUB_ENV
     
+    # CMake registers the pytest tests only when pytest is available at
+    # configure time. Install the pinned dependencies before that discovery.
+    - name: Install Python test dependencies
+      if: matrix.preset == 'linux-gcc'
+      shell: bash
+      run: |
+        python3 -m pip install --require-hashes \
+          -r .github/ci/python-tests-requirements.txt
+
     - name: Configure CMake
       run: cmake --preset ${{ matrix.preset }}
+
+    # The required Linux GCC leg also builds the experimental API so its
+    # focused tests can run on pull requests.
+    - name: Configure experimental API on Linux GCC
+      if: matrix.preset == 'linux-gcc'
+      run: cmake --preset linux-gcc -DPOKER_EVAL_EXPERIMENTAL=ON
     
+    # `shell: bash` so the first failing command stops the step. The Windows
+    # runners default to pwsh, and two commands in one pwsh step keep only the
+    # last exit code: a compile error passed and came back later as a test
+    # reported Not Run. Same comment pattern as the Test step below.
     - name: Build
-      run: cmake --build --preset ${{ matrix.preset }} --parallel
+      shell: bash
+      run: |
+        set -e
+        cmake --build --preset ${{ matrix.preset }} --parallel
+        cmake --build --preset ${{ matrix.preset }} --target pe-population-calibrate --parallel
+
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
 
     - name: Add MinGW build DLLs to PATH
       if: runner.os == 'Windows' && matrix.compiler == 'mingw'
@@ -131,11 +191,12 @@ jobs:
 
     - name: Stress Linux crash regressions
       if: runner.os == 'Linux'
-      run: >-
-        ctest --preset ${{ matrix.preset }}
-        --output-on-failure
-        --repeat until-fail:20
-        -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
+      shell: bash
+      run: |
+        # A pattern that matches only some of the names still passes.
+        ctest --preset ${{ matrix.preset }} -N -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$' | grep -qx 'Total Tests: 2'
+        ctest --preset ${{ matrix.preset }} --output-on-failure --no-tests=error \
+          --repeat until-fail:20 -R '^(test_mpf_perf_stats|test_enumerate_dispatch)$'
     
     # Same rule as the other legs: the `slow` group is skipped on a pull request
     # (117 s of the 317 s this suite cost on Linux GCC) and kept everywhere else.
@@ -143,11 +204,39 @@ jobs:
     - name: Test
       shell: bash
       run: |
+        echo "CPUs: $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-unknown}")"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 -LE slow
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error -LE slow
         else
-          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60
+          ctest --preset ${{ matrix.preset }} --output-on-failure --timeout 60 --parallel 4 --no-tests=error
         fi
+
+    - name: Run previously post-merge and experimental tests
+      if: matrix.preset == 'linux-gcc' && github.event_name == 'pull_request'
+      shell: bash
+      run: |
+        set -euo pipefail
+        tests='^(test_range_equity_unity|test_range_equity_comprehensive|test_range_equity_mt|test_range_equity_seed_determinism|test_video_poker_derivation|test_modern_equity|pe_preflop_tree_flop_smoke|pe_preflop_tree_flop_resolves_with_mpf|plo4_certify_full_range|test_akq_game|test_cfr_chance_nodes)$'
+        ctest --preset linux-gcc -N -R "$tests" | grep -qx 'Total Tests: 11'
+        ctest --preset linux-gcc --output-on-failure --no-tests=error \
+          --timeout 900 --parallel 4 -R "$tests"
+
+    # One leg, on the tree it has just built: every Python test that needs
+    # nothing built (normal, -O, -OO), then the ones CTest registered with a
+    # library or a tool, again under -O and -OO. See scripts/ci/python_tests.py.
+    - name: Python tests (inventory, -O and -OO)
+      if: matrix.preset == 'linux-gcc'
+      timeout-minutes: 10
+      shell: bash
+      run: |
+        # The same rule as the Test step: a pull request skips `slow`.
+        exclude=()
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          exclude=(--exclude-label slow)
+        fi
+        python3 scripts/ci/python_tests.py run \
+          --build-dir build/${{ matrix.preset }} --require-bindings --jobs 4 \
+          "${exclude[@]}"
     
 
 

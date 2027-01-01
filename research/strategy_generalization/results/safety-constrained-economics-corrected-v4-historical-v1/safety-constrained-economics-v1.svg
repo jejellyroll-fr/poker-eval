@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450" y="28" text-anchor="middle" font-family="sans-serif" font-size="17">Finite-policy economic frontier</text>
+<path d="M 70 50 V 450 H 830" fill="none" stroke="#333"/>
+<text x="450" y="502" text-anchor="middle" font-family="sans-serif" font-size="12">Nominal expected EV (chips)</text>
+<text x="18" y="260" transform="rotate(-90 18 260)" text-anchor="middle" font-family="sans-serif" font-size="12">Worst-case regret (chips)</text>
+<circle cx="766.67" cy="418.33" r="5" fill="#1769aa"/>
+<text x="773.67" y="412.33" font-family="sans-serif" font-size="9">A c=1</text>
+<circle cx="692.64" cy="382.52" r="5" fill="#1769aa"/>
+<text x="699.64" y="376.52" font-family="sans-serif" font-size="9">certified_transfer c=unknown</text>
+<circle cx="753.58" cy="402.65" r="5" fill="#1769aa"/>
+<text x="760.58" y="396.65" font-family="sans-serif" font-size="9">none c=0</text>
+<circle cx="753.58" cy="402.65" r="5" fill="#1769aa"/>
+<text x="760.58" y="396.65" font-family="sans-serif" font-size="9">target_category_argmax c=unknown</text>
+<circle cx="133.33" cy="101.67" r="5" fill="#1769aa"/>
+<text x="140.33" y="95.67" font-family="sans-serif" font-size="9">target_solver c=unknown</text>
+<circle cx="766.67" cy="418.33" r="5" fill="#1769aa"/>
+<text x="773.67" y="412.33" font-family="sans-serif" font-size="9">global_safety_optimum c=1</text>
+<circle cx="766.67" cy="418.33" r="5" fill="#1769aa"/>
+<text x="773.67" y="412.33" font-family="sans-serif" font-size="9">restricted_two_policy_optimum c=1</text>
+</svg>

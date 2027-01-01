@@ -1,0 +1,2102 @@
+[
+  {
+    "specification": {
+      "hole_cards": 4,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "identity",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "28f7f8bc21e983de2e578466d76799e54886de6e11e97176f57ba9c4d2cc3e98",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      64,
+      64
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.16666666666666669
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.9375000000000001,
+    "original_value_bb": 0.9375,
+    "original_deviation_gains_bb": [
+      0.0,
+      0.0
+    ],
+    "original_nashconv_bb": 0.0,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 4,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "card",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "8f80be2f11d7a39c9b38f8d6a01e41b79c46bee070ddcecd9f353df53dd97186",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      16,
+      16
+    ],
+    "abstract_nashconv_bb": 1.1102230246251565e-16,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.3181818181818182
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.3181818181818182
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.6818181818181818,
+    "original_value_bb": 0.6818181818181817,
+    "original_deviation_gains_bb": [
+      1.5340909090909092,
+      0.0852272727272726
+    ],
+    "original_nashconv_bb": 1.6193181818181817,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 4,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "action",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "dd60cb18fc47fabe1f34d76cd2ca2fd6948d4a062bcffb55aab86d986ad9b136",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      8,
+      64
+    ],
+    "abstract_nashconv_bb": 2.220446049250313e-16,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.16666666666666663
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.9375,
+    "original_value_bb": 0.9375,
+    "original_deviation_gains_bb": [
+      4.6875,
+      2.220446049250313e-16
+    ],
+    "original_nashconv_bb": 4.6875,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 4,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "combined",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "db5289ac3329d75d2470bc2a5cf376b2fc2a3e0365261eb5b5603c1cd8a04237",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      4,
+      16
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.6818181818181819,
+    "original_value_bb": 0.6818181818181817,
+    "original_deviation_gains_bb": [
+      5.454545454545454,
+      0.0852272727272726
+    ],
+    "original_nashconv_bb": 5.539772727272727,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 5,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "4d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "8s"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "7d"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "3d"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "Ac"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "identity",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "4cccc272fc584b23c60efca0380dacf4beaaac9750fc68c68d488d9406fb619e",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      64,
+      64
+    ],
+    "abstract_nashconv_bb": 2.220446049250313e-16,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.2285714285714286
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.6774193548387097
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.2473118279569893
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.7419354838709679
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.33333333333333337
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": -1.875,
+    "original_value_bb": -1.875,
+    "original_deviation_gains_bb": [
+      0.0,
+      0.0
+    ],
+    "original_nashconv_bb": 0.0,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 5,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "4d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "8s"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "7d"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "3d"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "Ac"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "card",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "5c45a124fb1c29ad8de255374516d5ff1de438bcee8ee67e2357cc860c670bdb",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      16,
+      16
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": -0.9375,
+    "original_value_bb": -0.9375,
+    "original_deviation_gains_bb": [
+      0.9375,
+      0.9375
+    ],
+    "original_nashconv_bb": 1.875,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 5,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "4d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "8s"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "7d"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "3d"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "Ac"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "action",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "941e7af17dabc93dc050763e505a9c21b202a310f7a7e34b04ed8bcf56be03ea",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      8,
+      64
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.75
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": -1.875,
+    "original_value_bb": -1.875,
+    "original_deviation_gains_bb": [
+      7.5,
+      0.0
+    ],
+    "original_nashconv_bb": 7.5,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 5,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "4d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "8s"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "7d"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "3d"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "Ac"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "combined",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "f5d4e80491711132cfa8276f412f5278f3b21dee3aa1db86b114489c2c707561",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      4,
+      16
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": -0.9375,
+    "original_value_bb": -0.9375,
+    "original_deviation_gains_bb": [
+      5.9375,
+      0.9375
+    ],
+    "original_nashconv_bb": 6.875,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 6,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h",
+            "4d"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "8s",
+            "7d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "3d",
+            "Ac"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "5h",
+            "Ts"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "9s",
+            "6s"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "7c",
+            "2s"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "identity",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "8ce6e55026817259bcbba1695423d565e096dbd0d7f1c1483e7c9b5b23ec44b7",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      64,
+      64
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.16666666666666669
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.9375000000000001,
+    "original_value_bb": 0.9375,
+    "original_deviation_gains_bb": [
+      0.0,
+      0.0
+    ],
+    "original_nashconv_bb": 0.0,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 6,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h",
+            "4d"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "8s",
+            "7d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "3d",
+            "Ac"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "5h",
+            "Ts"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "9s",
+            "6s"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "7c",
+            "2s"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "card",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "45f7fc454505f581eab8ea59998c4ef6800983aed6159fa295e32adc2728d9dc",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      16,
+      16
+    ],
+    "abstract_nashconv_bb": 1.1102230246251565e-16,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.3181818181818182
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.3181818181818182
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.6818181818181818,
+    "original_value_bb": 0.6818181818181817,
+    "original_deviation_gains_bb": [
+      1.5340909090909092,
+      0.0852272727272726
+    ],
+    "original_nashconv_bb": 1.6193181818181817,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 6,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h",
+            "4d"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "8s",
+            "7d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "3d",
+            "Ac"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "5h",
+            "Ts"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "9s",
+            "6s"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "7c",
+            "2s"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "abstraction": "action",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "966ea4d94b41bd957ac8294e5c65412924377944b52dc9b2de60be6b7bf0e261",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      8,
+      64
+    ],
+    "abstract_nashconv_bb": 2.220446049250313e-16,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.16666666666666663
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.9375,
+    "original_value_bb": 0.9375,
+    "original_deviation_gains_bb": [
+      4.6875,
+      2.220446049250313e-16
+    ],
+    "original_nashconv_bb": 4.6875,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  },
+  {
+    "specification": {
+      "hole_cards": 6,
+      "board": [
+        "Ks",
+        "9d",
+        "6d",
+        "2d",
+        "3s"
+      ],
+      "hands": [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h",
+            "7h",
+            "4d"
+          ],
+          [
+            "Kd",
+            "Ad",
+            "Qd",
+            "Jc",
+            "8s",
+            "7d"
+          ],
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c",
+            "3d",
+            "Ac"
+          ]
+        ],
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc",
+            "5h",
+            "Ts"
+          ],
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td",
+            "9s",
+            "6s"
+          ],
+          [
+            "3c",
+            "4h",
+            "7s",
+            "8h",
+            "7c",
+            "2s"
+          ]
+        ]
+      ],
+      "weights": [
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "buckets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "abstraction": "combined",
+      "pot_bb": 10,
+      "bet_bb": 10,
+      "sunk_bb": 5,
+      "rake": 0
+    },
+    "fixture_sha256": "06d289850e032acb5548d646b87744635db558f4fba820249a0f275e30c24045",
+    "legal_pairs": 7,
+    "abstract_pure_plan_counts": [
+      4,
+      16
+    ],
+    "abstract_nashconv_bb": 0.0,
+    "lifted_rows": [
+      [
+        {
+          "node": "facing0",
+          "hand_index": 0,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "facing0",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "facing0",
+          "hand_index": 2,
+          "second_action_probability": 0.18181818181818182
+        },
+        {
+          "node": "open0",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "open0",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ],
+      [
+        {
+          "node": "after1",
+          "hand_index": 0,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "after1",
+          "hand_index": 1,
+          "second_action_probability": 1.0
+        },
+        {
+          "node": "after1",
+          "hand_index": 2,
+          "second_action_probability": 0.45454545454545453
+        },
+        {
+          "node": "facing1",
+          "hand_index": 0,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 1,
+          "second_action_probability": 0.0
+        },
+        {
+          "node": "facing1",
+          "hand_index": 2,
+          "second_action_probability": 0.0
+        }
+      ]
+    ],
+    "missing_original_rows": 0,
+    "zero_reach_abstract_rows_uniform": [
+      [],
+      []
+    ],
+    "abstract_value_bb": 0.6818181818181819,
+    "original_value_bb": 0.6818181818181817,
+    "original_deviation_gains_bb": [
+      5.454545454545454,
+      0.0852272727272726
+    ],
+    "original_nashconv_bb": 5.539772727272727,
+    "scope": "finite weighted river, single pot bet, exhaustive pure best responses"
+  }
+]

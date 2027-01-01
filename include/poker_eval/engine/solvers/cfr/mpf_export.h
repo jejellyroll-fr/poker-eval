@@ -24,7 +24,9 @@ typedef struct
     double weight;
     int action_count;
     double action_probabilities[MPF_TREE_ACTION_MAX];
-    double ev; /* expected value associated to the combo */
+    /* Combo-conditional EV, or NaN when the exporter has only a node-level
+     * aggregate and cannot attribute it to this hand/action. */
+    double ev;
 } mpf_combo_summary_t;
 
 typedef struct
@@ -37,6 +39,7 @@ typedef struct
     uint64_t state_key;
     int action_count;
     mpf_node_action_summary_t actions[MPF_TREE_ACTION_MAX];
+    /* Aggregate traversal value for the node, never an action-conditional EV. */
     double ev_mean;
     double ev_stddev;
     uint64_t ev_count;

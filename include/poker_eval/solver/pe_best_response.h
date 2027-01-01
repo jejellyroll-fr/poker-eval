@@ -59,6 +59,24 @@ pe_solver_status_t pe_best_response_vector(
     const pe_best_response_vector_config_t *config,
     pe_best_response_vector_result_t *out_result);
 
+/* Return 1 to keep game->strategy for this private combo at the infoset,
+ * 0 to optimise it, or a negative value to reject the measurement. The
+ * callback must be deterministic for a given infoset/player/combo. */
+typedef int (*pe_br_fixed_combo_fn)(uint64_t infoset_key, uint8_t player,
+                                    uint32_t combo, void *user);
+
+/* Best response with selected private-combo policies fixed. The game must
+ * provide a strategy callback. Other players always follow that strategy.
+ * This reports a constrained response value, not unrestricted exploitability.
+ * Response grouping is currently unsupported with fixed combos. Without
+ * combo compatibility/availability callbacks, the shared-action response
+ * is preserved and any request to fix a combo is rejected. */
+pe_solver_status_t pe_best_response_vector_fixed(
+    const struct pe_vector_game_t *game, uint8_t br_player,
+    const pe_best_response_vector_config_t *config,
+    pe_br_fixed_combo_fn fixed, void *user,
+    pe_best_response_vector_result_t *out_result);
+
 /**
  * Measure a strategy's vector exploitability.
  *
@@ -70,6 +88,8 @@ pe_solver_status_t pe_best_response_vector(
  * When the game declares `combo_prior`, the root reach starts from those
  * per-combo weights and both values share that range prior. Terminal values
  * stay conditional on the hero's own combo, exactly as without a prior.
+ * The output is written only after policy evaluation and all player best
+ * responses complete successfully; incomplete profiles leave it unchanged.
  */
 pe_solver_status_t pe_exploitability_vector(
     const struct pe_vector_game_t *game,

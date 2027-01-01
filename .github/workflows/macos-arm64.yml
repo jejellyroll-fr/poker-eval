@@ -15,7 +15,8 @@ name: macOS arm64
 #                                        nightly build keep their arm64 coverage),
 #                                        except a push that touches only Markdown
 #                                        files or docs/ on master/development
-#   pull_request                       -> run only with the `macos-arm64` label
+#   pull_request                       -> Metal parity always runs; other legs
+#                                         use the `macos-arm64` label
 #
 # Add the label to a pull request when the arm64 legs are worth the wait, and
 # remove it when the pool is starving; nothing here guesses the pool's state.
@@ -33,7 +34,6 @@ on:
       - '**.md'
       - 'docs/**'
   pull_request:
-    branches: [ master, development ]
     # Adding or removing the label must (re)start the legs; the default types
     # would leave a labelled pull request without an arm64 run until its next
     # push.
@@ -55,13 +55,45 @@ concurrency:
   # a first attempt keeps the ref in the group and still supersedes the
   # previous push, while a re-run joins a group named after its own run id and
   # can neither cancel nor be cancelled.
-  group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && github.ref || github.run_id }}"
+  #
+  # Only `push` and `pull_request` runs supersede each other. This is the one
+  # workflow where a push to `master` may cancel the run of the previous one:
+  # the pool is scarce and these legs are not required checks. A nightly or a
+  # manual dispatch also gets a group of its own, so nothing cancels it.
+  group: "macos-arm64-${{ github.event_name }}-${{ github.run_attempt == 1 && (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}"
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  metal-parity:
+    name: Metal parity (arm64)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v5
+    - name: Configure Metal test build
+      run: |
+        cmake -S . -B build-metal -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=ON -DENABLE_OPENMP=OFF -DENABLE_NATIVE_ARCH=OFF
+        cmake --build build-metal --target pe-metal-cfr-bench test_compute_regret_gpu --parallel 2
+    - name: Require both Metal tests to execute
+      run: |
+        set -euo pipefail
+        tests='^(pe_metal_cfr_parity|test_compute_regret_gpu)$'
+        ctest --test-dir build-metal -N -R "$tests" | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-metal --no-tests=error --output-on-failure \
+          -R "$tests" --output-junit "$PWD/metal-results.xml"
+        python3 - <<'PY'
+        import xml.etree.ElementTree as ET
+        cases = list(ET.parse('metal-results.xml').getroot().iter('testcase'))
+        if len(cases) != 2 or any(c.find('skipped') is not None or
+                                  c.attrib.get('status') != 'run' for c in cases):
+            raise SystemExit('Metal parity did not execute both tests')
+        PY
+
   build:
     name: CMake Release (arm64)
     # Every event except `pull_request` runs the legs; a pull request opts in
@@ -73,6 +105,11 @@ jobs:
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Install dependencies
       run: brew install ninja
@@ -88,6 +125,40 @@ jobs:
     - name: Test
       run: ctest --preset macos --output-on-failure --timeout 60
 
+    # Pull requests check a pinned sdl2-compat in the Intel leg of
+    # gui-build.yml. This checks what `brew install sdl2` ships to users today,
+    # outside pull requests, in a build directory of its own.
+    #
+    # Bottles only: --force-bottle applies to the formulae named on the command
+    # line, hence the dependencies listed with them. A missing bottle fails the
+    # step instead of starting a source build.
+    - name: Install SDL2 (Homebrew bottles)
+      if: github.event_name != 'pull_request'
+      env:
+        HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      run: |
+        deps="$(brew deps sdl2)"
+        # shellcheck disable=SC2086
+        brew install --force-bottle $deps sdl2
+
+    - name: Build GUI against sdl2-compat
+      if: github.event_name != 'pull_request'
+      run: |
+        sdl2="$(brew --prefix sdl2)"
+        cmake -S . -B build-gui-sdl2compat -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=ON \
+          -DBUILD_BINDINGS=OFF -DBUILD_GPU=OFF -DENABLE_OPENMP=OFF \
+          -DPE_SDL2_ROOT="$sdl2"
+        for variable in PE_SDL2_INCLUDE_DIR PE_SDL2_LIBRARY; do
+          grep -E "^${variable}:[A-Z]+=$sdl2/" build-gui-sdl2compat/CMakeCache.txt
+        done
+        cmake --build build-gui-sdl2compat --target poker-eval-trainer-gui --parallel 2
+
+    - name: Headless launch smoke (sdl2-compat)
+      if: github.event_name != 'pull_request'
+      run: |
+        bash scripts/ci/gui_launch_smoke.sh \
+          build-gui-sdl2compat/tools/poker-eval-trainer-gui
+
   native-tests:
     name: Native Tests (arm64)
     if: >-
@@ -99,6 +170,11 @@ jobs:
       CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Configure native test build
       run: |
@@ -212,4 +288,13 @@ jobs:
         CIBW_BUILD: "cp311-*"
         CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
         # Same exercise as release-check.yml: the installed wheel, not the tree.
-        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py"
+        CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_python_omaha56_routes.py"
+
+    - name: Retain tested pull request wheel
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: tested-wheels-macos-arm64
+        path: wheelhouse/*.whl
+        if-no-files-found: error
+        retention-days: 7

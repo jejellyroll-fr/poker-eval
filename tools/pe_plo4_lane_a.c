@@ -14,9 +14,14 @@
  */
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/solver/pe_batch.h>
+#include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_external_best_response.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
+#include <poker_eval/solver/pe_plo4_mass_index.h>
+#include <poker_eval/solver/pe_river_preflight.h>
+#include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_solver_plan.h>
 
 #include <float.h>
@@ -25,11 +30,24 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#include <process.h>
+#include <sys/stat.h>
+#include <windows.h>
+#define lane_getpid _getpid
+#else
+#include <fcntl.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#define lane_getpid getpid
 #endif
 
 #define PE_LANE_A_MAX_COMBOS 194580u
+#define PE_LANE_A_MAX_FRACTIONS PE_PLO4_RIVER_TREE_MAX_SIZES
+#define PE_LANE_A_MAX_OUTPUT_PATH_BYTES 4096u
 
 typedef struct
 {
@@ -47,6 +65,10 @@ typedef struct
     uint64_t terminal_value_batches;
     uint64_t terminal_value_slots;
     uint64_t terminal_showdown_batches;
+    size_t storage_bytes;
+    uint64_t adaptive_fixed16_blocks;
+    uint64_t adaptive_f32_blocks;
+    uint64_t adaptive_f64_blocks;
 } lane_checkpoint_t;
 
 typedef struct
@@ -115,6 +137,14 @@ static void lane_history_add(const pe_plo4_cert_checkpoint_t *checkpoint,
         checkpoint->terminal_value_slots;
     history->items[history->count].terminal_showdown_batches =
         checkpoint->terminal_showdown_batches;
+    history->items[history->count].storage_bytes =
+        checkpoint->metrics.storage_memory.storage_bytes;
+    history->items[history->count].adaptive_fixed16_blocks =
+        checkpoint->metrics.storage_memory.adaptive_fixed16_blocks;
+    history->items[history->count].adaptive_f32_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f32_blocks;
+    history->items[history->count].adaptive_f64_blocks =
+        checkpoint->metrics.storage_memory.adaptive_f64_blocks;
     ++history->count;
 }
 
@@ -123,6 +153,7 @@ typedef struct
     const char *board_text;
     const char *output;
     const char *reach_trace_output;
+    const char *turn_policy_export;
     double pot;
     double invested[2];
     double stacks[2];
@@ -139,8 +170,30 @@ typedef struct
     uint64_t horizon;
     pe_precision_mode_t precision;
     double precision_error_budget;
+    pe_simd_kernel_t simd_kernel;
+    pe_plo4_blocker_mass_mode_t blocker_mass_mode;
     int range_enumerated;
     int first_to_act;
+    const char *range_text[2];
+    const char *manifest_output;
+    const char *frozen_output;
+    int tree_mode;
+    double bet_fractions[PE_LANE_A_MAX_FRACTIONS];
+    size_t bet_fraction_count;
+    double raise_fractions[PE_LANE_A_MAX_FRACTIONS];
+    size_t raise_fraction_count;
+    int raise_fractions_set;
+    double min_raise;
+    double rounding_chip;
+    double rake_fraction;
+    double rake_cap;
+    uint32_t raise_cap;
+    int all_in_action;
+    int short_all_in;
+    int preflight_only;
+    int preflight_profile;
+    uint64_t preflight_host_bytes;
+    int preflight_budget_set;
 } options_t;
 
 typedef struct
@@ -157,6 +210,151 @@ typedef struct
     int metadata_written;
     int failed;
 } reach_trace_writer_t;
+
+typedef struct
+{
+    FILE *file;
+    int first_row;
+    int failed;
+    /* Maps canonical manifest combo indices back to the solver's declared
+       range indices. The strategy callback itself remains in solver order. */
+    const size_t *combo_source_index[2];
+} turn_policy_writer_t;
+
+static char *lane_turn_policy_temp_path(const char *path)
+{
+    size_t length;
+    char *temporary;
+    int written;
+
+    if (!path)
+        return NULL;
+    length = strnlen(path, PE_LANE_A_MAX_OUTPUT_PATH_BYTES + 1u);
+    if (length > PE_LANE_A_MAX_OUTPUT_PATH_BYTES || length > SIZE_MAX - 48u)
+        return NULL;
+    temporary = (char *)malloc(length + 48u);
+    if (!temporary)
+        return NULL;
+    written = snprintf(temporary, length + 48u, "%s.tmp.%lu", path,
+                       (unsigned long)lane_getpid());
+    if (written < 0 || (size_t)written >= length + 48u)
+    {
+        free(temporary);
+        return NULL;
+    }
+    return temporary;
+}
+
+/* Never follow or remove a pre-existing temporary path. A stale file or
+ * symlink must cause a failure without modifying its target. */
+static FILE *lane_open_turn_policy_temp(const char *path)
+{
+    int fd;
+    FILE *file;
+#if defined(_WIN32)
+    fd = _open(path, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY,
+               _S_IREAD | _S_IWRITE);
+    if (fd < 0)
+        return NULL;
+    file = _fdopen(fd, "w");
+    if (!file)
+    {
+        _close(fd);
+        (void)remove(path);
+    }
+#else
+    fd = open(path, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
+    if (fd < 0)
+        return NULL;
+    file = fdopen(fd, "w");
+    if (!file)
+    {
+        close(fd);
+        (void)remove(path);
+    }
+#endif
+    return file;
+}
+
+static int lane_publish_turn_policy(const char *temporary, const char *path)
+{
+#if defined(_WIN32)
+    return MoveFileExA(temporary, path,
+                       MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)
+               ? 0
+               : -1;
+#else
+    return rename(temporary, path);
+#endif
+}
+
+static int lane_turn_policy_row(
+    const pe_plo4_cert_average_strategy_row_t *row, void *user)
+{
+    turn_policy_writer_t *writer = (turn_policy_writer_t *)user;
+    size_t combo;
+    uint16_t action;
+    const char *actions[2];
+
+    if (!writer || !writer->file || !row || row->actor > 1u ||
+        row->facing_bet > 1u || row->action_count != 2u ||
+        row->combo_count == 0u || !row->action_probabilities ||
+        !row->combo_present)
+        return -1;
+    if (row->facing_bet)
+    {
+        actions[0] = "fold";
+        actions[1] = "call";
+    }
+    else
+    {
+        actions[0] = "check";
+        actions[1] = "bet";
+    }
+    if (!writer->first_row)
+        fputc(',', writer->file);
+    writer->first_row = 0;
+    fprintf(writer->file,
+            "{\"infoset_key\":%llu,\"actor\":%u,\"facing_bet\":%s,"
+            "\"ordered_actions\":[\"%s\",\"%s\"],\"combo_policy_rows\":[",
+            (unsigned long long)row->infoset_key, (unsigned)row->actor,
+            row->facing_bet ? "true" : "false", actions[0], actions[1]);
+    for (combo = 0u; combo < row->combo_count; ++combo)
+    {
+        size_t source_combo;
+
+        if (!writer->combo_source_index[row->actor])
+        {
+            writer->failed = 1;
+            return -1;
+        }
+        source_combo = writer->combo_source_index[row->actor][combo];
+        if (source_combo >= row->combo_count)
+        {
+            writer->failed = 1;
+            return -1;
+        }
+        if (combo != 0u)
+            fputc(',', writer->file);
+        fprintf(writer->file,
+                "{\"combo_index\":%zu,\"present\":%s,"
+                "\"action_probabilities\":[",
+                combo, row->combo_present[source_combo] ? "true" : "false");
+        for (action = 0u; action < row->action_count; ++action)
+            fprintf(writer->file, "%s%.17g", action ? "," : "",
+                    row->action_probabilities[(size_t)action *
+                                               row->combo_count +
+                                               source_combo]);
+        fputs("]}", writer->file);
+    }
+    fputs("]}", writer->file);
+    if (ferror(writer->file))
+    {
+        writer->failed = 1;
+        return -1;
+    }
+    return 0;
+}
 
 static int lane_reach_trace(const pe_plo4_cert_reach_trace_t *trace,
                             void *user)
@@ -418,6 +616,194 @@ static int parse_u64(const char *text, uint64_t *out)
     return 0;
 }
 
+static int parse_fraction_list(const char *text, double *out,
+                               size_t *out_count)
+{
+    const char *cursor;
+    size_t count = 0u;
+
+    if (!text || !out || !out_count || !*text)
+        return -1;
+    cursor = text;
+    while (*cursor != '\0')
+    {
+        char *end = NULL;
+        double value;
+
+        while (*cursor == ',' || *cursor == ' ' || *cursor == '\t')
+            ++cursor;
+        if (*cursor == '\0')
+            break;
+        if (count >= PE_LANE_A_MAX_FRACTIONS)
+            return -1;
+        value = strtod(cursor, &end);
+        if (end == cursor || !(value > 0.0) || !(value <= DBL_MAX))
+            return -1;
+        if (*end != ',' && *end != '\0' && *end != ' ' && *end != '\t')
+            return -1;
+        out[count++] = value;
+        cursor = end;
+    }
+    if (count == 0u)
+        return -1;
+    *out_count = count;
+    return 0;
+}
+
+static uint64_t lane_mask_key(mask_t mask)
+{
+    uint64_t key = 0u;
+    int card;
+
+    for (card = 0; card < MODERN_DECK_SIZE; ++card)
+        if (mask_is_set(mask, card))
+            key |= UINT64_C(1) << (unsigned)card;
+    return key;
+}
+
+static int lane_combo_order(const void *left, const void *right)
+{
+    const pe_omaha_combo_t *a = (const pe_omaha_combo_t *)left;
+    const pe_omaha_combo_t *b = (const pe_omaha_combo_t *)right;
+    uint64_t ka = lane_mask_key(a->cards);
+    uint64_t kb = lane_mask_key(b->cards);
+    if (ka < kb)
+        return -1;
+    return ka > kb ? 1 : 0;
+}
+
+typedef struct
+{
+    pe_omaha_combo_t combo;
+    size_t source_index;
+} lane_ordered_combo_t;
+
+static int lane_ordered_combo_compare(const void *left, const void *right)
+{
+    const lane_ordered_combo_t *a = (const lane_ordered_combo_t *)left;
+    const lane_ordered_combo_t *b = (const lane_ordered_combo_t *)right;
+    int comparison = lane_combo_order(&a->combo, &b->combo);
+
+    if (comparison != 0)
+        return comparison;
+    return a->source_index < b->source_index ? -1 :
+           a->source_index > b->source_index ? 1 : 0;
+}
+
+static int lane_range_view(const pe_omaha_range_t *source,
+                           pe_plo4_weighted_range_t *out,
+                           size_t **out_source_index)
+{
+    size_t i;
+    double declared = 0.0;
+    double positive = 0.0;
+    size_t live = 0u;
+    lane_ordered_combo_t *ordered;
+
+    if (!source || !out || !source->combos || source->count == 0u ||
+        source->count > SIZE_MAX / sizeof(*ordered) ||
+        (out_source_index &&
+         source->count > SIZE_MAX / sizeof(**out_source_index)))
+        return -1;
+    if (out_source_index)
+        *out_source_index = NULL;
+    memset(out, 0, sizeof(*out));
+    ordered = (lane_ordered_combo_t *)calloc(source->count,
+                                              sizeof(*ordered));
+    out->combos = (pe_omaha_combo_t *)calloc(source->count,
+                                             sizeof(*out->combos));
+    if (out_source_index)
+        *out_source_index = (size_t *)malloc(
+            source->count * sizeof(**out_source_index));
+    if (!ordered || !out->combos ||
+        (out_source_index && !*out_source_index))
+    {
+        free(ordered);
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
+        pe_plo4_weighted_range_free(out);
+        return -1;
+    }
+    for (i = 0u; i < source->count; ++i)
+    {
+        ordered[i].combo = source->combos[i];
+        ordered[i].source_index = i;
+    }
+    qsort(ordered, source->count, sizeof(*ordered),
+          lane_ordered_combo_compare);
+    for (i = 0u; i < source->count; ++i)
+    {
+        out->combos[i] = ordered[i].combo;
+        if (out_source_index)
+            (*out_source_index)[i] = ordered[i].source_index;
+        declared += out->combos[i].weight;
+        if (out->combos[i].weight > 0.0)
+        {
+            positive += out->combos[i].weight;
+            ++live;
+        }
+    }
+    out->count = source->count;
+    out->live_count = live;
+    out->declared_weight_sum = declared;
+    out->positive_weight_sum = positive;
+    free(ordered);
+    if (pe_plo4_weighted_range_hash(out, out->hash) != 0)
+    {
+        if (out_source_index)
+        {
+            free(*out_source_index);
+            *out_source_index = NULL;
+        }
+        pe_plo4_weighted_range_free(out);
+        return -1;
+    }
+    return 0;
+}
+
+static char *read_text_arg(const char *path)
+{
+    FILE *file;
+    long length;
+    char *buffer;
+
+    if (!path || !path[0])
+        return NULL;
+    file = fopen(path, "rb");
+    if (!file)
+        return NULL;
+    if (fseek(file, 0L, SEEK_END) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    length = ftell(file);
+    if (length < 0L || length > 64L * 1024L * 1024L)
+    {
+        fclose(file);
+        return NULL;
+    }
+    rewind(file);
+    buffer = (char *)malloc((size_t)length + 1u);
+    if (!buffer)
+    {
+        fclose(file);
+        return NULL;
+    }
+    if (fread(buffer, 1u, (size_t)length, file) != (size_t)length)
+    {
+        free(buffer);
+        fclose(file);
+        return NULL;
+    }
+    buffer[length] = '\0';
+    fclose(file);
+    return buffer;
+}
+
 static void usage(const char *program)
 {
     fprintf(stderr,
@@ -428,6 +814,27 @@ static void usage(const char *program)
             "  --invested CHIPS      both players' prior investment (default 0)\n"
             "  --stack CHIPS         remaining stack per player (default 68.5)\n"
             "  --bet-size CHIPS      the single bet size (default 63)\n"
+            "  --range0 TEXT|@PATH  explicit weighted combos, or a text file\n"
+            "  --range1 TEXT|@PATH  explicit weighted combos for player 1\n"
+            "  --bet-fractions LIST  pot fractions, e.g. 0.5,1 (enables the\n"
+            "                        versioned multi-size tree; default none)\n"
+            "  --raise-fractions LIST  pot fractions for raises, or 'none'\n"
+            "  --min-raise CHIPS     minimum raise increment (default big blind)\n"
+            "  --rounding CHIP       round sized bets/raises down to this chip\n"
+            "  --rake-fraction X     showdown rake fraction (default 0)\n"
+            "  --rake-cap CHIPS      rake cap (0 = uncapped)\n"
+            "  --raise-cap N         full-raise cap (0 = unlimited)\n"
+            "  --all-in              add an explicit all-in action\n"
+            "  --no-short-all-in     drop capped raises below min_raise\n"
+            "  --tree-version N      tree schema version (must be 1)\n"
+            "  --tree-manifest PATH  write the canonical tree/range manifest\n"
+            "  --preflight-only      report bounded river memory without solving\n"
+            "  --preflight-profile   include a frozen strategy in a dry-run estimate\n"
+            "  --preflight-host-bytes N  check the estimate before solving and\n"
+            "                        enforce the host budget at runtime\n"
+            "  --frozen-strategy PATH  write the solved average profile bound to\n"
+            "                        the tree and explicit range hashes\n"
+            "  --turn-policy-export PATH  export native fixed-bet turn average rows\n"
             "  --big-blind CHIPS     unit for bb/mbb (default 2)\n"
             "  --combos N            combos per range up to 178365 (default 512)\n"
             "  --first-to-act SEAT   seat acting first at the root (default 1)\n"
@@ -440,6 +847,9 @@ static void usage(const char *program)
             "  --dcfr-horizon N      n in the schedule equations (default 1000)\n"
             "  --precision NAME      f64, f32, mixed, fixed16 or adaptive\n"
             "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
+            "  --simd-kernel NAME    auto, scalar, neon, avx2 or avx512\n"
+            "  --list-simd-kernels  report per-ISA solver kernel availability\n"
+            "  --blocker-mass MODE   cached (default) or legacy compatible mass\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
             "  --reach-trace PATH   JSONL live CFR showdown reaches (river only)\n"
@@ -471,6 +881,8 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 "\"terminal_value_batches\":%llu,"
                 "\"terminal_value_slots\":%llu,"
                 "\"terminal_showdown_batches\":%llu,"
+                "\"storage_bytes\":%llu,"
+                "\"adaptive_tier_blocks\":{\"fixed16\":%llu,\"f32\":%llu,\"f64\":%llu},"
                 "\"br_gap\":[%.17g,%.17g]}",
                 (unsigned long long)checkpoint->iteration,
                 checkpoint->elapsed_seconds, checkpoint->solve_seconds,
@@ -481,6 +893,10 @@ static void write_checkpoints(FILE *file, const lane_history_t *history,
                 (unsigned long long)checkpoint->terminal_value_batches,
                 (unsigned long long)checkpoint->terminal_value_slots,
                 (unsigned long long)checkpoint->terminal_showdown_batches,
+                (unsigned long long)checkpoint->storage_bytes,
+                (unsigned long long)checkpoint->adaptive_fixed16_blocks,
+                (unsigned long long)checkpoint->adaptive_f32_blocks,
+                (unsigned long long)checkpoint->adaptive_f64_blocks,
                 checkpoint->br_gap[0] * scale,
                 checkpoint->br_gap[1] * scale);
     }
@@ -498,11 +914,38 @@ static int resolve_params(const options_t *options, uint64_t iteration,
         iteration == 0u ? 1u : iteration, out);
 }
 
-/* Peak resident set size in bytes, or 0 when the platform does not expose one.
- * ru_maxrss is bytes on macOS and kilobytes on Linux. */
+/* Peak resident set size in bytes, or 0 when unavailable. Linux VmHWM
+ * excludes the launcher's pre-exec high-water mark. macOS ru_maxrss is bytes. */
 static uint64_t peak_rss_bytes(void)
 {
 #if defined(_WIN32)
+    return 0u;
+#elif defined(__linux__)
+    FILE *status = fopen("/proc/self/status", "r");
+    char line[256];
+    if (!status) return 0u;
+    while (fgets(line, sizeof(line), status))
+    {
+        if (strncmp(line, "VmHWM:", 6) == 0)
+        {
+            const char *cursor = line + 6;
+            uint64_t kib = 0u;
+            fclose(status);
+            cursor += strspn(cursor, " \t");
+            if (*cursor < '0' || *cursor > '9') return 0u;
+            while (*cursor >= '0' && *cursor <= '9')
+            {
+                uint64_t digit = (uint64_t)(*cursor++ - '0');
+                if (kib > (UINT64_MAX - digit) / 10u) return 0u;
+                kib = kib * 10u + digit;
+            }
+            cursor += strspn(cursor, " \t");
+            if (strncmp(cursor, "kB", 2) != 0 ||
+                (cursor[2] != '\n' && cursor[2] != '\0')) return 0u;
+            return kib <= UINT64_MAX / 1024u ? kib * 1024u : 0u;
+        }
+    }
+    fclose(status);
     return 0u;
 #else
     struct rusage usage;
@@ -519,7 +962,10 @@ static uint64_t peak_rss_bytes(void)
 
 static int write_report(const char *path, const options_t *options,
                         const char *board_text, const lane_history_t *history,
-                        const pe_plo4_cert_solve_result_t *result)
+                        const pe_plo4_cert_solve_result_t *result,
+                        const pe_plo4_river_tree_t *tree,
+                        const pe_plo4_weighted_range_t ranges[2],
+                        const pe_storage_adaptive_usage_t *usage)
 {
     FILE *file = path ? fopen(path, "w") : stdout;
     const pe_metrics_t *metrics = &result->metrics;
@@ -527,9 +973,13 @@ static int write_report(const char *path, const options_t *options,
     double last_elapsed_seconds = 0.0;
     double last_solve_seconds = 0.0;
     pe_dcfr_params_t params;
+    pe_simd_kernel_t simd_selected;
+    char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
     uint64_t params_iteration = 1u;
     uint64_t peak_rss;
+    size_t sampled_peak_storage = metrics->storage_memory.storage_bytes;
     char peak_rss_text[32];
+    char usage_text[320];
     mask_t report_board = MASK_EMPTY;
     int turn_board;
     size_t index;
@@ -539,8 +989,23 @@ static int write_report(const char *path, const options_t *options,
         fprintf(stderr, "pe-plo4-lane-a: cannot write %s\n", path);
         return -1;
     }
+    if (usage)
+        snprintf(usage_text, sizeof(usage_text),
+                 "{\"fixed16_commits\":%llu,\"f32_commits\":%llu,"
+                 "\"f64_commits\":%llu,\"f64_fallbacks\":%llu,"
+                 "\"controller_bytes\":%llu}",
+                 (unsigned long long)usage->fixed16_commits,
+                 (unsigned long long)usage->f32_commits,
+                 (unsigned long long)usage->f64_commits,
+                 (unsigned long long)usage->f64_fallbacks,
+                 (unsigned long long)usage->controller_bytes);
+    else
+        snprintf(usage_text, sizeof(usage_text), "null");
     turn_board = parse_cards(board_text, &report_board) == 0 &&
                  mask_popcount(report_board) == 4;
+    for (index = 0u; index < history->count; ++index)
+        if (history->items[index].storage_bytes > sampled_peak_storage)
+            sampled_peak_storage = history->items[index].storage_bytes;
     if (history->count > 0u)
         params_iteration = history->items[history->count - 1u].iteration;
     else if (result->iterations > 0u)
@@ -548,6 +1013,16 @@ static int write_report(const char *path, const options_t *options,
     if (resolve_params(options, params_iteration, &params) != 0)
     {
         fprintf(stderr, "pe-plo4-lane-a: cannot resolve the DCFR parameters\n");
+        if (path)
+            fclose(file);
+        return -1;
+    }
+    if (pe_simd_kernel_resolve(options->simd_kernel, &simd_selected,
+                               simd_reason, sizeof(simd_reason)) != 0)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: SIMD kernel %s unavailable: %s\n",
+                pe_simd_kernel_name(options->simd_kernel), simd_reason);
         if (path)
             fclose(file);
         return -1;
@@ -574,6 +1049,8 @@ static int write_report(const char *path, const options_t *options,
             "\"dcfr_horizon\":%llu,\"dcfr_params\":{\"iteration\":%llu,"
             "\"alpha\":%.17g,\"beta\":%.17g,\"gamma\":%.17g},"
             "\"precision\":\"%s\",\"precision_error_budget\":%.17g,"
+            "\"solver_kernel\":\"%s\",\"solver_precision\":\"%s\","
+            "\"cpu_threads\":%d,"
             "\"range_mode\":\"%s\","
             "\"chance\":{\"mode\":\"%s\",\"candidate_outcomes\":%zu,"
             "\"weight_per_candidate\":%.17g,"
@@ -588,12 +1065,17 @@ static int write_report(const char *path, const options_t *options,
             "\"br_gap\":[%.17g,%.17g],\"measurement_iteration\":%llu,"
             "\"sample_count\":%llu,\"storage_bytes\":%llu,"
             "\"bytes_per_infoset\":%.17g,"
+            "\"sampled_peak_storage_bytes\":%llu,"
+            "\"storage_peak_scope\":\"exact_br_checkpoints_and_final\","
             "\"full_vector_update_passes\":%llu,"
             "\"full_vector_update_passes_available\":%s,"
             "\"storage_memory\":{\"metadata_bytes\":%llu,"
+            "\"staging_bytes\":%llu,\"retained_strategy_bytes\":%llu,"
+            "\"allocator_overhead_bytes\":%llu,"
             "\"adaptive_tier_blocks\":{\"fixed16\":%llu,"
             "\"f32\":%llu,\"f64\":%llu},"
             "\"adaptive_promotions\":%llu,\"adaptive_demotions\":%llu,"
+            "\"adaptive_usage\":%s,"
             "\"adaptive_max_accumulated_error_bound\":%.17g},"
             "\"infosets\":%llu,\"terminal_value_batches\":%llu,"
             "\"terminal_value_slots\":%llu,"
@@ -612,7 +1094,12 @@ static int write_report(const char *path, const options_t *options,
             params.alpha, params.beta, params.gamma,
             pe_precision_name(options->precision),
             options->precision_error_budget,
-            options->range_enumerated ? "enumerated" : "sampled",
+            pe_simd_kernel_name(simd_selected),
+            pe_simd_kernel_precision(simd_selected),
+            1,
+            options->range_text[0] ? "explicit"
+                                   : (options->range_enumerated ? "enumerated"
+                                                                : "sampled"),
             turn_board ? "enumerated" : "not_applicable",
             turn_board ? (size_t)(MODERN_DECK_SIZE - 4u) : 0u,
             turn_board
@@ -634,14 +1121,19 @@ static int write_report(const char *path, const options_t *options,
             (unsigned long long)metrics->sample_count,
             (unsigned long long)metrics->storage_memory.storage_bytes,
             metrics->storage_memory.bytes_per_infoset,
+            (unsigned long long)sampled_peak_storage,
             (unsigned long long)metrics->full_vector_update_passes,
             metrics->full_vector_update_passes_available ? "true" : "false",
             (unsigned long long)metrics->storage_memory.metadata_bytes,
+            (unsigned long long)metrics->storage_memory.staging_bytes,
+            (unsigned long long)metrics->storage_memory.retained_strategy_bytes,
+            (unsigned long long)metrics->storage_memory.allocator_overhead_bytes,
             (unsigned long long)metrics->storage_memory.adaptive_fixed16_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f32_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_f64_blocks,
             (unsigned long long)metrics->storage_memory.adaptive_promotions,
             (unsigned long long)metrics->storage_memory.adaptive_demotions,
+            usage_text,
             metrics->storage_memory.adaptive_max_accumulated_error_bound,
             (unsigned long long)metrics->storage_memory.total_infosets,
             (unsigned long long)result->terminal_value_batches,
@@ -655,10 +1147,140 @@ static int write_report(const char *path, const options_t *options,
         write_checkpoints(file, history, scale, options->big_blind,
                           options->pot);
     }
+    fprintf(file, ",\"range_hashes\":[\"%s\",\"%s\"]",
+            ranges[0].hash, ranges[1].hash);
+    if (tree)
+    {
+        size_t i;
+        fprintf(file,
+                ",\"tree\":{\"version\":%u,\"hash\":\"%s\","
+                "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,"
+                "\"max_actions\":%u,\"bet_fractions\":[",
+                (unsigned)tree->version, tree->hash, tree->node_count,
+                tree->decision_count, tree->terminal_count,
+                (unsigned)tree->max_action_count);
+        for (i = 0u; i < tree->config.bet_fraction_count; ++i)
+            fprintf(file, "%s%.17g", i ? "," : "",
+                    tree->config.bet_fractions[i]);
+        fputs("],\"raise_fractions\":[", file);
+        for (i = 0u; i < tree->config.raise_fraction_count; ++i)
+            fprintf(file, "%s%.17g", i ? "," : "",
+                    tree->config.raise_fractions[i]);
+        fprintf(file,
+                "],\"min_raise\":%.17g,\"rounding_chip\":%.17g,"
+                "\"rake_fraction\":%.17g,\"rake_cap\":%.17g,"
+                "\"short_all_in\":%s,\"all_in_action\":%s,"
+                "\"raise_cap\":%u}",
+                tree->config.min_raise, tree->config.rounding_chip,
+                tree->config.rake_fraction, tree->config.rake_cap,
+                tree->config.short_all_in ? "true" : "false",
+                tree->config.all_in_action ? "true" : "false",
+                (unsigned)tree->config.raise_cap);
+    }
     fputs("}\n", file);
     if (path)
         fclose(file);
     return 0;
+}
+
+/* Estimate the same tree and rectangular width passed to the vector solver.
+   The cached blocker index has a separate, data-dependent allocation. */
+static int lane_preflight(const pe_plo4_river_tree_t *tree,
+                          const pe_omaha_range_t ranges[2],
+                          const pe_solver_config_t *solver,
+                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen,
+                          pe_river_preflight_report_t *report)
+{
+    pe_river_preflight_config_t cfg = {0};
+    pe_execution_plan_t plan;
+    size_t width = ranges[0].count > ranges[1].count
+                       ? ranges[0].count : ranges[1].count;
+    if (!tree || !width || width > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
+        pe_plan_resolve(solver, PE_CAP_ALL, &plan, NULL) == PE_VALID_ERROR)
+        return -1;
+    cfg.model = PE_RIVER_PLO4;
+    cfg.betting = tree->config;
+    cfg.combos[0] = (uint32_t)ranges[0].count;
+    cfg.combos[1] = (uint32_t)ranges[1].count;
+    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+    cfg.host_budget_bytes = budget;
+    /* The vector batch retains every visited decision's action/combo spans.
+       Tree and range limits bound these products well below UINT64_MAX. */
+    {
+        uint64_t actions = 0u, values, value_capacity = 64u;
+        uint64_t groups = 16u, index_capacity = 32u;
+        uint64_t depth = PE_PLO4_RIVER_TREE_MAX_DEPTH + 1u;
+        uint64_t frame;
+        size_t i;
+        for (i = 0u; i < tree->node_count; ++i)
+            if (!tree->nodes[i].terminal)
+                actions += tree->nodes[i].action_count;
+        values = actions * (uint64_t)width;
+        while (value_capacity < values) value_capacity *= 2u;
+        while (groups < tree->decision_count) groups *= 2u;
+        while (index_capacity < 2u * tree->decision_count) index_capacity *= 2u;
+        cfg.thread_scratch_bytes =
+            2u * value_capacity * sizeof(double) +
+            groups * sizeof(pe_update_group_t) +
+            index_capacity * sizeof(uint32_t);
+        /* Bound live vector frames and allow for arena block growth and
+           per-node strategy/child allocations. The baseline is also kept. */
+        frame = ((uint64_t)tree->max_action_count * 2u + 1u) *
+                    (uint64_t)width * sizeof(double) +
+                ((uint64_t)tree->max_action_count * 2u + 3u) *
+                    2u * (uint64_t)width * sizeof(double) +
+                (uint64_t)tree->max_action_count * 2u * sizeof(pe_value_vec_t);
+        cfg.thread_scratch_bytes += depth * (4u * frame + 65536u);
+        if (frozen)
+            cfg.locked_bytes = (uint64_t)tree->decision_count *
+                                   sizeof(pe_plo4_tree_profile_row_t) +
+                               values * sizeof(double) +
+                               sizeof(pe_plo4_tree_profile_t);
+    }
+    /* River masks, strengths, priors, shares and compatible mass. */
+    cfg.terminal_bytes = (uint64_t)width *
+        (2u * (sizeof(mask_t) + sizeof(int64_t) + sizeof(double)) +
+         2u * sizeof(double));
+    if (mass_mode == PE_PLO4_BLOCKER_MASS_CACHED &&
+        width >= PE_SHOWDOWN_PLO4_MIN_OPPONENTS)
+    {
+        uint64_t index_bytes;
+        if (pe_plo4_mass_index_estimate(width, &index_bytes) != 0 ||
+            UINT64_MAX - cfg.terminal_bytes < index_bytes)
+            return -1;
+        cfg.terminal_bytes += index_bytes;
+    }
+    return pe_river_preflight(&cfg, &plan, report);
+}
+
+static void lane_preflight_print(const pe_river_preflight_report_t *r)
+{
+    uint64_t span_peak = 0u;
+    if (r->plan.host_bytes >= r->plan.storage_bytes &&
+        r->plan.host_bytes - r->plan.storage_bytes >= r->plan.scratch_bytes)
+        span_peak = r->plan.host_bytes - r->plan.storage_bytes - r->plan.scratch_bytes;
+    printf("{\"schema\":\"pe-plo4-lane-a-preflight/v1\",\"model\":\"plo4\","
+           "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
+           "\"tree_hash\":\"%s\",\"estimate_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
+           "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
+           "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"span_peak_bytes\":%llu,"
+           "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
+           "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
+           "\"device_peak_bytes\":%llu,\"checkpoint_bytes\":%llu}\n",
+           r->verdict == PE_PREFLIGHT_FITS ? "fits" :
+           r->verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
+           r->reason, r->tree_hash, r->estimate_hash, r->nodes, r->decisions,
+           (unsigned long long)r->actions, (unsigned long long)r->slots,
+           r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
+           (unsigned long long)r->plan.scratch_bytes,
+           (unsigned long long)span_peak,
+           (unsigned long long)r->thread_scratch_bytes,
+           (unsigned long long)r->locked_bytes,
+           (unsigned long long)r->terminal_bytes,
+           (unsigned long long)r->host_peak_bytes,
+           (unsigned long long)r->device_peak_bytes,
+           (unsigned long long)r->checkpoint_bytes);
 }
 
 int main(int argc, char **argv)
@@ -667,13 +1289,28 @@ int main(int argc, char **argv)
     pe_plo4_cert_spec_t spec;
     pe_solver_config_t config = pe_solver_config_default();
     pe_plo4_cert_solve_result_t result;
+    pe_storage_adaptive_usage_t adaptive_usage = {0};
+    int adaptive_usage_available = 0;
     lane_history_t history = {0};
     pe_plo4_cert_observer_t observer;
     reach_trace_writer_t trace_writer = {0};
+    turn_policy_writer_t turn_policy_writer = {0};
     pe_omaha_range_t ranges[2];
+    pe_plo4_weighted_range_t weighted[2];
+    pe_plo4_weighted_range_t manifest_ranges[2];
+    size_t *manifest_source_indices[2] = {NULL, NULL};
+    pe_plo4_river_tree_t tree;
+    pe_plo4_tree_profile_t profile;
     pe_omaha_combo_t *combos = NULL;
+    char *loaded_ranges[2] = {NULL, NULL};
     FILE *trace_file = NULL;
+    FILE *turn_policy_file = NULL;
+    char *turn_policy_temp_path = NULL;
+    int turn_policy_temp_created = 0;
     mask_t board = MASK_EMPTY;
+    int tree_built = 0;
+    int profile_built = 0;
+    int exit_code = 1;
     int arg;
 
     memset(&options, 0, sizeof(options));
@@ -692,6 +1329,13 @@ int main(int argc, char **argv)
     options.first_to_act = 1;
     options.precision = config.execution.precision;
     options.precision_error_budget = config.execution.precision_error_budget;
+    options.simd_kernel = config.execution.simd_kernel;
+    options.short_all_in = 1;
+    memset(weighted, 0, sizeof(weighted));
+    memset(&profile, 0, sizeof(profile));
+    memset(&profile, 0, sizeof(profile));
+    memset(manifest_ranges, 0, sizeof(manifest_ranges));
+    memset(&tree, 0, sizeof(tree));
 
     arg = 1;
     while (arg < argc)
@@ -704,12 +1348,63 @@ int main(int argc, char **argv)
             usage(argv[0]);
             return 0;
         }
+        if (strcmp(name, "--list-simd-kernels") == 0)
+        {
+            pe_simd_kernel_probe_t probe;
+            pe_simd_kernel_t kernels[3] =
+                {PE_SIMD_KERNEL_NEON, PE_SIMD_KERNEL_AVX2,
+                 PE_SIMD_KERNEL_AVX512};
+            size_t index;
+            if (pe_simd_kernel_probe(&probe) != 0)
+                return 1;
+            printf("{\"selected\":\"%s\",\"precision\":\"%s\","
+                   "\"kernels\":{\"scalar\":{\"available\":true,"
+                   "\"reason\":\"\"}",
+                   pe_simd_kernel_name(probe.selected), probe.precision);
+            for (index = 0u; index < 3u; ++index)
+            {
+                char reason[PE_SIMD_KERNEL_REASON_MAX] = "";
+                int available = pe_simd_kernel_available(
+                    kernels[index], reason, sizeof(reason));
+                printf(",\"%s\":{\"available\":%s,\"reason\":\"%s\"}",
+                       pe_simd_kernel_name(kernels[index]),
+                       available ? "true" : "false", reason);
+            }
+            printf("}}\n");
+            return 0;
+        }
+        if (strcmp(name, "--all-in") == 0)
+        {
+            options.all_in_action = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--preflight-only") == 0)
+        {
+            options.preflight_only = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--preflight-profile") == 0)
+        {
+            options.preflight_profile = 1;
+            ++arg;
+            continue;
+        }
+        if (strcmp(name, "--no-short-all-in") == 0)
+        {
+            options.short_all_in = 0;
+            ++arg;
+            continue;
+        }
         if (strcmp(name, "--board") == 0 && value)
             options.board_text = value;
         else if (strcmp(name, "--output") == 0 && value)
             options.output = value;
         else if (strcmp(name, "--reach-trace") == 0 && value)
             options.reach_trace_output = value;
+        else if (strcmp(name, "--turn-policy-export") == 0 && value)
+            options.turn_policy_export = value;
         else if (strcmp(name, "--pot") == 0 && value)
         {
             if (parse_double(value, &options.pot) != 0)
@@ -801,10 +1496,95 @@ int main(int argc, char **argv)
                 !(options.precision_error_budget > 0.0))
                 return 2;
         }
+        else if (strcmp(name, "--simd-kernel") == 0 && value)
+        {
+            if (pe_simd_kernel_parse(value, &options.simd_kernel) != 0)
+                return 2;
+        }
+        else if (strcmp(name, "--blocker-mass") == 0 && value)
+        {
+            if (strcmp(value, "cached") == 0)
+                options.blocker_mass_mode = PE_PLO4_BLOCKER_MASS_CACHED;
+            else if (strcmp(value, "legacy") == 0)
+                options.blocker_mass_mode = PE_PLO4_BLOCKER_MASS_LEGACY;
+            else
+                return 2;
+        }
         else if (strcmp(name, "--ablation") == 0 && value)
         {
             options.ablation = pe_experimental_ablation_from_name(value);
             if (options.ablation == PE_EXPERIMENTAL_ABLATION_COUNT)
+                return 2;
+        }
+        else if (strcmp(name, "--range0") == 0 && value)
+            options.range_text[0] = value;
+        else if (strcmp(name, "--range1") == 0 && value)
+            options.range_text[1] = value;
+        else if (strcmp(name, "--tree-manifest") == 0 && value)
+            options.manifest_output = value;
+        else if (strcmp(name, "--preflight-host-bytes") == 0 && value)
+        {
+            if (parse_u64(value, &options.preflight_host_bytes) != 0 ||
+                options.preflight_host_bytes == 0u)
+                return 2;
+            options.preflight_budget_set = 1;
+        }
+        else if (strcmp(name, "--frozen-strategy") == 0 && value)
+            options.frozen_output = value;
+        else if (strcmp(name, "--bet-fractions") == 0 && value)
+        {
+            if (parse_fraction_list(value, options.bet_fractions,
+                                    &options.bet_fraction_count) != 0)
+                return 2;
+            options.tree_mode = 1;
+        }
+        else if (strcmp(name, "--raise-fractions") == 0 && value)
+        {
+            if (strcmp(value, "none") == 0)
+                options.raise_fraction_count = 0u;
+            else if (parse_fraction_list(value, options.raise_fractions,
+                                         &options.raise_fraction_count) != 0)
+                return 2;
+            options.raise_fractions_set = 1;
+            options.tree_mode = 1;
+        }
+        else if (strcmp(name, "--min-raise") == 0 && value)
+        {
+            if (parse_double(value, &options.min_raise) != 0 ||
+                !(options.min_raise > 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--rounding") == 0 && value)
+        {
+            if (parse_double(value, &options.rounding_chip) != 0 ||
+                !(options.rounding_chip >= 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--rake-fraction") == 0 && value)
+        {
+            if (parse_double(value, &options.rake_fraction) != 0 ||
+                !(options.rake_fraction >= 0.0) ||
+                options.rake_fraction > 1.0)
+                return 2;
+        }
+        else if (strcmp(name, "--rake-cap") == 0 && value)
+        {
+            if (parse_double(value, &options.rake_cap) != 0 ||
+                !(options.rake_cap >= 0.0))
+                return 2;
+        }
+        else if (strcmp(name, "--raise-cap") == 0 && value)
+        {
+            uint64_t cap;
+            if (parse_u64(value, &cap) != 0 || cap > 10000u)
+                return 2;
+            options.raise_cap = (uint32_t)cap;
+        }
+        else if (strcmp(name, "--tree-version") == 0 && value)
+        {
+            uint64_t version;
+            if (parse_u64(value, &version) != 0 ||
+                version != PE_PLO4_RIVER_TREE_VERSION)
                 return 2;
         }
         else
@@ -816,11 +1596,90 @@ int main(int argc, char **argv)
         arg += 2;
     }
 
+    {
+        pe_simd_kernel_t selected;
+        char reason[PE_SIMD_KERNEL_REASON_MAX];
+        if (pe_simd_kernel_resolve(options.simd_kernel, &selected, reason,
+                                   sizeof(reason)) != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: SIMD kernel %s unavailable: %s\n",
+                    pe_simd_kernel_name(options.simd_kernel), reason);
+            return 2;
+        }
+    }
+
+    if ((options.range_text[0] != NULL) != (options.range_text[1] != NULL))
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --range0 and --range1 must be given together\n");
+        return 2;
+    }
+    if (options.tree_mode && !options.raise_fractions_set)
+    {
+        size_t i;
+        options.raise_fraction_count = options.bet_fraction_count;
+        for (i = 0u; i < options.raise_fraction_count; ++i)
+            options.raise_fractions[i] = options.bet_fractions[i];
+    }
+    if (options.manifest_output && !options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --tree-manifest requires --bet-fractions\n");
+        return 2;
+    }
+    if (options.frozen_output && !options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --frozen-strategy requires --bet-fractions\n");
+        return 2;
+    }
+    if (options.frozen_output && !options.range_text[0])
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --frozen-strategy requires explicit\n"
+                "--range0 and --range1 declarations\n");
+        return 2;
+    }
     if (parse_cards(options.board_text, &board) != 0 ||
         (mask_popcount(board) != 4 && mask_popcount(board) != 5))
     {
         fprintf(stderr,
                 "pe-plo4-lane-a: board must hold four turn or five river cards\n");
+        return 2;
+    }
+    if (options.tree_mode && mask_popcount(board) != 5)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: the multi-size tree requires a river board\n");
+        return 2;
+    }
+    if (options.preflight_profile && !options.preflight_only)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: --preflight-profile requires --preflight-only\n");
+        return 2;
+    }
+    if ((options.preflight_only || options.preflight_budget_set) && !options.tree_mode)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: preflight requires a versioned river tree\n");
+        return 2;
+    }
+    if (options.preflight_only && (options.output || options.manifest_output ||
+        options.turn_policy_export || options.reach_trace_output))
+    {
+        fprintf(stderr, "pe-plo4-lane-a: preflight-only cannot write solve artifacts\n");
+        return 2;
+    }
+    if (options.turn_policy_export && mask_popcount(board) != 4)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --turn-policy-export requires a four-card turn board\n");
+        return 2;
+    }
+    if (options.turn_policy_export && options.tree_mode)
+    {
+        fprintf(stderr,
+                "pe-plo4-lane-a: --turn-policy-export supports only the fixed-bet turn game\n");
         return 2;
     }
     if (options.reach_trace_output && mask_popcount(board) != 5)
@@ -829,26 +1688,164 @@ int main(int argc, char **argv)
                 "pe-plo4-lane-a: --reach-trace requires a five-card river board\n");
         return 2;
     }
-    if (options.combos > pe_omaha_combo_count(board, 4u))
+    /* Allocated after the argument checks that return directly. */
+    if (options.turn_policy_export)
     {
-        fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
-        return 2;
+        turn_policy_temp_path = lane_turn_policy_temp_path(
+            options.turn_policy_export);
+        if (!turn_policy_temp_path)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot allocate turn policy path\n");
+            return 1;
+        }
+        if ((options.output && strcmp(options.output, options.turn_policy_export) == 0) ||
+            (options.manifest_output && strcmp(options.manifest_output, options.turn_policy_export) == 0) ||
+            (options.frozen_output && strcmp(options.frozen_output, options.turn_policy_export) == 0) ||
+            (options.reach_trace_output && strcmp(options.reach_trace_output, options.turn_policy_export) == 0) ||
+            (options.output && strcmp(options.output, turn_policy_temp_path) == 0))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: turn policy output paths must be distinct\n");
+            free(turn_policy_temp_path);
+            return 2;
+        }
     }
 
-    options.range_enumerated =
-        options.combos == pe_omaha_combo_count(board, 4u);
-    combos = (pe_omaha_combo_t *)calloc(options.combos, sizeof(*combos));
-    if (!combos || enumerate_hands(board, options.combos, options.seed,
-                                   combos) != 0)
+    if (options.range_text[0])
     {
-        fprintf(stderr, "pe-plo4-lane-a: range generation failed\n");
-        free(combos);
-        return 1;
+        size_t i;
+        for (i = 0u; i < 2u; ++i)
+        {
+            if (options.range_text[i] &&
+                options.range_text[i][0] == '@')
+            {
+                loaded_ranges[i] = read_text_arg(options.range_text[i] + 1);
+                if (!loaded_ranges[i])
+                {
+                    fprintf(stderr,
+                            "pe-plo4-lane-a: cannot read range file %s\n",
+                            options.range_text[i] + 1);
+                    exit_code = 2;
+                    goto cleanup;
+                }
+                options.range_text[i] = loaded_ranges[i];
+            }
+            if (pe_plo4_weighted_range_parse(options.range_text[i], board,
+                                             &weighted[i]) != 0)
+            {
+                fprintf(stderr,
+                        "pe-plo4-lane-a: invalid --range%zu explicit range\n",
+                        i);
+                exit_code = 2;
+                goto cleanup;
+            }
+            ranges[i].combos = weighted[i].combos;
+            ranges[i].count = weighted[i].count;
+        }
+        options.combos = ranges[0].count > ranges[1].count
+                             ? ranges[0].count
+                             : ranges[1].count;
+        options.range_enumerated = 0;
     }
-    ranges[0].combos = combos;
-    ranges[0].count = options.combos;
-    ranges[1].combos = combos;
-    ranges[1].count = options.combos;
+    else
+    {
+        if (options.combos > pe_omaha_combo_count(board, 4u))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: --combos exceeds the legal hands\n");
+            exit_code = 2;
+            goto cleanup;
+        }
+        options.range_enumerated =
+            options.combos == pe_omaha_combo_count(board, 4u);
+        combos = (pe_omaha_combo_t *)calloc(options.combos, sizeof(*combos));
+        if (!combos || enumerate_hands(board, options.combos, options.seed,
+                                       combos) != 0)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: range generation failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        ranges[0].combos = combos;
+        ranges[0].count = options.combos;
+        ranges[1].combos = combos;
+        ranges[1].count = options.combos;
+    }
+    {
+        size_t i;
+        for (i = 0u; i < 2u; ++i)
+        {
+            if (lane_range_view(
+                    &ranges[i], &manifest_ranges[i],
+                    options.turn_policy_export ? &manifest_source_indices[i]
+                                               : NULL) != 0)
+            {
+                fprintf(stderr, "pe-plo4-lane-a: range summary failed\n");
+                exit_code = 1;
+                goto cleanup;
+            }
+        }
+    }
+
+    if (options.turn_policy_export)
+    {
+        turn_policy_file = lane_open_turn_policy_temp(turn_policy_temp_path);
+        if (!turn_policy_file)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot write turn policy %s\n",
+                    options.turn_policy_export);
+            exit_code = 1;
+            goto cleanup;
+        }
+        turn_policy_temp_created = 1;
+        fprintf(turn_policy_file,
+                "{\"schema\":\"pe-plo4-turn-average-policy-rows/v1\","
+                "\"producer_status\":\"native_solver_export\","
+                "\"combo_order_contract\":\"canonical_numeric_mask_index/v1\","
+                "\"scope\":\"fixed_bet_turn_state_check_bet_fold_call\","
+                "\"board\":\"");
+        /* parse_cards() accepts separators, including a tab that a JSON
+           string cannot hold: emit the card characters only. */
+        for (const char *c = options.board_text; *c != '\0'; ++c)
+            if (*c != ' ' && *c != ',' && *c != '\t')
+                fputc(*c, turn_policy_file);
+        fprintf(turn_policy_file,
+                "\",\"pot\":%.17g,\"bet_size\":%.17g,"
+                "\"invested\":[%.17g,%.17g],\"stacks\":[%.17g,%.17g],"
+                "\"big_blind\":%.17g,\"first_to_act\":%d,"
+                "\"chance_semantics\":\"uniform_legal_river_per_compatible_hand_pair\","
+                "\"algorithm\":\"%s\","
+                "\"solver_seed\":%llu,\"iteration_budget\":%llu,"
+                "\"ranges\":[",
+                options.pot, options.bet_size,
+                options.invested[0], options.invested[1], options.stacks[0],
+                options.stacks[1], options.big_blind, options.first_to_act,
+                pe_preset_name(options.algorithm),
+                (unsigned long long)options.seed,
+                (unsigned long long)options.iterations);
+        for (size_t seat = 0u; seat < 2u; ++seat)
+        {
+            if (seat != 0u)
+                fputc(',', turn_policy_file);
+            fprintf(turn_policy_file,
+                    "{\"seat\":%zu,\"hash\":\"%s\",\"combos\":[",
+                    seat, manifest_ranges[seat].hash);
+            for (size_t combo = 0u; combo < manifest_ranges[seat].count;
+                 ++combo)
+            {
+                if (combo != 0u)
+                    fputc(',', turn_policy_file);
+                fprintf(turn_policy_file,
+                        "{\"cards_mask\":\"0x%016llx\",\"weight\":%.17g}",
+                        (unsigned long long)manifest_ranges[seat].combos[combo].cards,
+                        manifest_ranges[seat].combos[combo].weight);
+            }
+            fputs("]}", turn_policy_file);
+        }
+        fputs("],\"rows\":[", turn_policy_file);
+        turn_policy_writer.file = turn_policy_file;
+        turn_policy_writer.first_row = 1;
+        turn_policy_writer.combo_source_index[0] = manifest_source_indices[0];
+        turn_policy_writer.combo_source_index[1] = manifest_source_indices[1];
+    }
 
     memset(&spec, 0, sizeof(spec));
     spec.board = board;
@@ -861,6 +1858,7 @@ int main(int argc, char **argv)
     spec.bet_size = options.bet_size;
     spec.big_blind = options.big_blind;
     spec.first_to_act = (uint8_t)options.first_to_act;
+    spec.blocker_mass_mode = options.blocker_mass_mode;
 
     config.algorithm.preset = options.algorithm;
     config.algorithm.experimental_ablation = options.ablation;
@@ -872,6 +1870,99 @@ int main(int argc, char **argv)
     config.seed = options.seed;
     config.execution.precision = options.precision;
     config.execution.precision_error_budget = options.precision_error_budget;
+    config.execution.simd_kernel = options.simd_kernel;
+    if (options.preflight_budget_set)
+        config.execution.max_ram_bytes = options.preflight_host_bytes;
+
+    if (options.tree_mode)
+    {
+        pe_plo4_river_tree_config_t tree_config;
+        size_t i;
+
+        pe_plo4_river_tree_config_default(&tree_config);
+        tree_config.version = PE_PLO4_RIVER_TREE_VERSION;
+        tree_config.pot = options.pot;
+        tree_config.invested[0] = options.invested[0];
+        tree_config.invested[1] = options.invested[1];
+        tree_config.stacks[0] = options.stacks[0];
+        tree_config.stacks[1] = options.stacks[1];
+        tree_config.big_blind = options.big_blind;
+        tree_config.first_to_act = (uint8_t)options.first_to_act;
+        tree_config.rake_fraction = options.rake_fraction;
+        tree_config.rake_cap = options.rake_cap;
+        tree_config.bet_fraction_count = options.bet_fraction_count;
+        for (i = 0u; i < options.bet_fraction_count; ++i)
+            tree_config.bet_fractions[i] = options.bet_fractions[i];
+        tree_config.raise_fraction_count = options.raise_fraction_count;
+        for (i = 0u; i < options.raise_fraction_count; ++i)
+            tree_config.raise_fractions[i] = options.raise_fractions[i];
+        tree_config.min_raise = options.min_raise > 0.0
+                                    ? options.min_raise
+                                    : options.big_blind;
+        tree_config.pot_limit = 1;
+        tree_config.rounding_chip = options.rounding_chip;
+        tree_config.all_in_action = (uint8_t)options.all_in_action;
+        tree_config.short_all_in = (uint8_t)options.short_all_in;
+        tree_config.raise_cap = options.raise_cap;
+        if (pe_plo4_river_tree_build(&tree_config, &tree) != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: invalid or unsupported tree declaration\n");
+            exit_code = 2;
+            goto cleanup;
+        }
+        tree_built = 1;
+        spec.tree = &tree;
+        if (options.preflight_only || options.preflight_budget_set)
+        {
+            pe_river_preflight_report_t report;
+            if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
+                               options.preflight_host_bytes,
+                               options.frozen_output != NULL || options.preflight_profile, &report) != 0)
+            {
+                fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
+                exit_code = 3;
+                goto cleanup;
+            }
+            if (options.preflight_only)
+                lane_preflight_print(&report);
+            if (report.verdict != PE_PREFLIGHT_FITS)
+            {
+                if (!options.preflight_only)
+                    fprintf(stderr, "pe-plo4-lane-a: preflight refused: %s\n", report.reason);
+                exit_code = report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
+                goto cleanup;
+            }
+            if (options.preflight_only)
+            {
+                exit_code = 0;
+                goto cleanup;
+            }
+        }
+    }
+
+    if (options.manifest_output)
+    {
+        FILE *manifest = fopen(options.manifest_output, "w");
+        int manifest_status;
+        if (!manifest)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: cannot write manifest %s\n",
+                    options.manifest_output);
+            exit_code = 1;
+            goto cleanup;
+        }
+        manifest_status = pe_plo4_river_tree_manifest_write(
+            manifest, &tree, manifest_ranges, board);
+        if (fclose(manifest) != 0)
+            manifest_status = -1;
+        if (manifest_status != 0)
+        {
+            fprintf(stderr, "pe-plo4-lane-a: tree manifest write failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+    }
 
     history.schedule = options.schedule;
     history.horizon = options.horizon;
@@ -885,8 +1976,8 @@ int main(int argc, char **argv)
         {
             fprintf(stderr, "pe-plo4-lane-a: cannot write reach trace %s\n",
                     options.reach_trace_output);
-            free(combos);
-            return 1;
+            exit_code = 1;
+            goto cleanup;
         }
         trace_writer.file = trace_file;
         trace_writer.board_text = options.board_text;
@@ -898,40 +1989,134 @@ int main(int argc, char **argv)
         observer.on_showdown_reach = lane_reach_trace;
         observer.showdown_reach_user = &trace_writer;
     }
-    if (pe_plo4_cert_solve_observed(&spec, &config, &observer, &result) !=
-        PE_SOLVER_OK)
+    if (options.frozen_output)
+    {
+        pe_solver_status_t solve_status;
+        if (options.precision == PE_PREC_ADAPTIVE)
+        {
+            solve_status = pe_plo4_cert_solve_observed_tree_profile_usage(
+                &spec, &config, &observer, &weighted[0], board, &profile,
+                &result, &adaptive_usage);
+            adaptive_usage_available = solve_status == PE_SOLVER_OK;
+        }
+        else
+            solve_status = pe_plo4_cert_solve_observed_tree_profile(
+                &spec, &config, &observer, &weighted[0], board, &profile, &result);
+        if (solve_status != PE_SOLVER_OK)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: solve or frozen profile failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        profile_built = 1;
+    }
+    else if ((turn_policy_file
+                  ? pe_plo4_cert_solve_observed_turn_strategy(
+                        &spec, &config, &observer, lane_turn_policy_row,
+                        &turn_policy_writer, &result)
+                  : pe_plo4_cert_solve_observed(
+                        &spec, &config, &observer, &result)) != PE_SOLVER_OK)
     {
         fprintf(stderr, "pe-plo4-lane-a: solve failed\n");
-        if (trace_file)
-            fclose(trace_file);
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
-    if (trace_file && fclose(trace_file) != 0)
-        trace_writer.failed = 1;
+    if (turn_policy_file)
+    {
+        fprintf(turn_policy_file,
+                "],\"solver_progress\":{\"iterations\":%llu,"
+                "\"complete\":%s,\"target_reached\":%s}}\n",
+                (unsigned long long)result.iterations,
+                result.complete ? "true" : "false",
+                result.target_reached ? "true" : "false");
+        /* fclose() can succeed after an earlier write failed. */
+        int stream_failed = ferror(turn_policy_file);
+
+        if (fclose(turn_policy_file) != 0 || stream_failed ||
+            turn_policy_writer.failed)
+        {
+            turn_policy_file = NULL;
+            fprintf(stderr, "pe-plo4-lane-a: turn policy export failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
+        turn_policy_file = NULL;
+    }
+    if (trace_file)
+    {
+        if (fclose(trace_file) != 0)
+            trace_writer.failed = 1;
+        trace_file = NULL;
+    }
     if (trace_writer.failed)
     {
         fprintf(stderr, "pe-plo4-lane-a: reach trace write failed\n");
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
     if (history.failed)
     {
         fprintf(stderr, "pe-plo4-lane-a: checkpoint allocation failed\n");
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
+    }
+    if (options.frozen_output)
+    {
+        FILE *frozen = fopen(options.frozen_output, "w");
+        int frozen_status = -1;
+        if (frozen)
+        {
+            frozen_status = pe_plo4_tree_profile_write(frozen, &profile);
+            if (fclose(frozen) != 0)
+                frozen_status = -1;
+        }
+        if (frozen_status != 0)
+        {
+            fprintf(stderr,
+                    "pe-plo4-lane-a: frozen strategy write failed\n");
+            exit_code = 1;
+            goto cleanup;
+        }
     }
     if (write_report(options.output, &options, options.board_text, &history,
-                     &result) != 0)
+                     &result, tree_built ? &tree : NULL,
+                     manifest_ranges, adaptive_usage_available ? &adaptive_usage : NULL) != 0)
     {
-        free(history.items);
-        free(combos);
-        return 1;
+        exit_code = 1;
+        goto cleanup;
     }
+    if (turn_policy_temp_path &&
+        lane_publish_turn_policy(turn_policy_temp_path,
+                                 options.turn_policy_export) != 0)
+    {
+        fprintf(stderr, "pe-plo4-lane-a: turn policy publication failed\n");
+        exit_code = 1;
+        goto cleanup;
+    }
+    exit_code = 0;
+
+cleanup:
+    if (trace_file)
+        fclose(trace_file);
+    if (turn_policy_file)
+        fclose(turn_policy_file);
+    if (turn_policy_temp_created && exit_code != 0)
+        (void)remove(turn_policy_temp_path);
+    free(turn_policy_temp_path);
     free(history.items);
     free(combos);
-    return 0;
+    free(loaded_ranges[0]);
+    free(loaded_ranges[1]);
+    pe_plo4_weighted_range_free(&weighted[0]);
+    pe_plo4_weighted_range_free(&weighted[1]);
+    pe_plo4_weighted_range_free(&manifest_ranges[0]);
+    pe_plo4_weighted_range_free(&manifest_ranges[1]);
+    free(manifest_source_indices[0]);
+    free(manifest_source_indices[1]);
+    if (profile_built)
+        pe_plo4_tree_profile_free(&profile);
+    if (tree_built)
+        pe_plo4_river_tree_free(&tree);
+    return exit_code;
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-knowledge-v1.json",
+  "title": "Poker Eval Strategy Knowledge Bundle",
+  "type": "object",
+  "required": ["schema", "canonicalization", "integrity", "bundle_sha256", "context", "feature_schema", "source_profile", "validated_rule", "metrics", "examples", "evidence", "reporting", "scope"],
+  "properties": {
+    "schema": {"const": "pe-strategy-knowledge/v1"},
+    "canonicalization": {"const": "pe-json-canonical/v1"},
+    "bundle_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "integrity": {"type": "object", "required": ["digest_algorithm", "digest_scope", "source_hash_semantics"]},
+    "context": {"type": "object", "required": ["decision_context_hash", "game_id", "variant_id", "street_id", "legal_actions", "hashes"]},
+    "feature_schema": {"type": "object", "required": ["revision", "dimension_mask", "origin"]},
+    "source_profile": {"type": "object", "required": ["schema", "artifact_sha256", "solution_sha256", "weight_kind", "conditional_ev_provenance_sha256", "conditional_ev_units"]},
+    "validated_rule": {"type": "object", "required": ["schema", "artifact_sha256", "status", "rules", "exceptions", "fallback", "unsupported_global_certificate"]},
+    "metrics": {"type": "array", "items": {"type": "object", "required": ["metric", "value", "units", "denominator", "context_hash", "claim_type", "evidence_id"]}},
+    "examples": {"type": "object"},
+    "evidence": {"type": "object", "required": ["artifacts", "rows", "metric_contract", "claim_ledger"]},
+    "reporting": {"type": "object", "required": ["profiles", "default_renderer"]},
+    "scope": {"type": "object", "required": ["holdout", "independent_best_response", "global_exploitability", "transfer", "causal_explanations"]}
+  },
+  "additionalProperties": false
+}

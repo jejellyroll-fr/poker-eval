@@ -1,0 +1,51 @@
+{
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-protocol-evaluation-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ablations": {
+      "type": "array"
+    },
+    "composed": {
+      "type": "object"
+    },
+    "game": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "plo4_bounded": {
+      "type": "object"
+    },
+    "protocol_id": {
+      "type": "string"
+    },
+    "protocol_sha256": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "pe-strategy-protocol-evaluation/v1"
+    },
+    "source_policy_sha256": {
+      "type": "string"
+    },
+    "source_root_ev": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "schema",
+    "protocol_id",
+    "protocol_sha256",
+    "source_policy_sha256",
+    "game",
+    "source_root_ev",
+    "composed",
+    "ablations",
+    "plo4_bounded",
+    "limitations"
+  ],
+  "title": "Poker Eval Two-Street Protocol Evaluation",
+  "type": "object"
+}

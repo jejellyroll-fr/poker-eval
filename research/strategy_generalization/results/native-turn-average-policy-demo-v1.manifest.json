@@ -1,0 +1,17 @@
+{
+  "schema": "pe-plo4-native-turn-export-demo-manifest/v1",
+  "export": "research/strategy_generalization/results/native-turn-average-policy-demo-v1.json",
+  "export_sha256": "1804752b7f4fc1c9a15dd23b8b6736e55e218cc4c2b13dc4f5952887d4aa2089",
+  "native_lane_binary_sha256": "5b4ca385f3441031aa285267b627befc0f3057c856705c0642d9cd92e11a1cbd",
+  "command": "pe-plo4-lane-a --board Ac8s6d4h --combos 32 --iterations 5 --exploitability-interval 1 --seed 9201 --turn-policy-export native-turn-average-policy-demo-v1.json",
+  "board": "Ac8s6d4h",
+  "seed": 9201,
+  "iteration_budget": 5,
+  "solver_progress": {
+    "iterations": 5,
+    "complete": true,
+    "target_reached": false
+  },
+  "policy_rows": 4,
+  "scope": "bounded fixed-bet turn policy export; not a multi-street composition or convergence claim"
+}

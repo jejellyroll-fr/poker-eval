@@ -27,6 +27,7 @@
 #include <poker_eval/solver/pe_br_sampling.h>
 #include <poker_eval/solver/pe_solver.h>
 #include <poker_eval/solver/pe_storage_policy.h>
+#include <poker_eval/solver/pe_compute_simd.h>
 #include <poker_eval/solver/pe_work_priority.h>
 
 #include <stddef.h>
@@ -328,6 +329,12 @@ typedef struct {
 
     /* Currency conversion used by exploitability stopping. */
     double big_blind;
+
+    /* Selectable SIMD kernel for CPU strategies/updates/reductions. AUTO picks
+       the widest kernel compiled and supported on this host; an explicit ISA
+       that is not available is refused before execution. Appended to keep
+       positional initializers source compatible. */
+    pe_simd_kernel_t simd_kernel;
 } pe_execution_config_t;
 
 /*

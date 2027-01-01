@@ -121,18 +121,21 @@ typedef struct
 /*
  * One slot of a stored strategy.
  *
- * A byte slot is a strategy: one byte per (hand class, action), and the bytes
- * of one hand class sum to 256. Measured over the 230048 pairs of a
- * four-handed all-in-or-fold PLO4 run: all but 161 sum to exactly 256, of
- * which 87 are 0/0 — a class carrying no strategy — and 74 sum to 257, which
- * is each action rounded to a byte on its own. So a frequency is the byte
- * over 256, and the count is class_count * action_count, not a class count:
- * slicing it needs the node's action count, which is why the raw array is
- * what is handed over.
+ * A byte slot is a strategy: one signed byte per (hand class, solver action).
+ * The byte is a half-point frequency q = round(200 f) - 100, so steps = q + 100
+ * run 0..200 and -100 (stored 156) is never. A row whose steps are all zero is
+ * an absent row. Each action is rounded independently, so a row's steps sum to
+ * 200 within action_count // 2. The stored actions are in the solver's order,
+ * the reverse of the tree's child order. The count is class_count *
+ * action_count, not a class count: slicing it needs the node's action count,
+ * which is why the raw array is handed over.
  *
- * An int slot runs parallel to a byte slot, same length, and carries values
- * that are largely non-positive with a zero against the current best action —
- * the shape of accumulated regret. Nothing here depends on that reading.
+ * An int slot runs parallel to a byte slot, same length, and carries each
+ * action's EV rounded to the chip in the tree's money, also in the solver's
+ * action order (reversed from child order when read). INT32_MIN and INT32_MAX
+ * are the writer's "no EV" sentinels; a null slot means the run kept no EV for
+ * that node. Neither is a calculation store (reg/iavg) and neither may be
+ * decoded as a strategy.
  */
 typedef enum
 {
@@ -157,8 +160,19 @@ typedef struct
  * had to know the producer's abstraction before it could read anything. It is
  * in the file; it is read from there.
  */
+/* Metadata version read end to end for PLO4 stored strategies. */
+#define PE_MONKER_MKR_SUPPORTED_VERSION 20109
+
+/* Tree signatures whose fixed header this reader decodes. Signatures from
+   33489 on add seat names and a bit mask/game field that this reader does not
+   consume; they are refused rather than misread. */
+#define PE_MONKER_TREE_SIGNATURE_MIN 33487
+#define PE_MONKER_TREE_SIGNATURE_MAX 33488
+
 typedef struct
 {
+    /* Leading block-data integer of a storedstrategyN entry: the tree's node
+       count plus one (the solver numbers nodes from one). */
     int32_t bucket_count;
     pe_monker_mkr_slot_t *slots;
     uint32_t slot_count;

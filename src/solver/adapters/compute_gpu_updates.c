@@ -220,6 +220,141 @@ static int pack_effective_update(const pe_compute_config_t *config,
     return 0;
 }
 
+static int pack_raw_params(const pe_compute_config_t *config,
+                           uint64_t iteration,
+                           pe_gpu_update_cfr_params_t *out)
+{
+    pe_dcfr_params_t fixed;
+    pe_dcfr_params_t params;
+    double scale = 1.0;
+    double positive = 1.0;
+    double negative = 1.0;
+
+    if (config == NULL || out == NULL)
+        return -1;
+    if (config->policy_mode != PE_POLICY_REGRET_MATCHING)
+        return -1;
+    if (config->regret_mode != PE_REGRET_VANILLA &&
+        config->regret_mode != PE_REGRET_PLUS &&
+        config->regret_mode != PE_REGRET_DCFR)
+        return -1;
+    switch (config->averaging_mode)
+    {
+    case PE_AVG_UNIFORM:
+    case PE_AVG_LINEAR:
+    case PE_AVG_POWER:
+    case PE_AVG_DELAYED_LINEAR:
+    case PE_AVG_QUADRATIC:
+        break;
+    case PE_AVG_IMPORTANCE:
+    case PE_AVG_COUNT:
+    default:
+        return -1;
+    }
+    fixed.alpha = config->dcfr_alpha;
+    fixed.beta = config->dcfr_beta;
+    fixed.gamma = config->dcfr_gamma;
+    if (pe_dcfr_params_resolve(&fixed, config->dcfr_schedule,
+                               config->dcfr_schedule_horizon,
+                               iteration ? iteration : 1u, &params) != 0)
+        return -1;
+    if (config->regret_mode == PE_REGRET_DCFR)
+    {
+        double probe[2] = {1.0, -1.0};
+
+        if (iteration == 0u ||
+            pe_dcfr_discount_regrets(probe, 2u, iteration, &params) != 0)
+            return -1;
+        positive = probe[0];
+        negative = -probe[1];
+    }
+    switch (config->averaging_mode)
+    {
+    case PE_AVG_LINEAR:
+        if (iteration == 0u)
+            return -1;
+        scale = (double)iteration;
+        break;
+    case PE_AVG_QUADRATIC:
+        if (iteration == 0u)
+            return -1;
+        scale = (double)iteration * (double)iteration;
+        break;
+    case PE_AVG_POWER:
+        if (pe_dcfr_average_weight(iteration, params.gamma, &scale) != 0)
+            return -1;
+        break;
+    case PE_AVG_DELAYED_LINEAR: {
+        uint64_t delay = (uint64_t)(config->averaging_delay < 0
+                                        ? 0
+                                        : config->averaging_delay);
+        scale = iteration <= delay ? 0.0 : (double)(iteration - delay);
+        break;
+    }
+    case PE_AVG_UNIFORM:
+        scale = 1.0;
+        break;
+    case PE_AVG_IMPORTANCE:
+    case PE_AVG_COUNT:
+    default:
+        return -1;
+    }
+    if (!pe_finite_double(positive) || !pe_finite_double(negative) ||
+        !pe_finite_double(scale) || positive < 0.0 || negative < 0.0 ||
+        scale < 0.0)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->clip_negative = config->regret_mode == PE_REGRET_PLUS ? 1 : 0;
+    out->discount_mode = config->regret_mode == PE_REGRET_DCFR ? 1 : 0;
+    out->discount_positive = (float)positive;
+    out->discount_negative = (float)negative;
+    out->average_scale = (float)scale;
+    if (!pe_finite_double((double)out->discount_positive) ||
+        !pe_finite_double((double)out->discount_negative) ||
+        !pe_finite_double((double)out->average_scale))
+        return -1;
+    return 0;
+}
+
+static int pack_add_raw_update(pe_gpu_update_pack_t *out,
+                               pe_pack_index_t *group_index,
+                               pe_pack_index_t *slot_index,
+                               pe_update_t update, int *out_duplicate)
+{
+    size_t group;
+    uint32_t slot;
+    float regret_delta;
+    float average_delta;
+
+    if (out_duplicate != NULL)
+        *out_duplicate = 0;
+    group = pack_index_find(group_index, (uint64_t)update.infoset);
+    if (!pe_finite_double(update.delta) ||
+        !pe_finite_double(update.average_delta) || group == SIZE_MAX ||
+        pe_infoset_layout_slot_at(&out->layout, group, &update, &slot) != 0 ||
+        (size_t)slot >= out->total_slots)
+        return -1;
+    regret_delta = (float)update.delta;
+    average_delta = (float)update.average_delta;
+    if (!pe_finite_double((double)regret_delta) ||
+        !pe_finite_double((double)average_delta))
+        return -1;
+    if (pack_index_find(slot_index, (uint64_t)slot) != SIZE_MAX)
+    {
+        if (out_duplicate != NULL)
+            *out_duplicate = 1;
+        return 0;
+    }
+    if (out->count == SIZE_MAX)
+        return -1;
+    out->slots[out->count] = slot;
+    out->regret_deltas[out->count] = regret_delta;
+    out->average_deltas[out->count] = average_delta;
+    pack_index_insert(slot_index, (uint64_t)slot, (uint32_t)out->count);
+    ++out->count;
+    return 0;
+}
+
 static int pack_add_update(const pe_compute_config_t *config,
                            uint64_t iteration, pe_gpu_update_pack_t *out,
                            pe_pack_index_t *group_index,
@@ -262,9 +397,11 @@ static int pack_add_update(const pe_compute_config_t *config,
     return 0;
 }
 
-int pe_gpu_update_pack_build(const pe_compute_config_t *config,
-                             const pe_update_batch_t *batch,
-                             pe_gpu_update_pack_t *out)
+static int pack_build_impl(const pe_compute_config_t *config,
+                           const pe_update_batch_t *batch,
+                           pe_gpu_update_pack_t *out,
+                           pe_gpu_update_cfr_params_t *raw_params,
+                           int *out_duplicate)
 {
     const pe_storage_ops_t *storage;
     pe_pack_index_t group_index = {NULL, NULL, 0u};
@@ -275,8 +412,11 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
     size_t group_input_count;
     size_t logical_count;
     int has_soa;
+    int raw = raw_params != NULL;
     size_t i;
 
+    if (out_duplicate != NULL)
+        *out_duplicate = 0;
     if (config == NULL || batch == NULL || out == NULL ||
         (batch->count != 0u && batch->items == NULL) ||
         (batch->soa.group_count != 0u &&
@@ -285,6 +425,9 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
         (batch->count != 0u && batch->soa.group_count != 0u))
         return -1;
     memset(out, 0, sizeof(*out));
+    if (raw &&
+        pack_raw_params(config, batch->iteration, raw_params) != 0)
+        return -1;
     has_soa = batch->soa.group_count != 0u;
     if (batch->count == 0u && !has_soa)
         return 0;
@@ -399,15 +542,19 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
 
     out->regrets = (float *)calloc(total_slots, sizeof(*out->regrets));
     out->averages = (float *)calloc(total_slots, sizeof(*out->averages));
-    if (total_slots > SIZE_MAX / sizeof(*working_regrets) ||
-        out->regrets == NULL || out->averages == NULL)
+    if (out->regrets == NULL || out->averages == NULL)
         goto fail;
-    working_regrets = (double *)malloc(
-        total_slots * sizeof(*working_regrets));
-    working_averages = (double *)malloc(
-        total_slots * sizeof(*working_averages));
-    if (working_regrets == NULL || working_averages == NULL)
-        goto fail;
+    if (!raw)
+    {
+        if (total_slots > SIZE_MAX / sizeof(*working_regrets))
+            goto fail;
+        working_regrets = (double *)malloc(
+            total_slots * sizeof(*working_regrets));
+        working_averages = (double *)malloc(
+            total_slots * sizeof(*working_averages));
+        if (working_regrets == NULL || working_averages == NULL)
+            goto fail;
+    }
     for (i = 0u; i < out->group_count; ++i)
     {
         size_t j;
@@ -422,10 +569,13 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
             if (!pe_finite_double(out->regrets[out->offsets[i] + j]) ||
                 !pe_finite_double(out->averages[out->offsets[i] + j]))
                 goto fail;
-            working_regrets[out->offsets[i] + j] =
-                (double)out->regrets[out->offsets[i] + j];
-            working_averages[out->offsets[i] + j] =
-                (double)out->averages[out->offsets[i] + j];
+            if (!raw)
+            {
+                working_regrets[out->offsets[i] + j] =
+                    (double)out->regrets[out->offsets[i] + j];
+                working_averages[out->offsets[i] + j] =
+                    (double)out->averages[out->offsets[i] + j];
+            }
         }
     }
 
@@ -452,10 +602,18 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
                     batch->soa.deltas[group->offset + value_index],
                     batch->soa.average_deltas[group->offset + value_index]
                 };
-                if (pack_add_update(config, batch->iteration, out,
-                                    &group_index, &slot_index,
-                                    working_regrets, working_averages,
-                                    update) != 0)
+                if (raw)
+                {
+                    if (pack_add_raw_update(out, &group_index, &slot_index,
+                                            update, out_duplicate) != 0)
+                        goto fail;
+                    if (out_duplicate != NULL && *out_duplicate != 0)
+                        goto duplicate;
+                }
+                else if (pack_add_update(config, batch->iteration, out,
+                                         &group_index, &slot_index,
+                                         working_regrets, working_averages,
+                                         update) != 0)
                     goto fail;
             }
         }
@@ -464,10 +622,18 @@ int pe_gpu_update_pack_build(const pe_compute_config_t *config,
     {
         for (i = 0u; i < batch->count; ++i)
         {
-            if (pack_add_update(config, batch->iteration, out,
-                                &group_index, &slot_index,
-                                working_regrets, working_averages,
-                                batch->items[i]) != 0)
+            if (raw)
+            {
+                if (pack_add_raw_update(out, &group_index, &slot_index,
+                                        batch->items[i], out_duplicate) != 0)
+                    goto fail;
+                if (out_duplicate != NULL && *out_duplicate != 0)
+                    goto duplicate;
+            }
+            else if (pack_add_update(config, batch->iteration, out,
+                                     &group_index, &slot_index,
+                                     working_regrets, working_averages,
+                                     batch->items[i]) != 0)
                 goto fail;
         }
     }
@@ -486,6 +652,38 @@ fail:
     pack_index_destroy(&slot_index);
     pe_gpu_update_pack_destroy(out);
     return -1;
+
+duplicate:
+    free(working_averages);
+    free(working_regrets);
+    pack_index_destroy(&group_index);
+    pack_index_destroy(&slot_index);
+    pe_gpu_update_pack_destroy(out);
+    return 1;
+}
+
+int pe_gpu_update_pack_build(const pe_compute_config_t *config,
+                             const pe_update_batch_t *batch,
+                             pe_gpu_update_pack_t *out)
+{
+    return pack_build_impl(config, batch, out, NULL, NULL);
+}
+
+int pe_gpu_update_pack_build_raw(const pe_compute_config_t *config,
+                                 const pe_update_batch_t *batch,
+                                 pe_gpu_update_pack_t *out,
+                                 pe_gpu_update_cfr_params_t *out_params,
+                                 int *out_duplicate)
+{
+    int rc;
+
+    if (out_params == NULL)
+        return -1;
+    memset(out_params, 0, sizeof(*out_params));
+    rc = pack_build_impl(config, batch, out, out_params, out_duplicate);
+    if (rc != 0)
+        memset(out_params, 0, sizeof(*out_params));
+    return rc;
 }
 
 int pe_gpu_update_pack_commit(pe_gpu_update_pack_t *pack)

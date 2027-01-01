@@ -1,6 +1,7 @@
 #include <poker_eval/solver/pe_strategy_analysis.h>
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -118,6 +119,7 @@ static void test_analysis_stream(void)
     pe_strategy_analysis_source_v1_t source;
     pe_strategy_analysis_coverage_v1_t coverage;
     pe_strategy_analysis_summary_v1_t summary;
+    pe_strategy_analysis_accumulator_v1_t accumulator;
     stream_fixture_t fixture;
     const char *names[] = {"fold", "call"};
 
@@ -178,6 +180,34 @@ static void test_analysis_stream(void)
            summary.regret_reach_weighted_sum < 0.750001);
     assert(summary.complete_ev_reach_weight > 0.999999 &&
            summary.complete_ev_reach_weight < 1.000001);
+
+    /* Push batches use the same fixed-size reducer without retaining rows. */
+    set_stream_fixture(&fixture);
+    assert(pe_strategy_analysis_summary_init_v1(
+               &accumulator, actions.count, 3u) == PE_STRATEGY_ANALYSIS_OK);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_ERR_READ);
+    assert(pe_strategy_analysis_summary_consume_batch_v1(
+               &accumulator, &context, &actions,
+               PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+               PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+               PE_STRATEGY_EV_CONDITIONAL_ACTION, fixture.rows, 2u) == 0);
+    assert(accumulator.summary.coverage.rows_read == 2u);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_ERR_READ);
+    assert(pe_strategy_analysis_summary_consume_batch_v1(
+               &accumulator, &context, &actions,
+               PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK,
+               PE_STRATEGY_WEIGHT_REALIZATION_REACH,
+               PE_STRATEGY_EV_CONDITIONAL_ACTION, &fixture.rows[2], 1u) == 0);
+    assert(pe_strategy_analysis_summary_finish_v1(&accumulator, &summary) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(summary.coverage.rows_expected == 3u &&
+           summary.coverage.rows_read == 3u);
+    assert(summary.action_probability_reach_mass[0] > 0.274999 &&
+           summary.action_probability_reach_mass[0] < 0.275001);
+    assert(summary.regret_reach_weighted_sum > 0.749999 &&
+           summary.regret_reach_weighted_sum < 0.750001);
 
     /* Positive-reach rows without EV remain in frequency, not EV coverage. */
     set_stream_fixture(&fixture);
@@ -322,12 +352,193 @@ static void test_decision_score(void)
            PE_STRATEGY_DECISION_SCORE_ERR_INVALID_INPUT);
 }
 
+static void test_mixed_decision_score_normalizes_accepted_probabilities(void)
+{
+    pe_strategy_mixed_decision_score_v1_t score;
+    const double probabilities[] = {0.7, 0.2999995};
+    const double equal_ev[] = {100.0, 100.0};
+    const double exact_stderr[] = {0.0, 0.0};
+    const double uneven_stderr[] = {0.0, 0.1};
+    const double probability_sum = 0.7 + 0.2999995;
+    const double normalized_second_probability = 0.2999995 / probability_sum;
+    const double expected_upper_loss = 1.96 * 0.1 *
+                                       (1.0 + normalized_second_probability);
+
+    assert(pe_strategy_mixed_decision_score_v1(
+               probabilities, equal_ev, exact_stderr, 2u, 1e-6, 1.96,
+               &score) == PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.classification == PE_STRATEGY_DECISION_WITHIN_TOLERANCE);
+    assert(score.expected_policy_ev > 99.999999999 &&
+           score.expected_policy_ev < 100.000000001);
+    assert(score.estimated_ev_loss < 1e-12);
+    assert(score.loss_lower_bound < 1e-12 && score.loss_upper_bound < 1e-12);
+
+    assert(pe_strategy_mixed_decision_score_v1(
+               probabilities, equal_ev, uneven_stderr, 2u, 1e-6, 1.96,
+               &score) == PE_STRATEGY_DECISION_SCORE_OK);
+    assert(score.expected_policy_ev > 99.999999999 &&
+           score.expected_policy_ev < 100.000000001);
+    assert(fabs(score.loss_upper_bound - expected_upper_loss) < 1e-12);
+}
+
+static pe_strategy_analysis_eligibility_input_v1_t eligibility_fixture(
+    const pe_strategy_context_v1_t *context)
+{
+    pe_strategy_analysis_eligibility_input_v1_t input;
+    memset(&input, 0, sizeof(input));
+    input.version = PE_STRATEGY_ANALYSIS_ELIGIBILITY_VERSION_1;
+    input.context = context;
+    input.hand_mapping = PE_STRATEGY_HAND_MAPPING_CONCRETE_MASK;
+    input.weight_kind = PE_STRATEGY_WEIGHT_REALIZATION_REACH;
+    input.ev_kind = PE_STRATEGY_EV_CONDITIONAL_ACTION;
+    input.actions_canonical = 1u;
+    input.context_artifacts_verified = 1u;
+    input.action_mapping_supported = 1u;
+    input.ev_units_present = 1u;
+    input.ev_provenance_verified = 1u;
+    input.rows_expected = 2u;
+    input.rows_read = 2u;
+    input.rows_positive_reach = 2u;
+    input.rows_with_conditional_ev = 2u;
+    input.rows_with_ev_uncertainty = 2u;
+    return input;
+}
+
+static void test_analysis_eligibility(void)
+{
+    pe_strategy_context_v1_t context;
+    pe_strategy_analysis_eligibility_input_v1_t input;
+    pe_strategy_analysis_eligibility_v1_t eligibility;
+    make_context(&context);
+
+    input = eligibility_fixture(&context);
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(eligibility.capabilities ==
+           (PE_STRATEGY_CAPABILITY_DISPLAY |
+            PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION |
+            PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING));
+    assert(eligibility.refusal_reasons ==
+           PE_STRATEGY_REFUSAL_FULL_TREE_TRANSITIONS_UNVERIFIED);
+
+    input.full_tree_transitions_verified = 1u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(eligibility.capabilities ==
+           (PE_STRATEGY_CAPABILITY_DISPLAY |
+            PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION |
+            PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING |
+            PE_STRATEGY_CAPABILITY_FULL_TREE_NAVIGATION));
+    assert(eligibility.refusal_reasons == PE_STRATEGY_REFUSAL_NONE);
+
+    input = eligibility_fixture(&context);
+    input.hand_mapping = PE_STRATEGY_HAND_MAPPING_ABSTRACTION_KEY;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert((eligibility.capabilities & PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING)
+           == 0u);
+    assert((eligibility.capabilities &
+            PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION) != 0u);
+    assert((eligibility.refusal_reasons & PE_STRATEGY_REFUSAL_ABSTRACTION_ONLY)
+           != 0u);
+
+    input = eligibility_fixture(&context);
+    input.weight_kind = PE_STRATEGY_WEIGHT_UNIT_FALLBACK_UNVERIFIED;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(eligibility.capabilities == PE_STRATEGY_CAPABILITY_DISPLAY);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_UNVERIFIED_WEIGHTS);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_FULL_TREE_TRANSITIONS_UNVERIFIED);
+
+    input = eligibility_fixture(&context);
+    input.rows_with_conditional_ev = 1u;
+    input.rows_with_ev_uncertainty = 1u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert((eligibility.capabilities & PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING)
+           == 0u);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_PARTIAL_CONDITIONAL_EV);
+
+    input = eligibility_fixture(&context);
+    input.rows_with_ev_uncertainty = 1u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert((eligibility.capabilities & PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING)
+           == 0u);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_EV_UNCERTAINTY_INCOMPLETE);
+
+    input = eligibility_fixture(&context);
+    input.monker_source = 1u;
+    input.monker_decoder_version = 1u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert((eligibility.capabilities & PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING)
+           == 0u);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_MONKER_PROVENANCE_UNVERIFIED);
+    input.monker_decoder_version = 2u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(eligibility.capabilities & PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING);
+    assert((eligibility.refusal_reasons &
+            PE_STRATEGY_REFUSAL_MONKER_PROVENANCE_UNVERIFIED) == 0u);
+
+    input = eligibility_fixture(&context);
+    input.action_mapping_supported = 0u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert(eligibility.capabilities == 0u);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_UNSUPPORTED_ACTION_MAPPING);
+
+    input = eligibility_fixture(&context);
+    input.rows_positive_reach = 0u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_OK);
+    assert((eligibility.capabilities &
+            PE_STRATEGY_CAPABILITY_WEIGHTED_AGGREGATION) == 0u);
+    assert(eligibility.refusal_reasons &
+           PE_STRATEGY_REFUSAL_NO_POSITIVE_REACH);
+
+    input = eligibility_fixture(&context);
+    input.rows_read = 3u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE);
+    input = eligibility_fixture(&context);
+    input.version = 2u;
+    assert(pe_strategy_analysis_eligibility_v1(&input, &eligibility) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE);
+    assert(pe_strategy_analysis_eligibility_v1(&input, NULL) ==
+           PE_STRATEGY_ANALYSIS_ERR_INVALID_SOURCE);
+    assert(strcmp(pe_strategy_analysis_capability_name_v1(
+                      PE_STRATEGY_CAPABILITY_ECONOMIC_GRADING),
+                  "economic_grading") == 0);
+    assert(strcmp(pe_strategy_analysis_refusal_reason_name_v1(
+                      PE_STRATEGY_REFUSAL_PARTIAL_CONDITIONAL_EV),
+                  "partial_conditional_ev") == 0);
+    assert(pe_strategy_analysis_capability_name_v1(0u) == NULL);
+    assert(pe_strategy_analysis_refusal_reason_name_v1(0u) == NULL);
+}
+
 int main(void)
 {
     pe_strategy_context_v1_t base;
     pe_strategy_context_v1_t other;
     pe_strategy_action_vocabulary_t vocabulary;
+    pe_strategy_action_vocabulary_t reference_vocabulary;
     const char *permuted[] = {"raise_to:6bb", "fold", "call"};
+    const char *reference_actions[] = {"fold", "raise_to:6bb"};
+    const char *equivalent_permuted[] = {"raise_to:06.0bb", "fold"};
+    const char *noncanonical_amounts[] = {"raise_to:06.000bb", "fold"};
+    const char *percent_of_pot[] = {"bet:050.0%pot", "call"};
+    const char *duplicate_amounts[] = {
+        "raise_by:0001.500chip", "raise_by:1.5chips"
+    };
+    const char *all_in_percent[] = {"all_in_bet:050%pot:no_reopen"};
     const char *underspecified[] = {"fold", "bet"};
     const char *all_in_actions[] = {"all_in_raise_to:100bb:no_reopen", "all_in_call"};
     const char *incomplete_all_in[] = {"all_in_raise_to:100bb"};
@@ -387,6 +598,31 @@ int main(void)
     assert(vocabulary.source_to_canonical[1] == 1u);
     assert(vocabulary.source_to_canonical[2] == 0u);
     assert(pe_strategy_action_vocabulary_canonicalize(
+               reference_actions, 2u, &reference_vocabulary) ==
+           PE_STRATEGY_ACTION_OK);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               equivalent_permuted, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[0],
+                  reference_vocabulary.descriptors[0]) == 0);
+    assert(strcmp(vocabulary.descriptors[1],
+                  reference_vocabulary.descriptors[1]) == 0);
+    assert(vocabulary.source_to_canonical[0] == 1u);
+    assert(vocabulary.source_to_canonical[1] == 0u);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               noncanonical_amounts, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[1], "raise_to:6bb") == 0);
+    assert(vocabulary.source_to_canonical[0] == 1u);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               percent_of_pot, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[0], "bet:0.5pot") == 0);
+    assert(vocabulary.source_to_canonical[0] == 0u);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               duplicate_amounts, 2u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
+    assert(pe_strategy_action_vocabulary_canonicalize(
+               all_in_percent, 1u, &vocabulary) == PE_STRATEGY_ACTION_OK);
+    assert(strcmp(vocabulary.descriptors[0],
+                  "all_in_bet:0.5pot:no_reopen") == 0);
+    assert(pe_strategy_action_vocabulary_canonicalize(
                underspecified, 2u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
     assert(pe_strategy_action_vocabulary_canonicalize(
                all_in_actions, 2u, &vocabulary) == PE_STRATEGY_ACTION_OK);
@@ -395,7 +631,9 @@ int main(void)
     assert(pe_strategy_action_vocabulary_canonicalize(
                incomplete_all_in, 1u, &vocabulary) == PE_STRATEGY_ACTION_ERR_INVALID);
     test_analysis_stream();
+    test_analysis_eligibility();
     test_decision_score();
+    test_mixed_decision_score_normalizes_accepted_probabilities();
     puts("test_pe_strategy_analysis: OK");
     return 0;
 }

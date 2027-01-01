@@ -1,0 +1,740 @@
+{
+  "schema": "issue-798-multiway/v1",
+  "source_sha": "39c458a910810e71894774168f8472e4db05227d",
+  "wheel_sha256": "352aad5d9bba28f4239cb88cbd029be0ac8da1c5e415946965990776d122e4ef",
+  "extension_sha256": "3d84fffc32db1693f6cd8234d0a60451abdf003c05720d8a763abbb0d25df6c5",
+  "python": "3.13.13",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "board": [
+    "3h",
+    "6d",
+    "8c"
+  ],
+  "cases": {
+    "holdem": {
+      "ranges": [
+        [
+          [
+            [
+              "Qs",
+              "Qc"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "As",
+              "Ah"
+            ],
+            1
+          ],
+          [
+            [
+              "8d",
+              "8s"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "As",
+              "Ks"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "Kc"
+            ],
+            2
+          ]
+        ]
+      ],
+      "oracle_shares": [
+        "27/301",
+        "1095/1204",
+        "1/1204"
+      ],
+      "assignments": [
+        {
+          "weight": "2",
+          "runouts": 903,
+          "shares": [
+            "27/301",
+            "39/43",
+            "1/301"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 903,
+          "shares": [
+            "27/301",
+            "274/301",
+            "0"
+          ]
+        },
+        {
+          "weight": "4",
+          "runouts": 903,
+          "shares": [
+            "27/301",
+            "274/301",
+            "0"
+          ]
+        }
+      ],
+      "range_exact": {
+        "info": [
+          3,
+          0,
+          1
+        ],
+        "eval": [
+          {
+            "nscoop": 648,
+            "nwinhi": 648,
+            "nlosehi": 6576,
+            "ntiehi": 0,
+            "nwinlo": 7224,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.08970099667774087,
+            "stderr": 0.0,
+            "ci95": 0.0
+          },
+          {
+            "nscoop": 6570,
+            "nwinhi": 6570,
+            "nlosehi": 654,
+            "ntiehi": 0,
+            "nwinlo": 7224,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.9094684385382059,
+            "stderr": 0.0,
+            "ci95": 0.0
+          },
+          {
+            "nscoop": 6,
+            "nwinhi": 6,
+            "nlosehi": 7218,
+            "ntiehi": 0,
+            "nwinlo": 7224,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.0008305647840531562,
+            "stderr": 0.0,
+            "ci95": 0.0
+          }
+        ]
+      },
+      "multiway_exact": {
+        "matchups": 4,
+        "total_weighted_samples": 7224.0,
+        "players": [
+          {
+            "ev": 26.91029900332226,
+            "equity": 0.08970099667774087,
+            "win_prob": 0.08970099667774087,
+            "tie_prob": 0.0
+          },
+          {
+            "ev": 272.8405315614618,
+            "equity": 0.9094684385382059,
+            "win_prob": 0.909468438538206,
+            "tie_prob": 0.0
+          },
+          {
+            "ev": 0.24916943521594684,
+            "equity": 0.0008305647840531562,
+            "win_prob": 0.0008305647840531562,
+            "tie_prob": 0.0
+          }
+        ]
+      },
+      "samples": [
+        {
+          "seed": 89,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 7136,
+              "nlosehi": 72864,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.0892,
+              "stderr": 0.0017544486669606495,
+              "ci95": 0.003438719387242873
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 72782,
+              "nlosehi": 7218,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.909775,
+              "stderr": 0.001760439203011567,
+              "ci95": 0.003450460837902671
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 82,
+              "nlosehi": 79918,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.001025,
+              "stderr": 0.0001597496087632142,
+              "ci95": 0.0003131092331758998
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 26.983125,
+              "equity": 0.08994375,
+              "win_prob": 0.08994374999999999,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 272.80312499999997,
+              "equity": 0.9093437499999999,
+              "win_prob": 0.9093437499999999,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 0.21375,
+              "equity": 0.0007125,
+              "win_prob": 0.0007125,
+              "tie_prob": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 177,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 7272,
+              "nlosehi": 72728,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.0909,
+              "stderr": 0.0017603549358013004,
+              "ci95": 0.0034502956741705487
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 72660,
+              "nlosehi": 7340,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.90825,
+              "stderr": 0.001765243113568213,
+              "ci95": 0.0034598765025936977
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 68,
+              "nlosehi": 79932,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.00085,
+              "stderr": 0.0001455257709136083,
+              "ci95": 0.0002852305109906722
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 27.063750000000002,
+              "equity": 0.09021250000000001,
+              "win_prob": 0.0902125,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 272.653125,
+              "equity": 0.90884375,
+              "win_prob": 0.90884375,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 0.283125,
+              "equity": 0.00094375,
+              "win_prob": 0.00094375,
+              "tie_prob": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 7351,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 7400,
+              "nlosehi": 72600,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.0925,
+              "stderr": 0.0017742057730150693,
+              "ci95": 0.003477443315109536
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 72544,
+              "nlosehi": 7456,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.9068,
+              "stderr": 0.0017781812688812129,
+              "ci95": 0.0034852352870071773
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 56,
+              "nlosehi": 79944,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.0007,
+              "stderr": 0.00013210223313782398,
+              "ci95": 0.000258920376950135
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 26.82,
+              "equity": 0.08940000000000001,
+              "win_prob": 0.08940000000000001,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 272.915625,
+              "equity": 0.9097187499999999,
+              "win_prob": 0.9097187499999999,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 0.26437499999999997,
+              "equity": 0.0008812499999999999,
+              "win_prob": 0.00088125,
+              "tie_prob": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "omaha": {
+      "ranges": [
+        [
+          [
+            [
+              "Qs",
+              "Qc",
+              "6s",
+              "6h"
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              "As",
+              "Ah",
+              "7h",
+              "5h"
+            ],
+            1
+          ],
+          [
+            [
+              "8d",
+              "8s",
+              "2c",
+              "2s"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "As",
+              "Ks",
+              "Jd",
+              "Td"
+            ],
+            1
+          ],
+          [
+            [
+              "Ad",
+              "Kc",
+              "9h",
+              "7s"
+            ],
+            2
+          ]
+        ]
+      ],
+      "oracle_shares": [
+        "599/2664",
+        "319/592",
+        "1259/5328"
+      ],
+      "assignments": [
+        {
+          "weight": "2",
+          "runouts": 666,
+          "shares": [
+            "113/222",
+            "109/444",
+            "109/444"
+          ]
+        },
+        {
+          "weight": "2",
+          "runouts": 666,
+          "shares": [
+            "44/333",
+            "88/111",
+            "25/333"
+          ]
+        },
+        {
+          "weight": "4",
+          "runouts": 666,
+          "shares": [
+            "43/333",
+            "62/111",
+            "104/333"
+          ]
+        }
+      ],
+      "range_exact": {
+        "info": [
+          3,
+          0,
+          1
+        ],
+        "eval": [
+          {
+            "nscoop": 1198,
+            "nwinhi": 1198,
+            "nlosehi": 4130,
+            "ntiehi": 0,
+            "nwinlo": 5328,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.22484984984984985,
+            "stderr": 0.0,
+            "ci95": 0.0
+          },
+          {
+            "nscoop": 2862,
+            "nwinhi": 2862,
+            "nlosehi": 2448,
+            "ntiehi": 18,
+            "nwinlo": 5328,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.5388513513513513,
+            "stderr": 0.0,
+            "ci95": 0.0
+          },
+          {
+            "nscoop": 1250,
+            "nwinhi": 1250,
+            "nlosehi": 4060,
+            "ntiehi": 18,
+            "nwinlo": 5328,
+            "nloselo": 0,
+            "ntielo": 0,
+            "ev": 0.2362987987987988,
+            "stderr": 0.0,
+            "ci95": 0.0
+          }
+        ]
+      },
+      "multiway_exact": {
+        "matchups": 4,
+        "total_weighted_samples": 5328.0,
+        "players": [
+          {
+            "ev": 67.45495495495496,
+            "equity": 0.22484984984984985,
+            "win_prob": 0.22484984984984985,
+            "tie_prob": 0.0
+          },
+          {
+            "ev": 161.65540540540542,
+            "equity": 0.5388513513513514,
+            "win_prob": 0.5371621621621621,
+            "tie_prob": 0.0033783783783783786
+          },
+          {
+            "ev": 70.88963963963964,
+            "equity": 0.2362987987987988,
+            "win_prob": 0.2346096096096096,
+            "tie_prob": 0.0033783783783783786
+          }
+        ]
+      },
+      "samples": [
+        {
+          "seed": 89,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 18184,
+              "nlosehi": 61816,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.2273,
+              "stderr": 0.0022795410448158203,
+              "ci95": 0.0044679004478390075
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 42638,
+              "nlosehi": 37122,
+              "ntiehi": 240,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.534475,
+              "stderr": 0.002887260888368074,
+              "ci95": 0.005659031341201425
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 18938,
+              "nlosehi": 60822,
+              "ntiehi": 240,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.238225,
+              "stderr": 0.0026398594541187227,
+              "ci95": 0.005174124530072696
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 67.23375,
+              "equity": 0.2241125,
+              "win_prob": 0.2241125,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 162.4171875,
+              "equity": 0.541390625,
+              "win_prob": 0.5396937500000001,
+              "tie_prob": 0.00339375
+            },
+            {
+              "ev": 70.3490625,
+              "equity": 0.23449687500000002,
+              "win_prob": 0.2328,
+              "tie_prob": 0.00339375
+            }
+          ]
+        },
+        {
+          "seed": 177,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 17832,
+              "nlosehi": 62168,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.2229,
+              "stderr": 0.0022413690013025523,
+              "ci95": 0.004393083242553003
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 42838,
+              "nlosehi": 36880,
+              "ntiehi": 282,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.5372375,
+              "stderr": 0.0028863099576925204,
+              "ci95": 0.0056571675170773396
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 19048,
+              "nlosehi": 60670,
+              "ntiehi": 282,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.23986249999999998,
+              "stderr": 0.0026472705135431474,
+              "ci95": 0.005188650206544569
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 67.74562499999999,
+              "equity": 0.22581874999999996,
+              "win_prob": 0.22581874999999998,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 161.578125,
+              "equity": 0.53859375,
+              "win_prob": 0.5368999999999999,
+              "tie_prob": 0.0033875
+            },
+            {
+              "ev": 70.67625,
+              "equity": 0.23558749999999998,
+              "win_prob": 0.23389374999999998,
+              "tie_prob": 0.0033875
+            }
+          ]
+        },
+        {
+          "seed": 7351,
+          "requested_iterations": 40000,
+          "range_info": [
+            3,
+            0,
+            1
+          ],
+          "range_eval": [
+            {
+              "nscoop": 0,
+              "nwinhi": 17984,
+              "nlosehi": 62016,
+              "ntiehi": 0,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.2248,
+              "stderr": 0.002259390515161113,
+              "ci95": 0.004428405409715781
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 42878,
+              "nlosehi": 36864,
+              "ntiehi": 258,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.5375875,
+              "stderr": 0.0028909345455881566,
+              "ci95": 0.005666231709352787
+            },
+            {
+              "nscoop": 0,
+              "nwinhi": 18880,
+              "nlosehi": 60862,
+              "ntiehi": 258,
+              "nwinlo": 80000,
+              "nloselo": 0,
+              "ntielo": 0,
+              "ev": 0.2376125,
+              "stderr": 0.002639982158438765,
+              "ci95": 0.00517436503053998
+            }
+          ],
+          "multiway_matchups": 4,
+          "multiway_weighted_samples": 320000.0,
+          "multiway_players": [
+            {
+              "ev": 67.775625,
+              "equity": 0.22591875000000003,
+              "win_prob": 0.22591875,
+              "tie_prob": 0.0
+            },
+            {
+              "ev": 161.5209375,
+              "equity": 0.538403125,
+              "win_prob": 0.53669375,
+              "tie_prob": 0.00341875
+            },
+            {
+              "ev": 70.7034375,
+              "equity": 0.23567812500000002,
+              "win_prob": 0.23396875,
+              "tie_prob": 0.00341875
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

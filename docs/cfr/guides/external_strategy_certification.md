@@ -24,12 +24,19 @@ if (pe_exploitability_vector(&imported.game, &config, &result) !=
 ```
 
 The compatibility initializer `pe_monker_strategy_vector_game_init` retains
-the historical uniform behavior for all-zero archive rows. The strict
-initializer is intended for certification: a queried all-zero row makes the
-strategy callback fail, so an exact measurement cannot silently certify that
-fallback. The caller must also ensure the supplied vector game's tree, board,
-ranges, action sizing, payoff units, and rake match the imported strategy;
-the `.tree` archive alone does not carry the board or showdown semantics.
+the historical uniform behavior for absent rows (all steps zero, stored bytes
+all 156; all-zero stored bytes 0/0 are a specified 50/50 row for two actions).
+The strict initializer is intended for certification: a queried absent row,
+invalid byte or malformed step sum makes the strategy callback fail, so an
+exact measurement cannot silently certify the fallback. Stored rows decode as
+signed half-point bytes in reverse child order (decoder version 2; check
+`pe_monker_strategy_decoder_version()`). Strict lanes require `.mkr` metadata
+version 20109 and tree signatures 33487/33488; stale or unknown versions,
+missing provenance `decoder_version: 2`, and artifacts derived with the old
+unsigned/256 decoder must be rejected and recomputed. The caller must also
+ensure the supplied vector game's tree, board, ranges, action sizing, payoff
+units, and rake match the imported strategy; the `.tree` archive alone does
+not carry the board or showdown semantics.
 
 For portable small-game and public OpenSpiel exports, use the versioned neutral
 bundle in [`research/strategy_interop/`](../../research/strategy_interop/README.md).

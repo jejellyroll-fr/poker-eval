@@ -5,6 +5,7 @@ set(GAMES_SOURCES
     rules_std.c
     rules_joker.c
     rules_short.c
+    shortdeck_profiles.c
     rules_astud.c
     rules_manila.c
     rules_drawmaha.c
@@ -12,6 +13,7 @@ set(GAMES_SOURCES
     rules_pineapple.c
     rules_badugi.c
     badugi_eval.c
+    split_draw.c
     triple_draw.c
     deck_manila.c
     wildcard_policy.c

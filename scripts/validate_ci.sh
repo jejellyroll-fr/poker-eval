@@ -55,11 +55,9 @@ fi
 # Run Performance Tests (Quick)
 print_status "Running performance benchmarks..."
 
-if [ -f ../test_7to5_performance.c ]; then
+if [ -x ./tests/test_7to5_performance ]; then
     print_status "Testing 7→5 performance..."
-    # Use system default compiler to avoid LTO issues
-    cc -O3 -DNDEBUG -I.. ../test_7to5_performance.c lib/libpoker-eval.a -o test_7to5_perf
-    timeout 30s ./test_7to5_perf > 7to5_results.txt || print_warning "7→5 test timeout (expected)"
+    timeout 30s ./tests/test_7to5_performance > 7to5_results.txt || print_warning "7→5 test timeout (expected)"
 
     # Extract key performance metrics
     if grep -q "Performance improvement" 7to5_results.txt; then
@@ -68,11 +66,9 @@ if [ -f ../test_7to5_performance.c ]; then
     fi
 fi
 
-if [ -f ../test_hilo_optimization.c ]; then
+if [ -x ./tests/test_hilo_optimization ]; then
     print_status "Testing Hi/Lo optimization..."
-    # Use system default compiler to avoid LTO issues
-    cc -O3 -DNDEBUG -I.. ../test_hilo_optimization.c lib/libpoker-eval.a -o test_hilo_opt
-    timeout 30s ./test_hilo_opt > hilo_results.txt || print_warning "Hi/Lo test timeout (expected)"
+    timeout 30s ./tests/test_hilo_optimization > hilo_results.txt || print_warning "Hi/Lo test timeout (expected)"
 
     # Extract average improvement
     if grep -q "Performance improvement" hilo_results.txt; then

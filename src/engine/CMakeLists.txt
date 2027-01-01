@@ -3,6 +3,9 @@
 set(ENGINE_SOURCES
     game_engine.c
     engine_api.c
+    stud_streets.c
+    stud_betting.c
+    draw_streets.c
     # mixed_game.c lives under games/ but belongs to the engine layer: it is the
     # only games source calling into the engine, while engine_api.c calls its
     # mixed_game_* API. Compiling it here breaks the poker_games <-> poker_engine
@@ -15,6 +18,8 @@ set(ENGINE_SOURCES
     solvers/cfr/draw_chance.c
     solvers/cfr/draw_game_adapter.c
     solvers/cfr/icm_utility.c
+    solvers/cfr/tournament_utility.c
+    solvers/cfr/future_utility.c
     solvers/cfr/cfr_core.c
     solvers/cfr/cfr_parallel.c
     solvers/cfr/cfr_work_adapter.c
@@ -32,6 +37,7 @@ set(ENGINE_SOURCES
     solvers/cfr/cfr_resolve.c
     solvers/cfr/mpf_export.c
     solvers/cfr/mpf_compact_storage.c
+    solvers/cfr/pe_sol_strategy_external_game.c
     solvers/cfr/mpf_tree.c
     solvers/cfr/mpf_stack_index.c
     solvers/cfr/jsmn.c

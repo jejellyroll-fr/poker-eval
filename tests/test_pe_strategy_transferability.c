@@ -102,6 +102,89 @@ static void test_rfi_transfer_to_one_and_two_limpers(void)
     }
 }
 
+static void test_rfi_baseline_at_zero_limpers(void)
+{
+    pe_strategy_context_v1_t context;
+    const char *actions[] = {"fold", "raise_to:2bb"};
+    const double source_policy[] = {0.8, 0.2};
+    const double target_policy[] = {0.6, 0.4};
+    const int16_t mapping[] = {0, 1};
+    const double ev[] = {0.0, 0.5};
+    const double ev_standard_error[] = {0.01, 0.02};
+    pe_strategy_transfer_input_v1_t input;
+    pe_strategy_transfer_result_v1_t result;
+
+    make_context(&context, 2u, 50u);
+    memset(&input, 0, sizeof(input));
+    input.version = PE_STRATEGY_TRANSFER_VERSION_1;
+    input.source_limper_count = 0u;
+    input.target_limper_count = 0u;
+    input.source_context = &context;
+    input.target_context = &context;
+    input.source_action_descriptors = actions;
+    input.source_action_count = 2u;
+    input.target_action_descriptors = actions;
+    input.target_action_count = 2u;
+    input.source_policy = source_policy;
+    input.target_native_policy = target_policy;
+    input.source_to_target_action = mapping;
+    input.target_conditional_action_ev = ev;
+    input.target_action_ev_standard_error = ev_standard_error;
+    input.uncertainty_multiplier = 1.96;
+
+    assert(pe_strategy_transfer_assess_v1(&input, &result) ==
+           PE_STRATEGY_TRANSFER_OK);
+    assert(result.source_limper_count == 0u && result.target_limper_count == 0u);
+    assert(fabs(result.source_raise_frequency - 0.2) < 1e-12);
+    assert(fabs(result.transferred_raise_frequency - 0.2) < 1e-12);
+    assert(fabs(result.target_native_raise_frequency - 0.4) < 1e-12);
+    assert(fabs(result.transferred_target_value - 0.1) < 1e-12);
+    assert(fabs(result.target_native_value - 0.2) < 1e-12);
+    assert(fabs(result.target_native_minus_transferred_value - 0.1) < 1e-12);
+    assert(result.ev_available && result.uncertainty_available);
+}
+
+static void test_validated_many_to_one_raise_mapping(void)
+{
+    pe_strategy_context_v1_t source_context, target_context;
+    const char *source_actions[] = {
+        "fold", "raise_to:2bb", "raise_to:4bb"};
+    const char *target_actions[] = {"fold", "raise_to:3bb"};
+    const double source_policy[] = {0.5, 0.2, 0.3};
+    const double target_policy[] = {0.4, 0.6};
+    const int16_t mapping[] = {0, 1, 1};
+    const double ev[] = {0.0, 0.5};
+    char mapping_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    pe_strategy_transfer_input_v1_t input;
+    pe_strategy_transfer_result_v1_t result;
+
+    make_context(&source_context, 3u, 70u);
+    make_context(&target_context, 2u, 90u);
+    target_context.acting_seat = source_context.acting_seat;
+    set_hash(mapping_hash, 101u);
+    memset(&input, 0, sizeof(input));
+    input.version = PE_STRATEGY_TRANSFER_VERSION_1;
+    input.source_context = &source_context;
+    input.target_context = &target_context;
+    input.source_action_descriptors = source_actions;
+    input.source_action_count = 3u;
+    input.target_action_descriptors = target_actions;
+    input.target_action_count = 2u;
+    input.source_policy = source_policy;
+    input.target_native_policy = target_policy;
+    input.source_to_target_action = mapping;
+    input.validated_mapping_hash = mapping_hash;
+    input.target_conditional_action_ev = ev;
+    input.uncertainty_multiplier = 1.96;
+
+    assert(pe_strategy_transfer_assess_v1(&input, &result) ==
+           PE_STRATEGY_TRANSFER_OK);
+    assert(fabs(result.source_raise_frequency - 0.5) < 1e-12);
+    assert(fabs(result.transferred_raise_frequency - 0.5) < 1e-12);
+    assert(fabs(result.transferred_continue_frequency - 0.5) < 1e-12);
+    assert(fabs(result.transferred_target_value - 0.25) < 1e-12);
+}
+
 static void test_rejects_unproven_or_illegal_transfer(void)
 {
     pe_strategy_context_v1_t source_context, target_context;
@@ -146,7 +229,9 @@ static void test_rejects_unproven_or_illegal_transfer(void)
 
 int main(void)
 {
+    test_rfi_baseline_at_zero_limpers();
     test_rfi_transfer_to_one_and_two_limpers();
+    test_validated_many_to_one_raise_mapping();
     test_rejects_unproven_or_illegal_transfer();
     puts("test_pe_strategy_transferability: OK");
     return 0;

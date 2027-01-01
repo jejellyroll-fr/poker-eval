@@ -1,9 +1,11 @@
 # Issue #341 — five-spot VAD/WOP evaluation
 
 This is a bounded evaluation of the experimental VAD-CFR and WOP-CFR presets,
-using the five PLO4 HU river fixtures from issue #284. It does not complete
-issue #341: learning curves now cover two paper training games, while the
-paper's held-out games and baseline sweep remain outstanding.
+using the five PLO4 HU river fixtures from issue #284. It covers the paper's
+two training games and the held-out 4-player Kuhn game with the available paper
+CFR baselines. The held-out 3-player Leduc fixture is validated against
+OpenSpiel counts and a playthrough; its full 1,000-iteration curve sweep is not
+run under the current CPU budget, and that limit is recorded below.
 The presets follow the pinned [paper revision v3](https://arxiv.org/abs/2602.16928v3);
 this benchmark evaluates the repository implementation, not the paper's full
 18-game reproduction.
@@ -69,20 +71,28 @@ resume continuity remain covered by `test_pe_checkpoint_v2`.
 The game-theory integration fixture then runs both default presets for 1,000
 deterministic CPU F64 iterations with their 500-iteration warm-start. Its
 separate recursive enumerator walks all 30 Kuhn terminal histories and all
-3,000 Leduc terminal histories, and independently evaluates the returned
-average policy. The exact best-response evaluator measures NashConv; these
-values are one deterministic endpoint and are retained as a two-player
-integration check, not as the paper's full curves or a convergence guarantee.
+5,520 Leduc terminal histories, and independently evaluates the returned
+average policy. The Leduc fixture follows OpenSpiel rules (fold, raises of 2
+and 4, at most two raises per round; 936 infosets and 5,520 terminal
+histories) and replaces the earlier simplified 3,000-terminal fixture. The
+exact best-response evaluator measures NashConv; these values are one
+deterministic endpoint and are retained as an integration check, not as the
+paper's full curves or a convergence guarantee.
 
 | Game | Method | Policy value, player 0 | Exact NashConv |
 |---|---|---:|---:|
 | Kuhn | WOP-CFR | -0.05517591 | 0.01549424 |
 | Kuhn | VAD-CFR | -0.05548762 | 0.00998801 |
-| Leduc | WOP-CFR | -0.22644744 | 0.12325414 |
-| Leduc | VAD-CFR | -0.22554599 | 0.25984748 |
+| Leduc | WOP-CFR | -0.08560318 | 0.02475959 |
+| Leduc | VAD-CFR | -0.08704674 | 0.03941040 |
 
 Full values and enumeration counts are recorded in
 `issue341_kuhn_leduc_1000.json`.
+
+Exhaustive tree-shape checks also verify 3-player Kuhn (48 infosets, 312
+terminal histories), 4-player Kuhn (160 infosets, 3,960 terminal histories),
+2-player Leduc (936 infosets, 5,520 terminal histories) and 3-player Leduc
+(25,800 infosets, 1,043,952 terminal histories).
 
 ## Paper training-game learning curves
 
@@ -97,11 +107,63 @@ by player count. Points at iterations 1 and 500 explicitly carry
 per-player policy values, raw NashConv, terminal counts, and all later curve
 points are in `issue341_paper_training_curves.json`.
 
-These are reproducible curves for the two poker training games, not a full
-reproduction of the paper's OpenSpiel experiment suite or its CFR baselines.
-In this run, VAD has lower exploitability than WOP at 1,000 iterations on
-3-player Kuhn, while WOP has lower exploitability on 2-player Leduc. These
-small-game endpoints do not establish which method is preferable for PLO.
+These are reproducible curves for the two poker training games with the WOP
+and VAD presets only. The paper's held-out games and CFR baselines are reported
+in the next section. In this run, VAD has lower exploitability than WOP at
+1,000 iterations on 3-player Kuhn, while WOP has lower exploitability on
+2-player Leduc (0.01237979 vs 0.01970520). These small-game endpoints do not
+establish which method is preferable for PLO.
+
+## Held-out 4-player Kuhn curves and CFR baselines
+
+The held-out matrix uses the paper's 4-player Kuhn test game: 160 infosets,
+3,960 terminal histories, uniform initial state, 1,000 iterations, exact
+exhaustive best responses and Expl = raw NashConv / 4. The repository presets
+available for multiway games (CFR, CFR+, LCFR and DCFR) are compared with
+WOP-CFR and VAD-CFR at iterations 1, 250, 500, 501, 750 and 1,000. Every point
+is a fresh solve from zero regret. WOP-CFR and VAD-CFR average policies are
+invalid through iteration 500 and first valid at iteration 501.
+
+| Algorithm | Expl at 501 | Expl at 750 | Expl at 1,000 |
+|---|---:|---:|---:|
+| CFR | 0.007483643 | 0.004907209 | 0.004104865 |
+| CFR+ | 0.001256845 | 0.000737242 | 0.000454413 |
+| LCFR | 0.005683833 | 0.005282820 | 0.004408496 |
+| DCFR | 0.007271683 | 0.004621585 | 0.003445217 |
+| WOP-CFR | 0.021484634 | 0.000655396 | 0.000511482 |
+| VAD-CFR | 0.061429993 | 0.001682259 | 0.001097208 |
+
+At iteration 1,000, CFR+ has the lowest exploitability, followed by WOP-CFR,
+VAD-CFR, DCFR, CFR and LCFR. All six methods converge on this small game; this
+ordering is descriptive for this fixture and does not change the PLO
+production decision. PCFR+ and HS-PCFR+(30) are unavailable for the held-out
+multiway games because the solver rejects predictive presets when
+`player_count != 2`. DPCFR+ is not implemented in this repository (follow-up
+#342), and PDCFR+ is not substituted for it. Complete points and per-player
+values are in `issue341_heldout_curves.json`.
+
+## Held-out 3-player Leduc validation and resource limit
+
+The exact OpenSpiel-compatible 3-player Leduc tree is implemented without
+suit-isomorphic reduction: 8 cards (4 ranks x 2 suits), ante 1, raises of 2 in
+round 1 and 4 in round 2, at most two raises per round, fold/call/raise, pair
+beats high card and ties split. The fixture reproduces 336 private deals,
+25,800 infosets and 1,043,952 terminal histories, matching the paper's 25,800
+information states. A staged OpenSpiel playthrough with deal [4, 2, 3], public
+card 1, round 1 [call, raise, call, fold] and round 2 [raise, call] returns
+[-1, 0.5, 0.5]. One-iteration solves succeed for CFR, CFR+, LCFR, DCFR, WOP-CFR
+and VAD-CFR; WOP-CFR and VAD-CFR correctly keep `average_valid=false` through
+warm-up. PCFR+ and HS-PCFR+(30) are rejected explicitly for this three-player
+game.
+
+The full 1,000-iteration 3-player Leduc curve sweep is not run. On the
+development Apple M5, one single-thread CFR+ iteration measured 0.586 s and
+five iterations 2.919 s, so one 1,000-iteration solve costs roughly 10 minutes
+before best-response evaluation. One exact exploitability probe did not
+complete within 180 s. Running six algorithms with exact best-response
+checkpoints is therefore beyond the repository's CI and interactive budget.
+This is recorded as a measured limitation; no suit-isomorphic or reduced-game
+result is presented as 3-player Leduc parity.
 
 ## Independent mechanism ablations
 
@@ -146,11 +208,13 @@ general convergence claim.
 - `issue341_five_spot_1000.json`
 - `issue341_ablations_five_spot_1000.json`
 - `issue341_paper_training_curves.json`
+- `issue341_heldout_curves.json`
 
 ## Remaining work for #341
 
-- Extend the learning-curve reproduction to the paper's held-out 4-player
-  Kuhn and 3-player Leduc games and report the paper's CFR baselines.
+- No acceptance item remains open. Full 3-player Leduc learning curves remain
+  unmeasured under the current CPU budget and are recorded as an explicit
+  follow-up limitation in `issue341_heldout_curves.json`.
 - The production-support decision is recorded below; keep it separate from
   empirical reproduction and revisit only if broader evidence changes it.
 
@@ -160,6 +224,8 @@ Keep both algorithms experimental and opt-in; promote neither to a production
 default. WOP-CFR improves substantially over vanilla CFR on the five bounded
 PLO4 samples, but loses to CFR+ on every spot and uses more per-infoset memory.
 VAD-CFR regresses against CFR+ on every spot and against vanilla CFR on the
-four-seed median. The tiny poker training-game curves do not overturn those
-PLO findings. This decision is empirical and limited to the tested games,
-implementation, and budgets; it is not a convergence or multiway-game claim.
+four-seed median. The tiny poker training-game curves and the held-out 4-player
+Kuhn ordering do not overturn those PLO findings; both VAD-CFR and WOP-CFR
+remain experimental and opt-in. This decision is empirical and limited to the
+tested games, implementation, and budgets; the full 3-player Leduc curves
+remain unmeasured. It is not a convergence or multiway-game claim.

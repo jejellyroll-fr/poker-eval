@@ -81,6 +81,7 @@ pe_solver_config_t pe_solver_config_default(void)
 
     cfg.execution.device_id   = -1;
     cfg.execution.cpu_threads = 1;
+    cfg.execution.simd_kernel = PE_SIMD_KERNEL_AUTO;
 
     /* The reference path promises reproducibility, so ask for it by default;
        a backend that cannot honour it is then refused rather than silently

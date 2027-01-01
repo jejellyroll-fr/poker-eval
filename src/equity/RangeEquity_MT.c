@@ -227,6 +227,7 @@ int CalculateEquityForRanges_MT(
     enum_result_t* aggregated_results,
     int num_threads
 ) {
+    if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     RANGE_MT_DEBUG("RangeMT: CalculateEquityForRanges_MT(game=%d, players=%d, montecarlo=%d, iter=%d, board_to_deal=%d, threads=%d)\n",
                    game, num_players, use_montecarlo, iterations_if_montecarlo, nboard_cards_to_deal, num_threads);
     // Validate inputs
@@ -373,6 +374,8 @@ int CalculateEquityForRanges_MT(
                 StdDeck_CardMask_OR(effective_dead_cards_mt, effective_dead_cards_mt, item->hands[p_idx]);
             }
             StdDeck_CardMask_OR(effective_dead_cards_mt, effective_dead_cards_mt, board); // Restore adding board to dead cards
+            if (game == game_sdholdem || game == game_sdholdem_straight_first)
+                effective_dead_cards_mt = dead_cards_initial;
 
             int num_cards_on_board_mt = StdDeck_numCards(board);
             if (use_montecarlo) {

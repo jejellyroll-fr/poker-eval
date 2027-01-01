@@ -1,5 +1,8 @@
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
 #include <poker_eval/engine/solvers/cfr/mpf_compact_storage.h>
+#include <poker_eval/engine/solvers/cfr/pe_sol_strategy_external_game.h>
+#include <poker_eval/solver/pe_external_best_response.h>
+#include <poker_eval/solver/pe_external_traversal.h>
 
 #include <errno.h>
 #include <math.h>
@@ -41,6 +44,289 @@
             return 1;                                                     \
         }                                                                 \
     } while (0)
+
+#define SOURCE_KEY_ROOT UINT64_C(0x1234)
+#define SOURCE_KEY_CHILD UINT64_C(0x4567)
+
+typedef struct source_game_state_t source_game_state_t;
+struct source_game_state_t
+{
+    int terminal;
+    int actor;
+    uint64_t key;
+    uint16_t action_count;
+    const char *action_names[3];
+    const source_game_state_t *children[3];
+};
+
+typedef struct
+{
+    int reject_context;
+} source_context_validation_t;
+
+typedef struct
+{
+    size_t root_rows;
+    size_t child_rows;
+    double root_probabilities[2];
+    double child_reaches[2];
+    double child_probabilities[3];
+    int invalid;
+} source_reach_capture_t;
+
+static int source_is_terminal(const void *state, void *user)
+{
+    (void)user;
+    return ((const source_game_state_t *)state)->terminal;
+}
+
+static int source_acting_player(const void *state, void *user)
+{
+    (void)user;
+    return ((const source_game_state_t *)state)->actor;
+}
+
+static uint16_t source_action_count(const void *state, void *user)
+{
+    (void)user;
+    return ((const source_game_state_t *)state)->action_count;
+}
+
+static uint64_t source_infoset_key(const void *state, void *user)
+{
+    (void)user;
+    return ((const source_game_state_t *)state)->key;
+}
+
+static const void *source_apply_action(const void *state, uint16_t action,
+                                       void *user)
+{
+    const source_game_state_t *node = (const source_game_state_t *)state;
+    (void)user;
+    return action < node->action_count ? node->children[action] : NULL;
+}
+
+static double source_terminal_value(const void *state, int player, void *user)
+{
+    (void)state;
+    (void)player;
+    (void)user;
+    return 0.0;
+}
+
+static int validate_source_context(const void *state, uint64_t key,
+                                   uint16_t action_count, void *user)
+{
+    const source_game_state_t *node = (const source_game_state_t *)state;
+    const source_context_validation_t *validation =
+        (const source_context_validation_t *)user;
+    static const char *const root_actions[] = {"fold", "call"};
+    static const char *const child_actions[] = {"check", "bet", "raise"};
+    const char *const *expected;
+    uint16_t expected_count;
+
+    if (!node || !validation || validation->reject_context ||
+        node->key != key || node->terminal)
+        return -1;
+    if (key == SOURCE_KEY_ROOT)
+    {
+        expected = root_actions;
+        expected_count = 2u;
+    }
+    else if (key == SOURCE_KEY_CHILD)
+    {
+        expected = child_actions;
+        expected_count = 3u;
+    }
+    else
+        return -1;
+    if (action_count != expected_count || node->action_count != expected_count)
+        return -1;
+    for (uint16_t action = 0u; action < expected_count; ++action)
+        if (!node->action_names[action] ||
+            strcmp(node->action_names[action], expected[action]) != 0)
+            return -1;
+    return 0;
+}
+
+static int capture_source_reach(const void *state, uint64_t key,
+                                uint8_t actor, uint16_t action_count,
+                                const double *probabilities, double reach,
+                                void *user)
+{
+    source_reach_capture_t *capture = (source_reach_capture_t *)user;
+    (void)state;
+    if (!capture || !probabilities || !isfinite(reach))
+        return -1;
+    if (key == SOURCE_KEY_ROOT)
+    {
+        if (actor != 0u || action_count != 2u || capture->root_rows != 0u)
+            capture->invalid = 1;
+        capture->root_probabilities[0] = probabilities[0];
+        capture->root_probabilities[1] = probabilities[1];
+        ++capture->root_rows;
+    }
+    else if (key == SOURCE_KEY_CHILD)
+    {
+        if (actor != 1u || action_count != 3u || capture->child_rows >= 2u)
+        {
+            capture->invalid = 1;
+            return -1;
+        }
+        capture->child_reaches[capture->child_rows] = reach;
+        for (uint16_t action = 0u; action < action_count; ++action)
+            capture->child_probabilities[action] = probabilities[action];
+        ++capture->child_rows;
+    }
+    else
+        capture->invalid = 1;
+    return capture->invalid ? -1 : 0;
+}
+
+static void init_source_game(pe_external_game_t *game,
+                             source_game_state_t *root,
+                             source_game_state_t children[2],
+                             source_game_state_t terminals[6])
+{
+    memset(game, 0, sizeof(*game));
+    memset(root, 0, sizeof(*root));
+    memset(children, 0, 2u * sizeof(*children));
+    memset(terminals, 0, 6u * sizeof(*terminals));
+    root->actor = 0;
+    root->key = SOURCE_KEY_ROOT;
+    root->action_count = 2u;
+    root->action_names[0] = "fold";
+    root->action_names[1] = "call";
+    for (size_t branch = 0u; branch < 2u; ++branch)
+    {
+        children[branch].actor = 1;
+        children[branch].key = SOURCE_KEY_CHILD;
+        children[branch].action_count = 3u;
+        children[branch].action_names[0] = "check";
+        children[branch].action_names[1] = "bet";
+        children[branch].action_names[2] = "raise";
+        root->children[branch] = &children[branch];
+        for (size_t action = 0u; action < 3u; ++action)
+        {
+            source_game_state_t *terminal = &terminals[branch * 3u + action];
+            terminal->terminal = 1;
+            terminal->actor = -1;
+            children[branch].children[action] = terminal;
+        }
+    }
+    game->root = root;
+    game->player_count = 2u;
+    game->is_terminal = source_is_terminal;
+    game->acting_player = source_acting_player;
+    game->action_count = source_action_count;
+    game->infoset_key = source_infoset_key;
+    game->apply_action = source_apply_action;
+    game->terminal_value = source_terminal_value;
+}
+
+static int make_tmp_path(char *buffer, size_t len, const char *suffix);
+
+static int test_native_solution_exact_reach_adapter(void)
+{
+    char solution_path[512];
+    char missing_path[512];
+    cfr_storage_t *storage = cfr_storage_create();
+    cfr_storage_t *missing_storage = cfr_storage_create();
+    pe_sol_mmap_t *view = NULL;
+    pe_sol_mmap_t *missing_view = NULL;
+    pe_sol_strategy_external_game_t adapter = {0};
+    pe_sol_strategy_external_game_t missing_adapter = {0};
+    pe_external_game_t game;
+    source_game_state_t root;
+    source_game_state_t children[2];
+    source_game_state_t terminals[6];
+    source_context_validation_t validation = {0};
+    source_reach_capture_t capture = {0};
+    pe_external_reach_result_t result = {0};
+    pe_external_br_config_t config = pe_external_br_config_default();
+    const double root_average[] = {1.0, 3.0};
+    const double child_average[] = {1.0, 2.0, 7.0};
+    const double root_only[] = {1.0, 3.0};
+
+    ASSERT_TRUE(storage && missing_storage, "native adapter storage allocation");
+    ASSERT_TRUE(make_tmp_path(solution_path, sizeof(solution_path), ".pe_sol") == 0,
+                "native adapter solution path");
+    ASSERT_TRUE(make_tmp_path(missing_path, sizeof(missing_path), ".pe_sol") == 0,
+                "missing-row solution path");
+    cfr_storage_update_avg(storage, SOURCE_KEY_ROOT, 2, root_average, 1.0);
+    cfr_storage_update_avg(storage, SOURCE_KEY_CHILD, 3, child_average, 1.0);
+    cfr_storage_update_avg(missing_storage, SOURCE_KEY_ROOT, 2, root_only, 1.0);
+    ASSERT_TRUE(pe_cfr_save_storage(storage, solution_path) == 0,
+                "write native adapter solution");
+    ASSERT_TRUE(pe_cfr_save_storage(missing_storage, missing_path) == 0,
+                "write native adapter missing-row solution");
+    ASSERT_TRUE(pe_sol_open_mmap(solution_path, &view) == 0,
+                "open native adapter solution");
+    ASSERT_TRUE(pe_sol_open_mmap(missing_path, &missing_view) == 0,
+                "open missing-row solution");
+    init_source_game(&game, &root, children, terminals);
+
+    ASSERT_TRUE(pe_sol_strategy_external_game_init_strict(
+                    &adapter, &game, view, 1u, validate_source_context,
+                    &validation) == PE_SOL_STRATEGY_ERR_BUDGET,
+                "native adapter must enforce its explicit index budget");
+    ASSERT_TRUE(pe_sol_strategy_external_game_init_strict(
+                    &adapter, &game, view, 1024u, validate_source_context,
+                    &validation) == PE_SOL_STRATEGY_OK,
+                "strict native solution adapter init");
+    ASSERT_TRUE(pe_external_realization_reach_exact(
+                    &adapter.game, &config, capture_source_reach, &capture,
+                    &result) == PE_BR_OK,
+                "native policy exact reach");
+    ASSERT_TRUE(!capture.invalid && capture.root_rows == 1u &&
+                    capture.child_rows == 2u,
+                "native exact reach emits each decision history");
+    ASSERT_NEAR(capture.root_probabilities[0], 0.25, 1e-4,
+                "native quantized root policy [0]");
+    ASSERT_NEAR(capture.root_probabilities[1], 0.75, 1e-4,
+                "native quantized root policy [1]");
+    ASSERT_NEAR(capture.child_reaches[0] + capture.child_reaches[1], 1.0,
+                1e-12, "native child reaches sum to one");
+    ASSERT_NEAR(capture.child_probabilities[0], 0.1, 1e-4,
+                "native quantized child policy [0]");
+    ASSERT_NEAR(capture.child_probabilities[1], 0.2, 1e-4,
+                "native quantized child policy [1]");
+    ASSERT_NEAR(capture.child_probabilities[2], 0.7, 1e-4,
+                "native quantized child policy [2]");
+    pe_sol_strategy_external_game_close(&adapter);
+
+    validation.reject_context = 1;
+    ASSERT_TRUE(pe_sol_strategy_external_game_init_strict(
+                    &adapter, &game, view, 1024u, validate_source_context,
+                    &validation) == PE_SOL_STRATEGY_OK,
+                "native adapter permits caller-owned context validation");
+    memset(&capture, 0, sizeof(capture));
+    ASSERT_TRUE(pe_external_realization_reach_exact(
+                    &adapter.game, &config, capture_source_reach, &capture,
+                    &result) != PE_BR_OK,
+                "native adapter rejects an incompatible source context");
+    pe_sol_strategy_external_game_close(&adapter);
+
+    memset(&validation, 0, sizeof(validation));
+    ASSERT_TRUE(pe_sol_strategy_external_game_init_strict(
+                    &missing_adapter, &game, missing_view, 1024u,
+                    validate_source_context, &validation) ==
+                    PE_SOL_STRATEGY_OK,
+                "missing-row adapter init");
+    memset(&capture, 0, sizeof(capture));
+    ASSERT_TRUE(pe_external_realization_reach_exact(
+                    &missing_adapter.game, &config, capture_source_reach,
+                    &capture, &result) != PE_BR_OK,
+                "missing native policy rows cannot fall back to uniform");
+    pe_sol_strategy_external_game_close(&missing_adapter);
+    pe_sol_close_mmap(view);
+    pe_sol_close_mmap(missing_view);
+    cfr_storage_destroy(storage);
+    cfr_storage_destroy(missing_storage);
+    remove(solution_path);
+    remove(missing_path);
+    return 0;
+}
 
 /* ---- Pure format tests (no library involved) ---- */
 
@@ -274,6 +560,7 @@ int main(void)
     if (test_header_rejections() != 0) return 1;
     if (test_dequantize_row() != 0) return 1;
     if (test_library_cross_check() != 0) return 1;
+    if (test_native_solution_exact_reach_adapter() != 0) return 1;
     puts("pe_sol format tests passed");
     return 0;
 }

@@ -192,6 +192,154 @@ static size_t calibrate_terminal_min_batch(const pe_compute_ops_t *gpu_ops,
  * Returns the capability bits that were actually verified; zero means the
  * backend is unusable.
  */
+/* Issue 631: the Metal fused-update kernel covers CFR+ and DCFR, so its
+ * runtime parity gate must prove those modes too before the backend is
+ * advertised as validated. Other GPU adapters keep their existing gate. */
+static int validate_metal_cfr_modes(const pe_compute_ops_t *gpu_ops)
+{
+    const pe_compute_ops_t *cpu_ops = pe_compute_cpu_ref_ops();
+    const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
+    pe_regret_mode_t regrets_modes[2] = {PE_REGRET_PLUS, PE_REGRET_DCFR};
+    pe_averaging_mode_t average_modes[2] = {
+        PE_AVG_DELAYED_LINEAR, PE_AVG_POWER
+    };
+    size_t mode;
+
+    if (gpu_ops == NULL || cpu_ops == NULL || storage_ops == NULL)
+        return 0;
+    for (mode = 0u; mode < 2u; ++mode)
+    {
+        pe_compute_config_t config;
+        void *cpu = NULL;
+        void *gpu = NULL;
+        void *cpu_storage = NULL;
+        void *gpu_storage = NULL;
+        pe_infoset_id_t cpu_id;
+        pe_infoset_id_t gpu_id;
+        int iteration;
+        int matched = 1;
+
+        memset(&config, 0, sizeof(config));
+        config.cpu_threads = 1;
+        config.deterministic = 1;
+        config.sample_batch_size = 1u;
+        config.terminal_batch_size = 8u;
+        config.update_batch_size = 8u;
+        config.regret_mode = regrets_modes[mode];
+        config.policy_mode = PE_POLICY_REGRET_MATCHING;
+        config.averaging_mode = average_modes[mode];
+        config.dcfr_alpha = 1.5;
+        config.dcfr_beta = 0.0;
+        config.dcfr_gamma = 2.0;
+        config.dcfr_schedule = PE_DCFR_SCHEDULE_FIXED;
+        config.averaging_delay = 1;
+        if (storage_ops->create(&cpu_storage, 2u) != 0 ||
+            storage_ops->create(&gpu_storage, 2u) != 0)
+            goto mode_cleanup;
+        cpu_id = storage_ops->resolve(cpu_storage, UINT64_C(0xC63F1), 2u, 1u,
+                                      PE_STREET_UNKNOWN);
+        gpu_id = storage_ops->resolve(gpu_storage, UINT64_C(0xC63F1), 2u, 1u,
+                                      PE_STREET_UNKNOWN);
+        if (cpu_id == PE_INFOSET_ID_INVALID ||
+            gpu_id == PE_INFOSET_ID_INVALID)
+            goto mode_cleanup;
+        {
+            double *c_reg = storage_ops->values(
+                cpu_storage, cpu_id, PE_VALUES_REGRET, NULL);
+            double *c_avg = storage_ops->values(
+                cpu_storage, cpu_id, PE_VALUES_AVERAGE, NULL);
+            double *g_reg = storage_ops->values(
+                gpu_storage, gpu_id, PE_VALUES_REGRET, NULL);
+            double *g_avg = storage_ops->values(
+                gpu_storage, gpu_id, PE_VALUES_AVERAGE, NULL);
+            if (c_reg == NULL || c_avg == NULL || g_reg == NULL ||
+                g_avg == NULL)
+                goto mode_cleanup;
+            c_reg[0] = 3.25;
+            c_reg[1] = -1.5;
+            c_avg[0] = 0.5;
+            c_avg[1] = 0.25;
+            memcpy(g_reg, c_reg, 2u * sizeof(*g_reg));
+            memcpy(g_avg, c_avg, 2u * sizeof(*g_avg));
+        }
+        config.storage = storage_ops;
+        config.storage_self = gpu_storage;
+        if (gpu_ops->create(&gpu, &config) != 0 || gpu == NULL)
+            goto mode_cleanup;
+        config.storage_self = cpu_storage;
+        if (cpu_ops->create(&cpu, &config) != 0 || cpu == NULL)
+            goto mode_cleanup;
+
+        for (iteration = 1; iteration <= 3 && matched; ++iteration)
+        {
+            pe_update_t cpu_updates[2];
+            pe_update_t gpu_updates[2];
+            pe_update_batch_t batch;
+
+            memset(&batch, 0, sizeof(batch));
+            memset(cpu_updates, 0, sizeof(cpu_updates));
+            cpu_updates[0].infoset = cpu_id;
+            cpu_updates[0].action = 0u;
+            cpu_updates[0].delta = (iteration % 2) == 0 ? 0.75 : 1.25;
+            cpu_updates[0].average_delta = 0.125 * (double)iteration;
+            cpu_updates[1].infoset = cpu_id;
+            cpu_updates[1].action = 1u;
+            cpu_updates[1].delta = -0.75;
+            cpu_updates[1].average_delta = 0.25;
+            batch.items = cpu_updates;
+            batch.count = 2u;
+            batch.capacity = 2u;
+            batch.iteration = (uint64_t)iteration;
+            if (cpu_ops->apply_update_batch(cpu, &batch) != 0)
+            {
+                matched = 0;
+                break;
+            }
+            memcpy(gpu_updates, cpu_updates, sizeof(cpu_updates));
+            gpu_updates[0].infoset = gpu_id;
+            gpu_updates[1].infoset = gpu_id;
+            batch.items = gpu_updates;
+            if (gpu_ops->apply_update_batch(gpu, &batch) != 0)
+            {
+                matched = 0;
+                break;
+            }
+        }
+        if (matched)
+        {
+            const double *c_reg = storage_ops->values_const(
+                cpu_storage, cpu_id, PE_VALUES_REGRET, NULL);
+            const double *g_reg = storage_ops->values_const(
+                gpu_storage, gpu_id, PE_VALUES_REGRET, NULL);
+            const double *c_avg = storage_ops->values_const(
+                cpu_storage, cpu_id, PE_VALUES_AVERAGE, NULL);
+            const double *g_avg = storage_ops->values_const(
+                gpu_storage, gpu_id, PE_VALUES_AVERAGE, NULL);
+            size_t j;
+
+            if (c_reg == NULL || g_reg == NULL || c_avg == NULL ||
+                g_avg == NULL)
+                matched = 0;
+            for (j = 0u; matched && j < 2u; ++j)
+                if (fabs(c_reg[j] - g_reg[j]) > 1.0e-4 ||
+                    fabs(c_avg[j] - g_avg[j]) > 1.0e-4)
+                    matched = 0;
+        }
+mode_cleanup:
+        if (cpu != NULL)
+            cpu_ops->destroy(cpu);
+        if (gpu != NULL)
+            gpu_ops->destroy(gpu);
+        if (cpu_storage != NULL)
+            storage_ops->destroy(cpu_storage);
+        if (gpu_storage != NULL)
+            storage_ops->destroy(gpu_storage);
+        if (!matched)
+            return 0;
+    }
+    return 1;
+}
+
 static uint64_t validate_gpu_backend(const pe_compute_ops_t *gpu_ops)
 {
     const pe_compute_ops_t *cpu_ops = pe_compute_cpu_ref_ops();
@@ -333,6 +481,9 @@ static uint64_t validate_gpu_backend(const pe_compute_ops_t *gpu_ops)
                 fabs(cpu_average[i] - gpu_average[i]) > 1.0e-5)
                 goto cleanup;
     }
+    if (gpu_ops == pe_compute_metal_ops() &&
+        !validate_metal_cfr_modes(gpu_ops))
+        goto cleanup;
     /* strategy_batch and apply_update_batch both matched to get here. */
     verified |= PE_CAP_GPU_REGRET_UPDATE;
 

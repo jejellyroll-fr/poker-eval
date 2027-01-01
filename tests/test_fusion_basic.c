@@ -12,6 +12,7 @@ int main(int argc, char *argv[])
     StdDeck_CardMask pocket, board;
     HandVal result;
     int err;
+    int failures = 0;
 
     printf("Testing basic Fusion poker hand evaluation\n");
     printf("==========================================\n\n");
@@ -38,6 +39,7 @@ int main(int argc, char *argv[])
     else
     {
         printf("✗ Error evaluating preflop hand: %d\n", err);
+        failures++;
     }
 
     printf("\n");
@@ -69,6 +71,7 @@ int main(int argc, char *argv[])
     else
     {
         printf("✗ Error evaluating flop hand: %d\n", err);
+        failures++;
     }
 
     printf("\n");
@@ -102,6 +105,7 @@ int main(int argc, char *argv[])
     else
     {
         printf("✗ Error evaluating turn hand: %d\n", err);
+        failures++;
     }
 
     printf("\n");
@@ -136,6 +140,13 @@ int main(int argc, char *argv[])
     else
     {
         printf("✗ Error evaluating river hand: %d\n", err);
+        failures++;
+    }
+
+    if (failures > 0)
+    {
+        printf("\n✗ Basic Fusion evaluation tests failed: %d of 4\n", failures);
+        return 1;
     }
 
     printf("\n✓ Basic Fusion evaluation tests completed!\n");

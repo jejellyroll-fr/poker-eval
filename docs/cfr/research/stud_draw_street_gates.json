@@ -1,0 +1,1062 @@
+{
+  "issue": 534,
+  "title": "Per-street gates for Stud high, Stud Hi/Lo, Razz, Badugi, 2-7 triple draw, A-5 triple draw, 2-7 single draw and 5-card draw high",
+  "status_vocabulary": [
+    "tested",
+    "supported_not_certified",
+    "unsupported",
+    "failed"
+  ],
+  "status_meaning": {
+    "tested": "A test in this repository checks this row against an independent reference, and the test runs in CI.",
+    "supported_not_certified": "The code path exists, but no independent reference checks it.",
+    "unsupported": "The repository has no code for this row, so a solver cannot rely on it.",
+    "failed": "A test checks this row and it disagrees with the reference."
+  },
+  "deck": {
+    "cards": 52,
+    "reshuffle": "unsupported"
+  },
+  "games": [
+    {
+      "id": "7stud_high",
+      "name": "7-card Stud High",
+      "enum": "game_7stud",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "standard high, best 5 of 7"
+      },
+      "gates": [
+        {
+          "id": "7stud.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_7stud_game_params"
+        },
+        {
+          "id": "7stud.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (best 5 of 7 against 21 five-card evaluations)"
+        },
+        {
+          "id": "7stud.bring_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c"
+        },
+        {
+          "id": "7stud.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
+        },
+        {
+          "id": "7stud.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small",
+          "action": "lowest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        }
+      ]
+    },
+    {
+      "id": "razz",
+      "name": "Razz (7-card Stud, A-5 low)",
+      "enum": "game_razz",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "A-5 low, best 5 of 7, straights and flushes ignored"
+      },
+      "gates": [
+        {
+          "id": "razz.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_razz_game_params"
+        },
+        {
+          "id": "razz.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card A-5 order against an independent reference; the 7-card path equals the best of its 21 subsets)"
+        },
+        {
+          "id": "razz.bring_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat) and include/poker_eval/engine/stud_betting.h (PeStud_PostAntesAndBringIn, PeStud_BetRoundComplete) checked by tests/test_stud_street_state_machine.c and tests/test_stud_betting.c"
+        },
+        {
+          "id": "razz.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "razz.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "razz.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "razz.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "razz.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit, PeStud_HandAdvance, PeStud_HandShowdown side pots) checked by tests/test_stud_hand.c"
+        },
+        {
+          "id": "razz.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small",
+          "action": "highest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "best_low_board"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "best_low_board"
+        }
+      ]
+    },
+    {
+      "id": "7stud_hilo8",
+      "name": "7-card Stud Hi/Lo 8-or-better",
+      "enum": "game_7stud8",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "high and A-5 low split, low needs five distinct ranks at most eight, best 5 of 7"
+      },
+      "gates": [
+        {
+          "id": "7stud_hilo8.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_7stud8_game_params"
+        },
+        {
+          "id": "7stud_hilo8.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (best 5 of 7 high against the reference; A-5 low against the reference with the 8-or-better qualifier on 5 and 7 cards)"
+        },
+        {
+          "id": "7stud_hilo8.bring_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat with PE_STUD_GAME_HILO) checked by tests/test_stud_draw_street_gates.c and tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo8.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo8.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct with PE_STUD_GAME_HILO) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo8.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud_hilo8.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud_hilo8.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit with PE_STUD_GAME_HILO, PeStud_HandAdvance, PeStud_HandShowdown side pots with caller-supplied places) checked by tests/test_stud_hand.c; split-pot payout is not part of this driver"
+        },
+        {
+          "id": "7stud_hilo8.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small",
+          "action": "lowest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        }
+      ]
+    },
+    {
+      "id": "7stud_hilo_noqual",
+      "name": "7-card Stud Hi/Lo no qualifier",
+      "enum": "game_7studnsq",
+      "players": {
+        "min": 2,
+        "max": 8
+      },
+      "final": {
+        "cards": 7,
+        "uses": 5,
+        "rules": "high and A-5 low split without a qualifier, best 5 of 7"
+      },
+      "gates": [
+        {
+          "id": "7stud_hilo_noqual.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_7studnsq_game_params"
+        },
+        {
+          "id": "7stud_hilo_noqual.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (best 5 of 7 high against the reference; A-5 low against the reference without a qualifier on 5 and 7 cards)"
+        },
+        {
+          "id": "7stud_hilo_noqual.bring_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_BringInSeat with PE_STUD_GAME_HILO) checked by tests/test_stud_draw_street_gates.c and tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo_noqual.street_cards",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_StreetDealt/Hidden/Visible) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo_noqual.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_streets.h (PeStud_FirstToAct with PE_STUD_GAME_HILO) checked by tests/test_stud_street_state_machine.c"
+        },
+        {
+          "id": "7stud_hilo_noqual.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_StreetBet, PeStud_AllowedBets, PeStud_BetRoundRaise) checked by tests/test_stud_betting.c; the round driver by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud_hilo_noqual.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_BetDriverInitStacks, PeStud_BetDriverInitThirdStreetStacks, stack, put_in and pot fields) checked by tests/test_stud_bet_driver.c"
+        },
+        {
+          "id": "7stud_hilo_noqual.whole_hand",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/stud_betting.h (PeStud_HandInit with PE_STUD_GAME_HILO, PeStud_HandAdvance, PeStud_HandShowdown side pots with caller-supplied places) checked by tests/test_stud_hand.c; split-pot payout is not part of this driver"
+        },
+        {
+          "id": "7stud_hilo_noqual.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no stud deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "third",
+          "dealt": 3,
+          "hidden": 2,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small",
+          "action": "lowest_up_card_brings_in"
+        },
+        {
+          "street": "fourth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "small_or_big_if_open_pair",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "fifth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "sixth",
+          "dealt": 1,
+          "hidden": 0,
+          "visible": 1,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        },
+        {
+          "street": "seventh",
+          "dealt": 1,
+          "hidden": 1,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "highest_up_hand"
+        }
+      ]
+    },
+    {
+      "id": "badugi",
+      "name": "Badugi",
+      "enum": "game_badugi",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 4,
+        "uses": 4,
+        "rules": "most cards with distinct ranks and suits, then lowest high card, ace low"
+      },
+      "gates": [
+        {
+          "id": "badugi.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_badugi_game_params"
+        },
+        {
+          "id": "badugi.showdown",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (badugi size against an independent subset search, plus the #595 case), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "badugi.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts and replacements), tests/test_draw_chance.c"
+        },
+        {
+          "id": "badugi.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than four cards"
+        },
+        {
+          "id": "badugi.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "badugi.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "badugi.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "badugi.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "badugi.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 4,
+          "hidden": 4,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 4,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "27_triple_draw",
+      "name": "2-7 Triple Draw",
+      "enum": "game_27_triple_draw",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "2-7 low, ace high, straights and flushes count against the hand"
+      },
+      "gates": [
+        {
+          "id": "27_triple_draw.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_27_triple_draw_game_params"
+        },
+        {
+          "id": "27_triple_draw.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card 2-7 order against an independent reference), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "27_triple_draw.showdown_7",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (7-card 2-7 order against an independent best 5 of 7 reference, and two anchor hands); TripleDraw_27_EVAL_N and pe_eval_low_27 both take the best five cards"
+        },
+        {
+          "id": "27_triple_draw.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards)"
+        },
+        {
+          "id": "27_triple_draw.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "27_triple_draw.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "27_triple_draw.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "27_triple_draw.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_triple_draw.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_triple_draw.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "a5_triple_draw",
+      "name": "A-5 Triple Draw",
+      "enum": "game_a5_triple_draw",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "A-5 low, aces low, straights and flushes ignored"
+      },
+      "gates": [
+        {
+          "id": "a5_triple_draw.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_a5_triple_draw_game_params"
+        },
+        {
+          "id": "a5_triple_draw.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card A-5 order against an independent reference, with straights and flushes ignored), tests/test_a5_triple_draw.c, tests/test_python_draw_games.py"
+        },
+        {
+          "id": "a5_triple_draw.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards), tests/test_draw_chance.c"
+        },
+        {
+          "id": "a5_triple_draw.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "a5_triple_draw.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "a5_triple_draw.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBet, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "a5_triple_draw.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "a5_triple_draw.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "a5_triple_draw.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        },
+        {
+          "street": "draw3",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet4",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "27_single_draw",
+      "name": "2-7 Single Draw",
+      "enum": "game_lowball27",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "2-7 low, ace high, straights and flushes count against the hand; exactly five cards"
+      },
+      "gates": [
+        {
+          "id": "27_single_draw.params",
+          "status": "tested",
+          "evidence": "tests/unity_tests/test_stud_draw_games.c::test_lowball27_game_params"
+        },
+        {
+          "id": "27_single_draw.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card 2-7 order against an independent reference), tests/test_python_draw_oracles.py"
+        },
+        {
+          "id": "27_single_draw.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards), tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c"
+        },
+        {
+          "id": "27_single_draw.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "27_single_draw.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "27_single_draw.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBetForVariant, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "27_single_draw.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_single_draw.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "27_single_draw.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    },
+    {
+      "id": "5draw_high_std",
+      "name": "5-card Draw High",
+      "enum": "game_5draw_std",
+      "players": {
+        "min": 2,
+        "max": 6
+      },
+      "final": {
+        "cards": 5,
+        "uses": 5,
+        "rules": "standard high, exactly five cards on the standard 52-card deck"
+      },
+      "gates": [
+        {
+          "id": "5draw_high_std.params",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (enumGameParams card count and high-only flags)"
+        },
+        {
+          "id": "5draw_high_std.showdown_5",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (5-card high order against an independent reference), tests/test_python_draw_games.py"
+        },
+        {
+          "id": "5draw_high_std.draw_chance",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c (outcome counts for zero to five discards), tests/test_draw_chance.c, tests/test_draw_multiplayer_chance.c"
+        },
+        {
+          "id": "5draw_high_std.draw_legality",
+          "status": "tested",
+          "evidence": "tests/test_stud_draw_street_gates.c rejects a discard outside the hand and more than five cards"
+        },
+        {
+          "id": "5draw_high_std.street_order",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepName, PeDraw_HandAdvance) checked by tests/test_draw_street_state_machine.c, which also reads this fixture"
+        },
+        {
+          "id": "5draw_high_std.betting",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_StepBetForVariant, PeDraw_HandBet, PeDraw_HandRaise, PeDraw_HandCall, blinds before bet1) checked by tests/test_draw_street_state_machine.c; no ante yet"
+        },
+        {
+          "id": "5draw_high_std.stacks_all_in",
+          "status": "tested",
+          "evidence": "include/poker_eval/engine/draw_streets.h (PeDraw_HandInit stacks, PeDraw_HandCall all-in, PeDraw_HandShowdown side pots) checked by tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "5draw_high_std.player_cap",
+          "status": "tested",
+          "evidence": "PeDraw_HandInit refuses a seat count outside 2..PE_DRAW_MAX_SEATS; tests/test_draw_street_state_machine.c"
+        },
+        {
+          "id": "5draw_high_std.deck_exhaustion",
+          "status": "unsupported",
+          "evidence": "no multi-player deck accounting"
+        }
+      ],
+      "streets": [
+        {
+          "street": "deal",
+          "dealt": 5,
+          "hidden": 5,
+          "visible": 0,
+          "draws": 0,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "small",
+          "action": "left_of_big_blind"
+        },
+        {
+          "street": "draw1",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 5,
+          "bet": "none",
+          "action": "none"
+        },
+        {
+          "street": "bet2",
+          "dealt": 0,
+          "hidden": 0,
+          "visible": 0,
+          "draws": 0,
+          "bet": "big",
+          "action": "left_of_button"
+        }
+      ]
+    }
+  ]
+}

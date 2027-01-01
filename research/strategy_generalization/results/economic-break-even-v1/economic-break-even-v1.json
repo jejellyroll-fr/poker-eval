@@ -1,0 +1,321 @@
+{
+  "candidate_summary": {
+    "certified_transfer": {
+      "ev_model_a_chips": 15.911052121542015,
+      "ev_model_b_chips": 23.28358208955224,
+      "maximum_regret_chips": 2.114685186667371,
+      "worst_case_ev_chips": 15.911052121542015
+    },
+    "target_category_argmax": {
+      "ev_model_a_chips": 18.025737308209386,
+      "ev_model_b_chips": 21.731343283582092,
+      "maximum_regret_chips": 1.5522388059701484,
+      "worst_case_ev_chips": 18.025737308209386
+    },
+    "target_solver": {
+      "ev_model_a_chips": 9.313839388977703,
+      "ev_model_b_chips": 22.11131190627383,
+      "maximum_regret_chips": 8.711897919231683,
+      "worst_case_ev_chips": 9.313839388977703
+    }
+  },
+  "domain": [
+    0.0,
+    1.0
+  ],
+  "limitations": [
+    "Finite fixed candidate and opponent model sets only.",
+    "The two-model linear mixture assumes the model is sampled once before the hand.",
+    "Not a VPIP, PFR, fold-to-bet, call-frequency, or population estimate.",
+    "No statistical uncertainty bounds were supplied by the source certificates."
+  ],
+  "mixture_semantics": "opponent_type_sampled_once_before_hand",
+  "model_a": "target_solver_seat0",
+  "model_b": "check_call_passive_seat0",
+  "optimal_candidate_envelope": [
+    {
+      "best_candidates": [
+        "target_category_argmax"
+      ],
+      "midpoint_ev_chips": {
+        "target_category_argmax": 19.094233693664926
+      },
+      "p_interval": [
+        0.0,
+        0.576691851511854
+      ]
+    },
+    {
+      "best_candidates": [
+        "certified_transfer"
+      ],
+      "midpoint_ev_chips": {
+        "certified_transfer": 21.56909915637875
+      },
+      "p_interval": [
+        0.576691851511854,
+        1.0
+      ]
+    }
+  ],
+  "pairwise": [
+    {
+      "abs_tolerance": 1e-12,
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "crossing_probability_model_b": 0.576691851511854,
+      "difference_at_model_a_chips": -2.114685186667371,
+      "difference_at_model_b_chips": 1.5522388059701484,
+      "domain": [
+        0.0,
+        1.0
+      ],
+      "mixture_semantics": "opponent_type_sampled_once_before_hand",
+      "rel_tolerance": 1e-12,
+      "status": "UNIQUE_CROSSING"
+    },
+    {
+      "abs_tolerance": 1e-12,
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "crossing_probability_model_b": null,
+      "difference_at_model_a_chips": 6.597212732564312,
+      "difference_at_model_b_chips": 1.1722701832784104,
+      "domain": [
+        0.0,
+        1.0
+      ],
+      "mixture_semantics": "opponent_type_sampled_once_before_hand",
+      "rel_tolerance": 1e-12,
+      "status": "ALWAYS_A_BETTER"
+    },
+    {
+      "abs_tolerance": 1e-12,
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "crossing_probability_model_b": 0.958207853036594,
+      "difference_at_model_a_chips": 8.711897919231683,
+      "difference_at_model_b_chips": -0.37996862269173803,
+      "domain": [
+        0.0,
+        1.0
+      ],
+      "mixture_semantics": "opponent_type_sampled_once_before_hand",
+      "rel_tolerance": 1e-12,
+      "status": "UNIQUE_CROSSING"
+    }
+  ],
+  "sampled_curve": [
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 15.911052121542015,
+        "target_category_argmax": 18.025737308209386,
+        "target_solver": 9.313839388977703
+      },
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 17.754184613544574,
+        "target_category_argmax": 18.952138802052563,
+        "target_solver": 12.513207518301734
+      },
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 19.597317105547127,
+        "target_category_argmax": 19.87854029589574,
+        "target_solver": 15.712575647625766
+      },
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 20.16273007912046,
+        "target_category_argmax": 20.16273007912046,
+        "target_solver": 16.694037509649274
+      },
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 21.440449597549684,
+        "target_category_argmax": 20.804941789738916,
+        "target_solver": 18.911943776949798
+      },
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 22.97546823363704,
+        "target_category_argmax": 21.57647805407084,
+        "target_solver": 21.57647805407084
+      },
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_ev_chips": {
+        "certified_transfer": 23.28358208955224,
+        "target_category_argmax": 21.731343283582092,
+        "target_solver": 22.11131190627383
+      },
+      "p_model_b": 1.0
+    }
+  ],
+  "sampled_pairwise_differences": [
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -2.114685186667371,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 6.597212732564312,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 8.711897919231683,
+      "p_model_b": 0.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -1.197954188507989,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 5.24097709524284,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 6.438931283750829,
+      "p_model_b": 0.25
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": -0.2812231903486122,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.8847414579213613,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 4.1659646482699735,
+      "p_model_b": 0.5
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 0.0,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.4686925694711874,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 3.4686925694711874,
+      "p_model_b": 0.576691851511854
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 0.6355078078107681,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 2.528505820599886,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.8929980127891177,
+      "p_model_b": 0.75
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 1.3989901795662014,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.3989901795662014,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": 0.0,
+      "p_model_b": 0.958207853036594
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_category_argmax",
+      "difference_chips": 1.5522388059701484,
+      "p_model_b": 1.0
+    },
+    {
+      "candidate_a": "certified_transfer",
+      "candidate_b": "target_solver",
+      "difference_chips": 1.1722701832784104,
+      "p_model_b": 1.0
+    },
+    {
+      "candidate_a": "target_category_argmax",
+      "candidate_b": "target_solver",
+      "difference_chips": -0.37996862269173803,
+      "p_model_b": 1.0
+    }
+  ],
+  "schema": "pe-economic-break-even/v1",
+  "source_artifact": {
+    "path": "research/strategy_generalization/results/opponent-robustness-v1.json",
+    "sha256": "c29a958cb2c64a3a357da35715c07473bbcf367572244da0c90c38b882e1c3c8"
+  },
+  "source_context": {
+    "board": [
+      "3d",
+      "Td",
+      "Kd",
+      "8h",
+      "Ks"
+    ],
+    "compatible_private_hand_pairs": 13,
+    "hero_seat": 1,
+    "joint_weighted_mass": 16.75,
+    "profile_id": "plo4-solver-two-raise-1",
+    "range_hashes": [
+      "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+      "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791"
+    ],
+    "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+  },
+  "tolerances": {
+    "absolute": 1e-12,
+    "relative": 1e-12
+  }
+}

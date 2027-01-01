@@ -71,15 +71,21 @@ static int cpu_par_create(void **self, const pe_compute_config_t *cfg)
     return -1;
 #else
     pe_cpu_par_t *backend;
+    pe_simd_kernel_t selected;
+    char reason[PE_SIMD_KERNEL_REASON_MAX];
 
     if (!self || !cfg || cfg->cpu_threads < 0 ||
         (cfg->deterministic != 0 && cfg->deterministic != 1) ||
         ((cfg->storage == NULL) != (cfg->storage_self == NULL)))
         return -1;
+    if (pe_simd_kernel_resolve(cfg->simd_kernel, &selected, reason,
+                               sizeof(reason)) != 0)
+        return -1;
     backend = (pe_cpu_par_t *)calloc(1u, sizeof(*backend));
     if (!backend)
         return -1;
     backend->config = *cfg;
+    backend->config.simd_kernel = selected;
     backend->threads = cfg->cpu_threads > 0 ? cfg->cpu_threads
                                             : omp_get_max_threads();
     if (backend->threads < 1)
@@ -207,9 +213,11 @@ static void cpu_par_strategy_one(const pe_compute_config_t *config,
         return;
     }
 
-    positive = pe_compute_simd_positive_sum(in->regrets + begin, actions);
+    positive = pe_compute_simd_positive_sum(
+        config->simd_kernel, in->regrets + begin, actions);
     if (positive > 0.0f && pe_compute_simd_regret_match(
-            in->regrets + begin, out->strategies + begin, actions, positive))
+            config->simd_kernel, in->regrets + begin,
+            out->strategies + begin, actions, positive))
     {
         for (uint32_t slot = begin + actions;
              slot < in->offsets[infoset + 1u]; ++slot)
@@ -255,9 +263,6 @@ static int cpu_par_strategy_batch(void *self, const pe_infoset_batch_t *in,
         (!pe_finite_double(backend->config.exponential_lambda) ||
          backend->config.exponential_lambda <= 0.0))
         return -1;
-
-    /* Initialise runtime SIMD tables before worker threads enter the kernel. */
-    (void)pe_compute_simd_enabled();
 
     /* Validate all metadata before entering the parallel region so an invalid
        batch cannot leave a partially written output. */
@@ -547,6 +552,7 @@ static int cpu_par_apply_update_batch(void *self,
             {
                 size_t values = (size_t)group->actions * group->combos;
                 if (!pe_compute_simd_apply_weighted(
+                        backend->config.simd_kernel,
                         groups[group_index].regrets,
                         groups[group_index].average,
                         batch->soa.deltas + group->offset,

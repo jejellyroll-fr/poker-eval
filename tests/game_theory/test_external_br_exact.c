@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* ------------------------------------------------------------------ *
  * Kuhn poker external adapter
@@ -103,6 +104,23 @@ static double kuhn_probability(const void *state, uint64_t infoset,
 {
     (void)state; (void)infoset; (void)action; (void)user;
     return 0.5; /* uniform behavioral strategy everywhere */
+}
+
+static double kuhn_weighted_chance(const void *state, uint32_t outcome,
+                                   void *user)
+{
+    (void)state;
+    (void)user;
+    return (double)(outcome + 1u) / 21.0;
+}
+
+static double kuhn_invalid_chance(const void *state, uint32_t outcome,
+                                  void *user)
+{
+    (void)state;
+    (void)outcome;
+    (void)user;
+    return 0.1;
 }
 
 static double kuhn_utility(const void *state, int player, void *user)
@@ -532,6 +550,315 @@ static void check_sampled_calibration(pe_external_game_t *game)
     }
 }
 
+typedef struct {
+    double opening_reach_by_card[3];
+    size_t opening_states;
+    size_t zero_reach_states;
+    int invalid_row;
+    int abort;
+} reach_observer_state_t;
+
+static int observe_realization_reach(
+    const void *state, uint64_t key, uint8_t actor, uint16_t action_count,
+    const double *probabilities, double reach, void *user)
+{
+    reach_observer_state_t *observed = (reach_observer_state_t *)user;
+    (void)state;
+    if (!observed || !probabilities || action_count != 2u ||
+        !isfinite(reach) || reach < 0.0 ||
+        !isfinite(probabilities[0]) || !isfinite(probabilities[1]) ||
+        probabilities[0] < 0.0 || probabilities[1] < 0.0 ||
+        fabs(probabilities[0] + probabilities[1] - 1.0) > 1e-9)
+    {
+        if (observed) observed->invalid_row = 1;
+        return -1;
+    }
+    if (reach == 0.0)
+        ++observed->zero_reach_states;
+    if (actor == 0u && key % 16u == 0u)
+    {
+        size_t card = (size_t)(key / 16u);
+        if (card >= 3u)
+        {
+            observed->invalid_row = 1;
+            return -1;
+        }
+        observed->opening_reach_by_card[card] += reach;
+        ++observed->opening_states;
+    }
+    return observed->abort ? 1 : 0;
+}
+
+typedef struct {
+    uint64_t keys[64];
+    double reaches[64];
+    uint8_t actors[64];
+    uint16_t action_counts[64];
+    size_t count;
+    int abort;
+} infoset_reach_observer_state_t;
+
+static int observe_infoset_reach(uint64_t key, uint8_t actor,
+                                 uint16_t action_count, double reach,
+                                 void *user)
+{
+    infoset_reach_observer_state_t *observed =
+        (infoset_reach_observer_state_t *)user;
+    if (!observed || observed->count >= 64u || !isfinite(reach) || reach < 0.0)
+        return -1;
+    observed->keys[observed->count] = key;
+    observed->reaches[observed->count] = reach;
+    observed->actors[observed->count] = actor;
+    observed->action_counts[observed->count] = action_count;
+    ++observed->count;
+    return observed->abort ? 1 : 0;
+}
+
+static double infoset_reach_for_key(const infoset_reach_observer_state_t *seen,
+                                    uint64_t key)
+{
+    for (size_t i = 0u; i < seen->count; ++i)
+        if (seen->keys[i] == key)
+            return seen->reaches[i];
+    return -1.0;
+}
+
+static double kuhn_deterministic_probability(const void *state,
+                                              uint64_t infoset,
+                                              uint16_t action, void *user)
+{
+    (void)state; (void)infoset; (void)user;
+    return action == 0u ? 1.0 : 0.0;
+}
+
+static double kuhn_invalid_probability(const void *state, uint64_t infoset,
+                                       uint16_t action, void *user)
+{
+    (void)state; (void)infoset; (void)action; (void)user;
+    return 0.25;
+}
+
+static int tiny_terminal(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state > 1u;
+}
+
+static int tiny_actor(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state == 1u ? 0 : -1;
+}
+
+static uint16_t tiny_actions(const void *state, void *user)
+{
+    (void)user;
+    return (uintptr_t)state == 1u ? 2u : 0u;
+}
+
+static uint64_t tiny_key(const void *state, void *user)
+{
+    (void)state; (void)user;
+    return 1u;
+}
+
+static const void *tiny_apply(const void *state, uint16_t action, void *user)
+{
+    (void)state; (void)user;
+    return action < 2u ? (const void *)(uintptr_t)(action + 2u) : NULL;
+}
+
+static void burn_cpu_for_ms(unsigned milliseconds)
+{
+    clock_t start = clock();
+    clock_t duration = (clock_t)(((double)CLOCKS_PER_SEC * milliseconds) / 1000.0);
+    volatile unsigned long spins = 0u;
+    if (start == (clock_t)-1) return;
+    if (duration < 1) duration = 1;
+    while ((clock_t)(clock() - start) < duration)
+        ++spins;
+    (void)spins;
+}
+
+static double slow_probability_once(const void *state, uint64_t infoset,
+                                    uint16_t action, void *user)
+{
+    unsigned *calls = (unsigned *)user;
+    (void)state; (void)infoset; (void)action;
+    if (calls && (*calls)++ == 0u)
+        burn_cpu_for_ms(20u);
+    return 0.5;
+}
+
+static void check_exact_realization_reach(pe_external_game_t *enumerable,
+                                          pe_external_game_t *opaque)
+{
+    pe_external_br_config_t cfg = pe_external_br_config_default();
+    pe_external_reach_result_t result;
+    reach_observer_state_t observed = {0};
+    pe_external_game_t game = *enumerable;
+    cfg.max_depth = 64u;
+    game.terminal_value = NULL; /* Reach enumeration does not need payoffs. */
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_OK,
+          "exact realization reach enumerates a frozen Kuhn policy");
+    CHECK(observed.opening_states == 6u,
+          "each ordered private deal reports its opening decision");
+    for (size_t card = 0u; card < 3u; ++card)
+        CHECK(fabs(observed.opening_reach_by_card[card] - 1.0 / 3.0) < 1e-12,
+              "opening reach aggregates hand calculations by private card");
+    CHECK(!observed.invalid_row && result.nodes_visited > 0u &&
+              result.decision_nodes > 0u,
+          "exact reach reports valid rows and bounded traversal totals");
+
+    memset(&observed, 0, sizeof(observed));
+    CHECK(pe_external_realization_reach_weighted_exact(
+              &game, &cfg, kuhn_weighted_chance, NULL,
+              observe_realization_reach, &observed, &result) == PE_BR_OK,
+          "exact reach accepts an explicitly weighted chance distribution");
+    CHECK(fabs(observed.opening_reach_by_card[0] - 1.0 / 7.0) < 1e-12 &&
+              fabs(observed.opening_reach_by_card[1] - 1.0 / 3.0) < 1e-12 &&
+              fabs(observed.opening_reach_by_card[2] - 11.0 / 21.0) < 1e-12,
+          "weighted chance reach matches enumerated deal probabilities");
+
+    {
+        infoset_reach_observer_state_t infosets = {0};
+        cfg.max_br_nodes = 1000u;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_OK,
+              "exact realization reach aggregates concrete histories by infoset");
+        CHECK(infosets.count > 0u &&
+                  fabs(infoset_reach_for_key(&infosets, 0u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 16u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 32u) - 1.0 / 3.0) <
+                      1e-12,
+              "aggregated native infoset reaches match hand calculations");
+        for (size_t i = 0u; i < infosets.count; ++i)
+        {
+            CHECK(infosets.actors[i] < 2u && infosets.action_counts[i] == 2u,
+                  "aggregated rows preserve actor and legal action shape");
+            if (i > 0u)
+                CHECK(infosets.keys[i - 1u] < infosets.keys[i],
+                      "aggregated rows have deterministic key order");
+        }
+
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_weighted_exact(
+                  &game, &cfg, kuhn_weighted_chance, NULL,
+                  observe_infoset_reach, &infosets, &result) == PE_BR_OK &&
+                  fabs(infoset_reach_for_key(&infosets, 0u) - 1.0 / 7.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 16u) - 1.0 / 3.0) <
+                      1e-12 &&
+                  fabs(infoset_reach_for_key(&infosets, 32u) - 11.0 / 21.0) <
+                      1e-12,
+              "weighted reach aggregates by information set exactly");
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_weighted_exact(
+                  &game, &cfg, kuhn_invalid_chance, NULL,
+                  observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_TRAVERSAL && infosets.count == 0u,
+              "unnormalized chance weights fail closed before emitting rows");
+
+        memset(&infosets, 0, sizeof(infosets));
+        game.action_probability = kuhn_deterministic_probability;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_OK,
+              "exact infoset aggregation accepts deterministic policies");
+        {
+            int saw_zero_reach = 0;
+            for (size_t i = 0u; i < infosets.count; ++i)
+                if (infosets.reaches[i] == 0.0)
+                    saw_zero_reach = 1;
+            CHECK(saw_zero_reach,
+                  "zero-reach infosets remain explicit after aggregation");
+        }
+
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  opaque, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_CHANCE_NOT_ENUMERABLE && infosets.count == 0u,
+              "incomplete exact traversal emits no aggregated source rows");
+        {
+            pe_external_game_t collision = *enumerable;
+            collision.infoset_key = tiny_key;
+            memset(&infosets, 0, sizeof(infosets));
+            CHECK(pe_external_realization_reach_by_infoset_exact(
+                      &collision, &cfg, observe_infoset_reach, &infosets,
+                      &result) == PE_BR_ERR_TRAVERSAL && infosets.count == 0u,
+                  "inconsistent actor reuse of a native key is rejected");
+        }
+        cfg.max_br_nodes = 4u;
+        memset(&infosets, 0, sizeof(infosets));
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_BUDGET && infosets.count == 0u,
+              "node-budget failure emits no partial aggregated rows");
+        cfg.max_br_nodes = 0u;
+        CHECK(pe_external_realization_reach_by_infoset_exact(
+                  &game, &cfg, observe_infoset_reach, &infosets, &result) ==
+                  PE_BR_ERR_INVALID,
+              "infoset aggregation requires an explicit node budget");
+        cfg.max_br_nodes = 1000u;
+        game.action_probability = enumerable->action_probability;
+    }
+
+    memset(&observed, 0, sizeof(observed));
+    game.action_probability = kuhn_deterministic_probability;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_OK,
+          "exact reach accepts zero-probability actions");
+    CHECK(result.zero_reach_decision_nodes > 0u &&
+              observed.zero_reach_states > 0u,
+          "zero-reach decision histories remain explicit in coverage");
+
+    observed.abort = 1;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, observe_realization_reach, &observed, &result) ==
+              PE_BR_ERR_OBSERVER,
+          "observer abort is returned explicitly");
+
+    game = *enumerable;
+    game.terminal_value = NULL;
+    game.action_probability = kuhn_invalid_probability;
+    CHECK(pe_external_realization_reach_exact(
+              &game, &cfg, NULL, NULL, &result) == PE_BR_ERR_TRAVERSAL,
+          "non-normalized behavioral policies cannot create reaches");
+    CHECK(pe_external_realization_reach_exact(
+              opaque, &cfg, NULL, NULL, &result) ==
+              PE_BR_ERR_CHANCE_NOT_ENUMERABLE,
+          "non-enumerable chance refuses exact reach explicitly");
+    cfg.max_br_nodes = 4u;
+    CHECK(pe_external_realization_reach_exact(
+              enumerable, &cfg, NULL, NULL, &result) == PE_BR_ERR_BUDGET,
+          "exact reach obeys the node budget");
+
+    {
+        unsigned slow_calls = 0u;
+        game = *enumerable;
+        game.root = (const void *)(uintptr_t)1u;
+        game.user = &slow_calls;
+        game.is_terminal = tiny_terminal;
+        game.acting_player = tiny_actor;
+        game.action_count = tiny_actions;
+        game.infoset_key = tiny_key;
+        game.apply_action = tiny_apply;
+        game.action_probability = slow_probability_once;
+        game.chance_outcome_count = NULL;
+        cfg.max_br_nodes = 0u;
+        cfg.max_br_time_ms = 1u;
+        CHECK(pe_external_realization_reach_exact(
+                  &game, &cfg, NULL, NULL, &result) == PE_BR_ERR_BUDGET,
+              "exact reach checks its deadline after a slow final policy callback");
+    }
+}
+
 static void check_solver_lifecycle(pe_external_game_t *game)
 {
     pe_solver_config_t cfg = pe_solver_config_default();
@@ -591,6 +918,7 @@ int main(void)
     check_time_guard();
     check_auto_dispatch(&enumerable, &opaque);
     check_sampled_calibration(&enumerable);
+    check_exact_realization_reach(&enumerable, &opaque);
     check_solver_lifecycle(&enumerable);
 
     if (failures)

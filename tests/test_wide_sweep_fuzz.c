@@ -14,6 +14,7 @@
 #include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_vector.h>
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +22,14 @@
 #include <time.h>
 
 #define MAXN 64
+
+/* Regression alarms, not the contract. Each is in ulp of its own scale, so it
+ * counts rounding steps in the terms both paths add, not pot or range size.
+ * Both residues are one sum of at most MAXN terms, so a different addition
+ * order can move either by about MAXN ulp in the worst case. 1000 stays above
+ * that bound and 4,500 times below the contract on both. */
+#define VALUE_CANARY_ULPS 1000.0
+#define MASS_CANARY_ULPS 1000.0
 
 static uint64_t g_rng = 0x9e3779b97f4a7c15ull;
 
@@ -129,6 +138,21 @@ static void dump_case(uint64_t seed, unsigned long iter, unsigned hole_cards,
     fprintf(stderr, "\n====================\n");
 }
 
+/* One alarm, not the contract. Returns 1 when the residue exceeds `ulps`
+ * rounding steps of `scale`, after printing the margin it broke. */
+static int canary_tripped(const char *what, unsigned long iter, size_t i,
+                          double residual, double scale, double ulps)
+{
+    double canary = ulps * DBL_EPSILON * scale;
+    if (residual <= canary)
+        return 0;
+    fprintf(stderr,
+            "\niter %lu: hero %zu %s canary tripped: residue=%.17g "
+            "canary=%.17g (%.0f ulp) contract=%.17g\n",
+            iter, i, what, residual, canary, ulps, 1e-9 * scale);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     uint64_t seed = 0x9e3779b97f4a7c15ull;
@@ -183,6 +207,10 @@ int main(int argc, char **argv)
 
     double worst_dm = 0.0;
     double worst_dv = 0.0;
+    /* Worst residue in ulp of its own scale, so each alarm's margin shows in
+     * the log. */
+    double worst_dv_ulps = 0.0;
+    double worst_dm_ulps = 0.0;
     unsigned long skipped = 0;
 
     while (1)
@@ -398,15 +426,30 @@ int main(int argc, char **argv)
             if ((hero_masks[i] & dead) != 0)
                 expected_mass = 0.0;
 
+            /* The bound published in pe_showdown.h, factor for factor:
+               mass  <= 1e-9 * (1 + sum of opponent reach)
+               value <= 1e-9 * (1 + pot * (2^holes - 1) * sum of opponent reach).
+               Dropping pot here would hold the sweep to a stronger bound than
+               the API promises, so a real excess could pass unnoticed. */
             double mass_scale = 1.0 + scale;
-            double value_scale = 1.0 + scale * (double)subsets;
+            double value_scale = 1.0 + pot * scale * (double)subsets;
             double dm = fabs(mass[i] - expected_mass);
             double dv = fabs(sweep.v[i] - pairwise.v[i]);
+            /* One rounding step in the terms both paths add. The value scale
+               carries pot and the subset count, so this is the scale of the
+               numbers being summed, not of the tolerance. */
+            double dv_ulps = dv / (DBL_EPSILON * value_scale);
+            /* Same reading for mass: the scale the summed reaches live on. */
+            double dm_ulps = dm / (DBL_EPSILON * mass_scale);
 
             if (dm > worst_dm)
                 worst_dm = dm;
             if (dv > worst_dv)
                 worst_dv = dv;
+            if (dv_ulps > worst_dv_ulps)
+                worst_dv_ulps = dv_ulps;
+            if (dm_ulps > worst_dm_ulps)
+                worst_dm_ulps = dm_ulps;
 
             /* blocked hero: exact zeros */
             if ((hero_masks[i] & dead) != 0)
@@ -445,6 +488,24 @@ int main(int argc, char **argv)
                           opp_masks, opp_strength, opp_reach);
                 return 1;
             }
+
+            /* Alarms, not the contract: a trip means a residue drifted. */
+            if (canary_tripped("mass", iter, i, dm, mass_scale,
+                               MASS_CANARY_ULPS))
+            {
+                dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
+                          hero_masks, hero_strength,
+                          opp_masks, opp_strength, opp_reach);
+                return 1;
+            }
+            if (canary_tripped("value", iter, i, dv, value_scale,
+                               VALUE_CANARY_ULPS))
+            {
+                dump_case(seed, iter, hole_cards, pot, dead, hero_n, opp_n,
+                          hero_masks, hero_strength,
+                          opp_masks, opp_strength, opp_reach);
+                return 1;
+            }
         }
 
         /* path check (small n always fits the table) */
@@ -467,9 +528,13 @@ int main(int argc, char **argv)
                     iter, worst_dm, worst_dv, skipped);
     }
 
-    fprintf(stderr, "\nFUZZ OK: %lu iters, %lu skipped, worst_dm=%.6g, "
-                    "worst_dv=%.6g (seed=0x%016llx)\n",
-            iter, skipped, worst_dm, worst_dv, (unsigned long long)seed);
+    fprintf(stderr, "\nFUZZ OK: %lu iters, %lu skipped, worst_dm=%.6g "
+                    "(%.3g ulp of its mass scale, canary %.0f), "
+                    "worst_dv=%.6g (%.3g ulp of its value scale, canary %.0f), "
+                    "seed=0x%016llx\n",
+            iter, skipped, worst_dm, worst_dm_ulps, MASS_CANARY_ULPS,
+            worst_dv, worst_dv_ulps, VALUE_CANARY_ULPS,
+            (unsigned long long)seed);
     pe_vec_free(&sweep);
     pe_vec_free(&pairwise);
     return 0;

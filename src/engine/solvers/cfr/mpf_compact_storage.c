@@ -46,7 +46,8 @@
  *   --- per infoset, sequentially: ---
  *     uint64_t key
  *     uint32_t n            (action count)
- *     uint16_t q[ n ]       (quantized probabilities, sum == 65535)
+ *     uint16_t q[ n ]       (quantized probabilities, sum == 65535 when
+ *                            present; all-zero means no average strategy)
  *
  * The per-infoset records are stored back-to-back so the whole array of
  * (key, n, q[]) tuples can be memory-mapped and read directly, with only the
@@ -120,13 +121,25 @@ static void pe_sol_write_cb(uint64_t key,
     if (n <= 0 || n > 4096)
         return;
 
-    /* Normalize avg strategy to a probability distribution. */
+    /* Preserve an absent average row as all zeroes. The legacy getter still
+       returns its documented uniform fallback, while the strict presence API
+       can distinguish that fallback from a strategy actually stored here. */
     double sum = 0.0;
     for (int i = 0; i < n; ++i)
+    {
+        if (!isfinite(avg[i]) || avg[i] < 0.0)
+        {
+            ctx->failed = 1;
+            return;
+        }
         sum += avg[i];
-    int uniform = sum <= 0.0;
-    if (uniform)
-        sum = (double)n;
+    }
+    if (!isfinite(sum))
+    {
+        ctx->failed = 1;
+        return;
+    }
+    int average_present = sum > 0.0;
 
     uint32_t un = (uint32_t)n;
     if (fwrite(&key, sizeof(uint64_t), 1, ctx->f) != 1 ||
@@ -145,12 +158,14 @@ static void pe_sol_write_cb(uint64_t key,
     double scaled_sum = 0.0;
     for (int i = 0; i < n; ++i)
     {
-        q[i] = pe_quantize(uniform ? (1.0 / (double)n) : (avg[i] / sum));
+        q[i] = average_present
+            ? pe_quantize(avg[i] / sum) : 0u;
         scaled_sum += q[i];
     }
     /* Guarantee the quantized row sums to PE_SOL_QMAX by adjusting the largest
      * bucket, eliminating systematic drift in the distribution. */
-    if (n > 0 && fabs(scaled_sum - (double)PE_SOL_QMAX) > 0.0)
+    if (average_present && n > 0 &&
+        fabs(scaled_sum - (double)PE_SOL_QMAX) > 0.0)
     {
         long diff = (long)PE_SOL_QMAX - (long)scaled_sum;
         int max_idx = 0;

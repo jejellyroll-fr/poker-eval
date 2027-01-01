@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -19,6 +20,7 @@ import subprocess
 import sys
 import time
 
+from job_identity import compute_job_id
 from validate import (
     canonical_hash,
     load,
@@ -50,12 +52,48 @@ def peak_rss_bytes() -> int:
     return value if sys.platform == "darwin" else value * 1024
 
 
+def windows_peak_rss_bytes(process: subprocess.Popen) -> int:
+    """Return the peak working set of a Windows child process, in bytes."""
+    import ctypes
+    from ctypes import wintypes
+
+    class ProcessMemoryCounters(ctypes.Structure):
+        _fields_ = [
+            ("cb", wintypes.DWORD),
+            ("PageFaultCount", wintypes.DWORD),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+        ]
+
+    counters = ProcessMemoryCounters()
+    counters.cb = ctypes.sizeof(counters)
+    psapi = ctypes.windll.psapi
+    psapi.GetProcessMemoryInfo.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(ProcessMemoryCounters),
+        wintypes.DWORD,
+    ]
+    psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
+    if not psapi.GetProcessMemoryInfo(process._handle, ctypes.byref(counters), counters.cb):
+        raise ctypes.WinError()
+    return int(counters.PeakWorkingSetSize)
+
+
 def expand_command(command: list[str], values: dict[str, str]) -> list[str]:
     return [part.format_map(values) for part in command]
 
 
-def run_command(command: list[str], cwd: Path, log_path: Path, timeout: float) -> float:
+def run_command(
+    command: list[str], cwd: Path, log_path: Path, timeout: float
+) -> tuple[float, int | None]:
     started = time.perf_counter()
+    windows_peak: int | None = None
     with log_path.open("wb") as log:
         process = subprocess.Popen(
             command,
@@ -98,7 +136,9 @@ def run_command(command: list[str], cwd: Path, log_path: Path, timeout: float) -
             raise
         if return_code != 0:
             raise subprocess.CalledProcessError(return_code, command)
-    return time.perf_counter() - started
+        if os.name == "nt":
+            windows_peak = windows_peak_rss_bytes(process)
+    return time.perf_counter() - started, windows_peak
 
 
 def run_path(run_dir: Path, name: str) -> Path:
@@ -149,9 +189,13 @@ def main() -> int:
                         help="directory for raw outputs and command logs")
     parser.add_argument("--cpu-model", help="exact host CPU model for provenance")
     parser.add_argument("--source-commit", help="immutable source commit for solver metadata")
+    parser.add_argument("--working-directory", type=Path,
+                        help="working directory for commands (defaults to the spec directory)")
+    parser.add_argument("--expected-job-id", help="require the admitted semantic job identity")
     args = parser.parse_args()
     try:
         spec_path = args.spec.resolve()
+        command_dir = args.working_directory.resolve() if args.working_directory else spec_path.parent
         spec = load(spec_path)
         errors = validate_document(spec, "command-run-spec.schema.json")
         if errors:
@@ -161,6 +205,8 @@ def main() -> int:
         errors = validate_manifest(manifest, manifest_path)
         if errors:
             raise ValueError("invalid game manifest: " + "; ".join(errors))
+        if args.expected_job_id and compute_job_id(spec, canonical_hash(manifest)) != args.expected_job_id:
+            raise ValueError("command spec or game manifest differs from the admitted job_id")
         if spec["conditions"]["precision"] != manifest["precision"]:
             raise ValueError("command precision does not match the game manifest")
         if spec["solver"].get("commit") in {"", "unknown", "working-tree"}:
@@ -200,25 +246,32 @@ def main() -> int:
             "strategy_artifact": str(artifact_path),
             "verifier_output": str(verifier_output),
             "run_dir": str(run_dir),
+            "python": sys.executable,
+            "repo_root": str(Path(__file__).resolve().parents[3]),
         }
         timeout = float(spec.get("timeout_seconds", 86400))
         solver_command = expand_command(spec["command"], values)
-        solver_process_seconds = run_command(
-            solver_command, spec_path.parent, solver_log, timeout
+        solver_process_seconds, windows_peak = run_command(
+            solver_command, command_dir, solver_log, timeout
         )
-        solver_peak = peak_rss_bytes()
+        solver_peak = windows_peak if windows_peak is not None else peak_rss_bytes()
         payload = load(solver_output)
         if not isinstance(payload, dict) or not isinstance(payload.get("quality"), dict):
             raise ValueError("solver output must contain a quality object")
         if not artifact_path.is_file():
             raise ValueError("solver did not write the declared strategy artifact")
         verifier_command = expand_command(spec["verifier_command"], values)
-        verification_seconds = run_command(
-            verifier_command, spec_path.parent, verifier_log, timeout
+        verification_seconds, _ = run_command(
+            verifier_command, command_dir, verifier_log, timeout
         )
         verifier = load(verifier_output)
         if not isinstance(verifier, dict) or verifier.get("status") != "verified":
             raise ValueError("independent verifier did not return status=verified")
+        if payload.get("quality_estimate_source") == "verifier":
+            measured = verifier.get("exploitability")
+            if type(measured) not in (int, float) or not math.isfinite(measured) or measured < 0:
+                raise ValueError("invalid verified quality estimate")
+            payload["quality"]["estimate"] = measured
         abstraction_model = payload.get("abstraction_model")
         if abstraction_model is not None and not isinstance(abstraction_model, dict):
             raise ValueError("solver output abstraction_model must be an object")

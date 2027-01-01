@@ -1,0 +1,643 @@
+{
+  "campaign_id": "six-seat-nlhe-participation-v1",
+  "constraints": [
+    {
+      "actor": "btn",
+      "conditioning": {
+        "kind": "decision_opportunity"
+      },
+      "event": {
+        "kind": "voluntary_investment"
+      },
+      "id": "vpip_min_40",
+      "max": null,
+      "min": 0.4,
+      "schema": "pe-strategic-constraint/v1",
+      "scope": "one_hand",
+      "units": "probability"
+    }
+  ],
+  "game": {
+    "nodes": {
+      "btn_node_0_ff_fold": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_0_ff_fold_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_0_ff_fold_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_0_ff_fold_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_0_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_1_ff_limp": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_1_ff_limp_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_1_ff_limp_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_1_ff_limp_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_1_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_1_fl_fold": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_1_fl_fold_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_1_fl_fold_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_1_fl_fold_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_1_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_1_lf_fold": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_1_lf_fold_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_1_lf_fold_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_1_lf_fold_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_1_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_2_fl_limp": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_2_fl_limp_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_2_fl_limp_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_2_fl_limp_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_2_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_2_lf_limp": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_2_lf_limp_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_2_lf_limp_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_2_lf_limp_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_2_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_2_ll_fold": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_2_ll_fold_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_2_ll_fold_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_2_ll_fold_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_2_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "btn_node_3_ll_limp": {
+        "actions": [
+          {
+            "child": "terminal_btn_node_3_ll_limp_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "terminal_btn_node_3_ll_limp_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          },
+          {
+            "child": "terminal_btn_node_3_ll_limp_raise",
+            "id": "raise",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "btn_with_3_limpers",
+        "kind": "decision",
+        "player": "btn"
+      },
+      "co_node_ff": {
+        "actions": [
+          {
+            "child": "btn_node_0_ff_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "btn_node_1_ff_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "co_infoset_ff",
+        "kind": "decision",
+        "player": "co"
+      },
+      "co_node_fl": {
+        "actions": [
+          {
+            "child": "btn_node_1_fl_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "btn_node_2_fl_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "co_infoset_fl",
+        "kind": "decision",
+        "player": "co"
+      },
+      "co_node_lf": {
+        "actions": [
+          {
+            "child": "btn_node_1_lf_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "btn_node_2_lf_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "co_infoset_lf",
+        "kind": "decision",
+        "player": "co"
+      },
+      "co_node_ll": {
+        "actions": [
+          {
+            "child": "btn_node_2_ll_fold",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "btn_node_3_ll_limp",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "co_infoset_ll",
+        "kind": "decision",
+        "player": "co"
+      },
+      "forced_bb": {
+        "action": "post_bb",
+        "amount": 1.0,
+        "child": "utg_node",
+        "kind": "forced",
+        "player": "bb"
+      },
+      "forced_sb": {
+        "action": "post_sb",
+        "amount": 0.5,
+        "child": "forced_bb",
+        "kind": "forced",
+        "player": "sb"
+      },
+      "hj_node_f": {
+        "actions": [
+          {
+            "child": "co_node_ff",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "co_node_fl",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "hj_infoset_f",
+        "kind": "decision",
+        "player": "hj"
+      },
+      "hj_node_l": {
+        "actions": [
+          {
+            "child": "co_node_lf",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "co_node_ll",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "hj_infoset_l",
+        "kind": "decision",
+        "player": "hj"
+      },
+      "terminal_btn_node_0_ff_fold_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_0_ff_fold_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.3,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_0_ff_fold_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.2,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_ff_limp_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_ff_limp_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.25,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_ff_limp_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.16,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_fl_fold_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_fl_fold_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.25,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_fl_fold_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.16,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_lf_fold_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_lf_fold_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.25,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_1_lf_fold_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.16,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_fl_limp_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_fl_limp_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.2,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_fl_limp_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.12,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_lf_limp_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_lf_limp_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.2,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_lf_limp_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.12,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_ll_fold_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_ll_fold_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.2,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_2_ll_fold_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.12,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_3_ll_limp_fold": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": 0.0,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_3_ll_limp_limp": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.15,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "terminal_btn_node_3_ll_limp_raise": {
+        "kind": "terminal",
+        "payoffs": {
+          "bb": 0.0,
+          "btn": -0.08,
+          "co": 0.0,
+          "hj": 0.0,
+          "sb": 0.0,
+          "utg": 0.0
+        }
+      },
+      "utg_node": {
+        "actions": [
+          {
+            "child": "hj_node_f",
+            "id": "fold",
+            "voluntary_investment": false
+          },
+          {
+            "child": "hj_node_l",
+            "id": "limp",
+            "voluntary_investment": true
+          }
+        ],
+        "infoset": "utg_open",
+        "kind": "decision",
+        "player": "utg"
+      }
+    },
+    "players": [
+      "utg",
+      "hj",
+      "co",
+      "btn",
+      "sb",
+      "bb"
+    ],
+    "root": "forced_sb"
+  },
+  "game_id": "six_seat_nlhe_preflop_participation_v1",
+  "locks": [],
+  "opponent_policy": {
+    "co_infoset_ff": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "co_infoset_fl": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "co_infoset_lf": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "co_infoset_ll": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "hj_infoset_f": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "hj_infoset_l": {
+      "fold": 0.5,
+      "limp": 0.5
+    },
+    "utg_open": {
+      "fold": 0.5,
+      "limp": 0.5
+    }
+  },
+  "optimizer": "btn",
+  "reach_provenance": "exact_finite_tree_enumeration",
+  "schema": "pe-strategic-constraint-campaign/v1",
+  "utility_unit": "big_blinds",
+  "variant": "holdem"
+}

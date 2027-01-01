@@ -8,6 +8,7 @@
 #include <poker_eval/solver/pe_batch.h>
 #include <poker_eval/solver/pe_storage_port.h>
 #include <poker_eval/solver/pe_capabilities.h>
+#include <poker_eval/solver/pe_compute_simd.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_vector.h>
 #include <poker_eval/core/enumdefs.h>
@@ -54,6 +55,15 @@ typedef struct pe_compute_config_t
     uint64_t wop_warmup_iterations;
     uint64_t vad_warmup_iterations;
     pe_experimental_ablation_t experimental_ablation;
+
+    /* Selectable SIMD kernel for dense CPU strategy/update/reduction work.
+       PE_SIMD_KERNEL_AUTO keeps the widest supported kernel on this host;
+       an explicit ISA is resolved before the adapter is created. */
+    pe_simd_kernel_t simd_kernel;
+
+    /* Metal only: 1 caches input/state buffers across dispatches, 0 allocates
+       them per dispatch. Zero keeps the historical per-dispatch behaviour. */
+    int metal_reuse_buffers;
 } pe_compute_config_t;
 
 /*
@@ -168,6 +178,14 @@ const pe_compute_ops_t *pe_compute_cpu_ref_ops(void);
 /** CUDA terminal evaluator; capability is gated until GPU-05 parity passes. */
 const pe_compute_ops_t *pe_compute_cuda_ops(void);
 
+/**
+ * Check whether the CUDA update adapter supports these solver semantics.
+ * This checks configuration only. Device availability and parity gates are
+ * resolved separately when creating or selecting the backend.
+ */
+int pe_compute_cuda_support(const pe_compute_config_t *config,
+                            char *reason, size_t reason_size);
+
 /** OpenCL terminal evaluator; capability is gated until GPU-05 parity passes. */
 const pe_compute_ops_t *pe_compute_opencl_ops(void);
 
@@ -176,6 +194,22 @@ const pe_compute_ops_t *pe_compute_hip_ops(void);
 
 /** Metal adapter for Apple GPUs. Unified memory, same parity gate. */
 const pe_compute_ops_t *pe_compute_metal_ops(void);
+
+/*
+ * Metal mode support check. Writes a short reason into `reason` (when
+ * non-NULL and reason_size > 0) and returns 1 when the configuration can be
+ * served in this build, 0 for an unsupported mode. The Metal kernels implement
+ * regret matching only; exponential policy and advanced regret/averaging modes
+ * are refused explicitly rather than approximated.
+ */
+int pe_compute_metal_support(const pe_compute_config_t *config,
+                             char *reason, size_t reason_size);
+
+/* Declared Metal precision: F32 strategy/update storage and arithmetic. */
+const char *pe_compute_metal_precision(void);
+
+/* Metal shading language has no native FP64 support; always returns 0. */
+int pe_compute_metal_native_fp64_supported(void);
 
 #ifdef __cplusplus
 }

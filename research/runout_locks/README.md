@@ -1,0 +1,89 @@
+# Ordered river selection
+
+The offline selector resolves ordered turn/river pairs against explicit #455
+port identities. It never mutates the solver. A request names the actor,
+ordered action history, tree and baseline digests, strategy generation and
+one selection mode. Cards in a runout retain their order.
+
+The port adapter requires an explicit `ordered_river_rules` declaration on
+the game and a bound projection digest on each target node. Target nodes must
+declare their street and ordered board. The adapter follows actual port edges
+from the root to check the action history, and checks actor, infoset and action
+order. The producer remains responsible for complete combo and bucket
+membership, correct card/suit projections and reach weights. A projection does
+not certify the completeness of a production tree.
+
+The native store writes to independently owned v3 storage using the existing
+locked-value and infoset-flag contracts. It validates complete infosets and
+publishes a staged copy atomically. A fixed per-combo policy or an explicit
+node policy with uniform residual can be compiled. Aggregate constraints and
+observations cannot be compiled into a policy. Unbound snapshots require the
+explicit `allow_synthetic=True` testing option. Detached storage is not
+attached to a running CFR solver. Live propagation and integration with #789
+require separate validation.
+
+`NativeLockStore.apply_batch([(selection, policy), ...])` resolves every
+request against the full snapshot and publishes the combined detached writes
+in one transaction. Identical writes coalesce. Conflicting writes, stale
+snapshots and cancellation leave the batch unpublished. The receipt includes
+sorted request and policy identities for deterministic replay. Counts refer
+to newly changed slots, so replay can report zero changes. Batch receipts use
+`pe-runout-lock-batch/v1` and do not establish live CFR enforcement.
+
+The audit manifest records separate request, resolution, tree, strategy and
+baseline identities. Reach is reported only for supplied weights, and
+unrepresented runouts retain unknown reach. A whole-bucket opt-in reports
+additional legal coverage and refuses buckets containing blocked members.
+
+Run the CTest targets `pe_ordered_river_manifest` and
+`pe_ordered_river_native` after building the shared solver library. The native
+target is registered for shared-library builds. The extended synthetic pytest
+suite accepts `POKER_EVAL_SOLVER_LIBRARY` and `PE_WAVE2_LIBRARY` pointing to
+that library.
+
+For selective acceptance, set `Selection.accepted_buckets` to the exact
+bucket IDs approved for expansion. Every colliding bucket must be accepted.
+The existing `whole_buckets=True` accepts all colliding buckets. Neither
+option permits blocked cards. Unknown bucket IDs are rejected.
+
+The dry run reports additional rows, blocked rows and supplied mass per
+colliding bucket. Its `detached_native_preview` identifies shared infosets
+and missing combo slots that the native flag cannot isolate. A successful
+selection can therefore still be ineligible for native compilation.
+
+The compact audit retains the mass scope, per-bucket collision details and
+detached-native preview. An ineligible preview cannot be paired with a receipt
+claiming applied locks. Run the focused checks with
+`python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
+
+Port binding resolves the reachable states once per distinct ordered history
+within a snapshot build. Multiple runout projections sharing that history reuse
+the result. The cache is discarded after the build. The focused selector test
+compares batched and individual bindings through a chance branch.
+
+`verify_native_river_projection` checks a decision's river history, actor,
+action order and chip amounts against a pinned native PLO4 river manifest.
+Supply the canonical digest of the manifest from its trusted producer and
+the native seat order. The manifest contains an unordered board, so bind the
+ordered turn/river and preceding streets with `snapshot_from_port` as well.
+The native manifest contains range hashes, not combo identities. Combo and
+bucket membership still require the port projection. All-in actions and
+non-integral chip amounts are outside this verifier's supported contract.
+
+Pass `native_bindings={state: NativeRiverBinding(manifest, seats, digest)}` to
+`snapshot_from_port` to require a binding for every projected state. The
+resulting tree identity includes the verified native receipts. Without that
+argument the existing port-only binding remains available.
+
+For native holding verification, also provide `ranges` and `combo_indices`
+in each `NativeRiverBinding`. Ranges contain both complete seat lists of
+`(four_cards, weight)` pairs, including disabled zero-weight hands. The
+verifier reproduces the native range hashes and checks each projected combo
+against its explicitly named canonical native slot. The tree identity includes
+these mappings. A missing, disabled or mismatched slot is refused.
+The strategy identity also binds the verified native range hashes. Reweighting
+the same holdings preserves the tree identity and invalidates earlier selections
+through the strategy identity.
+
+CTest `test_runout_native_projection` obtains its manifest from the native
+tree builder and checks history, action order, sizes and identity mutations.

@@ -774,6 +774,102 @@ static void test_river_terminal_fast_path_matches_enumeration(void)
     eval_context_destroy(context);
 }
 
+/* Issue #630: wide-range coverage.  The 1024x1024 river sweep is the same
+ * compatible-mass operator the PLO4 adapter uses; five selected hero rows are
+ * priced by direct enumeration of the opponent range.  This is recorded
+ * separately from the exhaustive small-game proof above. */
+static void test_wide_range_selected_combo_mass_rows(void)
+{
+    enum { RANGE = 1024 };
+    const mask_t board = mask_of("2c7dThJsQc");
+    mask_t *hero_masks = (mask_t *)calloc(RANGE, sizeof(*hero_masks));
+    mask_t *opp_masks = (mask_t *)calloc(RANGE, sizeof(*opp_masks));
+    int64_t *hero_strength =
+        (int64_t *)calloc(RANGE, sizeof(*hero_strength));
+    int64_t *opp_strength =
+        (int64_t *)calloc(RANGE, sizeof(*opp_strength));
+    double *opp_reach = (double *)calloc(RANGE, sizeof(*opp_reach));
+    double *shares_data = (double *)calloc(RANGE, sizeof(*shares_data));
+    double *mass = (double *)calloc(RANGE, sizeof(*mass));
+    const size_t selected[] = {0u, 7u, 137u, 512u, (size_t)(RANGE - 1)};
+    int live[MODERN_DECK_SIZE];
+    int live_count = 0;
+    int card_index;
+    uint32_t bits = 0x85EBCA6Bu;
+    size_t n;
+    size_t i;
+    pe_value_vec_t shares;
+    pe_showdown_path_t path = PE_SHOWDOWN_PATH_NONE;
+
+    CHECK(hero_masks && opp_masks && hero_strength && opp_strength &&
+              opp_reach && shares_data && mass,
+          "wide-range row fixtures allocation");
+    if (!hero_masks || !opp_masks || !hero_strength || !opp_strength ||
+        !opp_reach || !shares_data || !mass)
+        goto cleanup;
+    CHECK(board != MASK_EMPTY, "wide-range row board fixture is empty");
+    for (card_index = 0; card_index < MODERN_DECK_SIZE; ++card_index)
+        if (!mask_is_set(board, card_index))
+            live[live_count++] = card_index;
+    for (n = 0u; n < 2u * RANGE; ++n)
+    {
+        mask_t hand = MASK_EMPTY;
+        while (mask_popcount(hand) < PLO4_HOLE_CARDS)
+        {
+            size_t slot;
+            bits = bits * 1664525u + 1013904223u;
+            slot = (size_t)(bits % (uint32_t)live_count);
+            hand = mask_set(hand, live[slot]);
+        }
+        if (n < RANGE)
+            hero_masks[n] = hand;
+        else
+            opp_masks[n - RANGE] = hand;
+    }
+    for (i = 0u; i < (size_t)RANGE; ++i)
+    {
+        hero_strength[i] = (int64_t)independent_omaha_value(hero_masks[i], board);
+        opp_strength[i] = (int64_t)independent_omaha_value(opp_masks[i], board);
+        opp_reach[i] = 0.3 + 0.1 * (double)(i % 4u);
+    }
+    shares = pe_vec_wrap(shares_data, (size_t)RANGE);
+    CHECK(pe_showdown_vector_mass(
+              hero_masks, hero_strength, (size_t)RANGE, opp_masks,
+              opp_strength, opp_reach, (size_t)RANGE, board, 1.0, &shares,
+              mass, &path) == PE_SOLVER_OK,
+          "wide-range compatible mass sweep failed");
+    CHECK(path == PE_SHOWDOWN_PATH_PLO4,
+          "wide 4-card range took path %d", (int)path);
+    for (i = 0u; i < sizeof(selected) / sizeof(selected[0]); ++i)
+    {
+        size_t hero = selected[i];
+        double expected = 0.0;
+        size_t j;
+
+        if ((hero_masks[hero] & board) != 0u)
+            expected = 0.0;
+        else
+            for (j = 0u; j < (size_t)RANGE; ++j)
+                if ((opp_masks[j] & board) == 0u &&
+                    (hero_masks[hero] & opp_masks[j]) == 0u)
+                    expected += opp_reach[j];
+        CHECK(fabs(mass[hero] - expected) <= 1e-12 * (1.0 + expected),
+              "wide-range hero %zu mass %.17g, direct %.17g", hero,
+              mass[hero], expected);
+    }
+    printf("wide-range coverage: 5/%d selected hero rows match direct "
+           "enumeration (exhaustive small-game proof counted separately)\n",
+           (int)RANGE);
+cleanup:
+    free(hero_masks);
+    free(opp_masks);
+    free(hero_strength);
+    free(opp_strength);
+    free(opp_reach);
+    free(shares_data);
+    free(mass);
+}
+
 int main(void)
 {
     test_omaha_ranking_uses_two_hole_cards();
@@ -781,6 +877,7 @@ int main(void)
     test_showdown_vector_honours_extra_dead_cards();
     test_river_terminal_matches_independent_deals();
     test_river_terminal_fast_path_matches_enumeration();
+    test_wide_range_selected_combo_mass_rows();
     if (g_failures != 0)
     {
         fprintf(stderr, "test_plo4_river_oracle: %d failure(s)\n", g_failures);

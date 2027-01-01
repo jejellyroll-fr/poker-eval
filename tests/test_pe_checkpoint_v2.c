@@ -381,17 +381,17 @@ int main(void)
     {
         FILE *corrupt = fopen(path, "r+b");
         void *corrupt_storage = NULL;
-        int byte;
+        int corrupt_byte;
         CHECK(corrupt != NULL, "corruption fixture could not be opened");
         if (corrupt)
         {
             CHECK(fseek(corrupt, 64L, SEEK_SET) == 0,
                   "corruption fixture seek failed");
-            byte = fgetc(corrupt);
-            CHECK(byte != EOF && fseek(corrupt, 64L, SEEK_SET) == 0,
+            corrupt_byte = fgetc(corrupt);
+            CHECK(corrupt_byte != EOF && fseek(corrupt, 64L, SEEK_SET) == 0,
                   "corruption fixture read failed");
-            if (byte != EOF)
-                fputc(byte ^ 1, corrupt);
+            if (corrupt_byte != EOF)
+                fputc(corrupt_byte ^ 1, corrupt);
             fclose(corrupt);
         }
         CHECK(ops->create(&corrupt_storage, 1u) == 0,

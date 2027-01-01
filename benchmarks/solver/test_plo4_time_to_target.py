@@ -287,6 +287,33 @@ class ParsingTests(unittest.TestCase):
                 "--interval", "3",
             ])
 
+    def test_hydra_spots_are_opt_in(self) -> None:
+        hydra = ["hydra_a_k9632", "hydra_b_qj843", "hydra_c_t9872"]
+        for identifier in hydra:
+            self.assertNotIn(identifier, probe.spot_ids())
+            self.assertIn(identifier, probe.known_spot_ids())
+        self.assertEqual(probe.parse_spots("hydra"), hydra)
+        self.assertEqual(
+            probe.parse_spots("k9_certified,hydra_b_qj843"),
+            ["k9_certified", "hydra_b_qj843"],
+        )
+
+    def test_hydra_spots_match_the_published_pot_and_stack(self) -> None:
+        # 20 bb pot and 80 bb behind at the probe's 2-chip big blind, the
+        # only game parameters the board-matched proxies share with Hydra.
+        boards = {
+            "hydra_a_k9632": "Ks9h6d3c2h",
+            "hydra_b_qj843": "QhJh8h4s3d",
+            "hydra_c_t9872": "Ts9s8d7c2h",
+        }
+        for identifier, board in boards.items():
+            spot = probe.spot_by_id(identifier)
+            self.assertEqual(spot["board"], board)
+            self.assertEqual(spot["street"], "river")
+            self.assertEqual(spot["pot"], 20 * probe.BIG_BLIND)
+            self.assertEqual(spot["stack"], 80 * probe.BIG_BLIND)
+            self.assertEqual(spot["group"], "hydra")
+
     def test_spots_declare_street_specific_distinct_cards(self) -> None:
         turn_spots = [spot for spot in probe.SPOTS
                       if spot["street"] == "turn"]
@@ -307,8 +334,12 @@ class TurnChanceTests(unittest.TestCase):
         def write_report(command, **kwargs):
             output = Path(command[command.index("--output") + 1])
             output.write_text(json.dumps({
+                "game": "plo4", "board": "Ks9d4c2h", "pot": 63, "stack": 68.5,
+                "bet_size": 63, "big_blind": 2, "first_to_act": 1, "seed": 7,
+                "target_mbb": 0, "range_hashes": ["sha256:" + "a" * 64] * 2,
                 "metrics": {
                     "exploitability_mbb_per_game": 900.0,
+                    "nash_conv": 3.6, "br_gap": [1.8, 1.8], "measurement_iteration": 10,
                     "terminal_value_batches": 2,
                     "terminal_value_slots": 8,
                     "terminal_showdown_batches": 3,
@@ -329,7 +360,7 @@ class TurnChanceTests(unittest.TestCase):
                     "legal_outcomes_per_combo_pair": 40,
                     "weighting": "uniform candidate rivers; exact compatible mass",
                 },
-                "progress": {"iteration": 10, "complete": True},
+                "progress": {"iteration": 10, "complete": True, "target_reached": False},
                 "checkpoints": [{
                     "iteration": 10,
                     "terminal_value_batches": 2,
@@ -1148,6 +1179,55 @@ class MainTests(unittest.TestCase):
             document["equal_time_quality"]["status"],
             "not_applicable_time_to_target_runs_have_different_horizons",
         )
+
+
+class ExactTargetContractTests(unittest.TestCase):
+    def report(self):
+        return {
+            "big_blind": 2,
+            "metrics": {"br_mode": "exact", "guarantee": "nash", "nash_conv": 4,
+                        "br_gap": [1, 3], "exploitability_mbb_per_game": 1000,
+                        "measurement_iteration": 10},
+            "checkpoints": [{"iteration": 10, "exploitability_mbb_per_game": 1000}],
+            "progress": {"target_reached": False},
+        }
+
+    def test_quality_rejects_unverified_and_inconsistent_measurements(self):
+        probe.validate_quality(self.report(), None)
+        for field, value in [("br_mode", "sampled"), ("guarantee", "estimated"),
+                             ("nash_conv", float("nan")), ("br_gap", [1, 2]),
+                             ("measurement_iteration", 9),
+                             ("exploitability_mbb_per_game", 500)]:
+            report = self.report()
+            report["metrics"][field] = value
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                probe.validate_quality(report, None)
+        with self.assertRaisesRegex(RuntimeError, "target status"):
+            probe.validate_quality(self.report(), 2000)
+        report = self.report()
+        report["checkpoints"].append(dict(report["checkpoints"][0]))
+        with self.assertRaisesRegex(RuntimeError, "checkpoint"):
+            probe.validate_quality(report, None)
+
+    def test_pot_targets_keep_censoring_and_timing_separate(self):
+        reached = fixed_run("cfr", 11, 4, 2, 1, 20)
+        reached["checkpoints"] = [
+            {"iteration": 5, "elapsed_seconds": 1, "solve_seconds": 0.6,
+             "br_seconds": 0.4, "exploitability_mbb_per_game": 100},
+            {"iteration": 10, "elapsed_seconds": 2, "solve_seconds": 1.2,
+             "br_seconds": 0.8, "exploitability_mbb_per_game": 20}]
+        censored = fixed_run("cfr", 23, 4, 2, 1, 100)
+        unverified = fixed_run("cfr", 37, 4, 2, 1, 1)
+        unverified["br_mode"] = "sampled"
+        result = probe.pot_target_analysis([reached, censored, unverified], [SPOT])
+        target = result["spots"][SPOT]["cfr"]["0.1"]
+        self.assertAlmostEqual(target["target_mbb_per_game"], 31.5)
+        self.assertEqual([r["status"] for r in target["runs"]],
+                         ["reached", "censored", "unverified"])
+        self.assertFalse(target["all_reached"])
+        self.assertEqual(target["runs"][0]["bracket"]["last_above"]["iteration"], 5)
+        self.assertAlmostEqual(target["reached_br_seconds"]["median"], 1.2)
+        self.assertEqual(result["spots"][SPOT]["cfr"]["0.01"]["reached"], 0)
 
 
 if __name__ == "__main__":

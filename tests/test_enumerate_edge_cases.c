@@ -276,9 +276,10 @@ void test_enumerate_badacey(void) {
     build_dead(&dead, pockets, 2, board);
     enumResultClear(&result);
 
-    /* Enumeration not implemented for badacey - expect error 1 */
+    /* Split draw samples complete each pocket independently. */
     int err = enumSample(game_badacey, pockets, board, dead, 2, 0, 200, 0, &result);
-    TEST_ASSERT_EQUAL_INT(1, err);
+    TEST_ASSERT_EQUAL_INT(0, err);
+    TEST_ASSERT_TRUE(result.nsamples > 0);
     enumResultFree(&result);
 }
 
@@ -303,9 +304,10 @@ void test_enumerate_badeucy(void) {
     build_dead(&dead, pockets, 2, board);
     enumResultClear(&result);
 
-    /* Enumeration not implemented for badeucy - expect error 1 */
+    /* Split draw samples complete each pocket independently. */
     int err = enumSample(game_badeucy, pockets, board, dead, 2, 0, 200, 0, &result);
-    TEST_ASSERT_EQUAL_INT(1, err);
+    TEST_ASSERT_EQUAL_INT(0, err);
+    TEST_ASSERT_TRUE(result.nsamples > 0);
     enumResultFree(&result);
 }
 
@@ -471,9 +473,10 @@ void test_enumerate_mc_badacey(void) {
     build_dead(&dead, pockets, 2, board);
     enumResultClear(&result);
 
-    /* Enumeration not implemented for badacey - expect error 1 */
+    /* Split draw samples complete each pocket independently. */
     int err = enumSample(game_badacey, pockets, board, dead, 2, 0, 100, 0, &result);
-    TEST_ASSERT_EQUAL_INT(1, err);
+    TEST_ASSERT_EQUAL_INT(0, err);
+    TEST_ASSERT_TRUE(result.nsamples > 0);
     enumResultFree(&result);
 }
 
@@ -498,9 +501,10 @@ void test_enumerate_mc_badeucy(void) {
     build_dead(&dead, pockets, 2, board);
     enumResultClear(&result);
 
-    /* Enumeration not implemented for badeucy - expect error 1 */
+    /* Split draw samples complete each pocket independently. */
     int err = enumSample(game_badeucy, pockets, board, dead, 2, 0, 100, 0, &result);
-    TEST_ASSERT_EQUAL_INT(1, err);
+    TEST_ASSERT_EQUAL_INT(0, err);
+    TEST_ASSERT_TRUE(result.nsamples > 0);
     enumResultFree(&result);
 }
 
@@ -872,6 +876,26 @@ void test_enumerate_omaha6_full_board(void) {
     enumResultFree(&result);
 }
 
+static void test_split_draw_insufficient_deck(void)
+{
+    StdDeck_CardMask pockets[2], board, dead;
+    enum_result_t result;
+    StdDeck_CardMask_RESET(pockets[0]);
+    StdDeck_CardMask_RESET(pockets[1]);
+    StdDeck_CardMask_RESET(board);
+    StdDeck_CardMask_RESET(dead);
+    for (int c = 0; c < 8; ++c) StdDeck_CardMask_SET(pockets[c / 4], c);
+    /* One card remains for two required cards. */
+    for (int c = 9; c < 52; ++c) StdDeck_CardMask_SET(dead, c);
+    for (int p = 0; p < 2; ++p) {
+        enum_game_t game = p ? game_badacey : game_badeucy;
+        enumResultClear(&result);
+        TEST_ASSERT_EQUAL_INT(1, enumSample(game, pockets, board, dead, 2, 0, 1, 0, &result));
+        TEST_ASSERT_EQUAL_INT(1, enumExhaustive(game, pockets, board, dead, 2, 0, 0, &result));
+        enumResultFree(&result);
+    }
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
@@ -899,6 +923,7 @@ int main(void) {
     RUN_TEST(test_enumerate_razz_with_orderflag);
 
     /* Rare game types - exhaustive */
+    RUN_TEST(test_split_draw_insufficient_deck);
     RUN_TEST(test_enumerate_badacey);
     RUN_TEST(test_enumerate_badeucy);
     RUN_TEST(test_enumerate_badugi);

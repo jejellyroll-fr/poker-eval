@@ -1230,13 +1230,13 @@ static void test_stats(void)
         printf("%s\n", line);
 
         {
-            char small[16];
+            char short_buf[16];
             size_t want = pe_work_priority_format_stats(&stats, config.buckets,
-                                                        small, sizeof(small));
+                                                        short_buf, sizeof(short_buf));
             CHECK(want == needed,
                   "the needed length must not depend on the buffer, %zu vs %zu",
                   want, needed);
-            CHECK(strlen(small) < sizeof(small),
+            CHECK(strlen(short_buf) < sizeof(short_buf),
                   "a short buffer must stay terminated");
         }
         CHECK(pe_work_priority_format_stats(NULL, 8u, line, sizeof(line)) == 0u,

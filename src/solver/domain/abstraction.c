@@ -78,7 +78,8 @@ static const pe_abstraction_policy_descriptor_t g_policies[] = {
     {PE_ABSTRACTION_POLICY_LOSSLESS_SUIT, "lossless_suit_canonicalization", 1u,
      PE_ABSTRACTION_STREET_POSTFLOP, 1u << EVAL_DECK_STANDARD,
      1u << EVAL_RULES_HIGH,
-     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4),
+     PE_ABSTRACTION_HOLE_CARDS_BIT(2) | PE_ABSTRACTION_HOLE_CARDS_BIT(4) |
+         PE_ABSTRACTION_HOLE_CARDS_BIT(5) | PE_ABSTRACTION_HOLE_CARDS_BIT(6),
      1, 0, 1, 0}
 };
 
@@ -90,6 +91,73 @@ const pe_abstraction_policy_descriptor_t *pe_abstraction_policy_descriptor(
         if (g_policies[index].id == id)
             return &g_policies[index];
     return NULL;
+}
+
+int pe_abstraction_resolve_plan(const pe_abstraction_policy_plan_t *plan,
+                                pe_abstraction_policy_id_t *out_id)
+{
+    pe_abstraction_policy_id_t id;
+    if (plan == NULL || out_id == NULL ||
+        plan->version != PE_ABSTRACTION_PLAN_VERSION ||
+        plan->actions != PE_ABSTRACTION_ACTION_EXACT)
+        return -1;
+    if (plan->board == PE_ABSTRACTION_BOARD_EXACT)
+    {
+        if (plan->texture_filter != PE_TEXTURE_FILTER_NONE)
+            return -1;
+        if (plan->cards == PE_ABSTRACTION_CARDS_IDENTITY)
+            id = PE_ABSTRACTION_POLICY_NONE;
+        else if (plan->cards == PE_ABSTRACTION_CARDS_SUIT_ORBITS)
+            id = PE_ABSTRACTION_POLICY_LOSSLESS_SUIT;
+        else if (plan->cards == PE_ABSTRACTION_CARDS_EHS_EHS2)
+            id = PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2;
+        else
+            return -1;
+    }
+    else if (plan->board == PE_ABSTRACTION_BOARD_TEXTURE &&
+             plan->cards == PE_ABSTRACTION_CARDS_EHS_EHS2 &&
+             plan->texture_filter > PE_TEXTURE_FILTER_NONE &&
+             plan->texture_filter < PE_TEXTURE_FILTER_COUNT)
+        id = PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE;
+    else
+        return -1;
+    *out_id = id;
+    return 0;
+}
+
+int pe_abstraction_model_plan(const pe_abstraction_model_t *model,
+                              pe_abstraction_policy_plan_t *out_plan)
+{
+    pe_abstraction_policy_plan_t plan;
+    if (model == NULL || out_plan == NULL || !model->provenance_available)
+        return -1;
+    memset(&plan, 0, sizeof(plan));
+    plan.version = PE_ABSTRACTION_PLAN_VERSION;
+    plan.actions = PE_ABSTRACTION_ACTION_EXACT;
+    plan.board = PE_ABSTRACTION_BOARD_EXACT;
+    plan.texture_filter = PE_TEXTURE_FILTER_NONE;
+    switch (model->policy_id)
+    {
+    case PE_ABSTRACTION_POLICY_NONE:
+        plan.cards = PE_ABSTRACTION_CARDS_IDENTITY;
+        break;
+    case PE_ABSTRACTION_POLICY_LOSSLESS_SUIT:
+        plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+        break;
+    case PE_ABSTRACTION_POLICY_STRENGTH_TEXTURE:
+    case PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2:
+        plan.cards = PE_ABSTRACTION_CARDS_EHS_EHS2;
+        if (model->texture_filter != PE_TEXTURE_FILTER_NONE)
+        {
+            plan.board = PE_ABSTRACTION_BOARD_TEXTURE;
+            plan.texture_filter = model->texture_filter;
+        }
+        break;
+    default:
+        return -1;
+    }
+    *out_plan = plan;
+    return 0;
 }
 
 static uint64_t fnv1a_bytes(uint64_t hash, const void *data, size_t size)
@@ -476,7 +544,7 @@ static int abstraction_train_policy(pe_abstraction_model_t **out,
         if (policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
             (eval_config->deck_type != EVAL_DECK_STANDARD ||
              eval_config->rules != EVAL_RULES_HIGH ||
-             (card_count != 2 && card_count != 4)))
+             (card_count != 2 && card_count != 4 && card_count != 5 && card_count != 6)))
             goto fail;
         model->identity_hand_count = unique_sorted_masks(model->identity_hands,
                                                          hand_count);
@@ -562,6 +630,85 @@ int pe_abstraction_train_with_policy(pe_abstraction_model_t **out,
 {
     return abstraction_train_policy(out, ctx, board, hands, hand_count,
                                     config, policy_id);
+}
+
+int pe_abstraction_train_plan(pe_abstraction_model_t **out,
+                              const EvalContext *ctx, mask_t board,
+                              const mask_t *hands, size_t hand_count,
+                              const pe_strength_cluster_opts_t *strength,
+                              const pe_abstraction_policy_plan_t *plan)
+{
+    pe_abstraction_policy_id_t id;
+    pe_abstraction_config_t config;
+    if (out == NULL)
+        return -1;
+    *out = NULL;
+    if (pe_abstraction_resolve_plan(plan, &id) != 0)
+        return -1;
+    memset(&config, 0, sizeof(config));
+    if (strength != NULL)
+        config.strength = *strength;
+    config.texture_filter = plan->texture_filter;
+    return pe_abstraction_train_with_policy(out, ctx, board, hands, hand_count,
+                                            &config, id);
+}
+
+int pe_abstraction_train_streets(
+    const EvalContext *ctx, uint32_t selected_streets,
+    const pe_abstraction_street_spec_t specs[3],
+    pe_abstraction_model_t *out_models[3])
+{
+    pe_abstraction_model_t *models[3] = {NULL, NULL, NULL};
+    mask_t previous_board = MASK_EMPTY;
+    int hole_cards = 0;
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    if (out_models == NULL)
+        return -1;
+    for (size_t i = 0u; i < 3u; ++i)
+        out_models[i] = NULL;
+    if (ctx == NULL || specs == NULL || ops == NULL ||
+        selected_streets == 0u ||
+        (selected_streets & ~(uint32_t)PE_ABSTRACTION_STREET_POSTFLOP) != 0u)
+        return -1;
+
+    /* Validate the sequence before starting any potentially costly training. */
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        pe_abstraction_policy_id_t id;
+        const pe_abstraction_street_spec_t *spec = &specs[i];
+        if ((selected_streets & (1u << i)) == 0u)
+            continue;
+        if (mask_popcount(spec->board) != (int)i + 3 ||
+            !mask_is_subset(previous_board, spec->board) ||
+            spec->hands == NULL || spec->hand_count == 0u ||
+            pe_abstraction_resolve_plan(&spec->plan, &id) != 0)
+            return -1;
+        if (hole_cards == 0)
+            hole_cards = mask_popcount(spec->hands[0]);
+        if (hole_cards <= 0)
+            return -1;
+        for (size_t hand = 0u; hand < spec->hand_count; ++hand)
+            if (mask_popcount(spec->hands[hand]) != hole_cards ||
+                !abstraction_cards_valid(ctx, spec->hands[hand], spec->board))
+                return -1;
+        previous_board = spec->board;
+    }
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        const pe_abstraction_street_spec_t *spec = &specs[i];
+        if ((selected_streets & (1u << i)) != 0u &&
+            pe_abstraction_train_plan(&models[i], ctx, spec->board, spec->hands,
+                                      spec->hand_count, &spec->strength,
+                                      &spec->plan) != 0)
+        {
+            for (size_t j = 0u; j < 3u; ++j)
+                ops->destroy(models[j]);
+            return -1;
+        }
+    }
+    for (size_t i = 0u; i < 3u; ++i)
+        out_models[i] = models[i];
+    return 0;
 }
 
 static int abstraction_train(pe_abstraction_model_t **out,
@@ -918,7 +1065,7 @@ static pe_abstraction_model_t *load_versioned(const char *path)
             (model->policy_id == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT &&
              (model->deck_type != EVAL_DECK_STANDARD ||
               model->rules != EVAL_RULES_HIGH ||
-              (hole_cards != 2u && hole_cards != 4u))))
+              (hole_cards != 2u && hole_cards != 4u && hole_cards != 5u && hole_cards != 6u))))
             goto fail;
         for (index = 0u; index < identity_count; ++index)
             if (mask_popcount(model->identity_hands[index]) != index_hole_cards ||

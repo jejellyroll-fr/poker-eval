@@ -12,7 +12,8 @@
 
 static int chance_game_valid(const pe_vector_game_t *game)
 {
-    return game && game->root && game->player_count > 0u &&
+    return game && !game->combo_available && !game->chance_weight_denominator &&
+           game->root && game->player_count > 0u &&
            game->player_count <= PE_TRAVERSAL_MAX_PLAYERS &&
            game->combo_count > 0u &&
            game->combo_count <= PE_COMBO_COUNT_MAX && game->is_terminal;

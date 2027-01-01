@@ -90,8 +90,13 @@ AsKsQd3c9h[suits=2-2-1] a concrete hand with a shape it does not have
 AAxxx[suits=14-1]     a group larger than the number of ranks
 ```
 
-PLO4 keeps its existing suffix vocabulary (`ds`, `ss`, `ts`, `qs`, `r`) exactly
-as it was; this path is only entered for `game_omaha5` and `game_omaha6`.
+PLO4 keeps its existing pattern and suffix vocabulary (`ds`, `ss`, `ts`, `qs`,
+`r`). The product range parser also accepts comma-separated concrete PLO4 hands
+with literal card identity and optional `:weight`, for example
+`AsAhKdQd:3,2s3s4h5h:2`. It sends those concrete lists through the exact-hand
+parser; rank patterns and percentage ranges continue through the legacy PLO4
+parser. This exact list path is shared with the concrete-hand handling for
+PLO5/PLO6 and does not change PLO4 pattern expansion.
 
 ## Cold radii, dead cards, weights
 

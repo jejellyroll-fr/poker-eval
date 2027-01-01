@@ -22,6 +22,8 @@ typedef struct trainer_label_t
     char board[64];
     char runout[64];
     char position[32];
+    char decision_context_hash[PE_STRATEGY_CONTEXT_HASH_BYTES];
+    int source_column_count;
     double pot;
     int has_pot;
     uint64_t next_key;
@@ -73,6 +75,12 @@ typedef struct trainer_session_metrics_t
     double estimated_ev_loss_sum;
     size_t mix_sampled_actions;
     size_t mix_matched_actions;
+    size_t observed_mix_ev_contexts;
+    size_t observed_mix_ev_unavailable_contexts;
+    size_t observed_mix_ev_within_tolerance;
+    size_t observed_mix_ev_materially_worse;
+    size_t observed_mix_ev_uncertain;
+    double observed_mix_ev_loss_sum;
 } trainer_session_metrics_t;
 
 static void usage(const char *program)
@@ -80,10 +88,10 @@ static void usage(const char *program)
     fprintf(stderr, "Usage: %s --solution FILE [--labels CSV] [--rounds N] [--seed N]"
                     " [--drill-mode progressive|balanced|review] [--session-json FILE]"
                     " [--scoring-mode frequency|economic|mix-practice]"
-                    " [--ev-evidence FILE]"
+                    " [--ev-evidence FILE --labels CSV [--ev-source FILE]]"
                     " [--resume-session FILE] [--export-html FILE]\n"
-                    "       labels CSV: key,action,label or key,street,board,action,label,next_key\n"
-                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key\n",
+                    "       labels CSV: key,action,label or key,street,board,action,label,next_key[,decision_context_hash]\n"
+                    "       rich labels: key,street,board,runout,position,pot,action,label,next_key[,decision_context_hash]\n",
             program);
 }
 
@@ -169,6 +177,21 @@ static void json_string(FILE *file, const char *value)
     fputc('"', file);
 }
 
+static int parse_action_index(const char *text, int *out_action)
+{
+    char *end = NULL;
+    long value;
+    if (!text || !text[0] || !out_action)
+        return -1;
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value < 0 ||
+        value >= PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return -1;
+    *out_action = (int)value;
+    return 0;
+}
+
 static int load_labels(const char *path, trainer_label_t **out, size_t *count)
 {
     FILE *file;
@@ -182,14 +205,48 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
     while (fgets(line, sizeof(line), file))
     {
         char *fields[10] = {0};
-        char *field = strtok(line, ",\r\n");
-        int field_count = 0;
-        while (field && field_count < 10)
+        size_t line_length = 0u;
+        int field_count = 1;
+        fields[0] = line;
+        while (line_length < sizeof(line) && line[line_length] != '\0')
+            ++line_length;
+        if (line_length == sizeof(line) ||
+            (!memchr(line, '\n', line_length) && !feof(file)))
         {
-            fields[field_count++] = field;
-            field = strtok(NULL, ",\r\n");
+            free(labels);
+            fclose(file);
+            return -1;
         }
-        if (field_count < 3 || strcmp(fields[0], "key") == 0) continue;
+        while (line_length > 0u &&
+               (line[line_length - 1u] == '\n' ||
+                line[line_length - 1u] == '\r'))
+            line[--line_length] = '\0';
+        /* Rich label rows may have empty runout or next-key columns. Keep
+         * their positions so the decision-context hash cannot shift. */
+        for (char *cursor = line; *cursor; ++cursor)
+            if (*cursor == ',')
+            {
+                if (field_count == (int)(sizeof(fields) / sizeof(fields[0])))
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
+                *cursor = '\0';
+                fields[field_count++] = cursor + 1;
+            }
+        if (line_length == 0u)
+            continue;
+        if (strcmp(fields[0], "key") == 0)
+            continue;
+        if (field_count < 3 ||
+            (field_count != 3 && field_count != 5 && field_count != 6 &&
+             field_count != 7 && field_count != 9 && field_count != 10))
+        {
+            free(labels);
+            fclose(file);
+            return -1;
+        }
         if (used == capacity)
         {
             size_t next = capacity ? capacity * 2u : 32u;
@@ -198,7 +255,19 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
             labels = grown; capacity = next;
         }
         memset(&labels[used], 0, sizeof(labels[used]));
-        labels[used].key = strtoull(fields[0], NULL, 0);
+        labels[used].source_column_count = field_count;
+        {
+            char *end = NULL;
+            errno = 0;
+            labels[used].key = strtoull(fields[0], &end, 0);
+            if (errno == ERANGE || end == fields[0] || *end != '\0' ||
+                fields[0][0] == '-')
+            {
+                free(labels);
+                fclose(file);
+                return -1;
+            }
+        }
         if (field_count >= 5)
         {
             if (field_count >= 9)
@@ -209,30 +278,54 @@ static int load_labels(const char *path, trainer_label_t **out, size_t *count)
                 snprintf(labels[used].position, sizeof(labels[used].position), "%s", fields[4]);
                 labels[used].pot = strtod(fields[5], NULL);
                 labels[used].has_pot = 1;
-                labels[used].action = atoi(fields[6]);
+                if (parse_action_index(fields[6], &labels[used].action) != 0)
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[7]);
-                if (fields[8][0])
+                if (fields[8][0] && strcmp(fields[8], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[8], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 10)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[9]);
             }
             else
             {
                 snprintf(labels[used].street, sizeof(labels[used].street), "%s", fields[1]);
                 snprintf(labels[used].board, sizeof(labels[used].board), "%s", fields[2]);
-                labels[used].action = atoi(fields[3]);
+                if (parse_action_index(fields[3], &labels[used].action) != 0)
+                {
+                    free(labels);
+                    fclose(file);
+                    return -1;
+                }
                 snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[4]);
-                if (field_count >= 6 && fields[5][0])
+                if (field_count >= 6 && fields[5][0] &&
+                    strcmp(fields[5], "-") != 0)
                 {
                     labels[used].next_key = strtoull(fields[5], NULL, 0);
                     labels[used].has_next = 1;
                 }
+                if (field_count >= 7)
+                    snprintf(labels[used].decision_context_hash,
+                             sizeof(labels[used].decision_context_hash),
+                             "%s", fields[6]);
             }
         }
         else
         {
-            labels[used].action = atoi(fields[1]);
+            if (parse_action_index(fields[1], &labels[used].action) != 0)
+            {
+                free(labels);
+                fclose(file);
+                return -1;
+            }
             snprintf(labels[used].label, sizeof(labels[used].label), "%s", fields[2]);
         }
         ++used;
@@ -249,6 +342,84 @@ static const char *label_for(const trainer_label_t *labels, size_t count,
         if (labels[i].key == key && labels[i].action == action)
             return labels[i].label;
     return NULL;
+}
+
+static int hash_reference_equal(const char *left, const char *right)
+{
+    if (!left || !right ||
+        strnlen(left, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u ||
+        strnlen(right, PE_STRATEGY_CONTEXT_HASH_BYTES) != 71u)
+        return 0;
+    for (size_t i = 0u; i < 71u; ++i)
+    {
+        char a = left[i];
+        char b = right[i];
+        if (a >= 'A' && a <= 'F') a = (char)(a - 'A' + 'a');
+        if (b >= 'A' && b <= 'F') b = (char)(b - 'A' + 'a');
+        if (a != b) return 0;
+    }
+    return 1;
+}
+
+static int evidence_actions_match_labels(
+    const pe_trainer_ev_evidence_row_t *evidence,
+    const trainer_label_t *labels, size_t label_count)
+{
+    const char *evidence_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    const char *label_descriptors[PE_STRATEGY_ANALYSIS_MAX_ACTIONS];
+    pe_strategy_action_vocabulary_t evidence_vocabulary;
+    pe_strategy_action_vocabulary_t label_vocabulary;
+    unsigned char seen[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0u};
+    size_t mapping_count = 0u;
+    if (!evidence || evidence->action_count == 0u ||
+        evidence->action_count > PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        return 0;
+    for (size_t row = 0u; row < label_count; ++row)
+    {
+        if (labels[row].key != evidence->infoset_key)
+            continue;
+        if ((labels[row].source_column_count != 7 &&
+             labels[row].source_column_count != 10) ||
+            labels[row].action < 0 ||
+            (uint32_t)labels[row].action >= evidence->action_count ||
+            seen[labels[row].action] || !labels[row].label[0] ||
+            !hash_reference_equal(evidence->decision_context_hash,
+                                  labels[row].decision_context_hash))
+            return 0;
+        seen[labels[row].action] = 1u;
+        ++mapping_count;
+    }
+    if (mapping_count != evidence->action_count)
+        return 0;
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+    {
+        const trainer_label_t *mapping = NULL;
+        for (size_t row = 0u; row < label_count; ++row)
+            if (labels[row].key == evidence->infoset_key &&
+                labels[row].action == (int)action)
+            {
+                mapping = &labels[row];
+                break;
+            }
+        if (!mapping || !mapping->label[0])
+            return 0;
+        evidence_descriptors[action] = evidence->action_descriptors[action];
+        label_descriptors[action] = mapping->label;
+    }
+    if (pe_strategy_action_vocabulary_canonicalize(
+            evidence_descriptors, evidence->action_count,
+            &evidence_vocabulary) != PE_STRATEGY_ACTION_OK ||
+        pe_strategy_action_vocabulary_canonicalize(
+            label_descriptors, evidence->action_count,
+            &label_vocabulary) != PE_STRATEGY_ACTION_OK)
+        return 0;
+    /* EV vectors are indexed in source order. Matching only the action set
+     * would silently apply a value to the wrong action when the order differs. */
+    for (uint32_t action = 0u; action < evidence->action_count; ++action)
+        if (evidence_vocabulary.source_to_canonical[action] !=
+            label_vocabulary.source_to_canonical[action])
+            return 0;
+    return 1;
 }
 
 static const trainer_label_t *spot_for(const trainer_label_t *labels,
@@ -451,6 +622,112 @@ static int frequency_fidelity_summary(
     return 0;
 }
 
+/* Score the learner's observed distribution only after it has made repeated
+ * choices at the same infoset. This is descriptive session data: it is not a
+ * sample of the target population and it is separate from target-frequency
+ * fidelity and single-action economic grades. */
+static int observed_mix_economics_summary(
+    pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
+    const pe_trainer_ev_evidence_t *evidence,
+    trainer_session_metrics_t *metrics)
+{
+    const trainer_event_t **ordered = NULL;
+    if (!view || !metrics || (event_count > 0u && !events)) return -1;
+    if (event_count == 0u) return 0;
+    if (event_count > SIZE_MAX / sizeof(*ordered)) return -1;
+    ordered = (const trainer_event_t **)malloc(event_count * sizeof(*ordered));
+    if (!ordered) return -1;
+    for (size_t i = 0u; i < event_count; ++i) ordered[i] = &events[i];
+    qsort(ordered, event_count, sizeof(*ordered), compare_event_key);
+    for (size_t begin = 0u; begin < event_count;)
+    {
+        size_t end = begin + 1u;
+        while (end < event_count && ordered[end]->key == ordered[begin]->key)
+            ++end;
+        const trainer_event_t *first = ordered[begin];
+        const size_t action_count = first->action_count > 0
+            ? (size_t)first->action_count : 0u;
+        if (end - begin >= 2u && action_count > 0u &&
+            action_count <= PE_STRATEGY_ANALYSIS_MAX_ACTIONS)
+        {
+            size_t observed[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0u};
+            double probabilities[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+            double target[PE_STRATEGY_ANALYSIS_MAX_ACTIONS] = {0.0};
+            uint64_t stored_key = 0u;
+            int stored_actions = 0;
+            int valid = 1;
+            for (size_t i = begin; i < end; ++i)
+            {
+                if (ordered[i]->action_count != first->action_count ||
+                    ordered[i]->selected < 0 ||
+                    (size_t)ordered[i]->selected >= action_count)
+                {
+                    valid = 0;
+                    break;
+                }
+                ++observed[ordered[i]->selected];
+            }
+            if (valid &&
+                pe_sol_mmap_get_strategy(view, first->infoset_index,
+                    &stored_key, PE_STRATEGY_ANALYSIS_MAX_ACTIONS,
+                    target, &stored_actions) == 0 &&
+                stored_key == first->key &&
+                stored_actions == first->action_count)
+            {
+                const pe_trainer_ev_evidence_row_t *row = evidence
+                    ? pe_trainer_ev_evidence_find(evidence, first->key) : NULL;
+                for (size_t action = 0u; action < action_count; ++action)
+                    probabilities[action] =
+                        (double)observed[action] / (double)(end - begin);
+                if (!row || row->action_count != action_count)
+                    ++metrics->observed_mix_ev_unavailable_contexts;
+                else
+                {
+                    pe_strategy_mixed_decision_score_v1_t score;
+                    if (pe_strategy_mixed_decision_score_v1(
+                            probabilities, row->action_ev,
+                            row->has_standard_errors
+                                ? row->action_ev_standard_error : NULL,
+                            action_count, evidence->ev_tolerance,
+                            evidence->uncertainty_multiplier, &score) !=
+                        PE_STRATEGY_DECISION_SCORE_OK)
+                    {
+                        free(ordered);
+                        return -1;
+                    }
+                    if (score.classification ==
+                        PE_STRATEGY_DECISION_EV_UNAVAILABLE)
+                        ++metrics->observed_mix_ev_unavailable_contexts;
+                    else
+                    {
+                        metrics->observed_mix_ev_loss_sum +=
+                            score.estimated_ev_loss;
+                        if (!isfinite(metrics->observed_mix_ev_loss_sum))
+                        {
+                            free(ordered);
+                            return -1;
+                        }
+                        ++metrics->observed_mix_ev_contexts;
+                        if (score.classification ==
+                            PE_STRATEGY_DECISION_WITHIN_TOLERANCE)
+                            ++metrics->observed_mix_ev_within_tolerance;
+                        else if (score.classification ==
+                                 PE_STRATEGY_DECISION_MATERIALLY_WORSE)
+                            ++metrics->observed_mix_ev_materially_worse;
+                        else
+                            ++metrics->observed_mix_ev_uncertain;
+                    }
+                }
+            }
+            else
+                ++metrics->observed_mix_ev_unavailable_contexts;
+        }
+        begin = end;
+    }
+    free(ordered);
+    return 0;
+}
+
 static void adapt_progressive_difficulty(
     pe_sol_mmap_t *view, const trainer_event_t *events, size_t event_count,
     uint64_t key, int *difficulty)
@@ -519,6 +796,8 @@ static int write_session(const char *path, const char *solution,
         json_string(file, evidence->solution_hash);
         fputs(",\"ev_provenance_sha256\":", file);
         json_string(file, evidence->ev_provenance_hash);
+        fprintf(file, ",\"ev_source_digest_verified\":%s",
+                evidence->ev_source_digest_verified ? "true" : "false");
         fputs(",\"units\":", file);
         json_string(file, evidence->units);
         fprintf(file, ",\"tolerance\":%.17g,\"uncertainty_multiplier\":%.17g,"
@@ -599,8 +878,33 @@ static int write_session(const char *path, const char *solution,
     fprintf(file,
             ",\"scope\":\"this_invocation\"},"
             "\"mix_practice\":{\"sampled_target_actions\":%zu,"
-            "\"matched_sampled_actions\":%zu,\"scope\":\"this_invocation\"}",
-            metrics->mix_sampled_actions, metrics->mix_matched_actions);
+            "\"matched_sampled_actions\":%zu,\"scope\":\"this_invocation\"},"
+            "\"observed_mix_economics\":{\"enabled\":%s,"
+            "\"repeated_contexts_scored\":%zu,"
+            "\"repeated_contexts_ev_unavailable\":%zu,"
+            "\"within_tolerance\":%zu,\"materially_worse\":%zu,"
+            "\"uncertain\":%zu,"
+            "\"mean_estimated_ev_loss\":",
+            metrics->mix_sampled_actions, metrics->mix_matched_actions,
+            scoring_mode == SCORE_MIX_PRACTICE && evidence ? "true" : "false",
+            metrics->observed_mix_ev_contexts,
+            metrics->observed_mix_ev_unavailable_contexts,
+            metrics->observed_mix_ev_within_tolerance,
+            metrics->observed_mix_ev_materially_worse,
+            metrics->observed_mix_ev_uncertain);
+    /* A repeated empirical action distribution is descriptive. It has no
+     * inferred population or equilibrium guarantee. */
+    if (metrics->observed_mix_ev_contexts > 0u)
+        fprintf(file, "%.17g", metrics->observed_mix_ev_loss_sum /
+                    (double)metrics->observed_mix_ev_contexts);
+    else
+        fputs("null", file);
+    fprintf(file, ",\"estimated_ev_loss_sum\":");
+    if (metrics->observed_mix_ev_contexts > 0u)
+        fprintf(file, "%.17g", metrics->observed_mix_ev_loss_sum);
+    else
+        fputs("null", file);
+    fputs(",\"scope\":\"descriptive_repeated_contexts_this_invocation\"}", file);
     fputs(",\"events\":[", file);
     for (size_t i = 0u; i < event_count; ++i)
     {
@@ -719,6 +1023,7 @@ int main(int argc, char **argv)
     const char *resume_path = NULL;
     const char *export_html = NULL;
     const char *ev_evidence_path = NULL;
+    const char *ev_source_path = NULL;
     drill_mode_t drill_mode = DRILL_PROGRESSIVE;
     scoring_mode_t scoring_mode = SCORE_FREQUENCY;
     for (int i = 1; i < argc; ++i)
@@ -747,6 +1052,8 @@ int main(int argc, char **argv)
         }
         else if (strcmp(argv[i], "--ev-evidence") == 0 && i + 1 < argc)
             ev_evidence_path = argv[++i];
+        else if (strcmp(argv[i], "--ev-source") == 0 && i + 1 < argc)
+            ev_source_path = argv[++i];
         else if (strcmp(argv[i], "--session-json") == 0 && i + 1 < argc)
             session_path = argv[++i];
         else if (strcmp(argv[i], "--resume-session") == 0 && i + 1 < argc)
@@ -764,9 +1071,17 @@ int main(int argc, char **argv)
         usage(argv[0]);
         return 2;
     }
-    if (ev_evidence_path && scoring_mode != SCORE_ECONOMIC)
+    if (ev_evidence_path && !labels_path)
     {
-        fprintf(stderr, "--ev-evidence requires --scoring-mode economic\n");
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action order for each infoset\n");
+        return 2;
+    }
+    if ((ev_source_path && !ev_evidence_path) ||
+        (ev_evidence_path && scoring_mode != SCORE_ECONOMIC &&
+         scoring_mode != SCORE_MIX_PRACTICE))
+    {
+        fprintf(stderr, "--ev-evidence requires --scoring-mode economic or mix-practice; --ev-source requires --ev-evidence\n");
         return 2;
     }
     if (load_labels(labels_path, &labels, &label_count) != 0)
@@ -819,13 +1134,29 @@ int main(int argc, char **argv)
     }
     if (ev_evidence_path &&
         pe_trainer_ev_evidence_load(ev_evidence_path, solution,
+                                    ev_source_path,
                                     &ev_evidence) != 0)
     {
-        fprintf(stderr, "Invalid EV evidence or evidence does not match solution %s\n",
-                solution);
+        if (ev_source_path)
+            fprintf(stderr,
+                    "Invalid EV evidence or source digest mismatch (solution %s, EV source %s)\n",
+                    solution, ev_source_path);
+        else
+            fprintf(stderr,
+                    "Invalid EV evidence or solution digest mismatch (%s)\n",
+                    solution);
         pe_sol_close_mmap(view);
         free(labels);
         return 1;
+    }
+    if (ev_evidence_path && !labels_path)
+    {
+        fprintf(stderr,
+                "--ev-evidence requires --labels to verify the action vocabulary\n");
+        pe_sol_close_mmap(view);
+        pe_trainer_ev_evidence_destroy(&ev_evidence);
+        free(labels);
+        return 2;
     }
 
     if (export_html)
@@ -852,8 +1183,14 @@ int main(int argc, char **argv)
            scoring_mode_name(scoring_mode));
     printf("Action labels: %s\n", label_count ? "loaded from metadata" : "numeric fallback");
     if (ev_evidence_path)
-        printf("Verified conditional EV evidence: %zu rows (%s)\n",
-               ev_evidence.row_count, ev_evidence.units);
+    {
+        if (ev_evidence.ev_source_digest_verified)
+            printf("Conditional EV evidence: %zu rows (%s); source digest matched %s\n",
+                   ev_evidence.row_count, ev_evidence.units, ev_source_path);
+        else
+            printf("Conditional EV evidence: %zu rows (%s); EV source digest not independently checked\n",
+                   ev_evidence.row_count, ev_evidence.units);
+    }
     printf("Enter an action number, or q to stop.\n\n");
 
     trainer_event_t *events = NULL;
@@ -898,11 +1235,24 @@ int main(int argc, char **argv)
                 best = action;
 
         const pe_trainer_ev_evidence_row_t *evidence_row =
-            scoring_mode == SCORE_ECONOMIC
+            (scoring_mode == SCORE_ECONOMIC ||
+             scoring_mode == SCORE_MIX_PRACTICE)
                 ? pe_trainer_ev_evidence_find(&ev_evidence, key) : NULL;
         if (evidence_row && evidence_row->action_count != (uint32_t)actions)
         {
             fprintf(stderr, "EV evidence action count mismatch for infoset 0x%016llx\n",
+                    (unsigned long long)key);
+            pe_sol_close_mmap(view);
+            pe_trainer_ev_evidence_destroy(&ev_evidence);
+            free(labels);
+            free(events);
+            return 1;
+        }
+        if (evidence_row && labels_path &&
+            !evidence_actions_match_labels(evidence_row, labels, label_count))
+        {
+            fprintf(stderr,
+                    "EV evidence action/context mapping does not match labels for infoset 0x%016llx\n",
                     (unsigned long long)key);
             pe_sol_close_mmap(view);
             pe_trainer_ev_evidence_destroy(&ev_evidence);
@@ -1137,6 +1487,19 @@ int main(int argc, char **argv)
             &session_metrics.frequency_unavailable_contexts,
             &session_metrics.frequency_total_variation_sum) != 0)
         fprintf(stderr, "Unable to summarize frequency fidelity\n");
+    if (scoring_mode == SCORE_MIX_PRACTICE &&
+        observed_mix_economics_summary(
+            view, events, event_count,
+            ev_evidence_path ? &ev_evidence : NULL,
+            &session_metrics) != 0)
+    {
+        fprintf(stderr, "Unable to summarize observed mix economics\n");
+        pe_sol_close_mmap(view);
+        pe_trainer_ev_evidence_destroy(&ev_evidence);
+        free(labels);
+        free(events);
+        return 1;
+    }
     if (session_metrics.frequency_contexts > 0u)
         printf("Frequency fidelity: mean per-context total variation %.4f across %zu/%zu eligible spots.\n",
                session_metrics.frequency_total_variation_sum /
@@ -1151,6 +1514,21 @@ int main(int argc, char **argv)
         const size_t total = scored + unavailable;
         printf("Economic scoring: EV coverage %zu/%zu; %zu decisions have unavailable EV. No loss is inferred for unknown rows.\n",
                scored, total, unavailable);
+    }
+    if (scoring_mode == SCORE_MIX_PRACTICE && ev_evidence_path)
+    {
+        printf("Observed mix EV: %zu repeated contexts scored (%zu within tolerance, %zu materially worse, %zu uncertain), %zu unavailable; ",
+               session_metrics.observed_mix_ev_contexts,
+               session_metrics.observed_mix_ev_within_tolerance,
+               session_metrics.observed_mix_ev_materially_worse,
+               session_metrics.observed_mix_ev_uncertain,
+               session_metrics.observed_mix_ev_unavailable_contexts);
+        if (session_metrics.observed_mix_ev_contexts > 0u)
+            printf("mean point-estimate loss %.6g %s. ",
+                   session_metrics.observed_mix_ev_loss_sum /
+                       (double)session_metrics.observed_mix_ev_contexts,
+                   ev_evidence.units[0] ? ev_evidence.units : "unknown units");
+        printf("Descriptive only, with no population or exploitability claim.\n");
     }
     if (session_path && write_session(session_path, solution, seed, rounds,
                                       answered, correct, probability_loss,

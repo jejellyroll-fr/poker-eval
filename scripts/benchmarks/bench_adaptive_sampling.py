@@ -80,7 +80,7 @@ def solve(binary, spot, iterations, seed, samples, br_samples, policy,
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--build", required=True, help="CMake build directory")
     ap.add_argument("--iterations", type=int, default=2000)
     ap.add_argument("--seeds", type=int, default=5)

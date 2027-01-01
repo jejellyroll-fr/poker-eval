@@ -1,0 +1,99 @@
+"""Release workflow evidence must never promote missing or cancelled checks."""
+import json
+from pathlib import Path
+import unittest
+
+from ci.release_workflow_evidence import summarize
+
+SHA = "a" * 40
+TIME = "2026-12-30T12:00:00Z"
+
+
+def run(id=1, name="macOS arm64", status="completed", conclusion="success", **extra):
+    return dict(id=id, name=name, head_sha=SHA, run_attempt=1, created_at=TIME,
+                updated_at=TIME, status=status, conclusion=conclusion,
+                html_url="https://github.com/example/actions/runs/" + str(id), **extra)
+
+
+def report(runs, required=("macOS arm64",)):
+    return summarize(dict(total_count=len(runs), workflow_runs=runs), SHA, required, TIME)
+
+
+class WorkflowEvidence(unittest.TestCase):
+    def test_only_completed_success_passes(self):
+        self.assertTrue(report([run()])["workflow_gate_passed"])
+        for status, conclusion in (("queued", None), ("completed", "cancelled"),
+                                   ("completed", "skipped"), ("completed", "failure")):
+            with self.subTest(status=status, conclusion=conclusion):
+                self.assertFalse(report([run(status=status, conclusion=conclusion)])["workflow_gate_passed"])
+        self.assertEqual(report([])["required_workflows"]["macOS arm64"]["verdict"], "missing")
+
+    def test_rejects_mixed_incomplete_and_duplicate_evidence(self):
+        wrong = run()
+        wrong["head_sha"] = "b" * 40
+        for rows in ([wrong], [run(), run()]):
+            with self.assertRaises(ValueError):
+                report(rows)
+        with self.assertRaises(ValueError):
+            summarize(dict(total_count=2, workflow_runs=[run()]), SHA, ("macOS arm64",), TIME)
+        with self.assertRaises(ValueError):
+            summarize(dict(total_count=0, workflow_runs=[]), SHA, (), TIME)
+
+    def test_pinned_snapshot_replays(self):
+        for filename, revision in (
+            ("release-candidate-1.3.7-b9ba12e1-workflows.json", "b9ba12e12048e3158b40b32e38504ec363a6e620"),
+            ("release-candidate-1.3.7-00f07d91-workflows-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+            ("release-candidate-1.3.7-00f07d91-workflows-retry.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+            ("release-candidate-1.3.7-00f07d91-workflows-20270101.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+
+            ("release-candidate-1.3.7-00f07d91-workflows-final-20261231.json", "00f07d9144101999089d35fd5131d58bd898067f"),
+        ):
+            with self.subTest(filename=filename):
+                path = Path(__file__).resolve().parents[1] / "docs" / filename
+                snapshot = json.loads(path.read_text())
+                self.assertEqual(snapshot["revision"], revision)
+                runs = snapshot["runs"]
+                count = (snapshot.pop("api_total_count") if filename.endswith("20270101.json")
+                         else snapshot.pop("api_total_count", len(runs)))
+                self.assertEqual(count, len(runs))
+                replay = summarize(dict(total_count=count, workflow_runs=runs), revision,
+                                   list(snapshot["required_workflows"]), snapshot["observed_at"])
+                self.assertEqual(replay, snapshot)
+                self.assertFalse(replay["workflow_gate_passed"])
+
+    def test_macos_retry_is_pending(self):
+        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.7-00f07d91-workflows-retry.json"
+        snapshot = json.loads(path.read_text())
+        gate = snapshot["required_workflows"]["macOS arm64"]
+        run = next(r for r in snapshot["runs"] if r["id"] == gate["run_id"])
+        self.assertEqual(run["run_attempt"], 2)
+        self.assertEqual(gate["verdict"], "pending")
+        self.assertFalse(snapshot["workflow_gate_passed"])
+
+    def test_macos_retry_cancelled_before_steps(self):
+        root = Path(__file__).resolve().parents[1] / "docs"
+        workflow = json.loads((root / "release-candidate-1.3.7-00f07d91-workflows-final-20261231.json").read_text())
+        jobs = json.loads((root / "release-candidate-1.3.7-00f07d91-macos-jobs-attempt2.json").read_text())
+        gate = workflow["required_workflows"]["macOS arm64"]
+        self.assertEqual(jobs["revision"], workflow["revision"])
+        self.assertEqual(jobs["run_id"], gate["run_id"])
+        run = next(r for r in workflow["runs"] if r["id"] == jobs["run_id"])
+        self.assertEqual(jobs["attempt"], run["run_attempt"])
+        self.assertEqual(gate["verdict"], "not_passed")
+        self.assertEqual(jobs["total_count"], len(jobs["jobs"]))
+        self.assertEqual({j["name"] for j in jobs["jobs"]},
+                         {"Native Tests (arm64)", "CMake Release (arm64)", "Wheel (arm64)"})
+        self.assertTrue(all(j["conclusion"] == "cancelled" and j["step_count"] == 0
+                            for j in jobs["jobs"]))
+
+    def test_newer_attempt_and_ambiguity(self):
+        older, newer = run(), run(id=2, conclusion="cancelled")
+        newer["created_at"] = "2026-12-30T13:00:00Z"
+        self.assertFalse(report([newer, older])["workflow_gate_passed"])
+        newer["created_at"] = TIME
+        self.assertEqual(report([older, newer])["required_workflows"]["macOS arm64"]["verdict"],
+                         "ambiguous")
+
+
+if __name__ == "__main__":
+    unittest.main()

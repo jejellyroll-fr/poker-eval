@@ -1,0 +1,1600 @@
+{
+  "all_in_action": false,
+  "bet_fractions": [
+    0.5,
+    1
+  ],
+  "big_blind": 2,
+  "board": "3d,Td,Kd,8h,Ks",
+  "first_to_act": 1,
+  "invested": [
+    0,
+    0
+  ],
+  "min_raise": 2,
+  "nodes": [
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 1,
+          "id": "check",
+          "kind": "check",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 26,
+          "child": 30,
+          "id": "bet:0.5",
+          "kind": "bet",
+          "size_fraction": 0.5,
+          "to": 26
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 45,
+          "id": "bet:1",
+          "kind": "bet",
+          "size_fraction": 1,
+          "to": 52
+        }
+      ],
+      "id": 0,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "path": "r",
+      "player": 1,
+      "pot": 52,
+      "round_contrib": [
+        0,
+        0
+      ],
+      "stacks": [
+        170,
+        170
+      ],
+      "terminal": false,
+      "to_call": 0
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 2,
+          "id": "check",
+          "kind": "check",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 26,
+          "child": 3,
+          "id": "bet:0.5",
+          "kind": "bet",
+          "size_fraction": 0.5,
+          "to": 26
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 18,
+          "id": "bet:1",
+          "kind": "bet",
+          "size_fraction": 1,
+          "to": 52
+        }
+      ],
+      "id": 1,
+      "invested": [
+        0,
+        0
+      ],
+      "min_raise": 2,
+      "path": "r/check",
+      "player": 0,
+      "pot": 52,
+      "round_contrib": [
+        0,
+        0
+      ],
+      "stacks": [
+        170,
+        170
+      ],
+      "terminal": false,
+      "to_call": 0
+    },
+    {
+      "id": 2,
+      "invested": [
+        0,
+        0
+      ],
+      "path": "r/check/check",
+      "payoff": null,
+      "pot": 52,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 4,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 26,
+          "child": 5,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 26
+        },
+        {
+          "all_in": false,
+          "amount": 78,
+          "child": 6,
+          "id": "raise:0.5",
+          "kind": "raise",
+          "size_fraction": 0.5,
+          "to": 78
+        },
+        {
+          "all_in": false,
+          "amount": 130,
+          "child": 12,
+          "id": "raise:1",
+          "kind": "raise",
+          "size_fraction": 1,
+          "to": 130
+        }
+      ],
+      "id": 3,
+      "invested": [
+        26,
+        0
+      ],
+      "min_raise": 26,
+      "path": "r/check/bet:0.5",
+      "player": 1,
+      "pot": 78,
+      "round_contrib": [
+        26,
+        0
+      ],
+      "stacks": [
+        144,
+        170
+      ],
+      "terminal": false,
+      "to_call": 26
+    },
+    {
+      "id": 4,
+      "invested": [
+        26,
+        0
+      ],
+      "path": "r/check/bet:0.5/fold",
+      "payoff": [
+        52,
+        0
+      ],
+      "pot": 78,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 5,
+      "invested": [
+        26,
+        26
+      ],
+      "path": "r/check/bet:0.5/call",
+      "payoff": null,
+      "pot": 104,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 7,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 8,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 78
+        },
+        {
+          "all_in": true,
+          "amount": 144,
+          "child": 9,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 6,
+      "invested": [
+        26,
+        78
+      ],
+      "min_raise": 52,
+      "path": "r/check/bet:0.5/raise:0.5",
+      "player": 0,
+      "pot": 156,
+      "round_contrib": [
+        26,
+        78
+      ],
+      "stacks": [
+        144,
+        92
+      ],
+      "terminal": false,
+      "to_call": 78
+    },
+    {
+      "id": 7,
+      "invested": [
+        26,
+        78
+      ],
+      "path": "r/check/bet:0.5/raise:0.5/fold",
+      "payoff": [
+        -26,
+        78
+      ],
+      "pot": 156,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 8,
+      "invested": [
+        78,
+        78
+      ],
+      "path": "r/check/bet:0.5/raise:0.5/call",
+      "payoff": null,
+      "pot": 208,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 10,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 92,
+          "child": 11,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 9,
+      "invested": [
+        170,
+        78
+      ],
+      "min_raise": 92,
+      "path": "r/check/bet:0.5/raise:0.5/all-in",
+      "player": 1,
+      "pot": 300,
+      "round_contrib": [
+        170,
+        78
+      ],
+      "stacks": [
+        0,
+        92
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 10,
+      "invested": [
+        170,
+        78
+      ],
+      "path": "r/check/bet:0.5/raise:0.5/all-in/fold",
+      "payoff": [
+        130,
+        -78
+      ],
+      "pot": 300,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 11,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/check/bet:0.5/raise:0.5/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 13,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 104,
+          "child": 14,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 144,
+          "child": 15,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 12,
+      "invested": [
+        26,
+        130
+      ],
+      "min_raise": 104,
+      "path": "r/check/bet:0.5/raise:1",
+      "player": 0,
+      "pot": 208,
+      "round_contrib": [
+        26,
+        130
+      ],
+      "stacks": [
+        144,
+        40
+      ],
+      "terminal": false,
+      "to_call": 130
+    },
+    {
+      "id": 13,
+      "invested": [
+        26,
+        130
+      ],
+      "path": "r/check/bet:0.5/raise:1/fold",
+      "payoff": [
+        -26,
+        78
+      ],
+      "pot": 208,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 14,
+      "invested": [
+        130,
+        130
+      ],
+      "path": "r/check/bet:0.5/raise:1/call",
+      "payoff": null,
+      "pot": 312,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 16,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 40,
+          "child": 17,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 15,
+      "invested": [
+        170,
+        130
+      ],
+      "min_raise": 104,
+      "path": "r/check/bet:0.5/raise:1/all-in",
+      "player": 1,
+      "pot": 352,
+      "round_contrib": [
+        170,
+        130
+      ],
+      "stacks": [
+        0,
+        40
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 16,
+      "invested": [
+        170,
+        130
+      ],
+      "path": "r/check/bet:0.5/raise:1/all-in/fold",
+      "payoff": [
+        182,
+        -130
+      ],
+      "pot": 352,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 17,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/check/bet:0.5/raise:1/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 19,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 20,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 52
+        },
+        {
+          "all_in": false,
+          "amount": 130,
+          "child": 21,
+          "id": "raise:0.5",
+          "kind": "raise",
+          "size_fraction": 0.5,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 170,
+          "child": 27,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 1,
+          "to": 170
+        }
+      ],
+      "id": 18,
+      "invested": [
+        52,
+        0
+      ],
+      "min_raise": 52,
+      "path": "r/check/bet:1",
+      "player": 1,
+      "pot": 104,
+      "round_contrib": [
+        52,
+        0
+      ],
+      "stacks": [
+        118,
+        170
+      ],
+      "terminal": false,
+      "to_call": 52
+    },
+    {
+      "id": 19,
+      "invested": [
+        52,
+        0
+      ],
+      "path": "r/check/bet:1/fold",
+      "payoff": [
+        52,
+        0
+      ],
+      "pot": 104,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 20,
+      "invested": [
+        52,
+        52
+      ],
+      "path": "r/check/bet:1/call",
+      "payoff": null,
+      "pot": 156,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 22,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 78,
+          "child": 23,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 118,
+          "child": 24,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 21,
+      "invested": [
+        52,
+        130
+      ],
+      "min_raise": 78,
+      "path": "r/check/bet:1/raise:0.5",
+      "player": 0,
+      "pot": 234,
+      "round_contrib": [
+        52,
+        130
+      ],
+      "stacks": [
+        118,
+        40
+      ],
+      "terminal": false,
+      "to_call": 130
+    },
+    {
+      "id": 22,
+      "invested": [
+        52,
+        130
+      ],
+      "path": "r/check/bet:1/raise:0.5/fold",
+      "payoff": [
+        -52,
+        104
+      ],
+      "pot": 234,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 23,
+      "invested": [
+        130,
+        130
+      ],
+      "path": "r/check/bet:1/raise:0.5/call",
+      "payoff": null,
+      "pot": 312,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 25,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 40,
+          "child": 26,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 24,
+      "invested": [
+        170,
+        130
+      ],
+      "min_raise": 78,
+      "path": "r/check/bet:1/raise:0.5/all-in",
+      "player": 1,
+      "pot": 352,
+      "round_contrib": [
+        170,
+        130
+      ],
+      "stacks": [
+        0,
+        40
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 25,
+      "invested": [
+        170,
+        130
+      ],
+      "path": "r/check/bet:1/raise:0.5/all-in/fold",
+      "payoff": [
+        182,
+        -130
+      ],
+      "pot": 352,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 26,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/check/bet:1/raise:0.5/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 28,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 118,
+          "child": 29,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 27,
+      "invested": [
+        52,
+        170
+      ],
+      "min_raise": 118,
+      "path": "r/check/bet:1/all-in",
+      "player": 0,
+      "pot": 274,
+      "round_contrib": [
+        52,
+        170
+      ],
+      "stacks": [
+        118,
+        0
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 28,
+      "invested": [
+        52,
+        170
+      ],
+      "path": "r/check/bet:1/all-in/fold",
+      "payoff": [
+        -52,
+        104
+      ],
+      "pot": 274,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 29,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/check/bet:1/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 31,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 26,
+          "child": 32,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 26
+        },
+        {
+          "all_in": false,
+          "amount": 78,
+          "child": 33,
+          "id": "raise:0.5",
+          "kind": "raise",
+          "size_fraction": 0.5,
+          "to": 78
+        },
+        {
+          "all_in": false,
+          "amount": 130,
+          "child": 39,
+          "id": "raise:1",
+          "kind": "raise",
+          "size_fraction": 1,
+          "to": 130
+        }
+      ],
+      "id": 30,
+      "invested": [
+        0,
+        26
+      ],
+      "min_raise": 26,
+      "path": "r/bet:0.5",
+      "player": 0,
+      "pot": 78,
+      "round_contrib": [
+        0,
+        26
+      ],
+      "stacks": [
+        170,
+        144
+      ],
+      "terminal": false,
+      "to_call": 26
+    },
+    {
+      "id": 31,
+      "invested": [
+        0,
+        26
+      ],
+      "path": "r/bet:0.5/fold",
+      "payoff": [
+        0,
+        52
+      ],
+      "pot": 78,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 32,
+      "invested": [
+        26,
+        26
+      ],
+      "path": "r/bet:0.5/call",
+      "payoff": null,
+      "pot": 104,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 34,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 35,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 78
+        },
+        {
+          "all_in": true,
+          "amount": 144,
+          "child": 36,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 33,
+      "invested": [
+        78,
+        26
+      ],
+      "min_raise": 52,
+      "path": "r/bet:0.5/raise:0.5",
+      "player": 1,
+      "pot": 156,
+      "round_contrib": [
+        78,
+        26
+      ],
+      "stacks": [
+        92,
+        144
+      ],
+      "terminal": false,
+      "to_call": 78
+    },
+    {
+      "id": 34,
+      "invested": [
+        78,
+        26
+      ],
+      "path": "r/bet:0.5/raise:0.5/fold",
+      "payoff": [
+        78,
+        -26
+      ],
+      "pot": 156,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 35,
+      "invested": [
+        78,
+        78
+      ],
+      "path": "r/bet:0.5/raise:0.5/call",
+      "payoff": null,
+      "pot": 208,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 37,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 92,
+          "child": 38,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 36,
+      "invested": [
+        78,
+        170
+      ],
+      "min_raise": 92,
+      "path": "r/bet:0.5/raise:0.5/all-in",
+      "player": 0,
+      "pot": 300,
+      "round_contrib": [
+        78,
+        170
+      ],
+      "stacks": [
+        92,
+        0
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 37,
+      "invested": [
+        78,
+        170
+      ],
+      "path": "r/bet:0.5/raise:0.5/all-in/fold",
+      "payoff": [
+        -78,
+        130
+      ],
+      "pot": 300,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 38,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/bet:0.5/raise:0.5/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 40,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 104,
+          "child": 41,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 144,
+          "child": 42,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 39,
+      "invested": [
+        130,
+        26
+      ],
+      "min_raise": 104,
+      "path": "r/bet:0.5/raise:1",
+      "player": 1,
+      "pot": 208,
+      "round_contrib": [
+        130,
+        26
+      ],
+      "stacks": [
+        40,
+        144
+      ],
+      "terminal": false,
+      "to_call": 130
+    },
+    {
+      "id": 40,
+      "invested": [
+        130,
+        26
+      ],
+      "path": "r/bet:0.5/raise:1/fold",
+      "payoff": [
+        78,
+        -26
+      ],
+      "pot": 208,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 41,
+      "invested": [
+        130,
+        130
+      ],
+      "path": "r/bet:0.5/raise:1/call",
+      "payoff": null,
+      "pot": 312,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 43,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 40,
+          "child": 44,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 42,
+      "invested": [
+        130,
+        170
+      ],
+      "min_raise": 104,
+      "path": "r/bet:0.5/raise:1/all-in",
+      "player": 0,
+      "pot": 352,
+      "round_contrib": [
+        130,
+        170
+      ],
+      "stacks": [
+        40,
+        0
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 43,
+      "invested": [
+        130,
+        170
+      ],
+      "path": "r/bet:0.5/raise:1/all-in/fold",
+      "payoff": [
+        -130,
+        182
+      ],
+      "pot": 352,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 44,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/bet:0.5/raise:1/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 46,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 52,
+          "child": 47,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 52
+        },
+        {
+          "all_in": false,
+          "amount": 130,
+          "child": 48,
+          "id": "raise:0.5",
+          "kind": "raise",
+          "size_fraction": 0.5,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 170,
+          "child": 54,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 1,
+          "to": 170
+        }
+      ],
+      "id": 45,
+      "invested": [
+        0,
+        52
+      ],
+      "min_raise": 52,
+      "path": "r/bet:1",
+      "player": 0,
+      "pot": 104,
+      "round_contrib": [
+        0,
+        52
+      ],
+      "stacks": [
+        170,
+        118
+      ],
+      "terminal": false,
+      "to_call": 52
+    },
+    {
+      "id": 46,
+      "invested": [
+        0,
+        52
+      ],
+      "path": "r/bet:1/fold",
+      "payoff": [
+        0,
+        52
+      ],
+      "pot": 104,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 47,
+      "invested": [
+        52,
+        52
+      ],
+      "path": "r/bet:1/call",
+      "payoff": null,
+      "pot": 156,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 49,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": false,
+          "amount": 78,
+          "child": 50,
+          "id": "call",
+          "kind": "call",
+          "size_fraction": null,
+          "to": 130
+        },
+        {
+          "all_in": true,
+          "amount": 118,
+          "child": 51,
+          "id": "all-in",
+          "kind": "all-in",
+          "size_fraction": 0.5,
+          "to": 170
+        }
+      ],
+      "id": 48,
+      "invested": [
+        130,
+        52
+      ],
+      "min_raise": 78,
+      "path": "r/bet:1/raise:0.5",
+      "player": 1,
+      "pot": 234,
+      "round_contrib": [
+        130,
+        52
+      ],
+      "stacks": [
+        40,
+        118
+      ],
+      "terminal": false,
+      "to_call": 130
+    },
+    {
+      "id": 49,
+      "invested": [
+        130,
+        52
+      ],
+      "path": "r/bet:1/raise:0.5/fold",
+      "payoff": [
+        104,
+        -52
+      ],
+      "pot": 234,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 50,
+      "invested": [
+        130,
+        130
+      ],
+      "path": "r/bet:1/raise:0.5/call",
+      "payoff": null,
+      "pot": 312,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 52,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 40,
+          "child": 53,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 51,
+      "invested": [
+        130,
+        170
+      ],
+      "min_raise": 78,
+      "path": "r/bet:1/raise:0.5/all-in",
+      "player": 0,
+      "pot": 352,
+      "round_contrib": [
+        130,
+        170
+      ],
+      "stacks": [
+        40,
+        0
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 52,
+      "invested": [
+        130,
+        170
+      ],
+      "path": "r/bet:1/raise:0.5/all-in/fold",
+      "payoff": [
+        -130,
+        182
+      ],
+      "pot": 352,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 1
+    },
+    {
+      "id": 53,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/bet:1/raise:0.5/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    },
+    {
+      "actions": [
+        {
+          "all_in": false,
+          "amount": 0,
+          "child": 55,
+          "id": "fold",
+          "kind": "fold",
+          "size_fraction": null,
+          "to": 0
+        },
+        {
+          "all_in": true,
+          "amount": 118,
+          "child": 56,
+          "id": "call-all-in",
+          "kind": "all-in",
+          "size_fraction": null,
+          "to": 170
+        }
+      ],
+      "id": 54,
+      "invested": [
+        170,
+        52
+      ],
+      "min_raise": 118,
+      "path": "r/bet:1/all-in",
+      "player": 1,
+      "pot": 274,
+      "round_contrib": [
+        170,
+        52
+      ],
+      "stacks": [
+        0,
+        118
+      ],
+      "terminal": false,
+      "to_call": 170
+    },
+    {
+      "id": 55,
+      "invested": [
+        170,
+        52
+      ],
+      "path": "r/bet:1/all-in/fold",
+      "payoff": [
+        104,
+        -52
+      ],
+      "pot": 274,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "fold",
+      "winner": 0
+    },
+    {
+      "id": 56,
+      "invested": [
+        170,
+        170
+      ],
+      "path": "r/bet:1/all-in/call-all-in",
+      "payoff": null,
+      "pot": 392,
+      "rake": 0,
+      "terminal": true,
+      "terminal_kind": "showdown",
+      "winner": null
+    }
+  ],
+  "pot": 52,
+  "pot_limit": true,
+  "raise_cap": 0,
+  "raise_fractions": [
+    0.5,
+    1
+  ],
+  "rake": {
+    "cap": 0,
+    "fraction": 0,
+    "scope": "contested showdown pot"
+  },
+  "ranges": [
+    {
+      "declared_combos": 4,
+      "declared_weight_sum": 4.5,
+      "hash": "sha256:46bdc5b6664e42132aa8e87735338c3d75cfa583e939ba7d96c015c9c54b0193",
+      "live_combos": 4,
+      "player": 0,
+      "positive_weight_sum": 4.5
+    },
+    {
+      "declared_combos": 4,
+      "declared_weight_sum": 4.5,
+      "hash": "sha256:7b5e9ef477696360898ab69d7e65204f31d3eeff34abc55b92fc4556aa994791",
+      "live_combos": 4,
+      "player": 1,
+      "positive_weight_sum": 4.5
+    }
+  ],
+  "reopening": "full-raise-only",
+  "rounding_chip": 0,
+  "schema": "pe-plo4-river-tree/v1",
+  "seats": 2,
+  "short_all_in": true,
+  "stacks": [
+    170,
+    170
+  ],
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79",
+  "tree_nodes": {
+    "decisions": 20,
+    "max_actions": 4,
+    "terminals": 37,
+    "total": 57
+  },
+  "version": 1
+}

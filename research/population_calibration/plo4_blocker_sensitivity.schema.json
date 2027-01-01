@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.dev/schemas/pe-population-plo4-blocker-sensitivity-campaign-v1.json",
+  "title": "Bounded PLO4 river blocker-sensitivity benchmark campaign",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaign_id", "variant", "hand_card_count", "board",
+    "dead", "hero_range", "opponent_range", "actions", "response_actions",
+    "pot", "stack", "rake", "hero_reach", "tie_tolerance",
+    "aggregate_tolerance", "models"],
+  "properties": {
+    "schema": {"const": "pe-population-plo4-blocker-sensitivity-campaign/v1"},
+    "campaign_id": {"type": "string", "minLength": 1, "maxLength": 256},
+    "variant": {"const": "plo4"},
+    "hand_card_count": {"const": 4},
+    "board": {"type": "string", "pattern": "^([2-9TJQKA][cdhs]){5}$"},
+    "dead": {"type": "string", "pattern": "^(([2-9TJQKA][cdhs])*)?$"},
+    "hero_range": {
+      "type": "array", "minItems": 1, "maxItems": 32,
+      "items": {"$ref": "#/$defs/hero_combo"}
+    },
+    "opponent_range": {
+      "type": "array", "minItems": 1, "maxItems": 128,
+      "items": {"$ref": "#/$defs/opponent_combo"}
+    },
+    "actions": {
+      "type": "array", "minItems": 2, "maxItems": 8, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^(check|bet:[0-9]+(\\.[0-9]+)?chips)$"},
+      "contains": {"const": "check"}
+    },
+    "response_actions": {
+      "type": "array", "const": ["fold", "call", "raise"]
+    },
+    "pot": {"$ref": "#/$defs/positive_fraction"},
+    "stack": {"$ref": "#/$defs/positive_fraction"},
+    "rake": {"$ref": "#/$defs/nonnegative_fraction"},
+    "hero_reach": {"$ref": "#/$defs/positive_fraction"},
+    "tie_tolerance": {"$ref": "#/$defs/nonnegative_fraction"},
+    "aggregate_tolerance": {"$ref": "#/$defs/nonnegative_fraction"},
+    "models": {
+      "type": "array", "minItems": 2, "maxItems": 16,
+      "items": {"$ref": "#/$defs/model"}
+    }
+  },
+  "$defs": {
+    "fraction": {"oneOf": [{"type": "number"}, {"type": "string",
+      "pattern": "^-?([0-9]+(\\.[0-9]+)?|[0-9]+/[1-9][0-9]*)$"}]},
+    "positive_fraction": {"$ref": "#/$defs/fraction"},
+    "nonnegative_fraction": {"$ref": "#/$defs/fraction"},
+    "probability": {"$ref": "#/$defs/fraction"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,96}$"},
+    "hero_combo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["combo_id", "cards", "weight"],
+      "properties": {
+        "combo_id": {"$ref": "#/$defs/id"},
+        "cards": {"type": "string", "pattern": "^([2-9TJQKA][cdhs]){4}$"},
+        "weight": {"$ref": "#/$defs/positive_fraction"}
+      }
+    },
+    "opponent_combo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["combo_id", "cards", "weight"],
+      "properties": {
+        "combo_id": {"$ref": "#/$defs/id"},
+        "cards": {"type": "string", "pattern": "^([2-9TJQKA][cdhs]){4}$"},
+        "weight": {"$ref": "#/$defs/nonnegative_fraction"}
+      }
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fold", "call", "raise"],
+      "properties": {
+        "fold": {"$ref": "#/$defs/probability"},
+        "call": {"$ref": "#/$defs/probability"},
+        "raise": {"$ref": "#/$defs/probability"}
+      }
+    },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model_id", "model_split", "policies"],
+      "properties": {
+        "model_id": {"$ref": "#/$defs/id"},
+        "model_split": {"enum": ["nominal", "compatible", "held_out", "misspecified"]},
+        "policies": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/policy"}
+        }
+      }
+    }
+  }
+}

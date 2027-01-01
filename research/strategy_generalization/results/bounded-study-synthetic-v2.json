@@ -1,0 +1,378 @@
+{
+  "generalization": {
+    "bounded_profile_br": {
+      "distinct_board_families": 3,
+      "distinct_range_families": 3,
+      "distinct_tree_families": 1,
+      "paired_delta_simplified_minus_source_nash_conv_chips": {
+        "maximum": 18.25,
+        "mean": 13.25,
+        "minimum": 7.5
+      },
+      "profile_count": 3,
+      "profiles_tied": 0,
+      "profiles_where_simplified_is_better": 0,
+      "profiles_where_simplified_is_worse": 3,
+      "simplified_nash_conv_chips": {
+        "maximum": 20,
+        "mean": 16.0,
+        "minimum": 10
+      },
+      "source_nash_conv_chips": {
+        "maximum": 4,
+        "mean": 2.75,
+        "minimum": 1.75
+      },
+      "uncertainty": "descriptive min/max across the declared finite fixture profiles; not a confidence interval or population estimate"
+    },
+    "in_domain": {
+      "coverage": 1,
+      "scope": "four weighted hand rows in one exact decision context",
+      "scorecard_mean_local_ev_loss": 2.5,
+      "simpler_constant_mean_local_ev_loss": 2.5,
+      "status": "measured_on_synthetic_heldout_rows"
+    },
+    "out_of_domain": {
+      "reason": "the scorecard held-out comparison remains one exact flop context; the independent river profiles do not establish cross-context transfer",
+      "status": "unsupported"
+    },
+    "uncertainty": {
+      "across_heldout_rows": "not_estimated_for_tiny_fixture",
+      "across_profile_br": "descriptive min/max across the declared finite fixture profiles; not a confidence interval or population estimate",
+      "within_profile_br": "zero_sampling_uncertainty_exact_deterministic_evaluation"
+    }
+  },
+  "heldout_comparison": {
+    "bounded_same_game_br": {
+      "result_written_to_artifact": false,
+      "scope": "four private combos per two players; scorecard profile is evaluated by exact PLO4 best responses",
+      "status": "covered_by_existing_test_fixture",
+      "test": "test_pe_strategy_scorecard:check_scorecard_profile_uses_independent_plo4_br"
+    },
+    "comparison_contract": {
+      "complexity_rules": "qualifying_rule_count + predicate_dimensions",
+      "complexity_scorecard": "predicate_count + point_magnitude + exceptions + priority",
+      "constant_baseline_complexity_note": "the constant action is evaluated under the same complexity budget; its realized complexity is zero and therefore remains a cheaper point",
+      "constant_baseline_complexity_units": 0,
+      "heldout_rows_sha256_equal": true,
+      "local_ev_units": "source conditional action EV units",
+      "matched_complexity": true,
+      "matched_coverage": true,
+      "maximum_complexity_budget_units": 2,
+      "same_maximum_complexity_budget": true
+    },
+    "findings": {
+      "loss_reduction_vs_dominance_rule": 5.0,
+      "negative_vs_training_selected_constant_action": true,
+      "positive_vs_complexity_matched_dominance_rule": true,
+      "scorecard_improves_over_constant_action": false
+    },
+    "fixture": {
+      "decision_context_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+      "global_exploitability": "not_evaluated_in_this_CLI_comparison",
+      "heldout_rows": 4,
+      "heldout_rows_sha256": "sha256:dff199d8a6a8af0fdca4d6df0f8f6ea355e7b2061091197008117bad07d350e3",
+      "holdout": "disjoint hand rows; board/tree/context held fixed",
+      "kind": "synthetic_bounded_plo4_flop_context",
+      "scope": "four weighted hand rows in one exact decision context",
+      "training_rows": 4,
+      "training_rows_sha256": "sha256:e949597aedcdc5c8f5cb417f5b6a65c0b83a15a645104a464e9603bd98832c00",
+      "uncertainty": "not_estimated_for_tiny_synthetic_fixture"
+    },
+    "results": {
+      "constant_action_selected_on_training_ev": {
+        "action_id": 1,
+        "coverage": 1.0,
+        "frequency_total_variation_when_covered": 0.75,
+        "mean_local_ev_loss_when_covered": 2.5,
+        "policy": "constant_action_selected_by_training_conditional_ev",
+        "signed_policy_minus_source_ev_when_covered": 7.5,
+        "training_action_mean_ev": [
+          2.5,
+          7.5
+        ],
+        "training_source_action_mass": [
+          3.0,
+          1.0
+        ],
+        "training_source_majority_action": 0
+      },
+      "dominance_rule_sweep": {
+        "complexity_units": 2,
+        "coverage": 1,
+        "dominance_fraction": 0.1,
+        "frequency_total_variation_when_covered": 0.25,
+        "mean_local_ev_loss_when_covered": 7.5,
+        "signed_rule_minus_source_when_covered": 2.5
+      },
+      "integer_scorecard": {
+        "complexity_units": 2,
+        "coverage": 1,
+        "frequency_total_variation_when_covered": 0.75,
+        "mean_local_ev_loss_when_covered": 2.5,
+        "signed_scorecard_minus_source_when_covered": 7.5
+      }
+    },
+    "runtime_dependencies_added": [],
+    "schema": "pe-strategy-scorecard-comparison/v1"
+  },
+  "limitations": [
+    "The four-row scorecard comparison and the bounded PLO4 river profiles are separate fixtures.",
+    "The BR profiles use a shared fold/call tree family and do not test cross-context transfer.",
+    "Each BR fixture has two two-combo ranges, one board and one declared bet size.",
+    "No OOD transfer or population-level exploitability claim is made.",
+    "A real LLM experiment and solver-generated held-out PLO profiles remain outstanding."
+  ],
+  "llm_candidate_generation": {
+    "production_decision": "NO_GO",
+    "real_model_experiment": "not_run_no_model_or_user_configuration_supplied",
+    "reason": "no real-model evidence is available, and the scorecard ties the cheaper training-selected constant baseline on this fixture",
+    "typed_offline_replay": "available_in_candidate_replay_module"
+  },
+  "protocol": "offline; deterministic evaluators; bounded synthetic fixtures",
+  "runtime_dependencies_added": [],
+  "same_game_best_response": {
+    "profile_summary": {
+      "distinct_board_families": 3,
+      "distinct_range_families": 3,
+      "distinct_tree_families": 1,
+      "paired_delta_simplified_minus_source_nash_conv_chips": {
+        "maximum": 18.25,
+        "mean": 13.25,
+        "minimum": 7.5
+      },
+      "profile_count": 3,
+      "profiles_tied": 0,
+      "profiles_where_simplified_is_better": 0,
+      "profiles_where_simplified_is_worse": 3,
+      "simplified_nash_conv_chips": {
+        "maximum": 20,
+        "mean": 16.0,
+        "minimum": 10
+      },
+      "source_nash_conv_chips": {
+        "maximum": 4,
+        "mean": 2.75,
+        "minimum": 1.75
+      },
+      "uncertainty": "descriptive min/max across the declared finite fixture profiles; not a confidence interval or population estimate"
+    },
+    "profiles": [
+      {
+        "delta_simplified_minus_source_nash_conv_chips": 7.5,
+        "game": {
+          "bet_size_chips": 5,
+          "big_blind_chips": 2,
+          "board_family": "rank-pattern-0",
+          "board_mask": "0x0002000400021001",
+          "context_hashes": [
+            "sha256:000000000000000000000000000000000000000000000000000000000000044c",
+            "sha256:000000000000000000000000000000000000000000000000000000000000044d",
+            "sha256:000000000000000000000000000000000000000000000000000000000000044e",
+            "sha256:000000000000000000000000000000000000000000000000000000000000044f"
+          ],
+          "invested_chips": [
+            5,
+            5
+          ],
+          "pot_chips": 10,
+          "range_combo_masks": [
+            "0x000000000000001e",
+            "0x00000000000001e0",
+            "0x0000000000002e00",
+            "0x000000000005c000"
+          ],
+          "range_combos_per_player": [
+            2,
+            2
+          ],
+          "range_family": "four-combo-profile-0",
+          "range_weights": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "stacks_chips": [
+            5,
+            5
+          ],
+          "street": "river",
+          "tree_family": "plo4-river-fold-call-v1",
+          "variant_id": 4
+        },
+        "measurement": {
+          "algorithm": "exact PLO4 river best response",
+          "between_profile_uncertainty": "descriptive_only",
+          "sampled": false,
+          "within_profile_uncertainty": 0
+        },
+        "profile_id": "plo4-river-profile-0",
+        "schema": "pe-strategy-generalization-plo4-br/v2",
+        "simplified": {
+          "br_gap_chips": [
+            5,
+            5
+          ],
+          "exploitability_chips": 5,
+          "nash_conv_chips": 10
+        },
+        "simplified_policy": "learned_scorecard_action_0",
+        "source": {
+          "br_gap_chips": [
+            0,
+            2.5
+          ],
+          "exploitability_chips": 1.25,
+          "nash_conv_chips": 2.5
+        },
+        "source_policy": "constant_action_1",
+        "status": "certified"
+      },
+      {
+        "delta_simplified_minus_source_nash_conv_chips": 14,
+        "game": {
+          "bet_size_chips": 4,
+          "big_blind_chips": 2,
+          "board_family": "rank-pattern-1",
+          "board_mask": "0x0000204004400008",
+          "context_hashes": [
+            "sha256:0000000000000000000000000000000000000000000000000000000000000834",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000835",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000836",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000837"
+          ],
+          "invested_chips": [
+            9,
+            9
+          ],
+          "pot_chips": 18,
+          "range_combo_masks": [
+            "0x0000000000000780",
+            "0x0000000000007800",
+            "0x0000000000078000",
+            "0x0000000000b80000"
+          ],
+          "range_combos_per_player": [
+            2,
+            2
+          ],
+          "range_family": "four-combo-profile-1",
+          "range_weights": [
+            1,
+            0.5,
+            0.75,
+            1.25
+          ],
+          "stacks_chips": [
+            6,
+            6
+          ],
+          "street": "river",
+          "tree_family": "plo4-river-fold-call-v1",
+          "variant_id": 4
+        },
+        "measurement": {
+          "algorithm": "exact PLO4 river best response",
+          "between_profile_uncertainty": "descriptive_only",
+          "sampled": false,
+          "within_profile_uncertainty": 0
+        },
+        "profile_id": "plo4-river-profile-1",
+        "schema": "pe-strategy-generalization-plo4-br/v2",
+        "simplified": {
+          "br_gap_chips": [
+            0,
+            18
+          ],
+          "exploitability_chips": 9,
+          "nash_conv_chips": 18
+        },
+        "simplified_policy": "learned_scorecard_action_0",
+        "source": {
+          "br_gap_chips": [
+            0,
+            4
+          ],
+          "exploitability_chips": 2,
+          "nash_conv_chips": 4
+        },
+        "source_policy": "constant_action_1",
+        "status": "certified"
+      },
+      {
+        "delta_simplified_minus_source_nash_conv_chips": 18.25,
+        "game": {
+          "bet_size_chips": 7,
+          "big_blind_chips": 2,
+          "board_family": "rank-pattern-2",
+          "board_mask": "0x0008010200800010",
+          "context_hashes": [
+            "sha256:0000000000000000000000000000000000000000000000000000000000000c1c",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000c1d",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000c1e",
+            "sha256:0000000000000000000000000000000000000000000000000000000000000c1f"
+          ],
+          "invested_chips": [
+            10,
+            10
+          ],
+          "pot_chips": 20,
+          "range_combo_masks": [
+            "0x000000000003c000",
+            "0x00000000003c0000",
+            "0x0000000007400000",
+            "0x0000000078000000"
+          ],
+          "range_combos_per_player": [
+            2,
+            2
+          ],
+          "range_family": "four-combo-profile-2",
+          "range_weights": [
+            1.5,
+            0.5,
+            1,
+            0.25
+          ],
+          "stacks_chips": [
+            10,
+            8
+          ],
+          "street": "river",
+          "tree_family": "plo4-river-fold-call-v1",
+          "variant_id": 4
+        },
+        "measurement": {
+          "algorithm": "exact PLO4 river best response",
+          "between_profile_uncertainty": "descriptive_only",
+          "sampled": false,
+          "within_profile_uncertainty": 0
+        },
+        "profile_id": "plo4-river-profile-2",
+        "schema": "pe-strategy-generalization-plo4-br/v2",
+        "simplified": {
+          "br_gap_chips": [
+            6.5,
+            13.5
+          ],
+          "exploitability_chips": 10,
+          "nash_conv_chips": 20
+        },
+        "simplified_policy": "learned_scorecard_action_0",
+        "source": {
+          "br_gap_chips": [
+            1.75,
+            0
+          ],
+          "exploitability_chips": 0.875,
+          "nash_conv_chips": 1.75
+        },
+        "source_policy": "constant_action_1",
+        "status": "certified"
+      }
+    ],
+    "scope": "three bounded exact PLO4 river profiles with distinct board, range, and decision-context identities; same fold/call tree family"
+  },
+  "schema": "pe-strategy-generalization-bounded-study/v2"
+}

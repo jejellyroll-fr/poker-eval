@@ -29,6 +29,9 @@ typedef struct {
     const pe_draw_cfr_config_t *config;
     mask_t hands[2];
     mask_t discard;
+    /* Number of cards each seat has discarded. The count is public and stays
+     * in the state, so a later seat can condition its action on it. */
+    int discard_counts[2];
     pe_draw_chance_t chance;
     int phase; /* 0=p0 discard, 1=p0 chance, 2=p1 discard, 3=p1 chance, 4=terminal */
 } pe_draw_cfr_state_t;

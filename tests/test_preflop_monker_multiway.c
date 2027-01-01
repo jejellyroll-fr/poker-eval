@@ -1101,6 +1101,82 @@ static void test_dead_money_by_equity(void)
     printf("  dead money by equity: OK\n");
 }
 
+/* Splash in a multiway all-in.  Stacks 2/1/1 are all in from their posts:
+ * level 1 is the main pot for all three seats, seat 0's second chip is an
+ * unmatched side pot, and the 10 splash is in the main pot.  AA sits on a
+ * short seat, so it gains from the splash only if the splash is in the main
+ * pot; a splash placed in the side pot would leave its value unchanged. */
+static void test_splash_side_pots_multiway(void)
+{
+    pe_range_t *ranges[3] = {NULL, NULL, NULL};
+    StdDeck_CardMask none;
+    pe_preflop_allin_rules_t rules;
+    pe_preflop_allin_game_t *game;
+    double splash_mean = 0.0;
+    double plain_mean = 0.0;
+    int hands = 0;
+
+    StdDeck_CardMask_RESET(none);
+    CHECK(pe_solver_range_parse(game_holdem, "KK", none, &ranges[0]) ==
+                  PE_SOLVER_OK &&
+              pe_solver_range_parse(game_holdem, "AA", none, &ranges[1]) ==
+                  PE_SOLVER_OK &&
+              pe_solver_range_parse(game_holdem, "72o", none, &ranges[2]) ==
+                  PE_SOLVER_OK,
+          "splash side-pot ranges did not parse");
+    base_rules(&rules, 3, NULL);
+    rules.tree_showdown = 0;
+    rules.postflop_streets = 0;
+    rules.complete_ranges = 0;
+    rules.showdown_samples = 128;
+    rules.has_root_posts = 1;
+    rules.root_to_act = 0;
+    rules.stacks[0] = 2.0;
+    rules.stacks[1] = 1.0;
+    rules.stacks[2] = 1.0;
+    rules.root_posts[0] = 2.0;
+    rules.root_posts[1] = 1.0;
+    rules.root_posts[2] = 1.0;
+    rules.root_dead_money = 10.0;
+    game = pe_preflop_allin_game_create(&rules, ranges);
+    CHECK(game != NULL, "splash side-pot game was not created");
+    for (uint64_t hand = 1u; game && hand <= 16u; ++hand)
+    {
+        double values[3];
+        if (play_first_actions(pe_preflop_allin_external(game), hand, 3,
+                               values) != 0)
+            continue;
+        CHECK(fabs(values[0] + values[1] + values[2] - 10.0) < 1e-9,
+              "hand %llu paid %g + %g + %g, want the 10 splash in total",
+              (unsigned long long)hand, values[0], values[1], values[2]);
+        splash_mean += values[1];
+        ++hands;
+    }
+    pe_preflop_allin_game_destroy(game);
+
+    rules.root_dead_money = 0.0;
+    game = pe_preflop_allin_game_create(&rules, ranges);
+    CHECK(game != NULL, "no-splash side-pot game was not created");
+    for (uint64_t hand = 1u; game && hand <= 16u; ++hand)
+    {
+        double values[3];
+        if (play_first_actions(pe_preflop_allin_external(game), hand, 3,
+                               values) == 0)
+            plain_mean += values[1];
+    }
+    pe_preflop_allin_game_destroy(game);
+
+    /* AA wins the main pot most of the time, so the splash must reach it. */
+    CHECK(hands > 0 &&
+              splash_mean / (double)hands - plain_mean / (double)hands > 5.0,
+          "short AA gained %g per hand from the 10 splash, want more than 5",
+          hands ? splash_mean / (double)hands - plain_mean / (double)hands : 0.0);
+    pe_range_free(ranges[0]);
+    pe_range_free(ranges[1]);
+    pe_range_free(ranges[2]);
+    printf("  splash in multiway side pots: OK\n");
+}
+
 /* Asymmetric stacks: posts 0/0.5/1, stacks 5/3/5.  After the BTN shoves 5
  * the SB faces 4.5 more with 2.5 behind; the tree's "call" is then all it
  * has left.  Read as a plain call it was illegal and the node offered only
@@ -1281,6 +1357,7 @@ int main(void)
     test_straddle_and_allin_posts();
     test_root_without_decision();
     test_dead_money_by_equity();
+    test_splash_side_pots_multiway();
     test_short_stack_call();
     test_four_handed_monker_seats();
     test_actor_wraps_past_fold();

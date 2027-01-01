@@ -1,0 +1,419 @@
+{
+  "fixture_id": "plo4_flop_call_ev_v1",
+  "schema_version": 1,
+  "source": "Synthetic PLO4 high flop closing call/fold examples from poker-eval#659 and fpdb-3#1282; no observed player data",
+  "units": "BB",
+  "scenarios": [
+    {
+      "id": "folded_bb_row1",
+      "description": "BTN 6c6s7s8c versus all-in SB KdKhQcJd on Ks9d6d; folded BB range has equal-weight combos 7cJc8sAs and QdAd5c9c",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["7cJc8sAs", "QdAd5c9c"]
+      },
+      "weights": {
+        "live": [["1"], ["1"]],
+        "folded": ["1/2", "1/2"]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "1",
+        "legal_joint_deals": 2,
+        "boards_per_deal": 666,
+        "boards_enumerated": 1332,
+        "actor_equity": "52/333",
+        "seat_equity": ["52/333", "281/333"],
+        "call_price": "101/5",
+        "gross_pot_after_call": "649/5",
+        "rake_applied": "1",
+        "net_pot_after_call": "644/5",
+        "break_even_equity": "101/644",
+        "call_ev_chips": "-29/333",
+        "call_ev_bb": "-29/333"
+      }
+    },
+    {
+      "id": "folded_bb_row2",
+      "description": "Same decision and same per-card folded marginals, different joint folded distribution",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["QdAd9cJc", "5c7c8sAs"]
+      },
+      "weights": {
+        "live": [["1"], ["1"]],
+        "folded": ["1/2", "1/2"]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "1",
+        "legal_joint_deals": 2,
+        "boards_per_deal": 666,
+        "boards_enumerated": 1332,
+        "actor_equity": "211/1332",
+        "seat_equity": ["211/1332", "1121/1332"],
+        "call_price": "101/5",
+        "gross_pot_after_call": "649/5",
+        "rake_applied": "1",
+        "net_pot_after_call": "644/5",
+        "call_ev_chips": "338/1665",
+        "call_ev_bb": "338/1665"
+      }
+    },
+    {
+      "id": "explicit_joint_deals_row1",
+      "description": "The folded_bb_row1 distribution supplied as explicit weighted joint deals",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "input_mode": "joint_deals",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "joint_deals": [
+        {"live": ["6c6s7s8c", "KdKhQcJd"], "folded": "7cJc8sAs", "weight": "1/2"},
+        {"live": ["6c6s7s8c", "KdKhQcJd"], "folded": "QdAd5c9c", "weight": "1/2"}
+      ],
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "1",
+        "legal_joint_deals": 2,
+        "boards_per_deal": 666,
+        "actor_equity": "52/333",
+        "call_ev_bb": "-29/333"
+      }
+    },
+    {
+      "id": "three_live_bb_call",
+      "description": "BB calls with 7cJc8sAs; BTN faces 20.2 into 129.8 with three live seats",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 3,
+        "actor": 0,
+        "has_folded_seat": false,
+        "pot": "129.8",
+        "contributions": ["26.3", "46.5", "46.5"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"], ["7cJc8sAs"]]
+      },
+      "weights": {
+        "live": [["1"], ["1"], ["1"]]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "1",
+        "legal_joint_deals": 1,
+        "boards_per_deal": 666,
+        "boards_enumerated": 666,
+        "actor_equity": "29/333",
+        "seat_equity": ["29/333", "559/666", "49/666"],
+        "call_price": "101/5",
+        "gross_pot_after_call": "150",
+        "rake_applied": "1",
+        "net_pot_after_call": "149",
+        "call_ev_chips": "-12028/1665"
+      }
+    },
+    {
+      "id": "two_live_unfolded_control",
+      "description": "Only the two active pockets fixed, no folded range; expect 131 wins and 0 ties on C(41,2)=820",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": false,
+        "pot": "83.3",
+        "contributions": ["26.3", "46.5"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]]
+      },
+      "weights": {
+        "live": [["1"], ["1"]]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "1",
+        "legal_joint_deals": 1,
+        "boards_per_deal": 820,
+        "boards_enumerated": 820,
+        "per_deal_outcome_counts": [0, 131, 689, 0, 0, 0, 0, 0],
+        "actor_equity": "131/820"
+      }
+    },
+    {
+      "id": "blocked_folded_combo",
+      "description": "A third folded combo shares 6c with BTN and must be rejected from the joint support before the one global normalisation",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["7cJc8sAs", "QdAd5c9c", "6c2c3d4h"]
+      },
+      "weights": {
+        "live": [["1"], ["1"]],
+        "folded": ["1", "1", "1"]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "2",
+        "legal_joint_deals": 2,
+        "boards_per_deal": 666,
+        "actor_equity": "52/333",
+        "call_ev_bb": "-29/333"
+      }
+    },
+    {
+      "id": "rescaled_folded_weights",
+      "description": "Rescaling every combo weight must not move the normalised equity or EV",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["7cJc8sAs", "QdAd5c9c"]
+      },
+      "weights": {
+        "live": [["2"], ["2"]],
+        "folded": ["1", "1"]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {
+        "status": "ok",
+        "compatible_mass": "8",
+        "legal_joint_deals": 2,
+        "boards_per_deal": 666,
+        "actor_equity": "52/333",
+        "call_ev_bb": "-29/333"
+      }
+    },
+    {
+      "id": "known_dead_card_control",
+      "description": "Known dead card 2s reduces the remaining deck and changes counts without changing the method",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "2s",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["7cJc8sAs", "QdAd5c9c"]
+      },
+      "weights": {
+        "live": [["1"], ["1"]],
+        "folded": ["1/2", "1/2"]
+      },
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "ok"}
+    },
+    {
+      "id": "rejection_further_action",
+      "description": "A decision where further action remains is rejected",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 1
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["QdAd9cJc", "5c7c8sAs"]
+      },
+      "weights": {"live": [["1"], ["1"]], "folded": ["1/2", "1/2"]},
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "further_action"}
+    },
+    {
+      "id": "rejection_unknown_payoff",
+      "description": "An unknown payoff model is rejected instead of assumed",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": false,
+        "pot": "83.3",
+        "contributions": ["26.3", "46.5"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "unknown",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]]
+      },
+      "weights": {"live": [["1"], ["1"]]},
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "unknown_payoff"}
+    },
+    {
+      "id": "rejection_unknown_conditioning",
+      "description": "An unknown folded range is never silently treated as a verified uniform distribution",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "unknown",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["QdAd9cJc", "5c7c8sAs"]
+      },
+      "weights": {"live": [["1"], ["1"]], "folded": ["1/2", "1/2"]},
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "unknown_conditioning"}
+    },
+    {
+      "id": "rejection_side_pot",
+      "description": "Unequal live contributions at the call are an unsupported side pot and are rejected",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 3,
+        "actor": 0,
+        "has_folded_seat": false,
+        "pot": "123.3",
+        "contributions": ["26.3", "46.5", "40"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"], ["7cJc8sAs"]]
+      },
+      "weights": {"live": [["1"], ["1"], ["1"]]},
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "unsupported_side_pot"}
+    },
+    {
+      "id": "rejection_range_board_conflict",
+      "description": "A ranged combo containing a known board card is rejected",
+      "input": {
+        "board": "Ks9d6d",
+        "dead": "",
+        "live_seat_count": 2,
+        "actor": 0,
+        "has_folded_seat": true,
+        "pot": "109.6",
+        "contributions": ["26.3", "46.5", "26.3"],
+        "big_blind": "1",
+        "legal_actions": ["call", "fold"],
+        "conditioning": "at_node_posterior",
+        "payoff": "high_only",
+        "further_action": 0
+      },
+      "conditional_holdings": {
+        "live": [["6c6s7s8c"], ["KdKhQcJd"]],
+        "folded": ["Ks7c8sAs", "QdAd5c9c"]
+      },
+      "weights": {"live": [["1"], ["1"]], "folded": ["1/2", "1/2"]},
+      "rake": {"fraction": "1/20", "cap": "1"},
+      "expected": {"status": "range_card_conflict"}
+    }
+  ]
+}

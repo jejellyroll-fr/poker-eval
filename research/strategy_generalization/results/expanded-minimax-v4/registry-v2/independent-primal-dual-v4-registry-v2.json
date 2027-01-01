@@ -1,0 +1,71 @@
+{
+  "active_opponent_models": [
+    "check_call_passive_seat0",
+    "overfold_stress_seat0"
+  ],
+  "arithmetic": "exact_rational_over_declared_binary64_evs",
+  "candidate_count": 11,
+  "candidate_relative_regret": true,
+  "dual_expected_regret_by_candidate_chips": {
+    "A": 0.5346821938886245,
+    "AB": 1.1432514998291687,
+    "ABC": 1.636966712441018,
+    "AC": 1.028397406500475,
+    "B": 1.1432514998291687,
+    "BC": 1.636966712441018,
+    "C": 1.028397406500475,
+    "certified_transfer": 1.636966712441018,
+    "none": 0.5346821938886245,
+    "target_category_argmax": 0.5346821938886245,
+    "target_solver": 6.405261179351137
+  },
+  "dual_lower_bound_chips": 0.5346821938886245,
+  "dual_model_weights": {
+    "certified_transfer_seat0": 0.0,
+    "check_call_passive_seat0": 0.34445872106286407,
+    "overfold_stress_seat0": 0.655541278937136,
+    "same_aggregate_different_combo_seat0": 0.0,
+    "same_aggregate_different_combo_seat0@v2": 0.0,
+    "target_category_argmax_seat0": 0.0,
+    "target_mixed_fit_seat0": 0.0,
+    "target_solver_seat0": 0.0,
+    "underfold_stress_seat0": 0.0
+  },
+  "limitations": [
+    "The oracle verifies the supplied matrix and solution; it does not independently reconstruct native EVs.",
+    "It shares the persisted numeric input artifacts but no optimizer or traversal code."
+  ],
+  "matrix_revision": "v4-registry-v2",
+  "matrix_sha256": "8256dcb6cb42f7f68cac6308742b6f98ae93763e7d0720ec94161a1523ce2417",
+  "opponent_count": 9,
+  "primal_dual_gap_chips": 1.432911387714852e-17,
+  "primal_expected_regret_by_model_chips": {
+    "certified_transfer_seat0": 0.0,
+    "check_call_passive_seat0": 0.5346821938886245,
+    "overfold_stress_seat0": 0.5346821938886246,
+    "same_aggregate_different_combo_seat0": 0.33485674386902664,
+    "same_aggregate_different_combo_seat0@v2": 0.3224573135340147,
+    "target_category_argmax_seat0": 0.0,
+    "target_mixed_fit_seat0": 0.2947898894600489,
+    "target_solver_seat0": 0.2839789132649509,
+    "underfold_stress_seat0": 0.3092476241594386
+  },
+  "primal_objective_chips": 0.5346821938886246,
+  "primal_weights": {
+    "A": 0.655541278937136,
+    "AB": 0.0,
+    "ABC": 0.0,
+    "AC": 0.0,
+    "B": 0.0,
+    "BC": 0.0,
+    "C": 0.0,
+    "certified_transfer": 0.0,
+    "none": 0.0,
+    "target_category_argmax": 0.34445872106286407,
+    "target_solver": 0.0
+  },
+  "relative_tolerance": 1e-09,
+  "schema": "pe-independent-hybrid-minimax-oracle/v1",
+  "solution_sha256": "8de378714a93115a27fb9b63e0415ded6e0615c7a72d40c2ed792302ec9f2d46",
+  "verdict": "VERIFIED"
+}

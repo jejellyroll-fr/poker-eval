@@ -1,0 +1,23 @@
+{
+  "conditioning": "at_node_posterior",
+  "joint_deals": [
+    {
+      "folded": [],
+      "live": [
+        "6c6s7s8c",
+        "KdKhQcJd",
+        "7cJc8sAs"
+      ],
+      "weight": "1"
+    }
+  ],
+  "payoff": "high_only",
+  "prefix_sha256": "9b00ab5b297b1fe7e857126775ea849c07d9a34243b52ccb722c75dd6b3ec8d1",
+  "rake": {
+    "cap": "1",
+    "fraction": "1/20"
+  },
+  "revision": "synthetic-659-three-live/v1",
+  "schema": "closing-plo4-model/v1",
+  "units": "BB"
+}

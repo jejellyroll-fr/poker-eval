@@ -1,0 +1,52 @@
+{
+  "artifact_id": "fixed-opponent-plo4-v1-five-profile-comparison",
+  "files": [
+    {
+      "bytes": 9059,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-07aefa5dc37f01003bd33988.json",
+      "sha256": "2a76a6113f38b2dd22dda73311b9524d0c0aaf7c75d941707aa39e8263d3bb54"
+    },
+    {
+      "bytes": 12603,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-4819970d65b19a5246ed719d.json",
+      "sha256": "fc2525b60a3792f78d9511f6830a9e76f9570f3620e1cfaf5ba12a9fe3359e5b"
+    },
+    {
+      "bytes": 11611,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-569976cd1da009a248792e1a.json",
+      "sha256": "2561826d629adc8676e4c217784ac271bec56747b0077f88c35f2673ab2ecec3"
+    },
+    {
+      "bytes": 9059,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-71c01901d2b877b20606aab1.json",
+      "sha256": "a7e2620d1879422c1942d68f275564fcf84427fca7caa7097bdf7ca2dda9e39e"
+    },
+    {
+      "bytes": 9059,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-profile-d0ad9c39f41c4111ecf08a8a.json",
+      "sha256": "9e5520ac8b690cb4403482a52a142379049b762efb25b3c640e29d7223c2649e"
+    },
+    {
+      "bytes": 29699,
+      "path": "artifact-e8c72cd1ba8d2086866aacfc-tree-manifest.json",
+      "sha256": "5c050e13b5146b80afacfd72f6a9c7fecaeeb8beb1c84bfa0c0c13fbf8620a83"
+    }
+  ],
+  "logical_names": {
+    "certified_transfer": "artifact-e8c72cd1ba8d2086866aacfc-profile-07aefa5dc37f01003bd33988.json",
+    "identity_transfer": "artifact-e8c72cd1ba8d2086866aacfc-profile-d0ad9c39f41c4111ecf08a8a.json",
+    "target_fit_category_argmax": "artifact-e8c72cd1ba8d2086866aacfc-profile-71c01901d2b877b20606aab1.json",
+    "target_fit_mixed": "artifact-e8c72cd1ba8d2086866aacfc-profile-569976cd1da009a248792e1a.json",
+    "target_solver": "artifact-e8c72cd1ba8d2086866aacfc-profile-4819970d65b19a5246ed719d.json",
+    "tree_manifest": "artifact-e8c72cd1ba8d2086866aacfc-tree-manifest.json"
+  },
+  "profiles": [
+    "certified_transfer",
+    "identity_transfer",
+    "target_fit_category_argmax",
+    "target_fit_mixed",
+    "target_solver"
+  ],
+  "schema": "pe-555-complete-policy-artifacts/v1",
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+}

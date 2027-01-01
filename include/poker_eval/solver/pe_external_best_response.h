@@ -21,7 +21,11 @@ extern "C" {
 #define PE_BR_ERR_CHANCE_NOT_ENUMERABLE (-3) /* exact BR, no chance_outcome_count */
 #define PE_BR_ERR_TRAVERSAL          (-4) /* depth exceeded or bad policy */
 #define PE_BR_ERR_INFOSET_DEPTH      (-5) /* one infoset spans tree depths */
+#define PE_BR_ERR_OBSERVER           (-6) /* exact reach observer aborted */
+#define PE_BR_ERR_POLICY_NOT_PROVIDED (-7) /* exact realization reach needs a frozen policy */
 #define PE_BR_OK                     0
+#define PE_EXTERNAL_ACTION_EV_MAX_SAMPLES (1u << 20)
+#define PE_EXTERNAL_ACTION_EV_MAX_DEPTH 1024u
 
 typedef struct {
     /* Sampled mode only: trajectory count, depth cap and RNG seed. */
@@ -87,7 +91,81 @@ typedef struct {
     pe_work_priority_stats_t priority;
 } pe_external_br_result_t;
 
+/* One concrete decision history under a frozen behavioral policy. `reach` is
+   the joint root-to-history probability: uniform enumerable chance outcomes
+   multiplied by every player's behavioral action probabilities. Repeated
+   states with the same infoset_key are reported separately for the caller to
+   aggregate. `state` and `action_probabilities` are borrowed for the callback
+   only; the observer must not retain them. */
+typedef int (*pe_external_reach_observer_fn)(
+    const void *state, uint64_t infoset_key, uint8_t actor,
+    uint16_t action_count, const double *action_probabilities,
+    double reach, void *user);
+
+/* One strategy information set after summing exact joint reach over all of
+   its concrete histories. Keys must uniquely identify actor/action shape;
+   zero-reach information sets are retained. */
+typedef int (*pe_external_infoset_reach_observer_fn)(
+    uint64_t infoset_key, uint8_t actor, uint16_t action_count,
+    double realization_reach, void *user);
+
+/* Probability of one enumerated chance outcome in an exact realization-reach
+   traversal. Probabilities must be finite, non-negative, and sum to one at
+   each chance state. */
+typedef double (*pe_external_chance_probability_fn)(
+    const void *state, uint32_t outcome, void *user);
+
+typedef struct {
+    size_t nodes_visited;
+    size_t decision_nodes;
+    size_t zero_reach_decision_nodes;
+} pe_external_reach_result_t;
+
+/* Fixed-work estimate of every legal action's value at one decision under
+   the behavioral policy returned by game->action_probability on continuation
+   states. The policy callback and its backing data must remain unchanged for
+   the duration of the call. */
+typedef struct {
+    uint32_t samples_per_action;
+    uint16_t max_depth;
+    uint64_t seed;
+} pe_external_action_ev_config_t;
+
+typedef struct {
+    uint64_t samples;
+    double mean;
+    double standard_error;
+} pe_external_action_ev_t;
+
+typedef struct {
+    uint64_t infoset_key;
+    uint16_t action_count;
+    uint64_t terminal_evaluations;
+    pe_external_action_ev_t actions[PE_EXTERNAL_MAX_ACTIONS];
+} pe_external_action_ev_result_t;
+
 pe_external_br_config_t pe_external_br_config_default(void);
+
+/** Defaults: 256 samples per action, depth cap 256 and seed 1. */
+pe_external_action_ev_config_t pe_external_action_ev_config_default(void);
+
+/*
+ * Estimate every legal action's conditional value from `state` by forcing
+ * that root action and sampling chance plus all later decisions under the
+ * adapter's behavioral policy. Returns a sample mean and standard error for
+ * each action; it is a local empirical estimate, not an exact value, best
+ * response certificate, or equilibrium guarantee.
+ *
+ * `state` must be a nonterminal decision for `player`. The policy callback
+ * and its backing data must remain frozen for the whole call. Every action is
+ * sampled `samples_per_action` times with deterministic per-sample seeds.
+ * @return PE_BR_OK, PE_BR_ERR_INVALID for invalid arguments/configuration, or
+ *         PE_BR_ERR_TRAVERSAL when a continuation cannot be evaluated.
+ */
+int pe_external_evaluate_action_values(
+    const pe_external_game_t *game, const void *state, uint8_t player,
+    const pe_external_action_ev_config_t *config,
+    pe_external_action_ev_result_t *out);
 
 /*
  * Estimate a unilateral one-step-deviation BR against the callbacks'
@@ -128,6 +206,52 @@ int pe_external_best_response_exact(const pe_external_game_t *game,
                                     uint8_t br_player,
                                     const pe_external_br_config_t *config,
                                     pe_external_br_result_t *out);
+
+/* Enumerate exact joint realization reach for every concrete decision history
+   in an enumerable game. All players follow the frozen game->action_probability
+   policy; unlike best-response evaluation, this API refuses a missing policy
+   rather than substituting a uniform distribution. Chance outcomes are uniform
+   elementary outcomes as required by pe_external_game_t. No payoff callback is needed.
+   This is an exact root-to-node probability, not CFR average mass, a
+   counterfactual reach, or a sampled estimate. The tree is bounded by the
+   same depth, node and time limits in config; unsupported chance or a budget
+   refusal returns an explicit error. A missing behavioral policy returns
+   PE_BR_ERR_POLICY_NOT_PROVIDED. The policy must remain unchanged during the
+   call. A nonzero observer return stops enumeration with
+   PE_BR_ERR_OBSERVER. */
+int pe_external_realization_reach_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out);
+
+/* As above, using explicit per-state chance probabilities. Pass NULL to use
+   uniform chance. This is a reach-only API; exact best-response evaluation
+   keeps its existing game chance contract. */
+int pe_external_realization_reach_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability,
+    void *chance_user, pe_external_reach_observer_fn observer,
+    void *observer_user, pe_external_reach_result_t *out);
+
+/* Aggregate exact realization reach by infoset_key, then call `observer`
+   once per information set in ascending key order after a complete traversal.
+   This is suitable for joining exact reach to a frozen strategy indexed by
+   the same native key.
+   The caller must set a nonzero max_br_nodes because aggregation retains a
+   bounded key table until traversal succeeds. No callback is made on partial
+   traversal, invalid policy, unsupported chance, or budget failure. */
+int pe_external_realization_reach_by_infoset_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_infoset_reach_observer_fn observer, void *observer_user,
+    pe_external_reach_result_t *out);
+
+/* Weighted-chance counterpart to
+   pe_external_realization_reach_by_infoset_exact. */
+int pe_external_realization_reach_by_infoset_weighted_exact(
+    const pe_external_game_t *game, const pe_external_br_config_t *config,
+    pe_external_chance_probability_fn chance_probability,
+    void *chance_user, pe_external_infoset_reach_observer_fn observer,
+    void *observer_user, pe_external_reach_result_t *out);
 
 /*
  * Dispatch by config->mode. EXACT and SAMPLED forward to the matching

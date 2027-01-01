@@ -1,0 +1,10 @@
+{
+  "schema": "pe-restricted-actions/v1",
+  "decisions": [
+    {"stack": 40, "to_call": 10, "pot": 30, "limit": "pl", "can_raise": true},
+    {"stack": 51, "to_call": 10, "pot": 30, "limit": "pl", "can_raise": true},
+    {"stack": 8, "to_call": 10, "pot": 30, "limit": "pl", "can_raise": false},
+    {"stack": 20, "to_call": 10, "pot": 30, "limit": "fl", "can_raise": true, "fixed_raise": 10},
+    {"stack": 25, "to_call": 0, "pot": 30, "limit": "nl", "can_raise": false}
+  ]
+}

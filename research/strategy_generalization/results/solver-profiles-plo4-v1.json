@@ -1,0 +1,459 @@
+{
+  "distinct_from_legacy_tree_family": true,
+  "legacy_tree_family": "plo4-river-fold-call-v1",
+  "limitations": [
+    "Finite bounded profiles only; no population or global equilibrium claim.",
+    "The multi-size raise tree family is one declared family, not broad tree coverage.",
+    "The simplified policy is a per-combo argmax conversion, not a compact scorecard rule.",
+    "Exact certification covers each declared tree, board and weighted ranges only."
+  ],
+  "profiles": [
+    {
+      "board": "Ks9d4c2hTs",
+      "context": {
+        "board": "Ks9d4c2hTs",
+        "range_hashes": [
+          "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+          "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+        ],
+        "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60"
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "paired_delta_simplified_minus_source": {
+        "br_gap_chips": [
+          1.1872901259593327,
+          -0.0640026803973095
+        ],
+        "direction": "worse",
+        "exploitability_chips": 0.5616437227810116,
+        "nash_conv_chips": 1.1232874455620232
+      },
+      "profile_id": "plo4-solver-multi-size-0",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+          "live_combos": 3,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 5.0,
+          "hash": "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 5.0
+        }
+      ],
+      "simplified_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            3.235294117647059,
+            3.8235294117647056
+          ],
+          "br_gap_mbb_per_game": [
+            1617.6470588235295,
+            1911.7647058823527
+          ],
+          "br_iterations": [
+            2,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 17,
+            "live": [
+              3,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 3.5294117647058822,
+          "exploitability_pct_of_reference_pot": 17.64705882352941,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 7.0588235294117645,
+          "nashconv_mbb_per_game": 3529.4117647058824,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+            "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+          ],
+          "strategy_hash": "sha256:a653aa331f84ce3d19f3024ca5ff70275f9e5ae5427784fb49ea37bf327b34be",
+          "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "mixed_columns_replaced": 48,
+        "policy": "argmax_average_policy_v1",
+        "quantization": "float64",
+        "strategy_hash": "sha256:a653aa331f84ce3d19f3024ca5ff70275f9e5ae5427784fb49ea37bf327b34be"
+      },
+      "solve_certificate_nash_conv_abs_diff_chips": 8.881784197001252e-16,
+      "solver": {
+        "algorithm": "dcfr",
+        "exploitability_interval": 100,
+        "iterations": 100,
+        "metrics": {
+          "br_gap": [
+            2.048003991687726,
+            3.887532092162015
+          ],
+          "br_mode": "exact",
+          "exploitability_chips": 2.967768041924871,
+          "exploitability_mbb_per_game": 1483.8840209624354,
+          "guarantee": "nash",
+          "measurement_iteration": 100,
+          "nash_conv": 5.935536083849742
+        },
+        "progress": {
+          "complete": true,
+          "iteration": 100,
+          "target_reached": false
+        },
+        "seed": 11
+      },
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.048003991687726,
+            3.887532092162015
+          ],
+          "br_gap_mbb_per_game": [
+            1024.0019958438631,
+            1943.7660460810075
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 17,
+            "live": [
+              3,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 2.9677680419248706,
+          "exploitability_pct_of_reference_pot": 14.838840209624355,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 5.935536083849741,
+          "nashconv_mbb_per_game": 2967.7680419248704,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:abbcd1b172d44ba371ca79a0e01f05eadde1475a9774149871585fa80a3977fe",
+            "sha256:394dfc7b3df6b151b8768dcd04fc14024ae76dbdd06a616eba9188c9e3e74d44"
+          ],
+          "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139",
+          "tree_hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "quantization": "float64",
+        "strategy_hash": "sha256:e7d1306d1538e7f5c22c57fbe2b944b33f736c0c58d2883d1169d41aeb168139"
+      },
+      "tree": {
+        "action_kinds": [
+          "all-in",
+          "bet",
+          "call",
+          "check",
+          "fold",
+          "raise"
+        ],
+        "bet_action_ids": [
+          "bet:0.5",
+          "bet:1"
+        ],
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:6fba1661795955e8ebb2353a280f1c4b8274887bc8826e33204f691ab91bcb60",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "pot_limit": true,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    },
+    {
+      "board": "AhQd8s6c4h",
+      "context": {
+        "board": "AhQd8s6c4h",
+        "range_hashes": [
+          "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+          "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+        ],
+        "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2"
+      },
+      "legacy_tree_family": "plo4-river-fold-call-v1",
+      "paired_delta_simplified_minus_source": {
+        "br_gap_chips": [
+          7.552827165156384,
+          0.32771735826673143
+        ],
+        "direction": "worse",
+        "exploitability_chips": 3.940272261711558,
+        "nash_conv_chips": 7.880544523423116
+      },
+      "profile_id": "plo4-solver-multi-size-1",
+      "ranges": [
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.0,
+          "hash": "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+          "live_combos": 4,
+          "player": 0,
+          "positive_weight_sum": 4.0
+        },
+        {
+          "declared_combos": 4,
+          "declared_weight_sum": 4.5,
+          "hash": "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe",
+          "live_combos": 4,
+          "player": 1,
+          "positive_weight_sum": 4.5
+        }
+      ],
+      "simplified_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            10.0,
+            1.5384615384615383
+          ],
+          "br_gap_mbb_per_game": [
+            5000.0,
+            769.2307692307692
+          ],
+          "br_iterations": [
+            2,
+            2
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 9.75,
+            "live": [
+              4,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 5.769230769230769,
+          "exploitability_pct_of_reference_pot": 19.230769230769234,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 11.538461538461538,
+          "nashconv_mbb_per_game": 5769.2307692307695,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+            "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+          ],
+          "strategy_hash": "sha256:62f436979d0a1d94d52cc0d4a64741501b0c3b80a91aecb2bce327d3ad6abb8f",
+          "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "mixed_columns_replaced": 48,
+        "policy": "argmax_average_policy_v1",
+        "quantization": "float64",
+        "strategy_hash": "sha256:62f436979d0a1d94d52cc0d4a64741501b0c3b80a91aecb2bce327d3ad6abb8f"
+      },
+      "solve_certificate_nash_conv_abs_diff_chips": 0.0,
+      "solver": {
+        "algorithm": "dcfr",
+        "exploitability_interval": 100,
+        "iterations": 100,
+        "metrics": {
+          "br_gap": [
+            2.4471728348436157,
+            1.210744180194807
+          ],
+          "br_mode": "exact",
+          "exploitability_chips": 1.8289585075192112,
+          "exploitability_mbb_per_game": 914.4792537596056,
+          "guarantee": "nash",
+          "measurement_iteration": 100,
+          "nash_conv": 3.6579170150384224
+        },
+        "progress": {
+          "complete": true,
+          "iteration": 100,
+          "target_reached": false
+        },
+        "seed": 29
+      },
+      "source_profile": {
+        "averaging": "average_policy",
+        "certificate": {
+          "averaging": "average_policy",
+          "br_gap_chips": [
+            2.4471728348436157,
+            1.210744180194807
+          ],
+          "br_gap_mbb_per_game": [
+            1223.586417421808,
+            605.3720900974034
+          ],
+          "br_iterations": [
+            3,
+            3
+          ],
+          "combo_width": 4,
+          "combos": {
+            "declared": [
+              4,
+              4
+            ],
+            "joint_mass": 9.75,
+            "live": [
+              4,
+              4
+            ],
+            "width": 4
+          },
+          "converged": true,
+          "exactness_scope": {
+            "all_legal_deviations": true,
+            "br_mode": "exact_best_response",
+            "kind": "exact_exhaustive_declared_tree_and_legal_deals"
+          },
+          "exploitability_chips": 1.8289585075192112,
+          "exploitability_pct_of_reference_pot": 6.096528358397371,
+          "guarantee": "nash",
+          "mode": "exact",
+          "nashconv_chips": 3.6579170150384224,
+          "nashconv_mbb_per_game": 1828.9585075192113,
+          "quantization": "float64",
+          "range_hashes": [
+            "sha256:c547193645647e06d517ac87d8362deeb9f7578ce159d45e9fd868344d278627",
+            "sha256:2bed37a3e107663548462b9d5544489d4c923c01fb20a3073e301be1a61e9cfe"
+          ],
+          "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4",
+          "tree_hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+          "verdict": "certified"
+        },
+        "combo_width": 4,
+        "policy": "solver_average_policy",
+        "quantization": "float64",
+        "strategy_hash": "sha256:91fadb7e770d7f5dbba9ccc202abc14b716aca068f7a23b66031fc46c8f972c4"
+      },
+      "tree": {
+        "action_kinds": [
+          "all-in",
+          "bet",
+          "call",
+          "check",
+          "fold",
+          "raise"
+        ],
+        "bet_action_ids": [
+          "bet:0.5",
+          "bet:1"
+        ],
+        "bet_fractions": [
+          0.5,
+          1.0
+        ],
+        "decisions": 12,
+        "distinct_from_legacy_fold_call": true,
+        "family": "plo4-river-multi-size-raise-v1",
+        "hash": "sha256:08203d3586b9e90b434f5995eed36ea0482d29dc072cbaae9f547d3141871eb2",
+        "max_actions": 3,
+        "min_raise": 2.0,
+        "nodes": 33,
+        "pot_limit": true,
+        "raise_fractions": [
+          1.0
+        ],
+        "schema": "pe-plo4-river-tree/v1",
+        "terminals": 21
+      },
+      "tree_family": "plo4-river-multi-size-raise-v1"
+    }
+  ],
+  "protocol": "offline; bounded solver-resolved PLO4 river profiles; exact per-profile best-response certification",
+  "runtime_dependencies_added": [],
+  "schema": "pe-strategy-generalization-solver-profiles/v1",
+  "summary": {
+    "all_simplified_profiles_certified": true,
+    "all_source_profiles_certified": true,
+    "distinct_boards": 2,
+    "distinct_contexts": 2,
+    "distinct_range_pairs": 2,
+    "distinct_tree_hashes": 2,
+    "paired_delta_simplified_minus_source_nash_conv_chips": {
+      "maximum": 7.880544523423116,
+      "mean": 4.50191598449257,
+      "minimum": 1.1232874455620232
+    },
+    "profile_count": 2,
+    "profiles_tied": 0,
+    "profiles_where_simplified_is_better": 0,
+    "profiles_where_simplified_is_worse": 2,
+    "simplified_nash_conv_chips": {
+      "maximum": 11.538461538461538,
+      "mean": 9.29864253393665,
+      "minimum": 7.0588235294117645
+    },
+    "solve_certificate_max_abs_nash_conv_diff_chips": 8.881784197001252e-16,
+    "source_nash_conv_chips": {
+      "maximum": 5.935536083849741,
+      "mean": 4.796726549444082,
+      "minimum": 3.6579170150384224
+    },
+    "uncertainty": "descriptive min/max/mean across the declared finite solver profiles; not a confidence interval or population estimate"
+  },
+  "tree_family": "plo4-river-multi-size-raise-v1"
+}

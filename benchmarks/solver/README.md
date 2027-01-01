@@ -12,6 +12,252 @@ the product-facing `pe-preflop-solve` binary with explicit inputs, captures its
 native JSON report and enriches it with timing, memory, stop-cause and
 per-street coverage metrics.
 
+The separate #459 preflop transfer manifest is a structural input contract,
+not a solver benchmark result. Validate its synthetic Hold'em/PLO4 zero-, one-
+and two-limper cases with:
+
+```bash
+python3 benchmarks/solver/preflop_transfer_scenarios.py
+```
+
+Run the bounded, opt-in #459 conditional campaign after building the three
+tools. It executes frozen first-in and target-pot solves for the declared
+20/40/100 BB sweep, then passes each matched combo row to the transfer domain
+contract through `pe-strategy-transfer-report`:
+
+```bash
+cmake --build build --target pe-preflop-tree pe-preflop-solve pe-strategy-transfer-report
+python3 benchmarks/solver/preflop_transfer_campaign.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-campaign \
+  --iterations 2000 \
+  --ev-samples 64
+```
+
+The first-in tree keeps all legal root actions, including call; the manifest
+maps that action to call explicitly and reports raise and total-continue mass
+separately. For the target cases, prior limpers are represented as dead money
+and do not act after the BTN decision. Results are per selected, disjoint combo
+pair and carry empirical conditional action EV uncertainty. The runner reports
+combo reach as unavailable and makes no population, multiway, or global
+exploitability claim. It refuses to score rows when the solver action set,
+combo coverage, EV coverage, or declared mapping disagree.
+
+Run the separate active-limper experiment to keep each limper in the six-seat
+betting game. It follows the declared fold/limp actions to the BTN node, then
+compares that decision with the BTN first-in node from the same frozen solve:
+
+```bash
+python3 benchmarks/solver/preflop_transfer_active_multiway.py \
+  --tree-builder build/tools/pe-preflop-tree \
+  --solver build/tools/pe-preflop-solve \
+  --transfer-report build/tools/pe-strategy-transfer-report \
+  --output-dir build/preflop-transfer-active-multiway \
+  --iterations 2000 \
+  --ev-samples 64 \
+  --raise-cap 1 \
+  --max-range-assignments 1000000
+```
+
+The campaign uses six explicit per-seat ranges, a declared one-raise cap, and
+the 20/40/100 BB sweep. For each variant it matches the BTN actor and stack
+across RFI, every single-limper seat (seats 2, 3 and 4), and every two-limper
+seat pair. The position profiles use the same synthetic per-action weights
+within each limper count, so seat movement is not confounded with a changed
+declared response frequency. These weights are experimental controls, not
+population estimates. The output validates that blinds, limpers and BTN are
+active at each target node and records active seats, tree node, ranges,
+policy/action evidence and scope. It enumerates blocker-compatible six-seat
+range assignments and multiplies the frozen solver probabilities for each
+preceding fold or limp. Exact `combo_reach_weight` values are normalized to the
+legal root joint range mass; range summaries also report the probability of
+reaching the BTN history and combo weights conditioned on that history. If the
+declared Cartesian range product exceeds `--max-range-assignments`, the report
+marks that scenario `unsupported_budget` and emits no partial mass.
+Complete ranges marked as unmaterialized by the tree builder likewise receive
+an explicit `unsupported_unmaterialized_complete_range` status.
+
+These are local BTN decision and root-reach-weighted regret measurements under
+the declared ranges and frozen sampled-solver policy. They are not population
+estimates or full-game best-response certificates. Conditional action EVs
+remain sampled estimates with the reported per-combo uncertainty bounds. If
+the solver did not retain every required average-policy or BTN action-EV row,
+the report records the missing-combo count and marks the range aggregate
+unsupported rather than averaging only the visible subset.
+Rejected action mappings and missing conditional EV rows are retained as
+per-combo assessment errors and also prevent a range average.
+The output uses the versioned `pe-preflop-transfer-active-multiway/v2` schema;
+its `conditional_history_reach` now comes from exact range-and-policy
+enumeration, while the manifest estimate is preserved separately as a
+reference field.
+
+For small synthetic target trees, `preflop_transfer_continuation.py` provides
+an independent exact continuation evaluator. It takes weighted hidden deals,
+terminal focal-player utilities, information-set policies for the native target
+and frozen opponents, and explicit source-to-target action mappings at each
+focal information set. It evaluates both policies in the same target tree.
+Missing mappings on reachable focal continuations are rejected. The evaluator
+checks information-set consistency and perfect recall and enforces a node
+budget. Its rational results cover only the supplied finite tree. The active
+multiway campaign does not export the full continuation policies needed to run
+this oracle, so its local EV results remain local.
+
+Run the oracle fixtures with
+`python3 benchmarks/solver/test_preflop_transfer_continuation.py`.
+The hidden-deal fixture demonstrates that matching root actions can still
+produce different values after a later decision. This is a fixed-opponent
+comparison, without a best-response or population certificate.
+
+## Splash sensitivity (#586)
+
+`pe-preflop-solve --root-dead-money` roots the classic blind layout plus an
+externally funded splash. `splash_sensitivity.py` solves one fixed four-seat
+game per splash amount (0, 0.5, 1, 2, 5 and 10 BB by default) with the same
+blinds, stacks, ranges, seed and budgets, then measures how far each policy
+moved from the zero-splash baseline. The game is the committed preflop JSON
+tree `benchmarks/solver/splash_open_tree.json`. Seats 0 and 1 post the blinds;
+seats 2 and 3 post nothing and act first. Seat 2 folds or opens, seat 3 and the
+small blind fold to the open, and the big blind folds or calls. So a splash
+moves a voluntary open from a seat with nothing invested, as in the issue.
+Pass `--no-tree` to solve the generated fold/all-in lane instead.
+
+```bash
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/splash-sensitivity \
+  --artifact benchmarks/baseline/pe_splash_sensitivity.json
+```
+
+Every run is checked before its numbers are used: the root pot must be
+`0.5 + 1 + splash`, no seat may be debited, the amount to call stays 1 BB, the
+minimum raise stays 1 BB, the root seat still loses exactly its own post by
+folding, and every root decision must see that pot. The root seat posted
+nothing, so its fold loses 0 BB whatever the splash. Each splash is solved
+twice and the two frozen policies must agree bit for bit. A failed check or a
+non-reproducible run stops the sweep and no artifact is written.
+
+With the tree, the sweep also checks the open from its own arithmetic. A tree
+raise size is the chip increment over the current 1 BB bet, and the opener pays
+the new bet minus its own post. The fixture raises by 5 BB, so seat 2 opens to
+6 BB and pays 6 BB from a stack that posted nothing. The node after the open
+and the big blind node reached by folding must both show the root pot plus
+those 6 BB, and both seats must match the 6 BB bet. With the 10 BB splash both
+pots are 17.5 BB. The `voluntary_open_after_splash` check repeats the
+comparison on the published rows; a missing node or a different pot or bet
+fails the sweep.
+
+Each report carries a `game_fingerprint` that covers the solved root as well
+as the options: the game and players, the street and board, the blinds, ante,
+minimum raise, stacks, root posts, the externally funded dead money and the
+ranges. The `--ev-output` JSONL manifest carries the same value as its
+`context_identity`, with `context_identity_kind="game_fingerprint"`, so an EV
+export and its report name the same game. The sweep refuses a report without
+one, refuses an EV export whose identity differs from its report, and refuses
+two splash amounts that publish the same fingerprint, because that is one
+result reused, not two measurements. The same value keys the solver checkpoint: `--resume` refuses a
+checkpoint whose game fingerprint differs, so a run that was checkpointed with
+zero splash cannot continue a splash solve. For the same reason, `--resume`
+refuses a checkpoint written before the fingerprint covered the root (the old
+fingerprint could not tell two splash games apart); restart the solve without
+`--resume`, as described in
+[`docs/cfr/guides/preflop_solver_checkpoints.md`](../../docs/cfr/guides/preflop_solver_checkpoints.md). The checked-in fixture
+`tests/check_pe_preflop_checkpoint_identity.cmake` proves both directions
+(0 to 10 BB, 10 to 0, 0 to 0.5 BB, and changed stack or range) and that the
+same game resumes.
+
+Each run also records its decision structure: every decision node, the seat
+that acts at that node, the board and the sorted legal action labels, plus a
+SHA-256 fingerprint of that list. The pot and the probabilities are excluded,
+because the splash changes the pot by design. The structure of every splash
+run must equal the zero-splash structure; a missing node, a moved actor or a
+different legal action set fails the `decision_structure_stable` check, so a
+measured policy movement cannot come from a changed tree. Each case keeps its
+own structure under `decision_structure`, and the top-level `decision_structure`
+block carries one fingerprint per splash. This checks the exported decision
+rows, not the solver's internal tree: a change no exported decision row sees
+would not be detected.
+
+The policy movement is the mean total-variation distance between the zero and
+nonzero splash action probabilities over the infosets both runs share, with
+that coverage reported. Two runs are compared per seat and hand class, because
+the export names each class with one sampled combo and a splash can change
+which combo that is; the class is the same infoset. EV deltas are differences
+of sampled conditional action EVs. The class key also carries the node. The
+seats between the opener and the big blind can only fold to the open, because
+the case is the big blind facing it, so a call or reraise there is not
+measured. The artifact also carries `open_sensitivity`: the root raise
+probability per splash, with its shift from the zero-splash run. It is given
+two ways: `range_probability`, weighted by each exported class's combo count
+(6 for a pair, 4 suited, 12 offsuit), which says what the range opens; and
+`mean_probability`, the plain mean over the exported classes. That number
+answers what the splash does to the open. Because the weighting normalises
+over the exported classes, the sweep also checks that those classes are
+exactly the opener's declared range: a class missing from the export, or a
+class the range does not name, fails `open_range_matches_declared` instead of
+quietly changing the number. The checked-in
+`benchmarks/baseline/pe_splash_sensitivity.json` is one run of this command;
+its best-response values are sampled estimates without a confidence interval,
+so they show movement, not a Nash certificate.
+
+### Six seats, PLO4 and the cost of reusing a policy
+
+`--players 6` solves the committed `splash_open_tree_6max.json` instead: seat 2
+opens, seats 3, 4 and 5 and the small blind fold, and the big blind folds or
+calls. Everything else is unchanged: the same blind root, the same 6 BB open
+and the same checks. `--game plo4` solves the same tree with four-card hands. A
+PLO4 range names concrete combos (`--range0 AsAhKdQd,KsKhQcJc`), because a
+four-card combo is its own infoset. The open frequency is then the mean over
+the exported combos, and the artifact says so instead of claiming a hand-class
+weighting.
+
+Every baseline this sweep writes carries `strategy_transfer`: the default
+four-seat run, the six-seat run and the PLO4 run all publish it, so the three
+files share the same top-level fields. For every infoset the zero- and splash
+runs share, the splash game's conditional action EVs are weighted by the
+zero-splash policy and compared with the splash policy's own weighted EV. The
+block states its direction and scope once, then gives one entry per splash
+with the mean and maximum of that difference; the per-case rows do not repeat
+that legend. A shared infoset is scored only when its action-EV row names
+every action the policy names. A row with a missing action EV, or a scored
+count that does not equal the comparison's shared infosets, fails
+`transferred_strategy_cost_reported`, so the mean is never taken over a
+partial set. This is the local cost of reusing a strategy, not a full-game EV:
+it carries no reach weight, so it does not say what a player loses by playing
+the old policy from the start of the hand.
+
+```bash
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve --players 6 \
+  --output-dir build/splash-6max \
+  --artifact benchmarks/baseline/pe_splash_sensitivity_6max.json
+
+python3 benchmarks/solver/splash_sensitivity.py \
+  --solver build/tools/pe-preflop-solve --game plo4 \
+  --range0 AsAhKdQd,KsKhQcJc --range1 2s2h3d3c,4s4h5d5c \
+  --range2 6s6h7d7c,8s8h9d9c --range3 TsThJdJc,QsQh9s9h \
+  --output-dir build/splash-plo4 \
+  --artifact benchmarks/baseline/pe_splash_sensitivity_plo4.json
+```
+
+The committed six-seat run moves the weight-averaged open from 62.85 % to
+99.93 % at a 10 BB splash, close to the four-seat 58.29 % to 99.96 %. The
+committed PLO4 run uses two declared combos per seat and moves the open from
+99.99 % to 100 %, because those combos open in both games; the responding
+seats move much more (max total variation 1.0000), and the mean local cost of
+reusing the zero-splash policy is 1.91 BB at a 10 BB splash. That 1.91 BB
+belongs to this two-combo range. A wider run with three combos per seat (the
+most four seats can hold without two seats sharing a card) measures 1.30 BB
+mean and 8.75 BB maximum at the same splash, because those combos open far
+less at zero splash and the splash moves them further. The default
+four-seat run measures 0.41 BB mean and 8.62 BB maximum over its 84 shared
+infosets at the same splash. Its 2 BB mean is slightly negative (-0.15 BB): at
+this budget the frozen-policy conditional EVs do not resolve a cost below
+5 BB, and a negative mean is sampling noise, not a gain from the splash. Those
+numbers are for the declared ranges and budget only. They do not say that a
+player should open any wider with a splash.
+
 The benchmark trees are reused from `examples/`; there are no benchmark-only
 copies that can drift from the examples used by Studio and the CLI.
 
@@ -106,6 +352,126 @@ betting geometry. Hold'em's full-tree case uses its native NLHE example.
 Full multi-street cases use the `large` board abstraction so a qualification
 run has a bounded state space. Single-street cases keep exact boards.
 
+## Paired flop-lead controls (#447)
+
+The runner accepts an optional `paired_tree_controls` array alongside the
+existing `pe-solver-benchmark-cases/v1` cases. Each pair names its baseline and
+intervention cases, the exact flop node, the added bet size, its new branch
+root, and the ordered preflop limp / BTN isolation / CO call path. The
+validator requires identical game settings and identical common tree nodes;
+the intervention may add only the declared action and its reachable subtree.
+It verifies the CO/BTN actor and street sequence, resolves each native
+`raise` action through that node's bet profile, and records SHA-256 hashes of
+both source trees. Each case also declares the flop pot and remaining stacks;
+the validator checks the lead-node snapshots against those frozen values, so
+two consistently wrong trees cannot pass as a valid pair.
+
+The checked-in synthetic contract contains paired controls at 20, 30 and 40 BB.
+Each pair preserves its stack-specific flop snapshots and differs only by the
+declared lead branch. It can be checked with:
+
+```sh
+python3 benchmarks/solver/paired_tree_validation.py \
+  --manifest tests/fixtures/issue447_paired_cases.json \
+  --repo-root .
+```
+
+`run_benchmarks.py` validates any pairs in the selected case manifest before
+launching solver runs. These are structural fixtures only; they are not
+measured PLO4 results or strategy-quality certificates.
+
+An opt-in bounded campaign now reuses these pairs, the existing solver
+benchmark runner and the native conditional-EV sampler:
+
+```sh
+python3 benchmarks/solver/issue447_campaign.py \
+  --solver build/tools/pe-preflop-solve \
+  --output-dir build/issue447-campaign \
+  --range0 AsAhKdQd --range1 KsKhJcTc \
+  --combo-pair double_pair=9s8s7d6d:AcAdQcQh
+```
+
+It expands the three stack pairs across three distinct fixed seeds for each
+explicitly selected combo pair (36 runs for the two strata above). CO and BTN
+combos are checked for four-card validity and card conflicts before the run.
+Each pair is reported as its own stratum; the runner does not average them into
+a population estimate. The report records the solver/backend, iteration, BR
+and action-EV sampling settings. The decision report includes per-row action
+probabilities and conditional EV estimates with standard errors. Its
+blocker-conditioned range aggregates report limp, BTN isolation, CO fold, CO
+call and flop-lead frequencies with their path denominators and root joint
+  masses. It also reports reach-weighted local EV loss at the CO response and
+  flop decisions, with best-action EV, policy-weighted EV and exact reach mass.
+  Decision rows retain action-level standard errors; aggregated local losses
+  are point estimates and are not confidence intervals. The baseline tree
+  reports zero lead mass when the call path is reached; missing positive-reach
+  rows and unknown flop action labels remain explicitly unsupported. The paired
+  fixture adds a half-pot lead.
+The action EVs force an action, then
+roll out the solver's frozen average policy to terminal utility; they retain
+prior contributions (root fold is −0.5 BB here), so they are not node-
+incremental and fold is not normalized to zero. The joint probability is a
+fixture-level path probability, not a population-weighted estimate. Results
+are marked empirical and exploratory: this tree is a simplified continuation
+ending at the declared flop branches, and the run does not provide an
+independent oracle comparison, a common-game strategy lift or a deterministic
+Nash certificate. It cannot establish a general flop-lead hypothesis or vendor
+ranking.
+The explicit range arguments support separate discovery runs; because range
+selection can follow observed reach, those runs must be labeled exploratory
+unless their range/holdout selection was frozen in advance. The default legacy
+`--range0`/`--range1` pair remains available for a single-pair smoke campaign.
+The campaign report uses schema v4 and also summarizes conditional
+fold-frequency deltas by combo pair and stack. It counts undefined paths
+separately and reports only a descriptive sample SD across fixed seeds, not a
+confidence interval. Local EV loss is best action EV minus policy-weighted EV
+within the same decision; prior contributions cancel in that difference. The
+report remains exploratory and does not provide the independent common-game
+evaluation or strategy lift required for a full #447 conclusion.
+
+## Weighted batch campaign orchestrator (#536)
+
+`batch_orchestrator.py` runs many independent protocol v1 jobs and aggregates
+their independently verified reports. It does not add a second solver or a new
+benchmark report format. A campaign manifest
+(`pe-solver-batch-campaign/v1`, schema in `batch-campaign.schema.json`) lists
+existing `pe-benchmark-command/v1` specs with an explicit positive `weight` and
+an optional `required` flag. Each spec is validated with its
+`pe-benchmark-game/v1` manifest before any job starts.
+
+The job ID is the SHA-256 of the canonical game-manifest hash plus the full
+command-spec configuration, excluding only the mutable `run_id`. Two jobs with
+the same configuration therefore collide and are rejected even if their
+`run_id` values differ. Every execution goes through
+`benchmarks/protocol/v1/run.py` in its own `attempts/<job_id>/attempt-NNN`
+directory. A successful result is written once to `results/<job_id>.json`; a
+later run reuses it without adding an attempt or overwriting evidence. Failed
+attempts are retried up to `max_attempts` with new attempt directories.
+
+Local workers are bounded by `workers` and by `max_total_threads`, which
+accounts for each job's declared thread count. Results are aggregated by the
+explicit job weights in deterministic manifest order. The report records
+per-job quality, verification status, strategy hash, target status, coverage,
+failed jobs and the aggregate weighted mean and worst quality. A quality
+certificate is emitted only when every job is completed and verified, all
+quality definitions match and every target is reached; a failed, missing or
+incompatible job is listed explicitly and prevents the certificate. The
+aggregate is marked `partial` when coverage is below one instead of treating
+missing boards as zero.
+
+```bash
+python3 benchmarks/solver/batch_orchestrator.py validate campaign.json
+python3 benchmarks/solver/batch_orchestrator.py run campaign.json \
+  --output-dir build/batch-campaign --output build/batch-report.json
+```
+
+This first bounded implementation supports explicit boards and weights only.
+Suit-isomorphism enumeration is rejected until all rules, dead cards and
+weighted ranges prove symmetry, and a transport-neutral multi-machine worker
+protocol is not yet implemented. The manifest hash, command-spec hashes,
+seeds, environment metadata and immutable result hashes remain in the report
+for later history and orchestration layers.
+
 ## Reproducibility contract
 
 The default baseline is intentionally conservative:
@@ -149,10 +515,13 @@ build/solver-benchmarks/
 ```
 
 `solver-report.json` is the native `pe-preflop-solve/v1` report.
-Its `stack`, `small_blind`, `big_blind` and `ante` fields echo the command
-line. The `root` object describes the root that was actually solved, which a
-tree can override: `source` (`blinds`, `tree-header` for a native Monker
-preflop tree seated from its header, or `postflop`), `street`,
+Its `game_fingerprint` names the solved game (root posts, dead money/splash,
+stacks, blinds, ranges and tree content) and equals the checkpoint game hash,
+so a report and a checkpoint cannot name different games. Its `stack`,
+`small_blind`, `big_blind` and `ante` fields echo the command line. The `root` object describes the root that was actually solved, which a
+tree can override: `source` (`blinds`, `explicit-posts` for a `--root-posts`
+root or a native Monker preflop tree seated from its header, or `postflop`),
+`street`,
 `first_to_act`, `pot` (posts plus dead money, or the postflop pot),
 `dead_money`, `min_raise` (the smallest raise increment at the root, e.g.
 the straddle over a straddled header), and per-seat `posts` and `stacks`
@@ -410,6 +779,9 @@ exploitability from the exact original-game best-response certificate. The
 abstract-response value is reported separately from the original-game value;
 the two are not interchangeable. This bounded fixture measures the tradeoff
 for its declared ranges and is not evidence for full-range PLO scalability.
+The opt-in `--lossy` report also compares EHS and texture policies and
+includes model provenance. See [versioned abstraction policies](../../docs/solver/abstraction-policies.md)
+for the contract and scope.
 
 ```bash
 cmake --build build --target pe-abstraction-policy-tradeoff --parallel
@@ -592,6 +964,37 @@ RSS, so a method cannot look faster merely by being certified less often. The
 certification cost is read from the bracket's first below-target checkpoint,
 not from the whole process lifetime.
 
+### Cross-backend execution matrix (#627)
+
+Add `--matrix` to compare algorithms, backends, SIMD kernels, threads and
+storage precisions on a fixed river game and export a versioned per-cell
+report (`pe-plo4-cross-backend-matrix/v1`).  The matrix always adds the CPU
+FP64 scalar single-thread reference per group, records unsupported backends
+and ISAs with a reason, rejects forced fallback and precision changes, freezes
+an average profile for each measured cell and evaluates it with independent
+CPU FP64 `pe-plo4-certify`.  Only cells that reach the target, pass the
+predeclared #355 parity tolerance, keep the same tree/range hashes, stay under
+the #285 memory gate and vary at most one acceleration axis are ranked by
+median certified end-to-end time.  Warm-ups, repeats, dispersion, separate
+dense-kernel throughput and excluded-cell reasons stay in the report; timings
+are not blocking CI thresholds.
+
+```sh
+python3 benchmarks/solver/plo4_time_to_target.py --matrix \
+  --solver build/tools/pe-plo4-lane-a \
+  --certify build/tools/pe-plo4-certify \
+  --spot k9_certified --methods cfr,cfr_plus,dcfr,dcfr_hs15,dcfr_hs30 \
+  --backends cpu_ref,metal --simd-kernels scalar,neon,avx2,avx512 \
+  --precisions f64,f32,fixed16 --widths 8 --targets 3000 \
+  --iterations 128 --interval 16 --warmups 1 --repeats 3 \
+  --compute-bench build/bin/bench_pe_compute \
+  --output build/plo4-cross-backend-matrix.json
+```
+
+See `docs/cfr/guides/plo4_cross_backend_matrix.md` for the CLI axes, refusal
+reasons, published same-host reports under `docs/cfr/research/` and the CPU-only
+contract checks.
+
 ### Method availability
 
 A preset is not always applicable to every spot. `cfr+-chance` resolves to the
@@ -702,6 +1105,12 @@ separate BR cost. `--iterations` must be a multiple of `--interval` so the final
 checkpoint is exactly at the horizon. Use the per-iteration fields for a
 common-iteration comparison across methods; its wall times are not directly
 comparable with target-stopped runs that stop earlier.
+
+The v14 report also derives predeclared 0.1%, 0.05% and 0.01% initial-pot
+targets from fixed-horizon checkpoints. It retains censored runs and
+separates solve, BR and process times. See the bounded
+[issue #284 experiment](experiments/issue284_plo4_river_arm64_20261229.md)
+for the command, measured coverage and scope.
 
 `benchmarks/baseline/pe_plo4_time_to_target_spots.json` is one such
 fixed-horizon campaign across all five spots (Apple M5, 512 combos, 160
@@ -864,3 +1273,64 @@ the reached count stays visible. Every target crossing is bracketed by exact BR
 checkpoints; solver time and BR certification time are reported separately.
 The paired seeds compare the same sampled range across methods, while the
 spread across seeds also includes variation between sampled ranges.
+
+### HydraSolver board-matched spots (opt-in)
+
+`--spot hydra` selects three opt-in river spots on the boards HydraSolver
+publishes for its heads-up PLO4 proof (`hydra_a_k9632`, `hydra_b_qj843`,
+`hydra_c_t9872`), at its 20 bb pot and 80 bb behind. `all` does not include
+them, so the checked-in campaigns keep their spot set. Only the board, pot and
+stack match Hydra: lane A still offers one pot-sized bet over a seeded uniform
+range sample, while Hydra's tree has half-pot/pot bets with raises to all-in
+and unpublished top-% ranges. `hydra_plo4_comparison.py` turns a
+`--fixed-horizon` campaign over these spots into exploitability at Hydra's
+100/250/500/1,000 iteration counts and the time to 0.1%, 0.01% and 0.005% of
+the pot, with `comparable: false` and the list of unmatched dimensions. The
+measurements, the gap analysis and what a matched comparison still needs are in
+[hydra_plo4_river_comparison.md](../../docs/cfr/research/hydra_plo4_river_comparison.md).
+### Wide weighted PLO4 river checkpoints
+
+The [19,000-combo campaign](../../docs/cfr/research/issue284_wide_weighted.md)
+records independently certified checkpoints, complete ranges and separate solve
+and verification costs for CFR, DCFR and HS-DCFR(30).
+
+The synthetic preflop `assess_continuation_transfer(..., include_best_response=True)` option computes an exact focal
+best response against the frozen opponents using information-set
+counterfactual reach and backward induction. It reports gains over native
+and transferred policies and action values under optimal continuation.
+The calculation requires opponent policies on counterfactual branches.
+These local action values and one player's gain do not establish NashConv.
+
+## Optional river preflight admission for batch campaigns
+
+The batch orchestrator can reserve CPU memory for the explicit-range PLO4
+lane A river adapter. Set `max_total_host_bytes` in the campaign and supply a
+`river_preflight` object for every job with a `report` path relative to the
+campaign and the report file's SHA-256 in `sha256`. Pin each job's `job_id`
+and use `river_batch_job.command_for(config)` for the command. Store the same
+configuration under `solver.parameters.river_job`. The configuration contains
+the absolute lane A binary path and its `binary_sha256`, the complete inline
+option list in `options`, `game_sha256` from the canonical game manifest,
+the native `estimate_hash`, `host_bytes` from `host_peak_bytes`,
+`report_sha256`, and the target in `target_mbb`.
+
+Generate the report with the same options and `--preflight-only
+--preflight-profile`. The latter charges the frozen strategy exported by the
+adapter. The game manifest must declare variant `plo4`, the river board as
+cards, equal stacks, pot, first actor, and explicit weighted hands matching
+the options. Use one thread and `max_iterations` as the stop cause. The
+manifest's action-tree artifact must be the native
+`pe-plo4-river-tree/v1` export with the same tree hash as the preflight.
+The adapter checks the binary and reruns the pinned preflight before solving.
+The orchestrator validates the command and game bindings and reserves
+`host_peak_bytes` until the job finishes. Reports include the reservation
+and peak reserved bytes. The verifier remains responsible for independent
+quality certification.
+
+This is admission based on estimates. Include application, verifier and
+worker overhead in the declared additional allocations where appropriate and
+allow headroom for the orchestrator and other processes. Runtime solver memory
+guards remain necessary. Other solvers, sampled traversal and GPU jobs are
+unsupported by this admission path. Campaigns without a host limit retain
+their existing scheduling behavior. Each attempt uses a snapshot of its
+validated command spec.

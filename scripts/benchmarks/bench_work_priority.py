@@ -1131,7 +1131,7 @@ def config_summary(args, cap):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--build", required=True, help="CMake build directory")
     ap.add_argument("--iterations", type=int, default=5000,
                     help="enough that the strategy is actually trained: at "

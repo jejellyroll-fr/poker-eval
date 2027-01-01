@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://poker-eval.invalid/schemas/pe-population-calibration-campaign-v1.json",
+  "title": "Poker-eval offline population calibration campaign v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "campaign_id", "split_method", "holdout_fraction", "seed", "datasets"],
+  "properties": {
+    "schema": {"const": "pe-population-calibration-campaign/v1"},
+    "campaign_id": {"type": "string", "minLength": 1, "maxLength": 512},
+    "split_method": {"enum": ["chronological", "grouped"]},
+    "holdout_fraction": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "datasets": {
+      "type": "array", "minItems": 2, "maxItems": 100000,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["manifest", "group_id", "start_utc", "end_utc"],
+        "properties": {
+          "manifest": {"type": "string", "minLength": 1, "maxLength": 512},
+          "group_id": {"type": "string", "minLength": 1, "maxLength": 512},
+          "start_utc": {"type": "string", "format": "date-time"},
+          "end_utc": {"type": "string", "format": "date-time"}
+        }
+      }
+    }
+  }
+}

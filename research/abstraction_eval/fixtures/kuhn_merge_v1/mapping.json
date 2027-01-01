@@ -1,0 +1,216 @@
+{
+  "abstract_game": "research_kuhn_low_card",
+  "abstract_parameters": {},
+  "information_sets": [
+    {
+      "abstract_information_state": "L",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "0",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "Lpb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "0pb",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "L",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "1",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "Lpb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "1pb",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "H",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "2",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "Hpb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "2pb",
+      "player": 0
+    },
+    {
+      "abstract_information_state": "Lb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "0b",
+      "player": 1
+    },
+    {
+      "abstract_information_state": "Lp",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "0p",
+      "player": 1
+    },
+    {
+      "abstract_information_state": "Lb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "1b",
+      "player": 1
+    },
+    {
+      "abstract_information_state": "Lp",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "1p",
+      "player": 1
+    },
+    {
+      "abstract_information_state": "Hb",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "2b",
+      "player": 1
+    },
+    {
+      "abstract_information_state": "Hp",
+      "action_lift": [
+        {
+          "abstract_action": 0,
+          "original_action": 0,
+          "weight": 1.0
+        },
+        {
+          "abstract_action": 1,
+          "original_action": 1,
+          "weight": 1.0
+        }
+      ],
+      "original_information_state": "2p",
+      "player": 1
+    }
+  ],
+  "mapping_type": "kuhn_private_card_merge_v1",
+  "original_game": "kuhn_poker",
+  "original_parameters": {
+    "players": 2
+  },
+  "schema_version": 2
+}

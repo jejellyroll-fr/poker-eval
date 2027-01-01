@@ -1,10 +1,15 @@
 name: Release Build Check
 
-# Replays, on every pull request, the release builds that the regular CI does
-# not cover, without publishing anything. v1.3.0 shipped without its Linux and
-# macOS wheels and its FreeBSD package because each broke only here: GCC 10's
-# -Wconversion in the manylinux image, delocate refusing a Homebrew libzstd
-# built for macOS 15, and FreeBSD keeping pthread_create out of libc.
+# Replays the release builds that the regular CI does not cover, without
+# publishing anything: on every pull request, and the wheels once a week on
+# `master`. The weekly run exists for `Wheel (macos-26-intel)`, which no other
+# workflow builds, so it skips the FreeBSD VM: a release-surface replay is not
+# worth an hour of emulation every week.
+#
+# v1.3.0 shipped without its Linux and macOS wheels and its FreeBSD package
+# because each broke only here: GCC 10's -Wconversion in the manylinux image,
+# delocate refusing a Homebrew libzstd built for macOS 15, and FreeBSD keeping
+# pthread_create out of libc.
 #
 # The steps mirror release.yml; keep the two in step when either changes.
 # Wheels are built for one Python version only: the failures above depend on
@@ -14,16 +19,56 @@ on:
   # No branch filter: a stacked pull request targets another feature branch, so
   # a filter would leave its whole suite unrun; see docs/ci.md.
   pull_request:
+  # Weekly, on `master`. `Wheel (macos-26-intel)` exists only in this workflow,
+  # and since the macOS Intel legs left required_status_checks a pull request
+  # whose Intel job the pool starves can merge without building the wheel at
+  # all. The schedule builds the wheels whether or not a pull request got a
+  # runner; the FreeBSD job below skips it.
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
 concurrency:
-  group: release-check-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  linux-release-candidate:
+    name: Linux x86_64 release candidate evidence
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install workflow parser
+        run: python3 -m pip install PyYAML==6.0.3
+      - name: Build native release candidate
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON \
+            -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DBUILD_STATIC_LIBS=ON \
+            -DBUILD_SHARED_LIBS=ON -DENABLE_NATIVE_ARCH=OFF
+          cmake --build build --parallel 4
+      - name: Rehearse release packaging and verify extracted binary
+        run: python3 ci/rehearse_linux_release.py
+      - name: Retain candidate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-release-candidate-${{ github.sha }}
+          path: |
+            poker-eval-candidate-*-linux-x86_64.tar.gz
+            linux-release-evidence.json
+          if-no-files-found: error
+          retention-days: 7
+
   wheels:
     name: Wheel (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -38,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v5
 
@@ -48,20 +93,53 @@ jobs:
           CIBW_BUILD: "cp311-*"
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_*"
           # Exercise the installed wheel, not the source tree (#301).
-          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py"
+          CIBW_TEST_COMMAND: "python {project}/tests/test_python_rng_seed.py && python {project}/tests/test_python_draw_games.py && python {project}/tests/test_python_draw_oracles.py && python {project}/tests/test_python_low27_routing.py && python {project}/tests/test_explicit_ranking_oracles.py && python {project}/tests/test_python_hand_features.py && python {project}/tests/test_python_card_string_leak.py && python {project}/tests/test_python_shortdeck_profiles.py && python {project}/tests/test_python_split_draw.py && python {project}/tests/test_python_omaha56_routes.py && python {project}/tests/test_multiway_equity.py && python {project}/tests/test_range_equity.py"
+
+      - name: Verify built wheel license and notice files
+        run: python3 ci/verify_release_asset_notices.py wheelhouse
+
+      - name: Retain tested pull request wheels
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+          retention-days: 7
 
   freebsd:
     name: Build (FreeBSD x86_64)
+    # Pull requests and dispatch only: the weekly schedule is there for the
+    # Intel wheel, and this leg emulates a whole OS for an hour.
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
       - name: Build in FreeBSD VM
-        uses: vmactions/freebsd-vm@f0552d3b69211736abd97f02ff3d4674c56b73b1 # v1
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
         with:
+          release: "15.2"
           usesh: true
-          prepare: pkg install -y cmake gmake
+          # Each VM image cache is about 1 GB and one written by a pull request
+          # serves that pull request only: they filled the 10 GB repository
+          # quota and would evict every other cache, the compiler cache first.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
+          prepare: pkg install -y cmake gmake python3
           run: |
-            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
+            set -eu
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=ON -DBUILD_TESTS=OFF -DBUILD_C_API=ON -DENABLE_NATIVE_ARCH=OFF
             cmake --build build
+            mkdir -p release_pkg/bin release_pkg/include release_pkg/lib
+            cp -R include/poker_eval release_pkg/include/
+            mkdir -p release_pkg/share/licenses/poker-eval
+            cp LICENSE LICENCE THIRD_PARTY_NOTICES.md release_pkg/share/licenses/poker-eval/
+            cp docs/governance/licensing.md docs/governance/license-matrix.md docs/governance/downstream-guide.md release_pkg/share/licenses/poker-eval/
+            find build \( -type f -o -type l \) \( -name "*.a" -o -name "*.so*" \) -exec sh -c 'cp -p "$@" "$0"' release_pkg/lib/ {} +
+            find build -type f -perm -u+x ! -name "*.so*" ! -name "*.a" ! -name "*.sh" ! -path "*/CMakeFiles/*" -exec sh -c 'cp -p "$@" "$0"' release_pkg/bin/ {} +
+            tar -czvf poker-eval-release-check-freebsd.tar.gz -C release_pkg .
+            python3 ci/verify_release_native.py poker-eval-release-check-freebsd.tar.gz
+
+      - name: Verify FreeBSD archive license and notice files
+        run: python3 ci/verify_release_asset_notices.py poker-eval-release-check-freebsd.tar.gz

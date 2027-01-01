@@ -1,0 +1,180 @@
+/* Synthetic river preflight. Does not create a solver or write a checkpoint. */
+#include <poker_eval/solver/pe_river_preflight.h>
+#include <errno.h>
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int parse_u64(const char *s, uint64_t *out)
+{
+    char *end;
+    const char *p;
+    unsigned long long value;
+    if (!s || !*s || *s == '-') return -1;
+    for (p = s; *p; ++p)
+        if (*p < '0' || *p > '9') return -1;
+    errno = 0;
+    value = strtoull(s, &end, 10);
+    if (errno || *end) return -1;
+    *out = (uint64_t)value;
+    return 0;
+}
+
+static int usage(const char *name)
+{
+    fprintf(stderr, "Usage: %s [--model nlhe|plo4] [--combos N] [--host-bytes N]\n"
+            "  [--seat0-combos N] [--seat1-combos N] [--precision f64|f32|mixed|fixed16|adaptive]\n"
+            "  [--traversal full|sampled] [--device cpu|metal|cuda|hip|opencl]\n"
+            "  [--device-available 0|1] [--unified 0|1] [--device-bytes N]\n"
+            "  [--device-extra-bytes N] [--shared-bytes N]\n"
+            "  [--max-nodes N] [--bet F ...] [--raise F ...]\n"
+            "  [--thread-bytes N] [--locked-bytes N] [--terminal-bytes N] [--checkpoint-bytes N]\n"
+            "  [--checkpoint-budget-bytes N]\n"
+            "  Synthetic fixture; additional allocations default to zero.\n", name);
+    return 1;
+}
+
+int main(int argc, char **argv)
+{
+    pe_river_preflight_config_t cfg = {0};
+    pe_river_preflight_report_t report;
+    pe_solver_config_t solver = pe_solver_config_default();
+    pe_execution_plan_t plan;
+    pe_diagnostics_t diagnostics;
+    pe_precision_mode_t precision = PE_PREC_F64;
+    pe_traversal_mode_t traversal = PE_TRAVERSAL_FULL_VECTOR;
+    pe_compute_kind_t update = PE_COMPUTE_CPU_REF;
+    const char *precision_name = "f64", *traversal_name = "full", *device_name = "cpu";
+    int i, bets = 0, raises = 0;
+    uint64_t value;
+    pe_plo4_river_tree_config_default(&cfg.betting);
+    cfg.model = PE_RIVER_NLHE;
+    cfg.betting.pot_limit = 0;
+    cfg.betting.bet_fraction_count = 1;
+    cfg.betting.bet_fractions[0] = 0.5;
+    cfg.betting.raise_fraction_count = 0;
+    cfg.betting.all_in_action = 0;
+    cfg.combos[0] = cfg.combos[1] = 100;
+    cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+    for (i = 1; i < argc; ++i)
+    {
+        const char *key = argv[i], *arg;
+        if (++i >= argc) return usage(argv[0]);
+        arg = argv[i];
+        if (!strcmp(key, "--model"))
+        {
+            if (!strcmp(arg, "nlhe")) cfg.model = PE_RIVER_NLHE;
+            else if (!strcmp(arg, "plo4")) cfg.model = PE_RIVER_PLO4;
+            else return usage(argv[0]);
+            cfg.betting.pot_limit = cfg.model == PE_RIVER_PLO4;
+        }
+        else if (!strcmp(key, "--bet") || !strcmp(key, "--raise"))
+        {
+            char *end;
+            double fraction;
+            size_t *count = !strcmp(key, "--bet") ? &cfg.betting.bet_fraction_count : &cfg.betting.raise_fraction_count;
+            double *sizes = !strcmp(key, "--bet") ? cfg.betting.bet_fractions : cfg.betting.raise_fractions;
+            int *seen = !strcmp(key, "--bet") ? &bets : &raises;
+            errno = 0;
+            fraction = strtod(arg, &end);
+            if (errno || *end || !isfinite(fraction) || fraction <= 0) return usage(argv[0]);
+            if (!*seen) { *count = 0; *seen = 1; }
+            if (*count >= PE_PLO4_RIVER_TREE_MAX_SIZES) return usage(argv[0]);
+            sizes[(*count)++] = fraction;
+        }
+        else if (!strcmp(key, "--precision"))
+        {
+            if (!strcmp(arg, "f64")) precision = PE_PREC_F64;
+            else if (!strcmp(arg, "f32")) precision = PE_PREC_F32;
+            else if (!strcmp(arg, "mixed")) precision = PE_PREC_MIXED;
+            else if (!strcmp(arg, "fixed16")) precision = PE_PREC_FIXED16;
+            else if (!strcmp(arg, "adaptive")) precision = PE_PREC_ADAPTIVE;
+            else return usage(argv[0]);
+            precision_name = arg;
+        }
+        else if (!strcmp(key, "--traversal"))
+        {
+            if (!strcmp(arg, "full")) traversal = PE_TRAVERSAL_FULL_VECTOR;
+            else if (!strcmp(arg, "sampled")) traversal = PE_TRAVERSAL_EXTERNAL_SAMPLING;
+            else return usage(argv[0]);
+            traversal_name = arg;
+        }
+        else if (!strcmp(key, "--device"))
+        {
+            if (!strcmp(arg, "cpu")) update = PE_COMPUTE_CPU_REF;
+            else if (!strcmp(arg, "metal")) update = PE_COMPUTE_METAL;
+            else if (!strcmp(arg, "cuda")) update = PE_COMPUTE_CUDA;
+            else if (!strcmp(arg, "hip")) update = PE_COMPUTE_HIP;
+            else if (!strcmp(arg, "opencl")) update = PE_COMPUTE_OPENCL;
+            else return usage(argv[0]);
+            device_name = arg;
+        }
+        else
+        {
+            if (parse_u64(arg, &value)) return usage(argv[0]);
+            if (!strcmp(key, "--combos") && value <= UINT32_MAX) cfg.combos[0] = cfg.combos[1] = (uint32_t)value;
+            else if (!strcmp(key, "--seat0-combos") && value <= UINT32_MAX) cfg.combos[0] = (uint32_t)value;
+            else if (!strcmp(key, "--seat1-combos") && value <= UINT32_MAX) cfg.combos[1] = (uint32_t)value;
+            else if (!strcmp(key, "--max-nodes") && value <= PE_PLO4_RIVER_TREE_MAX_NODES) cfg.max_nodes = (size_t)value;
+            else if (!strcmp(key, "--host-bytes")) cfg.host_budget_bytes = value;
+            else if (!strcmp(key, "--device-bytes")) cfg.device_budget_bytes = value;
+            else if (!strcmp(key, "--device-extra-bytes")) cfg.device_extra_bytes = value;
+            else if (!strcmp(key, "--shared-bytes")) cfg.shared_bytes = value;
+            else if (!strcmp(key, "--device-available") && value <= 1) cfg.device_available = (int)value;
+            else if (!strcmp(key, "--unified") && value <= 1) cfg.unified_memory = (int)value;
+            else if (!strcmp(key, "--thread-bytes")) cfg.thread_scratch_bytes = value;
+            else if (!strcmp(key, "--locked-bytes")) cfg.locked_bytes = value;
+            else if (!strcmp(key, "--terminal-bytes")) cfg.terminal_bytes = value;
+            else if (!strcmp(key, "--checkpoint-bytes")) cfg.checkpoint_bytes = value;
+            else if (!strcmp(key, "--checkpoint-budget-bytes")) cfg.checkpoint_budget_bytes = value;
+            else return usage(argv[0]);
+        }
+    }
+    if (!cfg.combos[0] || !cfg.combos[1] || !cfg.max_nodes ||
+        cfg.combos[0] > (cfg.model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS) ||
+        cfg.combos[1] > (cfg.model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS))
+        return usage(argv[0]);
+    for (size_t j = 0; j < cfg.betting.bet_fraction_count; ++j)
+        if (cfg.betting.bet_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
+    for (size_t j = 0; j < cfg.betting.raise_fraction_count; ++j)
+        if (cfg.betting.raise_fractions[j] > (cfg.model == PE_RIVER_PLO4 ? 1.0 : 1000.0)) return usage(argv[0]);
+    /* Validate the requested axes together before using the resolved plan.
+       Device availability remains a caller declaration for this dry run. */
+    solver.algorithm.traversal = traversal;
+    if (traversal == PE_TRAVERSAL_EXTERNAL_SAMPLING)
+        solver.algorithm.preset = PE_PRESET_EXTERNAL_MCCFR;
+    solver.execution.precision = precision;
+    solver.execution.stages.update = update;
+    pe_diagnostics_clear(&diagnostics);
+    if (pe_plan_resolve(&solver, PE_CAP_ALL, &plan, &diagnostics) == PE_VALID_ERROR) {
+        fprintf(stderr, "unsupported execution configuration\n");
+        return 1;
+    }
+    if (pe_river_preflight(&cfg, &plan, &report)) return 1;
+    printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
+           "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
+           "\"estimate_hash\":\"%s\","
+           "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
+           "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
+           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
+           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
+           "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
+           "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
+           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu}\n",
+           cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
+           report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
+           report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
+           cfg.combos[0], cfg.combos[1], cfg.unified_memory,
+           (unsigned long long)report.shared_bytes, (unsigned long long)report.budgeted_host_bytes,
+           report.nodes, report.decisions, report.terminals,
+           (unsigned long long)report.actions, (unsigned long long)report.slots,
+           report.plan.bytes_per_slot, report.plan.value_arrays,
+           (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
+           (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
+           (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes,
+           (unsigned long long)cfg.checkpoint_budget_bytes);
+    return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
+}

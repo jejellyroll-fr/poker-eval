@@ -26,6 +26,7 @@
 #
 # 
 import math
+import re
 import sys
 
 # CMake builds the native extension as ``pypokereval``.  Importing that stable
@@ -44,6 +45,64 @@ else:
 def seed(seed):
     """Module-level alias of PokerEval.seed: set the Monte Carlo base seed."""
     _pokereval.set_base_seed(seed)
+
+
+
+# Explicit ranking rules are separate from the historical game/equity API.
+# Each legacy game listed below has its own dealing constraints.
+_SHORTDECK_PROFILES_V1 = {
+    "short_deck_trips_first_v1": 1,
+    "short_deck_straight_first_v1": 2,
+}
+
+_SPLIT_DRAW_PROFILES_V1 = {
+    "badacey_a5_v1": 1,
+    "badeucey_27_v1": 2,
+}
+
+_RANK_RULES_V1 = {
+    **{name: ((), "composite", (5, 5), ()) for name in _SPLIT_DRAW_PROFILES_V1},
+    **{name: ((), "higher", (5, 7), ()) for name in _SHORTDECK_PROFILES_V1},
+    "high": (("hi", "standard_high"), "higher", (5, 7), ("holdem", "omaha", "7stud")),
+    "low_8": (("eight_or_better", "a5_8"), "lower", (5, 7), ("holdem8", "omaha8", "7stud8")),
+    "a5": (("a5_low", "ace_to_five"), "lower", (5, 7), ("a5_triple_draw",)),
+    "razz": (("a5_razz",), "lower", (5, 7), ("razz",)),
+    "low_27": (("27", "27_lowball", "lowball27"), "lower", (5, 7), ("lowball27", "27_triple_draw")),
+    "razz_27": (("27_razz",), "lower", (5, 7), ()),
+    "badugi": (("classic_badugi",), "lower", (4, 4), ("badugi",)),
+}
+
+
+def _ranking_rule(rule, version):
+    if type(version) is not int or version != 1:
+        raise NotImplementedError("unsupported ranking API version")
+    if not isinstance(rule, str):
+        raise TypeError("rule must be a string")
+    name = rule.lower()
+    for canonical, (aliases, direction, counts, games) in _RANK_RULES_V1.items():
+        if name == canonical or name in aliases:
+            return canonical, direction, counts
+    raise NotImplementedError("unsupported ranking rule: " + rule)
+
+
+def _ranking_cards(cards):
+    if not isinstance(cards, (list, tuple)):
+        raise TypeError("cards must be a list or tuple")
+    result = []
+    for card in cards:
+        if isinstance(card, str):
+            if len(card) != 2 or not card.isascii() or card == "__":
+                raise ValueError("invalid or unknown card: " + card)
+            try:
+                card = _pokereval.string2card(card)
+            except RuntimeError as exc:
+                raise ValueError("invalid card") from exc
+        elif type(card) is not int:
+            raise TypeError("card must be a string or integer")
+        if not 0 <= card < 52:
+            raise ValueError("invalid or unknown card")
+        result.append(card)
+    return result
 
 
 class PokerEval:
@@ -71,6 +130,159 @@ the following table:
 The string __ (two underscore) or the number 255 are placeholders
 meaning that the card is unknown.
 """
+
+    @staticmethod
+    def ranking_capabilities(version=1):
+        """Describe explicit ranking rules and their legacy equity game names."""
+        _ranking_rule("high", version)
+        rules = {}
+        for name, (aliases, direction, counts, games) in _RANK_RULES_V1.items():
+            rules[name] = {
+                "aliases": list(aliases),
+                "direction": direction,
+                "hand_cards": (0, 7) if name in _SHORTDECK_PROFILES_V1 else counts,
+                "omaha_board": name in ("high", "low_8"),
+                "omaha_cards": ({"hand_cards": (4, 6), "board_cards": (3, 5)}
+                                if name in ("high", "low_8") else None),
+                "operations": {
+                    "rank": True, "winners": bool(games),
+                    "exact_equity": bool(games) or name in _SHORTDECK_PROFILES_V1 or name in _SPLIT_DRAW_PROFILES_V1,
+                    "sampled_equity": bool(games) or name in _SHORTDECK_PROFILES_V1 or name in _SPLIT_DRAW_PROFILES_V1,
+                },
+                "legacy_games": list(games),
+                "profile": ({"deck": "short_36", "ace": "high_or_a6789",
+                    "equity_method": "shortdeck_equity", "rank_total_cards": (5, 7),
+                    "rank_board_cards": (0, 5), "unknown_pockets": False,
+                    "profiles": {"trips_before_straight": name == "short_deck_trips_first_v1",
+                                 "flush_before_full_house": True}} if name in _SHORTDECK_PROFILES_V1 else
+                    {"deck": "standard_52",
+                     "badugi_ace": "low" if name == "badacey_a5_v1" else "high",
+                     "low_ace": "low" if name == "badacey_a5_v1" else "high",
+                     "low_qualification": "none", "equity_method": "split_equity",
+                     "unknown_pockets": True} if name in _SPLIT_DRAW_PROFILES_V1 else None),
+            }
+        return {"version": 1, "rules": rules}
+
+    def rank(self, rule, hand, board=None, *, version=1):
+        """Rank known cards under an explicit rule. See docs/python-ranking.md.
+
+        Results have status evaluated, unqualified or insufficient_cards.
+        Lower values win for low rules, higher values for high. Values are
+        comparable only within the same rule and API version.
+        """
+        name, direction, (minimum, maximum) = _ranking_rule(rule, version)
+        hand = _ranking_cards(hand)
+        board = _ranking_cards([] if board is None else board)
+        if len(set(hand + board)) != len(hand + board):
+            raise ValueError("duplicate card")
+        result = {"version": 1, "rule": name, "status": "insufficient_cards",
+                  "value": None, "direction": direction, "cards": []}
+        if name in _SPLIT_DRAW_PROFILES_V1:
+            if board or len(hand) > 5:
+                raise ValueError("split draw requires five cards and no board")
+            if len(hand) < 5:
+                return result
+            badugi_value, badugi_cards, low_value, low_cards = (
+                _pokereval.split_rank_native(_SPLIT_DRAW_PROFILES_V1[name], hand))
+            low_rule = "a5" if name == "badacey_a5_v1" else "low_27"
+            # Badacey plays both halves ace low, Badeucey both ace high.
+            ace = "low" if name == "badacey_a5_v1" else "high"
+            result.update(status="evaluated", components={
+                "badugi": {"value": badugi_value, "direction": "higher",
+                           "cards": badugi_cards, "ace": ace},
+                low_rule: {"value": low_value, "direction": "lower",
+                           "cards": low_cards, "ace": "low" if low_rule == "a5" else "high",
+                           "qualification": "none"},
+            })
+            return result
+        if name in _SHORTDECK_PROFILES_V1:
+            if len(board) > 5 or len(hand + board) > 7:
+                raise ValueError("invalid Short Deck card count")
+            if any(card % 13 < 4 for card in hand + board):
+                raise ValueError("Short Deck excludes ranks two through five")
+            if len(hand + board) < 5:
+                return result
+            value, selected = _pokereval.shortdeck_rank_native(
+                _SHORTDECK_PROFILES_V1[name], hand + board)
+            result.update(status="evaluated", value=value, cards=selected)
+            return result
+        if board and name not in ("high", "low_8"):
+            raise ValueError("board is unavailable for this rule")
+        if board:
+            if len(hand) > 6 or len(board) > 5:
+                raise ValueError("Omaha requires 4 to 6 hole and 3 to 5 board cards")
+            if len(hand) < 4 or len(board) < 3:
+                return result
+        else:
+            if len(hand) > maximum:
+                raise ValueError("too many cards for " + name)
+            if len(hand) < minimum:
+                return result
+        if name in ("high", "low_8"):
+            value, description = _pokereval.eval_hand(
+                "hi" if name == "high" else "low", hand, board)
+            if description[0] == "Nothing":
+                result["status"] = "unqualified"
+                return result
+            selected = description[1:]
+        else:
+            native_rule = ("a5" if name in ("a5", "razz") else
+                           "low_27" if name in ("low_27", "razz_27") else "badugi")
+            value, selected = _pokereval.rank_low_native(native_rule, hand)
+        result.update(status="evaluated", value=value, cards=selected)
+        return result
+
+    def shortdeck_equity(self, rule, players, board=None, dead=None, *,
+                         samples=0, seed=0, version=1):
+        """Evaluate explicit Short Deck equity with fully known two-card pockets.
+
+        Zero samples enumerates every board. Positive samples use a seeded
+        Monte Carlo stream. Shares are exact integer (numerator, denominator)
+        pairs, in player order. Unknown cards in pockets are unsupported.
+        """
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SHORTDECK_PROFILES_V1:
+            raise NotImplementedError("not a Short Deck profile: " + name)
+        if type(samples) is not int or not 0 <= samples <= 10000000:
+            raise ValueError("samples must be an integer from 0 to 10000000")
+        if type(seed) is not int or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        if not isinstance(players, (list, tuple)):
+            raise TypeError("players must be a list or tuple")
+        pockets = [_ranking_cards(pocket) for pocket in players]
+        return _pokereval.shortdeck_equity_native(
+            _SHORTDECK_PROFILES_V1[name], pockets,
+            _ranking_cards([] if board is None else board),
+            _ranking_cards([] if dead is None else dead), samples, seed)
+
+    def split_rank(self, rule, hand, *, version=1):
+        """Rank the two components of a complete Badacey or Badeucey hand."""
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        return self.rank(name, hand, version=version)
+
+    def split_equity(self, rule, players, dead=None, *, samples=0, seed=0, version=1):
+        """Return exact share units for split draw, or seeded sampled shares.
+
+        Pockets can contain zero through five known cards. Missing cards are
+        drawn without replacement. Zero samples enumerates up to 1,000,000
+        deals. Positive samples use a local seeded generator. The denominator
+        applies to share_units, and half of it applies to each component.
+        """
+        name, _, _ = _ranking_rule(rule, version)
+        if name not in _SPLIT_DRAW_PROFILES_V1:
+            raise NotImplementedError("not a split draw profile: " + name)
+        if type(samples) is not int or not 0 <= samples <= 10000000:
+            raise ValueError("samples must be an integer from 0 to 10000000")
+        if type(seed) is not int or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        if not isinstance(players, (list, tuple)):
+            raise TypeError("players must be a list or tuple")
+        pockets = [_ranking_cards(pocket) for pocket in players]
+        return _pokereval.split_equity_native(
+            _SPLIT_DRAW_PROFILES_V1[name], pockets,
+            _ranking_cards([] if dead is None else dead), samples, seed)
 
     def best(self, side, hand, board=None):
         """\
@@ -117,101 +329,86 @@ Examples:
             return False
 
     def _expand_player_ranges(self, game_name, list_of_player_range_definitions, board_card_strings, dead_card_strings):
-        processed_player_ranges_uint64 = []
+        """Expand flat lists of range strings into masks and optional weights.
 
-        game_lower = game_name.lower()
-        is_soko = game_lower in ("soko", "sökö")
-        is_omaha_type = "omaha" in game_lower
-        # Sökö is a five-card stud game, so its range strings use the stud
-        # grammar (one downcard pair plus upcards).
-        is_stud_type = "stud" in game_lower or is_soko
-
-        game_total_cards_for_stud = 7
-        if is_soko:
-            game_total_cards_for_stud = 5
-        elif is_stud_type and "5" in game_name:
-            game_total_cards_for_stud = 5
-
-        for p_idx, player_range_def_strings in enumerate(list_of_player_range_definitions):
-            if not isinstance(player_range_def_strings, (list, tuple)):
-                raise TypeError(f"Player {p_idx+1} range definition must be a list of strings.")
-
-            current_player_expanded = []
-            temp_dead_for_generation = list(board_card_strings) + list(dead_card_strings)
-
-            for range_str in player_range_def_strings:
-                specific_hands_as_str_lists = []
-                try:
-                    if is_omaha_type:
-                        specific_hands_as_str_lists = self.omaha_hands(range_str, dead_cards=temp_dead_for_generation)
-                    elif is_soko and len(range_str) == 10 and "(" not in range_str:
-                        # A plain five-card Sökö hand, e.g. "AhAdKsKd2h".
-                        specific_hands_as_str_lists = [[
-                            range_str[i:i + 2] for i in range(0, 10, 2)
-                        ]]
-                    elif is_stud_type:
-                        specific_hands_as_str_lists = self.get_stud_hands(
-                            range_str,
-                            game_total_cards=game_total_cards_for_stud,
-                            dead_cards=temp_dead_for_generation
-                        )
+        Hold'em accepts concrete cards, pairs and two-rank suited/offsuit
+        classes. A suffix such as {75%} or {0.5} weights every combo.
+        Blocked hands are removed. Invalid expressions are rejected.
+        """
+        game = game_name.lower()
+        omaha = "omaha" in game
+        extended = {"omaha5": 5, "o5": 5, "omaha85": 5, "o85": 5,
+                    "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
+                    "o86": 6, "omaha68": 6}.get(
+                        re.sub(r"[-_\s]", "", game))
+        stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
+        blocked = {c.lower() for c in board_card_strings + dead_card_strings}
+        suits = "hdcs"
+        result = []
+        for index, definitions in enumerate(list_of_player_range_definitions):
+            if not isinstance(definitions, (list, tuple)):
+                raise TypeError(f"Player {index + 1} range must be a list of strings")
+            hands = []
+            seen_masks = set()
+            for definition in definitions:
+                if not isinstance(definition, str):
+                    raise TypeError(f"Player {index + 1} range entries must be strings")
+                match = re.fullmatch(r"([^{}]+)(?:\{([0-9]+(?:\.[0-9]+)?)(%)?\})?", definition.strip())
+                if not match:
+                    raise ValueError(f"Invalid range expression {definition!r}")
+                expression, weight_text, percent = match.groups()
+                weight = float(weight_text) / (100 if percent else 1) if weight_text else 1.0
+                if not math.isfinite(weight) or weight < 0:
+                    raise ValueError(f"Invalid weight in {definition!r}")
+                if extended:
+                    if not re.fullmatch(rf"(?:[2-9TJQKA][hdcs]){{{extended}}}", expression, re.I):
+                        raise ValueError(f"{game_name} requires an explicit {extended}-card pocket")
+                    generated = [[expression[i:i+2] for i in range(0, 2 * extended, 2)]]
+                elif omaha:
+                    generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
+                elif stud:
+                    if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", expression, re.I) and game in ("soko", "sökö"):
+                        generated = [[expression[i:i+2] for i in range(0, 10, 2)]]
                     else:
-                        if game_name.lower() in ["holdem", "holdem8", "shortdeck", "shortdeckholdem"]:
-                            if len(range_str) == 4 and range_str.count('x') == 0 and range_str.count('X') == 0:
-                                specific_hands_as_str_lists = [[range_str[0:2], range_str[2:4]]]
-                            else:
-                                print(
-                                    f"Warning: Hold'em/other range string '{range_str}' is not a specific 2-card hand "
-                                    "(e.g. AsKs) and full expansion is not supported by this Python method. It will "
-                                    "likely be skipped or result in an error if not parsable by underlying utilities.",
-                                    file=sys.stderr
-                                )
-                        else:
-                            print(
-                                f"Warning: Range string '{range_str}' for game type '{game_name}' might not be correctly "
-                                "expanded. Assuming it's a pre-defined hand if possible.",
-                                file=sys.stderr
-                            )
-                except RuntimeError as e_inst:
-                    print(f"Warning: Error instantiating range string '{range_str}': {e_inst}", file=sys.stderr)
-                    specific_hands_as_str_lists = []
-
-                for hand_as_str_list in specific_hands_as_str_lists:
-                    if not isinstance(hand_as_str_list, (list, tuple)) or not all(isinstance(c, str) for c in hand_as_str_list):
-                        print(
-                            f"Warning: Expected list of card strings from hand generator for '{range_str}', got "
-                            f"{hand_as_str_list}. Skipping this hand.",
-                            file=sys.stderr
-                        )
+                        try:
+                            generated = self.get_stud_hands(expression, game_total_cards=5 if game in ("soko", "sökö") or "5" in game else 7,
+                                                            dead_cards=list(board_card_strings) + list(dead_card_strings))
+                        except RuntimeError as exc:
+                            if game in ("soko", "sökö"):
+                                raise RuntimeError(f"Sökö range {expression!r} is invalid: {exc}") from exc
+                            raise
+                else:
+                    if game not in ("holdem", "holdem8", "shortdeck", "shortdeckholdem"):
+                        raise ValueError(f"Range expansion is unsupported for {game_name!r}")
+                    if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){2}", expression, re.I):
+                        generated = [[expression[:2], expression[2:]]]
+                    else:
+                        pattern = re.fullmatch(r"([2-9TJQKA])([2-9TJQKA])([so]?)", expression, re.I)
+                        if not pattern:
+                            raise ValueError(f"Unsupported Hold'em range {definition!r}")
+                        a, b, mode = pattern.groups()
+                        a, b, mode = a.upper(), b.upper(), mode.lower()
+                        if a == b and mode:
+                            raise ValueError(f"Invalid pair suffix in {definition!r}")
+                        generated = [[a + s, b + t] for s in suits for t in suits
+                                     if (a != b or suits.index(s) < suits.index(t))
+                                     and (not mode or (s == t if mode == "s" else s != t))]
+                for cards in generated:
+                    normalized = [c[0].upper() + c[1].lower() for c in cards]
+                    lowered = {c.lower() for c in normalized}
+                    if len(lowered) != len(normalized):
+                        raise ValueError(f"Duplicate card in {definition!r}")
+                    if lowered & blocked or weight == 0:
                         continue
-                    try:
-                        mask_val = _pokereval.convert_card_strings_to_mask_value(hand_as_str_list)
-                        current_player_expanded.append(mask_val)
-                    except RuntimeError as e_mask:
-                        print(
-                            f"Warning: Could not convert hand {hand_as_str_list} to mask for range '{range_str}': {e_mask}",
-                            file=sys.stderr
-                        )
-
-            if not current_player_expanded:
-                if is_soko:
-                    # Fail here, naming the game and the range: the alternative
-                    # was a misleading "range cannot be empty" error, or a
-                    # silent fallback to whatever hands the caller did supply.
-                    raise RuntimeError(
-                        f"Sökö range '{range_str}' expanded to no hands. Use a "
-                        "five-card hand such as 'AhAdKsKd2h' or a stud pattern "
-                        "such as '(AhAd)KsKd2h'."
-                    )
-                print(
-                    f"Warning: Player {p_idx+1} has no valid hands in their expanded range. "
-                    "This might lead to 0 matchups or errors if other players have hands.",
-                    file=sys.stderr
-                )
-
-            processed_player_ranges_uint64.append(list(current_player_expanded))
-
-        return processed_player_ranges_uint64
+                    mask = _pokereval.convert_card_strings_to_mask_value(normalized)
+                    if mask in seen_masks:
+                        raise ValueError(f"Duplicate combo in player {index + 1} range")
+                    seen_masks.add(mask)
+                    hands.append((mask, weight) if weight != 1 else mask)
+            if not hands:
+                raise ValueError(f"Player {index + 1} range has no unblocked positive-weight hands")
+            result.append(hands)
+        return result
 
     def best_hand(self, side, hand, board=None):
         """\
@@ -248,6 +445,55 @@ Return the strength of the "cards" as a number. The higher the
 better.
 """
         return _pokereval.evaln(cards)
+
+    def hand_features_version(self):
+        """Return the version of the native Omaha hand-feature API (1)."""
+        return _pokereval.hand_features_version()
+
+    def hand_features_board(self, board):
+        """\
+Prepare a PLO board context with pe_hf_board_prepare and return it as a dict.
+
+"board" is a list of 0, 3, 4 or 5 cards (strings such as "As" or the integer
+cards accepted by best()). Placeholders ("__") and duplicate cards are refused.
+The dict holds every pe_hf_board_t field: card_count, rank_count, suit_count,
+rank_mask, distinct_ranks, top_rank, second_rank, bottom_rank, paired,
+max_suit, monotone, flush_possible, straight_windows, nut_straight_top,
+nut_straight_need, nut_flush_card (modern card indexes) and nut_value.
+"""
+        return _pokereval.hand_features_board(board)
+
+    def hand_features(self, board, hand):
+        """\
+Classify one PLO4/PLO5/PLO6 hand on a board and return a dict of features.
+
+"board" is a list of 0, 3, 4 or 5 cards; "hand" is a list of 4, 5 or 6 cards.
+Cards may be strings ("As", "Td") or the integers accepted by best().
+Placeholders ("__"), duplicate cards and a card shared by hand and board are
+refused with ValueError. Evaluated features use the Omaha rule: exactly two
+hole cards and exactly three board cards.
+
+The dict carries every pe_hand_features_t field: hole_count, distinct_ranks,
+highest_rank (0 = deuce, 12 = ace), broadway_count, paired_ranks, trips_ranks,
+rank_gaps, rank_components, longest_run, suit_shape, suited_groups,
+connectivity, evaluated, made, detail, is_nuts, nut_flush, flush_draw,
+double_flush_draw, straight_draw, straight_outs, straight_draw_to_nuts,
+combo_draw, redraw, blockers and made_value. Enum fields also carry a readable
+name in "<field>_name"; blockers also comes as the "blocker_names" list.
+Flags are 0 or 1.
+"""
+        return _pokereval.hand_features(board, hand)
+
+    def hand_features_batch(self, board, hands):
+        """\
+Classify a list of PLO4/PLO5/PLO6 hands on one board in a single call.
+
+The board is prepared once and every hand is classified by
+pe_hand_features_compute_batch. Returns a list of dicts in input order, each
+with the same keys as hand_features(). Invalid hands raise ValueError, naming
+the failing hand's index.
+"""
+        return _pokereval.hand_features_batch(board, hands)
 
     def describe_soko_hand(self, hand):
         """\
@@ -365,6 +611,8 @@ o.winners(game = 'holdem', pockets = [ [ '__', 'As' ], [ 'Ks', 'Kd'] ])
 it is strictly equivalent as calling
 o.winners(game = 'holdem', pockets = [ [ 'Ks', 'Kd'] ]).
 """
+        if isinstance(kwargs.get("game"), str) and kwargs["game"].lower() in (_SHORTDECK_PROFILES_V1.keys() | _SPLIT_DRAW_PROFILES_V1.keys()):
+            raise NotImplementedError("use the explicit profile equity method")
         index2index = {}
         normalized_pockets = []
         normalized_index = 0
@@ -652,6 +900,55 @@ Returns:
         # the dead_cards argument being None or a list.
         return _pokereval.stud_hand_instantiate(stud_hand_str, game_total_cards, dead_cards)
 
+    def sample_weighted_omaha(self, game_name, ranges, board=(), dead=(),
+                              samples=20000, max_attempts=None, seed=0, profile=False):
+        """Sample legal joint deals from explicit weighted Omaha pockets.
+
+        Each seat is a list of (cards, weight) pairs. Cards may be a string
+        such as "AsKdQhJc" or a sequence of card strings. A partial result
+        has status "attempt_limit"; equity is None when no deal was accepted.
+        """
+        def cards_mask(cards):
+            if isinstance(cards, str):
+                if not re.fullmatch(r"(?:[2-9TJQKA][hdcs])*", cards, re.I):
+                    raise ValueError("Invalid card string")
+                cards = [cards[i:i+2] for i in range(0, len(cards), 2)]
+            normalized = []
+            for card in cards:
+                if not isinstance(card, str) or not re.fullmatch(r"[2-9TJQKA][hdcs]", card, re.I):
+                    raise ValueError("Invalid card")
+                normalized.append(card[0].upper() + card[1].lower())
+            if len(set(normalized)) != len(normalized):
+                raise ValueError("Duplicate card")
+            return _pokereval.convert_card_strings_to_mask_value(normalized)
+
+        aliases = {"omaha5_8": "omaha85", "omaha6_8": "omaha86"}
+        game_name = aliases.get(game_name.lower(), game_name.lower())
+        masks = []
+        for seat in ranges:
+            entries, seen = [], set()
+            for cards, weight in seat:
+                mask = cards_mask(cards)
+                weight = float(weight)
+                if not math.isfinite(weight) or weight < 0:
+                    raise ValueError("Weights must be finite and nonnegative")
+                if mask in seen:
+                    raise ValueError("Duplicate pocket in range")
+                seen.add(mask)
+                if weight:
+                    entries.append((mask, weight))
+            masks.append(entries)
+        if not isinstance(samples, int) or isinstance(samples, bool) or samples < 1:
+            raise ValueError("samples must be a positive integer")
+        if max_attempts is None:
+            max_attempts = min(samples * 50, 2**31 - 1)
+        if not isinstance(max_attempts, int) or isinstance(max_attempts, bool):
+            raise ValueError("max_attempts must be an integer")
+        if not isinstance(seed, int) or isinstance(seed, bool) or not 0 <= seed < 2**64:
+            raise ValueError("seed must be an unsigned 64-bit integer")
+        return _pokereval.sample_weighted_omaha(
+            game_name, masks, cards_mask(board), cards_mask(dead), samples, max_attempts, seed, profile)
+
     def calculate_range_equity(self, game_name, list_of_player_range_definitions, 
                                board_card_strings=None, dead_card_strings=None, 
                                num_board_cards_to_deal=0, 
@@ -675,9 +972,11 @@ Args:
             ["AAxx", "KKxx"],  # Player 1's Omaha range definitions
             ["QQJJ", "AsKdQhJc"]  # Player 2's Omaha range definitions
         ]
-        For Hold'em, currently simple specific hands like "AsKs" are best supported
-        for expansion, e.g., [ ["AsKs", "AdKd"], ["QcQh"] ]. More complex
-        Hold'em ranges like "AJs+" or "TT+" are not yet expanded by this Python method.
+        Hold'em accepts concrete hands, pairs and rank classes such as
+        "AA", "AKs" and "AKo". A suffix such as "AA{75%}" or
+        "AsKs{0.5}" assigns a weight to each generated combo. Entries
+        must be strings in a flat list for each player. Blocked combos
+        are removed. Overlapping positive-weight entries raise ValueError.
     board_card_strings (list of str, optional): Community cards. Default None.
     dead_card_strings (list of str, optional): Dead cards. Default None.
     num_board_cards_to_deal (int, optional): Number of additional board cards to deal.
@@ -815,7 +1114,7 @@ calling thread's Monte Carlo stream before sampling. Default None.
 
         payload = []
         for combos in processed_player_ranges_uint64:
-            payload.append([int(mask) for mask in combos])
+            payload.append(combos)
 
         invested_floats = [float(x) for x in invested_amounts]
 

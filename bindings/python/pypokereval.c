@@ -35,6 +35,8 @@
 #include <Python.h>
 #endif
 
+PyObject *py_sample_weighted_omaha(PyObject *self, PyObject *args);
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -79,6 +81,7 @@
 #include <poker_eval/distributions/stud_distributions.h>  // Added for Stud hand instantiation
 #include <poker_eval/equity/RangeEquity.h>                // Added for Range Equity functionality
 #include <poker_eval/equity/RangeEquity_internal.h>        // RangeEquityStats: batch-means interval
+#include <poker_eval/solver/pe_hand_features.h>
 #include <poker_eval/solver/pe_solver.h>
 #include <poker_eval/solver/pe_solver_config.h>
 #include <poker_eval/solver/pe_ports.h>
@@ -361,7 +364,7 @@ static inline LowHandVal py_eval_low8_joker_qualified(JokerDeck_CardMask cards)
     StdDeck_CardMask _hand;                                    \
     StdDeck_CardMask_OR(_hand, pockets[i], cardsDealt[i + 1]); \
     hival[i] = HandVal_NOTHING;                                \
-    loval[i] = StdDeck_StdRules_EVAL_N(_hand, 5);              \
+    loval[i] = pe_eval_low_27(_hand);                         \
     err = 0;                                                   \
   })
 
@@ -371,7 +374,8 @@ static inline LowHandVal py_eval_low8_joker_qualified(JokerDeck_CardMask cards)
  * not by spelling, so an alias can never be accepted without its game. */
 static const enum_game_t py_supported_games[] = {
     game_holdem,        game_holdem8,        game_omaha,
-    game_omaha8,        game_7stud,          game_7stud8,
+    game_omaha8,        game_omaha5,         game_omaha6,
+    game_omaha85,       game_omaha86,        game_7stud,          game_7stud8,
     game_7studnsq,      game_razz,           game_5draw,
     game_5draw8,        game_5drawnsq,       game_lowball,
     game_lowball27,     game_fusion,         game_5draw_std,
@@ -390,6 +394,59 @@ static int py_game_is_supported(enum_game_t game)
     if (py_supported_games[i] == game)
       return 1;
   return 0;
+}
+
+/* Explicit Omaha variants require a complete pocket of the named size. */
+static int py_omaha_extended_hole_count(enum_game_t game)
+{
+  if (game == game_omaha5 || game == game_omaha85)
+    return 5;
+  if (game == game_omaha6 || game == game_omaha86)
+    return 6;
+  return 0;
+}
+
+static int py_validate_extended_mask(StdDeck_CardMask mask, int expected,
+                                     int player, int hand)
+{
+  /* StdDeck stores four 13-bit suits in 16-bit lanes. */
+  if (expected && ((mask.cards_n & ~0x1fff1fff1fff1fffULL) != 0 ||
+                   StdDeck_numCards(mask) != expected))
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "Player %d hand %d must contain exactly %d distinct cards",
+                 player, hand, expected);
+    return -1;
+  }
+  return 0;
+}
+
+static int py_extended_add_unique(StdDeck_CardMask *used, StdDeck_CardMask cards)
+{
+  StdDeck_CardMask overlap;
+  StdDeck_CardMask_AND(overlap, *used, cards);
+  if (StdDeck_numCards(overlap))
+  {
+    PyErr_SetString(PyExc_ValueError, "Duplicate cards in pockets, board or dead cards");
+    return -1;
+  }
+  StdDeck_CardMask_OR(*used, *used, cards);
+  return 0;
+}
+
+static int py_validate_extended_board(StdDeck_CardMask board, StdDeck_CardMask dead,
+                                      int cards_to_deal)
+{
+  StdDeck_CardMask used;
+  StdDeck_CardMask_RESET(used);
+  if (StdDeck_numCards(board) > 5 || cards_to_deal < 0 ||
+      cards_to_deal > 5 - StdDeck_numCards(board))
+  {
+    PyErr_SetString(PyExc_ValueError, "Invalid Omaha board size or number of cards to deal");
+    return -1;
+  }
+  return py_extended_add_unique(&used, board) < 0 ? -1 :
+         py_extended_add_unique(&used, dead);
 }
 
 /* Games whose dealing plan the binding's own loops cannot express: the core
@@ -515,7 +572,7 @@ pyenumExhaustive(enum_game_t game, StdDeck_CardMask pockets[],
       INNER_LOOP_ANY_HILO;
     }
   }
-  else if (game == game_omaha)
+  else if (game == game_omaha || game == game_omaha5 || game == game_omaha6)
   {
     if (totalToDeal > 0)
     {
@@ -528,7 +585,7 @@ pyenumExhaustive(enum_game_t game, StdDeck_CardMask pockets[],
       INNER_LOOP_OMAHA;
     }
   }
-  else if (game == game_omaha8)
+  else if (game == game_omaha8 || game == game_omaha85 || game == game_omaha86)
   {
     if (totalToDeal > 0)
     {
@@ -640,13 +697,13 @@ pyenumSample(enum_game_t game, StdDeck_CardMask pockets[],
                                    sizeToDeal, numToDeal,
                                    dead, iterations, INNER_LOOP_ANY_HILO);
   }
-  else if (game == game_omaha)
+  else if (game == game_omaha || game == game_omaha5 || game == game_omaha6)
   {
     DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, cardsDealt,
                                    sizeToDeal, numToDeal,
                                    dead, iterations, INNER_LOOP_OMAHA);
   }
-  else if (game == game_omaha8)
+  else if (game == game_omaha8 || game == game_omaha85 || game == game_omaha86)
   {
     DECK_MONTECARLO_PERMUTATIONS_D(StdDeck, cardsDealt,
                                    sizeToDeal, numToDeal,
@@ -757,28 +814,39 @@ static int PyList2CardMask(PyObject *object, CardMask *cardsp)
 
     if (PyUnicode_Check(pycard))
     {
+      /* Owned by pycard: neither to be modified nor freed. */
       const char *card_string = PyUnicode_AsUTF8(pycard);
-      if (!strcmp(strdup(card_string), "__"))
+      if (card_string == NULL)
+        return -1;
+      if (!strcmp(card_string, "__"))
       {
         card = 255;
       }
       else
       {
-        if (Deck_stringToCard(strdup(card_string), &card) == 0)
+        /* Deck_stringToCard takes a non-const string and reads only the rank
+           and suit characters. */
+        char card_name[3] = {card_string[0], '\0', '\0'};
+        if (card_string[0] != '\0')
+          card_name[1] = card_string[1];
+        if (Deck_stringToCard(card_name, &card) == 0)
         {
-          PyErr_Format(PyExc_RuntimeError, "card %s is not a valid card name", strdup(card_string));
+          PyErr_Format(PyExc_RuntimeError, "card %s is not a valid card name", card_string);
           return -1;
         }
       }
     }
     else if (PyLong_Check(pycard))
     {
-      card = (int)PyLong_AsLong(pycard);
-      if (card != NOCARD && (card < 0 || card > StdDeck_N_CARDS))
+      long value = PyLong_AsLong(pycard);
+      if (PyErr_Occurred())
+        return -1;
+      if (value != NOCARD && (value < 0 || value >= StdDeck_N_CARDS))
       {
-        PyErr_Format(PyExc_TypeError, "card value (%d) must be in the range [0-%d]", card, StdDeck_N_CARDS);
+        PyErr_Format(PyExc_TypeError, "card value (%ld) must be in the standard deck", value);
         return -1;
       }
+      card = (int)value;
     }
     else
     {
@@ -1192,10 +1260,12 @@ eval_hand(PyObject *self, PyObject *args)
   int low = 0;
   CardMask hand;
   CardMask board;
+  int hand_size = 0;
   int board_size = 0;
   CardMask best;
   HandVal best_handval;
 
+  (void)self;
   StdDeck_CardMask_RESET(best);
 
   if (!PyArg_ParseTuple(args, "sOO", &hilow_string, &pyhand, &pyboard))
@@ -1203,21 +1273,82 @@ eval_hand(PyObject *self, PyObject *args)
 
   if (!strcmp(hilow_string, "low"))
     low = 1;
-
-  if (PyList2CardMask(pyhand, &hand) < 0)
+  else if (strcmp(hilow_string, "hi") != 0)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "side must be 'hi' or 'low', got '%s'", hilow_string);
     return NULL;
+  }
+
+  hand_size = PyList2CardMask(pyhand, &hand);
+  if (hand_size < 0)
+    return NULL;
+  if (hand_size != (int)PyList_Size(pyhand))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "hand must not contain placeholders ('__')");
+    return NULL;
+  }
+  if (hand_size != StdDeck_numCards(hand))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "hand contains the same card more than once");
+    return NULL;
+  }
 
   board_size = PyList2CardMask(pyboard, &board);
+  if (board_size < 0)
+    return NULL;
+  if (board_size != (int)PyList_Size(pyboard))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "board must not contain placeholders ('__')");
+    return NULL;
+  }
+  if (board_size != StdDeck_numCards(board))
+  {
+    PyErr_SetString(PyExc_ValueError,
+                    "board contains the same card more than once");
+    return NULL;
+  }
 
   if (board_size > 0)
   {
     CardMask hicards;
     CardMask locards;
     HandVal hival = 0;
-    HandVal loval = 0;
+    LowHandVal loval = 0;
+    int rc;
     StdDeck_CardMask_RESET(hicards);
     StdDeck_CardMask_RESET(locards);
-    OmahaHiLow8_Best(hand, board, &hival, &loval, &hicards, &locards);
+    rc = OmahaHiLow8_Best(hand, board, &hival, &loval, &hicards, &locards);
+    if (rc != 0)
+    {
+      const char *reason;
+      switch (rc)
+      {
+      case 1:
+        reason = "too many hole cards (Omaha accepts 4 to 6)";
+        break;
+      case 2:
+        reason = "a card is both in the hole and on the board";
+        break;
+      case 3:
+        reason = "too many board cards (Omaha accepts 3 to 5)";
+        break;
+      case 4:
+        reason = "wrong number of hole cards (Omaha requires 4 to 6 with a board)";
+        break;
+      case 5:
+        reason = "wrong number of board cards (Omaha requires 3 to 5)";
+        break;
+      default:
+        reason = "invalid Omaha hand or board";
+        break;
+      }
+      PyErr_Format(PyExc_ValueError, "eval_hand: %s", reason);
+      return NULL;
+    }
     if (low)
     {
       best_handval = loval;
@@ -1295,6 +1426,43 @@ eval_hand(PyObject *self, PyObject *args)
 static char doc_poker_eval[] =
     "eval a poker game state";
 
+/* A draw hand may be partially specified, but each known card must occur
+   exactly once across all pockets and dead cards. */
+static int
+py_low27_add_cards(PyObject *list, StdDeck_CardMask cards, int count,
+                   StdDeck_CardMask *used, int allow_unknown)
+{
+  Py_ssize_t i;
+  if ((!allow_unknown && count != PyList_Size(list)) ||
+      count != StdDeck_numCards(cards))
+  {
+    PyErr_SetString(PyExc_ValueError, "duplicate or unknown cards in 2-7 draw");
+    return -1;
+  }
+  for (i = 0; i < PyList_Size(list); ++i)
+  {
+    PyObject *item = PyList_GetItem(list, i);
+    if (PyLong_Check(item))
+    {
+      long value = PyLong_AsLong(item);
+      if (PyErr_Occurred())
+        return -1;
+      if (value != NOCARD && (value < 0 || value >= StdDeck_N_CARDS))
+      {
+        PyErr_SetString(PyExc_ValueError, "card index outside standard deck");
+        return -1;
+      }
+    }
+  }
+  if (StdDeck_CardMask_ANY_SET(*used, cards))
+  {
+    PyErr_SetString(PyExc_ValueError, "duplicate card across 2-7 draw inputs");
+    return -1;
+  }
+  StdDeck_CardMask_OR(*used, *used, cards);
+  return 0;
+}
+
 static PyObject *
 poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
 {
@@ -1309,7 +1477,7 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
   enum_gameparams_t *params = 0;
 
   StdDeck_CardMask pockets[ENUM_MAXPLAYERS];
-  int numToDeal[ENUM_MAXPLAYERS];
+  int numToDeal[ENUM_MAXPLAYERS + 1];
   CardMask dead_cards;
   CardMask board_cards;
 
@@ -1340,8 +1508,16 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
   }
 
   pockets_size = (int)PyList_Size(pypockets);
+  if (pockets_size < 1 || pockets_size > ENUM_MAXPLAYERS)
+  {
+    PyErr_SetString(PyExc_ValueError, "invalid number of pockets");
+    goto err;
+  }
 
   {
+    int low27 = params->game == game_lowball27 || params->game == game_27_triple_draw;
+    StdDeck_CardMask used;
+    StdDeck_CardMask_RESET(used);
     for (i = 0; i < pockets_size; i++)
     {
       int count;
@@ -1350,13 +1526,55 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
       if (PyErr_Occurred())
         goto err;
 
+      if (low27 && (!PyList_Check(pypocket) || PyList_Size(pypocket) > 5))
+      {
+        PyErr_SetString(PyExc_ValueError, "2-7 draw pockets must contain at most five cards");
+        goto err;
+      }
+
       count = PyList2CardMask(pypocket, &pockets[i]);
       if (count < 0)
         goto err;
-      if (count < (int)PyList_Size(pypocket))
+      if (py_omaha_extended_hole_count(params->game) &&
+          (PyList_Size(pypocket) != py_omaha_extended_hole_count(params->game) ||
+           py_validate_extended_mask(pockets[i], py_omaha_extended_hole_count(params->game), i, 0) < 0 ||
+           count != py_omaha_extended_hole_count(params->game)))
+      {
+        if (!PyErr_Occurred())
+          PyErr_SetString(PyExc_ValueError, "Omaha pocket must match the named card count");
+        goto err;
+      }
+      if (low27 && py_low27_add_cards(pypocket, pockets[i], count, &used, 1) < 0)
+        goto err;
+      if (low27)
+        numToDeal[i + 1] = 5 - count;
+      else if (count < (int)PyList_Size(pypocket))
         numToDeal[i + 1] = (int)PyList_Size(pypocket) - count;
       else
         numToDeal[i + 1] = 0;
+    }
+    if (low27 && (!PyList_Check(pyboard) || PyList_Size(pyboard) != 0))
+    {
+      PyErr_SetString(PyExc_ValueError, "2-7 draw does not use a board");
+      goto err;
+    }
+    if (low27 && pydead && pydead != Py_None)
+    {
+      StdDeck_CardMask dead_check;
+      int count = PyList2CardMask(pydead, &dead_check);
+      if (count < 0 || py_low27_add_cards(pydead, dead_check, count, &used, 0) < 0)
+        goto err;
+      if (52 - StdDeck_numCards(used) < 5 * pockets_size -
+          (StdDeck_numCards(used) - count))
+      {
+        PyErr_SetString(PyExc_ValueError, "not enough cards to complete 2-7 draw");
+        goto err;
+      }
+    }
+    else if (low27 && 52 - StdDeck_numCards(used) < 5 * pockets_size - StdDeck_numCards(used))
+    {
+      PyErr_SetString(PyExc_ValueError, "not enough cards to complete 2-7 draw");
+      goto err;
     }
   }
 
@@ -1365,20 +1583,56 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
     count = PyList2CardMask(pyboard, &board_cards);
     if (count < 0)
       goto err;
+    if (py_omaha_extended_hole_count(params->game) &&
+        count != StdDeck_numCards(board_cards))
+    {
+      PyErr_SetString(PyExc_ValueError, "Duplicate board cards");
+      goto err;
+    }
     if (count < (int)PyList_Size(pyboard))
       numToDeal[0] = (int)PyList_Size(pyboard) - count;
     else
       numToDeal[0] = 0;
   }
 
-  if (pydead)
+  if (pydead && pydead != Py_None)
   {
-    if (PyList2CardMask(pydead, &dead_cards) < 0)
+    int count = PyList2CardMask(pydead, &dead_cards);
+    if (count < 0)
       goto err;
+    if (py_omaha_extended_hole_count(params->game) &&
+        count != StdDeck_numCards(dead_cards))
+    {
+      PyErr_SetString(PyExc_ValueError, "Duplicate dead cards");
+      goto err;
+    }
   }
   else
   {
     CardMask_RESET(dead_cards);
+  }
+
+  if (py_omaha_extended_hole_count(params->game))
+  {
+    StdDeck_CardMask used;
+    StdDeck_CardMask_RESET(used);
+    if (StdDeck_numCards(board_cards) > 5 || PyList_Size(pyboard) > 5)
+    {
+      PyErr_SetString(PyExc_ValueError, "Omaha board must contain at most five cards");
+      goto err;
+    }
+    if (py_extended_add_unique(&used, board_cards) < 0 ||
+        py_extended_add_unique(&used, dead_cards) < 0)
+      goto err;
+    for (i = 0; i < pockets_size; ++i)
+      if (py_extended_add_unique(&used, pockets[i]) < 0)
+        goto err;
+    numToDeal[0] = 5 - StdDeck_numCards(board_cards);
+    if (StdDeck_N_CARDS - StdDeck_numCards(used) < numToDeal[0])
+    {
+      PyErr_SetString(PyExc_ValueError, "Not enough cards to complete the Omaha board");
+      goto err;
+    }
   }
 
   {
@@ -1464,12 +1718,12 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     }
   }
 
-  OmahaHandList hand_list;
-  hand_list.count = 0;
+  OmahaHandList hand_list = {0};
   int num_combos = OmahaHand_Instantiate(&query, dead_mask, &hand_list);
 
   if (num_combos < 0)
   {
+    OmahaHandList_Free(&hand_list);
     PyErr_SetString(PyExc_RuntimeError, "Omaha hand instantiation failed (e.g., MAX_OMAHA_COMBOS limit reached or internal error).");
     return NULL;
   }
@@ -1478,6 +1732,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
   if (!py_results_list)
   {
     // PyList_New can fail if num_combos is too large or memory allocation fails
+    OmahaHandList_Free(&hand_list);
     return PyErr_NoMemory();
   }
 
@@ -1489,6 +1744,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     if (!py_single_hand_list)
     {
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return PyErr_NoMemory();
     }
 
@@ -1506,6 +1762,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
         {
           Py_DECREF(py_single_hand_list);
           Py_DECREF(py_results_list);
+          OmahaHandList_Free(&hand_list);
           return PyErr_NoMemory();
         }
 
@@ -1514,6 +1771,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
           // PyList_SetItem DECREFs py_card_str on error.
           Py_DECREF(py_single_hand_list);
           Py_DECREF(py_results_list);
+          OmahaHandList_Free(&hand_list);
           return NULL; // Error already set by PyList_SetItem
         }
         // PyList_SetItem steals the reference to py_card_str, so no Py_DECREF(py_card_str) needed on success.
@@ -1526,6 +1784,7 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
       PyErr_Format(PyExc_RuntimeError, "Internal error: Generated Omaha hand %d does not have 4 cards (found %d).", i, cards_in_hand_count);
       Py_DECREF(py_single_hand_list);
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return NULL;
     }
 
@@ -1533,11 +1792,13 @@ static PyObject *py_omaha_hand_instantiate(PyObject *self, PyObject *args)
     {
       // PyList_SetItem DECREFs py_single_hand_list on error.
       Py_DECREF(py_results_list);
+      OmahaHandList_Free(&hand_list);
       return NULL; // Error already set by PyList_SetItem
     }
     // PyList_SetItem steals the reference to py_single_hand_list, so no Py_DECREF(py_single_hand_list) needed on success.
   }
 
+  OmahaHandList_Free(&hand_list);
   return py_results_list;
 }
 
@@ -1886,6 +2147,9 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
       }
       // Populate StdDeck_CardMask (uint32_t cards_n[2]) from uint64_t
       c_player_hand_masks_data[p][h].cards_n = ull_mask;
+      if (py_validate_extended_mask(c_player_hand_masks_data[p][h],
+                                    py_omaha_extended_hole_count(game), p, h) < 0)
+        goto cleanup;
 
       if ((fabs(weight_value - 1.0) > 1e-9) || PyTuple_Check(py_entry))
       {
@@ -1949,6 +2213,10 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
     if (PyList2CardMask(py_dead_cards_list, &dead_mask_initial) < 0)
       goto cleanup;
   }
+
+  if (py_omaha_extended_hole_count(game) &&
+      py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
+    goto cleanup;
 
   if (enumResultAlloc(&aggregated_results, num_players, enum_ordering_mode_none) != 0)
   {
@@ -2261,6 +2529,9 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
       }
 
       c_player_hand_masks_data[p][h].cards_n = ull_mask;
+      if (py_validate_extended_mask(c_player_hand_masks_data[p][h],
+                                    py_omaha_extended_hole_count(game), p, h) < 0)
+        goto cleanup_multi;
 
       if ((fabs(weight_value - 1.0) > 1e-9) || PyTuple_Check(py_entry))
       {
@@ -2336,6 +2607,10 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
     if (PyList2CardMask(py_dead_cards_list, &dead_mask_initial) < 0)
       goto cleanup_multi;
   }
+
+  if (py_omaha_extended_hole_count(game) &&
+      py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
+    goto cleanup_multi;
 
   MultiwayPotState state;
   state.ranges = c_player_ranges;
@@ -3396,18 +3671,406 @@ static PyObject *py_soko_street_equity(PyObject *self, PyObject *args,
   return py_result;
 }
 
+/* ------------------------------------------------------------------ *
+ * Typed Omaha hand features (issue #618)
+ * ------------------------------------------------------------------ */
+
+#define PY_HF_API_VERSION 1
+
+static const char *py_hf_enum_name(const char *const *names, unsigned count,
+                                   unsigned value)
+{
+  return value < count ? names[value] : "unknown";
+}
+
+static int py_hf_std_suit_to_modern(int std_suit)
+{
+  switch (std_suit)
+  {
+  case StdDeck_Suit_CLUBS:
+    return MODERN_SUIT_CLUBS;
+  case StdDeck_Suit_DIAMONDS:
+    return MODERN_SUIT_DIAMONDS;
+  case StdDeck_Suit_HEARTS:
+    return MODERN_SUIT_HEARTS;
+  case StdDeck_Suit_SPADES:
+    return MODERN_SUIT_SPADES;
+  default:
+    return -1;
+  }
+}
+
+/* Convert a legacy StdDeck mask (cards counted as "2h", "2d", ...) to the
+   modern card indexing used by pe_hand_features: card = rank + 13 * suit,
+   suits clubs/diamonds/hearts/spades. */
+static mask_t py_hf_legacy_to_modern(CardMask legacy)
+{
+  mask_t modern = MASK_EMPTY;
+  int c;
+
+  for (c = 0; c < StdDeck_N_CARDS; ++c)
+  {
+    int suit;
+    if (!StdDeck_CardMask_CARD_IS_SET(legacy, c))
+      continue;
+    suit = py_hf_std_suit_to_modern(StdDeck_SUIT(c));
+    if (suit >= 0)
+      modern |= (mask_t)1 << MODERN_MAKE_CARD(StdDeck_RANK(c), suit);
+  }
+  return modern;
+}
+
+/* Parse a Python card list, refusing placeholders and duplicate cards. */
+static int py_hf_parse_cards(PyObject *pycards, const char *label, mask_t *out)
+{
+  CardMask legacy;
+  int count;
+  Py_ssize_t listed;
+
+  if (!PyList_Check(pycards))
+  {
+    PyErr_Format(PyExc_TypeError, "%s must be a list of cards", label);
+    return -1;
+  }
+  listed = PyList_Size(pycards);
+  count = PyList2CardMask(pycards, &legacy);
+  if (count < 0)
+    return -1;
+  if (count != (int)listed)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "%s must not contain placeholders ('__')", label);
+    return -1;
+  }
+  *out = py_hf_legacy_to_modern(legacy);
+  if (mask_popcount(*out) != (int)listed)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "%s contains the same card more than once", label);
+    return -1;
+  }
+  return 0;
+}
+
+static int py_hf_prepare_board(PyObject *pyboard, pe_hf_board_t *out)
+{
+  mask_t board_mask;
+  pe_solver_status_t status;
+
+  if (py_hf_parse_cards(pyboard, "board", &board_mask) < 0)
+    return -1;
+  status = pe_hf_board_prepare(board_mask, out);
+  if (status == PE_SOLVER_OK)
+    return 0;
+  if (status == PE_SOLVER_ERR_NULL_ARGUMENT)
+    PyErr_SetString(PyExc_RuntimeError, "hand_features: null board output");
+  else
+    PyErr_SetString(PyExc_ValueError,
+                    "board must contain 0, 3, 4 or 5 distinct cards");
+  return -1;
+}
+
+static PyObject *py_hf_board_dict(const pe_hf_board_t *b)
+{
+  PyObject *rank_count = NULL;
+  PyObject *suit_count = NULL;
+  PyObject *nut_flush_card = NULL;
+  PyObject *result = NULL;
+
+  rank_count = Py_BuildValue("[iiiiiiiiiiiii]",
+                             (int)b->rank_count[0], (int)b->rank_count[1],
+                             (int)b->rank_count[2], (int)b->rank_count[3],
+                             (int)b->rank_count[4], (int)b->rank_count[5],
+                             (int)b->rank_count[6], (int)b->rank_count[7],
+                             (int)b->rank_count[8], (int)b->rank_count[9],
+                             (int)b->rank_count[10], (int)b->rank_count[11],
+                             (int)b->rank_count[12]);
+  suit_count = Py_BuildValue("[iiii]",
+                             (int)b->suit_count[0], (int)b->suit_count[1],
+                             (int)b->suit_count[2], (int)b->suit_count[3]);
+  nut_flush_card = Py_BuildValue("[iiii]",
+                                 (int)b->nut_flush_card[0],
+                                 (int)b->nut_flush_card[1],
+                                 (int)b->nut_flush_card[2],
+                                 (int)b->nut_flush_card[3]);
+  if (!rank_count || !suit_count || !nut_flush_card)
+    goto done;
+  result = Py_BuildValue(
+      "{s:K,s:i,s:O,s:O,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:O,s:K}",
+      "board", (unsigned long long)b->board,
+      "card_count", (int)b->card_count,
+      "rank_count", rank_count,
+      "suit_count", suit_count,
+      "rank_mask", (int)b->rank_mask,
+      "distinct_ranks", (int)b->distinct_ranks,
+      "top_rank", (int)b->top_rank,
+      "second_rank", (int)b->second_rank,
+      "bottom_rank", (int)b->bottom_rank,
+      "paired", (int)b->paired,
+      "max_suit", (int)b->max_suit,
+      "monotone", (int)b->monotone,
+      "flush_possible", (int)b->flush_possible,
+      "straight_windows", (int)b->straight_windows,
+      "nut_straight_top", (int)b->nut_straight_top,
+      "nut_straight_need", (int)b->nut_straight_need,
+      "nut_flush_card", nut_flush_card,
+      "nut_value", (unsigned long long)b->nut_value);
+
+done:
+  Py_XDECREF(rank_count);
+  Py_XDECREF(suit_count);
+  Py_XDECREF(nut_flush_card);
+  return result;
+}
+
+static PyObject *py_hf_features_dict(const pe_hand_features_t *f)
+{
+  static const char *const made_names[] = {
+      "high_card", "pair", "two_pair", "trips", "straight",
+      "flush", "full_house", "quads", "straight_flush"};
+  static const char *const detail_names[] = {
+      "none", "overpair", "underpair", "top_pair", "second_pair",
+      "low_pair", "board_pair", "top_two_pair", "top_set", "middle_set",
+      "bottom_set", "trips", "board_trips"};
+  static const char *const flush_names[] = {"none", "backdoor", "regular",
+                                            "nut"};
+  static const char *const straight_names[] = {"none", "gutshot",
+                                               "open_ended", "wrap"};
+  static const char *const connect_names[] = {"none", "rundown", "high",
+                                              "medium", "low"};
+  static const char *const blocker_names[] = {
+      "nut_flush", "nut_straight", "board_pair", "top_card"};
+  PyObject *suit_shape = NULL;
+  PyObject *blocker_list = NULL;
+  PyObject *result = NULL;
+  int i;
+
+  suit_shape = Py_BuildValue("[iiii]", (int)f->suit_shape[0],
+                             (int)f->suit_shape[1], (int)f->suit_shape[2],
+                             (int)f->suit_shape[3]);
+  if (!suit_shape)
+    return NULL;
+  blocker_list = PyList_New(0);
+  if (!blocker_list)
+  {
+    Py_DECREF(suit_shape);
+    return NULL;
+  }
+  for (i = 0; i < 4; ++i)
+  {
+    PyObject *name;
+    if (!(f->blockers & (1u << i)))
+      continue;
+    name = PyUnicode_FromString(blocker_names[i]);
+    if (!name || PyList_Append(blocker_list, name) < 0)
+    {
+      Py_XDECREF(name);
+      Py_DECREF(suit_shape);
+      Py_DECREF(blocker_list);
+      return NULL;
+    }
+    Py_DECREF(name);
+  }
+
+  result = Py_BuildValue(
+      "{s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:i,s:O,s:i,"
+      "s:i,s:s,s:i,s:i,s:s,s:i,s:s,s:i,s:i,s:i,s:s,s:i,s:i,"
+      "s:s,s:i,s:i,s:i,s:i,s:i,s:O,s:K}",
+      "hole_count", (int)f->hole_count,
+      "distinct_ranks", (int)f->distinct_ranks,
+      "highest_rank", (int)f->highest_rank,
+      "broadway_count", (int)f->broadway_count,
+      "paired_ranks", (int)f->paired_ranks,
+      "trips_ranks", (int)f->trips_ranks,
+      "rank_gaps", (int)f->rank_gaps,
+      "rank_components", (int)f->rank_components,
+      "longest_run", (int)f->longest_run,
+      "suit_shape", suit_shape,
+      "suited_groups", (int)f->suited_groups,
+      "connectivity", (int)f->connectivity,
+      "connectivity_name",
+      py_hf_enum_name(connect_names, PE_HF_CONNECT_COUNT, f->connectivity),
+      "evaluated", (int)f->evaluated,
+      "made", (int)f->made,
+      "made_name", py_hf_enum_name(made_names, PE_HF_MADE_COUNT, f->made),
+      "detail", (int)f->detail,
+      "detail_name", py_hf_enum_name(detail_names, PE_HF_DETAIL_COUNT, f->detail),
+      "is_nuts", (int)f->is_nuts,
+      "nut_flush", (int)f->nut_flush,
+      "flush_draw", (int)f->flush_draw,
+      "flush_draw_name",
+      py_hf_enum_name(flush_names, PE_HF_FLUSH_DRAW_COUNT, f->flush_draw),
+      "double_flush_draw", (int)f->double_flush_draw,
+      "straight_draw", (int)f->straight_draw,
+      "straight_draw_name",
+      py_hf_enum_name(straight_names, PE_HF_STRAIGHT_DRAW_COUNT, f->straight_draw),
+      "straight_outs", (int)f->straight_outs,
+      "straight_draw_to_nuts", (int)f->straight_draw_to_nuts,
+      "combo_draw", (int)f->combo_draw,
+      "redraw", (int)f->redraw,
+      "blockers", (int)f->blockers,
+      "blocker_names", blocker_list,
+      "made_value", (unsigned long long)f->made_value);
+  Py_DECREF(suit_shape);
+  Py_DECREF(blocker_list);
+  return result;
+}
+
+static PyObject *py_hand_features_version(PyObject *self, PyObject *args)
+{
+  (void)self;
+  (void)args;
+  return PyLong_FromLong(PY_HF_API_VERSION);
+}
+
+static PyObject *py_hand_features_board(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  pe_hf_board_t board;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "O:hand_features_board", &pyboard))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  return py_hf_board_dict(&board);
+}
+
+static PyObject *py_hand_features(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  PyObject *pyhand = NULL;
+  pe_hf_board_t board;
+  pe_hand_features_t features;
+  mask_t hole;
+  pe_solver_status_t status;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "OO:hand_features", &pyboard, &pyhand))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  if (py_hf_parse_cards(pyhand, "hand", &hole) < 0)
+    return NULL;
+  status = pe_hand_features_compute(&board, hole, &features);
+  if (status != PE_SOLVER_OK)
+  {
+    if (status == PE_SOLVER_ERR_INVALID_CONFIG)
+      PyErr_SetString(PyExc_ValueError,
+                      "hand must contain 4, 5 or 6 distinct cards, none on the board");
+    else
+      PyErr_SetString(PyExc_RuntimeError, "hand_features failed");
+    return NULL;
+  }
+  return py_hf_features_dict(&features);
+}
+
+static PyObject *py_hand_features_batch(PyObject *self, PyObject *args)
+{
+  PyObject *pyboard = NULL;
+  PyObject *pyhands = NULL;
+  pe_hf_board_t board;
+  Py_ssize_t count;
+  mask_t *holes = NULL;
+  pe_hand_features_t *features = NULL;
+  PyObject *result = NULL;
+  size_t failed = 0;
+  pe_solver_status_t status;
+  Py_ssize_t i;
+  (void)self;
+
+  if (!PyArg_ParseTuple(args, "OO:hand_features_batch", &pyboard, &pyhands))
+    return NULL;
+  if (py_hf_prepare_board(pyboard, &board) < 0)
+    return NULL;
+  if (!PyList_Check(pyhands))
+  {
+    PyErr_SetString(PyExc_TypeError, "hands must be a list of hands");
+    return NULL;
+  }
+  count = PyList_Size(pyhands);
+  if (count > 0)
+  {
+    holes = PyMem_Malloc((size_t)count * sizeof(*holes));
+    features = PyMem_Malloc((size_t)count * sizeof(*features));
+    if (!holes || !features)
+    {
+      PyMem_Free(holes);
+      PyMem_Free(features);
+      return PyErr_NoMemory();
+    }
+  }
+  for (i = 0; i < count; ++i)
+  {
+    PyObject *pyhand = PyList_GetItem(pyhands, i);
+    char label[32];
+    if (!pyhand)
+      goto done;
+    snprintf(label, sizeof(label), "hand %lu", (unsigned long)i);
+    if (py_hf_parse_cards(pyhand, label, &holes[i]) < 0)
+      goto done;
+  }
+  status = pe_hand_features_compute_batch(&board, holes, (size_t)count,
+                                          features, &failed);
+  if (status != PE_SOLVER_OK)
+  {
+    PyErr_Format(PyExc_ValueError,
+                 "hand_features_batch: invalid hand at index %lu: hand must "
+                 "contain 4, 5 or 6 distinct cards, none on the board",
+                 (unsigned long)failed);
+    goto done;
+  }
+  result = PyList_New(count);
+  if (!result)
+    goto done;
+  for (i = 0; i < count; ++i)
+  {
+    PyObject *item = py_hf_features_dict(&features[i]);
+    if (!item)
+    {
+      Py_CLEAR(result);
+      goto done;
+    }
+    PyList_SET_ITEM(result, i, item);
+  }
+
+done:
+  PyMem_Free(holes);
+  PyMem_Free(features);
+  return result;
+}
+
+#include "ranking_api.h"
+#include "shortdeck_python_api.h"
+#include "split_python_api.h"
+
 static PyMethodDef base_methods[] = {
+    {"split_rank_native", py_split_rank, METH_VARARGS, "Rank both split draw components."},
+    {"split_equity_native", py_split_equity, METH_VARARGS, "Evaluate split draw equity."},
+
+    {"shortdeck_rank_native", py_shortdeck_rank, METH_VARARGS, "Rank an explicit Short Deck profile."},
+    {"shortdeck_equity_native", py_shortdeck_equity, METH_VARARGS, "Evaluate explicit Short Deck equity."},
+    {"rank_low_native", (PyCFunction)py_rank_low_native, METH_VARARGS, "Evaluate an explicit low rule."},
     {"set_base_seed", (PyCFunction)py_set_base_seed, METH_VARARGS,
      "set_base_seed(seed): set the base seed of the Monte Carlo PCG streams and reseed the calling thread's stream."},
     {"get_base_seed", (PyCFunction)py_get_base_seed, METH_NOARGS,
      "get_base_seed() -> int: the base seed the Monte Carlo PCG streams start from."},
-    {"eval_hand", (PyCFunction)eval_hand, METH_VARARGS | METH_KEYWORDS, doc_eval_hand},
+    {"eval_hand", (PyCFunction)eval_hand, METH_VARARGS, doc_eval_hand},
+    {"hand_features_version", (PyCFunction)py_hand_features_version, METH_NOARGS,
+     "hand_features_version() -> int: version of the exposed Omaha hand-feature API (1)."},
+    {"hand_features_board", (PyCFunction)py_hand_features_board, METH_VARARGS,
+     "hand_features_board(board) -> dict: prepared PLO board context (0, 3, 4 or 5 cards)."},
+    {"hand_features", (PyCFunction)py_hand_features, METH_VARARGS,
+     "hand_features(board, hand) -> dict: typed PLO4/PLO5/PLO6 features for one hand on a board."},
+    {"hand_features_batch", (PyCFunction)py_hand_features_batch, METH_VARARGS,
+     "hand_features_batch(board, hands) -> list[dict]: classify several hands on one board."},
     {"poker_eval", (PyCFunction)(void (*)(void))poker_eval, METH_VARARGS | METH_KEYWORDS, doc_poker_eval},
     {"evaln", (PyCFunction)poker_evaln, METH_VARARGS, doc_poker_evaln},
     {"string2card", (PyCFunction)string2card, METH_VARARGS, doc_string2card},
     {"card2string", (PyCFunction)card2string, METH_VARARGS, doc_card2string},
     {"omaha_hand_instantiate", (PyCFunction)py_omaha_hand_instantiate, METH_VARARGS, "Instantiate Omaha hands based on a hand string and dead cards."},
     {"stud_hand_instantiate", (PyCFunction)py_stud_hand_instantiate, METH_VARARGS, "Instantiate Stud hands based on a hand string, game total cards, and dead cards."},
+    {"sample_weighted_omaha", (PyCFunction)py_sample_weighted_omaha, METH_VARARGS, "Sample legal weighted Omaha deals with a bounded attempt budget."},
     {"calculate_equity_for_ranges", (PyCFunction)py_calculate_equity_for_ranges, METH_VARARGS, "Calculates equity for player ranges."},
     {"calculate_multiway_equity", (PyCFunction)(void (*)(void))calculate_multiway_equity, METH_VARARGS | METH_KEYWORDS, "Calculates multiway equity with side pots."},
     {"convert_card_strings_to_mask_value", (PyCFunction)py_convert_card_strings_to_mask_value, METH_VARARGS, "Converts a list of card strings to its uint64_t card mask value."},

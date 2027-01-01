@@ -14,6 +14,16 @@ on:
     - cron: '0 2 * * 1'
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of the previous revision. Every
+# other event, and every re-run, gets a group of its own (the run id), so it is
+# neither cancelled nor left pending behind another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
 jobs:
   test-release:
     name: Release Build & Tests
@@ -22,6 +32,31 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    # Fails fast: the concurrency rules are only protected if something runs
+    # their tests. See docs/ci.md, "Superseded runs".
+    - name: Check the workflow concurrency rules
+      run: |
+        python3 -m pip install PyYAML==6.0.3
+        python3 -m unittest scripts/ci/tests/test_workflow_concurrency.py \
+          scripts/ci/tests/test_validation_gates.py \
+          scripts/ci/tests/test_master_failure_report.py -v
+        node --test scripts/ci/tests/aggregate_required_gate.test.cjs scripts/ci/tests/master_failure_report.test.cjs
+
+    - name: Check neural CFR sampling against the exact oracle
+      run: |
+        python3 -m unittest research.discounted_deep_cfr.test_advantage_oracle \
+          research.discounted_deep_cfr.test_traversal research.discounted_deep_cfr.test_kernels -v
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-release
 
     - name: Configure Release Build
       run: |
@@ -40,6 +75,10 @@ jobs:
         cd build
         make -j"$(nproc)"
 
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
     - name: Compute benchmark regression guard
       run: |
         cmake --build build --target bench_pe_compute --parallel
@@ -54,7 +93,9 @@ jobs:
     - name: Run Core Regression Tests
       run: |
         cd build
-        ctest --output-on-failure -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
+        # A pattern that matches only some of the names still passes.
+        ctest -N -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants" | grep -qx 'Total Tests: 3'
+        ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
     # A pull request skips the `slow` group (see tests/CMakeLists.txt): in a
     # Release build those four cases cost about two and a half minutes of this
@@ -63,10 +104,11 @@ jobs:
     - name: Run Full Test Suite
       run: |
         cd build
+        echo "CPUs: $(nproc)"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --output-on-failure -LE slow
+          ctest --output-on-failure --parallel 4 --no-tests=error -LE slow
         else
-          ctest --output-on-failure
+          ctest --output-on-failure --parallel 4 --no-tests=error
         fi
 
     # Issue #332: the four-card turn at 512 combos is where the sweep's missing
@@ -78,27 +120,13 @@ jobs:
       run: |
         # -V for the same reason as the step above: the residues this case
         # prints when it passes are the point of the step.
-        ctest --test-dir build -V -R "^test_wide_sweep$"
+        ctest --test-dir build -V --no-tests=error -R "^test_wide_sweep$"
 
     - name: Run PLO4 Turn Fingerprint
       run: |
         # -V, not --output-on-failure: the point of this step is the numbers the
         # case prints when it passes, and ctest swallows them otherwise.
-        ctest --test-dir build -V -R "^plo4_turn_tail_fingerprint$"
-
-    - name: Run Stable C API Tests
-      run: |
-        cmake -S . -B build-c-api \
-          -DCMAKE_BUILD_TYPE=Release \
-          -DBUILD_TESTS=ON \
-          -DBUILD_EXAMPLES=OFF \
-          -DBUILD_BINDINGS=ON \
-          -DBUILD_C_API=ON \
-          -DBUILD_PYTHON_BINDING=OFF \
-          -DBUILD_GPU=OFF \
-          -DENABLE_OPENMP=OFF
-        cmake --build build-c-api --target test_c_api_best_five -j"$(nproc)"
-        ctest --test-dir build-c-api --output-on-failure -R test_c_api_best_five
+        ctest --test-dir build -V --no-tests=error -R "^plo4_turn_tail_fingerprint$"
 
     - name: Performance Benchmark (Quiet Mode)
       run: |
@@ -125,6 +153,75 @@ jobs:
         name: performance-report-release
         path: build/performance_report.md
 
+  # Five sources in tests/ have their CMake target in another module's
+  # CMakeLists.txt: bindings/c owns the three C API tests and src/engine owns
+  # the two engine tests, because tests/ is processed before bindings/. Only
+  # test_c_api_best_five was built in CI, so a break in the other four showed
+  # up nowhere. The same configure builds all five.
+  #
+  # 20 minutes, against 15 for the other single-build jobs: this one builds the
+  # whole engine for test_cfr_parallel on a 4-core hosted runner.
+  test-cross-module:
+    name: Cross-Module Test Targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-cross-module
+
+    - name: Configure
+      run: |
+        cmake -S . -B build-cross \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON \
+          -DBUILD_EXAMPLES=OFF \
+          -DBUILD_BINDINGS=ON \
+          -DBUILD_C_API=ON \
+          -DBUILD_PYTHON_BINDING=OFF \
+          -DBUILD_GPU=OFF \
+          -DENABLE_OPENMP=OFF
+
+    # tests/ and tests/CMakeLists.txt drifted apart because nothing checked that
+    # each source had an entry. The other half, an entry that never becomes a
+    # target, is a configure-time error in tests/CMakeLists.txt and would have
+    # failed the Configure step above.
+    - name: Check every test source has a CMake entry
+      run: bash scripts/check_test_registration.sh
+
+    - name: Build and run them
+      run: |
+        targets="test_c_api_best_five test_c_api_solver test_c_api_cfr_callbacks test_cfr_parallel test_legacy_vector_adapter"
+        pattern=$(echo $targets | tr ' ' '|')
+        cmake --build build-cross --target $targets -j"$(nproc)"
+        # ctest exits 0 when the pattern matches nothing (checked with ctest
+        # 4.4), so count the tests first: a target that loses its add_test()
+        # entry must turn this job red instead of silently testing nothing.
+        found=$(ctest --test-dir build-cross -N -R "$pattern" | sed -n 's/^Total Tests: //p')
+        if [ "$found" != 5 ]; then
+          echo "expected 5 tests in build-cross, ctest lists '${found}'"
+          exit 1
+        fi
+        ctest --test-dir build-cross --output-on-failure --no-tests=error -R "$pattern"
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
+    # The configure above passes ENABLE_OPENMP=OFF, so test_cfr_parallel only
+    # covers its single-thread fallback here. The parallel loop in
+    # cfr_parallel.c is compiled and run by the Backend Parity Matrix job, whose
+    # configure is the one with ENABLE_OPENMP=ON.
+
   test-experimental:
     name: Experimental API Build & Tests
     runs-on: ubuntu-latest
@@ -136,6 +233,16 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-experimental
 
     - name: Configure Experimental API Build
       run: |
@@ -167,8 +274,12 @@ jobs:
         nm -g --defined-only "$lib" | grep -q poker_eval_calculate_equity
         test -x build-experimental/tests/test_modern_equity
 
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
     - name: Test Experimental API
-      run: ctest --test-dir build-experimental --output-on-failure
+      run: ctest --test-dir build-experimental --output-on-failure --parallel 4 --no-tests=error
 
   test-debug-sanitizers:
     name: Debug + Sanitizers (Weekly)
@@ -188,6 +299,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
 
     - name: Install dependencies
       run: |
@@ -215,7 +331,7 @@ jobs:
       run: |
         cd build
         # Fast smoke pass so an obvious breakage fails before the long run
-        ctest --output-on-failure -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
+        ctest --output-on-failure --no-tests=error -R "test_canonical_regression|test_canonical_invariants|test_omaha_invariants"
 
     - name: Run Full Test Suite with Sanitizers
       run: |
@@ -224,10 +340,76 @@ jobs:
         # every subsystem, and an allowlist silently excludes each new test.
         # Serial on purpose — parallel ASan processes are memory hungry for a
         # hosted runner. --timeout bounds a sanitizer hang per test.
-        # -LE sanitizer-skip drops the tests quarantined in tests/CMakeLists.txt
-        # as correct but too slow under instrumentation, matching
-        # infra-sanitizers.yml; they keep running in the unsanitized suite.
-        ctest --output-on-failure --timeout 900 -LE sanitizer-skip
+        # The separate weekly sanitizer job runs the quarantined tests with
+        # a longer timeout. Keep the main weekly pass bounded here.
+        ctest --output-on-failure --no-tests=error --timeout 900 -LE sanitizer-skip
+
+  test-debug-sanitizer-quarantine:
+    name: Debug + Sanitizers (Quarantined Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake build-essential clang libssl-dev
+
+    - name: Configure and build with sanitizers
+      run: |
+        CC=clang CXX=clang++ cmake -S . -B build-san-weekly \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DENABLE_SANITIZERS=ON \
+          -DPE_WEEKLY_SANITIZER_TIMEOUT=3600 \
+          -DBUILD_TESTS=ON \
+          -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=OFF \
+          -DENABLE_OPENMP=OFF
+        cmake --build build-san-weekly --parallel "$(nproc)"
+
+    - name: Run quarantined tests and verify coverage
+      run: |
+        set -euo pipefail
+        ctest --test-dir build-san-weekly --show-only=json-v1 -L sanitizer-skip > selected.json
+        ctest --test-dir build-san-weekly -N -L sanitizer-skip
+        result=0
+        ctest --test-dir build-san-weekly --output-on-failure --no-tests=error \
+          --timeout 3600 -L sanitizer-skip --output-junit "$PWD/sanitizer-quarantine.xml" || result=$?
+        python3 - <<'PY'
+        import json
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        selected = {test['name'] for test in json.loads(Path('selected.json').read_text())['tests']}
+        cases = ET.parse('sanitizer-quarantine.xml').getroot().iter('testcase')
+        cases = list(cases)
+        executed = {case.attrib['name'] for case in cases if case.find('skipped') is None
+                    and case.attrib.get('status', 'run') == 'run'}
+        if not selected or executed != selected or len(cases) != len(selected):
+            raise SystemExit(f'Coverage mismatch: selected={sorted(selected)}, executed={sorted(executed)}')
+        print(f'Executed {len(executed)} selected sanitizer tests')
+        PY
+        exit "$result"
+
+    - name: Upload sanitizer test results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: sanitizer-quarantine-results
+        path: |
+          selected.json
+          sanitizer-quarantine.xml
+        if-no-files-found: warn
 
   benchmark-performance:
     name: Performance Benchmarks
@@ -297,7 +479,8 @@ jobs:
     # The arm64 image runs in macos-arm64.yml instead: a job that is never
     # assigned is cancelled with no step executed, which fails the run
     # regardless of `continue-on-error`. A pull request gets the arm64 legs only
-    # with the `macos-arm64` label; only the Intel leg here gates a merge.
+    # with the `macos-arm64` label. Neither leg here gates a merge: the Intel
+    # one left required_status_checks on 14 December 2026.
     # An unbounded --parallel build exhausts the process limit of the small
     # arm64 runners: clang fails to spawn with "posix_spawn: Resource
     # temporarily unavailable" while linking test binaries.
@@ -306,10 +489,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04-arm, macos-15-intel]
+        os: [ubuntu-24.04-arm, macos-26-intel]
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Set up ccache
+      if: runner.os == 'Linux'
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-native-debug
 
     - name: Configure native test build
       run: |
@@ -327,15 +521,20 @@ jobs:
     - name: Build native test build
       run: cmake --build build-native
 
+    - name: ccache statistics
+      if: always() && runner.os == 'Linux'
+      uses: ./.github/actions/ccache-report
+
     # Debug builds pay the most for the `slow` group: the PLO5 solve alone took
     # 614 s of the 1056 s this suite cost on ubuntu-24.04-arm. A pull request
     # skips the group; pushes and the nightly keep the full suite.
     - name: Run native test suite
       run: |
+        echo "CPUs: $(getconf _NPROCESSORS_ONLN)"
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          ctest --test-dir build-native --output-on-failure --timeout 300 -LE slow
+          ctest --test-dir build-native --output-on-failure --timeout 300 --parallel 4 --no-tests=error -LE slow
         else
-          ctest --test-dir build-native --output-on-failure --timeout 300
+          ctest --test-dir build-native --output-on-failure --timeout 300 --parallel 4 --no-tests=error
         fi
 
   test-portable-dispatch:
@@ -345,6 +544,16 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-portable
 
     - name: Configure portable build
       run: |
@@ -358,22 +567,95 @@ jobs:
           -DENABLE_OPENMP=OFF \
           -DENABLE_NATIVE_ARCH=OFF
 
+    # On push and pull_request only the two tests run below are built. That every
+    # target compiles in this configuration is then proven by the Valgrind job of
+    # infra-sanitizers.yml, which runs on the same events and builds everything
+    # with the same options plus BUILD_EXAMPLES=ON, a superset. Keep the full
+    # build here if that job stops doing so. Other events (the weekly schedule,
+    # a manual dispatch) do not run Valgrind, so they build everything here.
     - name: Build portable build
-      run: cmake --build build-portable --parallel
+      run: |
+        case "${{ github.event_name }}" in
+          push|pull_request)
+            cmake --build build-portable --target test_simd_operations test_pe_runtime --parallel
+            ;;
+          *)
+            cmake --build build-portable --parallel
+            ;;
+        esac
 
     - name: Verify no ISA flag leaked into global compile flags
       run: |
-        set -eu
-        if rg -n -- '-mavx2|-mavx512f|-march=native' build-portable/compile_commands.json \
-          | rg -v 'eval_7c_simd\.c|ofc_simd\.c'; then
+        set -euo pipefail
+        # grep, not rg: the runner has no ripgrep, and a missing command made
+        # this condition false, so the check passed without reading anything.
+        test -s build-portable/compile_commands.json
+        if grep -nE -- '-mavx2|-mavx512f|-march=native' build-portable/compile_commands.json \
+          | grep -vE 'eval_7c_simd\.c|ofc_simd\.c'; then
           echo "An ISA-specific flag leaked into the portable build" >&2
           exit 1
         fi
 
     - name: Test runtime dispatch and runtime probing
       run: |
-        ctest --test-dir build-portable --output-on-failure \
+        # A pattern that matches only some of the names still passes.
+        ctest --test-dir build-portable -N -R '^(test_simd_operations|test_pe_runtime)$' | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-portable --output-on-failure --no-tests=error \
           -R '^(test_simd_operations|test_pe_runtime)$'
+
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
+  opencl-solver-parity:
+    name: OpenCL Solver Parity (PoCL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POCL_MAX_PTHREAD_COUNT: '4'
+      OMP_NUM_THREADS: '2'
+    steps:
+    - uses: actions/checkout@v5
+    - name: Install software OpenCL
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ocl-icd-opencl-dev pocl-opencl-icd
+    - name: Build solver parity test
+      run: |
+        cmake -S . -B build-opencl -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_TESTS=ON -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF \
+          -DBUILD_GPU=ON -DENABLE_OPENMP=OFF
+        cmake --build build-opencl --target test_solver_gpu_parity test_opencl_equity_counters --parallel 4
+    - name: Run OpenCL solver parity
+      # Run from the source root to locate the OpenCL kernel files. A missing
+      # device must fail this job instead of being reported as a CTest skip.
+      run: |
+        build-opencl/tests/test_solver_gpu_parity --require-opencl
+        build-opencl/tests/test_opencl_equity_counters
+    - name: Verify a faulty OpenCL kernel fails parity
+      run: |
+        set -eu
+        source_file=src/gpu/kernels_regret_opencl.c
+        backup=$(mktemp)
+        cp "$source_file" "$backup"
+        trap 'cp "$backup" "$source_file"; rm -f "$backup"' EXIT
+        python3 - <<'PY'
+        from pathlib import Path
+        path = Path('src/gpu/kernels_regret_opencl.c')
+        source = path.read_text()
+        original = 'regrets[slot] += regret_deltas[update];'
+        if source.count(original) != 1:
+            raise SystemExit('OpenCL update kernel mutation target not found uniquely')
+        path.write_text(source.replace(original, 'regrets[slot] += regret_deltas[update] + 1.0f;'))
+        PY
+        cmake --build build-opencl --target test_solver_gpu_parity --parallel 4
+        if build-opencl/tests/test_solver_gpu_parity --require-opencl > parity-mutant.log 2>&1; then
+          cat parity-mutant.log
+          echo 'Faulty kernel unexpectedly passed parity' >&2
+          exit 1
+        fi
+        cat parity-mutant.log
+        grep -F 'OpenCL strategy/update parity failed' parity-mutant.log
 
   backend-parity-matrix:
     name: Backend Parity Matrix
@@ -382,6 +664,16 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.x'
+
+    - name: Set up ccache
+      uses: ./.github/actions/setup-ccache
+      with:
+        key: ci-parity
 
     - name: Configure parity build
       run: |
@@ -396,10 +688,22 @@ jobs:
     - name: Build parity targets
       run: cmake --build build-parity --parallel
 
+    - name: ccache statistics
+      if: always()
+      uses: ./.github/actions/ccache-report
+
     - name: Run CPU backend parity
       run: |
-        ctest --test-dir build-parity --output-on-failure \
-          -R '^test_backend_parity$'
+        # test_cfr_parallel runs here, not in a build of its own: this is the
+        # configure with ENABLE_OPENMP=ON, so src/engine/CMakeLists.txt defines
+        # PE_LEGACY_CFR_OPENMP and the `omp parallel for` loop in
+        # cfr_parallel.c is compiled. The build step above already builds the
+        # test binary with the rest of `all`, so running it costs no extra
+        # configure and no extra engine build.
+        # A pattern that matches only some of the names still passes.
+        ctest --test-dir build-parity -N -R '^(test_backend_parity|test_cfr_parallel)$' | grep -qx 'Total Tests: 2'
+        ctest --test-dir build-parity --output-on-failure --no-tests=error \
+          -R '^(test_backend_parity|test_cfr_parallel)$'
 
     - name: Run GPU parity when a runner is available
       run: |
@@ -411,6 +715,8 @@ jobs:
             'backend=(cuda|opencl) .*available'; then
           gpu_expected=1
         fi
+        # Checked before `set +e`: without a GPU the status below is ignored.
+        ctest --test-dir build-parity -N -R '^test_solver_gpu_parity$' | grep -qx 'Total Tests: 1'
         set +e
         ctest --test-dir build-parity --output-on-failure \
           -R '^test_solver_gpu_parity$'

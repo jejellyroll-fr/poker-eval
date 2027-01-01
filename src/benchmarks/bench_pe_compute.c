@@ -134,7 +134,8 @@ static int bench_strategy(const pe_compute_ops_t *ops, void *backend,
 }
 
 static int bench_apply(const pe_compute_ops_t *ops, void *backend,
-                       size_t batch, uint16_t actions, uint16_t combos)
+                       size_t batch, uint16_t actions, uint16_t combos,
+                       pe_simd_kernel_t simd_kernel, int cpu_threads)
 {
     const pe_storage_ops_t *storage_ops = pe_storage_ram_ops();
     pe_update_batch_t updates = {0};
@@ -171,8 +172,9 @@ static int bench_apply(const pe_compute_ops_t *ops, void *backend,
     {
         pe_compute_config_t config;
         memset(&config, 0, sizeof(config));
-        config.cpu_threads = 1;
+        config.cpu_threads = cpu_threads;
         config.deterministic = 1;
+        config.simd_kernel = simd_kernel;
         config.storage = storage_ops;
         config.storage_self = storage;
         config.update_batch_size = values;
@@ -278,12 +280,27 @@ static int bench_terminal(const pe_compute_ops_t *ops, void *backend,
 int main(int argc, char **argv)
 {
     const char *backend_name = "cpu_ref";
+    pe_simd_kernel_t simd_kernel = PE_SIMD_KERNEL_AUTO;
+    pe_simd_kernel_t simd_selected = PE_SIMD_KERNEL_AUTO;
+    char simd_reason[PE_SIMD_KERNEL_REASON_MAX];
+    int cpu_threads = 1;
+    int quick = 0;
+    int skip_terminal = 0;
     const pe_compute_ops_t *ops;
     pe_compute_config_t config;
     void *backend = NULL;
     const size_t batches[] = {1000u, 100000u, 1000000u};
     const uint16_t action_counts[] = {2u, 3u, 5u, 9u};
     const pe_combo_count_t combo_counts[] = {169u, 1326u, 65535u};
+    const size_t quick_batches[] = {100000u};
+    const uint16_t quick_actions[] = {2u, 5u};
+    const pe_combo_count_t quick_combos[] = {1326u};
+    const size_t *use_batches = batches;
+    const uint16_t *use_actions = action_counts;
+    const pe_combo_count_t *use_combos = combo_counts;
+    size_t batch_count = sizeof(batches) / sizeof(batches[0]);
+    size_t action_count = sizeof(action_counts) / sizeof(action_counts[0]);
+    size_t combo_count = sizeof(combo_counts) / sizeof(combo_counts[0]);
     size_t b;
     size_t a;
     size_t c;
@@ -292,9 +309,36 @@ int main(int argc, char **argv)
     {
         if (strcmp(argv[i], "--backend") == 0 && i + 1 < argc)
             backend_name = argv[++i];
+        else if (strcmp(argv[i], "--simd-kernel") == 0 && i + 1 < argc)
+        {
+            if (pe_simd_kernel_parse(argv[++i], &simd_kernel) != 0)
+            {
+                fprintf(stderr, "unknown SIMD kernel: %s\n", argv[i]);
+                return 2;
+            }
+        }
+        else if (strcmp(argv[i], "--threads") == 0 && i + 1 < argc)
+        {
+            char *end = NULL;
+            long parsed = strtol(argv[++i], &end, 10);
+            if (end == argv[i] || *end != '\0' || parsed <= 0 ||
+                parsed > 1024)
+            {
+                fprintf(stderr, "invalid thread count: %s\n", argv[i]);
+                return 2;
+            }
+            cpu_threads = (int)parsed;
+        }
+        else if (strcmp(argv[i], "--quick") == 0)
+            quick = 1;
+        else if (strcmp(argv[i], "--no-terminal") == 0)
+            skip_terminal = 1;
         else if (strcmp(argv[i], "--csv") != 0)
         {
-            fprintf(stderr, "usage: %s [--backend cpu_ref|cpu_par|cuda|opencl] --csv\n",
+            fprintf(stderr,
+                    "usage: %s [--backend cpu_ref|cpu_par|cuda|opencl] "
+                    "[--simd-kernel auto|scalar|neon|avx2|avx512] "
+                    "[--threads N] [--quick] [--no-terminal] --csv\n",
                     argv[0]);
             return 2;
         }
@@ -305,27 +349,51 @@ int main(int argc, char **argv)
         fprintf(stderr, "unknown backend: %s\n", backend_name);
         return 2;
     }
+    if (pe_simd_kernel_resolve(simd_kernel, &simd_selected, simd_reason,
+                               sizeof(simd_reason)) != 0)
+    {
+        fprintf(stderr, "SIMD kernel unavailable: %s\n", simd_reason);
+        return 2;
+    }
     memset(&config, 0, sizeof(config));
-    config.cpu_threads = 1;
+    config.cpu_threads = cpu_threads;
     config.deterministic = 1;
+    config.simd_kernel = simd_selected;
     config.averaging_mode = PE_AVG_UNIFORM;
+    fprintf(stderr,
+            "solver_simd=requested:%s selected:%s precision:%s threads:%d\n",
+            pe_simd_kernel_name(simd_kernel),
+            pe_simd_kernel_name(simd_selected),
+            pe_simd_kernel_precision(simd_selected), cpu_threads);
     if (!ops->create || ops->create(&backend, &config) != 0 || !backend)
     {
         fprintf(stderr, "backend unavailable: %s\n", backend_name);
         return 1;
     }
-    puts("backend,kernel,batch,actions,combos,ns_per_element,elements_per_s");
-    for (b = 0u; b < sizeof(batches) / sizeof(batches[0]); ++b)
+    if (quick)
     {
-        for (a = 0u; a < sizeof(action_counts) / sizeof(action_counts[0]); ++a)
-            if (bench_strategy(ops, backend, batches[b], action_counts[a]) != 0)
+        use_batches = quick_batches;
+        use_actions = quick_actions;
+        use_combos = quick_combos;
+        batch_count = sizeof(quick_batches) / sizeof(quick_batches[0]);
+        action_count = sizeof(quick_actions) / sizeof(quick_actions[0]);
+        combo_count = sizeof(quick_combos) / sizeof(quick_combos[0]);
+    }
+    puts("backend,kernel,batch,actions,combos,ns_per_element,elements_per_s");
+    for (b = 0u; b < batch_count; ++b)
+    {
+        for (a = 0u; a < action_count; ++a)
+            if (bench_strategy(ops, backend, use_batches[b], use_actions[a]) != 0)
                 goto fail;
-        for (c = 0u; c < sizeof(combo_counts) / sizeof(combo_counts[0]); ++c)
+        for (c = 0u; c < combo_count; ++c)
         {
-            if (bench_apply(ops, backend, batches[b], 5u, combo_counts[c]) != 0)
+            if (bench_apply(ops, backend, use_batches[b], 5u,
+                            (uint16_t)use_combos[c], simd_selected,
+                            cpu_threads) != 0)
                 goto fail;
-            if (bench_terminal(ops, backend, batches[b], 5u,
-                               combo_counts[c]) != 0)
+            if (!skip_terminal &&
+                bench_terminal(ops, backend, use_batches[b], 5u,
+                               (uint16_t)use_combos[c]) != 0)
                 goto fail;
         }
     }

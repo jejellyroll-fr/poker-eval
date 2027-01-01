@@ -65,9 +65,20 @@ typedef uint32_t pe_combo_count_t;
 /** Street is optional; this says "not known". */
 #define PE_STREET_UNKNOWN ((int8_t)-1)
 
+/**
+ * The infoset policy is fixed. A consumer that enforces this flag reads
+ * PE_VALUES_LOCKED as a complete [action][combo] distribution; each combo's
+ * action probabilities must be finite, in [0, 1], and sum to one. Partial
+ * action-frequency constraints must be completed by the adapter before they
+ * are stored. A flag without a valid locked array is an invalid infoset for a
+ * consumer that supports locks.
+ */
 #define PE_INFOSET_LOCKED     ((uint8_t)(1u << 0))
 #define PE_INFOSET_ABSTRACTED ((uint8_t)(1u << 1))
 #define PE_INFOSET_PRUNED     ((uint8_t)(1u << 2))
+/* A combo with -1 in every locked action remains free. Other columns must
+ * be complete distributions. Only vector traversal supports this flag. */
+#define PE_INFOSET_PARTIAL_LOCKED ((uint8_t)(1u << 3))
 
 /** Value arrays an infoset can carry. */
 typedef enum {
@@ -130,6 +141,22 @@ static inline size_t pe_storage_slot_at(pe_combo_count_t combo_count,
  * bytes_per_infoset and bytes_per_strategy_slot are the derived first-class
  * figures; both are 0 when nothing is stored.
  */
+/** Optional diagnostics for the RAM adaptive controller. Counts cover
+ * successful dirty-span commits since this storage instance was created.
+ * Restoring a checkpoint does not restore these diagnostic counters. */
+typedef struct pe_storage_adaptive_usage_t
+{
+    uint64_t fixed16_commits;
+    uint64_t f32_commits;
+    uint64_t f64_commits;
+    /* Successful transitions from a reduced tier back to F64. Initial F64
+     * selections are included in f64_commits but excluded here. */
+    uint64_t f64_fallbacks;
+    /* Allocated controller block arrays, including unused capacity.
+     * Excludes allocator overhead, value arrays and pointer indices. */
+    size_t controller_bytes;
+} pe_storage_adaptive_usage_t;
+
 typedef struct pe_storage_memory_report_t
 {
     /** Number of infosets the storage holds. */

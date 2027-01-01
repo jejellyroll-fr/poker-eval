@@ -1,0 +1,49 @@
+{
+  "$id": "https://poker-eval.dev/schemas/pe-strategy-protocol-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "feature_schema_revision": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "initial_stage": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "protocol_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "protocol_sha256": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "rule_bundles": {
+      "minProperties": 1,
+      "type": "object"
+    },
+    "schema": {
+      "const": "pe-strategy-protocol/v1"
+    },
+    "stages": {
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "protocol_id",
+    "provenance",
+    "initial_stage",
+    "feature_schema_revision",
+    "rule_bundles",
+    "stages",
+    "protocol_sha256"
+  ],
+  "title": "Poker Eval Composed Strategy Protocol",
+  "type": "object"
+}

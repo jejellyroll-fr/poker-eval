@@ -1,0 +1,90 @@
+{
+  "combo_order_seat1": [
+    "5c5d4h2c",
+    "QcQdJdJh",
+    "AcAhKcKh",
+    "9h9d7s7h"
+  ],
+  "observed_decision_changes": [
+    {
+      "combo": "AcAhKcKh",
+      "combo_index": 2,
+      "node": 0,
+      "path": "r",
+      "target_fit_action": "check",
+      "transfer_action": "bet:0.5",
+      "controlled_root_ev_loss_chips": 0.43319760690796016
+    },
+    {
+      "combo": "5c5d4h2c",
+      "combo_index": 0,
+      "node": 3,
+      "path": "r/check/bet:0.5",
+      "target_fit_action": "fold",
+      "transfer_action": "call",
+      "controlled_root_ev_loss_chips": 0.928346277334736
+    },
+    {
+      "combo": "9h9d7s7h",
+      "combo_index": 3,
+      "node": 3,
+      "path": "r/check/bet:0.5",
+      "target_fit_action": "fold",
+      "transfer_action": "call",
+      "controlled_root_ev_loss_chips": 0.7531413024246731
+    }
+  ],
+  "frozen_opponent": "target_solver_seat0",
+  "interaction_chips": 0.0,
+  "interventions": {
+    "node0": [
+      0
+    ],
+    "node3": [
+      3
+    ]
+  },
+  "isolated_combo_transfer_loss_chips": {
+    "5c5d4h2c": 0.928346277334736,
+    "9h9d7s7h": 0.7531413024246731,
+    "AcAhKcKh": 0.43319760690796016
+  },
+  "method": "exact root traversal with compatible weighted private-hand pairs; each counterfactual replaces only selected policy combo columns and recomputes policy-dependent reach",
+  "causal_limit": "The intervention establishes policy-dependent root value changes against the declared frozen opponent. It does not separate blocker removal, showdown strength, or opponent reaction as independent causal mechanisms.",
+  "ranked_combo_loss": [
+    {
+      "combo": "5c5d4h2c",
+      "controlled_root_ev_loss_chips": 0.928346277334736,
+      "rank": 1
+    },
+    {
+      "combo": "9h9d7s7h",
+      "controlled_root_ev_loss_chips": 0.7531413024246731,
+      "rank": 2
+    },
+    {
+      "combo": "AcAhKcKh",
+      "controlled_root_ev_loss_chips": 0.43319760690796016,
+      "rank": 3
+    }
+  ],
+  "root_ev_by_subset_seat1": {
+    "both": 15.911052121542015,
+    "node0": 17.592539701301426,
+    "node3": 16.344249728449974,
+    "none": 18.025737308209386
+  },
+  "schema": "pe-combo-attribution/v1",
+  "shapley_economic_loss_chips": {
+    "node0": 0.4331976069079593,
+    "node3": 1.6814875797594118
+  },
+  "shapley_ev_delta_chips": {
+    "node0": -0.4331976069079593,
+    "node3": -1.6814875797594118
+  },
+  "target_policy_hash": "sha256:e49b8fd2412eb851fd17e47174375cfd1d6d4ac2c1c6247b84977de20e268a86",
+  "target_seat": 1,
+  "transferred_policy_hash": "sha256:c50fbe5f693650d0b0f4d253facd8b2231a64761dcdcb65448ce3ec40bf0ea45",
+  "tree_hash": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+}

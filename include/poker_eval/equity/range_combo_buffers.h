@@ -37,6 +37,9 @@ int range_combo_buffer_build(range_combo_buffer_t *buffer,
                              StdDeck_CardMask board,
                              StdDeck_CardMask dead_cards);
 
+/* Validate all supplied combinations before filtering or evaluating them. */
+int range_combo_validate_shortdeck(enum_game_t game, const PlayerRange ranges[], int count);
+
 void range_combo_buffer_free(range_combo_buffer_t *buffer);
 
 int range_combo_build_buffers(range_combo_buffer_t buffers[],

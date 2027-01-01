@@ -1,0 +1,1342 @@
+{
+  "schema": "pe-splash-sensitivity/v1",
+  "issue": 586,
+  "kind": "bounded strategy-sensitivity experiment",
+  "experiment": {
+    "game": "holdem",
+    "players": 4,
+    "small_blind_bb": 0.5,
+    "big_blind_bb": 1.0,
+    "stack_bb": 100.0,
+    "ranges": [
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ",
+      "AA-22,AK-AJ,KQ"
+    ],
+    "splashes_bb": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0
+    ],
+    "seed": 20261211,
+    "iterations": 200000,
+    "showdown_samples": 8,
+    "br_samples": 32,
+    "ev_samples_per_action": 32,
+    "description_limit": 4096,
+    "repeats_per_splash": 2,
+    "algorithm": "external-mccfr",
+    "backend": "cpu_ref",
+    "precision": "f64",
+    "threads": 1,
+    "target_mbb": 0,
+    "lane": "explicit preflop JSON tree, holdem, 4 seats: seat 2 folds or opens to 6 BB (pays 6 BB), the seats in between fold, the big blind folds or calls"
+  },
+  "tree": {
+    "file": "splash_open_tree.json",
+    "sha256": "sha256:90487fca6ebbc5b675df820d1f88f262dc5fa70e4b0c6b551b6dacb5d17327f2",
+    "root_node": 0,
+    "root_seat": 2,
+    "root_seat_post_bb": 0.0,
+    "root_raise_increment_bb": 5.0
+  },
+  "open_sensitivity": {
+    "action": "RAISE 5.00",
+    "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)",
+    "baseline_range_probability": 0.5828565505140126,
+    "baseline_mean_probability": 0.6357525199355071,
+    "by_splash": [
+      {
+        "splash_bb": 0.0,
+        "range_probability": 0.5828565505140126,
+        "range_shift": 0.0,
+        "mean_probability": 0.6357525199355071,
+        "mean_shift": 0.0
+      },
+      {
+        "splash_bb": 0.5,
+        "range_probability": 0.6464011613851381,
+        "range_shift": 0.0635446108711255,
+        "mean_probability": 0.6887063120366875,
+        "mean_shift": 0.05295379210118045
+      },
+      {
+        "splash_bb": 1.0,
+        "range_probability": 0.7185625009854898,
+        "range_shift": 0.13570595047147715,
+        "mean_probability": 0.7528239533400263,
+        "mean_shift": 0.1170714334045192
+      },
+      {
+        "splash_bb": 2.0,
+        "range_probability": 0.790981017097342,
+        "range_shift": 0.2081244665833294,
+        "mean_probability": 0.8064804149744911,
+        "mean_shift": 0.170727895038984
+      },
+      {
+        "splash_bb": 5.0,
+        "range_probability": 0.9976475298057121,
+        "range_shift": 0.4147909792916995,
+        "mean_probability": 0.9973669804672863,
+        "mean_shift": 0.36161446053177926
+      },
+      {
+        "splash_bb": 10.0,
+        "range_probability": 0.9996427102849843,
+        "range_shift": 0.41678615977097166,
+        "mean_probability": 0.9995659009390815,
+        "mean_shift": 0.3638133810035744
+      }
+    ]
+  },
+  "strategy_transfer": {
+    "direction": "zero-splash policy scored in the splash game",
+    "scope": "infoset-local conditional EV; no reach weight, so this is not a full-game strategy EV",
+    "by_splash": [
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 21,
+        "mean_loss_bb": 0.005280451437151546,
+        "max_loss_bb": 1.8020531423194477,
+        "splash_bb": 0.5
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 18,
+        "mean_loss_bb": 0.0018902584921938327,
+        "max_loss_bb": 3.9786420502586237,
+        "splash_bb": 1.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 20,
+        "mean_loss_bb": -0.1501043302703868,
+        "max_loss_bb": 6.4928868251479335,
+        "splash_bb": 2.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 13,
+        "mean_loss_bb": 0.07696652053617613,
+        "max_loss_bb": 8.710615578603358,
+        "splash_bb": 5.0
+      },
+      {
+        "infosets": 84,
+        "infosets_skipped": 0,
+        "infosets_with_negative_loss": 11,
+        "mean_loss_bb": 0.40890701112897176,
+        "max_loss_bb": 8.615639895534423,
+        "splash_bb": 10.0
+      }
+    ]
+  },
+  "baseline": {
+    "splash_bb": 0.0,
+    "root": {
+      "source": "blinds",
+      "street": 0,
+      "first_to_act": 2,
+      "pot": 1.5,
+      "dead_money": 0,
+      "min_raise": 1,
+      "posts": [
+        0.5,
+        1,
+        0,
+        0
+      ],
+      "stacks": [
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "metrics": {
+      "guarantee": "empirical",
+      "br_mode": "sampled",
+      "nash_conv_bb_per_game": 1.390380859375,
+      "max_br_gap_bb_per_game": 0.9365234375,
+      "mean_br_gap_bb_per_game": 0.34759521484375,
+      "sample_count": 256,
+      "standard_error_bb": null,
+      "confidence_interval_95_bb": null,
+      "uncertainty": "not_computed_by_this_report",
+      "measurement_iteration": 200000
+    },
+    "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
+    "game_fingerprint": "0xcfe6dc2b145f74d5"
+  },
+  "decision_structure": {
+    "identical": true,
+    "baseline_fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+    "fingerprints_by_splash": [
+      {
+        "splash_bb": 0.0,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      },
+      {
+        "splash_bb": 0.5,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      },
+      {
+        "splash_bb": 1.0,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      },
+      {
+        "splash_bb": 2.0,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      },
+      {
+        "splash_bb": 5.0,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      },
+      {
+        "splash_bb": 10.0,
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4"
+      }
+    ],
+    "problems": []
+  },
+  "cases": [
+    {
+      "splash_bb": 0.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 1.5,
+        "dead_money": 0,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 1.390380859375,
+        "max_br_gap_bb_per_game": 0.9365234375,
+        "mean_br_gap_bb_per_game": 0.34759521484375,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:73de26deb46c33732966ce55db1e05f684c33ccd6d91a5fe3347dd97d4633d14",
+      "game_fingerprint": "0xcfe6dc2b145f74d5",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 7.5,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 7.5,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.5828565505140126,
+        "mean_probability": 0.6357525199355071,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "baseline",
+        "coverage": 1.0,
+        "compared_infosets": 84
+      }
+    },
+    {
+      "splash_bb": 0.5,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 2,
+        "dead_money": 0.5,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 1.8103841145833335,
+        "max_br_gap_bb_per_game": 1.04638671875,
+        "mean_br_gap_bb_per_game": 0.45259602864583337,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:c7d56b02afbc8680a418e9c3f2ab52a61ebd9790c8c35de64b8b2f2d669cae6a",
+      "game_fingerprint": "0x03bf8b832e3b90e2",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 8,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 8,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.6464011613851381,
+        "mean_probability": 0.6887063120366875,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 84,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.046363746228088226,
+        "max_total_variation": 0.8439996837732578,
+        "infosets_over_0_05_total_variation": 13,
+        "mean_probability_shift_by_action": {
+          "RAISE 5.00": 0.013238448025295084,
+          "call": 0.02403651120433069,
+          "fold": -0.0372749592296258
+        },
+        "mean_abs_ev_delta_bb": 0.09798177083333333,
+        "ev_delta_samples": 126
+      }
+    },
+    {
+      "splash_bb": 1.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 2.5,
+        "dead_money": 1,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 2.221842447916667,
+        "max_br_gap_bb_per_game": 1.54345703125,
+        "mean_br_gap_bb_per_game": 0.5554606119791667,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:7455ca01f36c536e6f2ee0bd270497b474d002181ffb3a2291d7be0d4a6a0467",
+      "game_fingerprint": "0xe6ede28a19041952",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 8.5,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 8.5,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.7185625009854898,
+        "mean_probability": 0.7528239533400263,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 84,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.08465469191618176,
+        "max_total_variation": 0.9366027423396375,
+        "infosets_over_0_05_total_variation": 17,
+        "mean_probability_shift_by_action": {
+          "RAISE 5.00": 0.029267858351129765,
+          "call": 0.05230404598218918,
+          "fold": -0.08157190433331893
+        },
+        "mean_abs_ev_delta_bb": 0.4522181919642857,
+        "ev_delta_samples": 126
+      }
+    },
+    {
+      "splash_bb": 2.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 3.5,
+        "dead_money": 2,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 2.033203125,
+        "max_br_gap_bb_per_game": 1.861328125,
+        "mean_br_gap_bb_per_game": 0.50830078125,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:afedff36f65e828fbec76cbc53ccb7dc137c3ec74fc3e15c81f075c49cc0a31e",
+      "game_fingerprint": "0x132ee24aea318115",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 9.5,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 9.5,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.790981017097342,
+        "mean_probability": 0.8064804149744911,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 84,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.15142710659707598,
+        "max_total_variation": 0.9986819038827865,
+        "infosets_over_0_05_total_variation": 19,
+        "mean_probability_shift_by_action": {
+          "RAISE 5.00": 0.042681973759746014,
+          "call": 0.10633820255296518,
+          "fold": -0.1490201763127112
+        },
+        "mean_abs_ev_delta_bb": 0.7662295386904762,
+        "ev_delta_samples": 126
+      }
+    },
+    {
+      "splash_bb": 5.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 6.5,
+        "dead_money": 5,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 0.7646484375,
+        "max_br_gap_bb_per_game": 0.7646484375,
+        "mean_br_gap_bb_per_game": 0.191162109375,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:177e8f1954d89576d251e4c730e4d0ecc76aebb2484e66555dc65aa83a62e8f5",
+      "game_fingerprint": "0x340ec9194d8991b1",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 12.5,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 12.5,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.9976475298057121,
+        "mean_probability": 0.9973669804672863,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 84,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.21417915307575192,
+        "max_total_variation": 0.9980871422434634,
+        "infosets_over_0_05_total_variation": 23,
+        "mean_probability_shift_by_action": {
+          "RAISE 5.00": 0.09040361513294477,
+          "call": 0.12376514576799384,
+          "fold": -0.21416876090093867
+        },
+        "mean_abs_ev_delta_bb": 1.1827256944444444,
+        "ev_delta_samples": 126
+      }
+    },
+    {
+      "splash_bb": 10.0,
+      "root": {
+        "source": "blinds",
+        "street": 0,
+        "first_to_act": 2,
+        "pot": 11.5,
+        "dead_money": 10,
+        "min_raise": 1,
+        "posts": [
+          0.5,
+          1,
+          0,
+          0
+        ],
+        "stacks": [
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "metrics": {
+        "guarantee": "empirical",
+        "br_mode": "sampled",
+        "nash_conv_bb_per_game": 1.2578125,
+        "max_br_gap_bb_per_game": 0.7568359375,
+        "mean_br_gap_bb_per_game": 0.314453125,
+        "sample_count": 256,
+        "standard_error_bb": null,
+        "confidence_interval_95_bb": null,
+        "uncertainty": "not_computed_by_this_report",
+        "measurement_iteration": 200000
+      },
+      "infosets": 84,
+      "iterations": 200000,
+      "strategy_fingerprint": "sha256:7b46a23c90f626b8e4e72d0ba77f8400ee4d211125561df88547c9cceceb98b9",
+      "game_fingerprint": "0x056e6ed931933fc1",
+      "decision_structure": {
+        "fingerprint": "sha256:7f5744f0fa7287fe1aad61699500912cc730c66781573dda92a64589d26809a4",
+        "decision_nodes": 4,
+        "actors": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "legal_actions": [
+          "RAISE 5.00",
+          "call",
+          "fold"
+        ],
+        "infosets": 84,
+        "nodes": [
+          {
+            "node": 0,
+            "actor": 2,
+            "board": null,
+            "actions": [
+              "RAISE 5.00",
+              "fold"
+            ]
+          },
+          {
+            "node": 1,
+            "actor": 3,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 2,
+            "actor": 0,
+            "board": null,
+            "actions": [
+              "fold"
+            ]
+          },
+          {
+            "node": 3,
+            "actor": 1,
+            "board": null,
+            "actions": [
+              "call",
+              "fold"
+            ]
+          }
+        ]
+      },
+      "repeat_count": 2,
+      "fold_ev_bb": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voluntary_open": {
+        "node": 1,
+        "actor": 3,
+        "big_blind_node": 3,
+        "big_blind_actor": 1,
+        "increment_bb": 5.0,
+        "paid_bb": 6.0,
+        "bet_after_bb": 6.0,
+        "after_open": {
+          "actor": 3,
+          "pot_bb": 17.5,
+          "to_call_bb": 6
+        },
+        "big_blind": {
+          "actor": 1,
+          "pot_bb": 17.5,
+          "to_call_bb": 6
+        }
+      },
+      "open_frequency": {
+        "action": "RAISE 5.00",
+        "range_probability": 0.9996427102849843,
+        "mean_probability": 0.9995659009390815,
+        "weighting": "combo count per class (6 pair, 4 suited, 12 offsuit)"
+      },
+      "open_identities": [
+        "22",
+        "33",
+        "44",
+        "55",
+        "66",
+        "77",
+        "88",
+        "99",
+        "AA",
+        "AJo",
+        "AJs",
+        "AKo",
+        "AKs",
+        "AQo",
+        "AQs",
+        "JJ",
+        "KK",
+        "KQo",
+        "KQs",
+        "QQ",
+        "TT"
+      ],
+      "comparison": {
+        "status": "comparable",
+        "coverage": 1.0,
+        "compared_infosets": 84,
+        "baseline_only_infosets": 0,
+        "case_only_infosets": 0,
+        "mean_total_variation": 0.2148508604828912,
+        "max_total_variation": 0.9993775740220769,
+        "infosets_over_0_05_total_variation": 23,
+        "mean_probability_shift_by_action": {
+          "RAISE 5.00": 0.09095334525089363,
+          "call": 0.12387744029138663,
+          "fold": -0.21483078554228033
+        },
+        "mean_abs_ev_delta_bb": 1.7886594742063493,
+        "ev_delta_samples": 126
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "game_identity_distinguishes_splash",
+      "passed": true,
+      "detail": "every splash amount published its own game fingerprint"
+    },
+    {
+      "name": "decision_structure_stable",
+      "passed": true,
+      "detail": "every run solved the same 4 decision nodes, the same actors and the same legal actions as the zero-splash baseline"
+    },
+    {
+      "name": "root_matches_declared_splash",
+      "passed": true,
+      "detail": "every run matched pot, dead money, posts, stacks, to-call and minimum raise to the declared inputs"
+    },
+    {
+      "name": "fold_loss_ignores_splash",
+      "passed": true,
+      "detail": "every root fold EV is exactly -0.000 BB, the root seat's post, whatever the splash"
+    },
+    {
+      "name": "splash_changes_the_policy",
+      "passed": true,
+      "detail": "at least one nonzero splash moved the frozen policy"
+    },
+    {
+      "name": "transferred_strategy_cost_reported",
+      "passed": true,
+      "detail": "the zero-splash policy was scored in the splash game at 84 shared infosets per splash, each with a complete action-EV row; the largest mean local loss is 0.4089 BB"
+    },
+    {
+      "name": "open_frequency_reported",
+      "passed": true,
+      "detail": "the range-weighted and mean open probabilities are reported for every splash: 0.5829 (mean 0.6358) at 0 BB, 0.9996 (mean 0.9996) at 10 BB"
+    },
+    {
+      "name": "voluntary_open_after_splash",
+      "passed": true,
+      "detail": "every splash opened to 6 BB by paying 6 BB from seat 2, which posted nothing: at splash 10 the pot is 17.5 BB both at the next seat and at the big blind, and both match 6 BB"
+    },
+    {
+      "name": "open_range_matches_declared",
+      "passed": true,
+      "detail": "every exported root identity is one of the 21 of the opener's range AA-22,AK-AJ,KQ, and every one of them is exported"
+    }
+  ],
+  "limitations": [
+    "Exactly 4 seats: a small blind, a big blind and 2 seats that posted nothing. Splash roots with another seat count are not covered by this sweep.",
+    "Game holdem only: the other variant is a separate campaign.",
+    "The seats between the opener and the big blind can only fold to the open, because the 6 BB case is the big blind facing it. A call or reraise by those seats is not measured here.",
+    "Ranges are declared once and reuse the same text for all three seats, so no population, range-prior or reach weight is claimed.",
+    "Best-response values are sampled estimates (br_mode=sampled) with the reported sample count and no confidence guarantee. A low nash_conv is not an equilibrium certificate.",
+    "Conditional action EVs are empirical frozen-policy continuation samples in big blinds, with the reported standard error and sample count.",
+    "No rake or fees are modelled, so the terminal utilities of this lane sum to the splash. Real room net EV is not implied."
+  ],
+  "provenance": {
+    "hardware": "macOS-27.0.1-arm64-arm-64bit",
+    "note": "The frozen strategy identities are checked to repeat inside one build. Sampled best-response values can move between compilers and platforms, so this file is a reference run, not a cross-machine expected value."
+  },
+  "quality": "Sampled best response and sampled conditional action EVs. The policy movement and EV deltas are conditional on the declared ranges, seed, iteration budget and the tree this lane solves. The open frequency is reported two ways: weighted by each exported class's combo count, which approximates what the range opens, and the plain mean over the exported classes. They are not a population estimate, a Nash certificate or a universal strategic direction."
+}

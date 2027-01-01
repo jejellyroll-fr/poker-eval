@@ -19,7 +19,7 @@ from typing import Any
 
 from validate import load, validate_document, validate_report_for_manifest
 
-COMPARISON_SCHEMA = "pe-benchmark-history-comparison/v1"
+COMPARISON_SCHEMA = "pe-benchmark-history-comparison/v2"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 BOOTSTRAP_SAMPLES = 10_000
 
@@ -77,7 +77,9 @@ def identity(entry: dict[str, Any]) -> dict[str, Any]:
     report = entry["report"]
     solver = report["solver"]
     conditions = dict(report["conditions"])
+    pairing_field = "replicate_id" if "replicate_id" in conditions else "seed"
     conditions.pop("seed", None)
+    conditions.pop("replicate_id", None)
     model = report.get("abstraction_model")
     abstraction_identity = None
     if isinstance(model, dict):
@@ -96,6 +98,7 @@ def identity(entry: dict[str, Any]) -> dict[str, Any]:
         "track": report["track"],
         "game_sha256": report["game_sha256"],
         "conditions": conditions,
+        "pairing_field": pairing_field,
         "abstraction_model": abstraction_identity,
         "quality": {key: report["quality"][key]
                     for key in ("metric", "direction", "method", "target")},
@@ -146,15 +149,18 @@ def compare_group(
     group: list[dict[str, Any]],
     baseline_commit: str,
 ) -> list[dict[str, Any]]:
-    by_commit: dict[str, dict[int, dict[str, Any] | None]] = {}
+    pairing_field = identity(group[0])["pairing_field"]
+    by_commit: dict[str, dict[str, dict[str, Any] | None]] = {}
     for entry in group:
         report = entry["report"]
         commit = report["solver"]["commit"]
-        seed = report["conditions"]["seed"]
+        conditions = report["conditions"]
+        pair_id = (conditions["replicate_id"] if pairing_field == "replicate_id"
+                   else f"seed:{conditions['seed']}")
         runs = by_commit.setdefault(commit, {})
-        # A seed is the pairing key. Multiple records for one seed within a
-        # commit are ambiguous rather than independent repetitions.
-        runs[seed] = None if seed in runs else entry
+        # A replicate ID pairs deterministic executions; a seed pairs
+        # stochastic executions. Duplicate keys remain ambiguous.
+        runs[pair_id] = None if pair_id in runs else entry
     if baseline_commit not in by_commit:
         return []
     baseline = by_commit[baseline_commit]
@@ -162,32 +168,34 @@ def compare_group(
     for candidate_commit, candidate in sorted(by_commit.items()):
         if candidate_commit == baseline_commit:
             continue
-        common_seeds = sorted(seed for seed in set(baseline) & set(candidate)
-                              if baseline[seed] is not None and candidate[seed] is not None)
-        per_seed = []
-        for seed in common_seeds:
-            base_report = baseline[seed]["report"]  # type: ignore[index]
-            candidate_report = candidate[seed]["report"]  # type: ignore[index]
+        common_pairs = sorted(pair_id for pair_id in set(baseline) & set(candidate)
+                              if baseline[pair_id] is not None and candidate[pair_id] is not None)
+        per_pair = []
+        for pair_id in common_pairs:
+            base_report = baseline[pair_id]["report"]  # type: ignore[index]
+            candidate_report = candidate[pair_id]["report"]  # type: ignore[index]
             base_quality, candidate_quality = base_report["quality"], candidate_report["quality"]
             # Positive quality deltas always mean worse, independent of metric direction.
             quality_delta = (candidate_quality["estimate"] - base_quality["estimate"]
                              if base_quality["direction"] == "lower_is_better"
                              else base_quality["estimate"] - candidate_quality["estimate"])
             both_reached = reached_target(base_report) and reached_target(candidate_report)
-            per_seed.append({
-                "seed": seed,
+            per_pair.append({
+                "pair_id": pair_id,
+                "baseline_seed": base_report["conditions"]["seed"],
+                "candidate_seed": candidate_report["conditions"]["seed"],
                 "baseline_run_id": base_report["run_id"],
                 "candidate_run_id": candidate_report["run_id"],
-                "baseline_report": baseline[seed]["report_path"],  # type: ignore[index]
-                "candidate_report": candidate[seed]["report_path"],  # type: ignore[index]
-                "baseline_manifest": baseline[seed]["manifest_path"],  # type: ignore[index]
-                "candidate_manifest": candidate[seed]["manifest_path"],  # type: ignore[index]
+                "baseline_report": baseline[pair_id]["report_path"],  # type: ignore[index]
+                "candidate_report": candidate[pair_id]["report_path"],  # type: ignore[index]
+                "baseline_manifest": baseline[pair_id]["manifest_path"],  # type: ignore[index]
+                "candidate_manifest": candidate[pair_id]["manifest_path"],  # type: ignore[index]
                 "baseline_solver_version": base_report["solver"]["version"],
                 "candidate_solver_version": candidate_report["solver"]["version"],
-                "baseline_report_sha256": baseline[seed]["report_sha256"],  # type: ignore[index]
-                "candidate_report_sha256": candidate[seed]["report_sha256"],  # type: ignore[index]
-                "baseline_manifest_sha256": baseline[seed]["manifest_sha256"],  # type: ignore[index]
-                "candidate_manifest_sha256": candidate[seed]["manifest_sha256"],  # type: ignore[index]
+                "baseline_report_sha256": baseline[pair_id]["report_sha256"],  # type: ignore[index]
+                "candidate_report_sha256": candidate[pair_id]["report_sha256"],  # type: ignore[index]
+                "baseline_manifest_sha256": baseline[pair_id]["manifest_sha256"],  # type: ignore[index]
+                "candidate_manifest_sha256": candidate[pair_id]["manifest_sha256"],  # type: ignore[index]
                 "baseline_target_reached": reached_target(base_report),
                 "candidate_target_reached": reached_target(candidate_report),
                 "quality_worsening_delta": quality_delta,
@@ -199,15 +207,16 @@ def compare_group(
                     base_report["resources"]["peak_memory_bytes"]),
             })
         quality = bootstrap_interval(
-            [row["quality_worsening_delta"] for row in per_seed], key + candidate_commit + "quality")
+            [row["quality_worsening_delta"] for row in per_pair], key + candidate_commit + "quality")
         memory = bootstrap_interval(
-            [float(row["peak_memory_bytes_delta"]) for row in per_seed], key + candidate_commit + "memory")
-        reached_deltas = [row["wall_seconds_delta"] for row in per_seed
+            [float(row["peak_memory_bytes_delta"]) for row in per_pair], key + candidate_commit + "memory")
+        reached_deltas = [row["wall_seconds_delta"] for row in per_pair
                           if row["wall_seconds_delta"] is not None]
         wall = bootstrap_interval([float(value) for value in reached_deltas],
                                   key + candidate_commit + "wall")
         results.append({
             "identity_sha256": key,
+            "pairing_field": pairing_field,
             "baseline_commit": baseline_commit,
             "candidate_commit": candidate_commit,
             "baseline_solver_version": next(
@@ -216,29 +225,29 @@ def compare_group(
             "candidate_solver_version": next(
                 e["report"]["solver"]["version"] for e in group
                 if e["report"]["solver"]["commit"] == candidate_commit),
-            "matched_seed_count": len(common_seeds),
-            "unmatched_baseline_seeds": sorted(
-                seed for seed, entry in baseline.items()
-                if entry is not None and (seed not in candidate or candidate[seed] is None)),
-            "unmatched_candidate_seeds": sorted(
-                seed for seed, entry in candidate.items()
-                if entry is not None and (seed not in baseline or baseline[seed] is None)),
-            "ambiguous_baseline_seeds": sorted(
-                seed for seed, entry in baseline.items() if entry is None),
-            "ambiguous_candidate_seeds": sorted(
-                seed for seed, entry in candidate.items() if entry is None),
-            "per_seed": per_seed,
+            "matched_pair_count": len(common_pairs),
+            "unmatched_baseline_pairs": sorted(
+                pair_id for pair_id, entry in baseline.items()
+                if entry is not None and (pair_id not in candidate or candidate[pair_id] is None)),
+            "unmatched_candidate_pairs": sorted(
+                pair_id for pair_id, entry in candidate.items()
+                if entry is not None and (pair_id not in baseline or baseline[pair_id] is None)),
+            "ambiguous_baseline_pairs": sorted(
+                pair_id for pair_id, entry in baseline.items() if entry is None),
+            "ambiguous_candidate_pairs": sorted(
+                pair_id for pair_id, entry in candidate.items() if entry is None),
+            "per_pair": per_pair,
             "quality_worsening": quality,
             "quality_trend": trend(quality),
             "wall_seconds_delta": wall,
             "wall_seconds_trend": (
-                trend(wall) if len(reached_deltas) == len(per_seed)
+                trend(wall) if len(reached_deltas) == len(per_pair)
                 else "censored_target_unreached"),
             "peak_memory_bytes_delta": memory,
             "peak_memory_trend": trend(memory),
             "time_to_target_status": (
-                "no_common_seeds" if not per_seed else
-                "complete" if len(reached_deltas) == len(per_seed) else
+                "no_common_pairs" if not per_pair else
+                "complete" if len(reached_deltas) == len(per_pair) else
                 "censored_target_unreached"),
         })
     return results

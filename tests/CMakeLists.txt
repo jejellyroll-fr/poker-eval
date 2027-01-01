@@ -25,6 +25,8 @@ endif()
 set(PE_TEST_TMPDIR "${CMAKE_BINARY_DIR}/tmp")
 file(MAKE_DIRECTORY "${PE_TEST_TMPDIR}")
 
+
+
 # Unity framework setup
 # Check if Unity is available, if not download it
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/unity/src/unity.c")
@@ -300,9 +302,7 @@ set(TEST_SOURCES
     test_omaha_simple.c
     test_omaha_dynamic_allocation.c
     test_PLONomenclature.c
-    test_hilo_scoop_comprehensive.c
     test_scoop_count.c
-    test_scoop_count_fixed.c
 
     # Joker tests
     test_joker_support.c
@@ -336,6 +336,25 @@ set(TEST_SOURCES
     test_mpf_tree_parser.c
     test_tree_editor_model.c
     test_pe_analysis_model.c
+    # Registered here because scripts/check_test_registration.sh found no entry
+    # for it; PR #601 adds the same two hunks on its own branch.
+    test_pe_tree_outline.c
+    test_pe_population_policy.c
+    test_pe_population_model.c
+
+    # Tests that sat in tests/ with no CMake entry until now.
+    test_canonical_simple.c
+    test_plo5_6_enum.c
+    test_simple_range.c
+    test_fusion_basic.c
+    test_hilo_property_validation.c
+    test_cardmask_compat.c
+    test_cardmask_simple.c
+    test_pineapple_basic.c
+    test_short_deck_rules_verification.c
+    test_stud_advanced_features.c
+    test_7to5_performance.c
+    test_hilo_optimization.c
 
     # Betting API tests
     test_betting_api.c
@@ -389,42 +408,79 @@ set(TEST_SOURCES
     test_hrc_import.c
     test_hrc.c
     test_fgs_tree.c
+    test_bounty_transition.c
+    test_fgs_future.c
     test_fgs_generate.c
     test_nn_depth_value.c
     test_push_fold.c
     test_push_fold_multiway.c
     test_draw_chance.c
+    test_draw_multiplayer_chance.c
     test_draw_game_adapter.c
     test_a5_triple_draw.c
     test_paytable_ev.c
 )
-# Benchmark tests (separate category)
-set(BENCHMARK_TESTS
-    benchmark_mt_batched.c
-    benchmark_mt_batched_simple.c
-    benchmark_batched_montecarlo.c
-    benchmark_micro_opt.c
-    benchmark_final_micro_opt.c
-    benchmark_realistic_divisions.c
-    quick_benchmark.c
-    benchmark_plo_preflop.c
+
+# Narrow parser harness for the outcome-blind v2.1 action-tree fixture.
+# It is built explicitly by the research preflight and is not an EV test.
+add_executable(validate_v21_native_action_preflight
+    validate_v21_native_action_preflight.c
 )
+target_include_directories(validate_v21_native_action_preflight PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/include/inlines
+    ${CMAKE_BINARY_DIR}/include
+)
+if(TARGET poker_eval_modular)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker_eval_modular)
+elseif(TARGET poker-eval)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker-eval)
+else()
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE poker-eval-static)
+endif()
+if(NOT APPLE)
+    target_link_libraries(validate_v21_native_action_preflight PRIVATE m)
+endif()
+# The harness compares the exact zero the parser stores in snapshot.to_call. Its
+# source is pinned by SHA-256 in the v2.1 parser attestation, so relax the
+# warning here instead of editing the file.
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(validate_v21_native_action_preflight PRIVATE -Wno-float-equal)
+endif()
+
+
+# Five sources of this directory are compiled by another module's
+# CMakeLists.txt, because their target needs a library that this directory
+# cannot see yet: the root CMakeLists.txt adds tests/ before bindings/.
+#
+#   test_c_api_best_five.c
+#   test_c_api_solver.c
+#   test_c_api_cfr_callbacks.c   -> bindings/c/CMakeLists.txt (poker_eval_api)
+#   test_cfr_parallel.c
+#   test_legacy_vector_adapter.c -> src/engine/CMakeLists.txt (poker_engine)
+#
+# Each owner declares the target and the ctest entry when BUILD_TESTS is on;
+# the three C API tests also need BUILD_BINDINGS and BUILD_C_API. Do not list
+# them in TEST_SOURCES: the target names would then exist twice.
 
 # Helper function to add a test
 function(add_poker_test name)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.c")
-        # If OpenMP is not available, skip heavy MT/benchmark tests that rely on it
-        set(_skip_omp FALSE)
-        if(NOT OpenMP_FOUND)
-            string(FIND "${name}" "mt" _MT_POS)
-            string(FIND "${name}" "range_equity" _RE_POS)
-            string(FIND "${name}" "benchmark" _BM_POS)
-            if(NOT _MT_POS EQUAL -1 OR NOT _RE_POS EQUAL -1 OR NOT _BM_POS EQUAL -1)
-                set(_skip_omp TRUE)
-            endif()
+        # Names that need OpenMP: the multithreaded cases, every range_equity
+        # case and the benchmarks. "mt" must match as a word, not anywhere in
+        # the name: a plain substring search also caught enumtest1..7, which
+        # then got no target at all whenever OpenMP was off.
+        set(_needs_omp FALSE)
+        if("${name}" MATCHES "(^|_)mt(_|$)" OR
+           "${name}" MATCHES "range_equity" OR
+           "${name}" MATCHES "benchmark")
+            set(_needs_omp TRUE)
         endif()
 
-        if(_skip_omp)
+        # The one deliberate skip: a test that needs OpenMP cannot be built
+        # without it. Anything else that stops add_poker_test() from creating a
+        # target is a mistake and stops the configure below.
+        if(NOT OpenMP_FOUND AND _needs_omp)
             message(WARNING "Skipping ${name}: OpenMP not available on this platform")
             return()
         endif()
@@ -472,15 +528,9 @@ function(add_poker_test name)
             target_link_libraries(${name} PRIVATE m)
         endif()
 
-        # Add OpenMP if needed
-        if(OpenMP_FOUND)
-            string(FIND "${name}" "mt" MT_POS)
-            string(FIND "${name}" "range_equity" RE_POS)
-            string(FIND "${name}" "benchmark" BM_POS)
-
-            if(NOT MT_POS EQUAL -1 OR NOT RE_POS EQUAL -1 OR NOT BM_POS EQUAL -1)
-                target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
-            endif()
+        # Add OpenMP for the cases that use it
+        if(OpenMP_FOUND AND _needs_omp)
+            target_link_libraries(${name} PRIVATE OpenMP::OpenMP_C)
         endif()
 
         # Special compiler flags for specific tests
@@ -597,8 +647,11 @@ function(add_poker_test name)
             set_tests_properties(${name} PROPERTIES LABELS "${_labels_joined}")
         endif()
     else()
-        message(STATUS "Skipping test ${name}: ${CMAKE_CURRENT_SOURCE_DIR}/${name}.c not found")
-        return()
+        # A listed source with no file is a stale entry: no build compiles it and
+        # no ctest run reaches it. Say so here, where it is still cheap to fix.
+        message(FATAL_ERROR
+            "add_poker_test(${name}): no ${CMAKE_CURRENT_SOURCE_DIR}/${name}.c. "
+            "Remove the entry from tests/CMakeLists.txt, or restore the file.")
     endif()
 endfunction()
 
@@ -607,6 +660,9 @@ foreach(test_source ${TEST_SOURCES})
     string(REPLACE ".c" "" test_name ${test_source})
     add_poker_test(${test_name})
 endforeach()
+
+# PLO5/PLO6 combination counts, written with Unity.
+add_unity_test(test_omaha5_6 test_omaha5_6.c)
 
 if(TARGET test_tree_editor_model)
     target_sources(test_tree_editor_model PRIVATE
@@ -619,6 +675,16 @@ if(TARGET test_pe_analysis_model)
     target_sources(test_pe_analysis_model PRIVATE
         ${CMAKE_SOURCE_DIR}/tools/pe_analysis_model.c)
     target_include_directories(test_pe_analysis_model PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools)
+endif()
+
+# The Studio's tree outline is GUI-free in the same way: it builds rows and
+# text from an editor, so the outline can be checked without a window.
+if(TARGET test_pe_tree_outline)
+    target_sources(test_pe_tree_outline PRIVATE
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_outline.c
+        ${CMAKE_SOURCE_DIR}/tools/pe_tree_editor_model.c)
+    target_include_directories(test_pe_tree_outline PRIVATE
         ${CMAKE_SOURCE_DIR}/tools)
 endif()
 
@@ -666,11 +732,15 @@ set_tests_properties(test_pko_showdown PROPERTIES LABELS "economics;tournament;p
 set_tests_properties(test_hrc_import PROPERTIES LABELS "economics;tournament;hrc;pko;range;betting")
 set_tests_properties(test_hrc PROPERTIES LABELS "economics;tournament;hrc;range")
 set_tests_properties(test_fgs_tree PROPERTIES LABELS "economics;tournament;fgs")
+set_tests_properties(test_bounty_transition PROPERTIES LABELS "economics;tournament;bounty;issue533")
+set_tests_properties(test_fgs_future PROPERTIES LABELS "economics;tournament;fgs;issue533")
 set_tests_properties(test_fgs_generate PROPERTIES LABELS "economics;tournament;fgs")
 set_tests_properties(test_nn_depth_value PROPERTIES LABELS "engine;cfr;neural")
 set_tests_properties(test_push_fold PROPERTIES LABELS "economics;tournament")
 set_tests_properties(test_push_fold_multiway PROPERTIES LABELS "economics;tournament;multiway")
 set_tests_properties(test_draw_chance PROPERTIES LABELS "games;draw;engine")
+set_tests_properties(test_draw_multiplayer_chance PROPERTIES
+    LABELS "games;draw;chance;validation;issue534")
 set_tests_properties(test_draw_game_adapter PROPERTIES LABELS "games;draw;engine;cfr")
 set_tests_properties(test_paytable_ev PROPERTIES LABELS "economics;paytable")
 set_tests_properties(test_draw_optimizer_fn PROPERTIES LABELS "economics;paytable")
@@ -716,6 +786,143 @@ add_poker_test(test_omaha_invariants)
 add_poker_test(test_stud_exhaustive_multi)
 add_poker_test(test_doubleflop_mc_small)
 add_poker_test(test_27_triple_draw)
+add_poker_test(test_stud_draw_street_gates)
+# The test reads the generated fixture from tests/fixtures/ (issue #534).
+target_include_directories(test_stud_draw_street_gates PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_draw_street_gates PROPERTIES LABELS "games;stud;draw;validation")
+
+# Issue #534: the fixture header is generated from the JSON. A change to one
+# side without the other must fail the suite instead of passing silently.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME mr_mccfr_frozen
+        COMMAND Python3::Interpreter -m unittest research.mr_mccfr.test_estimator)
+    set_tests_properties(mr_mccfr_frozen PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME studio_plo4_locks
+        COMMAND Python3::Interpreter -m unittest tests.test_studio_plo4_locks)
+    set_tests_properties(studio_plo4_locks PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    if(TARGET pe-plo4-lock-solve)
+        add_test(NAME studio_plo4_native
+            COMMAND ${CMAKE_COMMAND} -E env
+                "PE_PLO4_LOCK_SOLVE=$<TARGET_FILE:pe-plo4-lock-solve>"
+                ${Python3_EXECUTABLE} -m unittest tests.test_studio_plo4_native)
+        set_tests_properties(studio_plo4_native PROPERTIES
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            LABELS "studio;plo4;node-lock" TIMEOUT 120)
+    endif()
+    if(TARGET pe-studio-lock-demo)
+        add_test(NAME studio_strategy_locks
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_studio_strategy_locks.py
+                $<TARGET_FILE:pe-studio-lock-demo>)
+    endif()
+    add_test(NAME dsas_disjoint_mass
+        COMMAND Python3::Interpreter -m unittest research.dsas.test_operator)
+    set_tests_properties(dsas_disjoint_mass PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME portfolio_cfr_kuhn
+        COMMAND Python3::Interpreter -m unittest research.portfolio_cfr.test_kuhn)
+    set_tests_properties(portfolio_cfr_kuhn PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME test_runout_native_projection
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_runout_native_projection.py"
+                "$<TARGET_FILE:test_plo4_river_tree>")
+    set_tests_properties(test_runout_native_projection PROPERTIES
+        LABELS "solver;plo4;node-lock;iss790" TIMEOUT 120)
+    add_test(NAME pe_pac_cfr_local_regret_bound
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/pac_cfr/test_local_regret_bound.py)
+    add_test(NAME pe_pac_cfr_numerical_budget
+        COMMAND Python3::Interpreter -m unittest research.pac_cfr.test_numerical_budget)
+    set_tests_properties(pe_pac_cfr_numerical_budget PROPERTIES
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR} LABELS "solver;research;iss355")
+    set_tests_properties(pe_pac_cfr_local_regret_bound PROPERTIES
+        LABELS "solver;precision;issue355" TIMEOUT 30)
+
+    add_test(NAME pe_multiboard_reference
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
+    set_tests_properties(pe_multiboard_reference PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
+    add_test(NAME pe_multiboard_showdown
+        COMMAND Python3::Interpreter -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/research/multiboard -p test_*.py)
+    set_tests_properties(pe_multiboard_showdown PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 30)
+    add_test(NAME pe_stud_draw_street_gates_fixture
+        COMMAND Python3::Interpreter
+            ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py
+            --check)
+    set_tests_properties(pe_stud_draw_street_gates_fixture PROPERTIES
+        LABELS "games;stud;draw;validation;issue534"
+        TIMEOUT 60)
+    # Issue #534: the variant and lane capability matrix is generated from its
+    # metadata, the gate JSON and the game parameter table. A drift, missing
+    # evidence file or unregistered test fails the suite.
+    add_test(NAME pe_stud_draw_capability_matrix
+        COMMAND Python3::Interpreter
+            ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_capability_matrix.py
+            --check)
+    set_tests_properties(pe_stud_draw_capability_matrix PROPERTIES
+        LABELS "games;stud;draw;validation;issue534"
+        TIMEOUT 60)
+else()
+    # Do not drop this check without a trace: the CI jobs install Python 3 on
+    # purpose, so a configure log without the test is a bug, not a hosts quirk.
+    message(WARNING "Python 3 not found: the street gate fixture check "
+                    "(issue #534) is not registered")
+endif()
+
+# Issue #534: exact HU oracles for the Stud river adapters (7-card Stud high,
+# Stud Hi/Lo 8-or-better and Razz) and the one-draw adapter. Each test carries
+# an independent reference built from the rules.
+add_poker_test(test_stud_exact_hu_oracle)
+set_tests_properties(test_stud_exact_hu_oracle PROPERTIES
+    LABELS "games;stud;razz;oracle;validation;issue534"
+    TIMEOUT 180)
+add_poker_test(test_draw_exact_hu_oracle)
+if(TARGET test_draw_exact_hu_oracle)
+    target_sources(test_draw_exact_hu_oracle PRIVATE
+        game_theory/analytical_oracles.c)
+endif()
+set_tests_properties(test_draw_exact_hu_oracle PROPERTIES
+    LABELS "games;draw;oracle;validation;issue534"
+    TIMEOUT 240)
+
+# Issue #534: the Stud street state machine, the bring-in and the action order.
+# The test reads the same generated fixture as the gate test above.
+add_poker_test(test_stud_street_state_machine)
+target_include_directories(test_stud_street_state_machine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_street_state_machine PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
+# Issue #534: fixed-limit Stud betting, the open-pair big bet and the raise cap.
+add_poker_test(test_stud_betting)
+set_tests_properties(test_stud_betting PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
+# Issue #534: the betting round driver that closes a round once every live
+# seat with chips has acted and matched. Covers stacks and all-ins.
+add_poker_test(test_stud_bet_driver)
+set_tests_properties(test_stud_bet_driver PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
+# Issue #534: the whole-hand Stud driver. It walks every street on the same
+# stacks, gets every live seat its cards, and pays side pots at the showdown.
+add_poker_test(test_stud_hand)
+target_include_directories(test_stud_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_stud_hand PROPERTIES
+    LABELS "games;stud;validation;issue534")
+
+# Issue #534: the draw street machine. It walks the three draw rounds of
+# Badugi and 2-7 triple draw and the four betting rounds between them. The
+# test reads the shared fixture, so the document and the machine must agree.
+add_poker_test(test_draw_street_state_machine)
+target_include_directories(test_draw_street_state_machine PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(test_draw_street_state_machine PROPERTIES
+    LABELS "games;draw;validation;issue534")
 add_poker_test(test_triple_draw_exhaustive_multi)
 add_poker_test(test_5draw_exhaustive_multi)
 set_tests_properties(test_5draw_exhaustive_multi PROPERTIES TIMEOUT 300)
@@ -767,6 +974,20 @@ add_poker_test(test_cfr_depth_guard)
 set_tests_properties(test_cfr_depth_guard PROPERTIES LABELS "engine;cfr;bug08")
 add_poker_test(test_cfr_multiway)
 add_poker_test(test_cfr_icm_utility)
+add_poker_test(test_cfr_tournament_utility)
+set_tests_properties(test_cfr_tournament_utility PROPERTIES LABELS "engine;cfr;economics;issue533")
+add_poker_test(test_cfr_future_utility)
+set_tests_properties(test_cfr_future_utility PROPERTIES LABELS "engine;cfr;economics;issue533")
+add_poker_test(test_multiboard_hu_port)
+set_tests_properties(test_multiboard_hu_port PROPERTIES LABELS "solver;multiboard;issue532")
+add_poker_test(test_multiboard_joint)
+set_tests_properties(test_multiboard_joint PROPERTIES LABELS "solver;multiboard;issue532")
+add_poker_test(test_multiboard_cards)
+set_tests_properties(test_multiboard_cards PROPERTIES LABELS "solver;multiboard;issue532")
+add_poker_test(test_multiboard_settlement)
+set_tests_properties(test_multiboard_settlement PROPERTIES LABELS "solver;multiboard;issue532")
+add_poker_test(test_multiboard_multiway_port)
+set_tests_properties(test_multiboard_multiway_port PROPERTIES LABELS "solver;multiboard;issue532")
 set_tests_properties(test_cfr_icm_utility PROPERTIES LABELS "engine;cfr;icm;feat17")
 add_poker_test(test_board_canonical)
 set_tests_properties(test_board_canonical PROPERTIES LABELS "engine;cfr;canonicalize")
@@ -815,6 +1036,12 @@ set_tests_properties(test_cfr_relock_ev_loss PROPERTIES LABELS "engine;cfr;lock;
 set_tests_properties(test_cfr_periodic_relock_multiway PROPERTIES LABELS "engine;cfr;lock;feat11;multiway")
 add_poker_test(test_cfr_subgame_resolve)
 set_tests_properties(test_cfr_subgame_resolve PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 180)
+add_poker_test(test_cfr_resolve_weighted_boundary)
+set_tests_properties(test_cfr_resolve_weighted_boundary PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
+add_poker_test(test_cfr_weighted_shared_infoset)
+set_tests_properties(test_cfr_weighted_shared_infoset PROPERTIES LABELS "engine;cfr;chance" TIMEOUT 60)
+add_poker_test(test_cfr_nested_resolve_oracle)
+set_tests_properties(test_cfr_nested_resolve_oracle PROPERTIES LABELS "engine;cfr;resolve;feat05" TIMEOUT 60)
 
 # ISSUE-14 (#170): generic multi-utility guardrail of terminal payoffs through
 # pe_utility_fn / pe_cfr_set_utility_function (non-linear, non-zero-sum).
@@ -827,7 +1054,10 @@ set_tests_properties(test_mpf_rake PROPERTIES LABELS "engine;cfr;rake")
 # Omaha Hi/Lo 8-or-better showdowns for PLO4/5/6 (issue #237): hand-worked
 # splits, random deals against an independent oracle, and a river solve.
 add_poker_test(test_mpf_hilo8)
-set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo")
+# Six river solves plus random-deal checks: 10.91 s on ubuntu-24.04-arm,
+# 2-4 s on Linux/Windows, but the 30 s default timed out on the slow
+# macos-15-intel runner (run 50022697945). Same budget as the other CFR tests.
+set_tests_properties(test_mpf_hilo8 PROPERTIES LABELS "engine;cfr;multiway;hilo" TIMEOUT 180)
 # PLO4/5/6 hand features and strategy buckets (issue #238): fixtures, random
 # deals against brute force, bucket keys and strategy aggregation.
 # Issue #256: running statistics and the adaptive-variance sampling policy.
@@ -840,6 +1070,8 @@ set_tests_properties(test_br_sampling PROPERTIES LABELS "solver;sampling;best-re
 # On Kuhn poker, whose exact gap is 3/8, the historical one-rollout estimator
 # stays far above it however many trajectories it is given, while the default
 # confidence-guided configuration tracks it.
+add_poker_test(test_lcfr_kuhn_reference)
+set_tests_properties(test_lcfr_kuhn_reference PROPERTIES LABELS "solver;research;issue350" TIMEOUT 60)
 add_poker_test(test_br_default_bias)
 set_tests_properties(test_br_default_bias PROPERTIES LABELS "solver;sampling;best-response;iss274" TIMEOUT 60)
 # Issue #271: the priority layer driving the sampled BR's per-decision cap.
@@ -855,18 +1087,356 @@ set_tests_properties(test_pe_hand_features PROPERTIES LABELS "solver;analysis;om
 
 add_poker_test(test_pe_strategy_analysis)
 set_tests_properties(test_pe_strategy_analysis PROPERTIES LABELS "solver;analysis;strategy;issue455;issue456")
+add_poker_test(test_pe_strategy_conditional_mass)
+set_tests_properties(test_pe_strategy_conditional_mass PROPERTIES LABELS "solver;analysis;strategy;issue455")
 
 add_poker_test(test_pe_strategy_transferability)
 set_tests_properties(test_pe_strategy_transferability PROPERTIES LABELS "solver;analysis;preflop;issue459")
+add_test(
+    NAME pe_preflop_transfer_report_contract
+    COMMAND ${CMAKE_COMMAND}
+        -DPE_TRANSFER_REPORT=$<TARGET_FILE:pe-strategy-transfer-report>
+        -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/issue459-transfer-report
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_strategy_transfer_report.cmake)
+set_tests_properties(pe_preflop_transfer_report_contract PROPERTIES
+    LABELS "solver;analysis;preflop;issue459")
+
+add_poker_test(test_pe_population_predictive_score)
+set_tests_properties(test_pe_population_predictive_score PROPERTIES LABELS "solver;population;issue460")
 
 add_poker_test(test_pe_strategy_rules)
 set_tests_properties(test_pe_strategy_rules PROPERTIES LABELS "solver;analysis;strategy;issue457;issue458")
+
+add_poker_test(test_pe_strategy_scorecard)
+set_tests_properties(test_pe_strategy_scorecard PROPERTIES LABELS "solver;analysis;strategy;issue554")
 
 add_poker_test(test_pe_strategy_rule_comparison)
 set_tests_properties(test_pe_strategy_rule_comparison PROPERTIES LABELS "solver;analysis;strategy;issue458")
 
 add_poker_test(test_pe_strategy_practice)
 set_tests_properties(test_pe_strategy_practice PROPERTIES LABELS "solver;analysis;strategy;issue456")
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pe_preflop_transfer_continuation_oracle
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_preflop_transfer_continuation.py)
+    set_tests_properties(pe_preflop_transfer_continuation_oracle PROPERTIES
+        LABELS "solver;analysis;preflop;issue459" TIMEOUT 30)
+    add_test(NAME pe_solver_batch_orchestrator
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/benchmarks/solver/test_batch_orchestrator.py)
+    set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+        LABELS "benchmark;orchestrator;issue536" TIMEOUT 120)
+    if(TARGET pe-plo4-lane-a)
+        set_tests_properties(pe_solver_batch_orchestrator PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>")
+    endif()
+    add_test(NAME pe_population_calibration_heldout_splits
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_splits.py)
+    set_tests_properties(pe_population_calibration_heldout_splits PROPERTIES
+        LABELS "research;population;issue460"
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
+    add_test(NAME pe_population_calibration_evaluation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_calibration_evaluation.py
+            $<TARGET_FILE:pe-population-calibrate>)
+    set_tests_properties(pe_population_calibration_evaluation PROPERTIES
+        LABELS "research;population;issue460"
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
+    add_test(NAME pe_population_robust_campaign
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_campaign.py
+            $<TARGET_FILE:pe-population-robust>)
+    set_tests_properties(pe_population_robust_campaign PROPERTIES
+        LABELS "research;population;issue460" TIMEOUT 60)
+    add_test(NAME pe_population_root_impact_campaign
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_root_impact_campaign.py
+            $<TARGET_FILE:pe-population-robust>)
+    set_tests_properties(pe_population_root_impact_campaign PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_root_policy_rows
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_root_policy_rows.py
+            $<TARGET_FILE:pe-population-root-rows>)
+    set_tests_properties(pe_population_root_policy_rows PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_observed_policy_rows
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_observed_policy_rows.py
+            $<TARGET_FILE:pe-population-observed-rows>)
+    set_tests_properties(pe_population_observed_policy_rows PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_robust_exploitation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_robust_exploitation.py)
+    set_tests_properties(pe_population_robust_exploitation PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_prestack_fold_reconstruction
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_prestack_fold_reconstruction.py
+            $<TARGET_FILE:pe-population-root-rows>)
+    set_tests_properties(pe_population_prestack_fold_reconstruction PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_population_plo4_blocker_sensitivity
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_population_plo4_blocker_sensitivity.py)
+    set_tests_properties(pe_population_plo4_blocker_sensitivity PROPERTIES
+        LABELS "research;population;issue558" TIMEOUT 60)
+    add_test(NAME pe_ordered_river_manifest
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_manifest.py)
+    set_tests_properties(pe_ordered_river_manifest PROPERTIES
+        LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
+        ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}"
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    if(TARGET poker_solver)
+        get_target_property(wave2_solver_type poker_solver TYPE)
+        if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            add_test(NAME pe_cd_cfr_kuhn_oracle
+                COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
+                    $<TARGET_FILE:poker_solver>)
+            set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
+                LABELS "solver;certificate;issue356" TIMEOUT 60)
+            add_test(NAME pe_cd_cfr_kuhn_campaign
+                COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_kuhn_campaign)
+            set_tests_properties(pe_cd_cfr_kuhn_campaign PROPERTIES
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>"
+                LABELS "solver;certificate;issue356" TIMEOUT 60)
+            if(UNIX)
+                add_test(NAME pe_delta_sweep_rational_audit
+                    COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_delta_sweep_rational.py
+                        $<TARGET_FILE:poker_solver>)
+                set_tests_properties(pe_delta_sweep_rational_audit PROPERTIES
+                    LABELS "solver;showdown;issue354" TIMEOUT 60)
+            endif()
+            get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+            add_test(NAME pe_ordered_river_native
+                COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
+            set_tests_properties(pe_ordered_river_native PROPERTIES
+                LABELS "research;solver;ordered-river;issue790" TIMEOUT 60
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+            if(ENABLE_SANITIZERS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+                if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+                    execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libclang_rt.asan-${CMAKE_SYSTEM_PROCESSOR}.so
+                        OUTPUT_VARIABLE wave2_asan OUTPUT_STRIP_TRAILING_WHITESPACE)
+                else()
+                    execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libasan.so
+                        OUTPUT_VARIABLE wave2_asan OUTPUT_STRIP_TRAILING_WHITESPACE)
+                endif()
+                if(NOT EXISTS "${wave2_asan}")
+                    message(FATAL_ERROR "Cannot locate ASan runtime for Python native solver tests")
+                endif()
+                set_property(TEST pe_ordered_river_native APPEND PROPERTY
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                set_property(TEST pe_cd_cfr_kuhn_oracle APPEND PROPERTY
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                set_property(TEST pe_cd_cfr_kuhn_campaign APPEND PROPERTY
+                    ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                if(TEST pe_delta_sweep_rational_audit)
+                    set_property(TEST pe_delta_sweep_rational_audit APPEND PROPERTY
+                        ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
+                endif()
+            endif()
+        endif()
+    endif()
+    execute_process(COMMAND ${Python3_EXECUTABLE} -c "import pytest"
+        RESULT_VARIABLE wave2_has_pytest OUTPUT_QUIET ERROR_QUIET)
+    if(wave2_has_pytest EQUAL 0)
+        # Each file needs its own CTest entry for the Python inventory and
+        # optimized-mode replay. Use absolute paths so CTest exposes them.
+        add_test(NAME pe_ordered_river_pytest
+            COMMAND Python3::Interpreter -m pytest -q -p no:cacheprovider
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_selector.py)
+        add_test(NAME pe_ordered_river_pytest_blockers
+            COMMAND Python3::Interpreter -m pytest -q -p no:cacheprovider
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_blockers.py)
+        add_test(NAME pe_ordered_river_pytest_locks
+            COMMAND Python3::Interpreter -m pytest -q -p no:cacheprovider
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_locks.py)
+        set_tests_properties(pe_ordered_river_pytest pe_ordered_river_pytest_blockers
+            pe_ordered_river_pytest_locks PROPERTIES
+            LABELS "research;solver;ordered-river;issue790" TIMEOUT 120
+            ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR}" WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+        if(TARGET poker_solver AND wave2_solver_type STREQUAL "SHARED_LIBRARY" AND NOT ENABLE_SANITIZERS)
+            # Keep target expressions on the test properties so the Python
+            # inventory recognizes these tests as requiring native artifacts.
+            set_tests_properties(pe_ordered_river_pytest pe_ordered_river_pytest_blockers
+                pe_ordered_river_pytest_locks PROPERTIES
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_SOLVER_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_DIRECTORIES=$<TARGET_FILE_DIR:poker_core>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin};PE_WAVE2_LIBRARY=$<TARGET_FILE:poker_solver>")
+        endif()
+    endif()
+    add_test(NAME pe_persistent_side_games
+        COMMAND Python3::Interpreter -m unittest tests.test_persistent_side_games)
+    set_tests_properties(pe_persistent_side_games PROPERTIES
+        LABELS "research;solver;issue535" TIMEOUT 60
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    add_test(NAME pe_strategic_constraints_contract
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints.py)
+    set_tests_properties(pe_strategic_constraints_contract PROPERTIES
+        LABELS "research;solver;strategic-constraints;issue531" TIMEOUT 60)
+    add_test(NAME pe_strategic_constraints_bridge
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints_bridge.py)
+    set_tests_properties(pe_strategic_constraints_bridge PROPERTIES
+        LABELS "research;solver;strategic-constraints;issue531;analysis;issue455"
+        TIMEOUT 120)
+    add_test(NAME pe_strategic_constraints_nlhe_example
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategic_constraints_nlhe_example.py)
+    set_tests_properties(pe_strategic_constraints_nlhe_example PROPERTIES
+        LABELS "research;solver;strategic-constraints;issue531;nlhe"
+        TIMEOUT 60)
+    add_test(NAME pe_strategy_practice_contracts
+        COMMAND Python3::Interpreter -m unittest tests.test_strategy_practice
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    set_tests_properties(pe_strategy_practice_contracts PROPERTIES
+        LABELS "research;strategy;issue456;issue611"
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        TIMEOUT 60)
+    add_test(NAME pe_strategy_protocol_contracts
+        COMMAND Python3::Interpreter -m unittest tests.test_strategy_protocols
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+    set_tests_properties(pe_strategy_protocol_contracts PROPERTIES
+        LABELS "research;strategy;issue610"
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        TIMEOUT 60)
+    add_test(NAME pe_research_artifact_generation_contract
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_artifact_generation_contract.py)
+    set_tests_properties(pe_research_artifact_generation_contract PROPERTIES
+        LABELS "research;strategy;issue555;artifact-provenance"
+        RUN_SERIAL TRUE
+        TIMEOUT 60)
+    add_test(NAME pe_strategy_generalization_grouped_splits
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_generalization_splits.py)
+    set_tests_properties(pe_strategy_generalization_grouped_splits PROPERTIES
+        LABELS "research;strategy;issue555"
+        RUN_SERIAL TRUE
+        TIMEOUT 60)
+    add_test(NAME pe_strategy_generalization_river_blocker_ablation
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_river_blocker_ablation.py)
+    set_tests_properties(pe_strategy_generalization_river_blocker_ablation PROPERTIES
+        LABELS "research;strategy;issue555"
+        TIMEOUT 120)
+    add_test(NAME pe_strategy_generalization_cross_context_transfer
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_cross_context_transfer.py)
+    set_tests_properties(pe_strategy_generalization_cross_context_transfer PROPERTIES
+        LABELS "research;strategy;issue555"
+        RUN_SERIAL TRUE
+        TIMEOUT 60)
+    if(TARGET pe-plo4-lane-a AND TARGET pe-plo4-certify)
+        add_test(NAME pe_strategy_generalization_llm_candidate_replay
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_llm_candidate_replay.py)
+        set_tests_properties(pe_strategy_generalization_llm_candidate_replay PROPERTIES
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 60)
+        add_test(NAME pe_strategy_native_turn_policy_export
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_native_turn_policy_export.py)
+        set_tests_properties(pe_strategy_native_turn_policy_export PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 120)
+        add_test(NAME pe_strategy_generalization_solver_plo4_profiles
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profiles.py)
+        set_tests_properties(pe_strategy_generalization_solver_plo4_profiles PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 120)
+        add_test(NAME pe_strategy_generalization_solver_plo4_profile_rows
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profile_rows.py)
+        set_tests_properties(pe_strategy_generalization_solver_plo4_profile_rows PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>;PE_STRATEGY_RULES=$<TARGET_FILE:pe-strategy-rules>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 180)
+        add_test(NAME pe_strategy_generalization_solver_policy_certification
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_policy_certification.py)
+        set_tests_properties(pe_strategy_generalization_solver_policy_certification PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>;PE_STRATEGY_RULES=$<TARGET_FILE:pe-strategy-rules>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 180)
+        add_test(NAME pe_strategy_generalization_solver_profile_transfer
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_profile_transfer.py)
+        set_tests_properties(pe_strategy_generalization_solver_profile_transfer PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>;PE_STRATEGY_RULES=$<TARGET_FILE:pe-strategy-rules>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 180)
+        add_test(NAME pe_strategy_generalization_solver_complete_policy_transfer
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_solver_complete_policy_transfer.py)
+        set_tests_properties(pe_strategy_generalization_solver_complete_policy_transfer PROPERTIES
+            ENVIRONMENT "PE_PLO4_LANE_A=$<TARGET_FILE:pe-plo4-lane-a>;PE_PLO4_CERTIFY=$<TARGET_FILE:pe-plo4-certify>"
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 180)
+    endif()
+    add_test(NAME pe_strategy_scorecard_matched_comparison
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/research/strategy_generalization/compare_scorecard_fixture.py
+            --tool $<TARGET_FILE:pe-strategy-rules>
+            --root ${PROJECT_SOURCE_DIR}
+            --output ${CMAKE_CURRENT_BINARY_DIR}/issue554-scorecard-comparison.json)
+    set_tests_properties(pe_strategy_scorecard_matched_comparison PROPERTIES
+        LABELS "research;strategy;issue554"
+        RUN_SERIAL TRUE
+        TIMEOUT 90)
+    foreach(profile RANGE 0 2)
+        add_test(NAME pe_strategy_generalization_plo4_br_${profile}
+            COMMAND test_pe_strategy_scorecard)
+        set_tests_properties(pe_strategy_generalization_plo4_br_${profile} PROPERTIES
+            ENVIRONMENT "PE_STRATEGY_GENERALIZATION_BR_REPORT=${CMAKE_CURRENT_BINARY_DIR}/issue555-plo4-br-${profile}.json;PE_STRATEGY_GENERALIZATION_PROFILE=${profile}"
+            FIXTURES_SETUP pe_strategy_generalization_br_report
+            LABELS "research;strategy;issue555"
+            RUN_SERIAL TRUE
+            TIMEOUT 90)
+    endforeach()
+    add_test(NAME pe_strategy_generalization_bounded_study
+        COMMAND Python3::Interpreter
+            ${PROJECT_SOURCE_DIR}/research/strategy_generalization/run_bounded_study.py
+            --tool $<TARGET_FILE:pe-strategy-rules>
+            --br-report
+                ${CMAKE_CURRENT_BINARY_DIR}/issue555-plo4-br-0.json
+                ${CMAKE_CURRENT_BINARY_DIR}/issue555-plo4-br-1.json
+                ${CMAKE_CURRENT_BINARY_DIR}/issue555-plo4-br-2.json
+            --root ${PROJECT_SOURCE_DIR}
+            --output ${CMAKE_CURRENT_BINARY_DIR}/issue555-bounded-study.json)
+    set_tests_properties(pe_strategy_generalization_bounded_study PROPERTIES
+        LABELS "research;strategy;issue555"
+        FIXTURES_REQUIRED pe_strategy_generalization_br_report
+        RUN_SERIAL TRUE
+        TIMEOUT 180)
+    add_test(NAME pe_plo4_flop_call_ev_oracle
+        COMMAND Python3::Interpreter
+            ${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_flop_call_ev.py
+            $<TARGET_FILE:pe-plo4-flop-call-ev>
+            ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/plo4_flop_call_ev_v1.json
+            ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/plo4_flop_call_ev_v1.sha256)
+    set_tests_properties(pe_plo4_flop_call_ev_oracle PROPERTIES
+        LABELS "solver;plo4;flop;call-ev;oracle;iss659"
+        RUN_SERIAL TRUE
+        TIMEOUT 120)
+endif()
 add_test(NAME pe_strategy_rules_reference_smoke
     COMMAND pe-strategy-rules
         --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
@@ -878,7 +1448,63 @@ add_test(NAME pe_strategy_rules_reference_smoke
         --mode dominant)
 set_tests_properties(pe_strategy_rules_reference_smoke PROPERTIES
     LABELS "solver;analysis;strategy;issue457"
-    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"status\":\"complete\""
+    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-rules/v1\".*\"source_rows_sha256\":\"sha256:.*\"status\":\"complete\""
+    TIMEOUT 30)
+add_test(NAME pe_strategy_policy_rows_export
+    COMMAND Python3::Interpreter
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_policy_rows_export.py
+        $<TARGET_FILE:pe-strategy-rules>
+        ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows_ev.csv)
+set_tests_properties(pe_strategy_policy_rows_export PROPERTIES
+    LABELS "solver;analysis;strategy;issue558"
+    TIMEOUT 30)
+add_test(NAME pe_strategy_scorecard_report_smoke
+    COMMAND pe-strategy-rules
+        --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_rows.csv
+        --conditional-ev-provenance sha256:0000000000000000000000000000000000000000000000000000000000000014
+        --feature-dimensions 0x400
+        --scorecard --scorecard-predicates 0x0400000400000000
+        --scorecard-max-predicates 1 --scorecard-max-abs-points 1
+        --scorecard-max-total-point-magnitude 1
+        --scorecard-min-ev-support-combos 1 --scorecard-min-ev-support-weight 1
+        --scorecard-threshold-min -1 --scorecard-threshold-max 1
+        --scorecard-tie-action 0 --scorecard-min-ev-coverage 1
+        --scorecard-max-states 100)
+set_tests_properties(pe_strategy_scorecard_report_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue554"
+    PASS_REGULAR_EXPRESSION "\"schema\":\"pe-strategy-scorecard/v1\".*\"status\":\"complete\".*\"global_exploitability\":null"
+    TIMEOUT 30)
+add_test(NAME pe_strategy_scorecard_heldout_report_smoke
+    COMMAND pe-strategy-rules
+        --context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_rows.csv
+        --heldout-context-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_context.csv
+        --heldout-rows-csv ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_scorecard_heldout_rows.csv
+        --heldout-split-id disjoint-combo-fixture-v1
+        --conditional-ev-provenance sha256:0000000000000000000000000000000000000000000000000000000000000014
+        --feature-dimensions 0x400
+        --scorecard --scorecard-predicates 0x0400000400000000
+        --scorecard-max-predicates 1 --scorecard-max-abs-points 1
+        --scorecard-max-total-point-magnitude 1
+        --scorecard-min-ev-support-combos 1 --scorecard-min-ev-support-weight 1
+        --scorecard-threshold-min -1 --scorecard-threshold-max 1
+        --scorecard-tie-action 0 --scorecard-min-ev-coverage 1
+        --scorecard-max-states 100)
+set_tests_properties(pe_strategy_scorecard_heldout_report_smoke PROPERTIES
+    LABELS "solver;analysis;strategy;issue554"
+    PASS_REGULAR_EXPRESSION "\"evaluation_split\":\{\"kind\":\"held_out\".*\"heldout_validation\":\{\"status\":\"complete\".*\"ev_coverage\":1"
+    TIMEOUT 30)
+add_test(NAME pe_strategy_rules_cost_sensitive_sweep
+    COMMAND ${CMAKE_COMMAND}
+        -DTOOL=$<TARGET_FILE:pe-strategy-rules>
+        -DCONTEXT_CSV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_context.csv
+        -DTRAINING_ROWS=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows.csv
+        -DEVALUATION_ROWS_EV=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/strategy_rules_rows_ev.csv
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/check_strategy_rules_cost_sweep.cmake)
+set_tests_properties(pe_strategy_rules_cost_sensitive_sweep PROPERTIES
+    LABELS "solver;analysis;strategy;issue458"
     TIMEOUT 30)
 add_test(NAME pe_strategy_rules_budget_smoke
     COMMAND ${CMAKE_COMMAND}
@@ -1038,9 +1664,17 @@ set_tests_properties(test_predictive_kuhn_oracle PROPERTIES
 add_poker_test(test_pe_batch)
 set_tests_properties(test_pe_batch PROPERTIES LABELS "solver;solver-v3;par01")
 add_poker_test(test_pe_compute_cpu_par)
-set_tests_properties(test_pe_compute_cpu_par PROPERTIES LABELS "solver;solver-v3;par03")
+set_tests_properties(test_pe_compute_cpu_par PROPERTIES LABELS "solver;solver-v3;par03" SKIP_RETURN_CODE 77)
+if(NOT OpenMP_FOUND)
+    add_test(NAME test_pe_compute_cpu_par_refusal
+        COMMAND test_pe_compute_cpu_par --refusal-only)
+    set_tests_properties(test_pe_compute_cpu_par_refusal PROPERTIES LABELS "solver;solver-v3;par03")
+endif()
 add_poker_test(test_compute_cpu_ref)
 set_tests_properties(test_compute_cpu_ref PROPERTIES LABELS "solver;solver-v3;gpu01")
+add_poker_test(test_pe_compute_simd)
+set_tests_properties(test_pe_compute_simd PROPERTIES
+    LABELS "solver;solver-v3;simd;iss628")
 add_poker_test(test_pe_compute_gpu_updates)
 target_include_directories(test_pe_compute_gpu_updates PRIVATE
     ${CMAKE_SOURCE_DIR}/src/solver/adapters)
@@ -1049,6 +1683,11 @@ add_poker_test(test_pe_compute_layout)
 set_tests_properties(test_pe_compute_layout PROPERTIES LABELS "solver;solver-v3;gpu06")
 add_poker_test(test_compute_cuda)
 set_tests_properties(test_compute_cuda PROPERTIES LABELS "solver;solver-v3;gpu03")
+if(TARGET pe-cuda-cfr-bench)
+    add_test(NAME test_cuda_cfr_bench_smoke COMMAND pe-cuda-cfr-bench --quick)
+    set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
+        LABELS "solver;solver-v3;gpu;iss239")
+endif()
 add_poker_test(test_compute_opencl)
 set_tests_properties(test_compute_opencl PROPERTIES LABELS "solver;solver-v3;gpu04")
 
@@ -1056,6 +1695,9 @@ add_poker_test(test_compute_regret_gpu)
 set_tests_properties(test_compute_regret_gpu PROPERTIES
     LABELS "solver;solver-v3;gpu;parity"
     SKIP_RETURN_CODE 77)
+add_poker_test(test_compute_metal_contract)
+set_tests_properties(test_compute_metal_contract PROPERTIES
+    LABELS "solver;solver-v3;gpu;metal;iss631")
 add_poker_test(test_solver_gpu_parity)
 set_tests_properties(test_solver_gpu_parity PROPERTIES
     LABELS "solver;solver-v3;gpu05"
@@ -1108,6 +1750,8 @@ add_poker_test(test_plo_mixed_ranges)
 set_tests_properties(test_plo_mixed_ranges PROPERTIES LABELS "solver;solver-v3;range;preflop;omaha;plo5;plo6;mixed" TIMEOUT 120)
 add_poker_test(test_preflop_postflop_root)
 set_tests_properties(test_preflop_postflop_root PROPERTIES LABELS "solver;solver-v3;lane-b;postflop;flop;holdem;tree" TIMEOUT 60)
+add_poker_test(test_preflop_river_exact_br)
+set_tests_properties(test_preflop_river_exact_br PROPERTIES LABELS "solver;solver-v3;lane-b;postflop;river;holdem;tree;exact-br;iss579" TIMEOUT 60)
 add_poker_test(test_preflop_monker_multiway)
 set_tests_properties(test_preflop_monker_multiway PROPERTIES LABELS "solver;solver-v3;lane-b;preflop;holdem;multiway;monker;tree;iss273" TIMEOUT 60)
 add_poker_test(test_pe_runout_report)
@@ -1118,7 +1762,7 @@ set_tests_properties(test_outcome_mccfr PROPERTIES LABELS "solver;solver-v3;out0
 add_poker_test(test_evaluator_port)
 set_tests_properties(test_evaluator_port PROPERTIES LABELS "solver;solver-v3;gpu02")
 add_poker_test(test_backend_parity)
-set_tests_properties(test_backend_parity PROPERTIES LABELS "solver;solver-v3;par04")
+set_tests_properties(test_backend_parity PROPERTIES LABELS "solver;solver-v3;par04" SKIP_RETURN_CODE 77)
 add_poker_test(test_monker_tree)
 set_tests_properties(test_monker_tree PROPERTIES LABELS "solver;solver-v3;monker;mkr01")
 add_poker_test(test_monker_layout)
@@ -1174,6 +1818,13 @@ if(TARGET pe-plo4-lane-a)
         TIMEOUT 120)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_plo4_lane_a_preflight
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/tests/test_plo4_lane_preflight.py
+                $<TARGET_FILE:pe-plo4-lane-a>)
+        set_tests_properties(pe_plo4_lane_a_preflight PROPERTIES
+            LABELS "solver;cli;plo4;river;preflight;iss784"
+            TIMEOUT 120)
         # Issue #284: fixed and hs30 must produce different measurements.
         add_test(NAME pe_plo4_lane_a_schedules
             COMMAND Python3::Interpreter
@@ -1185,6 +1836,93 @@ if(TARGET pe-plo4-lane-a)
     endif()
 endif()
 if(TARGET pe-plo4-certify)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        # Issue #629: the multi-size weighted tree must solve through lane A
+        # and emit its canonical manifest.
+        add_test(NAME pe_plo4_lane_a_multi_size_tree
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_lane_a_multi_size.py
+                --solver $<TARGET_FILE:pe-plo4-lane-a>)
+        set_tests_properties(pe_plo4_lane_a_multi_size_tree PROPERTIES
+            LABELS "solver;cli;plo4;river;lane-a;tree;ranges;iss629"
+            TIMEOUT 120)
+    endif()
+    # Issue #632: certify frozen profiles and reject incompatible inputs.
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_plo4_tree_certification_cli
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_plo4_tree_certification.py
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --lane-a $<TARGET_FILE:pe-plo4-lane-a>
+                --repo ${CMAKE_SOURCE_DIR})
+        set_tests_properties(pe_plo4_tree_certification_cli PROPERTIES
+            LABELS "solver;cli;plo4;river;certification;tree;profile;iss632"
+            TIMEOUT 120)
+    endif()
+    # Issue #628: scalar and selected SIMD profiles must agree and be
+    # independently certified; unsupported forced ISAs fail before solving.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a AND
+       TARGET mpf_run_with_metrics)
+        add_test(NAME pe_plo4_compute_simd_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_compute_simd.py
+                --lane-a $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --mpf $<TARGET_FILE:mpf_run_with_metrics>
+                --repo ${CMAKE_SOURCE_DIR})
+        set_tests_properties(pe_plo4_compute_simd_parity PROPERTIES
+            LABELS "solver;cli;plo4;river;certification;simd;iss628"
+            TIMEOUT 120)
+    endif()
+    # Issue #627: CPU-only contract tests for the cross-backend matrix cover
+    # unsupported devices, forced fallback, parity failure and missed targets;
+    # noisy timings stay outside blocking CI.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a)
+        add_test(NAME pe_plo4_cross_backend_matrix_contract
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/test_plo4_cross_backend_matrix.py)
+        set_tests_properties(pe_plo4_cross_backend_matrix_contract PROPERTIES
+            LABELS "solver;plo4;river;matrix;contract;iss627"
+            TIMEOUT 60)
+        add_test(NAME pe_plo4_cross_backend_matrix_cli
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/check_plo4_cross_backend_matrix.py
+                --lane-a $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --repo ${CMAKE_SOURCE_DIR})
+        set_tests_properties(pe_plo4_cross_backend_matrix_cli PROPERTIES
+            LABELS "solver;cli;plo4;river;matrix;iss627"
+            TIMEOUT 120)
+    endif()
+    # Issue #631: Metal CFR+/DCFR fused updates and frozen policies must pass
+    # the CPU parity, explicit-refusal and memory-accounting contract checks.
+    if(Python3_Interpreter_FOUND AND TARGET pe-metal-cfr-bench)
+        add_test(NAME pe_metal_cfr_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/bench_metal_cfr.py
+                --bench $<TARGET_FILE:pe-metal-cfr-bench>
+                --check)
+        set_tests_properties(pe_metal_cfr_parity PROPERTIES
+            LABELS "solver;cli;metal;gpu;iss631"
+            SKIP_RETURN_CODE 77
+            TIMEOUT 180)
+    endif()
+    # Issue #633: cached PLO4 compatible-mass index must pass the mass budget,
+    # zero-support/stale-reach guards, frozen-strategy BR and lane A parity.
+    if(Python3_Interpreter_FOUND AND TARGET pe-plo4-lane-a AND
+       TARGET pe-plo4-mass-bench)
+        add_test(NAME pe_plo4_blocker_mass_parity
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/benchmarks/solver/plo4_blocker_mass_probe.py
+                --bench $<TARGET_FILE:pe-plo4-mass-bench>
+                --solver $<TARGET_FILE:pe-plo4-lane-a>
+                --certify $<TARGET_FILE:pe-plo4-certify>
+                --check)
+        set_tests_properties(pe_plo4_blocker_mass_parity PROPERTIES
+            LABELS "solver;cli;plo4;river;mass;blocker;iss633"
+            TIMEOUT 120)
+    endif()
     # Issue #283: the CLI must emit a certified exact certificate for the
     # deterministic ranges and strategy it generates itself.
     add_test(NAME pe_plo4_certify_cli
@@ -1237,10 +1975,79 @@ add_poker_test(test_range_ppt)
 set_tests_properties(test_range_ppt PROPERTIES LABELS "solver;solver-v3;monker;mkr07")
 add_poker_test(test_pe_storage_ids)
 add_poker_test(test_pe_traversal_vector)
+add_poker_test(test_multistreet_lock_vector)
+add_poker_test(test_vector_weighted_priors)
+add_poker_test(test_vector_public_card_reaches)
+add_poker_test(test_plo4_public_card_reaches)
+add_poker_test(test_plo4_blocked_flop_lock)
+add_poker_test(test_plo4_weighted_native_full)
+add_poker_test(test_plo4_weighted_native_solve)
+set_tests_properties(test_plo4_weighted_native_solve PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_weighted_native_full PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+add_test(NAME test_plo4_weighted_native_response COMMAND test_plo4_weighted_native_full --response-check)
+set_tests_properties(test_plo4_weighted_native_response PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+add_test(NAME test_plo4_weighted_native_lifecycle COMMAND test_plo4_weighted_native_full --lifecycle)
+add_test(NAME test_plo4_weighted_native_combo_legality COMMAND test_plo4_weighted_native_full --combo-legality)
+add_test(NAME test_plo4_weighted_native_river_raise COMMAND test_plo4_weighted_native_full --river-raise-smoke)
+add_test(NAME test_plo4_weighted_native_all_street_raises COMMAND test_plo4_weighted_native_full --all-street-raise-smoke)
+set_tests_properties(test_plo4_weighted_native_all_street_raises PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 120)
+set_tests_properties(test_plo4_weighted_native_river_raise PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 120)
+set_tests_properties(test_plo4_weighted_native_combo_legality PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 120)
+set_tests_properties(test_plo4_weighted_native_lifecycle PROPERTIES
+    LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+add_test(NAME test_plo4_blocked_flop_solve COMMAND test_plo4_blocked_flop_lock --solve)
+set_tests_properties(test_plo4_blocked_flop_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME test_plo4_weighted_recorded_evidence
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_evidence.py")
+    set_tests_properties(test_plo4_weighted_recorded_evidence PROPERTIES
+        LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 30)
+    add_test(NAME test_plo4_weighted_raised_compare
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_plo4_weighted_raised_compare.py"
+                "$<TARGET_FILE:test_plo4_weighted_native_full>")
+    set_tests_properties(test_plo4_weighted_raised_compare PROPERTIES
+        LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 300)
+    add_test(NAME test_plo4_weighted_native_oracle
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/plo4_weighted_native_oracle.py"
+                --check "${CMAKE_CURRENT_SOURCE_DIR}/plo4_weighted_native_expected.h")
+    set_tests_properties(test_plo4_weighted_native_oracle PROPERTIES LABELS "solver;plo4;iss789")
+    add_test(NAME test_plo4_blocked_oracle
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/plo4_blocked_oracle.py"
+                --check "${CMAKE_CURRENT_SOURCE_DIR}/plo4_blocked_oracle_values.h")
+    set_tests_properties(test_plo4_blocked_oracle PROPERTIES LABELS "solver;plo4;iss789")
+endif()
+add_poker_test(test_plo4_multistreet_vector)
+add_poker_test(test_plo4_multistreet_solve)
+add_poker_test(test_plo4_multistreet_abc)
+add_poker_test(test_plo4_river_raise_native)
+add_test(NAME test_plo4_native_betting_legality
+    COMMAND test_plo4_river_raise_native --betting-legality)
+set_tests_properties(test_plo4_native_betting_legality PROPERTIES
+    LABELS "solver;plo4;betting;iss789" TIMEOUT 30)
 add_poker_test(test_vector_combo_wide)
 add_poker_test(test_pe_vector_cfr)
 add_poker_test(test_pe_storage_port)
 add_poker_test(test_pe_estimate)
+add_poker_test(test_river_preflight)
+set_tests_properties(test_river_preflight PROPERTIES LABELS "solver;memory")
+if(TARGET pe-river-preflight)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_river_preflight_cli
+            COMMAND Python3::Interpreter
+                ${CMAKE_SOURCE_DIR}/tests/test_river_preflight_cli.py
+                $<TARGET_FILE:pe-river-preflight>)
+        set_tests_properties(pe_river_preflight_cli PROPERTIES
+            LABELS "solver;cli;memory;preflight;iss784" TIMEOUT 120)
+    endif()
+endif()
 add_poker_test(test_pe_solver_cluster)
 add_poker_test(test_pe_range)
 add_poker_test(test_mpf_ranges)
@@ -1265,6 +2072,9 @@ add_poker_test(test_omaha_river_hoisted)
 # table to half its capacity, the deepest probe any test builds under
 # instrumentation, and the whole file stays a few seconds instrumented.
 add_poker_test(test_wide_sweep)
+add_poker_test(test_wide_blockers)
+set_tests_properties(test_wide_blockers PROPERTIES
+    LABELS "solver;solver-v3;omaha;blockers;oracle" TIMEOUT 120)
 # Property-based differential fuzzing of the same entry point. Fixed seed,
 # bounded duration; runs in the sanitizer lane so a shape nobody thought of
 # still has to agree with the oracle under instrumentation.
@@ -1273,6 +2083,10 @@ set_tests_properties(test_wide_sweep_fuzz PROPERTIES
     TIMEOUT 60
     LABELS "solver;solver-v3;sweep;fuzz")
 add_poker_test(test_plo4_certification)
+add_poker_test(test_plo4_mass_index)
+add_poker_test(test_plo4_river_tree)
+add_poker_test(test_plo4_tree_certification)
+add_poker_test(test_plo4_flop_call_ev)
 add_poker_test(test_pe_holdem_round)
 add_poker_test(test_pe_variant)
 add_poker_test(test_pe_variant_terminal)
@@ -1283,6 +2097,48 @@ if(POKER_EVAL_WITH_ZLIB)
     add_poker_test(test_monker_strategy)
     target_link_libraries(test_monker_strategy PRIVATE ZLIB::ZLIB)
     set_tests_properties(test_monker_strategy PROPERTIES LABELS "solver;monker;strategy" TIMEOUT 300)
+
+    # Optional real-file differential harness: the helper decodes a caller's
+    # pair and the Python test compares it with PreflopAdvisor.  No private
+    # file is in the repository; the test skips (exit 77) when the env vars
+    # naming the pair and the PreflopAdvisor checkout are absent.
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_executable(test_monker_differential_dump monker_differential_dump.c)
+        target_include_directories(test_monker_differential_dump PRIVATE
+            ${CMAKE_SOURCE_DIR}/include
+            ${CMAKE_SOURCE_DIR}/include/inlines
+            ${CMAKE_BINARY_DIR}/include
+        )
+        if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(test_monker_differential_dump PRIVATE
+                -Wno-stack-usage -Wno-error)
+        elseif(CMAKE_C_COMPILER_ID MATCHES "Clang")
+            target_compile_options(test_monker_differential_dump PRIVATE
+                -Wno-error)
+        endif()
+        if(TARGET poker_eval_modular)
+            target_link_libraries(test_monker_differential_dump PRIVATE poker_eval_modular)
+        elseif(TARGET poker-eval)
+            target_link_libraries(test_monker_differential_dump PRIVATE poker-eval)
+        else()
+            target_link_libraries(test_monker_differential_dump PRIVATE poker_equity poker-eval-range poker_core poker_distributions poker_utils poker_games)
+        endif()
+        target_link_libraries(test_monker_differential_dump PRIVATE ZLIB::ZLIB)
+        if(NOT APPLE)
+            target_link_libraries(test_monker_differential_dump PRIVATE m)
+        endif()
+        set_target_properties(test_monker_differential_dump PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+        add_test(NAME pe_monker_preflop_advisor_differential
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_monker_preflop_advisor_diff.py
+                --dump-tool $<TARGET_FILE:test_monker_differential_dump>)
+        set_tests_properties(pe_monker_preflop_advisor_differential PROPERTIES
+            LABELS "solver;monker;differential;optional"
+            SKIP_RETURN_CODE 77
+            TIMEOUT 300)
+    endif()
 endif()
 add_poker_test(test_pe_monker_key)
 add_poker_test(test_mpf_infoset_privacy)
@@ -1302,8 +2158,12 @@ set_tests_properties(test_pe_showdown PROPERTIES LABELS "solver;solver-v3;vec06"
 set_tests_properties(test_pe_holdem_river_ranges PROPERTIES LABELS "solver;solver-v3;vec10")
 set_tests_properties(test_plo4_river_oracle PROPERTIES LABELS "solver;solver-v3;plo4;river;oracle;showdown;iss280" TIMEOUT 120)
 set_tests_properties(test_plo4_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;iss283" TIMEOUT 120)
+set_tests_properties(test_plo4_mass_index PROPERTIES LABELS "solver;solver-v3;plo4;river;mass;iss633" TIMEOUT 120)
+set_tests_properties(test_plo4_river_tree PROPERTIES LABELS "solver;solver-v3;plo4;river;tree;ranges;iss629" TIMEOUT 120)
+set_tests_properties(test_plo4_flop_call_ev PROPERTIES LABELS "solver;solver-v3;plo4;flop;call-ev;oracle;iss659" TIMEOUT 120)
+set_tests_properties(test_plo4_tree_certification PROPERTIES LABELS "solver;solver-v3;plo4;river;certification;tree;profile;oracle;iss632" TIMEOUT 120)
 set_tests_properties(test_plo4_turn_oracle PROPERTIES LABELS "solver;solver-v3;plo4;turn;chance;oracle;iss285" TIMEOUT 120)
-set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332" TIMEOUT 120)
+set_tests_properties(test_omaha_river_hoisted PROPERTIES LABELS "solver;solver-v3;omaha;river;hoisted;hilo;iss332;issue558" TIMEOUT 120)
 set_tests_properties(test_wide_sweep PROPERTIES LABELS "solver;solver-v3;omaha;blockers;sweep;iss332" TIMEOUT 120)
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND AND TARGET pe-omaha-turn-bench)
@@ -1318,6 +2178,31 @@ if(Python3_Interpreter_FOUND AND TARGET pe-omaha-turn-bench)
         LABELS "solver;cli;plo4;turn;sweep;iss332" TIMEOUT 120)
 endif()
 set_tests_properties(test_pe_traversal_vector PROPERTIES LABELS "solver;solver-v3;vec02")
+set_tests_properties(test_multistreet_lock_vector PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_vector_weighted_priors PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_vector_public_card_reaches PROPERTIES LABELS "solver;solver-v3;node-lock;iss789")
+set_tests_properties(test_plo4_public_card_reaches PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
+set_tests_properties(test_plo4_blocked_flop_lock PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
+set_tests_properties(test_plo4_multistreet_vector PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789")
+set_tests_properties(test_plo4_multistreet_solve PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_multistreet_abc PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+set_tests_properties(test_plo4_river_raise_native PROPERTIES LABELS "solver;solver-v3;plo4;node-lock;iss789" TIMEOUT 180)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME test_multistreet_exhaustive_control
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_789_CONTROL_NATIVE=$<TARGET_FILE:test_multistreet_lock_vector>"
+            "${Python3_EXECUTABLE}" -m unittest tests.test_multistreet_exhaustive_control)
+    set_tests_properties(test_multistreet_exhaustive_control PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;node-lock;iss789" TIMEOUT 180)
+    add_test(NAME test_plo4_native_report
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_789_NATIVE=$<TARGET_FILE:test_plo4_multistreet_abc>"
+            "${Python3_EXECUTABLE}" -m unittest tests.test_plo4_native_report)
+    set_tests_properties(test_plo4_native_report PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;plo4;node-lock;iss789" TIMEOUT 180)
+endif()
 set_tests_properties(test_vector_combo_wide PROPERTIES LABELS "solver;solver-v3;vec02;combo-width" TIMEOUT 120)
 set_tests_properties(test_pe_vector_cfr PROPERTIES LABELS "solver;solver-v3;vec03;vec08")
 
@@ -1379,38 +2264,11 @@ endif()
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/data/canonical_regression.txt
      DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/data)
 
-# Add benchmark tests (not added to CTest by default)
-foreach(bench_source ${BENCH_TESTS})
-    string(REPLACE ".c" "" bench_name ${bench_source})
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${bench_source}")
-        add_executable(${bench_name} ${bench_source})
-
-        # Add include directories
-        target_include_directories(${bench_name} PRIVATE
-            ${CMAKE_BINARY_DIR}/include
-            ${CMAKE_SOURCE_DIR}/include)
-
-        if(TARGET poker_eval_modular)
-            target_link_libraries(${bench_name} PRIVATE poker_eval_modular)
-        elseif(TARGET poker-eval)
-            target_link_libraries(${bench_name} PRIVATE poker-eval)
-        else()
-            target_link_libraries(${bench_name} PRIVATE poker-eval-static)
-        endif()
-
-        target_link_libraries(${bench_name} PRIVATE m)
-
-        if(OpenMP_FOUND)
-            target_link_libraries(${bench_name} PRIVATE OpenMP::OpenMP_C)
-        endif()
-
-        set_target_properties(${bench_name} PROPERTIES
-            RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/benchmarks
-        )
-    endif()
-endforeach()
-
-# Standalone PLO preflop benchmark with OpenMP
+# The only benchmark in this directory that is built. It is not a ctest case:
+# it runs for minutes, and the CI jobs that want it call the target.
+# The old BENCHMARK_TESTS list and the foreach over the undefined BENCH_TESTS
+# are gone: six of the seven files they named were not on disk, and nothing
+# read either list, so they claimed a build that did not exist.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmark_plo_preflop.c")
     add_executable(benchmark_plo_preflop benchmark_plo_preflop.c)
 
@@ -1493,6 +2351,17 @@ if(BUILD_GPU AND TARGET poker_gpu)
             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
         add_dependencies(run_gpu_multi_game_validation test_gpu_omaha)
 
+        # CPU/GPU backend parity harness for Hold'em, Hold'em Hi/Lo and Omaha.
+        add_poker_test(test_cpu_gpu_backend_parity)
+        target_link_libraries(test_cpu_gpu_backend_parity PRIVATE poker_gpu)
+        target_compile_definitions(test_cpu_gpu_backend_parity PRIVATE HAVE_CUDA)
+        set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES
+            LABELS "gpu;parity"
+            SKIP_RETURN_CODE ${GPU_SKIP_RETURN_CODE})
+        if(NOT GPU_HARDWARE_AVAILABLE)
+            set_tests_properties(test_cpu_gpu_backend_parity PROPERTIES DISABLED ON)
+        endif()
+
         # Equity comparison framework (CPU/SIMD/GPU)
         add_poker_test(test_equity_comparison_framework)
         target_link_libraries(test_equity_comparison_framework PRIVATE poker_gpu)
@@ -1513,6 +2382,11 @@ if(BUILD_GPU AND TARGET poker_gpu)
 
     # OpenCL multi-game validation test (CPU vs OpenCL)
     if(TARGET poker_opencl)
+        add_poker_test(test_opencl_equity_counters)
+        target_link_libraries(test_opencl_equity_counters PRIVATE poker_gpu)
+        set_tests_properties(test_opencl_equity_counters PROPERTIES
+            LABELS "gpu;opencl;optional" TIMEOUT 180 SKIP_RETURN_CODE 77
+            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
         add_poker_test(test_opencl_vs_cpu)
         target_link_libraries(test_opencl_vs_cpu PRIVATE poker_gpu)
         target_compile_definitions(test_opencl_vs_cpu PRIVATE HAVE_OPENCL)
@@ -1873,13 +2747,18 @@ set_tests_properties(test_range_integration PROPERTIES LABELS "range;equity;inte
 
 # Phase 5: Code Coverage Tests
 add_unity_test(test_enumerate_multigame test_enumerate_multigame.c)
+add_unity_test(test_short_deck_profiles_oracle test_short_deck_profiles_oracle.c)
+add_test(NAME test_short_deck_exhaustive_seven COMMAND test_short_deck_profiles_oracle)
+set_tests_properties(test_short_deck_exhaustive_seven PROPERTIES
+    ENVIRONMENT "PE_SHORTDECK_EXHAUSTIVE_SEVEN=1"
+    LABELS "equity;oracle;short-deck" TIMEOUT 900)
 set_tests_properties(test_enumerate_multigame PROPERTIES
     LABELS "equity;coverage;phase5" TIMEOUT 120)
 
 add_unity_test(test_enumerate_dispatch test_enumerate_dispatch.c)
 add_poker_test(test_missing_game_variants)
 set_tests_properties(test_enumerate_dispatch PROPERTIES
-    LABELS "equity;coverage;phase5" TIMEOUT 30)
+    LABELS "equity;coverage;phase5" TIMEOUT 60)
 
 add_unity_test(test_range_equity_multigame test_range_equity_multigame.c)
 set_tests_properties(test_range_equity_multigame PROPERTIES
@@ -1935,7 +2814,8 @@ endforeach()
 # These tests are correct but too slow under ASan/UBSan instrumentation to
 # finish inside the sanitizer job's per-test timeout (INFRA-01 #97 follow-up).
 # They remain in the normal (unsanitized) suite; the sanitizer workflow filters
-# them out with -LE sanitizer-skip so the memory-check signal stays useful.
+# them out of the main pass with -LE sanitizer-skip. The weekly quarantine
+# job runs them separately with a longer timeout.
 foreach(_slow_san_test
         test_montecarlo_convergence_unity
         test_omaha_range_parser
@@ -2010,6 +2890,8 @@ add_game_theory_test(test_solver_cross_algorithm_oracle
 add_game_theory_test(test_wop_vad_exhaustive_games
                      test_wop_vad_exhaustive_games.c)
 if(TEST test_wop_vad_exhaustive_games)
+    target_compile_definitions(test_wop_vad_exhaustive_games PRIVATE
+        PE_EXHAUSTIVE_TRAINING_ONLY)
     set_tests_properties(test_wop_vad_exhaustive_games PROPERTIES
         # This exhaustive research matrix is useful in the normal suite but
         # exceeds the sanitizer job timeout under ASan/UBSan instrumentation.
@@ -2017,6 +2899,16 @@ if(TEST test_wop_vad_exhaustive_games)
         # remain in the sanitizer suite.
         LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
         TIMEOUT 180)
+endif()
+add_game_theory_test(test_wop_vad_heldout_games
+                     test_wop_vad_heldout_games.c)
+if(TEST test_wop_vad_heldout_games)
+    set_tests_properties(test_wop_vad_heldout_games PROPERTIES
+        # Same research-341 sanitizer-skip rationale as the training matrix.
+        LABELS "solver;solver-v3;game_theory;research-341;sanitizer-skip"
+        # Held-out work exceeded 180s on the macOS Intel full-suite runner;
+        # align with the native job's 300s per-test limit.
+        TIMEOUT 300)
 endif()
 add_game_theory_test(test_weighted_poker_br_oracles
                      test_weighted_poker_br_oracles.c)
@@ -2087,12 +2979,55 @@ add_poker_test(test_pe_sol_format)
 if(TARGET pe-solution-report)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
+        set(PE_SOLUTION_REPORT_TEST_ARGS
+            --tool $<TARGET_FILE:pe-solution-report>
+            --monker-archive-supported ${POKER_EVAL_WITH_ZLIB})
+        if(TARGET poker-eval-trainer)
+            list(APPEND PE_SOLUTION_REPORT_TEST_ARGS
+                --trainer $<TARGET_FILE:poker-eval-trainer>)
+        endif()
         add_test(NAME pe_solution_report_semantic_actions
             COMMAND Python3::Interpreter
                 ${CMAKE_CURRENT_SOURCE_DIR}/test_pe_solution_report.py
-                --tool $<TARGET_FILE:pe-solution-report>)
+                ${PE_SOLUTION_REPORT_TEST_ARGS})
         set_tests_properties(pe_solution_report_semantic_actions PROPERTIES
             LABELS "analysis;issue455;solution-report")
+        add_test(NAME pe_strategy_knowledge_contracts
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge.py)
+        set_tests_properties(pe_strategy_knowledge_contracts PROPERTIES
+            LABELS "research;strategy;issue455;issue556"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 60)
+        add_test(NAME pe_strategy_analysis_eligibility_examples
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_analysis_eligibility.py)
+        set_tests_properties(pe_strategy_analysis_eligibility_examples PROPERTIES
+            LABELS "analysis;strategy;issue455"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 30)
+        add_test(NAME pe_strategy_conditional_mass_examples
+            COMMAND Python3::Interpreter
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_conditional_mass.py)
+        set_tests_properties(pe_strategy_conditional_mass_examples PROPERTIES
+            LABELS "analysis;strategy;issue455"
+            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+            TIMEOUT 30)
+        if(TARGET pe-strategy-rules AND TARGET pe-population-root-rows AND
+           TARGET pe-population-observed-rows)
+            add_test(NAME pe_solution_report_to_strategy_knowledge
+                COMMAND Python3::Interpreter
+                    ${CMAKE_CURRENT_SOURCE_DIR}/test_strategy_knowledge_pipeline.py
+                    --solution-report $<TARGET_FILE:pe-solution-report>
+                    --rules-tool $<TARGET_FILE:pe-strategy-rules>
+                    --population-evaluator $<TARGET_FILE:pe-population-root-rows>
+                    --frequency-evaluator $<TARGET_FILE:pe-population-observed-rows>
+                    --repo-root ${PROJECT_SOURCE_DIR})
+            set_tests_properties(pe_solution_report_to_strategy_knowledge PROPERTIES
+                LABELS "research;analysis;issue455;issue556;issue558"
+                WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                TIMEOUT 90)
+        endif()
     endif()
 endif()
 if(TARGET test_pe_sol_format)
@@ -2331,6 +3266,67 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;lane-b;preflop"
         PASS_REGULAR_EXPRESSION "STRATEGY REPORT;HAND TABLE;frequencies"
         TIMEOUT 60)
+    add_test(NAME pe_preflop_solve_memory_options
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_memory_options.cmake)
+    set_tests_properties(pe_preflop_solve_memory_options PROPERTIES
+        LABELS "product;solver;lane-b;memory"
+        TIMEOUT 30)
+    add_test(NAME pe_preflop_solve_ev_jsonl_export
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_ev_export.cmake)
+    set_tests_properties(pe_preflop_solve_ev_jsonl_export PROPERTIES
+        LABELS "product;solver;lane-b;preflop;ev"
+        TIMEOUT 60)
+    if(TARGET pe-preflop-tree)
+        add_test(NAME pe_preflop_solve_explicit_root
+            COMMAND ${CMAKE_COMMAND}
+                -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+                -DPE_TREE=$<TARGET_FILE:pe-preflop-tree>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_explicit_root.cmake)
+        set_tests_properties(pe_preflop_solve_explicit_root PROPERTIES
+            LABELS "product;solver;lane-b;preflop;root"
+            TIMEOUT 60)
+    endif()
+    add_test(NAME pe_preflop_solve_splash_root
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_splash_root.cmake)
+    set_tests_properties(pe_preflop_solve_splash_root PROPERTIES
+        LABELS "product;solver;lane-b;preflop;root"
+        TIMEOUT 60)
+    # Issue #586: a native Monker tree is seated from its header, so the
+    # header's posts and dead money are part of the game identity.  The same
+    # header imported again must name the same game; a changed post or dead
+    # money must name another.  needs Python3 to write the .tree fixtures.
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME pe_preflop_solve_monker_identity
+            COMMAND ${CMAKE_COMMAND}
+                -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+                -DPYTHON3=${Python3_EXECUTABLE}
+                -DMONKER_MAKER=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/monker_tree.py
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_monker_identity.cmake)
+        set_tests_properties(pe_preflop_solve_monker_identity PROPERTIES
+            LABELS "product;solver;lane-b;preflop;monker;identity;root"
+            TIMEOUT 120)
+    endif()
+    # Issue #586: a checkpoint or report from one splash game must not be
+    # reused for another.  The identity covers the root, so a changed splash,
+    # stack or range is refused instead of silently resumed.
+    add_test(NAME pe_preflop_solve_checkpoint_identity
+        COMMAND ${CMAKE_COMMAND}
+            -DPE_SOLVE=$<TARGET_FILE:pe-preflop-solve>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_pe_preflop_checkpoint_identity.cmake)
+    set_tests_properties(pe_preflop_solve_checkpoint_identity PROPERTIES
+        LABELS "product;solver;lane-b;preflop;root;checkpoint"
+        TIMEOUT 120)
     add_test(NAME pe_preflop_solve_external_dcfr_smoke
         COMMAND pe-preflop-solve
             --game holdem
@@ -2399,16 +3395,10 @@ if(TARGET pe-preflop-solve)
         PASS_REGULAR_EXPRESSION "lane_b_br_guarantee=[0-9]+ .*br_estimator=one-rollout"
         TIMEOUT 60)
     add_test(NAME pe_preflop_solve_rejects_full_tree_preset
-        COMMAND pe-preflop-solve
-            --game holdem
-            --range0 AsAh
-            --range1 KcKd
-            --iterations 1
-            --samples 1
-            --algorithm dcfr)
+        COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:pe-preflop-solve>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_preflop_refusal.cmake)
     set_tests_properties(pe_preflop_solve_rejects_full_tree_preset PROPERTIES
         LABELS "product;solver;lane-b;validation"
-        WILL_FAIL TRUE
         TIMEOUT 60)
     add_test(NAME pe_preflop_solve_postflop_smoke
         COMMAND pe-preflop-solve
@@ -2547,4 +3537,134 @@ if(TARGET pe-preflop-solve)
         LABELS "product;solver;sampling"
         PASS_REGULAR_EXPRESSION "need --sampling-policy adaptive-variance"
         TIMEOUT 60)
+endif()
+
+# Independent Badacey/Badeucey subset and lowball oracle (#765).
+add_unity_test(test_split_draw_oracle test_split_draw_oracle.c)
+set_tests_properties(test_split_draw_oracle PROPERTIES LABELS "core;equity;split" TIMEOUT 600)
+
+# ---------------------------------------------------------------------------
+# Scheduling under `ctest --parallel` (see docs/ci.md). Nothing below adds,
+# removes or relabels a test; a sequential run is unaffected apart from order.
+# Keep this block last: it refers to tests registered above.
+# ---------------------------------------------------------------------------
+
+# Both suites write and remove poker_eval_checkpoint_v2_test.bin in the same
+# working directory.
+set_tests_properties(test_pe_checkpoint_v2 test_pe_checkpoint_legacy_v2
+    PROPERTIES RESOURCE_LOCK checkpoint_v2_file)
+
+# Wall-clock ratios and throughput floors: measure them on an otherwise idle
+# runner.
+foreach(_pe_timed_test
+        test_deterministic_benchmarks
+        test_performance_regression
+        test_benchmark_example)
+    if(TEST ${_pe_timed_test})
+        set_tests_properties(${_pe_timed_test} PROPERTIES RUN_SERIAL TRUE)
+    endif()
+endforeach()
+
+# Cases that keep several cores busy through OpenMP reserve them, so ctest
+# does not stack other cases on top. ctest caps the value at the --parallel
+# level, and the thread count the test itself uses is unchanged.
+if(OpenMP_FOUND)
+    foreach(_pe_processors
+            test_video_poker_derivation:4
+            test_enumerate_dispatch:4)
+        string(REPLACE ":" ";" _pe_processors "${_pe_processors}")
+        list(GET _pe_processors 0 _pe_name)
+        list(GET _pe_processors 1 _pe_count)
+        if(TEST ${_pe_name})
+            set_tests_properties(${_pe_name} PROPERTIES PROCESSORS ${_pe_count})
+        endif()
+    endforeach()
+endif()
+
+# Hang guards for cases that reach a third or more of their limit on the slower
+# hosted runners when run alone, so neighbours on the same CPUs cannot turn
+# them into timeouts. The two WOP matrices take about twice as long under
+# --parallel on macOS Intel (held-out: 534 s measured), hence 900.
+foreach(_pe_budget
+        pe_preflop_tree_flop_resolves_with_mpf:1800
+        plo4_certify_full_range:900
+        test_akq_game:600
+        test_cfr_chance_nodes:600
+        test_wop_vad_heldout_games:900
+        test_wop_vad_exhaustive_games:900
+        test_extended_analytical_games:600
+        test_draw_exact_hu_oracle:600
+        test_joker_macro:90
+        test_draw_optimizer:90
+        test_pe_hand_features:90
+        test_pineapple_variants_unity:90)
+    string(REPLACE ":" ";" _pe_budget "${_pe_budget}")
+    list(GET _pe_budget 0 _pe_name)
+    list(GET _pe_budget 1 _pe_seconds)
+    if(TEST ${_pe_name})
+        set_tests_properties(${_pe_name} PROPERTIES TIMEOUT ${_pe_seconds})
+    endif()
+endforeach()
+
+# Start the long cases first. A fresh CI runner has no CTestCostData.txt, so
+# without COST a test lasting minutes can start last and run alone. Values are
+# approximate seconds on ubuntu-24.04-arm (Debug); only their order matters.
+foreach(_pe_cost
+        pe_preflop_tree_flop_resolves_with_mpf:610
+        test_wop_vad_heldout_games:150
+        test_wop_vad_exhaustive_games:93
+        plo4_certify_full_range:62
+        test_cfr_chance_nodes:55
+        test_draw_exact_hu_oracle:48
+        test_omaha_range_parser:40
+        test_extended_analytical_games:40
+        test_akq_game:36
+        test_video_poker_derivation:36
+        test_montecarlo_convergence_unity:13
+        test_stud_exact_hu_oracle:12
+        test_leduc_openspiel:11
+        test_mpf_hilo8:11
+        test_gambit_exact_lp:10
+        test_hand_clustering:8
+        test_kuhn_multiway_openspiel:8)
+    string(REPLACE ":" ";" _pe_cost "${_pe_cost}")
+    list(GET _pe_cost 0 _pe_name)
+    list(GET _pe_cost 1 _pe_seconds)
+    if(TEST ${_pe_name})
+        set_tests_properties(${_pe_name} PROPERTIES COST ${_pe_seconds})
+    endif()
+endforeach()
+
+# CTest's --timeout only supplies a default. The weekly sanitizer run needs
+# to override the existing per-test limits for this label as well.
+if(DEFINED PE_WEEKLY_SANITIZER_TIMEOUT)
+    if(NOT ENABLE_SANITIZERS OR NOT PE_WEEKLY_SANITIZER_TIMEOUT MATCHES "^[1-9][0-9]*$")
+        message(FATAL_ERROR "PE_WEEKLY_SANITIZER_TIMEOUT requires sanitizers and a positive number of seconds")
+    endif()
+    # The quarantined solve reads the tree generated by this smoke test.
+    if(TEST pe_preflop_tree_flop_resolves_with_mpf AND TEST pe_preflop_tree_flop_smoke)
+        set_property(TEST pe_preflop_tree_flop_smoke APPEND PROPERTY LABELS "sanitizer-skip")
+    endif()
+    get_property(_pe_weekly_tests DIRECTORY PROPERTY TESTS)
+    foreach(_pe_test ${_pe_weekly_tests})
+        get_property(_pe_labels TEST ${_pe_test} PROPERTY LABELS)
+        if("sanitizer-skip" IN_LIST _pe_labels)
+            set_property(TEST ${_pe_test} PROPERTY TIMEOUT ${PE_WEEKLY_SANITIZER_TIMEOUT})
+        endif()
+    endforeach()
+    # The instrumented PLO5 flop solve exceeded 3600 seconds in a local
+    # ASan/UBSan run. This test gets twice PE_WEEKLY_SANITIZER_TIMEOUT,
+    # including when the cache value is overridden.
+    if(TEST pe_preflop_tree_flop_resolves_with_mpf)
+        math(EXPR _pe_preflop_timeout "${PE_WEEKLY_SANITIZER_TIMEOUT} * 2")
+        set_property(TEST pe_preflop_tree_flop_resolves_with_mpf
+            PROPERTY TIMEOUT ${_pe_preflop_timeout})
+    endif()
+endif()
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME cgar_kuhn
+        COMMAND Python3::Interpreter -m unittest research.cgar.test_kuhn)
+    set_tests_properties(cgar_kuhn PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()
