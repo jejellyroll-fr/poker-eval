@@ -1298,13 +1298,14 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
 {
     tree_text_t text;
     memset(&text, 0, sizeof(text));
-    tree_text_append(&text, "pe-river-preflight/v2|");
+    tree_text_append(&text, "pe-river-preflight/v3|");
     tree_text_append(&text, tree_hash);
 #define ADD_INTEGER(value) do { tree_text_append(&text, "|"); \
     tree_text_append_u64(&text, (uint64_t)(value)); } while (0)
 #define ADD_DOUBLE(value) do { tree_text_append(&text, "|"); \
     tree_text_append_double(&text, (value)); } while (0)
     ADD_INTEGER(cfg->model);
+    ADD_INTEGER(sizeof(pe_plo4_river_tree_node_t));
     ADD_INTEGER(cfg->combos[0]); ADD_INTEGER(cfg->combos[1]); ADD_INTEGER(cfg->max_nodes);
     ADD_INTEGER(cfg->host_budget_bytes); ADD_INTEGER(cfg->device_budget_bytes);
     ADD_INTEGER(cfg->thread_scratch_bytes); ADD_INTEGER(cfg->locked_bytes);
@@ -1336,7 +1337,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
 {
     pe_plo4_river_tree_t tree;
     pe_problem_config_t shape;
-    uint64_t total, reserved;
+    uint64_t total, reserved, tree_bytes;
     size_t i;
     int gpu;
 
@@ -1376,6 +1377,9 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     out->nodes = tree.node_count;
     out->decisions = tree.decision_count;
     out->terminals = tree.terminal_count;
+    /* The bounded builder retains one node struct per node during a solve.
+       The node limit bounds this product well below UINT64_MAX. */
+    tree_bytes = (uint64_t)tree.node_count * sizeof(*tree.nodes);
     {
         int written = snprintf(out->tree_hash, sizeof(out->tree_hash), "%.*s",
                                (int)sizeof(tree.hash), tree.hash);
@@ -1460,7 +1464,8 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     out->terminal_bytes = config->terminal_bytes;
     out->shared_bytes = config->shared_bytes;
     out->reason = "memory estimate overflow or invalid shared allocation";
-    if (preflight_add(&out->host_peak_bytes, config->thread_scratch_bytes) ||
+    if (preflight_add(&out->host_peak_bytes, tree_bytes) ||
+        preflight_add(&out->host_peak_bytes, config->thread_scratch_bytes) ||
         preflight_add(&out->host_peak_bytes, config->locked_bytes) ||
         preflight_add(&out->host_peak_bytes, config->terminal_bytes) ||
         preflight_add(&out->device_peak_bytes, config->device_extra_bytes) ||

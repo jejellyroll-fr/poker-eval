@@ -55,8 +55,10 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertGreater(report["span_peak_bytes"], 0)
         self.assertLessEqual(report["span_retained_bytes"], report["span_peak_bytes"])
         self.assertEqual(report["host_bytes"], sum(report[k] for k in (
-            "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
+            "tree_bytes", "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
             "locked_bytes", "terminal_bytes")))
+        self.assertGreater(report["tree_bytes"], 0)
+        self.assertEqual(report["tree_bytes"] % report["nodes"], 0)
         self.assertIn("process RSS", report["excluded"])
 
     def test_declared_device_allocation_requires_available_device(self):
