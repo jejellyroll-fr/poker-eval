@@ -40,3 +40,20 @@ or nonfinite policy entries. An exactly zero positive support must yield zero
 mass even when the conservative reduction interval includes tiny positive
 numbers. Thin positive mass remains unverified when its interval includes zero.
 Invalid observations raise an error and must be excluded from comparisons.
+
+# Regret and average updates
+
+The v2 probe also runs the production uniform and discounted update kernels
+with clipping both enabled and disabled. The discounted fixture uses separate
+positive and negative factors of 0.75 and 0.5 and an average scale of 0.25.
+Clipping is applied to the updated regret. The independent evaluator checks
+each regret and average against rational reference values and conservative
+binary64 rounding intervals. Both observed and interval budget results are
+reported with absolute and relative tolerances of 1e-12.
+
+The [arm64 v2 report](cpu_numeric_updates_macos_arm64.json) includes a
+clipping boundary fixture, scalar and NEON results, and source hashes.
+The standalone build disables implicit contraction. These measurements cover
+the declared inputs and compiler flags only. They do not establish GPU
+accuracy or a solver convergence guarantee. Historical v1 results remain
+unchanged.
