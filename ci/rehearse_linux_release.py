@@ -13,19 +13,21 @@ import tempfile
 import yaml
 
 
-def release_step(root):
+def release_step(root, suffix="linux-x86_64.tar.gz"):
     workflow = yaml.safe_load((root / ".github/workflows/release.yml").read_text())
     steps = workflow["jobs"]["build-native"]["steps"]
     script = next(step["run"] for step in steps if step.get("name") == "Package (Unix)")
-    script = script.replace("${{ matrix.asset_suffix }}", "linux-x86_64.tar.gz")
+    script = script.replace("${{ matrix.asset_suffix }}", suffix)
     if "${{" in script:
         raise ValueError("unresolved release workflow expression")
     return script
 
 
-def package(script, root, tag, env_file):
+def package(script, root, tag, env_file, runner_os=None):
     env = os.environ.copy()
     env.update(RELEASE_TAG=tag, GITHUB_ENV=str(env_file))
+    if runner_os is not None:
+        env["RUNNER_OS"] = runner_os
     # Execute the checked-in release workflow itself, as CI does. No user input
     # is interpolated into the script and the negative control uses a private tree.
     return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=root,  # nosec B602, B603, B607  # nosemgrep
