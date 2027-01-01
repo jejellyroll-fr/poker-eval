@@ -847,6 +847,11 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_pac_cfr_local_regret_bound PROPERTIES
         LABELS "solver;precision;issue355" TIMEOUT 30)
 
+    add_test(NAME pe_plo_original_local_gaps
+        COMMAND Python3::Interpreter -m unittest research.abstraction_eval.test_plo_local_gaps)
+    set_tests_properties(pe_plo_original_local_gaps PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 60)
+
     add_test(NAME pe_multiboard_reference
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
     set_tests_properties(pe_multiboard_reference PROPERTIES
