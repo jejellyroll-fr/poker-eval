@@ -1,0 +1,383 @@
+{
+  "schema": "conditional-fold-portable/v1",
+  "economics": {
+    "actions": [
+      "fold",
+      "call",
+      "raise_pot"
+    ],
+    "denominator": "weighted facing-bet mass",
+    "fold_target": "4/5",
+    "game": {
+      "board_exposures": [
+        1,
+        4
+      ],
+      "boards": [
+        [
+          "2d",
+          "3d"
+        ],
+        [
+          "2d",
+          "2c"
+        ]
+      ],
+      "flop": [
+        "Ks",
+        "9d",
+        "6d"
+      ],
+      "opponent": "pot then call raise",
+      "pot_bb": 10,
+      "rake": 0,
+      "ranges": [
+        [
+          [
+            [
+              "Kc",
+              "Kh",
+              "9c",
+              "9h"
+            ],
+            3
+          ],
+          [
+            [
+              "Qs",
+              "Js",
+              "Tc",
+              "8c"
+            ],
+            2
+          ]
+        ],
+        [
+          [
+            [
+              "Ah",
+              "Qc",
+              "Jd",
+              "Tc"
+            ],
+            3
+          ],
+          [
+            [
+              "As",
+              "Ad",
+              "Qd",
+              "Td"
+            ],
+            2
+          ]
+        ]
+      ],
+      "schema": "conditional-fold-plo4-weighted/v1",
+      "stack_behind_bb": 100,
+      "weight_definition": "board exposure times compatible private pair weight / board pair weight"
+    },
+    "history": "check/check, check/check, check/bet_pot",
+    "rows": [
+      {
+        "action_value_bb": {
+          "call": "3",
+          "fold": "-5",
+          "raise_pot": "9"
+        },
+        "board": [
+          "2d",
+          "3d"
+        ],
+        "facing_weight": "15/19",
+        "oop_hand_index": 0
+      },
+      {
+        "action_value_bb": {
+          "call": "-15",
+          "fold": "-5",
+          "raise_pot": "-45"
+        },
+        "board": [
+          "2d",
+          "3d"
+        ],
+        "facing_weight": "4/19",
+        "oop_hand_index": 1
+      },
+      {
+        "action_value_bb": {
+          "call": "15",
+          "fold": "-5",
+          "raise_pot": "45"
+        },
+        "board": [
+          "2d",
+          "2c"
+        ],
+        "facing_weight": "60/19",
+        "oop_hand_index": 0
+      },
+      {
+        "action_value_bb": {
+          "call": "-15",
+          "fold": "-5",
+          "raise_pot": "-45"
+        },
+        "board": [
+          "2d",
+          "2c"
+        ],
+        "facing_weight": "16/19",
+        "oop_hand_index": 1
+      }
+    ]
+  },
+  "economics_sha256": "0d9486b58c286e600571b62b316497e179a37b573ae0651728ed307ee9759539",
+  "witnesses": {
+    "fixed": {
+      "value_bb": "-251/95",
+      "fold_rate": "4/5",
+      "policy": [
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "4/5",
+            "1/5",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "4/5",
+            "1/5",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "4/5",
+            "1/5",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "4/5",
+            "1/5",
+            "0"
+          ]
+        }
+      ]
+    },
+    "per_board": {
+      "value_bb": "89/25",
+      "fold_rate": "4/5",
+      "policy": [
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "56/75",
+            "0",
+            "19/75"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "56/75",
+            "0",
+            "19/75"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        }
+      ]
+    },
+    "pooled_max": {
+      "value_bb": "5",
+      "fold_rate": "4/5",
+      "policy": [
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "41/60",
+            "0",
+            "19/60"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        }
+      ]
+    },
+    "pooled_min": {
+      "value_bb": "-13",
+      "fold_rate": "4/5",
+      "policy": [
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "3d"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "1/4",
+            "0",
+            "3/4"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 0,
+          "probabilities": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "board": [
+            "2d",
+            "2c"
+          ],
+          "oop_hand_index": 1,
+          "probabilities": [
+            "0",
+            "0",
+            "1"
+          ]
+        }
+      ]
+    }
+  },
+  "optimality": {
+    "pooled_max": {
+      "multiplier": "-50",
+      "bound_bb": "5"
+    },
+    "pooled_min": {
+      "multiplier": "40",
+      "bound_bb": "-13"
+    },
+    "per_board": [
+      {
+        "board": [
+          "2d",
+          "3d"
+        ],
+        "multiplier": "-14",
+        "bound_bb": "-11/5"
+      },
+      {
+        "board": [
+          "2d",
+          "2c"
+        ],
+        "multiplier": "-50",
+        "bound_bb": "5"
+      }
+    ]
+  }
+}
