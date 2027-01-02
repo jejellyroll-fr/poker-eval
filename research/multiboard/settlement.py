@@ -27,11 +27,13 @@ def integer(value: Any, label: str, minimum: int, maximum: int) -> int:
 
 def joint_boards(deck: list[str], private: list[list[str]], dead: list[str],
                  boards: list[list[str]], draw_counts: list[int], *,
-                 max_deals: int = 100000) -> Iterator[tuple[tuple[str, ...], ...]]:
+                 max_deals: int = 100000, schedule: list[int] | None = None
+                 ) -> Iterator[tuple[tuple[str, ...], ...]]:
     """Enumerate ordered board draws without replacement, including folded cards.
 
     `private` includes every dealt seat, even folded seats. Boards contain
-    already public cards in reveal order. Draw slots are grouped by board.
+    already public cards in reveal order. Draw slots default to board order.
+    An explicit schedule names the board for each successive draw.
     """
     if not isinstance(deck, list) or not deck or not isinstance(private, list) or not isinstance(dead, list):
         raise ModelError("invalid deck, private cards or dead cards")
@@ -52,18 +54,23 @@ def joint_boards(deck: list[str], private: list[list[str]], dead: list[str],
     integer(max_deals, "max_deals", 1, 1000000)
     remaining = [card for card in deck if card not in used]
     needed = sum(counts)
+    slots = [b for b, count in enumerate(counts) for _ in range(count)]
+    if schedule is None:
+        schedule = slots
+    elif (not isinstance(schedule, (list, tuple)) or len(schedule) != needed or
+          any(type(b) is not int or not 0 <= b < len(boards) for b in schedule) or
+          any(schedule.count(b) != counts[b] for b in range(len(boards)))):
+        raise ModelError("schedule must name each board exactly once per draw slot")
     if needed > len(remaining):
         raise ModelError("insufficient shared deck")
     count = math.perm(len(remaining), needed)
     if count > max_deals:
         raise ModelError(f"joint deal count {count} exceeds budget {max_deals}")
     for draw in itertools.permutations(remaining, needed):
-        offset = 0
-        result = []
-        for board, size in zip(boards, counts):
-            result.append(tuple(board) + draw[offset:offset + size])
-            offset += size
-        yield tuple(result)
+        result = [list(board) for board in boards]
+        for board, card in zip(schedule, draw):
+            result[board].append(card)
+        yield tuple(tuple(board) for board in result)
 
 
 def allocate_boards(amount: int, weights: list[int]) -> list[int]:
@@ -178,7 +185,8 @@ def main() -> int:
         if fixture.get("schema") != "pe-multiboard-reference/v1":
             raise ModelError("unsupported fixture schema")
         count = sum(1 for _ in joint_boards(fixture["deck"], fixture["private"], fixture["dead"],
-                                            fixture["boards"], fixture["draw_counts"], max_deals=args.max_deals))
+                                            fixture["boards"], fixture["draw_counts"], max_deals=args.max_deals,
+                                            schedule=fixture.get("schedule")))
         awards = settle_pots(fixture["player_count"], fixture["button"], len(fixture["boards"]), fixture["pots"])
         print(json.dumps({"schema": "pe-multiboard-reference-result/v1", "joint_deals": count,
                           "awards": awards, "pot_total": sum(awards)}, sort_keys=True))
