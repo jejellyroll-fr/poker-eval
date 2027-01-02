@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:poker-range-exchange:v1",
+  "title": "Poker range exchange v1 JSONL records",
+  "description": "The first record is a header; subsequent records use the row definition. Cross-record validation is required.",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "card": {
+      "type": "string",
+      "pattern": "^[2-9TJQKA][cdhs]$"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "manual",
+            "strategy"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "generation",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "exclusion": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/identifier"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "when",
+        "cards"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "node": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "street": {
+          "enum": [
+            "flop",
+            "turn",
+            "river"
+          ]
+        },
+        "board": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "minItems": 3,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "public_dead": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "uniqueItems": true
+        },
+        "conditional_exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          }
+        },
+        "active_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "node",
+        "action",
+        "street",
+        "board",
+        "public_dead",
+        "conditional_exclusions",
+        "active_conditions"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "expected_rows": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "expected_rows"
+      ],
+      "additionalProperties": false
+    },
+    "weights": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "relative_mass",
+            "physical_multiplicity",
+            "verified_reach",
+            "action_frequency"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "relative",
+            "combos",
+            "probability",
+            "fraction"
+          ]
+        },
+        "applied_factors": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "multiplicity",
+              "reach",
+              "action_frequency"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "multiply_by": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "multiplicity",
+              "reach",
+              "action_frequency"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "reach": {
+              "$ref": "#/$defs/sha256"
+            },
+            "action_frequency": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "unit",
+        "applied_factors",
+        "multiply_by",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "minItems": 2,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "state": {
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factors": {
+          "type": "object",
+          "properties": {
+            "multiplicity": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reach": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "action_frequency": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "cards",
+        "state",
+        "weight",
+        "factors",
+        "generation"
+      ],
+      "additionalProperties": false
+    },
+    "header": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "poker-range-exchange/v1"
+        },
+        "card_encoding": {
+          "const": "rank-suit-cdhs/v1"
+        },
+        "overlap_policy": {
+          "enum": [
+            "reject_v1",
+            "manual_max_v1"
+          ]
+        },
+        "split_rule": {
+          "enum": [
+            "high_only_v1",
+            "hi_lo_8_v1"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "holdem",
+            "short_deck",
+            "plo4",
+            "plo4_hi_lo_8",
+            "plo5",
+            "plo5_hi_lo_8",
+            "plo6"
+          ]
+        },
+        "short_deck_profile": {
+          "anyOf": [
+            {
+              "enum": [
+                "short_deck_trips_first_v1",
+                "short_deck_straight_first_v1"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "private_width": {
+          "enum": [
+            2,
+            4,
+            5,
+            6
+          ]
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "weights": {
+          "$ref": "#/$defs/weights"
+        }
+      },
+      "required": [
+        "schema",
+        "card_encoding",
+        "overlap_policy",
+        "split_rule",
+        "variant",
+        "short_deck_profile",
+        "private_width",
+        "context",
+        "source",
+        "coverage",
+        "weights"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "holdem",
+                  "short_deck"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 2
+              },
+              "split_rule": {
+                "const": "high_only_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "plo4"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 4
+              },
+              "split_rule": {
+                "const": "high_only_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "plo4_hi_lo_8"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 4
+              },
+              "split_rule": {
+                "const": "hi_lo_8_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "plo5"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 5
+              },
+              "split_rule": {
+                "const": "high_only_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "plo5_hi_lo_8"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 5
+              },
+              "split_rule": {
+                "const": "hi_lo_8_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "enum": [
+                  "plo6"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "private_width": {
+                "const": 6
+              },
+              "split_rule": {
+                "const": "high_only_v1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "variant": {
+                "const": "short_deck"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "short_deck_profile": {
+                "enum": [
+                  "short_deck_trips_first_v1",
+                  "short_deck_straight_first_v1"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "short_deck_profile": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/header"
+}

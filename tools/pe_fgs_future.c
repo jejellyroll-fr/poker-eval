@@ -72,7 +72,7 @@ static int fold_policy(const pe_future_policy_view_t *v,
         if (mask & ~v->active_mask) continue;
         for (p=0;p<v->players;++p) if (v->active_mask & (1u<<p)) {
             double factor=(mask & (1u<<p)) ? 1.-fold[p] : fold[p];
-            if (factor>0. && mass>0. && mass*factor==0.) return -1;
+            if (factor>0. && mass>0. && !(mass*factor>0.)) return -1;
             mass*=factor;
         }
         if (mass<=0.) continue;

@@ -37,7 +37,11 @@ if(Python3_FOUND)
     # Keep the Python wrapper beside the extension in single- and multi-config builds.
     add_custom_command(TARGET pypokereval POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_CURRENT_SOURCE_DIR}/pokereval.py $<TARGET_FILE_DIR:pypokereval>/pokereval.py)
+            ${CMAKE_CURRENT_SOURCE_DIR}/pokereval.py $<TARGET_FILE_DIR:pypokereval>/pokereval.py
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange.py $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange.py
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange_v1.schema.json $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange_v1.schema.json)
 
     # Platform-specific settings
     if(WIN32)
@@ -64,16 +68,18 @@ if(Python3_FOUND)
         COMPONENT python
     )
 
-    install(FILES pokereval.py
+    install(FILES pokereval.py poker_range_exchange.py poker_range_exchange_v1.schema.json
         DESTINATION "${_python_install_dir}"
         COMPONENT python
     )
 
     # Add test for Python binding
     if(BUILD_TESTS)
+        add_test(NAME test_python_range_exchange
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_range_exchange.py)
         add_test(NAME test_python_omaha_width
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_omaha_width.py)
-        set_tests_properties(test_python_omaha_width PROPERTIES
+        set_tests_properties(test_python_range_exchange test_python_omaha_width PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 180)
         add_test(NAME test_python_bounded_omaha
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_bounded_omaha.py)
