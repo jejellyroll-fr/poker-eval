@@ -199,6 +199,71 @@ class ExchangeTests(unittest.TestCase):
         self.assertCode("adapter", x.read_exchange, x.adapt_strategy_rows(h, [source], native_binding=bad_binding),
                         verify_evidence=verify)
 
+    def test_preflop_street(self):
+        for variant in x.VARIANTS:
+            with self.subTest(variant=variant):
+                h = header(variant, x.PROFILES[1] if variant == "short_deck" else None)
+                h["context"]["street"], h["context"]["board"] = "preflop", []
+                hand = ["As", "Kd", "Qh", "Jc", "Ts", "9s"][:x.VARIANTS[variant][0]]
+                _, r = x.read_exchange(lines(h, row(hand, 2)))
+                self.assertEqual(r[0].effective_weight, 2)
+                h["context"]["public_dead"] = ["As"]
+                _, r = x.read_exchange(lines(h, row(hand, 2)))
+                self.assertEqual(r[0].status, "blocked")
+        h = header()
+        h["context"]["street"] = "preflop"
+        self.assertCode("cards", x.open_exchange, lines(h))
+        h["context"]["street"], h["context"]["board"] = "flop", []
+        self.assertCode("cards", x.open_exchange, lines(h))
+        h["context"]["street"] = "showdown"
+        self.assertCode("street", x.open_exchange, lines(h))
+
+    def test_decision_context(self):
+        full = {"positions": ["BTN", "BB"], "actor": "BB", "action_line": ["r2.5"],
+                "effective_stack": {"amount": 100, "unit": "big_blinds"},
+                "rake": {"fraction": 0.05, "cap": {"amount": 3, "unit": "big_blinds"}}}
+        h = header()
+        self.assertNotIn("decision", x.open_exchange(lines(h))[0])
+        for decision in (None, full, dict.fromkeys(full)):
+            with self.subTest(decision=decision):
+                h = header()
+                h["decision"] = deepcopy(decision)
+                got, _ = x.read_exchange(lines(h, row(["As", "Kd"])))
+                self.assertEqual(got["decision"], decision)
+                wire = list(x.encode_exchange(h, [row(["Kd", "As"])]))
+                self.assertEqual(json.loads(wire[0]).get("decision"), decision)
+        bad = [("positions", ["BTN"], "decision"), ("positions", ["BTN", "BTN"], "duplicate"),
+               ("positions", ["/home/me", "BB"], "identifier"), ("actor", "CO", "decision"),
+               ("action_line", ["r2.5", ""], "identifier"), ("action_line", "r2.5", "decision"),
+               ("effective_stack", {"amount": 0, "unit": "big_blinds"}, "decision"),
+               ("effective_stack", {"amount": 100, "unit": "chips"}, "decision"),
+               ("effective_stack", {"amount": 100}, "fields"),
+               ("rake", {"fraction": 1, "cap": None}, "decision"),
+               ("rake", {"fraction": -0.1, "cap": None}, "decision"),
+               ("rake", {"fraction": 0.05}, "fields"),
+               ("rake", {"fraction": 0.05, "cap": {"amount": -1, "unit": "big_blinds"}}, "decision")]
+        for key, value, code in bad:
+            with self.subTest(key=key, value=value):
+                h = header()
+                h["decision"] = dict(full, **{key: value})
+                self.assertCode(code, x.open_exchange, lines(h))
+        h = header()
+        h["decision"] = dict(full, seat=3)
+        self.assertCode("fields", x.open_exchange, lines(h))
+        h["decision"] = dict(full)
+        del h["decision"]["rake"]
+        self.assertCode("fields", x.open_exchange, lines(h))
+
+    def test_advisor_preflop_masses(self):
+        # Reach 0.8 and 0.2 with action frequencies 0.25 and 0.5 give masses
+        # 0.20 and 0.10 before any normalisation (PreflopAdvisor#428).
+        with (FIXTURES / "preflop-decision.jsonl").open() as f:
+            h, rows = x.read_exchange(f, expected_generation="g1", verify_evidence=verify)
+        self.assertEqual(h["context"]["street"], "preflop")
+        masses = {r.cards: r.effective_weight for r in rows}
+        self.assertAlmostEqual(masses[("Ks", "As")], 0.20)
+        self.assertAlmostEqual(masses[("Ad", "Ah")], 0.10)
+
     def test_published_fixtures(self):
         with (FIXTURES / "manual.jsonl").open() as f:
             _, rows = x.read_exchange(f)

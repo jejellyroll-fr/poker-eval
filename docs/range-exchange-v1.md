@@ -2,7 +2,7 @@
 
 The Python module `poker_range_exchange` ships in the existing
 `pypoker-eval` wheel. It exchanges explicit physical hands for offline
-flop, turn and river studies. It does not evaluate hands or expand solver
+preflop, flop, turn and river studies. It does not evaluate hands or expand solver
 abstractions. Synthetic examples are in
 `tests/fixtures/range_exchange/`. The machine-readable
 `poker_range_exchange_v1.schema.json` is installed beside the module. Its
@@ -28,10 +28,12 @@ A line may contain at most 65,536 characters. The header has these fields.
 | `context` | `id`, `node`, `action`, `street`, `board`, `public_dead`, `conditional_exclusions`, `active_conditions` |
 | `coverage` | `kind` (complete, partial or unknown) and `expected_rows` |
 | `weights` | `kind`, `unit`, `applied_factors`, `multiply_by`, `evidence` |
+| `decision` | Optional decision context; see below |
 
 Cards use ranks `23456789TJQKA` and suits `cdhs`. A hand's physical
 identity is independent of card order. The board remains in street order.
-Board length must be 3, 4 or 5 and agree with the street. Public dead cards
+Board length must agree with the street: 0 for `preflop`, then 3, 4 or 5 for
+`flop`, `turn` and `river`. Public dead cards
 cannot overlap the board. Conditional exclusions are objects containing
 `when` and `cards`. Only conditions named in `active_conditions` block
 hands. Conditions are supplied by the caller and never inferred from
@@ -53,6 +55,26 @@ unique physical rows expected in the stream. Complete coverage requires a
 count and is a producer assertion about its declared population, including
 zero, blocked and unknown rows. It does not establish a complete poker range
 or complete positive mass.
+
+## Decision context
+
+The optional header field `decision` records the spot a range belongs to. An
+absent field or `null` means the whole context is unknown. When present it has
+exactly these members, and each member may be `null`, meaning unknown. Unknown
+is never replaced by a default.
+
+| Member | Value |
+| --- | --- |
+| `positions` | At least two distinct opaque position identifiers, such as `BTN` and `BB` |
+| `actor` | The position whose range this is; it must be one of `positions` when both are known |
+| `action_line` | Opaque action tokens before the decision, at most 256; an empty list means no prior action |
+| `effective_stack` | `{"amount": a, "unit": "big_blinds"}` with a positive finite amount |
+| `rake` | `{"fraction": f, "cap": c}` with 0 ≤ f < 1; `cap` is null (none or unknown) or an amount in big blinds |
+
+Identifiers follow the same rule as elsewhere: no paths and no player names.
+The decision context describes the spot. It does not bind the rows, and the
+reader does not derive any weight from it. Strategy imports still identify the
+node and action through `context`, and their evidence through `weights`.
 
 ## Weights and evidence
 
@@ -128,8 +150,10 @@ a context hash alone cannot establish that an artifact is authentic.
 
 The Short Deck profile identifiers are
 `short_deck_trips_first_v1` and `short_deck_straight_first_v1`.
-Exchange support describes validation and transport. Distribution evaluation
-and installed-wheel certification are tracked separately.
+Every variant can be exchanged on every street, preflop included. Exchange
+support describes validation and transport. Distribution evaluation needs a
+board, so a preflop stream is transported but not classified; distribution
+evaluation and installed-wheel certification are tracked separately.
 
 ## Verification
 

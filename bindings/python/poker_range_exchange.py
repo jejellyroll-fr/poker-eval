@@ -31,6 +31,9 @@ KINDS = {
     "verified_reach": ("probability", "reach"),
     "action_frequency": ("fraction", "action_frequency"),
 }
+STREETS = {"preflop": 0, "flop": 3, "turn": 4, "river": 5}
+DECISION_FIELDS = "positions actor action_line effective_stack rake"
+STACK_UNITS = ("big_blinds",)
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}\Z")
 IDENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z")
 
@@ -123,8 +126,55 @@ def parse_line(line, path):
         fail("json", path, str(exc))
 
 
+def amount(value, path, positive):
+    if not isinstance(value, dict) or set(value) != {"amount", "unit"}:
+        fail("fields", path, "expected fields amount unit")
+    if value["unit"] not in STACK_UNITS:
+        fail("decision", path + ".unit", "unsupported unit")
+    n = value["amount"]
+    if type(n) not in (int, float) or not math.isfinite(n) or n < 0 or (positive and n == 0):
+        fail("decision", path + ".amount", "expected a finite nonnegative amount")
+
+
+def validate_decision(d):
+    """Optional decision context. Each member may be null, meaning unknown."""
+    fields(d, DECISION_FIELDS, "decision")
+    positions = d["positions"]
+    if positions is not None:
+        if not isinstance(positions, list) or len(positions) < 2:
+            fail("decision", "decision.positions", "expected at least two positions")
+        for p in positions:
+            identifier(p, "decision.positions")
+        if len(set(positions)) != len(positions):
+            fail("duplicate", "decision.positions", "repeated position")
+    actor = d["actor"]
+    identifier(actor, "decision.actor", nullable=True)
+    if actor is not None and positions is not None and actor not in positions:
+        fail("decision", "decision.actor", "actor is not one of the positions")
+    line = d["action_line"]
+    if line is not None:
+        if not isinstance(line, list) or len(line) > 256:
+            fail("decision", "decision.action_line", "expected a list of at most 256 actions")
+        for a in line:
+            identifier(a, "decision.action_line")
+    if d["effective_stack"] is not None:
+        amount(d["effective_stack"], "decision.effective_stack", positive=True)
+    rake = d["rake"]
+    if rake is not None:
+        if not isinstance(rake, dict) or set(rake) != {"fraction", "cap"}:
+            fail("fields", "decision.rake", "expected fields fraction cap")
+        f = rake["fraction"]
+        if type(f) not in (int, float) or not math.isfinite(f) or not 0 <= f < 1:
+            fail("decision", "decision.rake.fraction", "expected a fraction in [0, 1)")
+        if rake["cap"] is not None:
+            amount(rake["cap"], "decision.rake.cap", positive=False)
+
+
 def validate_header(h, expected_generation, verify_evidence, allow_max):
-    fields(h, "schema card_encoding overlap_policy split_rule variant short_deck_profile private_width context source coverage weights", "header")
+    required = "schema card_encoding overlap_policy split_rule variant short_deck_profile private_width context source coverage weights"
+    fields(h, required + (" decision" if isinstance(h, dict) and "decision" in h else ""), "header")
+    if h.get("decision") is not None:
+        validate_decision(h["decision"])
     if h["schema"] != SCHEMA or h["card_encoding"] != ENCODING:
         fail("version", "header", "unsupported schema or card encoding")
     v = h["variant"]
@@ -158,9 +208,9 @@ def validate_header(h, expected_generation, verify_evidence, allow_max):
         identifier(ctx[key], "context." + key, nullable=not strategy)
     if strategy:
         digest(ctx["id"], "context.id")
-    if ctx["street"] not in ("flop", "turn", "river"):
-        fail("street", "context.street", "expected flop, turn or river")
-    board = cards(ctx["board"], "context.board", v, {"flop": 3, "turn": 4, "river": 5}[ctx["street"]])
+    if not isinstance(ctx["street"], str) or ctx["street"] not in STREETS:
+        fail("street", "context.street", "expected preflop, flop, turn or river")
+    board = cards(ctx["board"], "context.board", v, STREETS[ctx["street"]])
     dead = cards(ctx["public_dead"], "context.public_dead", v)
     if set(board) & set(dead):
         fail("duplicate_card", "context", "board and dead cards overlap")
