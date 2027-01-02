@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import tempfile
 import re
 import sys
 from collections import defaultdict
@@ -118,6 +120,21 @@ def evaluate(matrix, records, fit=solve_mixed_minimax_regret):
             ]}
 
 
+
+def publish_new_report(output, report):
+    """Publish without replacing the source matrix or any existing evidence."""
+    fd, temporary = tempfile.mkstemp(prefix=".holdout-", dir=output.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, output)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--matrix", type=Path, required=True)
@@ -134,7 +151,10 @@ def main():
     result["source_matrix_sha256"] = hashlib.sha256(raw).hexdigest()
     result["source_provenance"] = provenance
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    try:
+        publish_new_report(args.output, result)
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot publish report to a fresh path: {error}")
 
 
 if __name__ == "__main__":
