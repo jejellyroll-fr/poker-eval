@@ -69,6 +69,18 @@ int pe_future_evaluate_policy(const pe_future_config_t *config,
     pe_future_policy_fn policy, void *user, uint64_t samples, uint64_t seed,
     uint64_t max_nodes, pe_future_result_t *result);
 
+/* Probability of earning one of qualification_seats identical satellite seats.
+   Prize fields in config are ignored. Bounties must be disabled and balances
+   zero. Stop when at most that many players remain; simultaneous eliminations
+   split the remaining places equally. prize_ev and total_ev are probabilities.
+   The policy variant ignores winner_weight and requires a callback. */
+int pe_future_evaluate_qualification(const pe_future_config_t *config,
+    int qualification_seats, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_result_t *result);
+int pe_future_evaluate_qualification_policy(const pe_future_config_t *config,
+    int qualification_seats, pe_future_policy_fn policy, void *user,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
+
 /* Stable key for one future hand, active-seat mask, winner and eliminated
    victim. Returns UINT64_MAX for invalid arguments. */
 uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int victim);

@@ -8,7 +8,7 @@ import sys
 import unittest
 
 
-def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weights=None):
+def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weights=None, stop_players=1):
     """Enumerate policy paths and ICM finish orders without native code."""
     n = len(stacks)
     prize_ev, bounty_ev = [F(0)] * n, [F(0)] * n
@@ -24,7 +24,7 @@ def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weigh
 
     def visit(s, heads, btn, hand, mass):
         active = [p for p in range(n) if s[p] > 0]
-        if hand == len(blinds) or len(active) == 1:
+        if hand == len(blinds) or len(active) <= stop_players:
             icm(s, active, 0, mass)
             return
         clockwise = sorted(active, key=lambda p: (p - btn) % n)
@@ -57,6 +57,25 @@ def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weigh
 
 class FutureOracleTests(unittest.TestCase):
     binary = None
+
+    def test_satellite_qualification(self):
+        cases = (([10, 20, 30], 2, [10, 20]), ([10, 10, 10], 2, [10, 10]),
+                 ([30, 20, 10], 1, [5, 10]), ([10, 20, 30], 3, [10, 20]))
+        for stacks, seats, blinds in cases:
+            args = [self.binary, '--stacks', ','.join(map(str, stacks)), '--weights', '1,1,1',
+                    '--qualification-seats', str(seats), '--hands', '2',
+                    '--big-blinds', ','.join(map(str, blinds)), '--small-blinds', '1,1']
+            expected, _ = reference(stacks, [1] * seats, [0] * 3, blinds, [0, 0],
+                                    0, 'none', F(0), weights=[1, 1, 1], stop_players=seats)
+            report = json.loads(subprocess.check_output(args, text=True))
+            self.assertEqual(report['utility'], 'qualification-probability')
+            self.assertEqual(report['qualification_seats'], seats)
+            for row, value in zip(report['players'], expected):
+                self.assertAlmostEqual(row['total_ev'], float(value), places=11)
+        invalid = subprocess.run([self.binary, '--qualification-seats', '2', '--payouts', '1,1'],
+                                 capture_output=True, check=False)
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertFalse(invalid.stdout)
 
     def test_finite_pool_covariance_cli(self):
         args = [self.binary, '--stacks', '10,10,10', '--payouts', '60,30,10',

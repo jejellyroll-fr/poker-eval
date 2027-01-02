@@ -405,12 +405,12 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
 static int exact(const pe_future_config_t *c,const future_state *s,int hand,scaled_mass mass,
                  uint64_t limit,pe_future_result_t *r,const mystery_table *mystery,
                  moment_accumulator *moments,
-                 const future_policy *policy)
+                 const future_policy *policy,int stop_players)
 {
     double prize[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     if (r->nodes>=limit) return -1;
     ++r->nodes;
-    if (hand==c->hands || active_count(s,c->players)==1) {
+    if (hand==c->hands || active_count(s,c->players)<=stop_players) {
         if (terminal(c,s,prize,bounty)) return -1;
         add_exact_moments(moments,c->players,mass,prize,bounty,s);
         for (int p=0;p<c->players;++p) {
@@ -423,7 +423,7 @@ static int exact(const pe_future_config_t *c,const future_state *s,int hand,scal
     for (int p=0;p<c->players;++p) if (prob[p]>0) {
         future_state next;
         if (transition(c,s,hand,p,&next,mystery) ||
-            exact(c,&next,hand+1,mass_product(mass,mass_normalize(prob[p],0)),limit,r,mystery,moments,policy)) return -1;
+            exact(c,&next,hand+1,mass_product(mass,mass_normalize(prob[p],0)),limit,r,mystery,moments,policy,stop_players)) return -1;
     }
     return 0;
 }
@@ -458,7 +458,7 @@ static int validate_mystery_paths(const pe_future_config_t *c,const future_state
 static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                     uint64_t max_nodes,pe_future_result_t *result,const mystery_table *mystery,
                     moment_accumulator *moments,
-                    const future_policy *policy)
+                    const future_policy *policy,int stop_players)
 {
     pe_future_result_t r={0};
     future_state initial={0};
@@ -467,7 +467,8 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
     /* Each sampled path visits the initial state and, for a positive
        horizon, at least one successor. Reject impossible budgets before
        traversing the separate mystery validation tree. */
-    if (samples && samples > max_nodes / (c->hands > 0 ? 2u : 1u)) return -1;
+    if (samples && samples > max_nodes /
+        (c->hands > 0 && c->players > stop_players ? 2u : 1u)) return -1;
     initial.button=c->button;
     for (int p=0;p<c->players;++p) {
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];
@@ -477,7 +478,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
         if (validate_mystery_paths(c,&initial,0,mystery,policy,&validation_nodes,max_nodes)) return -1;
     }
     if (!samples) {
-        if (exact(c,&initial,0,mass_normalize(1.,0),max_nodes,&r,mystery,moments,policy)) return -1;
+        if (exact(c,&initial,0,mass_normalize(1.,0),max_nodes,&r,mystery,moments,policy,stop_players)) return -1;
     } else {
         uint64_t rng=seed;
         moment_accumulator path_moments={0};
@@ -493,7 +494,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
             for (int hand=0;;++hand) {
                 if (r.nodes>=max_nodes) return -1;
                 ++r.nodes;
-                if (hand==c->hands || active_count(&s,c->players)==1) break;
+                if (hand==c->hands || active_count(&s,c->players)<=stop_players) break;
                 double prob[PE_FUTURE_MAX_PLAYERS]={0}, u=uniform(&rng);
                 if (probabilities(c,&s,hand,prob,policy)) return -1;
                 int winner=-1;
@@ -530,7 +531,7 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
 int pe_future_evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
                        uint64_t max_nodes,pe_future_result_t *result)
 {
-    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,NULL);
+    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,NULL,1);
 }
 
 int pe_future_evaluate_policy(const pe_future_config_t *c,pe_future_policy_fn callback,
@@ -538,7 +539,36 @@ int pe_future_evaluate_policy(const pe_future_config_t *c,pe_future_policy_fn ca
 {
     future_policy policy={callback,user};
     if (!callback) return -1;
-    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,&policy);
+    return evaluate(c,samples,seed,max_nodes,result,NULL,NULL,&policy,1);
+}
+
+static int evaluate_qualification(const pe_future_config_t *c,int seats,
+    const future_policy *policy,uint64_t samples,uint64_t seed,uint64_t max_nodes,
+    pe_future_result_t *result)
+{
+    pe_future_config_t satellite;
+    if (!c || seats < 1 || seats > c->players || c->players > PE_FUTURE_MAX_PLAYERS ||
+        c->bounty_mode || c->cash_fraction != 0.) return -1;
+    for (int p=0;p<c->players;++p) if (c->bounty[p] != 0.) return -1;
+    satellite=*c;
+    satellite.payouts=seats;
+    for (int p=0;p<PE_FUTURE_MAX_PLAYERS;++p) satellite.prize[p]=p<seats ? 1. : 0.;
+    return evaluate(&satellite,samples,seed,max_nodes,result,NULL,NULL,policy,seats);
+}
+
+int pe_future_evaluate_qualification(const pe_future_config_t *c,int seats,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
+{
+    return evaluate_qualification(c,seats,NULL,samples,seed,max_nodes,result);
+}
+
+int pe_future_evaluate_qualification_policy(const pe_future_config_t *c,int seats,
+    pe_future_policy_fn callback,void *user,uint64_t samples,uint64_t seed,
+    uint64_t max_nodes,pe_future_result_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return evaluate_qualification(c,seats,&policy,samples,seed,max_nodes,result);
 }
 
 int pe_future_evaluate_mystery(const pe_future_config_t *c,
@@ -546,7 +576,7 @@ int pe_future_evaluate_mystery(const pe_future_config_t *c,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_result_t *result)
 {
     mystery_table table={.rows=distributions,.count=count};
-    return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
+    return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL,1);
 }
 
 static int mystery_moments_cov(const pe_future_config_t *c, const mystery_table *table,
@@ -559,7 +589,7 @@ static int mystery_moments_cov(const pe_future_config_t *c, const mystery_table 
     moments.covariance=covariance ? &scaled : NULL;
     moments.pool_size=table->pool_size;
     moments.pool_variance=table->pool_variance;
-    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,table,&moments,policy) ||
+    if (!result || evaluate(c,samples,seed,max_nodes,&out.result,table,&moments,policy,1) ||
         !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
     for (int p=0;p<c->players;++p) {
         double path_sd=moments.sd[p]*2;
