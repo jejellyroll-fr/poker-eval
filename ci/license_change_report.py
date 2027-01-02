@@ -39,7 +39,27 @@ def parse_changes(raw):
     return result
 
 
-def build_report(base, head, changes, manifest):
+def parse_tree(raw):
+    """Read exact Git object identities, including modes and submodules."""
+    entries = {}
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        try:
+            metadata, path = entry.split(b"\t", 1)
+            mode, kind, oid = metadata.decode("ascii").split(" ")
+            path = path.decode("utf-8", errors="surrogateescape")
+        except (ValueError, UnicodeError) as error:
+            raise ValueError("malformed Git tree entry") from error
+        if (not path or path in entries or (mode, kind) not in (
+                ("100644", "blob"), ("100755", "blob"), ("120000", "blob"), ("160000", "commit")) or
+                not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid)):
+            raise ValueError("invalid or duplicate Git tree entry")
+        entries[path] = {"mode": mode, "type": kind, "object_id": oid}
+    return entries
+
+
+def build_report(base, head, changes, manifest, base_tree=None, head_tree=None):
     records = manifest.get("tracked_files")
     if manifest.get("schema_version") != 1 or not isinstance(records, list):
         raise ValueError("invalid provenance inventory")
@@ -49,6 +69,13 @@ def build_report(base, head, changes, manifest):
         if not isinstance(path, str) or path in recorded:
             raise ValueError("invalid or duplicate provenance path")
         recorded[path] = record
+    if (base_tree is None) != (head_tree is None):
+        raise ValueError("both Git trees are required")
+    prior_blobs = {}
+    if base_tree is not None:
+        for path, obj in base_tree.items():
+            if obj["type"] == "blob":
+                prior_blobs.setdefault(obj["object_id"], []).append(path)
     entries = []
     for status, path in sorted(changes, key=lambda change: change[1]):
         record = recorded.get(path)
@@ -58,13 +85,23 @@ def build_report(base, head, changes, manifest):
             disposition = "unrecorded_needs_provenance"
         else:
             disposition = "changed_needs_review"
-        entries.append({
+        entry = {
             "path": path, "change": status, "component": component_for(path),
             "source_area": source_area_for(path), "disposition": disposition,
             "inventory_review_status": record.get("review_status") if record else None,
-        })
+        }
+        if base_tree is not None:
+            before, after = base_tree.get(path), head_tree.get(path)
+            if ((status == "A" and (before or not after)) or
+                    (status == "D" and (not before or after)) or
+                    (status in ("M", "T") and (not before or not after or before == after))):
+                raise ValueError(f"change disagrees with Git trees: {path}")
+            entry["before"], entry["after"] = before, after
+            entry["identical_base_blob_paths"] = sorted(prior_blobs.get(after["object_id"], [])) if (
+                status == "A" and after["type"] == "blob") else []
+        entries.append(entry)
     return {
-        "schema": "pe-license-change-report/v1", "base": base, "head": head,
+        "schema": "pe-license-change-report/v2", "base": base, "head": head,
         "mode": "report_only", "changes": entries,
         "counts": {kind: sum(row["disposition"] == kind for row in entries) for kind in (
             "removed_check_distribution_notices", "unrecorded_needs_provenance", "changed_needs_review")},
@@ -83,7 +120,9 @@ def main():
         changes = parse_changes(git_output("diff", "--name-status", "-z", "--no-renames",
                                            base, head, "--", text=False))
         manifest = json.loads(git_output("show", f"{head}:{MANIFEST_PATH}"))
-        report = build_report(base, head, changes, manifest)
+        trees = [parse_tree(git_output("ls-tree", "-r", "-z", "--full-tree", commit, text=False))
+                 for commit in (base, head)]
+        report = build_report(base, head, changes, manifest, *trees)
         args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps(report["counts"], sort_keys=True))
         return 0

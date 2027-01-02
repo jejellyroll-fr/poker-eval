@@ -241,6 +241,12 @@ Run `python3 ci/license_change_report.py --base BASE_COMMIT --head HEAD_COMMIT
 reported paths against their history, notices and distribution role. The
 inventory and report do not replace qualified review of uncertain rights.
 
+Report v2 includes the before/after Git object IDs, types and modes. For an
+added blob it lists paths with identical content in the base tree. These are
+possible provenance leads and do not establish a copy, rename, license grant
+or authorship. Mode-only changes retain the same object ID with the changed
+mode. Submodules are identified by their commit IDs.
+
 Artifact SBOM generation validates and normalizes archive file paths before
 checking notices. It rejects traversal, Windows drive paths, ambiguous tar
 backslashes and duplicate normalized paths. ZIP backslash separators are
