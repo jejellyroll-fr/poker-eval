@@ -1,5 +1,27 @@
 # Bounded future-game evaluation
 
+## Satellite qualification utility
+
+`pe_future_evaluate_qualification` reports the probability of earning one of
+the declared number of identical seats. Its policy variant accepts the same
+deterministic state-dependent winner callback as the monetary evaluator.
+The input prize fields are ignored. Bounty mode, cash fraction and all bounty
+balances must be zero. The result uses `prize_ev` and `total_ev` for
+qualification probabilities, and zero for `bounty_ev`.
+
+Simulation stops once the number of active players is at most the number of
+seats. Simultaneous eliminations split the remaining places equally. If the
+horizon ends before qualification, flat-payout ICM supplies the terminal
+probabilities. The result is exact for the declared finite policy and terminal
+model in enumeration mode. Sampling reports the standard error of the
+estimated probability. It does not model different seat values or play after
+qualification.
+
+```sh
+tools/pe-fgs-future --stacks 10,20,30 --policy stack --hands 2 \
+  --small-blinds 5,10 --big-blinds 10,20 --qualification-seats 2
+```
+
 `pe_future_evaluate` evaluates a declared synthetic future policy for two to six
 initially active players over zero to eight hands. The input is immutable and
 the output is written only on success. Stacks and blind schedules are in chips.

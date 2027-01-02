@@ -51,7 +51,7 @@ int main(int argc,char **argv)
     double joint_rewards[64], joint_probabilities[64];
     uint64_t samples=0,seed=1,limit=1000000,value;
     int stacks=2,weights=2,bounties=0,small=-1,big=-1,antes=-1;
-    int use_stack_policy=0,weights_given=0;
+    int use_stack_policy=0,weights_given=0,qualification_seats=0,payouts_given=0;
     int joint_rewards_count=0,joint_probabilities_count=0,pool_count=0;
     c.players=2; c.payouts=2; c.hands=2; c.button=0;
     c.stacks[0]=c.stacks[1]=100; c.prize[0]=100;
@@ -64,7 +64,7 @@ int main(int argc,char **argv)
         if (++i>=argc) goto usage;
         arg=argv[i];
         if (!strcmp(key,"--stacks")) stacks=numbers(arg,c.stacks,PE_FUTURE_MAX_PLAYERS);
-        else if (!strcmp(key,"--payouts")) c.payouts=numbers(arg,c.prize,PE_FUTURE_MAX_PLAYERS);
+        else if (!strcmp(key,"--payouts")) { c.payouts=numbers(arg,c.prize,PE_FUTURE_MAX_PLAYERS); payouts_given=1; }
         else if (!strcmp(key,"--weights")) { weights=numbers(arg,c.winner_weight,PE_FUTURE_MAX_PLAYERS); weights_given=1; }
         else if (!strcmp(key,"--policy")) {
             if (!strcmp(arg,"relative")) use_stack_policy=0;
@@ -97,6 +97,8 @@ int main(int argc,char **argv)
         } else {
             if (integer(arg,&value)) goto usage;
             if (!strcmp(key,"--hands") && value<=PE_FUTURE_MAX_HANDS) c.hands=(int)value;
+            else if (!strcmp(key,"--qualification-seats") && value>=1 && value<=PE_FUTURE_MAX_PLAYERS)
+                qualification_seats=(int)value;
             else if (!strcmp(key,"--button") && value<PE_FUTURE_MAX_PLAYERS) c.button=(int)value;
             else if (!strcmp(key,"--samples")) samples=value;
             else if (!strcmp(key,"--seed")) seed=value;
@@ -112,6 +114,8 @@ int main(int argc,char **argv)
         (small!=-1 && small!=c.hands) || (big!=-1 && big!=c.hands) ||
         (antes!=-1 && antes!=c.hands)) goto usage;
     if (joint_rewards_count != joint_probabilities_count || (pool_count && joint_rewards_count)) goto usage;
+    if (qualification_seats && (payouts_given || bounties || c.bounty_mode || c.cash_fraction != 0. ||
+                                pool_count || joint_rewards_count)) goto usage;
     if (pool_count) {
         int status=use_stack_policy ? pe_future_evaluate_mystery_pool_covariance_policy(
             &c,stack_policy,NULL,pool_tickets,(size_t)pool_count,samples,seed,limit,&covariance) :
@@ -148,7 +152,10 @@ int main(int argc,char **argv)
         free(rows);
         if (status) { fprintf(stderr,"Invalid configuration or node budget exhausted.\n"); return 2; }
         r=moments.result;
-    } else if (use_stack_policy ? pe_future_evaluate_policy(&c,stack_policy,NULL,samples,seed,limit,&r) :
+    } else if (qualification_seats ? (use_stack_policy ?
+                   pe_future_evaluate_qualification_policy(&c,qualification_seats,stack_policy,NULL,samples,seed,limit,&r) :
+                   pe_future_evaluate_qualification(&c,qualification_seats,samples,seed,limit,&r)) :
+               use_stack_policy ? pe_future_evaluate_policy(&c,stack_policy,NULL,samples,seed,limit,&r) :
                                   pe_future_evaluate(&c,samples,seed,limit,&r)) {
         fprintf(stderr,"Invalid configuration or node budget exhausted.\n");
         return 2;
@@ -159,6 +166,7 @@ int main(int argc,char **argv)
            (unsigned long long)r.nodes);
     if (joint_rewards_count) printf("\"reward_model\":\"joint-event-total\",");
     if (pool_count) printf("\"reward_model\":\"finite-pool\",");
+    if (qualification_seats) printf("\"utility\":\"qualification-probability\",\"qualification_seats\":%d,",qualification_seats);
     printf("\"players\":[");
     for (int p=0;p<c.players;++p) {
         printf("%s{\"prize_ev\":%.17g,\"bounty_ev\":%.17g,\"total_ev\":%.17g,\"standard_error\":%.17g",
@@ -190,7 +198,7 @@ int main(int argc,char **argv)
     return 0;
 usage:
     fprintf(stderr,"pe-fgs-future [--stacks CSV] [--payouts CSV] [--policy relative|stack] [--weights CSV] "
-            "[--hands N] [--button N]\n"
+            "[--hands N] [--button N] [--qualification-seats N]\n"
             "  [--small-blinds CSV] [--big-blinds CSV] [--antes CSV]\n"
             "  [--mode none|fixed|progressive] [--bounties CSV] [--cash-fraction F]\n"
             "  [--joint-rewards CSV --joint-probabilities CSV]\n"

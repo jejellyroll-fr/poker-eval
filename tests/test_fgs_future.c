@@ -570,6 +570,57 @@ static int check_sampled_mystery_coverage(void)
     return 0;
 }
 
+static int satellite_first_hand(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    if (view->hand != 0) return -1;
+    weights[1]=1;
+    return 0;
+}
+
+static int check_qualification(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0}, mc={0}, saved;
+    c.players=3; c.button=0; c.hands=2;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.winner_weight[p]=1; }
+    c.winner_weight[0]=2;
+    c.small_blind[0]=c.small_blind[1]=5;
+    c.big_blind[0]=c.big_blind[1]=10;
+    /* One winner takes all chips. The other two split the last seat. */
+    CHECK(!pe_future_evaluate_qualification(&c,2,0,0,4,&exact));
+    CHECK(exact.nodes==4 && NEAR(exact.prize_ev[0],.75) &&
+          NEAR(exact.prize_ev[1],.625) && NEAR(exact.prize_ev[2],.625));
+    CHECK(NEAR(exact.total_ev[0],exact.prize_ev[0]) && exact.bounty_ev[0]==0);
+    CHECK(!pe_future_evaluate_qualification(&c,2,50000,123,100000,&mc));
+    for (int p=0;p<3;++p)
+        CHECK(fabs(mc.total_ev[p]-exact.total_ev[p])<5*mc.standard_error[p]);
+    c.stacks[1]=20; c.stacks[2]=30;
+    /* Seat zero busts, and both survivors qualify before the next hand. */
+    CHECK(!pe_future_evaluate_qualification_policy(&c,2,satellite_first_hand,NULL,0,0,2,&exact));
+    CHECK(exact.nodes==2 && NEAR(exact.total_ev[0],0) &&
+          NEAR(exact.total_ev[1],1) && NEAR(exact.total_ev[2],1));
+    c.stacks[1]=c.stacks[2]=10;
+    /* All seats are already awarded, so no future hand is played. */
+    CHECK(!pe_future_evaluate_qualification(&c,3,0,0,1,&exact) && exact.nodes==1);
+    for (int p=0;p<3;++p) CHECK(NEAR(exact.total_ev[p],1));
+    CHECK(!pe_future_evaluate_qualification(&c,3,2,7,2,&mc) && mc.nodes==2);
+    c.stacks[0]=1e16; c.stacks[1]=c.stacks[2]=1;
+    CHECK(!pe_future_evaluate_qualification(&c,3,0,0,1,&exact) && exact.nodes==1);
+    for (int p=0;p<3;++p) CHECK(NEAR(exact.total_ev[p],1));
+    CHECK(!pe_future_evaluate_qualification(&c,3,2,7,2,&mc) && mc.nodes==2);
+    for (int p=0;p<3;++p) CHECK(NEAR(mc.total_ev[p],1));
+    c.stacks[1]=c.stacks[2]=10;
+    c.hands=0; c.stacks[0]=20;
+    CHECK(!pe_future_evaluate_qualification(&c,1,0,0,1,&exact));
+    CHECK(NEAR(exact.total_ev[0],.5) && NEAR(exact.total_ev[1],.25));
+    saved=exact;
+    CHECK(pe_future_evaluate_qualification(&c,0,0,0,1,&exact) && !memcmp(&saved,&exact,sizeof(saved)));
+    c.bounty[0]=1;
+    CHECK(pe_future_evaluate_qualification(&c,1,0,0,1,&exact) && !memcmp(&saved,&exact,sizeof(saved)));
+    return 0;
+}
+
 int main(void)
 {
     CHECK(!check_scaled_pool_covariance());
@@ -579,6 +630,7 @@ int main(void)
     CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());
     CHECK(!check_weight_scaling());
+    CHECK(!check_qualification());
     CHECK(!check_state_policy());
     CHECK(!check_mystery_policy());
     CHECK(!check_mystery());
