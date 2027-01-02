@@ -44,12 +44,15 @@ class NativeComparisonTest(unittest.TestCase):
 
     def test_archived_seed_aggregation_and_duplicate_rejection(self):
         results = ROOT / "research/discounted_deep_cfr/results"
-        runs = [results / name for name in ("native-neural-plo4-v1", "native-neural-plo4-seed2",
-                                             "native-neural-plo4-seed3")]
-        expected = json.loads((results / "native-neural-plo4-aggregate-v1.json").read_text())
-        self.assertEqual(aggregate(FIXTURE, runs), expected)
-        with self.assertRaisesRegex(ValueError, "duplicate seed"):
-            aggregate(FIXTURE, [runs[0], runs[0]])
+        for prefix, names in (
+                ("native-neural-plo4", ("native-neural-plo4-v1", "native-neural-plo4-seed2",
+                                       "native-neural-plo4-seed3")),
+                ("native-discounted-plo4", tuple(f"native-discounted-plo4-seed{i}" for i in (1, 2, 3)))):
+            runs = [results / name for name in names]
+            expected = json.loads((results / f"{prefix}-aggregate-v1.json").read_text())
+            self.assertEqual(aggregate(FIXTURE, runs), expected)
+            with self.assertRaisesRegex(ValueError, "duplicate seed"):
+                aggregate(FIXTURE, [runs[0], runs[0]])
 
     @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native executable not supplied")
     def test_native_export_agrees_with_independent_evaluators(self):

@@ -19,6 +19,9 @@ neural run is censored at 20. Neither reaches 0.1%. The table shows seed 1.
 The [three-seed aggregate](results/native-neural-plo4-aggregate-v1.json)
 records neural final exploitability from 9.233% to 14.023%, with all three
 seeds censored at 5%. Native reaches 5% in all three repetitions.
+The [discounted variant](results/native-discounted-plo4-aggregate-v1.json)
+also misses 5% in all three seeds. Its final exploitability ranges from
+9.046% to 14.131% of the pot, with a median of 12.377%.
 This is a tiny synthetic game. It does not cover the #284 native spot corpus,
 establish a population speedup, or change the production NO-GO decision.
 

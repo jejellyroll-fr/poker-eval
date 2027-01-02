@@ -1,0 +1,172 @@
+{
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "native_algorithm": "default vanilla CFR",
+  "native_binary_sha256": "950cc3d6fbab365527a9af5290fdfa1bf25b9e620c97d6b3be08cbe72ed37f0d",
+  "native_build_identity": {
+    "cmake_cache_sha256": "b3ef05241da1de93c3390282eb67b8d52d6269304ad7d780b81b10163a70f760",
+    "project_libraries": {
+      "src/core/libpoker_core.1.0.0.dylib": "cb77dbbe7db0e7e386b882a8e8e536555b930ba277c063178490046ad4c30968",
+      "src/distributions/libpoker_distributions.1.0.0.dylib": "c63e524bc6898dd83e91171abe0c99614584cfc663ee1e201c844600a541a803",
+      "src/economics/libpoker_economics.1.0.0.dylib": "7cb8bab7ca940a4c8784ecce0d3e631b996c7bcfb2c9acef0f8df08d0985ea0c",
+      "src/engine/libpoker_betting.1.0.0.dylib": "711b087e159f6c68701086b011da9abed36a28ae2db442ce9c41a17e3f240966",
+      "src/engine/libpoker_engine.3.0.0.dylib": "9be27f7ed1dec1fc38793eb2488f2a6dac019664baa2f17e717effdf96eabb91",
+      "src/equity/libpoker_equity.1.0.0.dylib": "b960757aaf5a1fe81e3c455292da13c56f8d01f998522e3f8164a735993c5632",
+      "src/games/libpoker_games.1.0.0.dylib": "320ba123d804638350f24504565da3c3c5a6ab6046fecfbc02ec136a5bb15077",
+      "src/libpoker_solver.13.0.0.dylib": "84ecafaf21b055c5dc3d9ef1e191d0fa546cb71ffd802772e8518c3641e087c7",
+      "src/ofc/libpoker_ofc.1.0.0.dylib": "8715cdf90876a65876ff2885a1166a791c418e1b8debe9225ad61665e1eae2c2",
+      "src/range/libpoker-eval-range.1.0.0.dylib": "c381c0c78b2e975025a623fe2966ec0d09c9fd0e5a3f0436639ad5e53edf088d",
+      "src/utils/libpoker_utils.1.0.0.dylib": "ddb4c86cbcb4838718b54c2af77dc40472161717837d89614f4b951bfec58a56"
+    }
+  },
+  "neural_baseline": "learned",
+  "neural_variant": "discounted",
+  "runs": {
+    "native": [
+      {
+        "iteration": 1,
+        "memory": {
+          "native_child": 5603328,
+          "unit": "bytes",
+          "worker": 89047040
+        },
+        "policy_sha256": "a784b51fc5dba499d23f426d51024454cc0fb7643db8f1c93a1b94a858c6c0c9",
+        "pot_normalized_exploitability": 0.16964285714285712,
+        "process_wall_seconds": 0.5045745830284432,
+        "report_sha256": "9eda785e0d77c0bcaeace0c7bd1bf4f40b63e1af24c0732ea37aef5b8a165362"
+      },
+      {
+        "iteration": 5,
+        "memory": {
+          "native_child": 5603328,
+          "unit": "bytes",
+          "worker": 89079808
+        },
+        "policy_sha256": "de2acd7dceb53e9641c762af9623b361c0f46efc16eca38044ad4a2ecebe6a3d",
+        "pot_normalized_exploitability": 0.06964285714285715,
+        "process_wall_seconds": 0.4952590839820914,
+        "report_sha256": "cbeb6c42b5203587546452c87bdeee08561e1b5a8d5ac629b8a0d0f949c242fc"
+      },
+      {
+        "iteration": 10,
+        "memory": {
+          "native_child": 5603328,
+          "unit": "bytes",
+          "worker": 89227264
+        },
+        "policy_sha256": "81c5bcc0335ec86e51ea4ff6081a35b73db2d3471dec41b13f860e3e5561db8c",
+        "pot_normalized_exploitability": 0.033869047619047604,
+        "process_wall_seconds": 0.4978295830078423,
+        "report_sha256": "7483babd0b3703d37261d118d6982cf792eed7b8d5a9effda724c99b4d6c5957"
+      },
+      {
+        "iteration": 20,
+        "memory": {
+          "native_child": 5603328,
+          "unit": "bytes",
+          "worker": 89063424
+        },
+        "policy_sha256": "086ccd4838e66c79e340c03124d42bdbf9ee5328077325f6049cabc4c9cf10b2",
+        "pot_normalized_exploitability": 0.016934523809523802,
+        "process_wall_seconds": 0.4978154170094058,
+        "report_sha256": "ece935fddcfc027fa68d4890d1ba05a27191e5b4e40b3b5b4b7ce6cb8a0b116b"
+      }
+    ],
+    "neural": [
+      {
+        "iteration": 1,
+        "memory": {
+          "unit": "bytes",
+          "worker": 366690304
+        },
+        "policy_sha256": "dfb9cfe793d3d71f4068b7aa2a307c196e4cc7e5b9a2b46c6f99987f8d053b11",
+        "pot_normalized_exploitability": 0.15337127698035774,
+        "process_wall_seconds": 1.4430313750053756,
+        "report_sha256": "ce030fc04984802667d781439fc8dfb80b7ec7cda3c6497a304c4bca158e601e"
+      },
+      {
+        "iteration": 5,
+        "memory": {
+          "unit": "bytes",
+          "worker": 378470400
+        },
+        "policy_sha256": "c560e5c066ca6f9693a3f8f9031c77d09030594a6518859578ee80c242d19a21",
+        "pot_normalized_exploitability": 0.1392754389928073,
+        "process_wall_seconds": 1.5489659170270897,
+        "report_sha256": "e2f56bc59c0adb5276410a0e10ae1639572bfc0c18b4a8d177983279a8a45a90"
+      },
+      {
+        "iteration": 10,
+        "memory": {
+          "unit": "bytes",
+          "worker": 398966784
+        },
+        "policy_sha256": "b41117570b4f3597c0441cca9486c0d79d1305d13e1430443206f6d4be436c76",
+        "pot_normalized_exploitability": 0.1412362397040703,
+        "process_wall_seconds": 1.7762139999540523,
+        "report_sha256": "4fa6055c378632ec09b93225521472bc07009bd9435bfdf0c592e4ec775d64bf"
+      },
+      {
+        "iteration": 20,
+        "memory": {
+          "unit": "bytes",
+          "worker": 436158464
+        },
+        "policy_sha256": "07752f035550a0d28203c04ec8fb87d69ae15cd7b0d1a1170832cd8d7064df05",
+        "pot_normalized_exploitability": 0.14130608182297694,
+        "process_wall_seconds": 2.4912543750251643,
+        "report_sha256": "e728fe091de2ea0e633c2a8c59416f31767836219a1525ff5ffda1b246a2ec15"
+      }
+    ]
+  },
+  "schema": "native-neural-plo4-comparison/v1",
+  "scope": "Bounded synthetic river only, not the native #284 spot corpus.",
+  "seed": 2,
+  "targets": {
+    "native": {
+      "0.001": {
+        "first_observed_budget": null,
+        "process_wall_seconds": null,
+        "status": "censored"
+      },
+      "0.05": {
+        "first_observed_budget": 10,
+        "process_wall_seconds": 0.4978295830078423,
+        "status": "reached"
+      },
+      "0.1": {
+        "first_observed_budget": 5,
+        "process_wall_seconds": 0.4952590839820914,
+        "status": "reached"
+      },
+      "0.15": {
+        "first_observed_budget": 5,
+        "process_wall_seconds": 0.4952590839820914,
+        "status": "reached"
+      }
+    },
+    "neural": {
+      "0.001": {
+        "first_observed_budget": null,
+        "process_wall_seconds": null,
+        "status": "censored"
+      },
+      "0.05": {
+        "first_observed_budget": null,
+        "process_wall_seconds": null,
+        "status": "censored"
+      },
+      "0.1": {
+        "first_observed_budget": null,
+        "process_wall_seconds": null,
+        "status": "censored"
+      },
+      "0.15": {
+        "first_observed_budget": 5,
+        "process_wall_seconds": 1.5489659170270897,
+        "status": "reached"
+      }
+    }
+  },
+  "timing_scope": "Fresh process per budget, including imports, solve, export and certification. Budgets are independent runs; times are not cumulative.",
+  "traversals_per_player_per_iteration": 40
+}
