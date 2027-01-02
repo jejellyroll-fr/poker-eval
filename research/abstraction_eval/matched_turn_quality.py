@@ -22,15 +22,19 @@ from research.abstraction_eval import plo_turn_quality as game
 TARGETS = (.5, .1, .02)
 
 
+def source_digest(path):
+    """Hash source text consistently across Git LF and CRLF checkouts."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def specification(size):
     return {"hole_cards": size, "hands": multi.fixture(size), "flop": game.FLOP,
             "turns": game.TURNS, "rivers": game.RIVERS, "weights": game.WEIGHTS,
             "pot_bb": 10, "contribution_bb": 5, "bet": "pot", "raises": False, "rake": 0,
             "chance": "ordered turn and river, conditional on compatible private cards",
-            "evaluator_sha256": hashlib.sha256(Path(inspect.getsourcefile(game)).read_bytes()).hexdigest(),
-            "rank_source_sha256": hashlib.sha256(Path(inspect.getsourcefile(
-                inspect.unwrap(game.rank5))).read_bytes()).hexdigest(),
-            "fixture_source_sha256": hashlib.sha256(Path(inspect.getsourcefile(multi)).read_bytes()).hexdigest()}
+            "evaluator_sha256": source_digest(inspect.getsourcefile(game)),
+            "rank_source_sha256": source_digest(inspect.getsourcefile(inspect.unwrap(game.rank5))),
+            "fixture_source_sha256": source_digest(inspect.getsourcefile(multi))}
 
 
 def digest(spec):
