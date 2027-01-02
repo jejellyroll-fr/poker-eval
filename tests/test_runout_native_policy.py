@@ -36,6 +36,37 @@ class NativePolicyTests(unittest.TestCase):
                                         kwargs.get("actions", self.identity.actions),
                                         kwargs.get("total", 8), kwargs.get("policy", "source"))
 
+    def test_joint_deals_must_match_native_private_width(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path / "policy.jsonl").write_text("\n".join(json.dumps(r) for r in [self.header, *self.rows]))
+            child = asdict(self.identity)
+            manifest = {"schema": "pe-reach-input/v1", "mode": "next_card", "board": [0, 1, 2, 3],
+                        "dead": [], "template": dict(child, board=[0, 1, 2, 3]),
+                        "rows": [{"id": 4, "identity": child, "native_policy": {
+                            "path": "policy.jsonl", "context_hash": self.header["decision_context_hash"],
+                            "action_ids": list(self.identity.actions), "total_weight": 8}}],
+                        "joint_deals": [{"pockets": [[5, 6], [7, 8]], "weight": 1,
+                            "reach": [[c, 1] for c in range(4, 52) if c not in (5, 6, 7, 8)]}]}
+            (path / "input.json").write_text(json.dumps(manifest))
+            result = subprocess.run([sys.executable, "-m", "research.runout_strategy_reports",
+                                     str(path / "input.json")], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("different private-card widths", result.stderr)
+            manifest["joint_deals"] = [{"pockets": [[13, 14, 15, 16], [17, 18, 19, 20]], "weight": 1,
+                "reach": [[c, .5] for c in range(4, 52) if c not in range(13, 21)]}]
+            (path / "input.json").write_text(json.dumps(manifest))
+            command = [sys.executable, "-m", "research.runout_strategy_reports", str(path / "input.json")]
+            result = subprocess.run(command, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(result.stdout)["hand_card_count"], 4)
+            self.assertAlmostEqual(json.loads(result.stdout)["rows"][0]["reach"], .5)
+            manifest["joint_deals"][0]["reach"] = [[c, .25] for c in range(4, 52) if c not in range(13, 21)]
+            (path / "input.json").write_text(json.dumps(manifest))
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("conditional reach differ", result.stderr)
+
     def test_weighted_projection(self):
         decision, binding = self.load()
         self.assertAlmostEqual(decision.frequencies[0], .65)
