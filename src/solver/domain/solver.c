@@ -1147,7 +1147,8 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         if (solver->config.execution.max_ram_bytes > 0u)
         {
             solver->memory_bytes = pe_solver_footprint_bytes(solver);
-            if (solver->memory_bytes > solver->config.execution.max_ram_bytes)
+            if (solver->memory_bytes == UINT64_MAX ||
+                solver->memory_bytes > solver->config.execution.max_ram_bytes)
             {
                 solver->memory_exhausted = 1;
                 solver->stop_cause = PE_STOP_MEMORY_BUDGET;
@@ -1794,8 +1795,15 @@ static uint64_t pe_solver_footprint_bytes(const pe_solver_t *solver)
         total += (uint64_t)solver->storage->bytes(solver->storage_self);
     if (solver->deps.external_game &&
         solver->deps.external_game->footprint_bytes)
-        total += (uint64_t)solver->deps.external_game->footprint_bytes(
+    {
+        uint64_t external = (uint64_t)solver->deps.external_game->footprint_bytes(
             solver->deps.external_game->user);
+        /* Saturation prevents an overflowing adapter report from making a
+           large solve appear to fit. UINT64_MAX is treated as exhausted. */
+        if (external > UINT64_MAX - total)
+            return UINT64_MAX;
+        total += external;
+    }
     return total;
 }
 
@@ -2173,8 +2181,10 @@ static pe_solver_status_t pe_solver_run_sampled(pe_solver_t *solver,
                 if (delta > memory_max_delta)
                     memory_max_delta = delta;
             }
-            if (solver->memory_bytes + memory_max_delta >
-                solver->config.execution.max_ram_bytes)
+            if (solver->memory_bytes == UINT64_MAX ||
+                solver->memory_bytes > solver->config.execution.max_ram_bytes ||
+                memory_max_delta > solver->config.execution.max_ram_bytes -
+                                       solver->memory_bytes)
             {
                 solver->memory_exhausted = 1;
                 solver->stop_cause = PE_STOP_MEMORY_BUDGET;

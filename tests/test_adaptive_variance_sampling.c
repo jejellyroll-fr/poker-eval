@@ -646,6 +646,50 @@ static void test_checkpoint_resume(void)
     }
 }
 
+#if SIZE_MAX == UINT64_MAX
+static size_t reported_footprint;
+static size_t overflowing_footprint(void *user)
+{
+    (void)user;
+    return reported_footprint;
+}
+#endif
+
+static void test_memory_budget_overflow(void)
+{
+#if SIZE_MAX == UINT64_MAX
+    pe_external_game_t game=make_game();
+    pe_solver_config_t cfg=pe_solver_config_default();
+    pe_solver_deps_t deps=pe_solver_deps_default();
+    pe_progress_t progress={0};
+    pe_solver_t *solver;
+    cfg.algorithm.preset=PE_PRESET_EXTERNAL_MCCFR;
+    cfg.max_iterations=3u;
+    cfg.problem.expected_infosets=1u;
+    cfg.problem.expected_actions=2u;
+    cfg.problem.expected_combos=1u;
+    cfg.br_sampling.max_samples=0u;
+    game.footprint_bytes=overflowing_footprint;
+    deps.external_game=&game;
+    for (int mode=0;mode<2;++mode) {
+        /* First overflow the held sum. Then overflow only the look-ahead
+           sum while the actual held count remains representable. */
+        reported_footprint=mode ? SIZE_MAX/2u+SIZE_MAX/4u : SIZE_MAX;
+        cfg.execution.max_ram_bytes=mode ? UINT64_MAX : UINT64_MAX-1u;
+        solver=pe_solver_create(&cfg,&deps);
+        CHECK(solver!=NULL,"create solver with oversized footprint");
+        if (!solver) continue;
+        CHECK(pe_solver_run(solver)==PE_SOLVER_OK,"run stops safely on overflow");
+        CHECK(pe_solver_progress(solver,&progress)==PE_SOLVER_OK,"read budget progress");
+        CHECK(progress.stop_cause==PE_STOP_MEMORY_BUDGET && progress.iteration==1u &&
+              (mode ? progress.memory_bytes>reported_footprint :
+                      progress.memory_bytes==UINT64_MAX),
+              "overflow stops at first budget check");
+        pe_solver_destroy(solver);
+    }
+#endif
+}
+
 int main(void)
 {
     printf("test_adaptive_variance_sampling: adaptive-variance sampling\n");
@@ -653,6 +697,7 @@ int main(void)
     test_weighting_and_bias();
     test_determinism_and_groups();
     test_solver_level();
+    test_memory_budget_overflow();
     test_checkpoint_resume();
     if (g_failures)
     {
