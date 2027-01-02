@@ -1332,5 +1332,7 @@ worker overhead in the declared additional allocations where appropriate and
 allow headroom for the orchestrator and other processes. Runtime solver memory
 guards remain necessary. Other solvers, sampled traversal and GPU jobs are
 unsupported by this admission path. Campaigns without a host limit retain
-their existing scheduling behavior. Each attempt uses a snapshot of its
-validated command spec.
+their existing scheduling behavior. With host admission enabled, the scheduler
+starts the oldest pending job that fits both remaining budgets. A smaller job
+can therefore run while an earlier job waits. Each attempt uses a snapshot of
+its validated command spec.
