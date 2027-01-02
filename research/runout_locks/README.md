@@ -59,6 +59,8 @@ claiming applied locks. Receipt counts must fit the selected infosets and their
 combo capacities. Pass `policy_digest` to `audit_manifest` to compare the
 receipt against a separately pinned explicit policy digest. Receipts also
 require a valid digest, policy identity, supported backend and revision.
+The audit also rejects duplicate public occurrences and inconsistent native
+slot identities, even when the supplied row digest has been recomputed.
 Run the focused checks with
 `python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
 

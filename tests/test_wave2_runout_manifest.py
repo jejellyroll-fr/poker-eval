@@ -10,6 +10,7 @@ from research.runout_locks.benchmark import (
 )
 from research.runout_locks.manifest import audit_manifest, verify_manifest
 from research.runout_locks.selector import resolve
+from research.strategic_constraints.analysis_contract import canonical_digest
 
 
 class ManifestTests(unittest.TestCase):
@@ -34,6 +35,15 @@ class ManifestTests(unittest.TestCase):
         altered_counts = {**self.resolution["counts"], "proposed_locks": 123}
         with self.assertRaisesRegex(ValueError, "counts"):
             audit_manifest({**self.resolution, "counts": altered_counts})
+
+    def test_rehashed_duplicate_or_misbound_occurrences_are_rejected(self):
+        rows = self.resolution["rows"]
+        self.assertTrue(rows)
+        for altered in ([*rows, rows[0]],
+                        [{**rows[0], "infoset_key": rows[0]["infoset_key"] + 1}, *rows[1:]]):
+            with self.assertRaisesRegex(ValueError, "occurrence"):
+                audit_manifest({**self.resolution, "rows": altered,
+                                "resolved_digest": canonical_digest(altered)})
 
     def test_receipt_identity_and_counts(self):
         receipt = {"schema": "pe-runout-lock-transaction/v1",

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from research.strategic_constraints.analysis_contract import canonical_digest
+from research.strategic_constraints.analysis_contract import canonical_digest, stable_infoset_key
 
 SCHEMA = "pe-ordered-river-audit/v1"
 
@@ -18,6 +18,19 @@ def audit_manifest(resolution: dict, receipt: dict | None = None, *, policy_dige
         raise ValueError("unsupported selection schema or mode")
     if canonical_digest(resolution["rows"]) != resolution["resolved_digest"]:
         raise ValueError("resolved rows do not match their digest")
+    # A slot may appear at several public decisions, but each occurrence must
+    # be unique and must retain the same native identity and private cards.
+    occurrences, slot_cards = set(), {}
+    for row in resolution["rows"]:
+        slot = (row["infoset"], row["combo"])
+        occurrence = (row["turn"], row["river"], row["actor"],
+                      canonical_digest(row["history"]), *slot)
+        cards = tuple(sorted(row["cards"]))
+        if (occurrence in occurrences or row["infoset_key"] != stable_infoset_key(slot[0]) or
+                (slot in slot_cards and slot_cards[slot] != cards)):
+            raise ValueError("inconsistent or duplicate resolved occurrence")
+        occurrences.add(occurrence)
+        slot_cards[slot] = cards
     counts = dict(resolution["counts"])
     pairs = {(row["infoset"], row["combo"]) for row in resolution["rows"]}
     if counts["infosets"] != len({name for name, _ in pairs}) or counts["combos"] != len(pairs) \
