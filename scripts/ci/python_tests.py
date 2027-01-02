@@ -199,6 +199,12 @@ def cmake_registrations(root):
                 or "${PE_" in block
             for index, word in enumerate(words):
                 files = []
+                # Values of unittest discovery options are patterns or
+                # directories, even when they happen to end in ".py".
+                if index and words[index - 1] in (
+                        "-p", "--pattern", "-s", "--start-directory",
+                        "-t", "--top-level-directory"):
+                    continue
                 # Options and discovery patterns do not name individual files.
                 if word.endswith(".py") and not word.startswith("-") and not any(
                         character in word for character in "*?["):
