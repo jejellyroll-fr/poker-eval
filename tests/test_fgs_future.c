@@ -15,6 +15,13 @@ static int pool_policy(const pe_future_policy_view_t *view, double *weights, voi
     return 0;
 }
 
+static int split_pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=(p==(view->hand==0 ? 2 : 3));
+    return 0;
+}
+
 static int check_mystery_pool(void)
 {
     pe_future_config_t c={0};
@@ -41,6 +48,30 @@ static int check_mystery_pool(void)
     CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,NULL,NULL,tickets,4,0,0,3,&exact)!=0);
     CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,3,0,0,3,&mc));
     CHECK(NEAR(mc.result.bounty_ev[2],20) && NEAR(mc.reward_variance[2],0));
+    {
+        /* Enumerate physical ticket assignments independently. Seat 2 wins
+           two tickets on the first hand; seat 3 wins one on the second. */
+        const double varied[]={0,3,11,26};
+        double sum[4]={0}, squared[4]={0};
+        int assignments=0;
+        c.stacks[3]=70; c.big_blind[1]=60;
+        CHECK(!pe_future_evaluate_mystery_pool_moments_policy(
+            &c,split_pool_policy,NULL,varied,4,0,0,3,&mc));
+        for (int a=0;a<4;++a) for (int b=0;b<4;++b) if (b!=a)
+            for (int d=0;d<4;++d) if (d!=a && d!=b) {
+                double rewards[]={0,0,varied[a]+varied[b],varied[d]};
+                ++assignments;
+                for (int p=0;p<4;++p) {
+                    sum[p]+=rewards[p]; squared[p]+=rewards[p]*rewards[p];
+                }
+            }
+        for (int p=0;p<4;++p) {
+            double mean=sum[p]/assignments;
+            CHECK(NEAR(mc.result.bounty_ev[p],mean));
+            CHECK(NEAR(mc.reward_variance[p],squared[p]/assignments-mean*mean));
+        }
+        c.stacks[3]=50; c.big_blind[1]=40;
+    }
     {
         const double invalid[]={0,NAN};
         CHECK(pe_future_evaluate_mystery_pool_moments(&c,invalid,2,0,0,100,&exact)!=0);
