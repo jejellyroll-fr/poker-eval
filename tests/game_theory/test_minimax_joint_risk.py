@@ -13,6 +13,23 @@ RESULTS = MODULE / "results"
 
 
 class JointRiskTest(unittest.TestCase):
+    def test_order_renaming_scaling_and_duplicate_candidates(self):
+        matrix = {"a": {"x": -2, "y": 2}, "b": {"x": 2, "y": -2},
+                  "dominated": {"x": -3, "y": -3}}
+        prior = {"x": "1/2", "y": "1/2"}
+        original = risk.joint_risk(matrix, {"a": "3/4", "b": "1/4"}, prior, 1, "1/2")
+        renamed = {"z": {"y": 2, "x": -2}, "b": matrix["b"], "d": matrix["dominated"]}
+        self.assertEqual(original, risk.joint_risk(renamed, {"z": "3/4", "b": "1/4"}, prior, 1, "1/2"))
+        duplicated = dict(matrix, copy=matrix["a"])
+        self.assertEqual(original, risk.joint_risk(
+            duplicated, {"a": "1/2", "copy": "1/4", "b": "1/4"}, prior, 1, "1/2"))
+        scaled = {c: {m: 3 * v for m, v in row.items()} for c, row in matrix.items()}
+        result = risk.joint_risk(scaled, {"a": "3/4", "b": "1/4"}, prior, 3, "1/2")
+        for key in ("mean", "tail_mean"):
+            self.assertEqual(F(result["joint"][key]), 3 * F(original["joint"][key]))
+        self.assertEqual(F(result["joint"]["variance"]), 9 * F(original["joint"]["variance"]))
+        self.assertEqual(result["joint"]["exceedance"], original["joint"]["exceedance"])
+
     def test_exact_joint_distribution_and_variance(self):
         matrix = {"a": {"x": 4, "y": 0}, "b": {"x": 0, "y": 4}}
         result = risk.joint_risk(matrix, {"a": "3/4", "b": "1/4"},
@@ -35,8 +52,10 @@ class JointRiskTest(unittest.TestCase):
     def test_frozen_report(self):
         source = (RESULTS / "safety-semantic-holdout-v1/report.json").read_bytes()
         selection = (RESULTS / "minimax-semantic-holdout-v1/report.json").read_bytes()
-        expected = json.loads((RESULTS / "minimax-joint-risk-v1.json").read_text())
+        expected = json.loads((RESULTS / "minimax-joint-risk-v2.json").read_text())
         self.assertEqual(risk.build_report(source, selection, 1, "1/5"), expected)
+        self.assertTrue(expected["best_training_pure_candidates"])
+        self.assertIn("uniform", expected["splits"]["heldout"]["scenarios"])
         with self.assertRaisesRegex(ValueError, "identity"):
             risk.build_report(source + b" ", selection, 1, "1/5")
 

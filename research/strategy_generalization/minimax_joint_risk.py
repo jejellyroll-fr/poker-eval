@@ -54,6 +54,12 @@ def build_report(source_raw, selection_raw, threshold, tail_mass):
     verified = verify_draw_report(source_raw, selection, threshold, tail_mass)
     source = json.loads(source_raw)
     weights = verified["weights"]
+    training = source["training_ev"]
+    models = sorted(next(iter(training.values())))
+    best = {m: max(Fraction(row[m]) for row in training.values()) for m in models}
+    pure_regrets = {c: max(best[m] - Fraction(row[m]) for m in models)
+                    for c, row in training.items()}
+    pure = sorted(c for c, regret in pure_regrets.items() if regret == min(pure_regrets.values()))
     splits = {}
     for name in ("training", "heldout"):
         matrix = source[f"{name}_ev"]
@@ -66,13 +72,37 @@ def build_report(source_raw, selection_raw, threshold, tail_mass):
                      for label, prior in sorted(priors.items())}
         point_means = [Fraction(scenarios[f"point:{m}"]["joint"]["mean"]) for m in models]
         point_exceed = [Fraction(scenarios[f"point:{m}"]["joint"]["exceedance"]) for m in models]
+        point_tails = [Fraction(scenarios[f"point:{m}"]["joint"]["tail_mean"]) for m in models]
+        baselines = {}
+        for candidate in pure:
+            baseline = {label: joint_risk(matrix, {candidate: 1}, prior, threshold, tail_mass)
+                        for label, prior in sorted(priors.items())}
+            baselines[candidate] = {
+                "scenarios": baseline,
+                "mixture_minus_pure_uniform": {
+                    metric: str(Fraction(scenarios["uniform"]["joint"][metric]) -
+                                Fraction(baseline["uniform"]["joint"][metric]))
+                    for metric in ("mean", "tail_mean", "exceedance")}}
+        upper_tail = max(max(Fraction(row[m]) for row in matrix.values()) - Fraction(matrix[c][m])
+                         for c in matrix if Fraction(weights.get(c, 0)) > 0 for m in models)
         splits[name] = {"scenarios": scenarios,
                         "all_priors_mean_range": [str(min(point_means)), str(max(point_means))],
-                        "all_priors_exceedance_range": [str(min(point_exceed)), str(max(point_exceed))]}
-    return {"schema": "pe-minimax-joint-risk/v1",
+                        "all_priors_exceedance_range": [str(min(point_exceed)), str(max(point_exceed))],
+                        "max_point_prior_tail_mean": str(max(point_tails)),
+                        "tail_mean_upper_bound_all_priors": str(upper_tail),
+                        "uniform_exceedance": scenarios["uniform"]["joint"]["exceedance"],
+                        "pure_baselines": baselines}
+    degradation = {
+        metric: str(Fraction(splits["heldout"]["scenarios"]["uniform"]["joint"][metric]) -
+                    Fraction(splits["training"]["scenarios"]["uniform"]["joint"][metric]))
+        for metric in ("mean", "tail_mean", "exceedance")}
+    return {"schema": "pe-minimax-joint-risk/v2",
             "source_sha256": hashlib.sha256(source_raw).hexdigest(),
             "selection_sha256": hashlib.sha256(selection_raw).hexdigest(),
             "threshold_chips": str(Fraction(threshold)), "tail_mass": str(Fraction(tail_mass)),
+            "best_training_pure_candidates": pure,
+            "training_pure_worst_regrets": {c: str(v) for c, v in sorted(pure_regrets.items())},
+            "heldout_minus_training_uniform": degradation,
             "weights": weights, "splits": splits,
             "scope": "Independent policy and finite-model draws under declared hypothetical priors. "
                      "Tail means are computed for each scenario. Mean and exceedance ranges cover "
