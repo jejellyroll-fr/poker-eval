@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import platform
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 
@@ -39,7 +39,7 @@ def main():
     results = []
     for street in BOARDS:
         command = [sys.executable, str(Path(__file__).resolve()), "--worker", street]
-        results.append(json.loads(subprocess.check_output(command, text=True)))
+        results.append(json.loads(subprocess.check_output(command, text=True)))  # nosec B603 # nosemgrep
     paths = ["bindings/python/range_distribution_api.h",
              "bindings/python/poker_range_distribution.py", "bindings/python/pypokereval.c"]
     hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths}

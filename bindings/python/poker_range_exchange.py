@@ -361,9 +361,11 @@ def adapt_strategy_rows(header, rows, *, native_binding):
     for name, value in hashes.items():
         digest(value, "native_binding.hashes." + name)
     board_mask = native_context.get("board_mask")
-    if not isinstance(board_mask, str) or not re.fullmatch(r"0x[0-9a-fA-F]{1,13}", board_mask):
+    if not isinstance(board_mask, str) or not re.fullmatch(r"0x[0-9a-fA-F]{1,16}", board_mask):
         fail("adapter", "native_binding", "invalid native board mask")
     bits = int(board_mask, 16)
+    if bits >> 52:
+        fail("adapter", "native_binding", "board mask exceeds the standard deck")
     native_board = {RANKS[i % 13] + "hdcs"[i // 13] for i in range(52) if bits & (1 << i)}
     if native_board != set(ctx["board"]) or native_context.get("deck_card_count") != (36 if header["variant"] == "short_deck" else 52):
         fail("adapter", "native_binding", "native board or deck disagrees")
@@ -385,9 +387,11 @@ def adapt_strategy_rows(header, rows, *, native_binding):
                 or native_context.get("hashes", {}).get("frozen_policy") != header["weights"]["evidence"].get("action_frequency")):
             fail("adapter", path, "unverified or incompatible strategy row")
         mask_text = r.get("hand_id")
-        if not isinstance(mask_text, str) or not re.fullmatch(r"0x[0-9a-fA-F]{1,13}", mask_text):
+        if not isinstance(mask_text, str) or not re.fullmatch(r"0x[0-9a-fA-F]{1,16}", mask_text):
             fail("adapter", path, "invalid standard-deck mask")
         mask = int(mask_text, 16)
+        if mask >> 52:
+            fail("adapter", path, "hand mask exceeds the standard deck")
         # Native StdDeck uses hearts, diamonds, clubs, spades in that order.
         hand = [RANKS[i % 13] + "hdcs"[i // 13] for i in range(52) if mask & (1 << i)]
         actions = r.get("action_probabilities")
