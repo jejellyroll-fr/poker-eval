@@ -266,6 +266,49 @@ This does not close #354: a static-cache comparison, more adversarial
 cancellation traces, larger feasible campaigns, and full-solver time-to-target
 plus independent best-response checks under #284/#348 remain outstanding.
 
+## Two-board replay with validation outside the timed paths
+
+The v2 trace probe retains separate snapshots for each event and hero, then
+checks errors after both timed paths. This also fixes aliasing of the final
+operator metrics in the v1 replay. The older v1 timings included Python
+cross-path validation on the delta side and are not directly comparable.
+V2 alternates which native path runs first, includes one warmup, and records
+seven paired timings. Timings include ctypes calls, delta creation, snapshots
+and destruction. Input preparation and cross-path validation are excluded.
+Peak process RSS includes the Python replay buffers.
+
+The source revision for the native Release build was
+`313e2a71604f7ce689590320b138d6d3d1e2851f`. The reports pin the library,
+probe and trace hashes. Each trace uses seed 1 and 20 iterations of actual
+solver reaches. The four reports cover CFR+, DCFR and HS30 on two boards:
+[K9 512](../../../benchmarks/baseline/pe_plo4_delta_cfr_trace_v2_k9_512.json),
+[K9 2,000](../../../benchmarks/baseline/pe_plo4_delta_cfr_trace_v2_k9_2000.json),
+[QJ 512](../../../benchmarks/baseline/pe_plo4_delta_cfr_trace_v2_second_512.json),
+[QJ 2,000](../../../benchmarks/baseline/pe_plo4_delta_cfr_trace_v2_second_2000.json).
+Median paired speed ratios ranged from 0.964x to 1.113x. No case reached
+1.5x. The second board's changed-combo fractions were 49.1–66.2%.
+All observed errors were within the reported bounds. This compares the
+terminal interfaces on recorded reaches, and does not establish a solver
+time-to-quality gain or certify exploitability.
+
+To regenerate the traces with a Release build, run the following for each
+board (`Ks9d4c2hTs` and `QhJd8c6s3d`), width (512 and 2000), and method.
+
+```sh
+build/local/tools/pe-plo4-lane-a --board QhJd8c6s3d --combos 512 \
+  --iterations 20 --exploitability-interval 20 --algorithm dcfr --dcfr-schedule hs30 \
+  --reach-trace build/hs30-512.jsonl --output build/hs30-512.json
+python3 benchmarks/solver/plo4_delta_cfr_trace_probe.py \
+  --library build/local/src/libpoker_solver.dylib \
+  --trace build/cfrplus-512.jsonl --trace build/dcfr-512.jsonl --trace build/hs30-512.jsonl \
+  --repeats 7 --warmups 1 --output build/trace-v2.json
+```
+
+For CFR+ use `--algorithm cfr+`; for DCFR use `--algorithm dcfr`. Use the
+platform's shared-library suffix. The trace files are regenerated rather than
+committed. The native source revision and binary hash identify the measured
+build; local compiler and build differences can change the binary hash.
+
 ## Measured full-solve checkpoints
 
 The target probe warms both paths, then runs fresh exact and delta solves

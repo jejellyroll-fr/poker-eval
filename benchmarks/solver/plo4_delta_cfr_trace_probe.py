@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import json
+import math
+import platform
 import resource
 import statistics
 import sys
@@ -136,7 +139,8 @@ def check_status(status: int, operation: str) -> None:
         raise RuntimeError(f"{operation} failed with pe_solver_status={status}")
 
 
-def one_replay(lib: ctypes.CDLL, metadata: dict[str, Any], events: list[dict[str, Any]]) -> dict[str, Any]:
+def one_replay(lib: ctypes.CDLL, metadata: dict[str, Any], events: list[dict[str, Any]],
+               *, delta_first: bool = False) -> dict[str, Any]:
     combos = metadata["combos"]
     masks = [
         (U64 * combos)(*(int(value) for value in player["masks"]))
@@ -156,34 +160,30 @@ def one_replay(lib: ctypes.CDLL, metadata: dict[str, Any], events: list[dict[str
     ]
     dead = board_mask(metadata["board"])
 
-    start = time.perf_counter()
-    for event_index, event in enumerate(events):
-        for hero in range(2):
-            shares, masses = output_storage[event_index][hero]
-            values = Vec(shares, combos)
-            check_status(
-                lib.pe_showdown_wide_mass(
-                    masks[hero],
-                    strengths[hero],
-                    combos,
-                    masks[1 - hero],
-                    strengths[1 - hero],
-                    reaches[event_index][1 - hero],
-                    combos,
-                    dead,
-                    float(event["pot"]),
-                    4,
-                    ctypes.byref(values),
-                    masses,
-                    None,
-                ),
-                "full sweep",
-            )
-    full_seconds = time.perf_counter() - start
+    def run_full() -> float:
+        start = time.perf_counter()
+        for event_index, event in enumerate(events):
+            for hero in range(2):
+                shares, masses = output_storage[event_index][hero]
+                values = Vec(shares, combos)
+                check_status(
+                    lib.pe_showdown_wide_mass(
+                        masks[hero], strengths[hero], combos, masks[1 - hero],
+                        strengths[1 - hero], reaches[event_index][1 - hero], combos,
+                        dead, float(event["pot"]), 4, ctypes.byref(values), masses, None,
+                    ), "full sweep",
+                )
+        return time.perf_counter() - start
+
+    full_seconds = None if delta_first else run_full()
 
     operators: dict[tuple[int, float, int], ctypes.c_void_p] = {}
-    delta_outputs = [((F64 * combos)(), (F64 * combos)()) for _ in range(2)]
-    delta_metrics = [DeltaMetrics(), DeltaMetrics()]
+    # Keep snapshots for validation after timing. Reusing the same metrics
+    # object also aliases final_metrics across operators, corrupting totals.
+    delta_storage = [
+        [((F64 * combos)(), (F64 * combos)(), DeltaMetrics()) for _ in range(2)]
+        for _ in events
+    ]
     fractions: list[float] = []
     final_metrics: dict[tuple[int, float, int], DeltaMetrics] = {}
     max_share_error = 0.0
@@ -219,8 +219,7 @@ def one_replay(lib: ctypes.CDLL, metadata: dict[str, Any], events: list[dict[str
                     operators[key] = operator
                 else:
                     check_status(lib.pe_showdown_delta_update(operator, opponent_reach), "delta update")
-                delta_shares, delta_masses = delta_outputs[hero]
-                metrics = delta_metrics[hero]
+                delta_shares, delta_masses, metrics = delta_storage[event_index][hero]
                 check_status(
                     lib.pe_showdown_delta_snapshot(
                         operator,
@@ -232,25 +231,37 @@ def one_replay(lib: ctypes.CDLL, metadata: dict[str, Any], events: list[dict[str
                     ),
                     "delta snapshot",
                 )
+                if (not math.isfinite(metrics.max_share_error_bound) or
+                        not math.isfinite(metrics.max_mass_error_bound) or
+                        metrics.max_share_error_bound < 0 or metrics.max_mass_error_bound < 0):
+                    raise AssertionError("invalid delta error bound")
                 final_metrics[key] = metrics
                 max_share_bound = max(max_share_bound, metrics.max_share_error_bound)
                 max_mass_bound = max(max_mass_bound, metrics.max_mass_error_bound)
                 if metrics.update_count:
                     fractions.append(metrics.changed_fraction_last_update)
-                exact_shares, exact_masses = output_storage[event_index][hero]
-                for combo in range(combos):
-                    share_error = abs(delta_shares[combo] - exact_shares[combo])
-                    mass_error = abs(delta_masses[combo] - exact_masses[combo])
-                    max_share_error = max(max_share_error, share_error)
-                    max_mass_error = max(max_mass_error, mass_error)
-                    if share_error > metrics.max_share_error_bound or mass_error > metrics.max_mass_error_bound:
-                        raise AssertionError(
-                            f"delta exceeded its reported bound at event {event_index}, hero {hero}, combo {combo}"
-                        )
     finally:
         for operator in operators.values():
             lib.pe_showdown_delta_destroy(operator)
     delta_seconds = time.perf_counter() - start
+    if delta_first:
+        full_seconds = run_full()
+    # Validation is deliberately outside both timed operator paths.
+    for event_index in range(len(events)):
+        for hero in range(2):
+            delta_shares, delta_masses, metrics = delta_storage[event_index][hero]
+            exact_shares, exact_masses = output_storage[event_index][hero]
+            for combo in range(combos):
+                share_error = abs(delta_shares[combo] - exact_shares[combo])
+                mass_error = abs(delta_masses[combo] - exact_masses[combo])
+                if not math.isfinite(share_error) or not math.isfinite(mass_error):
+                    raise AssertionError("non-finite replay output")
+                max_share_error = max(max_share_error, share_error)
+                max_mass_error = max(max_mass_error, mass_error)
+                if share_error > metrics.max_share_error_bound or mass_error > metrics.max_mass_error_bound:
+                    raise AssertionError(
+                        f"delta exceeded its reported bound at event {event_index}, hero {hero}, combo {combo}"
+                    )
     return {
         "full_seconds": full_seconds,
         "delta_seconds": delta_seconds,
@@ -275,19 +286,24 @@ def main() -> int:
     parser.add_argument("--library", type=Path, required=True, help="libpoker_solver shared library")
     parser.add_argument("--trace", action="append", type=Path, required=True, help="reach JSONL; repeat for each algorithm")
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.repeats < 1:
-        parser.error("--repeats must be at least one")
+    if args.repeats < 1 or args.warmups < 0:
+        parser.error("--repeats must be positive and --warmups nonnegative")
 
     lib = bind_library(args.library.resolve())
     reports = []
     for path in args.trace:
         metadata, events = load_trace(path)
-        runs = [one_replay(lib, metadata, events) for _ in range(args.repeats)]
+        for i in range(args.warmups):
+            one_replay(lib, metadata, events, delta_first=bool(i % 2))
+        runs = [one_replay(lib, metadata, events, delta_first=bool(i % 2))
+                for i in range(args.repeats)]
         reports.append(
             {
-                "trace": str(path),
+                "trace": path.name,
+                "trace_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "algorithm": metadata["algorithm"],
                 "dcfr_schedule": metadata["dcfr_schedule"],
                 "dcfr_horizon": metadata["dcfr_horizon"],
@@ -311,14 +327,23 @@ def main() -> int:
                 "max_mass_error_bound": max(run["max_mass_error_bound"] for run in runs),
                 "operator_count": runs[0]["operator_count"],
                 "repeats": args.repeats,
+                "warmups": args.warmups,
+                "timings": [{"first": "delta" if i % 2 else "full",
+                             **{key: run[key] for key in ("full_seconds", "delta_seconds", "speedup")}}
+                            for i, run in enumerate(runs)],
             }
         )
-    report = {"schema": "pe-plo4-delta-cfr-trace-probe/v1", "reports": reports}
+    report = {"schema": "pe-plo4-delta-cfr-trace-probe/v2", "reports": reports,
+              "library_sha256": hashlib.sha256(args.library.read_bytes()).hexdigest(),
+              "probe_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              "platform": platform.platform(), "machine": platform.machine(),
+              "timing_scope": "native calls via ctypes, including delta lifecycle and snapshots; "
+                              "input preparation and cross-path validation excluded"}
     peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report["peak_rss_bytes"] = int(peak_rss if sys.platform == "darwin" else peak_rss * 1024)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2, sort_keys=True))
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

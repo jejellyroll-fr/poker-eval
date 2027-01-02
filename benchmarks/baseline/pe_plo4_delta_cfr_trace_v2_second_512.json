@@ -1,0 +1,227 @@
+{
+  "library_sha256": "d6d487ca2ffea6e4f35e627733765e3589eba0c69474cd1785554259a7fcafde",
+  "machine": "arm64",
+  "peak_rss_bytes": 34078720,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "probe_sha256": "235f61c96deed592207d5b330a56d0d6b66c8ba27d2595f262b2756d8a5d531b",
+  "reports": [
+    {
+      "algorithm": "cfr+",
+      "board": "QhJd8c6s3d",
+      "combos": 512,
+      "dcfr_horizon": 1000,
+      "dcfr_schedule": "fixed",
+      "iterations": 20,
+      "max_mass_error": 0.0,
+      "max_mass_error_bound": 9.695924063636701e-10,
+      "max_share_error": 0.0,
+      "max_share_error_bound": 3.6650592960546743e-07,
+      "median_changed_fraction": 0.662109375,
+      "median_delta_seconds": 0.03129995899507776,
+      "median_full_seconds": 0.03250112500973046,
+      "median_speedup": 1.0360341560857103,
+      "operator_count": 6,
+      "operator_peak_transient_bytes": 577536,
+      "operator_resident_bytes": 222528,
+      "paired_hero_calls": 120,
+      "rebuild_count": 117,
+      "repeats": 7,
+      "seed": 1,
+      "terminal_events": 60,
+      "timings": [
+        {
+          "delta_seconds": 0.03129995899507776,
+          "first": "full",
+          "full_seconds": 0.03264562500407919,
+          "speedup": 1.042992580572168
+        },
+        {
+          "delta_seconds": 0.0315926669863984,
+          "first": "delta",
+          "full_seconds": 0.03241120895836502,
+          "speedup": 1.0259092393915028
+        },
+        {
+          "delta_seconds": 0.033984582987613976,
+          "first": "full",
+          "full_seconds": 0.033694083977025,
+          "speedup": 0.99145203545105
+        },
+        {
+          "delta_seconds": 0.031250416999682784,
+          "first": "delta",
+          "full_seconds": 0.03145899996161461,
+          "speedup": 1.0066745657164813
+        },
+        {
+          "delta_seconds": 0.03032162500312552,
+          "first": "full",
+          "full_seconds": 0.03176483401330188,
+          "speedup": 1.0475966908115115
+        },
+        {
+          "delta_seconds": 0.030202291964087635,
+          "first": "delta",
+          "full_seconds": 0.037405624985694885,
+          "speedup": 1.2385028603184305
+        },
+        {
+          "delta_seconds": 0.03137070802040398,
+          "first": "full",
+          "full_seconds": 0.03250112500973046,
+          "speedup": 1.0360341560857103
+        }
+      ],
+      "trace": "cfrplus-512.jsonl",
+      "trace_sha256": "999fc4e4c9686e9e764e0c21ea8c7a1d7e7ddddbe7febd52755f3e4675dcf6e6",
+      "update_count": 114,
+      "warmups": 1
+    },
+    {
+      "algorithm": "dcfr",
+      "board": "QhJd8c6s3d",
+      "combos": 512,
+      "dcfr_horizon": 1000,
+      "dcfr_schedule": "fixed",
+      "iterations": 20,
+      "max_mass_error": 1.1368683772161603e-13,
+      "max_mass_error_bound": 9.695924063636701e-10,
+      "max_share_error": 2.1827872842550278e-11,
+      "max_share_error_bound": 3.6650592960546743e-07,
+      "median_changed_fraction": 0.5,
+      "median_delta_seconds": 0.04229458299232647,
+      "median_full_seconds": 0.04510141600621864,
+      "median_speedup": 0.9980504579548678,
+      "operator_count": 6,
+      "operator_peak_transient_bytes": 577536,
+      "operator_resident_bytes": 222528,
+      "paired_hero_calls": 120,
+      "rebuild_count": 115,
+      "repeats": 7,
+      "seed": 1,
+      "terminal_events": 60,
+      "timings": [
+        {
+          "delta_seconds": 0.040517250017728657,
+          "first": "full",
+          "full_seconds": 0.03798191697569564,
+          "speedup": 0.9374258361334084
+        },
+        {
+          "delta_seconds": 0.04275491600856185,
+          "first": "delta",
+          "full_seconds": 0.041861791047267616,
+          "speedup": 0.9791105902040509
+        },
+        {
+          "delta_seconds": 0.04627049999544397,
+          "first": "full",
+          "full_seconds": 0.04786220903042704,
+          "speedup": 1.0344000828852031
+        },
+        {
+          "delta_seconds": 0.04838950000703335,
+          "first": "delta",
+          "full_seconds": 0.0454017500160262,
+          "speedup": 0.9382562334685648
+        },
+        {
+          "delta_seconds": 0.04229458299232647,
+          "first": "full",
+          "full_seconds": 0.04522475000703707,
+          "speedup": 1.0692799599239984
+        },
+        {
+          "delta_seconds": 0.0413717909832485,
+          "first": "delta",
+          "full_seconds": 0.04510141600621864,
+          "speedup": 1.0901489864067107
+        },
+        {
+          "delta_seconds": 0.03988116601249203,
+          "first": "full",
+          "full_seconds": 0.03980341600254178,
+          "speedup": 0.9980504579548678
+        }
+      ],
+      "trace": "dcfr-512.jsonl",
+      "trace_sha256": "fe55f35cbb521fe1a81a468f78c39383bf77552bec28fc663f37d0229a9efeb3",
+      "update_count": 114,
+      "warmups": 1
+    },
+    {
+      "algorithm": "dcfr",
+      "board": "QhJd8c6s3d",
+      "combos": 512,
+      "dcfr_horizon": 1000,
+      "dcfr_schedule": "hs30",
+      "iterations": 20,
+      "max_mass_error": 1.1368683772161603e-13,
+      "max_mass_error_bound": 9.695924063636701e-10,
+      "max_share_error": 1.4551915228366852e-11,
+      "max_share_error_bound": 3.6650592960546743e-07,
+      "median_changed_fraction": 0.6572265625,
+      "median_delta_seconds": 0.03443933295784518,
+      "median_full_seconds": 0.03520433302037418,
+      "median_speedup": 1.015366810580764,
+      "operator_count": 6,
+      "operator_peak_transient_bytes": 577536,
+      "operator_resident_bytes": 222528,
+      "paired_hero_calls": 120,
+      "rebuild_count": 115,
+      "repeats": 7,
+      "seed": 1,
+      "terminal_events": 60,
+      "timings": [
+        {
+          "delta_seconds": 0.035127999959513545,
+          "first": "full",
+          "full_seconds": 0.03735537501052022,
+          "speedup": 1.0634073973347136
+        },
+        {
+          "delta_seconds": 0.03443933295784518,
+          "first": "delta",
+          "full_seconds": 0.03381616697879508,
+          "speedup": 0.9819053992766679
+        },
+        {
+          "delta_seconds": 0.035205415973905474,
+          "first": "full",
+          "full_seconds": 0.03524783399188891,
+          "speedup": 1.0012048719439894
+        },
+        {
+          "delta_seconds": 0.034671542001888156,
+          "first": "delta",
+          "full_seconds": 0.03520433302037418,
+          "speedup": 1.015366810580764
+        },
+        {
+          "delta_seconds": 0.03181062499061227,
+          "first": "full",
+          "full_seconds": 0.0343426670297049,
+          "speedup": 1.0795973684842681
+        },
+        {
+          "delta_seconds": 0.03341212496161461,
+          "first": "delta",
+          "full_seconds": 0.03161608299706131,
+          "speedup": 0.9462458024858739
+        },
+        {
+          "delta_seconds": 0.032949083019047976,
+          "first": "full",
+          "full_seconds": 0.03638270800001919,
+          "speedup": 1.1042100315503842
+        }
+      ],
+      "trace": "hs30-512.jsonl",
+      "trace_sha256": "d4b60bb9bdea32314ca3b8ab6f667b8f543d8cd0fbbc581523a51bc9f12bd701",
+      "update_count": 114,
+      "warmups": 1
+    }
+  ],
+  "schema": "pe-plo4-delta-cfr-trace-probe/v2",
+  "timing_scope": "native calls via ctypes, including delta lifecycle and snapshots; input preparation and cross-path validation excluded"
+}
