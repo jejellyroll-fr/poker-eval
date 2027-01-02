@@ -1,6 +1,6 @@
 """Selective counterfactual updates on bounded PLO4 river games.
 
-Priority uses the last observed local gain as a heuristic. The scheduler
+CD-CFR priority uses the last observed local gain as a heuristic. The scheduler
 receives a conservative current local interval, and global quality is measured
 by an independent rational best-response oracle.
 """
@@ -96,7 +96,6 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
     regrets = [[0., 0.] for _ in range(count)]
     averages = [[0., 0.] for _ in range(count)]
     visits, last, priority = [0] * count, [0] * count, [1.] * count
-    observed_gaps = [0.] * count
     gap_priority = GapPriority(lib) if mode == "uncertainty" else None
     best, best_policy, best_gap, best_id = Best(), None, None, None
     checkpoints = []
@@ -108,9 +107,17 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
         policy = [b / (a + b) if a + b else 0.5
                   for a, b in ((max(0., row[0]), max(0., row[1])) for row in regrets)]
         chosen = list(range(count))
+        current_delta = None
         if mode == "uncertainty":
+            # The gap scheduler requires observations for the current policy.
+            # Measure every local gap before ordering and reuse selected values.
             tick = time.perf_counter()
-            chosen = gap_priority.order(observed_gaps, visits, last, iteration)[:batch]
+            current_delta = selected_delta(game, policy, index, range(count))
+            pair_visits += sum(len(pairs) for pairs in index)
+            timing["traversal"] += time.perf_counter() - tick
+            tick = time.perf_counter()
+            chosen = gap_priority.order([abs(current_delta[k]) for k in range(count)],
+                                        visits, last, iteration)[:batch]
             timing["scheduling"] += time.perf_counter() - tick
         elif mode == "selective":
             tick = time.perf_counter()
@@ -148,6 +155,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             values = river.traversal(game, policy)
             delta = dict(enumerate(values))
             pair_visits += len(game["pairs"])
+        elif mode == "uncertainty":
+            delta = {k: current_delta[k] for k in chosen}
         else:
             delta = selected_delta(game, policy, index, chosen)
             pair_visits += sum(len(index[k]) for k in chosen)
@@ -163,7 +172,6 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             regrets[k][0] -= p * d
             regrets[k][1] += (1 - p) * d
             priority[k] = max(0., (1 - p) * d, -p * d)
-            observed_gaps[k] = abs(d)
             visits[k] += 1
             last[k] = iteration
         updates += len(chosen)

@@ -1,5 +1,6 @@
 """Compare uniform, CD-CFR and #258 gap-fallback scheduling on bounded PLO."""
 import argparse
+from fractions import Fraction
 import gzip
 import hashlib
 import json
@@ -17,13 +18,18 @@ def summarize(spots, repeats):
     for fraction in map(str, study.river.TARGET_POT_FRACTIONS):
         comparisons = {}
         for baseline in ("uniform", "uncertainty"):
-            ratios, censored = [], 0
+            ratios, censored, quality_regressions = [], 0, 0
             for spot in spots:
                 runs = {(r["repeat"], r["mode"]): r for r in spot["runs"]}
                 if len(runs) != len(spot["runs"]) or set(runs) != {
                         (i, mode) for i in range(repeats) for mode in MODES}:
                     raise ValueError("incomplete or duplicate comparison")
                 for i in range(repeats):
+                    baseline_gap = Fraction(runs[i, baseline]["best_nashconv"])
+                    candidate_gap = Fraction(runs[i, "selective"]["best_nashconv"])
+                    if min(baseline_gap, candidate_gap) < 0:
+                        raise ValueError("negative certified gap")
+                    quality_regressions += candidate_gap > baseline_gap
                     a, b = (runs[i, mode]["targets"][fraction]["first_checkpoint"]
                             for mode in (baseline, "selective"))
                     if a is None or b is None:
@@ -33,8 +39,9 @@ def summarize(spots, repeats):
             median = statistics.median(ratios) if ratios else None
             comparisons[baseline + "_over_cd"] = {
                 "paired_hits": len(ratios), "censored_pairs": censored,
+                "quality_regressions": quality_regressions,
                 "median_speedup": median,
-                "gate_passed": bool(ratios and not censored and median >= 1.25)}
+                "gate_passed": bool(ratios and not censored and not quality_regressions and median >= 1.25)}
         result[fraction] = comparisons
     return result
 
@@ -69,12 +76,13 @@ def main():
     paths = [Path(__file__), Path(study.__file__), Path(study.__file__).with_name("uncertainty_priority.py"),
              Path(study.__file__).with_name("response_oracle.py"), Path(study.__file__).with_name("kuhn_campaign.py"),
              root / "src/solver/domain/work_priority.c", root / "src/solver/domain/cd_cfr_scheduler.c",
-             root / "include/poker_eval/solver/pe_work_priority.h", Path(study.river.__file__), study.river.SPOTS]
-    report = {"schema": "cd-cfr-uncertainty-comparison/v1", "platform": platform.platform(),
+             root / "include/poker_eval/solver/pe_work_priority.h", root / "research/sequence_form/plo_reference.py",
+             Path(study.river.__file__), study.river.SPOTS]
+    report = {"schema": "cd-cfr-uncertainty-comparison/v2", "platform": platform.platform(),
               "library_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
               "source_sha256": {str(p.resolve().relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
               "parameters": {k: v for k, v in vars(args).items() if k not in ("library", "output")},
-              "scope": "Exact observed action gaps with assumed stderr=1 for #258; no sampled variance. "
+              "scope": "Current-policy exact action gaps with assumed stderr=1 for #258; no sampled variance. "
                        "All methods use the same independent BR and checkpoints. Shared fixture generation excluded.",
               "target_summary": summarize(spots, args.repeats), "spots": spots}
     with args.output.open("xb") as raw:

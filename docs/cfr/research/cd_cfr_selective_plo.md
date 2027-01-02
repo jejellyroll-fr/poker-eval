@@ -76,11 +76,14 @@ independently verified by this command.
 
 ## Comparison with the existing priority scheduler
 
-The [64-hand comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_macos_arm64.json.gz)
-adds the native #258 scheduler alongside uniform and CD-CFR. It uses the
-last observed absolute action-value gap and the scheduler's assumed standard
+The [historical 64-hand comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_macos_arm64.json.gz)
+adds the native #258 scheduler alongside uniform and CD-CFR. The historical
+report uses the last observed absolute action-value gap. The current runner
+measures all gaps under the current policy before ordering and charges that
+traversal to the gap-priority method. It uses the scheduler's assumed standard
 error of 1. No sampling variance is estimated. Its coverage floor is one visit
-and its aging interval is eight rounds. Aging does not guarantee a maximum wait.
+and its aging interval is eight rounds. Aging promotes buckets and does not
+guarantee a maximum wait.
 All three methods use the same game, update and averaging rules, checkpoints,
 and independent rational best-response certificate. The selective methods
 update 32 of 256 information sets per round. Method order rotates by repeat.
@@ -91,6 +94,13 @@ gap-priority/CD-CFR speed ratio is available. At 2%, uniform reached 6/15 and
 both selective methods reached 0/15. At 1%, none reached the target. The
 provisional speed gate remains unpassed. These are bounded synthetic games and
 the gap fallback does not test a variance-estimating sampler.
+
+Current summaries also require no regression in the independently measured
+final best NashConv against the paired baseline. Historical timings and
+priorities describe the original runner and cannot establish the new gate.
+The [v2 comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_current_v2.json.gz)
+reruns all three methods with current-policy gaps. At the 5% target, CD-CFR's
+final best gap was worse than uniform in 15/15 pairs. No gate passed.
 
 To reproduce, build the shared solver and run the following commands. The
 output path must be new.

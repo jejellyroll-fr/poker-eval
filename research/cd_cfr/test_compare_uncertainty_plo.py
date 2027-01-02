@@ -1,21 +1,47 @@
 import os
+import ctypes as C
 import gzip
 import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from fractions import Fraction as F
 from pathlib import Path
 
 from . import compare_uncertainty_plo as comparison
 from .test_plo_river_campaign import small_game
-from .uncertainty_priority import GapPriority
+from .uncertainty_priority import GapPriority, Item
 
 
 class ComparisonTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
+    def test_native_priority_boundaries_without_solver_library(self):
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory:
+            library = Path(directory) / ("priority.dylib" if sys.platform == "darwin" else "priority.so")
+            compiler = str(Path(shutil.which("cc")).resolve())
+            subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",
+                            "-I", str(root / "include"), str(root / "src/solver/domain/work_priority.c"),
+                            str(root / "src/solver/domain/online_stats.c"), "-lm", "-o", str(library)],
+                           check=True, capture_output=True)  # nosec B603
+            lib = C.CDLL(str(library))
+            priority = GapPriority(lib)
+            self.assertEqual(priority.order([0., 0.], [1, 1], [1, 1], 2), [0, 1])
+            self.assertEqual(priority.order([100., 0.001], [1, 1], [1, 1], 2)[0], 1)
+            lib.pe_work_priority_bucket.argtypes = [C.POINTER(type(priority.config)), C.POINTER(Item), C.c_uint64]
+            lib.pe_work_priority_bucket.restype = C.c_uint32
+            item = Item(100., 0., 0., 0., 1, 1, 2)
+            self.assertGreater(lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(item), 57),
+                               lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(item), 1))
+
     def test_recorded_policies_and_targets(self):
         root = Path(__file__).resolve().parents[2]
-        archive = root / "benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_macos_arm64.json.gz"
+        archive = root / "benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_current_v2.json.gz"
         with gzip.open(archive, "rt") as stream:
             report = json.load(stream)
+        self.assertEqual(report["schema"], "cd-cfr-uncertainty-comparison/v2")
         self.assertEqual(report["target_summary"], comparison.summarize(report["spots"], report["parameters"]["repeats"]))
         spots = json.loads(comparison.study.river.SPOTS.read_text())["spots"]
         for spot, record in zip(spots, report["spots"], strict=True):
@@ -35,7 +61,7 @@ class ComparisonTest(unittest.TestCase):
         runs = []
         for mode, seconds in (("uniform", 2.), ("selective", 1.), ("uncertainty", None)):
             hit = {"seconds": seconds} if seconds else None
-            runs.append({"repeat": 0, "mode": mode, "targets": {
+            runs.append({"repeat": 0, "mode": mode, "best_nashconv": "1", "targets": {
                 str(f): {"first_checkpoint": hit} for f in comparison.study.river.TARGET_POT_FRACTIONS}})
         summary = comparison.summarize([{"runs": runs}], 1)
         for row in summary.values():
@@ -45,6 +71,14 @@ class ComparisonTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             comparison.summarize([{"runs": runs[:-1]}], 1)
 
+        runs[-1]["targets"] = runs[0]["targets"]
+        runs[-1]["best_nashconv"] = "1/2"
+        runs[1]["best_nashconv"] = "2"
+        summary = comparison.summarize([{"runs": runs}], 1)
+        for row in summary.values():
+            self.assertEqual(row["uniform_over_cd"]["quality_regressions"], 1)
+            self.assertFalse(row["uniform_over_cd"]["gate_passed"])
+
     @unittest.skipUnless(os.environ.get("PE_CD_CFR_LIBRARY"), "native scheduler not supplied")
     def test_native_gap_order_and_certified_runs(self):
         lib = comparison.study.load_scheduler(os.environ["PE_CD_CFR_LIBRARY"])
@@ -53,6 +87,12 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(priority.order([10., .01, 1.], [0, 1, 1], [0, 1, 1], 2)[0], 0)
         with self.assertRaises(ValueError):
             priority.order([float("nan")], [0], [0], 1)
+        self.assertEqual(priority.order([0., 0.], [1, 1], [1, 1], 2), [0, 1])
+        lib.pe_work_priority_bucket.argtypes = [C.POINTER(type(priority.config)), C.POINTER(Item), C.c_uint64]
+        lib.pe_work_priority_bucket.restype = C.c_uint32
+        settled = Item(100., 0., 0., 0., 1, 1, 2)
+        self.assertGreater(lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(settled), 57),
+                           lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(settled), 1))
         game = small_game()
         for mode in comparison.MODES:
             run = comparison.study.run(lib, game, mode, rounds=20, batch=2, interval=5)
