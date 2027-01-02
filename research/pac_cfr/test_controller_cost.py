@@ -41,8 +41,9 @@ class ControllerCostTest(unittest.TestCase):
                      ("tie", "controller", "129", "1"),
                      ("tie", "controller", "1", "0")):
             with self.subTest(args=args):
-                # nosemgrep: local probe argument list
-                self.assertNotEqual(subprocess.run([str(self.executable), *args]).returncode, 0)  # nosec B603
+                command = [str(self.executable), *args]
+                result = subprocess.run(command)  # nosemgrep # nosec B603
+                self.assertNotEqual(result.returncode, 0)
 
     def test_recorded_report_and_corruption(self):
         report = json.loads((ROOT / "research/pac_cfr/controller_cost_macos_arm64.json").read_text())
