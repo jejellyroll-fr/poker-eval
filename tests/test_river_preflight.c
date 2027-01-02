@@ -221,6 +221,19 @@ static int memory_probe(const char *precision_name, const char *width_text)
     return 0;
 }
 
+static int check_phase_peaks(const pe_river_preflight_report_t *report)
+{
+    uint64_t node_bytes = sizeof(pe_plo4_river_tree_node_t);
+    uint64_t solve = report->tree_bytes + report->plan.host_bytes +
+        report->thread_scratch_bytes + report->locked_bytes + report->terminal_bytes;
+    CHECK(report->tree_bytes == report->nodes * node_bytes);
+    CHECK(report->tree_build_peak_bytes == (2u * report->nodes - 1u) * node_bytes);
+    CHECK(report->solve_host_bytes == solve);
+    CHECK(report->host_peak_bytes == (solve > report->tree_build_peak_bytes ?
+        solve : report->tree_build_peak_bytes));
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     pe_solver_config_t solver = pe_solver_config_default();
@@ -248,7 +261,7 @@ int main(int argc, char **argv)
     CHECK(report.seat_decisions[0] == 2 && report.seat_decisions[1] == 2);
     CHECK(report.seat_infosets[0] == 4 && report.seat_infosets[1] == 6);
     CHECK(report.seat_slots[0] == 8 && report.seat_slots[1] == 12 && report.slots == 20);
-    CHECK(report.host_peak_bytes == report.nodes * sizeof(pe_plo4_river_tree_node_t) + report.plan.host_bytes);
+    CHECK(check_phase_peaks(&report) == 0);
     {
         uint64_t without_tree = report.plan.host_bytes;
         cfg.host_budget_bytes = without_tree;
@@ -349,7 +362,7 @@ int main(int argc, char **argv)
     cfg.betting.bet_fractions[1] = 1.0;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     CHECK(report.nodes == 15 && report.decisions == 6 && report.terminals == 9);
-    CHECK(report.host_peak_bytes == report.nodes * sizeof(pe_plo4_river_tree_node_t) + report.plan.host_bytes);
+    CHECK(check_phase_peaks(&report) == 0);
     CHECK(report.actions == 14 && report.slots == 35 && strcmp(plo_hash, report.tree_hash) != 0);
     {
         const uint16_t actions[] = {3, 3, 2, 2, 2, 2};

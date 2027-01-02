@@ -1320,7 +1320,7 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
 {
     tree_text_t text;
     memset(&text, 0, sizeof(text));
-    tree_text_append(&text, "pe-river-preflight/v4|");
+    tree_text_append(&text, "pe-river-preflight/v5|");
     tree_text_append(&text, tree_hash);
 #define ADD_INTEGER(value) do { tree_text_append(&text, "|"); \
     tree_text_append_u64(&text, (uint64_t)(value)); } while (0)
@@ -1362,7 +1362,7 @@ static int river_preflight(const pe_river_preflight_config_t *config,
 {
     pe_plo4_river_tree_t tree;
     pe_problem_config_t shape;
-    uint64_t total, reserved, tree_bytes;
+    uint64_t total, reserved, tree_bytes, build_peak;
     size_t i;
     int gpu;
 
@@ -1408,9 +1408,13 @@ static int river_preflight(const pe_river_preflight_config_t *config,
     out->nodes = tree.node_count;
     out->decisions = tree.decision_count;
     out->terminals = tree.terminal_count;
-    /* The bounded builder retains one node struct per node during a solve.
-       The node limit bounds this product well below UINT64_MAX. */
+    /* Each node is appended with realloc. If it moves, the final growth can
+       temporarily retain both the old and new arrays. The builder's node
+       limit bounds these products well below UINT64_MAX. */
     tree_bytes = (uint64_t)tree.node_count * sizeof(*tree.nodes);
+    build_peak = tree_bytes + (uint64_t)(tree.node_count - 1u) * sizeof(*tree.nodes);
+    out->tree_bytes = tree_bytes;
+    out->tree_build_peak_bytes = build_peak;
     {
         int written = snprintf(out->tree_hash, sizeof(out->tree_hash), "%.*s",
                                (int)sizeof(tree.hash), tree.hash);
@@ -1514,12 +1518,16 @@ static int river_preflight(const pe_river_preflight_config_t *config,
         (!config->unified_memory && out->shared_bytes != 0u) ||
         out->shared_bytes > out->host_peak_bytes ||
         out->shared_bytes > out->device_peak_bytes) return 0;
-    total = out->host_peak_bytes;
-    /* A unified budget covers the union of host and device allocations. */
+    /* The solve starts after the tree is built. Keep its host allocation
+       separate from the construction peak when computing the unified union. */
+    out->solve_host_bytes = out->host_peak_bytes;
+    total = out->solve_host_bytes;
     if (config->unified_memory) {
         total -= out->shared_bytes;
         if (preflight_add(&total, out->device_peak_bytes)) return 0;
     }
+    if (out->host_peak_bytes < build_peak) out->host_peak_bytes = build_peak;
+    if (total < build_peak) total = build_peak;
     out->budgeted_host_bytes = total;
     if (preflight_identity(config, plan, out->tree_hash, out->estimate_hash))
     {

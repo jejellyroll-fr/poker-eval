@@ -45,7 +45,10 @@ typedef struct {
        the declared range widths; blockers can reduce reachable infosets. */
     uint64_t seat_decisions[2], seat_infosets[2], seat_slots[2];
     pe_estimate_t plan; /* rectangular storage/scratch estimate, not an RSS bound */
-    /* Host peak includes nodes * sizeof(pe_plo4_river_tree_node_t). */
+    /* Requested allocation payloads, excluding allocator overhead. The build
+       peak allows realloc to retain the old array while allocating the new one.
+       Solve allocations are assumed to start after tree construction. */
+    uint64_t tree_bytes, tree_build_peak_bytes, solve_host_bytes;
     uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;
     uint64_t thread_scratch_bytes, locked_bytes, terminal_bytes;
     uint64_t budgeted_host_bytes; /* union of allocations on unified memory */
