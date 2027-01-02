@@ -4,8 +4,12 @@ from itertools import combinations, product
 import hashlib
 import json
 import random
-import resource
 import time
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module.
+    resource = None
 
 from research.abstraction_eval import plo_turn_quality as game
 from research.node_lock_wave1.plo4 import DECK, rank5
@@ -64,7 +68,7 @@ def run(size, checkpoints):
     hits = {mode: {str(t): next((r["iteration"] for r in records
                                 if r["original_nashconv_bb"] <= t), None)
                    for t in game.TARGETS} for mode, records in runs.items()}
-    peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None
     return {"specification": spec,
             "fixture_sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest(),
             "legal_deals": len(rows), "preprocessing_seconds": preprocessing,
