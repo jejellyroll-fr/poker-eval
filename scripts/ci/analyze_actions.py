@@ -10,7 +10,7 @@ analysis needs: no actor, commit message, title or e-mail address is stored.
 ``analyze`` is offline and deterministic for a given data directory.
 
 Definitions
-  set          all runs that share a head SHA and an event.
+  set          runs sharing a head SHA, event, branch and pull-request number.
   ran          a job that was given a runner (runner_id set, or has steps).
   no_runner    a job that concluded without ever getting a runner. It is not
                compute time and its timestamps are not execution timestamps.
@@ -218,6 +218,7 @@ def fetch(args):
                     and have["status"] == "completed"):
                 continue
             run = pick(raw, RUN_FIELDS)
+            run["pull_request_numbers"] = sorted({p["number"] for p in raw.get("pull_requests") or []})
             run["jobs"] = [trim_job(j) for j in api.paged(
                 f"actions/runs/{raw['id']}/jobs", "jobs", filter="all")]
             runs[run["id"]] = run
@@ -276,10 +277,13 @@ def parse_time(text):
 
 
 def seconds(start, end):
-    a, b = parse_time(start), parse_time(end)
-    if a is None or b is None:
+    try:
+        a, b = parse_time(start), parse_time(end)
+        if a is None or b is None or b < a:
+            return None
+        return (b - a).total_seconds()
+    except (TypeError, ValueError):
         return None
-    return max(0.0, (b - a).total_seconds())
 
 
 def percentile(values, fraction):
@@ -573,7 +577,7 @@ def unique_jobs(run):
 
 
 def analyze_set(runs, required=REQUIRED_CHECKS):
-    """Metrics of one set of runs (same head SHA and event)."""
+    """Metrics of one set of runs for one revision and pull request."""
     runs = sorted(runs, key=lambda r: (r["created_at"], r["id"]))
     start = runs[0]["created_at"]
     rerun = any((r.get("run_attempt") or 1) > 1 for r in runs)
@@ -584,6 +588,7 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
     per_config = collections.Counter()
     queue = []
     steps = collections.Counter()
+    step_timing_complete = True
     ends = []
     compiling = 0
     for wf, job in jobs:
@@ -593,6 +598,8 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
             ends.append(job["completed_at"])
         if job_state(job) != "ran":
             continue
+        if not job.get("steps"):
+            step_timing_complete = False
         duration = seconds(job.get("started_at"), job.get("completed_at")) or 0.0
         compute[job_os(job)] += duration
         per_config[f"{wf} :: {job_name(job['name'])}"] += duration
@@ -611,6 +618,8 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
             spent = seconds(step.get("started_at"), step.get("completed_at"))
             if spent is not None:
                 steps[step_category(wf, step["name"])] += spent
+            else:
+                step_timing_complete = False
 
     # Latest attempt of each required check.
     checks = {}
@@ -662,6 +671,7 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
         "compute_s_by_config": dict(per_config),
         "queue_s": queue,
         "step_s": dict(steps),
+        "step_timing_complete": step_timing_complete,
         "duration_s": seconds(start, max(ends)) if ends and not rerun else None,
         "required_ok": required_ok,
         "time_to_required_s": ttr,
@@ -674,8 +684,11 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
 def group_sets(runs):
     sets = collections.defaultdict(list)
     for run in runs:
-        # Two pull requests can share a head commit; their branches differ.
-        sets[(run["head_sha"], run["event"], run.get("head_branch") or "")].append(run)
+        numbers = run.get("pull_request_numbers") or []
+        # A branch and SHA can be shared by multiple PRs. Unknown or ambiguous
+        # associations must not combine checks from different workflow runs.
+        identity = (numbers[0] if len(numbers) == 1 else f"unknown:{run['id']}") if run["event"] == "pull_request" else ""
+        sets[(run["head_sha"], run["event"], run.get("head_branch") or "", identity)].append(run)
     return sets
 
 
@@ -691,6 +704,11 @@ def comparison_exclusions(runs, result):
     if not result["required_ok"]:
         reasons.add("required_checks_not_successful")
     for run in runs:
+        if run["event"] == "pull_request" and len(run.get("pull_request_numbers") or []) != 1:
+            reasons.add("unknown_pull_request")
+        if any(j.get("run_attempt") != 1 or j.get("run_id") != run["id"]
+               for j in run.get("jobs") or []):
+            reasons.add("job_attempt_mismatch")
         if run.get("status") != "completed" or run.get("conclusion") != "success":
             reasons.add("run_not_successful")
         if not run.get("jobs"):
@@ -703,8 +721,14 @@ def comparison_exclusions(runs, result):
                 reasons.add("job_not_successfully_run")
             start = job.get("started_at")
             end = job.get("completed_at")
-            if not start or not end or parse_time(end) < parse_time(start):
+            if seconds(start, end) is None:
                 reasons.add("invalid_execution_timing")
+            if seconds(job.get("created_at"), start) is None:
+                reasons.add("invalid_queue_timing")
+            steps = job.get("steps") or []
+            if not steps or any(s.get("conclusion") != "skipped" and
+                                seconds(s.get("started_at"), s.get("completed_at")) is None for s in steps):
+                reasons.add("invalid_step_timing")
     return sorted(reasons)
 
 
@@ -751,9 +775,11 @@ def aggregate(sets):
             k: stats([s["compute_s_by_os"].get(k, 0.0) for s in sets])
             for k in os_names},
         "queue_per_job": stats([q for s in sets for q in s["queue_s"]], 2),
+        "steps_measured_sets": sum(s["step_timing_complete"] for s in sets),
         "steps_mean_min_per_set": {
-            k: round(sum(s["step_s"].get(k, 0) for s in sets) / n / 60, 1)
-            for k in cats},
+            k: (round(sum(s["step_s"].get(k, 0) for s in sets if s["step_timing_complete"])
+                      / sum(s["step_timing_complete"] for s in sets) / 60, 1)
+                if any(s["step_timing_complete"] for s in sets) else None) for k in cats},
         "duration": stats([s["duration_s"] for s in sets
                            if s["duration_s"] is not None]),
         "time_to_required": stats([s["time_to_required_s"] for s in sets
@@ -783,11 +809,16 @@ def config_timings(runs):
         for job in unique_jobs(run):
             if job_state(job) != "ran" or job.get("conclusion") != "success":
                 continue
+            steps = job.get("steps") or []
+            execution = seconds(job.get("started_at"), job.get("completed_at"))
+            queue = seconds(job.get("created_at"), job.get("started_at"))
+            if (execution is None or queue is None or not steps or any(
+                    s.get("conclusion") != "skipped" and
+                    seconds(s.get("started_at"), s.get("completed_at")) is None for s in steps)):
+                continue
             entry = data[f"{wf} :: {job_name(job['name'])}"]
-            entry["execution"].append(
-                seconds(job["started_at"], job["completed_at"]) or 0.0)
-            entry["queue"].append(
-                seconds(job["created_at"], job["started_at"]) or 0.0)
+            entry["execution"].append(execution)
+            entry["queue"].append(queue)
             cats = collections.Counter()
             for step in job.get("steps") or []:
                 if step.get("conclusion") != "skipped":
@@ -871,7 +902,7 @@ def peak_concurrency(runs):
 def superseded(runs, sample):
     """Obsolete revisions of the branches whose every run was fetched."""
     heads = collections.defaultdict(list)
-    for (sha, event, _), members in group_sets(runs).items():
+    for (sha, event, _, _), members in group_sets(runs).items():
         if str(sample.get(f"{sha}:{event}", "")).startswith("branch:"):
             heads[(members[0].get("head_branch"), event)].append(members)
     out = []
@@ -920,7 +951,7 @@ def analyze(data_dir):
     sample = (json.loads(sample_path.read_text())
               if sample_path.exists() else {})
     sets = []
-    for (sha, event, _), members in group_sets(runs).items():
+    for (sha, event, _, _), members in group_sets(runs).items():
         result = analyze_set(members)
         result["stratum"] = sample.get(f"{sha}:{event}", "unsampled")
         result["comparison_exclusions"] = comparison_exclusions(members, result)
@@ -985,6 +1016,8 @@ def to_markdown(report):
               "prove that every expected workflow was collected."), ""]
     for name, group in report["groups"].items():
         if not group["n_sets"]:
+            if name == "pull_request/observed_complete_first_attempt":
+                lines += [f"## {name}", "", "No comparable observations.", ""]
             continue
         jobs = group["runnable_jobs_per_set"]
         flows = group["workflows_per_set"]
@@ -1001,7 +1034,8 @@ def to_markdown(report):
             f"{group['no_runner_jobs']}/{group['total_runnable_jobs']}"),
             (f"- jobs that compiled something, per set (median): "
             f"{group['compiling_jobs_per_set']}"),
-            f"- mean step minutes per set: {group['steps_mean_min_per_set']}",
+            (f"- mean step minutes per measured set ({group['steps_measured_sets']}): "
+             f"{group['steps_mean_min_per_set']}"),
             f"- last required check to finish: {group['last_required_check']}",
             "", "| metric | n | median | p95 | min | max |",
             "|---|---|---|---|---|---|",
