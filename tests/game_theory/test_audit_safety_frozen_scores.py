@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 
 import audit_safety_frozen_scores as audit
+import audit_safety_root_ev as root_audit
 
 REPORT = ROOT / "research/strategy_generalization/results/safety-semantic-holdout-v1/report.json"
 
@@ -18,6 +19,23 @@ class FrozenSafetyAuditTest(unittest.TestCase):
 
     def test_archived_scores_and_certificates(self):
         self.assertEqual(audit.audit(self.report)["constrained_scenarios"], 5)
+
+    def test_root_ev_reconstruction(self):
+        counts = root_audit.audit(ROOT, self.report)["counts"]
+        self.assertEqual(counts["training"], 40)
+        self.assertEqual(counts["heldout"], 10)
+        self.assertEqual(counts["native_certificates"], 10)
+
+    def test_root_ev_rejects_forged_values_and_missing_evidence(self):
+        broken = copy.deepcopy(self.report)
+        model = next(iter(broken["training_ev"]["r0"]))
+        broken["training_ev"]["r0"][model] += 1
+        with self.assertRaisesRegex(ValueError, "root EV differs"):
+            root_audit.audit(ROOT, broken)
+        broken = copy.deepcopy(self.report)
+        broken["heldout_policies"]["r0"]["native_certificate_sha256"]["target_solver"] = None
+        with self.assertRaisesRegex(ValueError, "certificate omitted"):
+            root_audit.audit(ROOT, broken)
 
     def test_rejects_matrix_and_score_tampering(self):
         broken = copy.deepcopy(self.report)
