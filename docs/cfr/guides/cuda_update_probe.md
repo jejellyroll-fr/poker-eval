@@ -31,6 +31,14 @@ float32 device storage. The CPU reference updates in float64. The support
 check rejects modes outside vanilla, CFR+ and DCFR with regret matching and
 the supported averaging modes.
 
+The fixed-batch benchmark includes a `residency_byte_model` for each case.
+It assumes the regret and average arrays are uploaded once, deltas and slot
+indices are uploaded on every update, and the arrays are read back once after
+the final update. The current adapter copies the full arrays each time.
+The model excludes host coherence, allocation and synchronization costs.
+It provides transfer counts only. Resident execution and its speedup have not
+been measured or implemented by this benchmark.
+
 ## Matched PLO4 solves
 
 On a CUDA host, run the matched fixed-iteration comparison with a new output

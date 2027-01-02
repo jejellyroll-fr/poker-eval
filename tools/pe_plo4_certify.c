@@ -897,6 +897,14 @@ int main(int argc, char **argv)
         if (options.update_cuda)
         {
             pe_runtime_capabilities_t runtime;
+            if (options.preset == PE_PRESET_PCFR_PLUS ||
+                options.preset == PE_PRESET_HS_PCFR_PLUS_15 ||
+                options.preset == PE_PRESET_HS_PCFR_PLUS_30 ||
+                options.preset == PE_PRESET_PDCFR_PLUS)
+            {
+                fail("CUDA update backend does not support predictive regret presets");
+                goto cleanup;
+            }
             if (pe_runtime_probe(&runtime) != 0 ||
                 !runtime.backends[PE_COMPUTE_CUDA].validated ||
                 !(runtime.backends[PE_COMPUTE_CUDA].capabilities & PE_CAP_GPU_REGRET_UPDATE))

@@ -1720,10 +1720,11 @@ if(TARGET pe-cuda-cfr-bench)
     set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
         LABELS "solver;solver-v3;gpu;iss239")
     if(TARGET pe-plo4-certify)
-        add_test(NAME test_cuda_plo4_cpu_selection COMMAND pe-plo4-certify
-            --solve --probe-metrics --combos 4 --max-iterations 2 --update-backend cpu)
+        add_test(NAME test_cuda_plo4_cpu_selection COMMAND ${CMAKE_COMMAND}
+            -DPROGRAM=$<TARGET_FILE:pe-plo4-certify>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_cuda_plo4_cpu_selection.cmake)
         set_tests_properties(test_cuda_plo4_cpu_selection PROPERTIES
-            LABELS "solver;gpu;iss239" PASS_REGULAR_EXPRESSION "cpu_ref")
+            LABELS "solver;gpu;iss239")
         add_test(NAME test_cuda_plo4_invalid_selection COMMAND pe-plo4-certify
             --solve --update-backend invalid)
         set_tests_properties(test_cuda_plo4_invalid_selection PROPERTIES

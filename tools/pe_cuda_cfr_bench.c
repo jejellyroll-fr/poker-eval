@@ -300,6 +300,15 @@ int main(int argc, char **argv)
                 printf(",\"cuda_create_seconds\":null,\"cuda_update_seconds\":null,"
                        "\"cuda_strategy_seconds\":null,\"parity\":null,"
                        "\"reason\":\"CUDA context unavailable or probe failed\"");
+            {
+                unsigned long long slots = (unsigned long long)groups * SLOTS;
+                /* Fixed dense batch, no host mutations or intermediate reads.
+                   This is a byte-count model, not a resident implementation. */
+                printf(",\"residency_byte_model\":{\"current_h2d\":%llu,\"current_d2h\":%llu,"
+                       "\"resident_h2d\":%llu,\"resident_d2h\":%llu}",
+                       slots * 20u * (unsigned)iterations, slots * 8u * (unsigned)iterations,
+                       slots * (8u + 12u * (unsigned)iterations), slots * 8u);
+            }
             putchar('}');
             release_result(&cpu);
             release_result(&cuda);
