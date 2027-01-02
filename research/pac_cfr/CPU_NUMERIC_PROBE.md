@@ -74,6 +74,11 @@ Historical reports without timing evidence cannot be ranked. If eligible
 measurements for a case have different iteration counts, none are ranked.
 The report is local evidence and is not tamper-proof.
 
+Each native report contains one timing per case, precision path and kernel.
+The ranking rejects all copies of a duplicated timing for that combination.
+Repeated measurements require distinct probe reports and a separate aggregation
+procedure before they can be compared as independent trials.
+
 The gate excludes failures of either the observed or conservative budget for
 dot, positive sum, normalization and all update modes. Thin mass without a
 verified normalization is excluded. Exact zero support is accepted as a

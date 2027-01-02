@@ -86,6 +86,23 @@ class CpuRankingGateTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertTrue(assess(report, "positive", row["kernel"]))
 
+    def test_duplicate_native_timing_is_not_an_independent_measurement(self):
+        report = copy.deepcopy(self.report)
+        report["precision_path"] = PRECISION_PATH
+        report["timing_workload"] = TIMING_WORKLOAD
+        evidence = report["cases"]["positive"]
+        evidence["input_sha256"] = input_digest(*CASES["positive"])
+        for row in evidence["kernels"]:
+            row["timing"] = {"iterations": 10, "elapsed_ns": 20}
+        measurements = [r for r in measurements_from_report(report) if r["case"] == "positive"]
+        scalar = next(r for r in measurements if r["kernel"] == "scalar")
+        result = rank({PRECISION_PATH: report}, [*measurements, scalar])
+        self.assertTrue(all(r["kernel"] != "scalar" for r in result["rankings"].get("positive", [])))
+        self.assertEqual([r["reasons"] for r in result["rejected"]],
+                         [["duplicate_measurement"], ["duplicate_measurement"]])
+        result = rank({PRECISION_PATH: report}, [scalar, scalar])
+        self.assertFalse(result["rankings"])
+
     def test_declared_budgets_at_both_sides_of_boundary(self):
         for absolute, relative in (("1e-12", "1e-12"), ("1e-6", "1e-5")):
             reference = Fraction(3, 2)

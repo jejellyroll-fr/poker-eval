@@ -6,6 +6,7 @@ must be emitted by the same native probe invocation as the numerical evidence.
 import argparse
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest
@@ -130,6 +131,18 @@ def rank(reports, measurements):
         else:
             accepted.setdefault(case, []).append(measurement)
     for case, rows in list(accepted.items()):
+        counts = Counter((row["precision_path"], row["kernel"]) for row in rows)
+        unique = []
+        for row in rows:
+            if counts[row["precision_path"], row["kernel"]] > 1:
+                rejected.append({"measurement": row, "reasons": ["duplicate_measurement"]})
+            else:
+                unique.append(row)
+        rows = unique
+        if not rows:
+            del accepted[case]
+            continue
+        accepted[case] = rows
         if len({row["iterations"] for row in rows}) != 1:
             rejected.extend({"measurement": row, "reasons": ["iteration_count_mismatch"]} for row in rows)
             del accepted[case]
