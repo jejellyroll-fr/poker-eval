@@ -60,6 +60,9 @@ With --fixed-horizon, the same seeded runs stop at --iterations even when a
 target would have stopped them earlier. The report then summarizes final
 exploitability and the separate solve/BR timing per method, which makes a
 common-iteration comparison possible without target-detection latency.
+Paired and equal-time comparisons require matching declared game identities,
+range hashes and chance contracts. Missing or conflicting evidence excludes
+the seed from the comparison.
 
 With --omit-checkpoints the per-run checkpoint histories are left out of the
 written document; the summary and every per-run metric stay. The summary and the
@@ -1265,6 +1268,27 @@ def t95(df: int) -> float:
     )
 
 
+def same_comparison_game(runs: list[dict[str, Any]]) -> bool:
+    """Require the same declared game and chance contract before pairing."""
+    if not runs:
+        return False
+    required = ("game", "board", "pot", "stack", "bet_size", "big_blind",
+                "first_to_act", "combos", "range_hashes")
+    first = runs[0]
+    identity = first.get("game_identity")
+    if (not isinstance(identity, dict) or any(identity.get(k) is None for k in required)
+            or not isinstance(identity["range_hashes"], list)
+            or len(identity["range_hashes"]) != 2
+            or any(not isinstance(h, str) or not h for h in identity["range_hashes"])
+            or not isinstance(first.get("chance"), dict) or not first["chance"]
+            or first.get("range_mode") not in ("sampled", "enumerated")):
+        return False
+    return all(run.get("game_identity") == identity and run.get("chance") == first["chance"]
+               and run.get("range_mode") == first["range_mode"]
+               and (run.get("range_hashes") is None or
+                    run["range_hashes"] == identity["range_hashes"]) for run in runs)
+
+
 def paired_seed_uncertainty(
     runs: list[dict[str, Any]], spots: list[str], baseline: str = "cfr"
 ) -> dict[str, Any]:
@@ -1274,7 +1298,7 @@ def paired_seed_uncertainty(
     baseline. Only complete runs with a final exact-BR checkpoint participate;
     missing pairs and duplicate seed rows remain explicit in the report.
     """
-    eligible: dict[str, dict[str, dict[int, tuple[float, str | None, int]]]] = {}
+    eligible: dict[str, dict[str, dict[int, tuple[float, str | None, int, dict]]]] = {}
     for run in runs:
         if run.get("target_mbb") is not None or not run.get("complete"):
             continue
@@ -1301,6 +1325,7 @@ def paired_seed_uncertainty(
             float(final["exploitability_mbb_per_game"]),
             run.get("range_mode"),
             int(final["iteration"]),
+            run,
         )
 
     report: dict[str, Any] = {
@@ -1323,12 +1348,13 @@ def paired_seed_uncertainty(
             pairs = []
             incompatible = []
             for seed in common:
-                reference, reference_range, reference_iteration = baseline_runs[seed]
-                candidate, candidate_range, candidate_iteration = method_runs[seed]
+                reference, reference_range, reference_iteration, reference_run = baseline_runs[seed]
+                candidate, candidate_range, candidate_iteration, candidate_run = method_runs[seed]
                 if (
                     reference_range != candidate_range
                     or reference_iteration != candidate_iteration
                     or reference_range not in ("sampled", "enumerated")
+                    or not same_comparison_game([reference_run, candidate_run])
                 ):
                     incompatible.append(seed)
                     continue
@@ -1455,8 +1481,12 @@ def equal_time_quality(
             method: [] for method in methods
         }
         budgets: list[float] = []
+        incompatible_seeds = []
         for seed in sorted(common_seeds):
             matched_runs = [by_method[method][seed] for method in methods]
+            if not same_comparison_game([item["run"] for item in matched_runs]):
+                incompatible_seeds.append(seed)
+                continue
             final_times = []
             for item in matched_runs:
                 final_time = item["run"].get("timing", {}).get(
@@ -1534,9 +1564,11 @@ def equal_time_quality(
         report["spots"][spot] = {
             "status": (
                 "reported" if paired.get(baseline) else
+                "incompatible_game_inputs" if incompatible_seeds else
                 "no_common_completed_checkpoints"
             ),
             "matched_seed_count": len(paired.get(baseline, [])),
+            "incompatible_seeds": incompatible_seeds,
             "common_time_budget_seconds": _stats(budgets),
             "methods": method_report,
         }
