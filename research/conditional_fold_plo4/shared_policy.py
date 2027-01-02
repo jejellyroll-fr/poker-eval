@@ -23,8 +23,8 @@ def solve_linear(matrix, rhs):
     return tuple(row[-1] for row in a)
 
 
-def solve(scenarios, lower, upper=None, maximize=True):
-    """Optimize the first scenario's value under every scenario's fold interval.
+def solve(scenarios, lower, upper=None, maximize=True, *, objective_index=0):
+    """Optimize one scenario's value under every scenario's fold interval.
 
     Scenarios contain matching information sets and legal actions. Each has
     independently supplied fixed facing weights and action values.
@@ -32,6 +32,8 @@ def solve(scenarios, lower, upper=None, maximize=True):
     lower, upper = F(lower), F(lower if upper is None else upper)
     if not 0 <= lower <= upper <= 1 or not 1 <= len(scenarios) <= 3:
         raise ValueError("requires one to three scenarios and a valid interval")
+    if type(objective_index) is not int or not 0 <= objective_index < len(scenarios):
+        raise ValueError("invalid objective scenario index")
     scenarios = [validate_rows(Row(r.key, F(r.weight), tuple(map(F, r.values)), tuple(r.actions))
                                for r in rows) for rows in scenarios]
     first = scenarios[0]
@@ -81,7 +83,7 @@ def solve(scenarios, lower, upper=None, maximize=True):
             feasible_vertices += 1
             policy = {r.key: tuple(p) for r, p in zip(first, probs)}
             evaluations = [evaluate(rows, policy) for rows in scenarios]
-            value = evaluations[0][0]
+            value = evaluations[objective_index][0]
             if best is None or (value > best[0] if maximize else value < best[0]):
                 best = value, policy, evaluations
     if best is None:
@@ -92,13 +94,8 @@ def solve(scenarios, lower, upper=None, maximize=True):
             "feasibility_residual": F(0)}
 
 
-def report():
-    import hashlib
-    import json
+def fixture_scenarios():
     from . import joint_reach
-    from .oracle import solve_group
-    from .weighted import specification
-
     prior = joint_reach.joint_prior()
     check = {(b, i): F(1) for b, i, _, _, _ in prior}
     bet = {(b, j): F(1) for b, _, j, _, _ in prior}
@@ -106,6 +103,17 @@ def report():
     shifted_bet = {k: F(1, 3) if k[1] == 0 else v for k, v in bet.items()}
     upstream = [(check, bet), (shifted_check, shifted_bet)]
     rows = [joint_reach.facing_rows(prior, c, b) for c, b in upstream]
+    return prior, upstream, rows
+
+
+def report():
+    import hashlib
+    import json
+    from . import joint_reach
+    from .oracle import solve_group
+    from .weighted import specification
+
+    prior, upstream, rows = fixture_scenarios()
     target = F(4, 5)
     shared = solve(rows, target)
     if shared["status"] != "optimal":

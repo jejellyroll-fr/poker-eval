@@ -194,3 +194,31 @@ to four matching information sets and three fixed scenarios. A scenario with
 zero facing mass causes abstention. The report also includes separately optimal
 policies for comparison. This calculation does not optimize upstream play or
 establish a joint equilibrium.
+
+## Attainable root EV under shared constraints
+
+`shared_ranges_v1.json` reports the minimum and maximum root EV in each
+upstream scenario among continuations satisfying the fold target in every
+scenario. Each endpoint includes its own complete shared policy and direct
+private-pair replay in both scenarios. Different endpoints need not be
+attainable by the same policy. The upstream policies remain fixed.
+
+The bounded rational vertex enumeration optimizes the chosen scenario's
+conditional value. Since its facing mass is fixed and positive, root value
+is an affine increasing function of that conditional value. The report checks
+this relationship against the direct replay. This does not optimize upstream
+decisions or establish a two-player equilibrium.
+
+Each endpoint includes a dual certificate. For a maximum use sign `s = 1`,
+and for a minimum use `s = -1`. For each row and action, take the signed
+objective value `s * weight * action_value / objective_total_weight` and
+subtract the sum over scenarios of `lambda[j] * weight[j] * (is_fold - target)`.
+Sum the largest adjusted value in each row, then multiply by `s` to recover
+the bound in the report. The witness satisfies every equality, and its
+conditional value equals the bound. The dual search uses intersections of
+action-tie planes independently of the primal vertex enumeration.
+
+```sh
+python3 -m research.conditional_fold_plo4.shared_ranges --output /tmp/shared-ranges.json
+python3 -m unittest tests.test_conditional_fold_shared_ranges
+```
