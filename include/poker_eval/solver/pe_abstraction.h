@@ -252,6 +252,24 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                                  uint32_t *out_target_hand_count,
                                  size_t out_target_hand_count_capacity);
 
+/**
+ * Checked strategy lift for models with the same deck and evaluation rules.
+ * Each action identity must encode its full meaning, including size and
+ * convention, in the caller's game. Both arrays contain action_count unique
+ * IDs in strategy-column order. Different orders or rules are rejected
+ * before any output is written. This does not certify tree equivalence.
+ */
+int pe_abstraction_lift_strategy_checked(
+    const pe_abstraction_model_t *source, const pe_abstraction_model_t *target,
+    const EvalContext *ctx, const mask_t *hands, const double *hand_weights,
+    size_t hand_count, int source_street, int target_street,
+    const double *source_strategy, const uint8_t *source_row_present,
+    const uint64_t *source_action_ids, const uint64_t *target_action_ids,
+    size_t action_count, double *out_target_strategy,
+    size_t out_target_strategy_capacity, double *out_target_weight,
+    size_t out_target_weight_capacity, uint32_t *out_target_hand_count,
+    size_t out_target_hand_count_capacity);
+
 typedef struct
 {
     const char *name;

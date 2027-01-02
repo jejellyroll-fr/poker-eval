@@ -70,6 +70,16 @@ uniform substitute. This API does not translate actions, prove tree
 equivalence, or certify an original-game best response; callers must establish
 those game-level conditions separately.
 
+Use `pe_abstraction_lift_strategy_checked()` when transferring between
+independently constructed action lists. Supply unique stable IDs in each
+list's column order, including the action size and sizing convention in each
+identity. The checked call rejects reordered or duplicate IDs and differing
+evaluation rules before writing outputs. It does not reorder columns or
+establish equivalence of betting trees, ranges, or payoffs. Cross-rule
+identity hand mapping remains available through `pe_abstraction_lift_hands()`.
+The original strategy lift remains available for callers that already verify
+the ordered action set.
+
 For the supported fixed-size PLO4 river tree, the engine adapter
 `pe_abstraction_plo4_river_certify()` connects bucket rows directly to the
 existing `pe_plo4_cert_evaluate()` lane. It checks that model provenance

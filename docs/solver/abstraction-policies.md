@@ -26,6 +26,9 @@ remain available in model metadata.
 Models are trained for one board and street. To map later streets, train
 separate compatible models and use `pe_abstraction_lift_hands` or
 `pe_abstraction_lift_strategy` with explicit hand and reach coverage.
+For independently constructed action lists, use
+`pe_abstraction_lift_strategy_checked` with stable action IDs in column order.
+It rejects differing rules and mismatched or duplicate action IDs.
 These operations do not establish payoff equivalence. Cross-rule mapping
 is restricted to identity policies with the same deck and hole-card count.
 The descriptor's street mask lists supported streets, while the model

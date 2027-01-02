@@ -1474,6 +1474,40 @@ static int abstraction_size_multiply(size_t left, size_t right,
     return 0;
 }
 
+int pe_abstraction_lift_strategy_checked(
+    const pe_abstraction_model_t *source, const pe_abstraction_model_t *target,
+    const EvalContext *ctx, const mask_t *hands, const double *hand_weights,
+    size_t hand_count, int source_street, int target_street,
+    const double *source_strategy, const uint8_t *source_row_present,
+    const uint64_t *source_action_ids, const uint64_t *target_action_ids,
+    size_t action_count, double *out_target_strategy,
+    size_t out_target_strategy_capacity, double *out_target_weight,
+    size_t out_target_weight_capacity, uint32_t *out_target_hand_count,
+    size_t out_target_hand_count_capacity)
+{
+    const EvalConfig *config;
+    if (!source || !target || !ctx || !source_action_ids || !target_action_ids ||
+        !action_count || action_count > SIZE_MAX / sizeof(uint64_t) ||
+        source->deck_type != target->deck_type ||
+        source->rules != target->rules || !source->provenance_available ||
+        !target->provenance_available)
+        return -1;
+    config = eval_context_get_config(ctx);
+    if (!config || config->deck_type != source->deck_type || config->rules != source->rules)
+        return -1;
+    for (size_t i = 0u; i < action_count; ++i)
+    {
+        if (source_action_ids[i] != target_action_ids[i]) return -1;
+        for (size_t j = 0u; j < i; ++j)
+            if (source_action_ids[i] == source_action_ids[j]) return -1;
+    }
+    return pe_abstraction_lift_strategy(source, target, ctx, hands, hand_weights,
+        hand_count, source_street, target_street, source_strategy, source_row_present,
+        action_count, out_target_strategy, out_target_strategy_capacity,
+        out_target_weight, out_target_weight_capacity, out_target_hand_count,
+        out_target_hand_count_capacity);
+}
+
 int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
                                  const pe_abstraction_model_t *target,
                                  const EvalContext *ctx,
