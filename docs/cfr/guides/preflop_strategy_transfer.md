@@ -110,6 +110,13 @@ against the exact history-conditioned weight. Missing combos make the result
 inconclusive, and duplicate hands are rejected after card-order normalization.
 These intervals share the per-estimate simultaneous confidence budget.
 
+Sampled local metrics also report paired target-native minus transferred
+frequency changes for raise and continue. They use the same hand weights and
+the simultaneous reach intervals. A direction is reported only when the
+interval excludes zero and positive reach is established. The exact campaign
+comparator checks these paired intervals when present. A decrease describes
+the declared target context and mapping, without a population-frequency claim.
+
 With `pe-preflop-tree`, `pe-preflop-solve` and `pe-strategy-transfer-report`
 built in Release, reproduce the two campaigns in new output directories.
 Set `TOOLS` to their build directory.

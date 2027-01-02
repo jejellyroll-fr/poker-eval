@@ -150,19 +150,24 @@ def sampled_transfer_metrics(rows, estimate, expected_hands):
         if mask in by_hand:
             raise ValueError("duplicate transfer row")
         by_hand[mask] = row
-    expected = {hand_card_mask(h) for h in expected_hands}
-    masses = {hand_card_mask(r["hand"]): r for r in estimate["combo_reaches"]}
+    expected_masks = [hand_card_mask(h) for h in expected_hands]
+    expected = set(expected_masks)
+    masses = {}
+    for row in estimate["combo_reaches"]:
+        mask = hand_card_mask(row["hand"])
+        if mask in masses:
+            raise ValueError("duplicate combo reach")
+        masses[mask] = row
+    if len(expected) != len(expected_masks):
+        raise ValueError("duplicate expected hand")
     if set(by_hand) != expected or set(masses) != expected:
         return {"status": "unsupported_incomplete_metric_coverage", "metrics": {}}
     denominator = estimate["reached_probability"]
     dlo, dhi = estimate["reached_probability_interval"]
-    metrics = {}
-    for name in METRIC_NAMES:
-        values = {mask: row.get(name) for mask, row in by_hand.items()}
+    def aggregate(values):
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
                for v in values.values()):
-            metrics[name] = None
-            continue
+            return None
         point = (math.fsum(values[m] * masses[m]["joint_reached_probability"] for m in values)
                  / denominator if denominator else None)
         lower = math.fsum(min(values[m] * x for x in masses[m]["joint_reached_interval"]) for m in values)
@@ -171,8 +176,28 @@ def sampled_transfer_metrics(rows, estimate, expected_hands):
         if dlo > 0:
             bounds = [lower / dlo, lower / dhi, upper / dlo, upper / dhi]
             lo, hi = max(lo, min(bounds)), min(hi, max(bounds))
-        metrics[name] = {"estimate": point, "interval": [lo, hi]}
+        return {"estimate": point, "interval": [lo, hi]}
+
+    metrics = {name: aggregate({mask: row.get(name) for mask, row in by_hand.items()})
+               for name in METRIC_NAMES}
+    changes = {}
+    for action in ("raise", "continue"):
+        native, transferred = f"target_native_{action}_frequency", f"transferred_{action}_frequency"
+        differences = {}
+        for mask, row in by_hand.items():
+            a, b = row.get(native), row.get(transferred)
+            if (any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                    or not 0 <= v <= 1 for v in (a, b))):
+                break
+            differences[mask] = a - b
+        change = aggregate(differences) if len(differences) == len(by_hand) else None
+        if change is not None:
+            lo, hi = change["interval"]
+            change["direction"] = ("inconclusive" if dlo <= 0 else "decrease" if hi < 0
+                                   else "increase" if lo > 0 else "inconclusive")
+        changes[action] = change
     return {"status": "sampled_estimate", "metrics": metrics,
+            "paired_frequency_changes": changes,
             "scope": "local target decision; intervals inherit simultaneous reach coverage"}
 
 

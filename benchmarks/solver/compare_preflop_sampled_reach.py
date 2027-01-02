@@ -90,6 +90,15 @@ def compare(sampled, exact):
             metric = metrics.get(name)
             check(key, name, metric.get("interval") if metric is not None else None,
                   reference.get("weighted_metrics", {}).get(name), "metrics")
+        for action, change in estimate.get("local_metrics", {}).get("paired_frequency_changes", {}).items():
+            if action not in ("raise", "continue"):
+                raise ValueError(f"unknown paired frequency: {action}")
+            exact_metrics = reference.get("weighted_metrics", {})
+            native = exact_metrics.get(f"target_native_{action}_frequency")
+            transferred = exact_metrics.get(f"transferred_{action}_frequency")
+            value = native - transferred if native is not None and transferred is not None else None
+            check(key, f"paired_{action}_frequency_change", change.get("interval") if change else None,
+                  value, "metrics")
         def combo_index(rows):
             result = {}
             for combo in rows:
