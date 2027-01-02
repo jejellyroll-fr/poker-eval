@@ -2367,6 +2367,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     double requested_target;
     double scale;
     uint8_t player;
+    int weighted_priors = 0;
 
     if (!out_result)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
@@ -2391,6 +2392,19 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             return PE_SOLVER_ERR_INVALID_CONFIG;
     }
     cfg = config ? *config : pe_solver_config_default();
+    for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
+        for (size_t i = 0u; i < spec->ranges[player].count; ++i)
+            if (spec->ranges[player].combos[i].weight != 1.0)
+                weighted_priors = 1;
+    /* Root weights must participate in training as well as BR measurement. */
+    if (weighted_priors)
+    {
+        /* The scalar CFR preset expands to a scalar traversal. Its vector
+         * counterpart has the same regret and averaging rules. */
+        if (cfg.algorithm.preset == PE_PRESET_CFR)
+            cfg.algorithm.preset = PE_PRESET_CFR_VECTOR;
+        cfg.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
+    }
     if (lock_count && cfg.execution.precision != PE_PREC_F64)
         return PE_SOLVER_ERR_INVALID_CONFIG;
     if (use_delta_sweep)
@@ -2466,6 +2480,14 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     {
         if (out_profile)
             pe_plo4_tree_profile_free(out_profile);
+        pe_betting_vector_game_destroy(&game);
+        free_ctx(&ctx);
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    }
+    if (weighted_priors && pe_solver_set_weighted_priors(solver, 1) != PE_SOLVER_OK)
+    {
+        pe_solver_destroy(solver);
+        if (out_profile) pe_plo4_tree_profile_free(out_profile);
         pe_betting_vector_game_destroy(&game);
         free_ctx(&ctx);
         return PE_SOLVER_ERR_INVALID_CONFIG;
