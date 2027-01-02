@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
@@ -21,6 +22,13 @@ HELD_RANGES = (
 
 
 class HybridSemanticTransferTests(unittest.TestCase):
+    def test_independent_rank_disagreement_is_rejected(self):
+        manifest, reference, _, _, report = load_inputs(ROOT)
+        with patch.object(transfer, "omaha_rank", return_value=(0,)):
+            with self.assertRaisesRegex(ValueError, "independent traversal disagrees"):
+                transfer.evaluate(manifest, reference, reference,
+                                  report["opponent_model_policy_documents"], RANGES)
+
     def test_rules_change_only_matching_cells(self):
         manifest, reference, _, donor, _ = load_inputs(ROOT)
         original = copy.deepcopy(reference)
