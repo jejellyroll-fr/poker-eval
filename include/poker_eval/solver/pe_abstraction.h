@@ -105,6 +105,20 @@ typedef struct
 
 typedef struct pe_abstraction_model_t pe_abstraction_model_t;
 
+typedef struct
+{
+    uint64_t peak_requested_bytes_upper;
+    uint64_t resident_requested_bytes_upper;
+} pe_abstraction_training_memory_t;
+
+/** Estimate owned heap payload before training explicit hands. Bounds assume
+ * valid inputs and exclude allocator overhead, stack, evaluator and C library internals,
+ * caller-owned hands and the later lookup cache. No model is allocated.
+ * Returns -1 on invalid shape or policy, leaving output unchanged. */
+int pe_abstraction_estimate_training(pe_abstraction_policy_id_t policy,
+    size_t hand_count, const pe_abstraction_config_t *config,
+    pe_abstraction_training_memory_t *out);
+
 /** Stable, read-only provenance for one trained or loaded model. */
 typedef struct
 {
