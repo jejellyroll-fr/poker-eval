@@ -7,7 +7,26 @@ from fractions import Fraction
 from pathlib import Path
 
 from minimax_regret_independent_oracle import independent_minimax_regret
-from safety_constrained_selection import solve, verify_certificate
+from safety_constrained_selection import prepare, solve, verify_certificate
+
+
+def frozen_constraints():
+    def regret(value):
+        return {"type": "max_regret", "value": value}
+    downside = [{"type": "max_downside", "model": model, "reference": "r0", "value": "1/2"}
+                for model in ("overfold_stress_seat0", "underfold_stress_seat0")]
+    return {"regret_0.6": [regret("3/5")], "regret_0.1": [regret("1/10")],
+            "regret_1.5": [regret("3/2")], "joint": [regret("3/5"), *downside],
+            "joint_1.5": [regret("3/2"), *downside]}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
 
 
 def score_independently(matrix, solution, nominal, cap):
@@ -92,14 +111,21 @@ def audit(report):
     if nominal != report["training_nominal_pure"]:
         raise ValueError("nominal selection mismatch")
     constraints = report["training_constraints"]
-    if set(constraints) != set(report["training_solutions"]) or set(constraints) != set(report["heldout_scores"]):
+    if (constraints != frozen_constraints() or set(constraints) != set(report["training_solutions"])
+            or set(constraints) != set(report["heldout_scores"])):
         raise ValueError("constraint scenario mismatch")
     for name, encoded in constraints.items():
         limits = [{**item, "value": Fraction(item["value"])} for item in encoded]
         solution = report["training_solutions"][name]
         if solution["status"] == "optimal":
+            _, _, _, _, floors, _, _ = prepare(training, prior, limits)
+            if (solution.get("schema") != "pe-safety-constrained-selection/v1" or
+                    solution.get("semantics") != report["semantics"] or
+                    solution.get("prior") != {m: str(v) for m, v in prior.items()} or
+                    solution.get("ev_floors_chips") != {m: str(v) for m, v in floors.items()}):
+                raise ValueError("certificate metadata mismatch")
             verify_certificate(training, prior, limits, solution)
-        elif solution["status"] != "infeasible" or solve(training, prior, limits)["status"] != "infeasible":
+        elif solution["status"] != "infeasible" or solve(training, prior, limits) != solution:
             raise ValueError("invalid infeasibility claim")
         caps = [item["value"] for item in limits if item["type"] == "max_regret"]
         cap = min(caps) if caps else None
@@ -119,7 +145,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(audit(json.loads(args.report.read_text())), indent=2, sort_keys=True))
+    print(json.dumps(audit(json.loads(args.report.read_text(), object_pairs_hook=unique_object)), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

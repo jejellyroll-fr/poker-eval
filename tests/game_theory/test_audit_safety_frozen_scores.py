@@ -54,6 +54,19 @@ class FrozenSafetyAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "baseline identity"):
             audit.audit(self.report)
 
+    def test_rejects_missing_scenarios_and_false_metadata(self):
+        broken = copy.deepcopy(self.report)
+        for key in ("training_constraints", "training_solutions", "heldout_scores"):
+            del broken[key]["regret_0.1"]
+        with self.assertRaisesRegex(ValueError, "scenario mismatch"):
+            audit.audit(broken)
+        broken = copy.deepcopy(self.report)
+        broken["training_solutions"]["regret_1.5"]["ev_floors_chips"] = {}
+        with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+            audit.audit(broken)
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            json.loads('{"a": 1, "a": 2}', object_pairs_hook=audit.unique_object)
+
 
 if __name__ == "__main__":
     unittest.main()
