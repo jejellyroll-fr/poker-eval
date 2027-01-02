@@ -23,6 +23,34 @@ static int split_pool_policy(const pe_future_policy_view_t *view, double *weight
     return 0;
 }
 
+static int rare_pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=p==0 ? 1. : p==2 ? .001 : 0.;
+    return 0;
+}
+
+static int check_scaled_pool_covariance(void)
+{
+    pe_future_config_t c={0};
+    pe_future_pool_covariance_t covariance={0};
+    pe_future_mystery_moments_t marginal={0};
+    const double tickets[]={0,0,0,2.2e154,2.2e154,2.2e154};
+    c.players=4; c.payouts=4; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=10; c.stacks[1]=10; c.stacks[2]=30; c.stacks[3]=70;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(
+        &c,rare_pool_policy,NULL,tickets,6,0,0,5,&marginal));
+    CHECK(!pe_future_evaluate_mystery_pool_covariance_policy(
+        &c,rare_pool_policy,NULL,tickets,6,0,0,5,&covariance));
+    for (int p=0;p<c.players;++p) {
+        double expected=marginal.total_variance[p];
+        CHECK(isfinite(covariance.total_covariance[p][p]));
+        CHECK(fabs(covariance.total_covariance[p][p]-expected)<=fabs(expected)*1e-12);
+    }
+    return 0;
+}
+
 static int check_pool_covariance(void)
 {
     pe_future_config_t c={0};
@@ -522,6 +550,7 @@ static int check_sampled_mystery_coverage(void)
 
 int main(void)
 {
+    CHECK(!check_scaled_pool_covariance());
     CHECK(!check_pool_covariance());
     CHECK(!check_mystery_pool());
     CHECK(!check_sampled_mystery_coverage());

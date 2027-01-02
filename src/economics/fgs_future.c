@@ -100,7 +100,10 @@ static void add_pool_covariance(moment_accumulator *a, int n, scaled_mass old,
         double *path=&a->covariance->path_covariance[p][q];
         double *reward=&a->covariance->reward_covariance[p][q];
         *path=mass_times(old,*path)+delta[p]*delta[q];
-        *reward=mass_times(old,*reward)+mass_times(next,a->pool_variance*factor);
+        /* Scale the probability and draw factor before applying the variance.
+           The conditional variance can overflow even when its weighted value fits. */
+        scaled_mass weighted_factor=mass_product(next,mass_normalize(factor,0));
+        *reward=mass_times(old,*reward)+mass_times(weighted_factor,a->pool_variance);
     }
 }
 
