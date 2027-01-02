@@ -17,6 +17,20 @@ from .uncertainty_priority import GapPriority, Item
 
 
 class ComparisonTest(unittest.TestCase):
+    def test_priority_rejects_invalid_values_before_native_conversion(self):
+        priority = GapPriority.__new__(GapPriority)
+        for gaps, visits, last, epoch in (([], [], [], 0), ([1.], [-1], [0], 1),
+                ([1.], [2**64], [0], 1), ([1.], [True], [0], 1),
+                ([1.], [1], [2], 1), ([1.], [1], [0], -1),
+                ([1.], [1], [0], 2**64), ([float("nan")], [1], [0], 1),
+                ([float("inf")], [1], [0], 1), ([10**400], [1], [0], 1),
+                ([True], [1], [0], 1), ([1.], [], [0], 1)):
+            with self.subTest(gaps=gaps, visits=visits, last=last, epoch=epoch), self.assertRaises(ValueError):
+                priority.order(gaps, visits, last, epoch)
+        for minimum, aging in ((True, 1), (1.5, 1), (1, 0), (1, 2**64)):
+            with self.assertRaises(ValueError):
+                GapPriority(None, minimum, aging)
+
     @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
     def test_native_priority_boundaries_without_solver_library(self):
         root = Path(__file__).resolve().parents[2]

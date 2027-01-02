@@ -21,7 +21,8 @@ class GapPriority:
     This is a gap-based baseline. No sampling variance is estimated here.
     """
     def __init__(self, lib, minimum_visits=1, aging_interval=8):
-        if not (1 <= minimum_visits < 2**32 and 1 <= aging_interval < 2**64):
+        if not (type(minimum_visits) is int and type(aging_interval) is int and
+                1 <= minimum_visits < 2**32 and 1 <= aging_interval < 2**64):
             raise ValueError("invalid priority coverage settings")
         lib.pe_work_priority_resolve.argtypes = [C.POINTER(Config), C.POINTER(Config)]
         lib.pe_work_priority_order.argtypes = [C.POINTER(Config), C.POINTER(Item), C.c_size_t,
@@ -33,7 +34,18 @@ class GapPriority:
 
     def order(self, gaps, visits, last, epoch):
         count = len(gaps)
-        if len(visits) != count or len(last) != count or any(not math.isfinite(g) or g < 0 for g in gaps):
+        def valid_gap(value):
+            try:
+                return type(value) in (int, float) and math.isfinite(value) and value >= 0
+            except OverflowError:
+                return False
+
+        def uint64(value):
+            return type(value) is int and 0 <= value < 2**64
+
+        if (not count or len(visits) != count or len(last) != count or not uint64(epoch)
+                or not all(valid_gap(g) for g in gaps) or not all(uint64(v) for v in visits)
+                or not all(uint64(t) and t <= epoch for t in last)):
             raise ValueError("invalid priority observations")
         items = (Item * count)(*(Item(g, 0., 0., 0., v, t, 2) for g, v, t in zip(gaps, visits, last)))
         order = (C.c_size_t * count)()
