@@ -45,7 +45,7 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                         quality = float((certificate if independent else report)
                                         ["exploitability_mbb_per_game"])
                         internal_quality = float(report["exploitability_mbb_per_game"])
-                        if independent and (not math.isfinite(internal_quality) or
+                        if independent and (not math.isfinite(internal_quality) or internal_quality < 0 or
                                 abs(quality - internal_quality) > max(1e-6, abs(quality)*1e-8)):
                             raise ValueError("frozen-profile BR disagrees with solver measurement")
                         elapsed = float(run["elapsed_seconds"])
@@ -57,7 +57,8 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                                 or not math.isfinite(quality) or quality < 0
                                 or not math.isfinite(elapsed) or elapsed <= 0
                                 or not math.isfinite(solve) or solve <= 0
-                                or not math.isfinite(br) or br < 0):
+                                or not math.isfinite(br) or br < 0
+                                or solve + br > elapsed + 0.001):
                             raise ValueError("invalid or incomplete checkpoint")
                         board = report.get("board")
                         if not board or (identity is not None and board != identity):
