@@ -912,6 +912,7 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest discover
             -s ${PROJECT_SOURCE_DIR}/research/multiboard -p test_*.py)
     set_tests_properties(pe_multiboard_showdown PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
         LABELS "solver;multiboard;issue532" TIMEOUT 30)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
@@ -1050,6 +1051,12 @@ set_tests_properties(test_multiboard_cards PROPERTIES LABELS "solver;multiboard;
 add_poker_test(test_multiboard_settlement)
 set_tests_properties(test_multiboard_settlement PROPERTIES LABELS "solver;multiboard;issue532")
 if(BUILD_SHARED_LIBS AND Python3_Interpreter_FOUND)
+    add_test(NAME test_multiboard_native_betting_parity
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_MULTIBOARD_SOLVER_LIB=$<TARGET_FILE:poker_solver>"
+            "${Python3_EXECUTABLE}" ${PROJECT_SOURCE_DIR}/research/multiboard/test_native_betting_parity.py)
+    set_tests_properties(test_multiboard_native_betting_parity PROPERTIES
+        LABELS "solver;multiboard;issue532" TIMEOUT 60)
     add_test(NAME test_multiboard_weighted_python_oracle
         COMMAND ${CMAKE_COMMAND} -E env
             "PE_MULTIBOARD_SOLVER_LIB=$<TARGET_FILE:poker_solver>"
