@@ -12,3 +12,6 @@ research/strategy_generalization/results/safety-semantic-holdout-v1/report.json 
 
 # Independent replay hashes the exact bytes of this source fixture.
 benchmarks/baseline/pe_plo4_time_to_target_spots.json text eol=lf
+
+# Frozen research reports and native certificates bind their exact bytes.
+research/strategy_generalization/results/**/*.json text eol=lf
