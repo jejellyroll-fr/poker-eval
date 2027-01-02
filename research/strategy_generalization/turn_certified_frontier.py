@@ -8,6 +8,7 @@ import platform
 import re
 import statistics
 import subprocess  # nosec B404
+import tempfile
 import time
 from pathlib import Path
 
@@ -19,6 +20,9 @@ SEEDS = (11, 23, 37)
 HORIZONS = (100, 500, 1000)
 TARGETS = (0.001, 0.0005, 0.0001)
 FIXTURE = Path(__file__).resolve().parents[2] / "benchmarks/baseline/pe_plo4_time_to_target_turn_spots.json"
+LEGACY_FIXTURE_SHA256 = "278eb0a70792d8a15e84c1f04eeb227e142178956d0651bcec2146f92a0a7c44"
+LEGACY_SELECTED_SHA256 = "ba43df2b6c3691c8c5e01dc100603c301fdbddb928436af7f418fddc3b67169f"
+FIXTURE_HASH_KIND = "selected-game-fields/v1"
 
 
 def sha(raw):
@@ -26,9 +30,11 @@ def sha(raw):
 
 
 def spots():
-    raw = FIXTURE.read_bytes()
-    declared = {s["id"]: s for s in json.loads(raw)["spots"]}
-    return [declared[name] for name in SPOTS], sha(raw)
+    declared = {s["id"]: s for s in json.loads(FIXTURE.read_bytes())["spots"]}
+    selected = [declared[name] for name in SPOTS]
+    fields = [{k: game[k] for k in ("id", "board", "pot", "stack", "bet_size", "street")}
+              for game in selected]
+    return selected, sha(json.dumps(fields, sort_keys=True, separators=(",", ":")).encode())
 
 
 def summarize(records, games, seeds, horizons):
@@ -74,6 +80,18 @@ def verify_record(row, game):
             or policy["solver_progress"]["iterations"] != row["horizon"]
             or policy["solver_progress"]["complete"] is not True):
         raise ValueError("policy workload differs")
+    expected = {"algorithm": row["method"], "algorithm_ablation": "none", "seed": row["seed"],
+                "board": game["board"], "pot": game["pot"], "stack": game["stack"],
+                "bet_size": game["bet_size"], "combos": 64, "range_mode": "sampled",
+                "precision": "f64", "solver_precision": "f32-strategy+f64-updates",
+                "dcfr_schedule": "fixed", "dcfr_horizon": 1000, "cpu_threads": 1,
+                "target_mbb": 0, "first_to_act": 1, "big_blind": 2, "game": "plo4"}
+    if (any(report.get(key) != value for key, value in expected.items())
+            or report.get("dcfr_params") != {"alpha": 1.5, "beta": 0, "gamma": 2, "iteration": row["horizon"]}
+            or report.get("progress", {}).get("iteration") != row["horizon"]
+            or report.get("progress", {}).get("complete") is not True
+            or report.get("metrics", {}).get("br_mode") != "exact"):
+        raise ValueError("native execution settings differ")
     result = evaluate(policy)
     result["native_br_gap_absolute_errors"] = compare_report(policy, report, result)
     return result
@@ -81,7 +99,11 @@ def verify_record(row, game):
 
 def audit(campaign):
     games, fixture_hash = spots()
-    if campaign["schema"] != "pe-plo4-turn-certified-frontier/v1" or campaign["fixture_sha256"] != fixture_hash:
+    kind = campaign.get("fixture_hash_kind")
+    matches = (campaign["fixture_sha256"] == fixture_hash if kind == FIXTURE_HASH_KIND else
+               kind is None and campaign["fixture_sha256"] == LEGACY_FIXTURE_SHA256
+               and fixture_hash == LEGACY_SELECTED_SHA256)
+    if campaign["schema"] != "pe-plo4-turn-certified-frontier/v1" or not matches:
         raise ValueError("campaign fixture identity differs")
     config = campaign["config"]
     if (config["combos"] != 64 or tuple(config["seeds"]) != SEEDS
@@ -133,18 +155,38 @@ def aggregate(targets, records):
                         (spot, method, horizon)]
                 def median(values):
                     return statistics.median(values) if values else None
+                def distribution(values):
+                    values = [v for v in values if v is not None]
+                    return {"count": len(values), "median": median(values),
+                            "min": min(values) if values else None,
+                            "max": max(values) if values else None,
+                            "spread": max(values) - min(values) if values else None}
+                rss = [r["native_report"].get("peak_rss_bytes") for r in rows]
                 resources.append({
                     "spot": spot, "method": method, "horizon": horizon, "runs": len(rows),
                     "median_native_br_seconds": median([r["native_report"]["timing"]["br_seconds"] for r in rows]),
                     "median_process_seconds": median([r["process_seconds"] for r in rows]),
                     "median_oracle_seconds": median([r["oracle_seconds"] for r in rows]),
-                    "max_peak_rss_bytes": max((r["native_report"]["peak_rss_bytes"] or 0 for r in rows), default=0),
+                    "max_peak_rss_bytes": max((v for v in rss if v is not None), default=None),
                     "max_storage_bytes": max((r["native_report"]["metrics"]["storage_bytes"] for r in rows), default=0),
+                    "distributions": {
+                        "native_br_seconds": distribution([r["native_report"]["timing"]["br_seconds"] for r in rows]),
+                        "process_seconds": distribution([r["process_seconds"] for r in rows]),
+                        "oracle_seconds": distribution([r["oracle_seconds"] for r in rows]),
+                        "peak_rss_bytes": distribution(rss),
+                        **{field: distribution([r["native_report"]["metrics"][field] for r in rows])
+                           for field in ("storage_bytes", "terminal_value_batches", "terminal_showdown_batches", "infosets")},
+                    },
+                    "stopping_reasons": {reason: sum(
+                        ("target" if r["native_report"]["progress"]["target_reached"] else "iteration_limit") == reason
+                        for r in rows) for reason in ("target", "iteration_limit")},
                 })
-    return {"schema": "pe-plo4-turn-certified-frontier-summary/v1", "groups": groups, "resources": resources}
+    return {"schema": "pe-plo4-turn-certified-frontier-summary/v2", "groups": groups, "resources": resources}
 
 
 def run(binary, output, source_commit=None, cpu_model=None):
+    if output.exists():
+        raise FileExistsError(f"output already exists: {output}")
     games, fixture_hash = spots()
     binary_hash = sha(binary.read_bytes())
     records = []
@@ -183,6 +225,7 @@ def run(binary, output, source_commit=None, cpu_model=None):
             if len({tuple(r["native_report"]["range_hashes"]) for r in group}) != 1:
                 raise ValueError("unmatched ranges")
     campaign = {"schema": "pe-plo4-turn-certified-frontier/v1", "fixture_sha256": fixture_hash,
+                "fixture_hash_kind": FIXTURE_HASH_KIND,
                 "binary_sha256": binary_hash, "platform": platform.platform(),
                 "environment": {"machine": platform.machine(), "python": platform.python_version(),
                                 "logical_cpus": os.cpu_count(), "cpu_model": cpu_model,
@@ -192,8 +235,15 @@ def run(binary, output, source_commit=None, cpu_model=None):
                 "scope": "Fixed-bet turn with sampled private ranges and exact river enumeration. "
                          "Fresh solves at each horizon. Solve speedups use native solve seconds only, "
                          "with quality checked by independent offline BR. Oracle timings share caches."}
-    with gzip.open(output, "xt", encoding="utf-8") as f:
-        json.dump(campaign, f, sort_keys=True, allow_nan=False)
+    # Publish only a complete archive, without replacing an existing path.
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+        path = Path(temporary.name)
+    try:
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            json.dump(campaign, f, sort_keys=True, allow_nan=False)
+        os.link(path, output)
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def main():

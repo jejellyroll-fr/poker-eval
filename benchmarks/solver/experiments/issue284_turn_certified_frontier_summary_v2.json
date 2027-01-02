@@ -1,0 +1,2365 @@
+{
+  "groups": [
+    {
+      "methods": {
+        "cfr": {
+          "censored": 0,
+          "max_solve_seconds": 8.108823999995366,
+          "median_solve_seconds": 4.2315729999681935,
+          "min_solve_seconds": 4.10383700003149,
+          "reached": 3
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 1.1440589999547228,
+          "median_solve_seconds": 0.8937090000254102,
+          "min_solve_seconds": 0.859632000036072,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 0,
+          "max_solve_seconds": 4.650731000001542,
+          "median_solve_seconds": 4.215977000014391,
+          "min_solve_seconds": 4.210401999996975,
+          "reached": 3
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 3,
+          "max": 9.432901520249482,
+          "median": 4.5919163843206325,
+          "min": 3.6987366911458777,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 3,
+          "max": 1.925902562273434,
+          "median": 1.003699261156726,
+          "min": 0.8824068732485557,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 1,
+          "max_solve_seconds": 8.559650000010151,
+          "median_solve_seconds": 8.248746000026586,
+          "min_solve_seconds": 7.93784200004302,
+          "reached": 2
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 4.485214999993332,
+          "median_solve_seconds": 4.1268399999826215,
+          "min_solve_seconds": 4.12140800000634,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 0,
+          "max_solve_seconds": 8.405330000037793,
+          "median_solve_seconds": 8.241225000005215,
+          "min_solve_seconds": 8.004025000031106,
+          "reached": 3
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 2,
+          "max": 1.9260024729487613,
+          "median": 1.9172085598716846,
+          "min": 1.908414646794608,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 2,
+          "max": 1.0183597788512366,
+          "median": 1.0050455320249463,
+          "min": 0.9917312851986557,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 4.485214999993332,
+          "median_solve_seconds": 4.1268399999826215,
+          "min_solve_seconds": 4.12140800000634,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 0,
+          "max_solve_seconds": 8.011207000003196,
+          "median_solve_seconds": 7.926439000002574,
+          "min_solve_seconds": 7.724176999996416,
+          "reached": 3
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 4.437633999972604,
+          "median_solve_seconds": 4.218845000024885,
+          "min_solve_seconds": 4.044141000020318,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 0,
+          "max_solve_seconds": 8.361272000009194,
+          "median_solve_seconds": 7.934290000004694,
+          "min_solve_seconds": 7.799572999996599,
+          "reached": 3
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 3,
+          "max": 1.9099672835238954,
+          "median": 1.898910009719708,
+          "min": 1.7861858368787304,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 3,
+          "max": 0.9990104974733575,
+          "median": 0.9903333169648882,
+          "min": 0.9581325664318046,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 4.437633999972604,
+          "median_solve_seconds": 4.218845000024885,
+          "min_solve_seconds": 4.044141000020318,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 8.903807999973651,
+          "median_solve_seconds": 8.22174399998039,
+          "min_solve_seconds": 7.8265380000229925,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 1,
+          "max_solve_seconds": 9.942849999992177,
+          "median_solve_seconds": 8.910010499996133,
+          "min_solve_seconds": 7.877171000000089,
+          "reached": 2
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 5.3437839999678545,
+          "median_solve_seconds": 4.994761000038125,
+          "min_solve_seconds": 3.944722000043839,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 0,
+          "max_solve_seconds": 10.247542000026442,
+          "median_solve_seconds": 9.972988000023179,
+          "min_solve_seconds": 8.587541999993846,
+          "reached": 3
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 2,
+          "max": 1.996888754115638,
+          "median": 1.9937722816278558,
+          "min": 1.9906558091400737,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 2,
+          "max": 0.996978037070642,
+          "median": 0.9571284639089643,
+          "min": 0.9172788907472865,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "77_paired_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 5.3437839999678545,
+          "median_solve_seconds": 4.994761000038125,
+          "min_solve_seconds": 3.944722000043839,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "77_paired_turn"
+    },
+    {
+      "methods": {
+        "cfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        },
+        "cfr+": {
+          "censored": 0,
+          "max_solve_seconds": 10.974687999987509,
+          "median_solve_seconds": 8.030891000002157,
+          "min_solve_seconds": 4.994761000038125,
+          "reached": 3
+        },
+        "dcfr": {
+          "censored": 3,
+          "max_solve_seconds": null,
+          "median_solve_seconds": null,
+          "min_solve_seconds": null,
+          "reached": 0
+        }
+      },
+      "paired_solve_speedup_vs_cfr": {
+        "cfr+": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        },
+        "dcfr": {
+          "matched": 0,
+          "max": null,
+          "median": null,
+          "min": null,
+          "total": 3
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "77_paired_turn"
+    }
+  ],
+  "resources": [
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08071299997391179,
+          "median": 0.07914799998980016,
+          "min": 0.07610800000838935,
+          "spread": 0.004604999965522438
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.45795366598758847,
+          "median": 0.4331168750068173,
+          "min": 0.4270297089824453,
+          "spread": 0.030923957005143166
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4243456,
+          "min": 4194304,
+          "spread": 98304
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 0.9227038329700008,
+          "median": 0.8844920829869807,
+          "min": 0.8541468339972198,
+          "spread": 0.068556998972781
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07914799998980016,
+      "median_oracle_seconds": 0.4331168750068173,
+      "median_process_seconds": 0.8844920829869807,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08299399999668822,
+          "median": 0.08040599996456876,
+          "min": 0.0783850000007078,
+          "spread": 0.004608999995980412
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.021223541989456862,
+          "median": 0.021007083007134497,
+          "min": 0.02075820800382644,
+          "spread": 0.00046533398563042283
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4276224,
+          "min": 4227072,
+          "spread": 65536
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.3237444999977015,
+          "median": 4.193244167021476,
+          "min": 4.14191483304603,
+          "spread": 0.18182966695167124
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.08040599996456876,
+      "median_oracle_seconds": 0.021007083007134497,
+      "median_process_seconds": 4.193244167021476,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.10439299995778129,
+          "median": 0.07960600004298612,
+          "min": 0.0795879999641329,
+          "spread": 0.02480499999364838
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02608429203974083,
+          "median": 0.024209416995290667,
+          "min": 0.020909791986923665,
+          "spread": 0.005174500052817166
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4259840,
+          "min": 4243456,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.673037709027994,
+          "median": 8.197397958021611,
+          "min": 8.026021083991509,
+          "spread": 0.6470166250364855
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07960600004298612,
+      "median_oracle_seconds": 0.024209416995290667,
+      "median_process_seconds": 8.197397958021611,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.0969600000535138,
+          "median": 0.08026600000448525,
+          "min": 0.07716200000140816,
+          "spread": 0.019798000052105635
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02248358295764774,
+          "median": 0.021138207986950874,
+          "min": 0.020901458046864718,
+          "spread": 0.0015821249107830226
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4325376,
+          "median": 4292608,
+          "min": 4243456,
+          "spread": 81920
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 1.250909375026822,
+          "median": 0.9832772499648854,
+          "min": 0.9453488750150427,
+          "spread": 0.30556050001177937
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4325376,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.08026600000448525,
+      "median_oracle_seconds": 0.021138207986950874,
+      "median_process_seconds": 0.9832772499648854,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.079316999996081,
+          "median": 0.07820899999933317,
+          "min": 0.07565899996552616,
+          "spread": 0.003658000030554831
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.021434875030536205,
+          "median": 0.021017582970671356,
+          "min": 0.020661334041506052,
+          "spread": 0.0007735409890301526
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4308992,
+          "median": 4259840,
+          "min": 4227072,
+          "spread": 81920
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.573863583034836,
+          "median": 4.213600667018909,
+          "min": 4.205979583028238,
+          "spread": 0.3678840000065975
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4308992,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07820899999933317,
+      "median_oracle_seconds": 0.021017582970671356,
+      "median_process_seconds": 4.213600667018909,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07979099999647588,
+          "median": 0.07963500003097579,
+          "min": 0.07672200002707541,
+          "spread": 0.0030689999694004655
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.020983874972444028,
+          "median": 0.020763082953635603,
+          "min": 0.020738999999593943,
+          "spread": 0.0002448749728500843
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4292608,
+          "min": 4227072,
+          "spread": 65536
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.569478749996051,
+          "median": 8.415747333026957,
+          "min": 8.305684082966764,
+          "spread": 0.26379466702928767
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07963500003097579,
+      "median_oracle_seconds": 0.020763082953635603,
+      "median_process_seconds": 8.415747333026957,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07884599996032193,
+          "median": 0.0785219999961555,
+          "min": 0.07693500001914799,
+          "spread": 0.001910999941173941
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02093883400084451,
+          "median": 0.020936832996085286,
+          "min": 0.02048020897200331,
+          "spread": 0.0004586250288411975
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4325376,
+          "median": 4276224,
+          "min": 4227072,
+          "spread": 98304
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 0.9548072920297273,
+          "median": 0.9337923339917324,
+          "min": 0.9097108330461197,
+          "spread": 0.04509645898360759
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4325376,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.0785219999961555,
+      "median_oracle_seconds": 0.020936832996085286,
+      "median_process_seconds": 0.9337923339917324,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08052199997473508,
+          "median": 0.07851800002390519,
+          "min": 0.0780069999746047,
+          "spread": 0.002515000000130385
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.021969082998111844,
+          "median": 0.020827291999012232,
+          "min": 0.02020662499126047,
+          "spread": 0.001762458006851375
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4308992,
+          "median": 4292608,
+          "min": 4259840,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.736941707960796,
+          "median": 4.3049445420037955,
+          "min": 4.297499708016403,
+          "spread": 0.4394419999443926
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4308992,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07851800002390519,
+      "median_oracle_seconds": 0.020827291999012232,
+      "median_process_seconds": 4.3049445420037955,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07870799995725974,
+          "median": 0.07840900000883266,
+          "min": 0.07540999999037012,
+          "spread": 0.00329799996688962
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02451808302430436,
+          "median": 0.020877000002656132,
+          "min": 0.02033345802919939,
+          "spread": 0.0041846249951049685
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4308992,
+          "median": 4276224,
+          "min": 4259840,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.49250629200833,
+          "median": 8.328284624963999,
+          "min": 8.088664250040893,
+          "spread": 0.40384204196743667
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4308992,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07840900000883266,
+      "median_oracle_seconds": 0.020877000002656132,
+      "median_process_seconds": 8.328284624963999,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "k9_certified_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08666400000220165,
+          "median": 0.07449800003087148,
+          "min": 0.07438099995488301,
+          "spread": 0.012283000047318637
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.4458511659759097,
+          "median": 0.4281317919958383,
+          "min": 0.42386079201241955,
+          "spread": 0.02199037396349013
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4243456,
+          "median": 4210688,
+          "min": 4194304,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 0.930964833998587,
+          "median": 0.8754160839598626,
+          "min": 0.8573314580135047,
+          "spread": 0.07363337598508224
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4243456,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07449800003087148,
+      "median_oracle_seconds": 0.4281317919958383,
+      "median_process_seconds": 0.8754160839598626,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08302000002004206,
+          "median": 0.08211600000504404,
+          "min": 0.0739060000050813,
+          "spread": 0.009114000014960766
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02228629100136459,
+          "median": 0.020833041984587908,
+          "min": 0.02075395901920274,
+          "spread": 0.0015323319821618497
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4227072,
+          "median": 4210688,
+          "min": 4194304,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.388862291991245,
+          "median": 4.075622459000442,
+          "min": 3.974462834012229,
+          "spread": 0.414399457979016
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4227072,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.08211600000504404,
+      "median_oracle_seconds": 0.020833041984587908,
+      "median_process_seconds": 4.075622459000442,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07709699997212738,
+          "median": 0.07676700002048165,
+          "min": 0.07399400003487244,
+          "spread": 0.0031029999372549355
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02476191596360877,
+          "median": 0.021277958003338426,
+          "min": 0.02061504201265052,
+          "spread": 0.004146873950958252
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4227072,
+          "median": 4210688,
+          "min": 4177920,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.096924209035933,
+          "median": 8.01254541700473,
+          "min": 7.806824041996151,
+          "spread": 0.2901001670397818
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4227072,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07676700002048165,
+      "median_oracle_seconds": 0.021277958003338426,
+      "median_process_seconds": 8.01254541700473,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07690799998817965,
+          "median": 0.07464700000127777,
+          "min": 0.07384599995566532,
+          "spread": 0.0030620000325143337
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.021244000003207475,
+          "median": 0.020607082988135517,
+          "min": 0.020589291001670063,
+          "spread": 0.0006547090015374124
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4243456,
+          "median": 4243456,
+          "min": 4194304,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 0.9249732500175014,
+          "median": 0.8990161250112578,
+          "min": 0.8769600829691626,
+          "spread": 0.0480131670483388
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4243456,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07464700000127777,
+      "median_oracle_seconds": 0.020607082988135517,
+      "median_process_seconds": 0.8990161250112578,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.07729200000176206,
+          "median": 0.07454800000414252,
+          "min": 0.07236699998611584,
+          "spread": 0.004925000015646219
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02128466696012765,
+          "median": 0.02121033298317343,
+          "min": 0.021151749999262393,
+          "spread": 0.00013291696086525917
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4227072,
+          "median": 4227072,
+          "min": 4194304,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.519131375011057,
+          "median": 4.304410375014413,
+          "min": 4.127541417023167,
+          "spread": 0.39158995798788965
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4227072,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07454800000414252,
+      "median_oracle_seconds": 0.02121033298317343,
+      "median_process_seconds": 4.304410375014413,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08217200002400205,
+          "median": 0.07663700002012774,
+          "min": 0.07628300000214949,
+          "spread": 0.005889000021852553
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.023041375039611012,
+          "median": 0.021331708994694054,
+          "min": 0.02108020900050178,
+          "spread": 0.00196116603910923
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4227072,
+          "median": 4227072,
+          "min": 4210688,
+          "spread": 16384
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.989070249954239,
+          "median": 8.307541416957974,
+          "min": 7.917149957967922,
+          "spread": 1.0719202919863164
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4227072,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07663700002012774,
+      "median_oracle_seconds": 0.021331708994694054,
+      "median_process_seconds": 8.307541416957974,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.10678500001085922,
+          "median": 0.08069699996849522,
+          "min": 0.07375999999931082,
+          "spread": 0.0330250000115484
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.027271708007901907,
+          "median": 0.021156415983568877,
+          "min": 0.0203112909803167,
+          "spread": 0.006960417027585208
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4243456,
+          "median": 4227072,
+          "min": 4177920,
+          "spread": 65536
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 0.9978946250048466,
+          "median": 0.9622509580221958,
+          "min": 0.8902454159688205,
+          "spread": 0.10764920903602615
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4243456,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.08069699996849522,
+      "median_oracle_seconds": 0.021156415983568877,
+      "median_process_seconds": 0.9622509580221958,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08277799998177215,
+          "median": 0.07869799999753013,
+          "min": 0.07807099999627098,
+          "spread": 0.00470699998550117
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02676395798334852,
+          "median": 0.021515291999094188,
+          "min": 0.021219082991592586,
+          "spread": 0.005544874991755933
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4259840,
+          "median": 4243456,
+          "min": 4210688,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 4.22664025000995,
+          "median": 4.1412598750321195,
+          "min": 4.05325024999911,
+          "spread": 0.1733900000108406
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4259840,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07869799999753013,
+      "median_oracle_seconds": 0.021515291999094188,
+      "median_process_seconds": 4.1412598750321195,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.08730399998603389,
+          "median": 0.07412699999986216,
+          "min": 0.0739739999989979,
+          "spread": 0.01332999998703599
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.022732832992915064,
+          "median": 0.02125279203755781,
+          "min": 0.02047225000569597,
+          "spread": 0.0022605829872190952
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4243456,
+          "median": 4210688,
+          "min": 4177920,
+          "spread": 65536
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 8.456910541979596,
+          "median": 8.017416874994524,
+          "min": 7.8827908340026625,
+          "spread": 0.5741197079769336
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4243456,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07412699999986216,
+      "median_oracle_seconds": 0.02125279203755781,
+      "median_process_seconds": 8.017416874994524,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "qj_wet_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.1436280000489205,
+          "median": 0.12202299997443333,
+          "min": 0.074495000008028,
+          "spread": 0.06913300004089251
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.6517052500275895,
+          "median": 0.5336077499669045,
+          "min": 0.4131139580276795,
+          "spread": 0.23859129199991003
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4276224,
+          "median": 4276224,
+          "min": 4243456,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 1.3801315000164323,
+          "median": 1.1965683749876916,
+          "min": 0.8617940830299631,
+          "spread": 0.5183374169864692
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4276224,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.12202299997443333,
+      "median_oracle_seconds": 0.5336077499669045,
+      "median_process_seconds": 1.1965683749876916,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.09584399999585003,
+          "median": 0.07508899999083951,
+          "min": 0.07435700000496581,
+          "spread": 0.021486999990884215
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.025365916022565216,
+          "median": 0.020213665964547545,
+          "min": 0.020134833990596235,
+          "spread": 0.005231082031968981
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4276224,
+          "median": 4259840,
+          "min": 4210688,
+          "spread": 65536
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 5.309276124986354,
+          "median": 4.265048999979626,
+          "min": 3.861857332987711,
+          "spread": 1.4474187919986434
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4276224,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.07508899999083951,
+      "median_oracle_seconds": 0.020213665964547545,
+      "median_process_seconds": 4.265048999979626,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.1009479999775067,
+          "median": 0.09495699999388307,
+          "min": 0.07970999996177852,
+          "spread": 0.021238000015728176
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02625320799415931,
+          "median": 0.025084000022616237,
+          "min": 0.02137645799666643,
+          "spread": 0.00487674999749288
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4276224,
+          "median": 4259840,
+          "min": 4243456,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 10.04787554097129,
+          "median": 8.433801374980249,
+          "min": 7.965220874990337,
+          "spread": 2.0826546659809537
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4276224,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.09495699999388307,
+      "median_oracle_seconds": 0.025084000022616237,
+      "median_process_seconds": 8.433801374980249,
+      "method": "cfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.10100300004705787,
+          "median": 0.0975670000188984,
+          "min": 0.07582000002730638,
+          "spread": 0.02518300001975149
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.033424666966311634,
+          "median": 0.026135458960197866,
+          "min": 0.020976292027626187,
+          "spread": 0.012448374938685447
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4276224,
+          "min": 4243456,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 1.2174345000530593,
+          "median": 1.1103213749593124,
+          "min": 0.9154189580003731,
+          "spread": 0.3020155420526862
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.0975670000188984,
+      "median_oracle_seconds": 0.026135458960197866,
+      "median_process_seconds": 1.1103213749593124,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.09977400000207126,
+          "median": 0.09655499999644235,
+          "min": 0.096330999978818,
+          "spread": 0.003443000023253262
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02674429101170972,
+          "median": 0.02645620802650228,
+          "min": 0.026406999968457967,
+          "spread": 0.00033729104325175285
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4308992,
+          "median": 4276224,
+          "min": 4276224,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 5.453377500001807,
+          "median": 5.101107708003838,
+          "min": 4.049617499986198,
+          "spread": 1.403760000015609
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4308992,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.09655499999644235,
+      "median_oracle_seconds": 0.02645620802650228,
+      "median_process_seconds": 5.101107708003838,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.1108449999592267,
+          "median": 0.10180300002684817,
+          "min": 0.07437700004084036,
+          "spread": 0.03646799991838634
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.02670904202386737,
+          "median": 0.026512500015087426,
+          "min": 0.020200124999973923,
+          "spread": 0.006508917023893446
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4292608,
+          "min": 4259840,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 11.086306957993656,
+          "median": 10.162072500039358,
+          "min": 8.115118207992055,
+          "spread": 2.971188750001602
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.10180300002684817,
+      "median_oracle_seconds": 0.026512500015087426,
+      "median_process_seconds": 10.162072500039358,
+      "method": "cfr+",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.12912300002062693,
+          "median": 0.10179099999368191,
+          "min": 0.0837910000118427,
+          "spread": 0.045332000008784235
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.03655079199234024,
+          "median": 0.026247583969961852,
+          "min": 0.022566166007891297,
+          "spread": 0.01398462598444894
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4308992,
+          "median": 4308992,
+          "min": 4259840,
+          "spread": 49152
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 1.2057570419856347,
+          "median": 1.1820074999704957,
+          "min": 0.9150139589910395,
+          "spread": 0.29074308299459517
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 654,
+          "median": 654,
+          "min": 654,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 546,
+          "median": 546,
+          "min": 546,
+          "spread": 0
+        }
+      },
+      "horizon": 100,
+      "max_peak_rss_bytes": 4308992,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.10179099999368191,
+      "median_oracle_seconds": 0.026247583969961852,
+      "median_process_seconds": 1.1820074999704957,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.09713200002443045,
+          "median": 0.09325599996373057,
+          "min": 0.07469600002514198,
+          "spread": 0.02243599999928847
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.025169833039399236,
+          "median": 0.02416970900958404,
+          "min": 0.020125541021116078,
+          "spread": 0.0050442920182831585
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4292608,
+          "min": 4259840,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 5.522119708999526,
+          "median": 5.094189291005023,
+          "min": 4.138528084033169,
+          "spread": 1.383591624966357
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 3054,
+          "median": 3054,
+          "min": 3054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 2546,
+          "median": 2546,
+          "min": 2546,
+          "spread": 0
+        }
+      },
+      "horizon": 500,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.09325599996373057,
+      "median_oracle_seconds": 0.02416970900958404,
+      "median_process_seconds": 5.094189291005023,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    },
+    {
+      "distributions": {
+        "infosets": {
+          "count": 3,
+          "max": 4,
+          "median": 4,
+          "min": 4,
+          "spread": 0
+        },
+        "native_br_seconds": {
+          "count": 3,
+          "max": 0.11094099999172613,
+          "median": 0.09708699997281656,
+          "min": 0.09199499996611848,
+          "spread": 0.018946000025607646
+        },
+        "oracle_seconds": {
+          "count": 3,
+          "max": 0.03337608400033787,
+          "median": 0.030105749960057437,
+          "min": 0.025382874999195337,
+          "spread": 0.007993209001142532
+        },
+        "peak_rss_bytes": {
+          "count": 3,
+          "max": 4292608,
+          "median": 4276224,
+          "min": 4259840,
+          "spread": 32768
+        },
+        "process_seconds": {
+          "count": 3,
+          "max": 10.367949333041906,
+          "median": 10.074892417003866,
+          "min": 8.692830624990165,
+          "spread": 1.6751187080517411
+        },
+        "storage_bytes": {
+          "count": 3,
+          "max": 9296,
+          "median": 9296,
+          "min": 9296,
+          "spread": 0
+        },
+        "terminal_showdown_batches": {
+          "count": 3,
+          "max": 6054,
+          "median": 6054,
+          "min": 6054,
+          "spread": 0
+        },
+        "terminal_value_batches": {
+          "count": 3,
+          "max": 5046,
+          "median": 5046,
+          "min": 5046,
+          "spread": 0
+        }
+      },
+      "horizon": 1000,
+      "max_peak_rss_bytes": 4292608,
+      "max_storage_bytes": 9296,
+      "median_native_br_seconds": 0.09708699997281656,
+      "median_oracle_seconds": 0.030105749960057437,
+      "median_process_seconds": 10.074892417003866,
+      "method": "dcfr",
+      "runs": 3,
+      "spot": "77_paired_turn",
+      "stopping_reasons": {
+        "iteration_limit": 3,
+        "target": 0
+      }
+    }
+  ],
+  "schema": "pe-plo4-turn-certified-frontier-summary/v2"
+}

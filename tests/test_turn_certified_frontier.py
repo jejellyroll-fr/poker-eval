@@ -1,6 +1,10 @@
 import sys
+import gzip
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
@@ -33,6 +37,44 @@ class CertifiedFrontierTest(unittest.TestCase):
         for broken in (rows[:-1], rows + [rows[0]]):
             with self.assertRaises(ValueError):
                 frontier.summarize(broken, [{"id": "test", "pot": 1}], (11, 23), (1, 2))
+
+    def test_selected_fixture_hash_ignores_unrelated_metadata(self):
+        data = json.loads(frontier.FIXTURE.read_text())
+        expected = frontier.spots()[1]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            data["spots"][0]["note"] = "updated description"
+            path.write_text(json.dumps(data))
+            with patch.object(frontier, "FIXTURE", path):
+                self.assertEqual(frontier.spots()[1], expected)
+                next(s for s in data["spots"] if s["id"] == frontier.SPOTS[0])["pot"] += 1
+                path.write_text(json.dumps(data))
+                self.assertNotEqual(frontier.spots()[1], expected)
+
+    def test_rejects_mismatched_native_settings(self):
+        archive = ROOT / "benchmarks/solver/experiments/issue284_turn_certified_frontier_v1.json.gz"
+        with gzip.open(archive, "rt") as stream:
+            row = json.load(stream)["records"][0]
+        game = frontier.spots()[0][0]
+        for field, value in (("precision", "f32"), ("dcfr_schedule", "hs30"),
+                             ("algorithm", "dcfr"), ("cpu_threads", 2)):
+            original = row["native_report"][field]
+            row["native_report"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "settings"):
+                frontier.verify_record(row, game)
+            row["native_report"][field] = original
+
+    def test_resources_preserve_missing_rss_and_spread(self):
+        rows = [{"spot": frontier.SPOTS[0], "method": "cfr", "horizon": 100,
+                 "process_seconds": v, "oracle_seconds": v,
+                 "native_report": {"peak_rss_bytes": None, "timing": {"br_seconds": v},
+                                   "metrics": dict.fromkeys(("storage_bytes", "terminal_value_batches",
+                                                             "terminal_showdown_batches", "infosets"), 2),
+                                   "progress": {"target_reached": False}}} for v in (1., 3.)]
+        resource = frontier.aggregate([], rows)["resources"][0]
+        self.assertIsNone(resource["max_peak_rss_bytes"])
+        self.assertEqual(resource["distributions"]["process_seconds"]["spread"], 2.)
+        self.assertEqual(resource["stopping_reasons"]["iteration_limit"], 2)
 
 
 if __name__ == "__main__":

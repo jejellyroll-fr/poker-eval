@@ -47,3 +47,13 @@ python3 research/strategy_generalization/turn_certified_frontier.py --audit --su
 The audit reconstructs all 81 independent BR results and checks the paired
 target summary and range identities. The summary command also reports resource
 measurements from the archived native reports.
+
+Target fractions multiply the initial pot in chips. Exploitability is half
+the sum of the two unilateral BR gains, in chips, so 0.001 means 0.1% of the
+pot under that convention. Resource summaries include the observed range and
+spread across seeds. Missing RSS remains unavailable. New campaigns hash the
+selected game fields only and publish archives without replacing existing files.
+The legacy archive remains bound to its original hash and selected game fields.
+The [v2 summary](issue284_turn_certified_frontier_summary_v2.json) adds resource
+distributions and stopping reasons. The audit checks native execution settings
+against the declared campaign before accepting timing comparisons.
