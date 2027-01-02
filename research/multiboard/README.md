@@ -474,6 +474,20 @@ The original constructors keep ordinary fold/call responses. This restriction
 is a declared game variant and changes the legal tree. The Python reference
 accepts `fold_or_allin=True` in `start_betting` for the same rule.
 
+The sampled CLI also accepts `--fold-or-allin 1` for the flop or
+three-street game. The report includes `fold_or_allin: true` when enabled.
+This example uses unequal stacks so that ordinary calls can be prohibited.
+
+```sh
+build/tools/pe-multiboard-sample \
+  --fixture research/multiboard/five-player-fold-or-allin-v1.json \
+  --samples 3 --seed 123 --fold-or-allin 1
+```
+
+The default is `--fold-or-allin 0`. The CLI certifies best responses only
+within the sampled finite game. `multiway_smoke.solve` also accepts the
+`fold_or_allin` keyword for the independent flop-only oracle.
+
 The native betting parity test walks every branch of small two- and
 three-player games under NL, PL and FL, with and without the response
 restriction. It compares actors, streets, legal action counts and terminal

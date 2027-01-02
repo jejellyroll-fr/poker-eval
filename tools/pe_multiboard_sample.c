@@ -265,7 +265,7 @@ int main(int argc,char **argv)
     /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     const char *path=NULL;
     uint64_t samples=64,seed=123,capacity=256,budget=10000000;
-    uint64_t streets=1;
+    uint64_t streets=1, fold_or_allin=0;
     document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};
     pe_mb_scheduled_deal_t *deals=NULL;
     pe_mb_multi_context_t *ctx=NULL;
@@ -283,10 +283,11 @@ int main(int argc,char **argv)
         else if (!strcmp(argv[i],"--capacity")) { if (!number_text(argv[i+1],&capacity)) goto usage; }
         else if (!strcmp(argv[i],"--max-br-nodes")) { if (!number_text(argv[i+1],&budget)) goto usage; }
         else if (!strcmp(argv[i],"--streets")) { if (!number_text(argv[i+1],&streets)) goto usage; }
+        else if (!strcmp(argv[i],"--fold-or-allin")) { if (!number_text(argv[i+1],&fold_or_allin)) goto usage; }
         else goto usage;
     }
     if (!path || !samples || samples>PE_MB_MULTI_MAX_WEIGHT || !capacity ||
-        capacity>PE_MB_MULTI_EXT_MAX_DEALS || !budget || (streets!=1 && streets!=3)) goto usage;
+        capacity>PE_MB_MULTI_EXT_MAX_DEALS || !budget || (streets!=1 && streets!=3) || fold_or_allin>1) goto usage;
     if (!load(path,&doc) || !fixture(&doc,&c,&rules)) {
         fprintf(stderr,"Invalid single-deal multiway smoke fixture\n"); goto done;
     }
@@ -295,7 +296,24 @@ int main(int argc,char **argv)
         schedule[round*c.boards+b]=(uint8_t)b;
     deals=calloc((size_t)capacity,sizeof(*deals));
     if (!deals) goto done;
-    if (streets==3) {
+    if (fold_or_allin) {
+        pe_mb_joint_game_options_t options={0};
+        pe_mb_board_weights_t equal[PE_MB_MULTI_MAX_PLAYERS-1]={0};
+        options.sampled=1; options.streets=streets==3; options.budget=samples;
+        options.seed=seed; options.capacity=(size_t)capacity;
+        options.restrictions=PE_MB_RESTRICT_FOLD_OR_ALLIN;
+        if (streets==3)
+            ctx=pe_mb_multi_create_joint_street_boards(&rules,&c,deck,52,schedule,
+                (size_t)(2*c.boards),&options,deals,NULL,&count,NULL,NULL,NULL);
+        else {
+            /* Equal board shares, including the usual board-order odd-chip rule. */
+            for (int p=0;p<rules.players-1;++p)
+                for (int b=0;b<c.boards;++b) equal[p].board[b]=1;
+            options.board_weights=equal; options.pot_rows=(size_t)(rules.players-1);
+            ctx=pe_mb_multi_create_joint_weighted(&rules,&c,deck,52,schedule,
+                (size_t)(2*c.boards),&options,deals,NULL,&count,NULL,NULL,NULL,NULL);
+        }
+    } else if (streets==3) {
         if (c.boards!=2) { fprintf(stderr,"Three streets require two boards\n"); goto done; }
         ctx=pe_mb_multi_create_sampled_streets(&rules,&c,deck,52,schedule,(size_t)(2*c.boards),
             samples,seed,(size_t)capacity,deals,NULL,&count,NULL,NULL);
@@ -314,6 +332,7 @@ int main(int argc,char **argv)
            "\"seed\":%" PRIu64 ",\"samples\":%" PRIu64 ",\"distinct_deals\":%zu,\"footprint_bytes\":%zu,",
            streets==3?"empirical three-street check/jam game":"empirical flop check/jam game",
            seed,samples,count,game->footprint_bytes(game->user));
+    if (fold_or_allin) printf("\"fold_or_allin\":true,");
     printf("\"max_br_nodes\":%" PRIu64 ",\"streets\":%" PRIu64 ",\"variant\":\"%s\",\"policy\":\"uniform legal actions\","
            "\"chance_model\":\"seeded shared-deck samples\",\"limit\":\"%s\","
            "\"button\":%d,\"ante\":%" PRId64 ",\"stacks\":[",
@@ -362,6 +381,6 @@ done:
     return status;
 usage:
     fprintf(stderr,"Usage: pe-multiboard-sample --fixture FILE [--samples 1..4096] [--seed N] "
-                   "[--capacity 1..256] [--max-br-nodes N] [--streets 1|3]\n");
+                   "[--capacity 1..256] [--max-br-nodes N] [--streets 1|3] [--fold-or-allin 0|1]\n");
     return 2;
 }
