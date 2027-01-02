@@ -119,6 +119,17 @@ class CpuRankingGateTests(unittest.TestCase):
         self.assertFalse(result["rankings"])
         self.assertTrue(all(r["reasons"] == ["raw_observation_required"] for r in result["rejected"]))
 
+    def test_strict_ranking_requires_a_binary_digest(self):
+        report = copy.deepcopy(self.report)
+        report.update(schema="pac-cpu-numeric-probe/v3", precision_path=PRECISION_PATH,
+                      timing_workload=TIMING_WORKLOAD)
+        measurement = {"case": "positive", "kernel": "scalar", "precision_path": PRECISION_PATH,
+                       "elapsed_ns": 20, "binary_sha256": "unbound"}
+        for digest in (None, "unbound", "A" * 64, 123):
+            report["binary_sha256"] = digest
+            result = strict_rank({PRECISION_PATH: report}, [measurement])
+            self.assertEqual(result["rejected"][0]["reasons"], ["invalid_binary_identity"])
+
     def test_declared_budgets_at_both_sides_of_boundary(self):
         for absolute, relative in (("1e-12", "1e-12"), ("1e-6", "1e-5")):
             reference = Fraction(3, 2)

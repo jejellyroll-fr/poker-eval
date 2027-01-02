@@ -6,6 +6,7 @@ must be emitted by the same native probe invocation as the numerical evidence.
 import argparse
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -106,6 +107,9 @@ def rank(reports, measurements, *, require_replay=True):
                 reasons = ["precision_path_mismatch"]
             elif require_replay and reports[path].get("schema") != "pac-cpu-numeric-probe/v3":
                 reasons = ["raw_observation_required"]
+            elif require_replay and (not isinstance(reports[path].get("binary_sha256"), str) or
+                    not re.fullmatch(r"[0-9a-f]{64}", reports[path]["binary_sha256"])):
+                reasons = ["invalid_binary_identity"]
             elif (not reports[path].get("binary_sha256") or
                   measurement["binary_sha256"] != reports[path]["binary_sha256"]):
                 reasons = ["binary_mismatch"]
