@@ -44,6 +44,29 @@ class AuditMatchedTurnTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coverage"):
             reconcile_frozen(self.report, frozen)
 
+    def test_v2_binds_timed_policy_identity(self):
+        path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            frozen = json.load(source)
+        report = copy.deepcopy(self.report)
+        report["schema"] = "pe-matched-turn-quality/v2"
+        indexed = {(r["size"], r["mode"]): r for r in frozen["runs"]}
+        for run in report["runs"]:
+            hashes = {r["checkpoint"]["iteration"]: r["policy_sha256"]
+                      for r in indexed[run["size"], run["mode"]]["checkpoints"]}
+            for rep in run["repetitions"]:
+                for row in rep["checkpoints"]:
+                    row["policy_sha256"] = hashes[row["iteration"]]
+        self.assertEqual(audit(report)["status"], "consistent")
+        self.assertEqual(reconcile_frozen(report, frozen)["timed_policy_identity"], "matches_frozen")
+        row = report["runs"][0]["repetitions"][0]["checkpoints"][0]
+        row["policy_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "policy digest"):
+            reconcile_frozen(report, frozen)
+        del row["policy_sha256"]
+        with self.assertRaisesRegex(ValueError, "policy digest"):
+            audit(report)
+
     def test_reject_stale_or_incomplete_evidence(self):
         for change in ("specification", "repetition", "deals", "gain", "coverage", "timing", "target", "comparison"):
             report = copy.deepcopy(self.report)

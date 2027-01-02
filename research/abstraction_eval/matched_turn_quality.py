@@ -37,6 +37,13 @@ def digest(spec):
     return hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def encode_policy(policy):
+    """Canonical information-set order shared with the frozen policy archive."""
+    return [{"player": p, "public": list(public), "history": history, "hand": hand,
+             "probability": probability}
+            for (p, public, history, hand), probability in sorted(policy.items())]
+
+
 def crossing(records, target):
     previous = None
     for row in records:
@@ -54,7 +61,12 @@ def worker(pipe, size, mode, checkpoints):
         spec = specification(size)
         rows = multi.make_deals(spec["hands"])
         preprocessing = time.perf_counter() - started
-        records = game.train(rows, mode, checkpoints, timing=True)
+        policy_hashes = {}
+        def observe(iteration, policy):
+            policy_hashes[iteration] = digest(encode_policy(policy))
+        records = game.train(rows, mode, checkpoints, timing=True, policy_observer=observe)
+        for record in records:
+            record["policy_sha256"] = policy_hashes[record["iteration"]]
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         pipe.send((True, {"fixture_sha256": digest(spec), "legal_deals": len(rows),
                           "preprocessing_seconds": preprocessing,
@@ -128,11 +140,11 @@ def run(sizes=(4, 5, 6), checkpoints=(10, 100, 500), repeats=3):
                 raise ValueError("fixture changed between repetitions")
             runs.append({"size": size, "mode": mode, "fixture_sha256": hashes.pop(),
                          "specification": specification(size), "repetitions": repetitions})
-    return {"schema": "pe-matched-turn-quality/v1", "platform": platform.platform(),
+    return {"schema": "pe-matched-turn-quality/v2", "platform": platform.platform(),
             "python": platform.python_version(), "logical_cpus": os.cpu_count(),
             "workers_per_case": 1, "checkpoints": checkpoints, "repeats": repeats,
             "metric": "sum of original unilateral gains in BB",
-            "timing": "cold preprocessing, solve and cumulative verification; process startup excluded",
+            "timing": "cold preprocessing, solve and cumulative verification including policy hashing; process startup excluded",
             "runs": runs, "matched_comparisons": comparisons(runs)}
 
 
