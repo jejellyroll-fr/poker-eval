@@ -49,6 +49,12 @@ intersection of a segment between two outcomes and a binding boundary.
 The independent envelope checks the sequence LP's objective for both
 maximization and minimization.
 
+For a positive minimum facing mass the v3 envelope also checks intersections
+of the mass floor with each fold boundary. These vertices can mix three pure
+outcomes. At identical facing and fold masses, only the best utility for the
+requested direction is needed. The audit compares both extrema and reports
+infeasible floors explicitly.
+
 Zero facing mass satisfies the linear inequalities but has no defined fold
 rate. The solver reports abstention and the closed-relaxation value in that
 case. The bound does not certify an attainable positive-mass optimum.

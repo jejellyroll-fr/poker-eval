@@ -34,6 +34,14 @@ class PureReachOracleTests(unittest.TestCase):
             self.assertEqual(result["status"], "abstain")
             self.assertIsNone(result["fold_rate"])
 
+    def test_positive_mass_floor_matches_independent_envelope(self):
+        for lower, upper in ((F(4, 5), None), (F(1, 2), F(4, 5))):
+            for floor in (F(1, 20), F(1, 4), F(1)):
+                for maximize in (True, False):
+                    with self.subTest(lower=lower, floor=floor, maximize=maximize):
+                        result = audit(lower, upper, maximize, floor)
+                        self.assertEqual(result["status"], "infeasible" if floor == 1 else "optimal")
+
     def test_invalid_interval(self):
         with self.assertRaises(ValueError):
             bound(F(4, 5), F(1, 5))
