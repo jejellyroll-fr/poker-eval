@@ -436,6 +436,14 @@ The original constructors keep ordinary fold/call responses. This restriction
 is a declared game variant and changes the legal tree. The Python reference
 accepts `fold_or_allin=True` in `start_betting` for the same rule.
 
+The native betting parity test walks every branch of small two- and
+three-player games under NL, PL and FL, with and without the response
+restriction. It compares actors, streets, legal action counts and terminal
+chip accounting against the Python transition model. It also checks the
+pot-limit and fixed-limit opening boundaries. Run the CTest target
+`test_multiboard_native_betting_parity` in a shared-library build. The
+test uses a deterministic settlement callback to isolate betting rules.
+
 For flop-only weighted games, use `pe_mb_multi_create_cards_weighted_restricted`
 or `pe_mb_multi_create_ranked_weighted_restricted`. The `restrictions` field of
 `pe_mb_joint_game_options_t` also applies to flop-only joint games.
