@@ -119,6 +119,10 @@ def main():
                                 entry.update(outcome="harness_error", output=result.stdout[-2000:])
                 finally:
                     path.write_text(original)
+                    if file == C:
+                        restored = run(build_command, tree)
+                        if restored.returncode:
+                            raise RuntimeError("Failed to restore native extension: " + restored.stdout[-2000:])
                 entry["seconds"] = time.perf_counter() - start
                 report["mutants"].append(entry)
                 print(ident, entry["outcome"], flush=True)
