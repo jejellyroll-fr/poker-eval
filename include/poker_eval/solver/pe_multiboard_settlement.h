@@ -34,6 +34,9 @@ int pe_mb_settle(const pe_mb_settle_input_t *input, pe_mb_settle_result_t *resul
  * Largest remainders receive leftover chips, ties in board order. The row
  * count must equal the number of settled pots. Failure leaves result intact. */
 typedef struct { uint64_t board[PE_MB_SETTLE_BOARDS]; } pe_mb_board_weights_t;
+/* Validate a prefix of allocation rows for the given board and pot limits. */
+int pe_mb_board_weights_valid(const pe_mb_board_weights_t *weights, size_t rows,
+                              size_t max_pots, int boards);
 int pe_mb_settle_weighted(const pe_mb_settle_input_t *input,
     const pe_mb_board_weights_t *weights, size_t pot_count,
     pe_mb_settle_result_t *result);

@@ -93,6 +93,8 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
     uint32_t total = 0;
     if (!rules || !cards || !weights || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         rules->players < (streets ? 2 : 3) || rules->players > PE_MB_MULTI_MAX_PLAYERS) return NULL;
+    if (board_weights && (!pot_rows || !pe_mb_board_weights_valid(board_weights, pot_rows,
+        (size_t)rules->players - 1u, cards[0].boards))) return NULL;
     ranks=calloc(count,sizeof(*ranks));
     deals=calloc(count,sizeof(*deals));
     private_sets=calloc(count,sizeof(*private_sets));
@@ -247,6 +249,8 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
         flops->players != rules->players || flops->boards < 2 || flops->boards > PE_MB_SETTLE_BOARDS ||
         flops->dead_count < 0 || flops->dead_count > PE_MB_JOINT_CARDS ||
         schedule_count != (size_t)(2 * flops->boards)) return NULL;
+    if (board_weights && (!pot_rows || !pe_mb_board_weights_valid(board_weights, pot_rows,
+        (size_t)rules->players - 1u, flops->boards))) return NULL;
     collection.capacity=capacity;
     collection.ordered=streets;
     collection.deals=calloc(capacity,sizeof(*collection.deals));

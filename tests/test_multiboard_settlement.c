@@ -6,6 +6,14 @@ typedef struct { pe_mb_settle_input_t input; pe_mb_settle_result_t expected; } s
 #include "multiboard_settlement_fixture.h"
 int main(void)
 {
+    {
+        pe_mb_board_weights_t rows[2] = {{{3, 1}}, {{0, 1}}};
+        CHECK(pe_mb_board_weights_valid(rows, 2, 2, 2));
+        CHECK(!pe_mb_board_weights_valid(rows, 2, 1, 2));
+        CHECK(!pe_mb_board_weights_valid(NULL, 1, 2, 2));
+        rows[1].board[2] = 1;
+        CHECK(!pe_mb_board_weights_valid(rows, 2, 2, 2));
+    }
     pe_mb_settle_result_t result, unchanged;
     for (size_t i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
         CHECK(!pe_mb_settle(&cases[i].input, &result));

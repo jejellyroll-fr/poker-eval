@@ -425,17 +425,8 @@ typedef struct {
 static int valid_board_weights(const pe_mb_board_weights_t *weights, size_t rows,
                                int players, int boards)
 {
-    if (!weights || rows == 0 || rows >= (size_t)players) return 0;
-    for (size_t k = 0; k < rows; ++k) {
-        uint64_t total = 0;
-        for (int b = 0; b < PE_MB_SETTLE_BOARDS; ++b) {
-            uint64_t w = weights[k].board[b];
-            if (w > UINT64_C(1000000000000000) || (b >= boards && w)) return 0;
-            total += w;
-        }
-        if (!total) return 0;
-    }
-    return 1;
+    return players >= 2 && rows > 0 && pe_mb_board_weights_valid(
+        weights, rows, (size_t)players - 1u, boards);
 }
 
 static int settle_ranked(size_t deal, const int64_t *contributions, uint32_t folded,

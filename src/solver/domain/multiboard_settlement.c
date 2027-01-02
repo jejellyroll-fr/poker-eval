@@ -8,6 +8,23 @@ static int popcount(uint32_t x)
     while (x) { x &= x - 1u; ++count; }
     return count;
 }
+
+int pe_mb_board_weights_valid(const pe_mb_board_weights_t *weights, size_t rows,
+                              size_t max_pots, int boards)
+{
+    if (boards < 2 || boards > PE_MB_SETTLE_BOARDS || rows > max_pots ||
+        max_pots >= PE_MB_SETTLE_PLAYERS || (rows && !weights)) return 0;
+    for (size_t k = 0; k < rows; ++k) {
+        uint64_t total = 0;
+        for (int b = 0; b < PE_MB_SETTLE_BOARDS; ++b) {
+            uint64_t w = weights[k].board[b];
+            if (w > UINT64_C(1000000000000000) || (b >= boards && w)) return 0;
+            total += w;
+        }
+        if (!total) return 0;
+    }
+    return 1;
+}
 static void distribute(int64_t amount, uint32_t winners, int n, int button, int64_t *awards)
 {
     int count = popcount(winners);
@@ -79,18 +96,14 @@ static int settle(const pe_mb_settle_input_t *in, const pe_mb_board_weights_t *w
             pots[out.pots++].eligible = eligible;
         }
     }
-    if (weighted && (pot_count != (size_t)out.pots || (pot_count && !weights))) return -1;
+    if (weighted && (pot_count != (size_t)out.pots ||
+        !pe_mb_board_weights_valid(weights, pot_count, (size_t)n - 1u, in->boards))) return -1;
     for (int k = 0; k < out.pots; ++k) {
         int64_t shares[PE_MB_SETTLE_BOARDS] = {0};
         if (weighted) {
             uint64_t total = 0, assigned = 0, rem[PE_MB_SETTLE_BOARDS] = {0};
             unsigned used = 0;
-            for (int b = 0; b < PE_MB_SETTLE_BOARDS; ++b) {
-                uint64_t w = weights[k].board[b];
-                if (w > UINT64_C(1000000000000000) || (b >= in->boards && w)) return -1;
-                total += w;
-            }
-            if (!total) return -1;
+            for (int b = 0; b < in->boards; ++b) total += weights[k].board[b];
             for (int b = 0; b < in->boards; ++b) {
                 uint64_t share = weighted_share((uint64_t)pots[k].amount, weights[k].board[b], total, &rem[b]);
                 shares[b] = (int64_t)share; assigned += share;
