@@ -1,0 +1,287 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range Explorer • 7 variantes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#172e3b;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;padding:26px 26px 40px;margin:auto}h1,h2,p{margin:0 0 9px}h1{font-size:clamp(28px,4vw,39px);line-height:1.15;letter-spacing:-.04em}h2{font-size:19px;letter-spacing:-.02em}h3{margin:16px 0 6px;font-size:15px}
+small,.hint,summary{color:#48616b;font-size:13px}small{display:block}strong{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#006756}
+header,.row,.spread{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.spread{justify-content:space-between}header{margin-bottom:16px}
+#games{gap:5px;margin-bottom:16px}#games button{flex:1 1 auto;padding:10px 12px}
+section{background:white;border:1px solid #d5e0e1;border-radius:16px;padding:20px;min-width:0}#cols{display:grid;grid-template-columns: .87fr 1.15fr;gap:16px;margin:16px 0;align-items:start}
+button,input,textarea,select{font:inherit;border:1px solid #c3d4d8;border-radius:8px;color:inherit;padding:8px 11px;background:white;max-width:100%}input,textarea{font:15px/1.55 ui-monospace,monospace;width:100%}
+textarea{margin:10px 0 3px;resize:vertical;min-height:145px}button{font-size:13px;font-weight:600;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+button:hover,button.active{background:#e2f4ee;border-color:#1a8370;color:#095945}#games .active,#go{background:#006b5d;color:white;border:1px solid #006b5d}
+#go{flex:auto;font-size:15px;padding:10px}#go:hover{background:#005949}#cards span{background:white;border:1px solid #d2e0e1;border-radius:9px;font-weight:750;font-size:22px;padding:12px 10px;box-shadow:0 3px 0 #d9e3e3}
+#board{width:167px}#dead{width:162px}#presets{margin-top:12px}#presets button{font-size:14px;padding:6px 10px}
+.stat{flex:1;background:#eff6f5;padding:11px;border-radius:9px;font-size:18px;font-weight:700;min-width:100px;overflow-wrap:anywhere}.stat small{font-weight:500}
+.bar,.head{display:grid;grid-template-columns:1.4fr 1.3fr 85px 76px;align-items:center;gap:8px;font-size:14px;margin:10px 0}.bar div{background:#ebf1f1;height:9px;border-radius:5px}.bar i{display:block;height:100%;background:#128877;border-radius:5px}.bar b,.bar span,.head span{text-align:right}.head{font-size:12px;color:#52707a;margin-top:16px}.head span:first-child{text-align:left;grid-column:span 2}
+#notice{color:#92400e;margin-top:9px}summary{cursor:pointer;font-weight:600}pre{overflow:auto;max-height:300px;line-height:1.85;font-size:13px}footer{margin-top:16px}code{color:#065c55}label{font-weight:600}details{margin-top:14px}#legend{margin-top:16px}#low i{background:#5966b1}
+#lowbox{background:#f5f6fc;border-radius:12px;padding:12px 14px;margin-top:16px}#lowbox h3{margin:0;color:#444d93}#rule{margin-top:10px}#foot{border-top:1px solid #cfdddf;padding-top:12px}progress{width:100%;accent-color:#006b5d}
+[hidden]{display:none!important}
+@media(max-width:850px){#cols{grid-template-columns:1fr}main{padding:18px 10px}section{padding:15px}.bar,.head{grid-template-columns:1fr 13% 70px 62px;font-size:12px;gap:4px}#games button{padding:9px 7px}.stat{font-size:15px;min-width:87px;padding:8px}.stat small{font-size:11px}#cards span{font-size:19px;padding:8px}#lowbox{padding:10px 6px}}
+@media(max-width:420px){.bar,.head{grid-template-columns:1fr 7% 66px 57px}.row{gap:5px}.stat{min-width:78px}#dead{width:145px}}
+</style></head>
+<body><main><header><div><strong>Étude post-session · Distribution de range</strong><h1>Range Explorer</h1><small id="meta"></small></div><div class="row" id="cards"></div></header>
+<nav id="games" class="row" aria-label="Variante"></nav>
+<section>
+<div class="spread"><div class="row"><label for="board">Board</label><input id="board" spellcheck="false" autocomplete="off"><small id="street"></small></div>
+<div class="row"><label for="dead">Cartes mortes</label><input id="dead" placeholder="Facultatif" spellcheck="false"></div>
+<div id="profile" class="row" hidden><label for="sd">Priorité</label><select id="sd"><option value="trips">Brelan &gt; quinte</option><option value="straight">Quinte &gt; brelan</option></select></div></div>
+<div id="presets" class="row"></div><small id="rule"></small>
+</section>
+<div id="cols"><section><h2>Range pondérée</h2><div class="row"><button id="sample">Exemple</button><button id="six">6 combos KK99</button><button id="all">Toutes les mains</button></div>
+<textarea id="rng" rows="6" aria-label="Combinaisons pondérées" spellcheck="false"></textarea>
+<small id="format"></small>
+<div class="row" style="margin-top:14px"><button id="go">Calculer la distribution</button><button id="stop" hidden>Annuler</button></div>
+<progress id="progress" max="1" hidden></progress><div id="notice" role="status"></div>
+<details><summary>Conventions d’import et de calcul</summary>
+<p>Une entrée par ligne ou par virgule. Utiliser un point pour les décimales. Les couleurs c, d, h et s correspondent à ♣, ♦, ♥ et ♠. Les poids sont relatifs. La saisie <code>*</code> seule donne le même poids à toutes les mains.</p>
+<p>En Hold’em et en Short Deck, <code>AKs</code> désigne As-Roi assortis, <code>AKo</code> dépareillés et <code>AK</code> les deux. En Omaha, <code>AA</code> impose au moins deux As parmi toutes les cartes privées. Les autres paires suivent la même règle.</p>
+<p>Une main couverte plusieurs fois conserve le poids maximal. Les cartes mortes facultatives peuvent inclure celles de Hero pour étudier une range adverse. L’import complet de fichiers Monker ou d’expressions PPT reste hors périmètre.</p>
+</details><details><summary>Interpréter les pourcentages</summary>
+<p>Chaque main retenue contribue une fois à la meilleure catégorie High. Sa part est son poids divisé par la somme des poids retenus. Les cartes bloquées et les poids nuls sont exclus.</p>
+<p>En Hi-Lo, la seconde distribution repose sur les mêmes mains, y compris celles sans Low. La meilleure combinaison Low peut utiliser d’autres cartes que le High. Une qualification Low ne garantit aucune part du pot.</p>
+<p>Les résultats portent uniquement sur les cartes déjà présentes. Ils ne mesurent ni les tirages, ni l’équité, ni la rentabilité d’une action.</p></details>
+</section>
+<section><div class="spread"><h2 id="heading">Mains faites</h2><button id="csv" disabled>Exporter en CSV</button></div>
+<div id="stats" class="row"></div><div id="bars"></div>
+<div id="lowbox" hidden><h3 id="lowtitle"></h3><div id="low"></div><small id="lowhint"></small></div>
+<small id="legend"></small><details id="drill" hidden><summary>Inspecter les mains et les exclusions</summary><small>Jusqu’à 100 mains retenues et 40 mains bloquées. Pour la range complète, les mains bloquées sont décomptées avant énumération.</small><pre id="audit"></pre></details>
+</section></div>
+<footer id="foot"><small>Calcul exhaustif dans le navigateur · Aucune donnée envoyée · Chaque variante conserve sa saisie pendant la session.</small></footer></main>
+<script>
+function analyse(input,progress){
+ const {n,sd,low,trips,board,dead,range}=input;
+ const R="23456789TJQKA",S="cdhs",face=i=>R[i%13]+S[Math.floor(i/13)],deck=Array.from({length:52},(_,i)=>i).filter(i=>!sd||i%13>=4);
+ const names=["Hauteur","Paire","Double paire","Brelan","Quinte","Couleur","Full","Carré","Quinte flush"];
+ if(sd){[names[5],names[6]]=[names[6],names[5]];if(trips)[names[3],names[4]]=[names[4],names[3]]}
+ const lows=["Sans low","8 haut","7 haut","6 haut","5 haut"];
+ function parse(raw,where,w){
+  const txt=raw.replace(/\s/g,"").toUpperCase(),cards=[];
+  if(txt.length%2)throw Error(where+" · carte incomplète.");
+  for(let i=0;i<txt.length;i+=2){
+   const r=R.indexOf(txt[i]),s=S.indexOf(txt[i+1].toLowerCase()),v=r+13*s;
+   if(r<0||s<0)throw Error(where+" · carte inconnue "+txt.slice(i,i+2)+".");
+   if(sd&&r<4)throw Error(where+" · "+face(v)+" ne figure pas dans le paquet 6+.");
+   if(cards.includes(v))throw Error(where+" · carte répétée "+face(v)+".");
+   cards.push(v);
+  }
+  if(w&&cards.length!==w)throw Error(where+" · "+w+" cartes privées attendues, "+cards.length+" reçues.");
+  return cards;
+ }
+ const boardCards=parse(board,"Board"),extra=parse(dead,"Cartes mortes");
+ if(boardCards.length<3||boardCards.length>5)throw Error("Saisir 3, 4 ou 5 cartes communes.");
+ if(extra.some(x=>boardCards.includes(x)))throw Error("Une carte morte figure aussi sur le board.");
+ const excluded=new Uint8Array(52);
+ for(let c of [...boardCards,...extra])excluded[c]=1;
+ const live=deck.filter(i=>!excluded[i]);
+ function choose(N,K){if(N<K)return 0;let v=1;for(let i=1;i<=K;i++)v=v*(N+1-i)/i;return Math.round(v)}
+ const raw=range.trim(),full=raw==="*",entries=new Map(),patterns=new Float64Array(13).fill(-1);
+ let mask=0,overlap=0;
+ function encode(h){let key=0;for(let i=0;i<n;i++)key=key*52+h[i];return key}
+ function insert(h,w){
+  let key=encode(h.sort((a,b)=>a-b));
+  if(entries.has(key)){overlap++;w=Math.max(w,entries.get(key))}
+  entries.set(key,w);
+ }
+ if(!raw)throw Error("Saisir une range ou * pour toutes les mains.");
+ if(!full)for(const [i,t] of raw.split(/[,\n]+/).entries()){
+  const m=t.trim().match(/^([^@]+)@\s*(\d+(?:\.\d+)?|\.\d+)$/),where="Entrée "+(i+1);
+  if(!m||!Number.isFinite(+m[2]))throw Error(where+" · poids invalide ou manquant. Utiliser @100 ou @0.5.");
+  const w=+m[2],token=m[1].trim().toUpperCase(),p=token.match(/^([2-9TJQKA])([2-9TJQKA])([SO]?)$/);
+  if(!p){insert(parse(token,where,n),w);continue}
+  const a=R.indexOf(p[1]),b=R.indexOf(p[2]),s=p[3];
+  if(sd&&Math.min(a,b)<4)throw Error(where+" · rang exclu du paquet 6+.");
+  if(a===b&&s)throw Error(where+" · une paire ne prend pas de suffixe.");
+  if(n===2){
+   for(let x=0;x<4;x++)for(let y=0;y<4;y++){
+    if((a===b&&x>=y)||(s==="S"&&x!==y)||(s==="O"&&x===y))continue;
+    insert([x*13+a,y*13+b],w);
+   }
+  }else{
+   if(a!==b)throw Error(where+" · en Omaha, utiliser une paire ou une main complète de "+n+" cartes.");
+   if(patterns[a]>=0)throw Error(where+" · motif de paire répété.");
+   mask|=1<<a;patterns[a]=w;
+  }
+ }
+ const high=new Uint8Array(52*52),lowrank=new Uint16Array(52*52).fill(256);
+ function five(h){
+  const ranks=h.map(i=>i%13),counts=Array(13).fill(0);
+  for(let r of ranks)counts[r]++;
+  const g=counts.sort((a,b)=>b-a),flush=h.every(i=>Math.floor(i/13)===Math.floor(h[0]/13));
+  const straight=g[0]===1&&(Math.max(...ranks)-Math.min(...ranks)===4||ranks.every(i=>i===12||i<(sd?8:4)));
+  return straight&&flush?8:g[0]===4?7:g[0]===3&&g[1]===2?(sd?5:6):flush?(sd?6:5):straight?(sd&&trips?3:4):g[0]===3?(sd&&trips?4:3):g[1]===2?2:g[0]===2?1:0;
+ }
+ function low5(h){
+  let bits=0;
+  for(let c of h){let k=(c%13+1)%13;if(k>=8||(bits&(1<<k)))return 256;bits|=1<<k}
+  return bits;
+ }
+ function subsets(pool,size){
+  const answer=[],tmp=[];
+  function walk(i){if(tmp.length===size){answer.push(tmp.slice());return}for(let j=i;j<pool.length;j++){tmp.push(pool[j]);walk(j+1);tmp.pop()}}
+  walk(0);return answer
+ }
+ const triples=subsets(boardCards,3);
+ for(let a of live)for(let b of live)if(a<b){
+  const idx=52*a+b;
+  if(n===2){
+   for(const cards of subsets([...boardCards,a,b],5))high[idx]=Math.max(high[idx],five(cards));
+  }else for(const t of triples){
+   const cards=[...t,a,b];high[idx]=Math.max(high[idx],five(cards));
+   if(low)lowrank[idx]=Math.min(lowrank[idx],low5(cards));
+  }
+ }
+ const bins=names.map(()=>[0,0]),lowBins=lows.map(()=>[0,0]),lines=[],rejects=[],h=new Int16Array(n);
+ const totalHands=choose(deck.length,n);
+ let legal=0,blocked=0,zero=0,total=0,scanned=0;
+ function cardText(){return Array.from(h,face).join(" ")}
+ function reject(w){
+  blocked++;
+  if(rejects.length<40)rejects.push([cardText(),w,"Conflit "+Array.from(h).filter(c=>excluded[c]).map(face).join(" "),""]);
+ }
+ function accept(w){
+  if(w===0){zero++;return}
+  let best=0,l=256;
+  for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){
+   const k=h[i]*52+h[j];if(high[k]>best)best=high[k];
+   if(low&&lowrank[k]<l)l=lowrank[k];
+  }
+  legal++;total+=w;bins[best][0]++;bins[best][1]+=w;
+  if(low){const id=l===256?0:32-Math.clz32(l);const pos=id===0?0:9-id;lowBins[pos][0]++;lowBins[pos][1]+=w}
+  if(lines.length<100)lines.push([cardText(),w,names[best],!low?"":l===256?"Sans low":Array.from("8765432A").filter((_,i)=>l&(128>>i)).join("‑")]);
+ }
+ const pool=full?live:deck,target=choose(pool.length,n);
+ function walk(start,depth,seen,pairs,hit){
+  if(depth===n){
+   if((++scanned&524287)===0)progress(scanned/target);
+   if(full){accept(1);return}
+   if(!pairs)return;
+   let w=-1;
+   while(pairs){const bit=pairs&-pairs;if(w>=0)overlap++;w=Math.max(w,patterns[31-Math.clz32(bit)]);pairs^=bit}
+   if(entries.size){
+    const key=encode(h);if(entries.has(key)){overlap++;w=Math.max(w,entries.get(key));entries.delete(key)}
+   }
+   if(hit)reject(w);else accept(w);
+   return;
+  }
+  for(let j=start;j<=pool.length-n+depth;j++){
+   const c=pool[j],bit=1<<(c%13);h[depth]=c;
+   walk(j+1,depth+1,seen|bit,pairs|(bit&seen&mask),hit|excluded[c]);
+  }
+ }
+ if(full||mask)walk(0,0,0,0,0);
+ if(full)blocked=totalHands-target;
+ for(let [key,w] of entries){
+  let hit=0;for(let i=n-1;i>=0;i--){h[i]=key%52;hit|=excluded[h[i]];key=Math.floor(key/52)}
+  if(hit)reject(w);else accept(w);
+ }
+ if(!Number.isFinite(total))throw Error("Poids total trop grand. Réduire les poids.");
+ return {bins,lowBins,names,lows,legal,blocked,zero,total,overlap,lines,rejects,full,boardCards:boardCards.map(face),target:choose(live.length,n)};
+}
+
+const $=id=>document.getElementById(id);
+const games=[
+ ["Hold’em",2,"JsTs9s","AKs@100,AKo@50,QQ@75,JsJc@25,KsQs@100"],
+ ["Short Deck",2,"6s7d9h8cAc","AsAd@100,KcKs@50,QcQd@75,8h8d@100,AcKc@50"],
+ ["PLO4",4,"JsTs9s","KsQs2d3c@100,As7s4h3c@50,KcKd9c9d@100,KcKs9c9s@100,AcAdKhQs@50"],
+ ["PLO4 Hi-Lo 8",4,"3s4s5s","As2dKsQs@100,Ac7h8d9c@50,KhKdQhJc@75,2s6sAh8c@50,3s4h7c8c@50"],
+ ["PLO5",5,"JsTs9s","KsQs2d3c4d@100,As7s4h3c6d@50,KcKd9c9d2h@100,KcKs9c9s8h@100,AcAdKhQs2h@50"],
+ ["PLO5 Hi-Lo 8",5,"3s4s5s","As2dKsQs9h@100,Ac7h8d9cTd@50,KhKdQhJc9d@75,2s6sAh8cJd@50,3s4h7c8c9d@50"],
+ ["PLO6",6,"JsTs9s","KsQs2d3c4d7h@100,As7s4h3c6d7h@50,KcKd9c9d2h2c@100,KcKs9c9s8h4d@100,AcAdKhQs2h3d@50"]
+];
+let idx=-1,job=null,ticket=0,latest=null;const states=[];
+const fmt=(x,k=0)=>x>0&&x<0.00001?x.toExponential(3):x.toLocaleString("fr-FR",{maximumFractionDigits:k});
+const pct=x=>x.toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+const suit=c=>"♣♦♥♠"["cdhs".indexOf(c)];
+function config(){
+ return {n:games[idx][1],sd:idx===1,low:idx===3||idx===5,trips:$('sd').value==="trips",board:$('board').value,dead:$('dead').value,range:$('rng').value};
+}
+function paint(){
+ const g=config(),board=g.board.replace(/\s/g,"").toLowerCase();
+ $('cards').replaceChildren();$('street').textContent="";
+ if(/^([2-9tjqka][cdhs]){3,5}$/.test(board)){
+  $('street').textContent=({6:"Flop",8:"Turn",10:"River"})[board.length];
+  for(let c of board.match(/../g)){
+   const el=document.createElement("span");el.textContent=c[0].toUpperCase()+suit(c[1]);el.style.color=["#107352","#145aa1","#bc293b","#142e38"]["cdhs".indexOf(c[1])];$('cards').append(el);
+  }
+ }
+ for(let b of $('presets').children)b.classList.toggle("active",b.dataset.board.toLowerCase()===board);
+ $('rule').textContent=(g.n===2?"Meilleure main de cinq cartes, avec zéro, une ou deux cartes privées.":"Exactement deux cartes privées et trois cartes communes pour chaque combinaison.")+(g.sd?" En 6+, A‑6‑7‑8‑9 forme la quinte la plus basse et la couleur bat le full.":g.low?" Le Low exige cinq rangs distincts de l’As au 8. Quintes et couleurs ne le pénalisent pas.":"");
+}
+function cancel(){
+ ticket++;if(job){job.terminate();job=null}
+ $('stop').hidden=$('progress').hidden=true;$('go').disabled=false;
+}
+function reset(msg=""){
+ cancel();latest=null;
+ for(let id of ["stats","bars","low","legend","audit"])$(id).replaceChildren();
+ $('notice').textContent=msg;$('csv').disabled=true;$('drill').hidden=$('lowbox').hidden=true;paint();
+}
+function renderBars(el,names,bins,total){
+ el.innerHTML='<div class="head"><span>Catégorie</span><span>Combos</span><span>Poids %</span></div>';
+ for(let i=names.length-1;i>=0;i--){
+  const [count,w]=bins[i],p=Math.min(1,w/total),line=document.createElement('div');line.className="bar";
+  line.innerHTML=names[i]+"<div><i style='width:"+p*100+"%'></i></div><span>"+fmt(count)+"</span><b>"+pct(p)+"</b>";el.append(line);
+ }
+}
+function finish(r,g){
+ cancel();$('notice').textContent="";
+ for(let [name,v] of [["Retenues",r.legal],["Bloquées",r.blocked],["Poids retenu",r.total]]){
+  const el=document.createElement("div");el.className="stat";el.innerHTML="<small>"+name+"</small>"+fmt(v,5);$('stats').append(el);
+ }
+ $('legend').textContent=fmt(r.legal+r.blocked+r.zero)+" mains distinctes avant exclusion · "+fmt(r.zero)+" de poids nul hors conflits · "+fmt(r.overlap)+" recouvrements au poids maximal.";
+ $('drill').hidden=false;$('audit').textContent=[...r.lines,...r.rejects].map(([h,w,hi,lo])=>h+"  @"+w+"   "+hi+(lo?"  /  "+lo:"")).join("\n")||"Aucune main de poids positif à détailler.";
+ if(!r.total){$('notice').textContent="Aucun poids légal. Vérifier les cartes et les poids.";return}
+ renderBars($('bars'),r.names,r.bins,r.total);
+ if(g.low){
+  $('lowbox').hidden=false;
+  const share=r.lowBins.slice(1).reduce((a,b)=>a+b[1],0)/r.total;
+  $('lowtitle').textContent="Low 8 ou mieux · "+pct(share)+" de la range qualifie un Low";
+  renderBars($('low'),r.lows,r.lowBins,r.total);
+  const ranks=new Set(r.boardCards.map(c=>c[0]).filter(c=>"A2345678".includes(c)));
+  $('lowhint').textContent=ranks.size<3?(ranks.size+5-r.boardCards.length<3?"Aucun Low possible, même après les cartes restantes.":"Le board ne permet pas encore de Low. Une carte à venir peut changer la situation."):"Une main peut contribuer au High et au Low. Les pourcentages de chaque tableau totalisent séparément 100 % avant arrondi.";
+ }
+ latest=r;$('csv').disabled=false;
+}
+const workerCode=analyse.toString()+'\nonmessage=e=>{try{postMessage({r:analyse(e.data,p=>postMessage({p}))})}catch(err){postMessage({error:err.message})}}';
+function run(){
+ reset("Calcul en cours…");const g=config(),id=ticket;
+ $('go').disabled=true;$('stop').hidden=false;$('progress').hidden=false;$('progress').removeAttribute('value');
+ function fail(s){if(id===ticket){cancel();$('notice').textContent=s}}
+ function local(){if(job)job.terminate();job=null;setTimeout(()=>{if(id===ticket)try{finish(analyse(g,()=>{}),g)}catch(e){fail(e.message)}},0)}
+ try{
+  const url=URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"}));
+  try{job=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  job.onmessage=e=>{if(id!==ticket)return;const d=e.data;if(d.error)fail(d.error);else if(d.r)finish(d.r,g);else $('progress').value=d.p};
+  job.onerror=e=>{e.preventDefault();if(id===ticket)local()};job.postMessage(g);
+ }catch(e){local()}
+}
+function change(i){
+ if(idx>=0)states[idx]=config();
+ idx=i;const [name,n,b,s]=games[i],state=states[i]||{board:b,range:s.replaceAll(",","\n"),dead:""};
+ $('board').value=state.board;$('rng').value=state.range;$('dead').value=state.dead;
+ const g=config();$('meta').textContent=name+" · "+n+" cartes privées · Paquet de "+(g.sd?36:52)+" cartes";
+ $('profile').hidden=!g.sd;$('six').hidden=n!==4;$('heading').textContent=g.low?"High · Mains faites":"Mains faites";
+ $('format').textContent=n+" cartes et un poids relatif par main. "+(n===2?"Exemples  AA@100, AKs@50, AKo@25.":"Exemple  "+s.split(",")[0]+". Le motif AA@100 couvre les mains avec au moins deux As.");
+ Array.from($('games').children).forEach((el,k)=>{el.classList.toggle('active',i===k);el.setAttribute('aria-pressed',String(i===k))});
+ $('presets').replaceChildren();
+ for(const x of (g.sd?["JsTs9s","AsKhQd","6s7d9h","AsAh8d","6s7d9h8cAc"]:g.low?["3s4s5s","8s5h3d","As2d8c","JsTs9s","As2d3hAc8d"]:["AsKhQd","AsKhTd","Ts9h8d","JsTs9s","AsAh8d","8s5h3d"])){
+  let btn=document.createElement("button");btn.dataset.board=x;btn.textContent=x.replace(/[cdhs]/g,suit);btn.onclick=()=>{$("board").value=x;run()};$("presets").append(btn);
+ }
+ run();
+}
+games.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>change(i);$('games').append(b)});
+$('sample').onclick=()=>{$('rng').value=games[idx][3].replaceAll(",","\n");$('board').value=games[idx][2];$('dead').value="";run()};
+$('six').onclick=()=>{$('board').value="JsTs9s";$('dead').value="";$('rng').value="KcKd9c9d@100,KcKh9c9h@100,KcKs9c9s@100,KdKh9d9h@100,KdKs9d9s@100,KhKs9h9s@100";run()};
+$('all').onclick=()=>{$('rng').value="*";run()};
+$('go').onclick=run;$('stop').onclick=()=>reset("Calcul annulé.");$('sd').onchange=run;
+for(let id of ["board","dead","rng"])$(id).oninput=()=>reset("Relancer le calcul pour actualiser les résultats.");
+$('csv').onclick=()=>{
+ if(!latest)return;const g=config(),r=latest;
+ let rows=[["Variante","Priorité 6+","Board","Cartes mortes","Partie","Catégorie","Combos","Poids","Pourcentage","Bloquées","Poids nuls"]];
+ function emit(type,names,bins){for(let i=names.length-1;i>=0;i--)rows.push([games[idx][0],g.sd?$('sd').selectedOptions[0].textContent:"",r.boardCards.join(" "),g.dead.replace(/\s/g,""),type,names[i],bins[i][0],String(bins[i][1]).replace(".",","),(bins[i][1]/r.total*100).toFixed(8).replace(".",","),r.blocked,r.zero])}
+ emit("High",r.names,r.bins);if(g.low)emit("Low",r.lows,r.lowBins);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(x=>x.join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="Range-"+games[idx][0].replace(/[^a-zA-Z0-9]/g,"")+"-"+r.boardCards.join("")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+change(2);
+</script></body></html>
