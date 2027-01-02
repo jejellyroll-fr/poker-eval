@@ -2394,7 +2394,8 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     cfg = config ? *config : pe_solver_config_default();
     for (player = 0u; player < PE_PLO4_CERT_PLAYERS; ++player)
         for (size_t i = 0u; i < spec->ranges[player].count; ++i)
-            if (spec->ranges[player].combos[i].weight != 1.0)
+            if (!(spec->ranges[player].combos[i].weight >= 1.0 &&
+                  spec->ranges[player].combos[i].weight <= 1.0))
                 weighted_priors = 1;
     /* Root weights must participate in training as well as BR measurement. */
     if (weighted_priors)
