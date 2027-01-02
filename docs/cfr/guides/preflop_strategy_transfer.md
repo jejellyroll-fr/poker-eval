@@ -109,6 +109,10 @@ The v3 comparator also checks each BTN combo's conditional reach interval
 against the exact history-conditioned weight. Missing combos make the result
 inconclusive, and duplicate hands are rejected after card-order normalization.
 These intervals share the per-estimate simultaneous confidence budget.
+The v4 comparator also requires both paired frequency intervals and checks
+their direction labels against the interval and the positive-reach bound.
+Missing paired evidence makes the comparison inconclusive. Historical
+comparison files retain their original schemas.
 
 Sampled local metrics also report paired target-native minus transferred
 frequency changes for raise and continue. They use the same hand weights and
