@@ -7,12 +7,14 @@ import math
 from collections import defaultdict
 from fractions import Fraction
 from functools import lru_cache
+from itertools import permutations
 from pathlib import Path
 
 from independent_plo4_oracle import plo4_rank
 from minimax_json import decode_json_object
 
 DECK = {r + s for r in "23456789TJQKA" for s in "cdhs"}
+SUIT_PERMUTATIONS = tuple(dict(zip("cdhs", suits)) for suits in permutations("cdhs"))
 
 
 def cards(text, count):
@@ -161,6 +163,32 @@ def validate_coverage(contexts, counts):
             raise ValueError(f"declared coverage differs: {key}")
 
 
+def canonical_cards(hand, suit_map):
+    return tuple(sorted(card[0] + suit_map[card[1]] for card in hand))
+
+
+def validate_physical_split_isolation(contexts):
+    """Reject board and weighted opponent-range reuse under any suit permutation."""
+    boards, ranges = {}, {}
+    for context in contexts:
+        split = context["split"]
+        board = cards(context["board"], 5)
+        seat = context["hero_seat"]
+        if type(seat) is not int or seat not in (0, 1):
+            raise ValueError("invalid seat")
+        opponent = parse_range(context[f"range{1-seat}_rows"], board)
+        total = sum(opponent.values())
+        board_key = min(canonical_cards(board, suits) for suits in SUIT_PERMUTATIONS)
+        range_key = min(tuple(sorted((canonical_cards(hand, suits), weight / total)
+                                     for hand, weight in opponent.items() if weight))
+                        for suits in SUIT_PERMUTATIONS)
+        for seen, key, label in ((boards, board_key, "suit-isomorphic board"),
+                                 (ranges, range_key, "weighted opponent range")):
+            if key in seen and seen[key] != split:
+                raise ValueError(f"{label} overlaps splits")
+            seen[key] = split
+
+
 def build_report(path, expected_sha256):
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -172,6 +200,7 @@ def build_report(path, expected_sha256):
             or fixture.get("materialization_generation") != "physical-v2.1-generation-6"):
         raise ValueError("unexpected physical fixture generation")
     validate_coverage(fixture["contexts"], fixture["counts"])
+    validate_physical_split_isolation(fixture["contexts"])
     pairs, controls, ids = defaultdict(dict), [], set()
     for context in fixture["contexts"]:
         cid = context["context_id"]
