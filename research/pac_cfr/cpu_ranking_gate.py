@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest, replay_case
+from .policy_value_budget import policy_value
 
 
 def _finite_tree(value):
@@ -43,6 +44,16 @@ def assess(report, case, kernel):
         if len(matches) != 1:
             return ["missing_or_duplicate_kernel"]
         row = matches[0]
+        if report["schema"] == "pac-cpu-numeric-probe/v3":
+            raw = [item for item in evidence["raw_observation"]["kernels"] if item["kernel"] == kernel]
+            if len(raw) != 1:
+                return ["missing_or_duplicate_kernel"]
+            projection = policy_value(*CASES[case], raw[0])
+            if projection["status"] == "bounded":
+                if not projection["observed_budget_pass"] or not projection["budget_pass"]:
+                    reasons.append("policy_value_budget")
+            elif projection["status"] != "zero_mass_refused":
+                reasons.append("policy_value_unverified")
         for operation in ("dot", "positive_sum"):
             if (row[f"{operation}_observed_budget_pass"] is not True or
                     row[f"{operation}_budget_pass"] is not True):
