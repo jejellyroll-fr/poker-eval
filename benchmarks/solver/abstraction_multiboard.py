@@ -16,7 +16,22 @@ POLICY_METADATA = {"none_identity": (1, False), "lossless_suit": (3, False),
                    "strength_ehs_ehs2": (2, True), "strength_texture_medium": (0, True)}
 # The v4 native fixture sets spec.pot to 100 chips.
 REFERENCE_POT_CHIPS = 100.0
+BOARD_CARDS = {"monotone": ("2c", "7c", "Tc", "Jc", "Qc"),
+               "mixed": ("2c", "5s", "8c", "Ks", "Ac"),
+               "paired": ("7c", "7s", "8c", "Js", "Ac")}
+HEADER_CONTRACT = {
+    "game": "PLO4 river, heads-up, high-only, no rake",
+    "fixture": "fixed-seed 32-combo weighted ranges per player",
+    "quality": "exact original-game best-response exploitability",
+    "projection": "seat-specific combo-prior average of synthetic hand policies",
+    "texture_scope": "separate exact-board models",
+}
 STRENGTH_FIELDS = ("hole_cards", "max_samples", "opp_samples", "max_iterations")
+
+
+def board_mask(board_id):
+    ranks, suits = "23456789TJQKA", "cdhs"
+    return f"{sum(1 << (ranks.index(c[0]) + 13 * suits.index(c[1])) for c in BOARD_CARDS[board_id]):016x}"
 
 
 def strength_signature(rows):
@@ -45,6 +60,9 @@ def strength_signature(rows):
 def validate_board(header, rows):
     if header["schema"] != "pe-abstraction-policy-tradeoff/v4" or header["board_id"] not in BOARDS:
         raise ValueError("invalid board header")
+    if (header["board_mask"] != board_mask(header["board_id"]) or
+            any(header.get(key) != value for key, value in HEADER_CONTRACT.items())):
+        raise ValueError("board identity or fixture contract differs")
     if len(rows) != 26 or [r["policy"] for r in rows[:2]] != ["none_identity", "lossless_suit"]:
         raise ValueError("missing reference policies")
     expected = {(policy, buckets, seed)
@@ -56,6 +74,12 @@ def validate_board(header, rows):
     strength_signature(rows)
     mass = rows[0]["joint_mass"]
     for row in rows:
+        for field, expected_value in (("deck", 0), ("rules", 0), ("street_mask", 4),
+                                      ("range_combos_per_player", 32)):
+            if type(row[field]) is not int or row[field] != expected_value:
+                raise ValueError(f"unexpected fixture {field}")
+        if row["projection_weighting"] != "seat_combo_prior" or type(row["seed"]) is not int:
+            raise ValueError("invalid projection weighting or seed")
         if (type(row["policy_id"]) is not int or type(row["lossy"]) is not bool or
                 row["policy"] not in POLICY_METADATA or
                 (row["policy_id"], row["lossy"]) != POLICY_METADATA[row["policy"]]):
@@ -72,9 +96,13 @@ def validate_board(header, rows):
             value = row[field]
             if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"invalid measurement: {field}")
-        for field in ("model_resident_bytes", "policy_table_bytes", "total_abstraction_bytes"):
+        for field in ("model_resident_bytes", "model_serialized_bytes", "policy_table_bytes",
+                      "total_abstraction_bytes", "preprocessing_nanoseconds",
+                      "cache_bytes", "cache_entries", "solve_nanoseconds", "load_nanoseconds"):
             if type(row[field]) is not int or row[field] < 0:
-                raise ValueError(f"invalid byte count: {field}")
+                raise ValueError(f"invalid resource measurement: {field}")
+        if not row["model_resident_bytes"] or not row["model_serialized_bytes"]:
+            raise ValueError("missing model storage")
         if row["projection_max_error"] > 1:
             raise ValueError("invalid projection error")
         if (type(row["projection_lossless"]) is not bool or
@@ -84,8 +112,20 @@ def validate_board(header, rows):
         if not math.isclose(row["original_exploitability_pct_pot"], expected_pct,
                             rel_tol=1e-12, abs_tol=1e-12):
             raise ValueError("inconsistent exploitability units")
+        if row["policy"] == "none_identity" and (
+                row["projection_max_error"] != 0 or
+                not math.isclose(row["abstract_exploitability_chips_per_hand"],
+                                 row["original_exploitability_chips_per_hand"],
+                                 rel_tol=1e-12, abs_tol=1e-12)):
+            raise ValueError("identity reference changed the original policy")
         if type(row["bucket_count"]) is not int or row["bucket_count"] != len(row["bucket_distribution"]):
             raise ValueError("inconsistent bucket count")
+        # Four decision types, two actions and a double per table entry.
+        if (row["bucket_count"] <= 0 or row["policy_table_bytes"] != row["bucket_count"] * 4 * 2 * 8 or
+                (row["policy"] == "none_identity" and row["bucket_count"] != 64) or
+                (row["policy"].startswith("strength_") and
+                 row["bucket_count"] > row["strength_options"]["buckets"])):
+            raise ValueError("inconsistent policy table dimensions")
         if any(type(count) is not int or count < 0 for count in row["bucket_distribution"]):
             raise ValueError("invalid bucket distribution")
         if (row["board_mask"] != header["board_mask"] or row["joint_mass"] != mass or mass <= 0 or
