@@ -72,6 +72,11 @@ class FutureOracleTests(unittest.TestCase):
             self.assertEqual(report['qualification_seats'], seats)
             for row, value in zip(report['players'], expected):
                 self.assertAlmostEqual(row['total_ev'], float(value), places=11)
+        for samples in ('0', '2'):
+            report = json.loads(subprocess.check_output(
+                [self.binary, '--stacks', '10000000000000000,1,1', '--policy', 'stack',
+                 '--qualification-seats', '3', '--hands', '0', '--samples', samples], text=True))
+            self.assertEqual([p['total_ev'] for p in report['players']], [1, 1, 1])
         invalid = subprocess.run([self.binary, '--qualification-seats', '2', '--payouts', '1,1'],
                                  capture_output=True, check=False)
         self.assertNotEqual(invalid.returncode, 0)

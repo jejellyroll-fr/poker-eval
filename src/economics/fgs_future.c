@@ -395,6 +395,17 @@ static int terminal(const pe_future_config_t *c,const future_state *s,
     }
     if (count==1) { prize[map[0]]+=c->prize[0]; return 0; }
     if (!count) return -1;
+    /* When every remaining place pays the same, all survivors are guaranteed
+       that award. Avoid ICM subtraction of highly unequal stacks. */
+    if (count<=c->payouts) {
+        int equal=1;
+        for (int p=1;p<count;++p)
+            if (c->prize[p]<c->prize[0] || c->prize[p]>c->prize[0]) equal=0;
+        if (equal) {
+            for (int p=0;p<count;++p) prize[map[p]]+=c->prize[0];
+            return 0;
+        }
+    }
     in.num_players=count; in.num_payouts=c->payouts<count?c->payouts:count;
     for (int p=0;p<in.num_payouts;++p) in.payouts[p]=c->prize[p];
     if (pe_icm_calculate(&in,&out)) return -1;

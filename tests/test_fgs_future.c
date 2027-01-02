@@ -605,6 +605,12 @@ static int check_qualification(void)
     CHECK(!pe_future_evaluate_qualification(&c,3,0,0,1,&exact) && exact.nodes==1);
     for (int p=0;p<3;++p) CHECK(NEAR(exact.total_ev[p],1));
     CHECK(!pe_future_evaluate_qualification(&c,3,2,7,2,&mc) && mc.nodes==2);
+    c.stacks[0]=1e16; c.stacks[1]=c.stacks[2]=1;
+    CHECK(!pe_future_evaluate_qualification(&c,3,0,0,1,&exact) && exact.nodes==1);
+    for (int p=0;p<3;++p) CHECK(NEAR(exact.total_ev[p],1));
+    CHECK(!pe_future_evaluate_qualification(&c,3,2,7,2,&mc) && mc.nodes==2);
+    for (int p=0;p<3;++p) CHECK(NEAR(mc.total_ev[p],1));
+    c.stacks[1]=c.stacks[2]=10;
     c.hands=0; c.stacks[0]=20;
     CHECK(!pe_future_evaluate_qualification(&c,1,0,0,1,&exact));
     CHECK(NEAR(exact.total_ev[0],.5) && NEAR(exact.total_ev[1],.25));
