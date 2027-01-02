@@ -32,6 +32,7 @@ static int usage(const char *name)
             "  [--max-nodes N] [--bet F ...] [--raise F ...]\n"
             "  [--thread-bytes N] [--locked-bytes N] [--terminal-bytes N] [--checkpoint-bytes N]\n"
             "  [--checkpoint-budget-bytes N]\n"
+            "  [--lane-a 0|1] [--cached-blockers 0|1] [--frozen-profile 0|1]\n"
             "  Synthetic fixture; additional allocations default to zero.\n", name);
     return 1;
 }
@@ -47,7 +48,8 @@ int main(int argc, char **argv)
     pe_traversal_mode_t traversal = PE_TRAVERSAL_FULL_VECTOR;
     pe_compute_kind_t update = PE_COMPUTE_CPU_REF;
     const char *precision_name = "f64", *traversal_name = "full", *device_name = "cpu";
-    int i, bets = 0, raises = 0;
+    int i, bets = 0, raises = 0, lane_a = 0, cached = 1, frozen = 0;
+    int lane_options = 0, generic_options = 0;
     uint64_t value;
     pe_plo4_river_tree_config_default(&cfg.betting);
     cfg.model = PE_RIVER_NLHE;
@@ -63,6 +65,16 @@ int main(int argc, char **argv)
         const char *key = argv[i], *arg;
         if (++i >= argc) return usage(argv[0]);
         arg = argv[i];
+        /* Lane A computes its own allocation allowances. Reject declarations
+           that its API cannot represent instead of silently ignoring them. */
+        if (!strcmp(key, "--lane-a") || !strcmp(key, "--cached-blockers") ||
+            !strcmp(key, "--frozen-profile")) lane_options = 1;
+        else if (strcmp(key, "--model") && strcmp(key, "--combos") &&
+                 strcmp(key, "--seat0-combos") && strcmp(key, "--seat1-combos") &&
+                 strcmp(key, "--precision") && strcmp(key, "--traversal") &&
+                 strcmp(key, "--device") && strcmp(key, "--device-available") &&
+                 strcmp(key, "--host-bytes") && strcmp(key, "--bet") && strcmp(key, "--raise"))
+            generic_options = 1;
         if (!strcmp(key, "--model"))
         {
             if (!strcmp(arg, "nlhe")) cfg.model = PE_RIVER_NLHE;
@@ -115,6 +127,9 @@ int main(int argc, char **argv)
         {
             if (parse_u64(arg, &value)) return usage(argv[0]);
             if (!strcmp(key, "--combos") && value <= UINT32_MAX) cfg.combos[0] = cfg.combos[1] = (uint32_t)value;
+            else if (!strcmp(key, "--lane-a") && value <= 1) lane_a = (int)value;
+            else if (!strcmp(key, "--cached-blockers") && value <= 1) cached = (int)value;
+            else if (!strcmp(key, "--frozen-profile") && value <= 1) frozen = (int)value;
             else if (!strcmp(key, "--seat0-combos") && value <= UINT32_MAX) cfg.combos[0] = (uint32_t)value;
             else if (!strcmp(key, "--seat1-combos") && value <= UINT32_MAX) cfg.combos[1] = (uint32_t)value;
             else if (!strcmp(key, "--max-nodes") && value <= PE_PLO4_RIVER_TREE_MAX_NODES) cfg.max_nodes = (size_t)value;
@@ -132,6 +147,9 @@ int main(int argc, char **argv)
             else return usage(argv[0]);
         }
     }
+    if ((lane_options && !lane_a) ||
+        (lane_a && (cfg.model != PE_RIVER_PLO4 || generic_options)))
+        return usage(argv[0]);
     if (!cfg.combos[0] || !cfg.combos[1] || !cfg.max_nodes ||
         cfg.combos[0] > (cfg.model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS) ||
         cfg.combos[1] > (cfg.model == PE_RIVER_NLHE ? 1326u : PE_PLO4_RIVER_RANGE_MAX_COMBOS))
@@ -152,8 +170,26 @@ int main(int argc, char **argv)
         fprintf(stderr, "unsupported execution configuration\n");
         return 1;
     }
-    if (pe_river_preflight(&cfg, &plan, &report)) return 1;
-    printf("{\"scope\":\"synthetic river\",\"model\":\"%s\",\"street\":\"river\","
+    if (lane_a)
+    {
+        pe_plo4_river_tree_t tree = {0};
+        int result;
+        if (pe_plo4_river_tree_build(&cfg.betting, &tree))
+        {
+            memset(&report, 0, sizeof(report));
+            report.verdict = PE_PREFLIGHT_INDETERMINATE;
+            report.reason = "invalid betting configuration or tree exceeds node/depth limit";
+        }
+        else
+        {
+            result = pe_plo4_lane_river_preflight(&tree, cfg.combos, &plan,
+                cfg.host_budget_bytes, cached, frozen, cfg.device_available, &report);
+            pe_plo4_river_tree_free(&tree);
+            if (result) return 1;
+        }
+    }
+    else if (pe_river_preflight(&cfg, &plan, &report)) return 1;
+    printf("{\"scope\":\"synthetic river\",\"allocation_model\":\"%s\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
            "\"estimate_hash\":\"%s\","
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
@@ -163,6 +199,7 @@ int main(int argc, char **argv)
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
            "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
+           lane_a ? "plo4-lane-a" : "rectangular",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
            report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
@@ -179,6 +216,8 @@ int main(int argc, char **argv)
            (unsigned long long)cfg.checkpoint_budget_bytes);
     {
         uint64_t span_peak = 0;
+        if (lane_a)
+            printf(",\"cached_blockers\":%d,\"frozen_profile\":%d", cached, frozen);
         if (report.plan.host_bytes >= report.plan.storage_bytes &&
             report.plan.host_bytes - report.plan.storage_bytes >= report.plan.scratch_bytes)
             span_peak = report.plan.host_bytes - report.plan.storage_bytes - report.plan.scratch_bytes;

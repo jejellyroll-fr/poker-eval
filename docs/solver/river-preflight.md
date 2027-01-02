@@ -55,6 +55,23 @@ pe-river-preflight --checkpoint-bytes 8192 --checkpoint-budget-bytes 4096
 The CLI can also model asymmetric ranges, precision and a declared device
 allocation. For example, this models an Apple unified-memory budget.
 
+For the PLO4 lane A allocation model used by the Studio river fixture preview,
+select `--lane-a 1` explicitly.
+
+```sh
+pe-river-preflight --model plo4 --lane-a 1 --combos 100 \
+  --cached-blockers 1 --frozen-profile 0 --host-bytes 16777216
+```
+
+This mode derives lane scratch, blocker and optional frozen-profile allocations
+from the bounded tree. Cached blockers default to enabled and the frozen
+profile defaults to disabled. The report identifies the allocation model and
+both settings. The generic extra-allocation, device-budget, unified-memory
+and node-limit options are rejected in lane A mode because the lane API does
+not accept them. The fixed tree limit still applies. The Studio preview uses
+cached blockers with no frozen profile. Neither preview predicts the memory
+of Studio's imported sampled solves.
+
 ```sh
 pe-river-preflight --model nlhe --seat0-combos 100 --seat1-combos 80 \
   --precision f32 --device metal --device-available 1 --unified 1 \
