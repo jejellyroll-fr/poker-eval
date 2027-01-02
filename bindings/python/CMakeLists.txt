@@ -41,7 +41,9 @@ if(Python3_FOUND)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange.py $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange.py
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange_v1.schema.json $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange_v1.schema.json)
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange_v1.schema.json $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange_v1.schema.json
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_distribution.py $<TARGET_FILE_DIR:pypokereval>/poker_range_distribution.py)
 
     # Platform-specific settings
     if(WIN32)
@@ -69,12 +71,17 @@ if(Python3_FOUND)
     )
 
     install(FILES pokereval.py poker_range_exchange.py poker_range_exchange_v1.schema.json
+                  poker_range_distribution.py
         DESTINATION "${_python_install_dir}"
         COMPONENT python
     )
 
     # Add test for Python binding
     if(BUILD_TESTS)
+        add_test(NAME test_python_range_distribution
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_range_distribution.py)
+        set_tests_properties(test_python_range_distribution PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 300)
         add_test(NAME test_python_range_exchange
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_range_exchange.py)
         add_test(NAME test_python_omaha_width

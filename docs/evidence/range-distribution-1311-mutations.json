@@ -1,0 +1,32 @@
+{
+  "schema": "range-distribution-focused-mutations/v1",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "source_sha256": {
+    "bindings/python/range_distribution_api.h": "cd87fffabdc3f919b402e480336b5fd236503a625fdac24e3a0cbf9e63e6bafd",
+    "bindings/python/poker_range_distribution.py": "5c7f557c2a90750399a891d5a0f8b7f34ab52f398bbbfbb8075524dd23cf2bf1",
+    "tests/test_python_range_distribution.py": "d820b3ea7f989e99e9abe649950920ea9c0fca949d155cd3b636dbc812be5f15"
+  },
+  "baseline": "tests/test_python_range_distribution.py",
+  "method": "Temporary native source mutations, rebuild pypokereval, run pytest, restore source and rebuild.",
+  "results": [
+    {
+      "mutation": "shared_high_low_pair",
+      "result": "killed"
+    },
+    {
+      "mutation": "ignore_last_private_card",
+      "result": "killed"
+    },
+    {
+      "mutation": "drop_no_low",
+      "result": "killed"
+    },
+    {
+      "mutation": "play_board_on_river",
+      "result": "killed"
+    }
+  ],
+  "build_failures": 0,
+  "survivors": 0,
+  "scope": "Focused regressions for issue 1311. The broader production mutation suite is tracked by issue 1312."
+}

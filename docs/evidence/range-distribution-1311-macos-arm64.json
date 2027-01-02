@@ -1,0 +1,86 @@
+{
+  "schema": "range-distribution-benchmark/v1",
+  "variant": "plo6",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.11.15",
+  "source_sha256": {
+    "bindings/python/range_distribution_api.h": "cd87fffabdc3f919b402e480336b5fd236503a625fdac24e3a0cbf9e63e6bafd",
+    "bindings/python/poker_range_distribution.py": "5c7f557c2a90750399a891d5a0f8b7f34ab52f398bbbfbb8075524dd23cf2bf1",
+    "bindings/python/pypokereval.c": "57a59f46bb7ac2c69554bc2019fa74195501ce863ccda2a9a154c425032e9974"
+  },
+  "results": [
+    {
+      "street": "flop",
+      "board": [
+        "Js",
+        "Ts",
+        "9s"
+      ],
+      "seconds": 0.4687331250170246,
+      "peak_rss_bytes": 24002560,
+      "eligible_count": 13983816,
+      "status": "complete",
+      "high_counts": {
+        "high_card": 153090,
+        "pair": 3199812,
+        "two_pair": 1537920,
+        "trips": 945312,
+        "straight": 3184059,
+        "flush": 4458888,
+        "full_house": 0,
+        "quads": 0,
+        "straight_flush": 504735
+      }
+    },
+    {
+      "street": "turn",
+      "board": [
+        "Js",
+        "Ts",
+        "9s",
+        "2d"
+      ],
+      "seconds": 0.1524472080054693,
+      "peak_rss_bytes": 23937024,
+      "eligible_count": 12271512,
+      "status": "complete",
+      "high_counts": {
+        "high_card": 41553,
+        "pair": 1914171,
+        "two_pair": 1956852,
+        "trips": 1026414,
+        "straight": 2841111,
+        "flush": 4030236,
+        "full_house": 0,
+        "quads": 0,
+        "straight_flush": 461175
+      }
+    },
+    {
+      "street": "river",
+      "board": [
+        "Js",
+        "Ts",
+        "9s",
+        "2d",
+        "3c"
+      ],
+      "seconds": 0.13905741594498977,
+      "peak_rss_bytes": 23986176,
+      "eligible_count": 10737573,
+      "status": "complete",
+      "high_counts": {
+        "high_card": 6561,
+        "pair": 997375,
+        "two_pair": 2083852,
+        "trips": 1069519,
+        "straight": 2526447,
+        "flush": 3633322,
+        "full_house": 0,
+        "quads": 0,
+        "straight_flush": 420497
+      }
+    }
+  ]
+}
