@@ -109,3 +109,31 @@ primitives with the solver. It provides an independent process check, not an
 independently implemented mathematical oracle. The example uses a bounded
 single-size river tree and small explicit ranges. NVIDIA execution and speedup
 must be established on a CUDA host.
+
+## Certified time to target
+
+The target runner uses the same frozen-policy certifier at each iteration
+budget. It alternates backend order across budgets and repeats, retaining
+the solve, policy, tree and certificate artifacts in a new output directory.
+
+```sh
+python3 tools/bench_cuda_frozen_targets.py \
+  --lane build/tools/pe-plo4-lane-a --certifier build/tools/pe-plo4-certify \
+  --range0 AsKsQd3c,AhAdKdKh --range1 9c8d5c6c,AcJdTd9d \
+  --budgets 5 10 20 40 --repeats 3 --target-chips 0.1 \
+  --output /tmp/plo4-certified-target
+```
+
+The first observed qualifying budget uses solve-process plus separate
+certification-process wall time. Each budget starts a fresh solve. Earlier
+budgets and Python report processing are excluded. This is a checkpoint
+estimate of time to target. A target that is never reached is censored.
+Any failed measurement is recorded as failed, and prevents a speedup claim
+for that repeat. Paired speedups require parity at every measured budget and
+target hits for both backends. The summary reports the median of those paired
+ratios and their count. A failed measurement or parity check makes the command
+exit unsuccessfully. Use `--backends cpu` for a CPU-only smoke test.
+
+The certifier runs separately and shares the native game and BR primitives.
+The benchmark covers the declared single-size river tree. Establish CUDA
+parity and performance on an NVIDIA host before drawing conclusions.
