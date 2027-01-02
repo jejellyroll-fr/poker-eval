@@ -63,6 +63,20 @@ class PairedReportTests(unittest.TestCase):
         close = replace(self.scenario, rows=(replace(tiny, chance=1e-20 * (1 + 1e-11)),))
         paired_report(base, close, [self.a])
 
+    def test_tiny_exposure_and_conditional_values(self):
+        tiny = replace(self.x, chance=1e-300, reach=1, frequencies=(1e-30, 1, 0),
+                       ev=(1e200, -1e200, 0))
+        study = replace(self.base, rows=(tiny,))
+        result = paired_report(study, study, [self.a], reference="baseline")
+        for summary in (result["baseline"], result["scenario"]):
+            self.assertEqual(summary["frequencies"], (1e-30, 1, 0))
+            self.assertEqual(summary["conditional_action_ev"], (1e200, -1e200, 0))
+        self.assertEqual(result["common_reference"]["baseline"]["frequencies"], (1e-30, 1, 0))
+        invalid = replace(tiny, reach=1e-100)
+        study = replace(study, rows=(invalid,))
+        with self.assertRaisesRegex(ValueError, "underflow"):
+            paired_report(study, study, [self.a])
+
     def test_order_and_retries(self):
         shuffled = replace(self.scenario, rows=(self.y, self.x, self.y))
         self.assertEqual(paired_report(self.base, self.scenario, [self.a, self.b]),
