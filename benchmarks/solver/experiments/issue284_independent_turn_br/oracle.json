@@ -1,0 +1,25 @@
+{
+  "schema": "pe-plo4-independent-turn-br/v1",
+  "source_export_hash": "sha256:b7963feba499ed0f5abfbc37ba1c327b8a8970c1c9cb4442784c2e075c64ce91",
+  "scope": "bounded_fixed_bet_turn_no_river_betting",
+  "compatible_pairs": 158,
+  "joint_mass": 158.0,
+  "policy_values": [
+    32.03232824529057,
+    30.967671754709425
+  ],
+  "br_values": [
+    32.92445516595381,
+    31.919073938244228
+  ],
+  "br_gap": [
+    0.8921269206632374,
+    0.9514021835348032
+  ],
+  "nash_conv": 1.8435291041980406,
+  "exploitability": 0.9217645520990203,
+  "native_br_gap_absolute_errors": [
+    4.551914400963142e-15,
+    1.3322676295501878e-15
+  ]
+}
