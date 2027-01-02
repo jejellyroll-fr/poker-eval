@@ -1,0 +1,14 @@
+{
+  "schema": "pe-multiboard-hand-replay/v1",
+  "deck": ["As", "Ad", "Ks", "Kd", "Ts", "Td", "6s", "6d", "5s", "5d", "2c", "3d", "4h", "8s", "9c", "Kc", "Kh", "4s", "8c", "9d"],
+  "private": [["As", "Ad"], ["Ks", "Kd"], ["Ts", "Td"], ["6s", "6d"], ["5s", "5d"]],
+  "dead": [],
+  "boards": [["2c", "3d", "4h", "8s", "9c"], ["Kc", "Kh", "4s", "8c", "9d"]],
+  "stacks": [100, 8, 5, 30, 30],
+  "button": 0,
+  "ante": 2,
+  "limit": "nl",
+  "fold_or_allin": true,
+  "variant": "nlhe",
+  "actions": ["all-in", "call", "fold", "fold", "fold"]
+}
