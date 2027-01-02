@@ -41,8 +41,9 @@ def policy_distance(left, right):
 def invoke(command, timeout):
     started = time.perf_counter()
     try:
-        process = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
-                                 check=False)  # nosec B603
+        # Commands use explicit binary paths and separate arguments without a shell.
+        process = subprocess.run(command, capture_output=True, text=True, timeout=timeout,  # nosec B603  # nosemgrep
+                                 check=False)
     except subprocess.TimeoutExpired:
         return None, time.perf_counter() - started, "timeout"
     except OSError as error:
