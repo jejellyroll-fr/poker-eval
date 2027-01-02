@@ -244,3 +244,15 @@ total variance and total standard error in game-seat order. Settled rewards
 are deterministic. The standard error in `pe_cfr_future_lookup` still covers
 policy paths only. CFR uses the precomputed expected utility and does not
 optimize for variance. Future policy and stacks do not depend on cash draws.
+
+## Independent finite-pool verification
+
+The shared-library `future_pool_oracle` CTest enumerates physical ticket
+permutations without replacement and rational winner paths. It compares prize
+and bounty EV, path variance, reward variance and total variance separately.
+It also checks seeded sampling and rejection of an insufficient pool without
+publishing partial results. The cases use the declared matched-blind policy.
+
+```sh
+ctest --test-dir build -R '^future_pool_oracle$' --output-on-failure
+```
