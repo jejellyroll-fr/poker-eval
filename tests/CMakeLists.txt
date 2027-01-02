@@ -919,6 +919,12 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(pe_multiboard_showdown PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
         LABELS "solver;multiboard;issue532" TIMEOUT 30)
+    add_test(NAME pe_cuda_frozen_targets_report
+        COMMAND Python3::Interpreter -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/tests -p test_cuda_frozen_targets.py)
+    set_tests_properties(pe_cuda_frozen_targets_report PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;cuda;issue239" TIMEOUT 60)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py

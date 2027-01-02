@@ -23,9 +23,31 @@ class FrozenTargetTests(unittest.TestCase):
                 {"repeat": 1, "points": [point(5, 0.3, 0.3), point(10, 0.1, 0.1, False)]}]
         summary = bench.summarize(runs, ["cpu", "cuda"], 0.1)
         self.assertEqual(summary["paired_speedup_count"], 1)
-        self.assertEqual(summary["median_paired_speedup"], 2)
+        self.assertIsNone(summary["median_paired_speedup"])
+        self.assertEqual(summary["conditional_median_paired_speedup"], 2)
+        self.assertFalse(summary["all_repeats_paired"])
         self.assertIsNone(summary["observations"][1]["cpu_over_cuda_speedup"])
         self.assertEqual(bench.first_target(runs[0]["points"], "cpu", 0.01)["status"], "censored")
+
+    def test_complete_pairs_and_censoring(self):
+        runs = [{"repeat": i, "points": [point(5, 0.1, 0.1)]} for i in range(2)]
+        summary = bench.summarize(runs, ["cpu", "cuda"], 0.1)
+        self.assertTrue(summary["all_repeats_paired"])
+        self.assertEqual(summary["median_paired_speedup"], 2)
+        runs[1]["points"] = [point(5, 0.2, 0.2)]
+        summary = bench.summarize(runs, ["cpu", "cuda"], 0.1)
+        self.assertIsNone(summary["median_paired_speedup"])
+        self.assertEqual(summary["conditional_median_paired_speedup"], 2)
+        self.assertEqual(summary["observations"][1]["targets"]["cpu"]["status"], "censored")
+
+    def test_invalid_timings_and_values_are_failures(self):
+        for value in (0, -1, float("nan"), float("inf")):
+            p = point(5, 0.1, 0.1)
+            p["backends"]["cpu"]["certified_process_seconds"] = value
+            self.assertEqual(bench.first_target([p], "cpu", 0.1)["status"], "failed")
+        p = point(5, float("nan"), 0.1)
+        self.assertEqual(bench.first_target([p], "cpu", 0.1)["status"], "failed")
+        self.assertEqual(bench.first_target([], "cpu", 0.1)["status"], "failed")
 
     def test_failures_do_not_become_censored_or_speedups(self):
         points = [point(5, 0.1, None, None), point(10, 0.05, 0.05, None)]

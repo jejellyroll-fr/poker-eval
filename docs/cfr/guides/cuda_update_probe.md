@@ -167,8 +167,11 @@ starts a fresh solve. Earlier budgets and report processing are excluded. This i
 estimate of time to target. A target that is never reached is censored.
 Any failed measurement is recorded as failed, and prevents a speedup claim
 for that repeat. Paired speedups require parity at every measured budget and
-target hits for both backends. The summary reports the median of those paired
-ratios and their count. A failed measurement or parity check makes the command
+target hits for both backends. The headline median requires a valid pair in
+every repeat. The conditional median and pair count remain available for
+diagnosis when repeats fail or are censored. They can be biased toward runs
+that reached the target and should not be used as the campaign speedup.
+Invalid or nonpositive timings count as failures. A failed measurement or parity check makes the command
 exit unsuccessfully. Use `--backends cpu` for a CPU-only smoke test.
 
 The benchmark covers the declared single-size river tree. Establish CUDA
