@@ -22,6 +22,13 @@ def config(binary):
 
 
 class NativeBridgeTests(unittest.TestCase):
+    def test_windows_executable_name_is_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary = Path(directory) / "pe-plo4-lock-solve.exe"
+            binary.write_bytes(b"test")
+            command = native.validate(config(binary))
+            self.assertEqual(command[0], str(binary.resolve()))
+
     def test_scenario_identity_and_explicit_width(self):
         with tempfile.TemporaryDirectory() as directory:
             binary = Path(directory) / "pe-plo4-lock-solve"
