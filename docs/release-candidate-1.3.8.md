@@ -204,3 +204,13 @@ Select a new integrated candidate and rerun the gates and installed/native
 checks before making any release decision. Replaying the snapshot with
 `python3 ci/release_job_evidence.py --replay docs/release-candidate-1.3.8-ff47647f-job-gates-20270102.json`
 returns exit code 2 while the gate is unpassed.
+
+## CUDA benchmark cleanup included in the preparation branch
+
+The cleanup from [PR #1202](https://github.com/jejellyroll-fr/poker-eval/pull/1202)
+is now included in this branch. A local Debug build with AddressSanitizer and
+UndefinedBehaviorSanitizer ran `pe-cuda-cfr-bench --quick` successfully on
+macOS ARM64. CUDA was unavailable, so this checks the CPU fallback only.
+The pinned 6fab91d7 evidence does not cover this change. The two PLO4 sanitizer
+timeouts and the hosted gates still require verification on an integrated
+candidate before any release decision.
