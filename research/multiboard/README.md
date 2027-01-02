@@ -76,6 +76,13 @@ insufficient row count. The original constructors and `pe_mb_settle` retain
 equal allocation. The HU port accepts precomputed conditional net chips, so
 callers include the desired allocation when computing those values.
 
+The shared-library CTest `test_multiboard_weighted_python_oracle` compares
+native settlement against Python integer allocation on 700 seeded cases and
+448 exhaustive three-seat contribution/fold combinations. It covers tied
+ranks, qualifying lows, refunds, merged side pots and large weight products.
+Run it with `ctest --test-dir build -R '^test_multiboard_weighted_python_oracle$' --output-on-failure`.
+This verifies settlement from supplied ranks, not hand evaluation.
+
 ## High-only showdown and restricted actions
 
 The showdown reference evaluates two complete boards for NLHE or PLO4,

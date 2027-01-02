@@ -1040,6 +1040,15 @@ add_poker_test(test_multiboard_cards)
 set_tests_properties(test_multiboard_cards PROPERTIES LABELS "solver;multiboard;issue532")
 add_poker_test(test_multiboard_settlement)
 set_tests_properties(test_multiboard_settlement PROPERTIES LABELS "solver;multiboard;issue532")
+if(BUILD_SHARED_LIBS AND Python3_Interpreter_FOUND)
+    add_test(NAME test_multiboard_weighted_python_oracle
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PE_MULTIBOARD_SOLVER_LIB=$<TARGET_FILE:poker_solver>"
+            "${Python3_EXECUTABLE}" -m unittest research.multiboard.test_native_weighted_settlement)
+    set_tests_properties(test_multiboard_weighted_python_oracle PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        LABELS "solver;multiboard;issue532" TIMEOUT 60)
+endif()
 add_poker_test(test_multiboard_multiway_port)
 set_tests_properties(test_multiboard_multiway_port PROPERTIES LABELS "solver;multiboard;issue532")
 add_poker_test(test_multiboard_streets)
