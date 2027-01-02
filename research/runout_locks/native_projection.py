@@ -7,7 +7,7 @@ import math
 import struct
 
 from research.strategic_constraints.analysis_contract import canonical_digest
-from .selector import StackAction, _action, _cards, _port_action
+from .selector import RoundedAction, StackAction, _action, _cards, _port_action
 
 
 @dataclass(frozen=True)
@@ -146,6 +146,8 @@ def verify_prepared_native_river_projection(prepared, flop, decision, seats, *, 
     def matches(node, action, edge):
         _action(action)
         _port_action(action)
+        if isinstance(action, RoundedAction) and number(manifest.get("rounding_chip", 0)) != action.rounding_chip:
+            return False
         player = node["player"]
         if player not in (0, 1) or seats[player] != action.seat or action.street != "river":
             return False

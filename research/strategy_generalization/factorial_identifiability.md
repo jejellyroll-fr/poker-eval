@@ -23,3 +23,9 @@ python3 -m unittest discover -s tests -p test_factorial_identifiability.py
 ```
 
 The report binds the physical fixture and independent rank-oracle source hashes. The fixture uses one hero combo per context. The matched pair comparison preserves exact made-hand rank, and any remaining differences between private cards are potential confounders.
+
+Before ranking, the audit also rejects board overlap under any of the 24 suit
+permutations and reuse of a normalized weighted opponent range under suit
+permutation across splits. This checks physical card identities independently
+of declared family IDs. Native checkpoint ancestry and exported policy identity
+remain separate preflight requirements.

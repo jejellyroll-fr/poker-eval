@@ -536,10 +536,19 @@ static int evaluate_best_two_hole_holdem8(StdDeck_CardMask pocket,
  * with opponents holding all three cards, then keeps the best pair. The chosen
  * two cards are what the caller plays out.
  *
- * `board` must contain at least a flop; only its first three cards inform the
- * decision. Returns 0 on success, 1 if the flop is unknown or a pocket is
- * malformed.
+ * `board` must contain exactly the flop. A mask cannot represent street order.
+ * Returns 0 on success, 1 if the flop is unknown or a pocket is malformed.
  */
+/* A known flop must be a three-card subset of the ordered board. */
+int pe_crazy_pineapple_flop_valid(StdDeck_CardMask board, StdDeck_CardMask flop)
+{
+  StdDeck_CardMask intersection;
+  StdDeck_CardMask_RESET(intersection);
+  StdDeck_CardMask_AND(intersection, board, flop);
+  return StdDeck_numCards(board) >= 3 && StdDeck_numCards(board) <= 5 &&
+         StdDeck_numCards(flop) == 3 && StdDeck_CardMask_EQUAL(intersection, flop);
+}
+
 int pe_crazy_pineapple_commit(StdDeck_CardMask pockets[], int npockets,
                               StdDeck_CardMask board, StdDeck_CardMask dead,
                               StdDeck_CardMask committed[])
@@ -549,10 +558,10 @@ int pe_crazy_pineapple_commit(StdDeck_CardMask pockets[], int npockets,
   int flop_cards[3];
   int nflop = 0;
 
-  if (npockets < 1 || npockets > ENUM_MAXPLAYERS)
+  if (npockets < 1 || npockets > ENUM_MAXPLAYERS || StdDeck_numCards(board) != 3)
     return 1;
 
-  /* Only the flop is visible at decision time. */
+  /* A mask has no street order. Require the caller to supply the flop alone. */
   StdDeck_CardMask_RESET(flop);
   for (int card = 0; card < StdDeck_N_CARDS && nflop < 3; ++card)
     if (StdDeck_CardMask_CARD_IS_SET(board, card))
@@ -577,6 +586,8 @@ int pe_crazy_pineapple_commit(StdDeck_CardMask pockets[], int npockets,
     int nhole = 0;
     double best_equity = -1.0;
 
+    if (StdDeck_numCards(pockets[p]) != 3 || StdDeck_CardMask_ANY_SET(pockets[p], flop))
+      return 1;
     for (int card = 0; card < StdDeck_N_CARDS && nhole < 3; ++card)
       if (StdDeck_CardMask_CARD_IS_SET(pockets[p], card))
         hole[nhole++] = card;

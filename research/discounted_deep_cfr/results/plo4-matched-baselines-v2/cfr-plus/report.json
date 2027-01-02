@@ -1,0 +1,177 @@
+{
+  "bet_units": 1.0,
+  "checkpoints": [
+    {
+      "average_seconds": 5.00003807246685e-06,
+      "certification_seconds": 0.0027215000009164214,
+      "elapsed_seconds": 0.02862900000764057,
+      "exploitability": 0.33928571428571425,
+      "export_seconds": 0.00019687501480802894,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.3392857142857143,
+        "profile_value_player_0": 0.26785714285714285,
+        "sequence_form_exploitability": 0.33928571428571425
+      },
+      "iteration": 1,
+      "policy_sha256": "a784b51fc5dba499d23f426d51024454cc0fb7643db8f1c93a1b94a858c6c0c9",
+      "pot_normalized_exploitability": 0.16964285714285712,
+      "solve_seconds": 0.025633208046201617,
+      "training_seconds": 0.0003998749889433384
+    },
+    {
+      "average_seconds": 3.4589902497828007e-06,
+      "certification_seconds": 0.0019995420007035136,
+      "elapsed_seconds": 0.032085917016956955,
+      "exploitability": 0.022619047619047594,
+      "export_seconds": 0.00015533302212134004,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.02261904761904765,
+        "profile_value_player_0": 0.2956349206349206,
+        "sequence_form_exploitability": 0.022619047619047594
+      },
+      "iteration": 5,
+      "policy_sha256": "7f4725cec92a515f02b2c57ff04d3ded13dd0b09ac5c41c98e7976802feba017",
+      "pot_normalized_exploitability": 0.011309523809523797,
+      "solve_seconds": 0.02692600100999698,
+      "training_seconds": 0.0016942090005613863
+    },
+    {
+      "average_seconds": 3.374996595084667e-06,
+      "certification_seconds": 0.0019166249549016356,
+      "elapsed_seconds": 0.03575354197528213,
+      "exploitability": 0.006168831168831157,
+      "export_seconds": 0.00015083298785611987,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.006168831168831157,
+        "profile_value_player_0": 0.2885773317591499,
+        "sequence_form_exploitability": 0.006168831168831157
+      },
+      "iteration": 10,
+      "policy_sha256": "135f8f69d0a32a77944093c1f91b930662ebf10400914d87a44e03983bc29025",
+      "pot_normalized_exploitability": 0.0030844155844155785,
+      "solve_seconds": 0.028516251011751592,
+      "training_seconds": 0.003284542995970696
+    },
+    {
+      "average_seconds": 3.2080570235848427e-06,
+      "certification_seconds": 0.0018961660098284483,
+      "elapsed_seconds": 0.0408992919838056,
+      "exploitability": 0.0016156462585034115,
+      "export_seconds": 0.00014708295930176973,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.0016156462585033837,
+        "profile_value_player_0": 0.2864755425979916,
+        "sequence_form_exploitability": 0.0016156462585034115
+      },
+      "iteration": 20,
+      "policy_sha256": "3d1dd617495a13b31e4be90b46f07ef8942cfd1c0b39c8ac83b27e64c674e201",
+      "pot_normalized_exploitability": 0.0008078231292517057,
+      "solve_seconds": 0.03161166905192658,
+      "training_seconds": 0.006380127975717187
+    }
+  ],
+  "config": {
+    "checkpoints": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "dcfr_parameters": null,
+    "iterations": 20,
+    "max_flow_cells": 10000000,
+    "max_nodes": 200000,
+    "targets": [
+      0.15,
+      0.1,
+      0.05,
+      0.001,
+      0.0005,
+      0.0001
+    ]
+  },
+  "environment": {
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "precision": "float64",
+    "python": "3.11.15"
+  },
+  "fixture_id": "weighted_plo4_showdown_v1",
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "initial_pot_units": 2.0,
+  "peak_rss_native": 88031232,
+  "peak_rss_unit": "bytes",
+  "schema": "tabular-plo4-time-to-target/v1",
+  "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+  "setup_seconds": 0.02522833301918581,
+  "solver": "cfr-plus",
+  "targets": {
+    "0.0001": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 20,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.0005": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 20,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.001": {
+      "elapsed_seconds": 0.0408992919838056,
+      "first_observed_iteration": 20,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.03161166905192658,
+      "status": "reached"
+    },
+    "0.05": {
+      "elapsed_seconds": 0.032085917016956955,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.02692600100999698,
+      "status": "reached"
+    },
+    "0.1": {
+      "elapsed_seconds": 0.032085917016956955,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.02692600100999698,
+      "status": "reached"
+    },
+    "0.15": {
+      "elapsed_seconds": 0.032085917016956955,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.02692600100999698,
+      "status": "reached"
+    }
+  }
+}

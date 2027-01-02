@@ -1,0 +1,1686 @@
+{
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "negative_control_ids": [
+    "development-negative-control-1",
+    "development-negative-control-2",
+    "final_test-negative-control-1",
+    "final_test-negative-control-2",
+    "validation-negative-control-1",
+    "validation-negative-control-2"
+  ],
+  "pairs": {
+    "development-bluff_and_bluff_catcher-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "9/38",
+          "minimum": "-9/38"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "0",
+          "minimum": "0"
+        }
+      },
+      "high": "development-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "9/38",
+        "minimum": "-9/38"
+      }
+    },
+    "development-bluff_and_bluff_catcher-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "14/129",
+          "minimum": "-5/43"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "16/129",
+          "minimum": "-5/43"
+        }
+      },
+      "high": "development-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "10/43",
+        "minimum": "-10/43"
+      }
+    },
+    "development-medium_showdown-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "5/22",
+          "minimum": "-4/33"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "1/66",
+          "minimum": "-4/33"
+        }
+      },
+      "high": "development-medium_showdown-family-1-high_blocker",
+      "low": "development-medium_showdown-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "8/33",
+        "minimum": "-8/33"
+      }
+    },
+    "development-medium_showdown-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "299/1188",
+          "minimum": "-7/44"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "17/108",
+          "minimum": "-1/4"
+        }
+      },
+      "high": "development-medium_showdown-family-2-high_blocker",
+      "low": "development-medium_showdown-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "9/22",
+        "minimum": "-9/22"
+      }
+    },
+    "development-non_nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "5/14",
+          "minimum": "-5/14"
+        }
+      },
+      "high": "development-non_nut_flush-family-1-high_blocker",
+      "low": "development-non_nut_flush-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "5/14",
+        "minimum": "-5/14"
+      }
+    },
+    "development-non_nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "5/78",
+          "minimum": "-1/13"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "23/78",
+          "minimum": "-11/39"
+        }
+      },
+      "high": "development-non_nut_flush-family-2-high_blocker",
+      "low": "development-non_nut_flush-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "14/39",
+        "minimum": "-14/39"
+      }
+    },
+    "development-non_nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "13/480",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "377/1440",
+          "minimum": "-13/45"
+        }
+      },
+      "high": "development-non_nut_full_house-family-1-high_blocker",
+      "low": "development-non_nut_full_house-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "13/45",
+        "minimum": "-13/45"
+      }
+    },
+    "development-non_nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "7/736",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "217/736",
+          "minimum": "-7/23"
+        }
+      },
+      "high": "development-non_nut_full_house-family-2-high_blocker",
+      "low": "development-non_nut_full_house-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "7/23",
+        "minimum": "-7/23"
+      }
+    },
+    "development-non_nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "100/989",
+          "minimum": "-3/43"
+        },
+        "weaker": {
+          "maximum": "360/989",
+          "minimum": "-17/43"
+        }
+      },
+      "high": "development-non_nut_straight-family-1-high_blocker",
+      "low": "development-non_nut_straight-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "20/43",
+        "minimum": "-20/43"
+      }
+    },
+    "development-non_nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "-1/20"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "-1/4"
+        },
+        "weaker": {
+          "maximum": "2/5",
+          "minimum": "-1/10"
+        }
+      },
+      "high": "development-non_nut_straight-family-2-high_blocker",
+      "low": "development-non_nut_straight-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "2/5",
+        "minimum": "-2/5"
+      }
+    },
+    "development-nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "18/41",
+          "minimum": "-18/41"
+        }
+      },
+      "high": "development-nut_flush-family-1-high_blocker",
+      "low": "development-nut_flush-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "18/41",
+        "minimum": "-18/41"
+      }
+    },
+    "development-nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "19/35",
+          "minimum": "-19/35"
+        }
+      },
+      "high": "development-nut_flush-family-2-high_blocker",
+      "low": "development-nut_flush-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "19/35",
+        "minimum": "-19/35"
+      }
+    },
+    "development-nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "1/10",
+          "minimum": "-1/10"
+        }
+      },
+      "high": "development-nut_full_house-family-1-high_blocker",
+      "low": "development-nut_full_house-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "1/10",
+        "minimum": "-1/10"
+      }
+    },
+    "development-nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "1/39",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "4/13",
+          "minimum": "-1/3"
+        }
+      },
+      "high": "development-nut_full_house-family-2-high_blocker",
+      "low": "development-nut_full_house-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "1/3",
+        "minimum": "-1/3"
+      }
+    },
+    "development-nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "-3/41"
+        },
+        "weaker": {
+          "maximum": "15/41",
+          "minimum": "-12/41"
+        }
+      },
+      "high": "development-nut_straight-family-1-high_blocker",
+      "low": "development-nut_straight-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "15/41",
+        "minimum": "-15/41"
+      }
+    },
+    "development-nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "17/42",
+          "minimum": "-17/42"
+        }
+      },
+      "high": "development-nut_straight-family-2-high_blocker",
+      "low": "development-nut_straight-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "17/42",
+        "minimum": "-17/42"
+      }
+    },
+    "development-quads_high_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "6/17",
+          "minimum": "-6/17"
+        }
+      },
+      "high": "development-quads_high_call_removal-family-1-high_blocker",
+      "low": "development-quads_high_call_removal-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "6/17",
+        "minimum": "-6/17"
+      }
+    },
+    "development-quads_high_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "5/14",
+          "minimum": "-5/14"
+        }
+      },
+      "high": "development-quads_high_call_removal-family-2-high_blocker",
+      "low": "development-quads_high_call_removal-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "5/14",
+        "minimum": "-5/14"
+      }
+    },
+    "development-quads_low_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "2/5",
+          "minimum": "-2/5"
+        }
+      },
+      "high": "development-quads_low_call_removal-family-1-high_blocker",
+      "low": "development-quads_low_call_removal-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "2/5",
+        "minimum": "-2/5"
+      }
+    },
+    "development-quads_low_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "14/41",
+          "minimum": "-14/41"
+        }
+      },
+      "high": "development-quads_low_call_removal-family-2-high_blocker",
+      "low": "development-quads_low_call_removal-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "14/41",
+        "minimum": "-14/41"
+      }
+    },
+    "development-straight_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "8/19",
+          "minimum": "-8/19"
+        }
+      },
+      "high": "development-straight_flush-family-1-high_blocker",
+      "low": "development-straight_flush-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "8/19",
+        "minimum": "-8/19"
+      }
+    },
+    "development-straight_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/38",
+          "minimum": "-13/38"
+        }
+      },
+      "high": "development-straight_flush-family-2-high_blocker",
+      "low": "development-straight_flush-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "13/38",
+        "minimum": "-13/38"
+      }
+    },
+    "development-strong_non_nut-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "17/40",
+          "minimum": "-17/40"
+        }
+      },
+      "high": "development-strong_non_nut-family-1-high_blocker",
+      "low": "development-strong_non_nut-family-1-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "17/40",
+        "minimum": "-17/40"
+      }
+    },
+    "development-strong_non_nut-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "-2/37"
+        },
+        "tie": {
+          "maximum": "1/11",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "84/407",
+          "minimum": "-9/37"
+        }
+      },
+      "high": "development-strong_non_nut-family-2-high_blocker",
+      "low": "development-strong_non_nut-family-2-low_blocker",
+      "split": "development",
+      "total_call_probability_difference": {
+        "maximum": "11/37",
+        "minimum": "-11/37"
+      }
+    },
+    "final_test-bluff_and_bluff_catcher-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "7/37",
+          "minimum": "-7/37"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "0",
+          "minimum": "0"
+        }
+      },
+      "high": "final_test-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "final_test-bluff_and_bluff_catcher-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "7/37",
+        "minimum": "-7/37"
+      }
+    },
+    "final_test-bluff_and_bluff_catcher-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "13/50",
+          "minimum": "-9/32"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "-1/16"
+        },
+        "weaker": {
+          "maximum": "67/800",
+          "minimum": "0"
+        }
+      },
+      "high": "final_test-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "final_test-bluff_and_bluff_catcher-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "11/32",
+        "minimum": "-11/32"
+      }
+    },
+    "final_test-medium_showdown-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "38/221",
+          "minimum": "-4/39"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "5/663",
+          "minimum": "-1/13"
+        }
+      },
+      "high": "final_test-medium_showdown-family-1-high_blocker",
+      "low": "final_test-medium_showdown-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "7/39",
+        "minimum": "-7/39"
+      }
+    },
+    "final_test-medium_showdown-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "67/171",
+          "minimum": "-10/27"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "1/19",
+          "minimum": "-2/27"
+        }
+      },
+      "high": "final_test-medium_showdown-family-2-high_blocker",
+      "low": "final_test-medium_showdown-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "4/9",
+        "minimum": "-4/9"
+      }
+    },
+    "final_test-non_nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "18/41",
+          "minimum": "-18/41"
+        }
+      },
+      "high": "final_test-non_nut_flush-family-1-high_blocker",
+      "low": "final_test-non_nut_flush-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "18/41",
+        "minimum": "-18/41"
+      }
+    },
+    "final_test-non_nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "13/203",
+          "minimum": "-1/14"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "164/609",
+          "minimum": "-11/42"
+        }
+      },
+      "high": "final_test-non_nut_flush-family-2-high_blocker",
+      "low": "final_test-non_nut_flush-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "1/3",
+        "minimum": "-1/3"
+      }
+    },
+    "final_test-non_nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "6/247",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "157/494",
+          "minimum": "-13/38"
+        }
+      },
+      "high": "final_test-non_nut_full_house-family-1-high_blocker",
+      "low": "final_test-non_nut_full_house-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "13/38",
+        "minimum": "-13/38"
+      }
+    },
+    "final_test-non_nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "16/259",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "103/259",
+          "minimum": "-17/37"
+        }
+      },
+      "high": "final_test-non_nut_full_house-family-2-high_blocker",
+      "low": "final_test-non_nut_full_house-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "17/37",
+        "minimum": "-17/37"
+      }
+    },
+    "final_test-non_nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "3/56",
+          "minimum": "-3/40"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "-3/40"
+        },
+        "weaker": {
+          "maximum": "69/280",
+          "minimum": "-3/20"
+        }
+      },
+      "high": "final_test-non_nut_straight-family-1-high_blocker",
+      "low": "final_test-non_nut_straight-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "3/10",
+        "minimum": "-3/10"
+      }
+    },
+    "final_test-non_nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "26/207",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "13/828",
+          "minimum": "-1/12"
+        },
+        "weaker": {
+          "maximum": "91/414",
+          "minimum": "-5/18"
+        }
+      },
+      "high": "final_test-non_nut_straight-family-2-high_blocker",
+      "low": "final_test-non_nut_straight-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "13/36",
+        "minimum": "-13/36"
+      }
+    },
+    "final_test-nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "6/17",
+          "minimum": "-6/17"
+        }
+      },
+      "high": "final_test-nut_flush-family-1-high_blocker",
+      "low": "final_test-nut_flush-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "6/17",
+        "minimum": "-6/17"
+      }
+    },
+    "final_test-nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "9/20",
+          "minimum": "-9/20"
+        }
+      },
+      "high": "final_test-nut_flush-family-2-high_blocker",
+      "low": "final_test-nut_flush-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "9/20",
+        "minimum": "-9/20"
+      }
+    },
+    "final_test-nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "11/34",
+          "minimum": "-11/34"
+        }
+      },
+      "high": "final_test-nut_full_house-family-1-high_blocker",
+      "low": "final_test-nut_full_house-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "11/34",
+        "minimum": "-11/34"
+      }
+    },
+    "final_test-nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "3/7",
+          "minimum": "-3/7"
+        }
+      },
+      "high": "final_test-nut_full_house-family-2-high_blocker",
+      "low": "final_test-nut_full_house-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "3/7",
+        "minimum": "-3/7"
+      }
+    },
+    "final_test-nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "19/41",
+          "minimum": "-19/41"
+        }
+      },
+      "high": "final_test-nut_straight-family-1-high_blocker",
+      "low": "final_test-nut_straight-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "19/41",
+        "minimum": "-19/41"
+      }
+    },
+    "final_test-nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "14/37",
+          "minimum": "-14/37"
+        }
+      },
+      "high": "final_test-nut_straight-family-2-high_blocker",
+      "low": "final_test-nut_straight-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "14/37",
+        "minimum": "-14/37"
+      }
+    },
+    "final_test-quads_high_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "15/37",
+          "minimum": "-15/37"
+        }
+      },
+      "high": "final_test-quads_high_call_removal-family-1-high_blocker",
+      "low": "final_test-quads_high_call_removal-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "15/37",
+        "minimum": "-15/37"
+      }
+    },
+    "final_test-quads_high_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/33",
+          "minimum": "-13/33"
+        }
+      },
+      "high": "final_test-quads_high_call_removal-family-2-high_blocker",
+      "low": "final_test-quads_high_call_removal-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "13/33",
+        "minimum": "-13/33"
+      }
+    },
+    "final_test-quads_low_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "8/23",
+          "minimum": "-8/23"
+        }
+      },
+      "high": "final_test-quads_low_call_removal-family-1-high_blocker",
+      "low": "final_test-quads_low_call_removal-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "8/23",
+        "minimum": "-8/23"
+      }
+    },
+    "final_test-quads_low_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "11/37",
+          "minimum": "-11/37"
+        }
+      },
+      "high": "final_test-quads_low_call_removal-family-2-high_blocker",
+      "low": "final_test-quads_low_call_removal-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "11/37",
+        "minimum": "-11/37"
+      }
+    },
+    "final_test-straight_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "5/14",
+          "minimum": "-5/14"
+        }
+      },
+      "high": "final_test-straight_flush-family-1-high_blocker",
+      "low": "final_test-straight_flush-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "5/14",
+        "minimum": "-5/14"
+      }
+    },
+    "final_test-straight_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "18/37",
+          "minimum": "-18/37"
+        }
+      },
+      "high": "final_test-straight_flush-family-2-high_blocker",
+      "low": "final_test-straight_flush-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "18/37",
+        "minimum": "-18/37"
+      }
+    },
+    "final_test-strong_non_nut-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "3/70",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "3/140",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "27/140",
+          "minimum": "-9/35"
+        }
+      },
+      "high": "final_test-strong_non_nut-family-1-high_blocker",
+      "low": "final_test-strong_non_nut-family-1-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "9/35",
+        "minimum": "-9/35"
+      }
+    },
+    "final_test-strong_non_nut-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "1/16",
+          "minimum": "-7/36"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/48",
+          "minimum": "-5/36"
+        }
+      },
+      "high": "final_test-strong_non_nut-family-2-high_blocker",
+      "low": "final_test-strong_non_nut-family-2-low_blocker",
+      "split": "final_test",
+      "total_call_probability_difference": {
+        "maximum": "1/3",
+        "minimum": "-1/3"
+      }
+    },
+    "validation-bluff_and_bluff_catcher-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "272/1365",
+          "minimum": "-8/39"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "8/1365",
+          "minimum": "0"
+        }
+      },
+      "high": "validation-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "validation-bluff_and_bluff_catcher-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "8/39",
+        "minimum": "-8/39"
+      }
+    },
+    "validation-bluff_and_bluff_catcher-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "41/143",
+          "minimum": "-7/33"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "7/429",
+          "minimum": "-1/11"
+        }
+      },
+      "high": "validation-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "validation-bluff_and_bluff_catcher-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "10/33",
+        "minimum": "-10/33"
+      }
+    },
+    "validation-medium_showdown-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "46/195",
+          "minimum": "-3/13"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "3/65",
+          "minimum": "-2/39"
+        }
+      },
+      "high": "validation-medium_showdown-family-1-high_blocker",
+      "low": "validation-medium_showdown-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "11/39",
+        "minimum": "-11/39"
+      }
+    },
+    "validation-medium_showdown-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "8/35",
+          "minimum": "-1/7"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "0",
+          "minimum": "-3/35"
+        }
+      },
+      "high": "validation-medium_showdown-family-2-high_blocker",
+      "low": "validation-medium_showdown-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "8/35",
+        "minimum": "-8/35"
+      }
+    },
+    "validation-non_nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "28/345",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "4/15",
+          "minimum": "-8/23"
+        }
+      },
+      "high": "validation-non_nut_flush-family-1-high_blocker",
+      "low": "validation-non_nut_flush-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "8/23",
+        "minimum": "-8/23"
+      }
+    },
+    "validation-non_nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "17/132",
+          "minimum": "-5/22"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "37/132",
+          "minimum": "-2/11"
+        }
+      },
+      "high": "validation-non_nut_flush-family-2-high_blocker",
+      "low": "validation-non_nut_flush-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "9/22",
+        "minimum": "-9/22"
+      }
+    },
+    "validation-non_nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "13/270",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "163/540",
+          "minimum": "-7/20"
+        }
+      },
+      "high": "validation-non_nut_full_house-family-1-high_blocker",
+      "low": "validation-non_nut_full_house-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "7/20",
+        "minimum": "-7/20"
+      }
+    },
+    "validation-non_nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "85/1118",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "357/1118",
+          "minimum": "-17/43"
+        }
+      },
+      "high": "validation-non_nut_full_house-family-2-high_blocker",
+      "low": "validation-non_nut_full_house-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "17/43",
+        "minimum": "-17/43"
+      }
+    },
+    "validation-non_nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "1/45",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/90",
+          "minimum": "-1/6"
+        }
+      },
+      "high": "validation-non_nut_straight-family-1-high_blocker",
+      "low": "validation-non_nut_straight-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "1/6",
+        "minimum": "-1/6"
+      }
+    },
+    "validation-non_nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "106/1435",
+          "minimum": "-4/41"
+        },
+        "tie": {
+          "maximum": "12/1435",
+          "minimum": "-3/41"
+        },
+        "weaker": {
+          "maximum": "232/1435",
+          "minimum": "-3/41"
+        }
+      },
+      "high": "validation-non_nut_straight-family-2-high_blocker",
+      "low": "validation-non_nut_straight-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "10/41",
+        "minimum": "-10/41"
+      }
+    },
+    "validation-nut_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "15/41",
+          "minimum": "-15/41"
+        }
+      },
+      "high": "validation-nut_flush-family-1-high_blocker",
+      "low": "validation-nut_flush-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "15/41",
+        "minimum": "-15/41"
+      }
+    },
+    "validation-nut_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "19/43",
+          "minimum": "-19/43"
+        }
+      },
+      "high": "validation-nut_flush-family-2-high_blocker",
+      "low": "validation-nut_flush-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "19/43",
+        "minimum": "-19/43"
+      }
+    },
+    "validation-nut_full_house-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "15/37",
+          "minimum": "-15/37"
+        }
+      },
+      "high": "validation-nut_full_house-family-1-high_blocker",
+      "low": "validation-nut_full_house-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "15/37",
+        "minimum": "-15/37"
+      }
+    },
+    "validation-nut_full_house-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "15/41",
+          "minimum": "-15/41"
+        }
+      },
+      "high": "validation-nut_full_house-family-2-high_blocker",
+      "low": "validation-nut_full_house-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "15/41",
+        "minimum": "-15/41"
+      }
+    },
+    "validation-nut_straight-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "16/31",
+          "minimum": "-16/31"
+        }
+      },
+      "high": "validation-nut_straight-family-1-high_blocker",
+      "low": "validation-nut_straight-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "16/31",
+        "minimum": "-16/31"
+      }
+    },
+    "validation-nut_straight-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "1/3",
+          "minimum": "-1/3"
+        }
+      },
+      "high": "validation-nut_straight-family-2-high_blocker",
+      "low": "validation-nut_straight-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "1/3",
+        "minimum": "-1/3"
+      }
+    },
+    "validation-quads_high_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/42",
+          "minimum": "-13/42"
+        }
+      },
+      "high": "validation-quads_high_call_removal-family-1-high_blocker",
+      "low": "validation-quads_high_call_removal-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "13/42",
+        "minimum": "-13/42"
+      }
+    },
+    "validation-quads_high_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "7/18",
+          "minimum": "-7/18"
+        }
+      },
+      "high": "validation-quads_high_call_removal-family-2-high_blocker",
+      "low": "validation-quads_high_call_removal-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "7/18",
+        "minimum": "-7/18"
+      }
+    },
+    "validation-quads_low_call_removal-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "7/20",
+          "minimum": "-7/20"
+        }
+      },
+      "high": "validation-quads_low_call_removal-family-1-high_blocker",
+      "low": "validation-quads_low_call_removal-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "7/20",
+        "minimum": "-7/20"
+      }
+    },
+    "validation-quads_low_call_removal-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "11/36",
+          "minimum": "-11/36"
+        }
+      },
+      "high": "validation-quads_low_call_removal-family-2-high_blocker",
+      "low": "validation-quads_low_call_removal-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "11/36",
+        "minimum": "-11/36"
+      }
+    },
+    "validation-straight_flush-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "7/19",
+          "minimum": "-7/19"
+        }
+      },
+      "high": "validation-straight_flush-family-1-high_blocker",
+      "low": "validation-straight_flush-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "7/19",
+        "minimum": "-7/19"
+      }
+    },
+    "validation-straight_flush-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "8/21",
+          "minimum": "-8/21"
+        }
+      },
+      "high": "validation-straight_flush-family-2-high_blocker",
+      "low": "validation-straight_flush-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "8/21",
+        "minimum": "-8/21"
+      }
+    },
+    "validation-strong_non_nut-family-1": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "3/34",
+          "minimum": "-3/37"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "195/1258",
+          "minimum": "-6/37"
+        }
+      },
+      "high": "validation-strong_non_nut-family-1-high_blocker",
+      "low": "validation-strong_non_nut-family-1-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "9/37",
+        "minimum": "-9/37"
+      }
+    },
+    "validation-strong_non_nut-family-2": {
+      "call_and_showdown_class_difference": {
+        "stronger": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "maximum": "13/34",
+          "minimum": "-13/34"
+        }
+      },
+      "high": "validation-strong_non_nut-family-2-high_blocker",
+      "low": "validation-strong_non_nut-family-2-low_blocker",
+      "split": "validation",
+      "total_call_probability_difference": {
+        "maximum": "13/34",
+        "minimum": "-13/34"
+      }
+    }
+  },
+  "rank_oracle_sha256": "5bf0f48b0cfedbfd40e6eba8c52fd1a86582468d2458929aa1eedb138143e821",
+  "schema": "pe-factorial-conditional-bounds/v1",
+  "scope": "High minus low, conditional on compatible opponent mass in each variant. A shared arbitrary per-hand call probability in [0,1] is assumed. Class intervals are jointly attainable under independent per-hand choices. No native response or economic outcome is read.",
+  "summary": {
+    "development": {
+      "conditional_call_can_differ": 24,
+      "pairs": 24
+    },
+    "final_test": {
+      "conditional_call_can_differ": 24,
+      "pairs": 24
+    },
+    "validation": {
+      "conditional_call_can_differ": 24,
+      "pairs": 24
+    }
+  }
+}

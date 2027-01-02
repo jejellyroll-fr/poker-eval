@@ -84,6 +84,17 @@ class RunoutReports(unittest.TestCase):
         zero = flop_jobs_report({"a": (a, 1)}, self.flop_identity, [("a", self.row(a, reach=0))])
         self.assertIsNone(zero["frequencies"])
         self.assertIn("zero_exposure", zero["warnings"])
+
+    def test_known_zero_reach_keeps_target_mass_without_inventing_policy(self):
+        a, b = self.board, (3, 4, 5)
+        zero = self.row(a, reach=0, frequencies=None)
+        positive = self.row(b, freq=0.8)
+        result = flop_jobs_report({"a": (a, 1), "b": (b, 3)}, self.flop_identity,
+                                 [("a", zero), ("b", positive)])
+        self.assertEqual(result["completed_mass"], 4)
+        self.assertEqual(result["excluded_mass"], {})
+        self.assertAlmostEqual(result["frequencies"][1], 0.8)
+        self.assertIsNone(result["rows"][0]["frequencies"])
         no_mass = flop_jobs_report({"a": (a, 0)}, self.flop_identity, [("a", self.row(a))])
         self.assertIsNone(no_mass["ev"])
         invalid = self.row(a, frequencies=(float("nan"), 1))

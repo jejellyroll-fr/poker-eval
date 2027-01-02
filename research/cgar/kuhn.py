@@ -200,6 +200,8 @@ def retain_best(snapshots):
 
 def run(ante, bet, rounds, mode, seed=359, max_buckets=6, target=None):
     if mode not in ("witness","random","uniform","fixed"): raise ValueError("invalid mode")
+    if target is not None and (type(target) not in (int, float) or not math.isfinite(target) or target < 0):
+        raise ValueError("invalid target")
     if type(max_buckets) is not int or not 4 <= max_buckets <= 6:
         raise ValueError("bucket budget must be between four and six")
     # nosemgrep

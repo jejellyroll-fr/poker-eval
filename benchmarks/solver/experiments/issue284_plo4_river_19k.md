@@ -47,6 +47,22 @@ numeric card masks in canonical order, with card index equal to rank index
 plus 13 times suit index. Ranks are `23456789TJQKA` and suits are `cdhs`.
 The original campaign includes all checkpoints and timing components.
 
+For paired comparisons, use the fixed-horizon report with explicit seeds:
+
+```sh
+python3 -m benchmarks.solver.plo4_paired_targets /tmp/issue284-19k.json \
+  --spots k9_certified a7_dry qj_wet --methods dcfr cfr dcfr_hs30 \
+  --seeds 11 23 37 --baseline dcfr
+```
+
+This compares matching range hashes, game settings, precision and thread
+counts for each seed. It reports the median and range of paired speed ratios
+only when every requested seed has an exact-BR checkpoint at the target.
+Missing, censored and unverified pairs retain their status. Solve and elapsed
+ratios are separate, and checkpoint crossings are never interpolated.
+The command above reads one campaign. It excludes the separately measured
+HS-DCFR(15) supplement.
+
 ## Results
 
 The Release binary was built from `c0178c139db967aa4837d7107930b487da0a331c`.

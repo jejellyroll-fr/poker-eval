@@ -1,0 +1,190 @@
+{
+  "checkpoints": [
+    1,
+    5,
+    10,
+    20
+  ],
+  "fixture_id": "weighted_plo4_showdown_v1",
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "runs": [
+    {
+      "final_pot_fraction": 0.0008078231292517057,
+      "label": "cfr-plus",
+      "peak_rss_native": 87982080,
+      "peak_rss_unit": "bytes",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": 0.04618425003718585,
+          "iteration": 20,
+          "solve_seconds": 0.03196074994048104,
+          "status": "reached"
+        },
+        "0.05": {
+          "elapsed_seconds": 0.037136083003133535,
+          "iteration": 5,
+          "solve_seconds": 0.027106207970064133,
+          "status": "reached"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.037136083003133535,
+          "iteration": 5,
+          "solve_seconds": 0.027106207970064133,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.037136083003133535,
+          "iteration": 5,
+          "solve_seconds": 0.027106207970064133,
+          "status": "reached"
+        }
+      }
+    },
+    {
+      "final_pot_fraction": 5.9109009457450346e-05,
+      "label": "dcfr",
+      "peak_rss_native": 88014848,
+      "peak_rss_unit": "bytes",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": 0.04552020801929757,
+          "iteration": 20,
+          "solve_seconds": 0.03514325013384223,
+          "status": "reached"
+        },
+        "0.0005": {
+          "elapsed_seconds": 0.039637833018787205,
+          "iteration": 10,
+          "solve_seconds": 0.031567624071612954,
+          "status": "reached"
+        },
+        "0.001": {
+          "elapsed_seconds": 0.039637833018787205,
+          "iteration": 10,
+          "solve_seconds": 0.031567624071612954,
+          "status": "reached"
+        },
+        "0.05": {
+          "elapsed_seconds": 0.03553345799446106,
+          "iteration": 5,
+          "solve_seconds": 0.02977750007994473,
+          "status": "reached"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.03553345799446106,
+          "iteration": 5,
+          "solve_seconds": 0.02977750007994473,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.03553345799446106,
+          "iteration": 5,
+          "solve_seconds": 0.02977750007994473,
+          "status": "reached"
+        }
+      }
+    },
+    {
+      "final_pot_fraction": 0.0904618114291511,
+      "label": "discounted-learned-seed1",
+      "peak_rss_native": 436387840,
+      "peak_rss_unit": "bytes",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.8429939589696005,
+          "iteration": 5,
+          "solve_seconds": 0.7843539179884829,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6963099589920603,
+          "iteration": 1,
+          "solve_seconds": 0.6862245429656468,
+          "status": "reached"
+        }
+      }
+    },
+    {
+      "final_pot_fraction": 0.09233216941571648,
+      "label": "predictive-learned-seed1",
+      "peak_rss_native": 440696832,
+      "peak_rss_unit": "bytes",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "iteration": null,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.6951212920248508,
+          "iteration": 5,
+          "solve_seconds": 0.639375958009623,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.49701729201478884,
+          "iteration": 1,
+          "solve_seconds": 0.48708808299852535,
+          "status": "reached"
+        }
+      }
+    }
+  ],
+  "schema": "plo4-baseline-comparison/v1",
+  "scope": "bounded synthetic river only; native #284 comparison remains open"
+}

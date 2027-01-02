@@ -45,7 +45,8 @@ async function invoke(jobs, issues = [], comments = []) {
 
 const failed = { name: 'build [unsafe]', html_url: 'https://github.com/job/1',
   conclusion: 'failure', steps: [{ started_at: 'now', conclusion: 'failure' }] };
-const issue = { number: 7, body: '<!-- master-workflow-failure-report -->' };
+const bot = { login: 'github-actions[bot]' };
+const issue = { number: 7, user: bot, body: '<!-- master-workflow-failure-report -->' };
 
 test('only executed failures create an issue', async () => {
   assert.deepEqual(await invoke([{ ...failed, steps: [] },
@@ -62,9 +63,19 @@ test('existing issue is updated once per run attempt', async () => {
   assert.equal(calls[0][0], 'comment');
   assert.equal(calls[0][1].issue_number, 7);
   assert.deepEqual(await invoke([failed], [issue],
-    [{ body: '<!-- master-workflow-run:42:2 -->' }]), []);
+    [{ user: bot, body: '<!-- master-workflow-run:42:2 -->' }]), []);
   assert.deepEqual(await invoke([failed],
     [{ ...issue, body: issue.body + '<!-- master-workflow-run:42:2 -->' }]), []);
+});
+
+test('untrusted issues and comments cannot redirect or suppress reports', async () => {
+  const outsider = { login: 'external-user' };
+  const fake = { ...issue, number: 8, user: outsider };
+  const calls = await invoke([failed], [fake, issue],
+    [{ user: outsider, body: '<!-- master-workflow-run:42:2 -->' }]);
+  assert.equal(calls[0][0], 'comment');
+  assert.equal(calls[0][1].issue_number, 7);
+  assert.equal((await invoke([failed], [fake]))[0][0], 'create');
 });
 
 test('pull requests carrying the marker cannot receive reports', async () => {

@@ -1,0 +1,476 @@
+{
+  "schema": "pe-plo4-delta-wall-time-audit/v1",
+  "solver_sha256": "80b6442124dacc899c69bbf802568e055cdfe0a33cd389f947df60363c076572",
+  "scope": "Paired exact/delta ratios at first measured certified target. Process includes startup, solve, internal and frozen-profile BR and output. Solve plus BR omits other overhead. Ratios above one favor delta; censored pairs are excluded from summaries.",
+  "targets": [
+    {
+      "preset": "cfr+",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0542966873539525,
+          "min": 1.0376972801405113,
+          "max": 1.141879653523262
+        },
+        "solve_plus_br": {
+          "median": 1.0642340949849092,
+          "min": 1.024448988539258,
+          "max": 1.0748813386791591
+        },
+        "process": {
+          "median": 1.018683177851433,
+          "min": 1.0185456476810195,
+          "max": 1.0663599968015764
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "cfr+",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.996067883538234,
+          "min": 0.9500307349460404,
+          "max": 1.020553920700435
+        },
+        "solve_plus_br": {
+          "median": 0.9944118255426304,
+          "min": 0.9477839955238945,
+          "max": 1.0441854163059043
+        },
+        "process": {
+          "median": 0.9922719008328424,
+          "min": 0.9461440727592263,
+          "max": 1.026979759471834
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "cfr+",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.019362705960397,
+          "min": 0.9725110246699216,
+          "max": 1.134070740347379
+        },
+        "solve_plus_br": {
+          "median": 1.0066155695963295,
+          "min": 0.9764189235629831,
+          "max": 1.1187586059507115
+        },
+        "process": {
+          "median": 1.003365782215165,
+          "min": 0.9781123988695082,
+          "max": 1.1130376287573738
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "cfr+",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0476146472649872,
+          "min": 0.9792485855949916,
+          "max": 1.0581409460959013
+        },
+        "solve_plus_br": {
+          "median": 1.0144827282170235,
+          "min": 0.9021220439129997,
+          "max": 1.052619112707274
+        },
+        "process": {
+          "median": 0.997830474265711,
+          "min": 0.9054997634197507,
+          "max": 1.032985928858971
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "cfr+",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.9745171862132924,
+          "min": 0.9352736657130489,
+          "max": 1.0236589561955816
+        },
+        "solve_plus_br": {
+          "median": 0.951820729460074,
+          "min": 0.9281328106625142,
+          "max": 1.0286215919621944
+        },
+        "process": {
+          "median": 0.953570436751659,
+          "min": 0.9197340798958207,
+          "max": 1.025835132978096
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "cfr+",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.9975874869085514,
+          "min": 0.9533114279516808,
+          "max": 1.0304078049356376
+        },
+        "solve_plus_br": {
+          "median": 1.0181609562719633,
+          "min": 0.9908434325421204,
+          "max": 1.0451632985114805
+        },
+        "process": {
+          "median": 1.0175855145991772,
+          "min": 1.007503357384834,
+          "max": 1.0552637242603522
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0361111093844435,
+          "min": 0.8781915720442613,
+          "max": 1.0427609862465752
+        },
+        "solve_plus_br": {
+          "median": 0.9866445031601448,
+          "min": 0.9330638181773749,
+          "max": 1.0287660379186334
+        },
+        "process": {
+          "median": 0.9858830170300484,
+          "min": 0.9383169074537959,
+          "max": 1.0363169559115386
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0286907592172598,
+          "min": 0.8515810113958417,
+          "max": 1.050056873931576
+        },
+        "solve_plus_br": {
+          "median": 1.019220197313723,
+          "min": 0.8853344333702602,
+          "max": 1.0527413632903493
+        },
+        "process": {
+          "median": 1.009416056401888,
+          "min": 0.8965740239956256,
+          "max": 1.0519591754767315
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0153280641751514,
+          "min": 0.7600675340758526,
+          "max": 1.4247714047192062
+        },
+        "solve_plus_br": {
+          "median": 1.0180285898350918,
+          "min": 0.7655255556315804,
+          "max": 1.422071790239673
+        },
+        "process": {
+          "median": 1.0162682943274197,
+          "min": 0.7707188817710675,
+          "max": 1.4243267039740104
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.022640870922784,
+          "min": 0.9213834048800492,
+          "max": 1.3013088675878643
+        },
+        "solve_plus_br": {
+          "median": 1.0165736478923821,
+          "min": 0.9237487900733365,
+          "max": 1.2644474989599743
+        },
+        "process": {
+          "median": 1.02061196735645,
+          "min": 0.9033212467464812,
+          "max": 1.2775349673782406
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.937831846427098,
+          "min": 0.9200851444008752,
+          "max": 1.0082373146378398
+        },
+        "solve_plus_br": {
+          "median": 0.9824832682148054,
+          "min": 0.9224807451941919,
+          "max": 1.0061991358454088
+        },
+        "process": {
+          "median": 1.0007007300565984,
+          "min": 0.9229527744528554,
+          "max": 1.0609702272300587
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "dcfr",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.9896176895124739,
+          "min": 0.8798757642877589,
+          "max": 0.9994315699405372
+        },
+        "solve_plus_br": {
+          "median": 0.9944776367014263,
+          "min": 0.8869928658878378,
+          "max": 1.0002344033365373
+        },
+        "process": {
+          "median": 0.988560533957341,
+          "min": 0.8910189571365963,
+          "max": 0.999471114320191
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0593982160609088,
+          "min": 0.9909764003682299,
+          "max": 1.20923933674291
+        },
+        "solve_plus_br": {
+          "median": 1.0512228091174294,
+          "min": 0.9919354140676576,
+          "max": 1.2024549415623809
+        },
+        "process": {
+          "median": 1.0357100181000427,
+          "min": 0.9928162395172796,
+          "max": 1.1874177549058211
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0593982160609088,
+          "min": 0.9909764003682299,
+          "max": 1.20923933674291
+        },
+        "solve_plus_br": {
+          "median": 1.0512228091174294,
+          "min": 0.9919354140676576,
+          "max": 1.2024549415623809
+        },
+        "process": {
+          "median": 1.0357100181000427,
+          "min": 0.9928162395172796,
+          "max": 1.1874177549058211
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 512,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0110847747950753,
+          "min": 0.9751778235242804,
+          "max": 1.0323835106287387
+        },
+        "solve_plus_br": {
+          "median": 1.0054593247583414,
+          "min": 0.9771313686929823,
+          "max": 1.023996603542519
+        },
+        "process": {
+          "median": 0.9984898105210422,
+          "min": 0.9873935534334608,
+          "max": 1.016967203422614
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 1000.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0180950814899001,
+          "min": 0.990532906109739,
+          "max": 1.0680600546432817
+        },
+        "solve_plus_br": {
+          "median": 1.0143734253663135,
+          "min": 0.9872641815694421,
+          "max": 1.0305961482353094
+        },
+        "process": {
+          "median": 1.000466801835169,
+          "min": 0.990571278969986,
+          "max": 1.0107649051941845
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 500.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 1.0180950814899001,
+          "min": 0.990532906109739,
+          "max": 1.0680600546432817
+        },
+        "solve_plus_br": {
+          "median": 1.0143734253663135,
+          "min": 0.9872641815694421,
+          "max": 1.0305961482353094
+        },
+        "process": {
+          "median": 1.000466801835169,
+          "min": 0.990571278969986,
+          "max": 1.0107649051941845
+        }
+      },
+      "process_gate_passed": false
+    },
+    {
+      "preset": "hs-pcfr+-30",
+      "combos": 2000,
+      "board": "2h4c9dTsKs",
+      "target_mbb_per_game": 250.0,
+      "paired_hits": 3,
+      "censored_pairs": 0,
+      "paired_speedups": {
+        "solve": {
+          "median": 0.9742912139513668,
+          "min": 0.8654144100075651,
+          "max": 1.0276337561659377
+        },
+        "solve_plus_br": {
+          "median": 1.0127137926337664,
+          "min": 0.8692717451064277,
+          "max": 1.0310937131625288
+        },
+        "process": {
+          "median": 1.026351534973906,
+          "min": 0.875596249871681,
+          "max": 1.0438934927720573
+        }
+      },
+      "process_gate_passed": false
+    }
+  ],
+  "campaign_sha256": "309ac1f2e0c1772673229dc45eba796af0262e15578c42da09b8b50296bcae56"
+}

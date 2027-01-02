@@ -68,6 +68,49 @@ best response. Use original-game quality and coverage when comparing
 policies, and use the independent lifting experiment in
 `research/abstraction_eval` for broader game comparisons.
 
+## Select from measured policies
+
+The multi-board report can be filtered with an explicit maximum increase in
+original-game exploitability, expressed in percentage points of the pot.
+An optional byte limit applies to the largest combined model and policy table
+over all measured boards and seeds.
+
+```sh
+python3 -m benchmarks.solver.abstraction_policy_selection \
+  benchmarks/baseline/pe_abstraction_multiboard_macos_arm64.json \
+  --max-loss-pp 0.5 --max-bytes 5000
+```
+
+Each observation is compared with the identity projection on the same board.
+Any board or seed exceeding the quality limit excludes the configuration.
+Eligible configurations are ordered by peak bytes, then worst quality loss.
+Byte counts must be nonnegative integers and the total must equal the model
+and policy table counts. Invalid evidence is rejected before selection.
+The sweep also requires identical hole-card, sample and iteration settings
+across strength policies and boards. Each row's texture filter must match its
+declared policy. This prevents a group of results from combining different
+training procedures under one policy name.
+The output includes individual observations and rejection reasons. No policy
+is selected if none meets the limits. The example limits are illustrative.
+It also reports the non-dominated policies by peak bytes and worst observed
+quality loss, including the boards and seeds responsible for that loss.
+Equal measurements retain their separate policy identities. The frontier
+respects the optional projection-lossless requirement and is calculated before
+the numeric limits, so alternative budgets can be inspected.
+These fixed synthetic projections do not measure trained solver quality or
+cross-board texture merging. Validate those separately before deployment.
+
+Add `--require-lossless-projection` to require preservation of the supplied
+reference policy on every board and seed. The `lossless_suit` card mapping
+can still change an asymmetric reference policy, so the selector checks the
+measured projection error separately from the policy's card-lossiness label.
+The v4 fixture uses a 100-chip pot. Validation checks the reported percentage
+against the chip exploitability and checks the lossless flag against the
+reported maximum projection error before selecting a policy.
+Use `--max-projection-error 0.05` to limit the measured absolute action
+probability error to 0.05 on every board and seed. The frontier also respects
+this limit. It is independent of the exploitability and byte limits.
+
 ## Checked model loading
 
 Use `pe_abstraction_load_checked` when restoring a model for a known game.

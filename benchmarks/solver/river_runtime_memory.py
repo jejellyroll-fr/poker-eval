@@ -76,7 +76,7 @@ def run_case(binary, tree, width, precision, cwd):
     accounting = account_storage(pre, metrics)
     if metrics["infosets"] != counts["decisions"]:
         raise ValueError("live infoset count differs from independent tree count")
-    components = {key: pre[key] for key in ("storage_bytes", "span_peak_bytes", "scratch_bytes",
+    components = {key: pre[key] for key in ("tree_bytes", "storage_bytes", "span_peak_bytes", "scratch_bytes",
                                             "thread_scratch_bytes", "profile_bytes", "terminal_bytes")}
     if sum(components.values()) != pre["host_peak_bytes"]:
         raise ValueError("host estimate components do not sum to the reported total")
@@ -90,7 +90,7 @@ def run_case(binary, tree, width, precision, cwd):
         raise ValueError("under-budget guard did not refuse before solving")
     return {"tree": tree, "combos_per_seat": width, "precision": precision,
             "tree_hash": pre["tree_hash"], "range_hashes": solve["range_hashes"],
-            "estimated_storage_bytes": pre["storage_bytes"],
+            "estimated_tree_bytes": pre["tree_bytes"], "estimated_storage_bytes": pre["storage_bytes"],
             "estimated_span_peak_bytes": pre["span_peak_bytes"],
             "estimated_scratch_bytes": pre["scratch_bytes"],
             "estimated_thread_bytes": pre["thread_scratch_bytes"],
@@ -118,7 +118,7 @@ def main():
                 for precision in ("f64", "f32", "fixed16", "adaptive")]
         if list(Path(cwd).iterdir()):
             raise ValueError("unexpected solve artifacts")
-    report = {"schema": "river-runtime-memory/v2", "source_revision": args.source_revision,
+    report = {"schema": "river-runtime-memory/v3", "source_revision": args.source_revision,
               "lane_source_sha256": sha256((ROOT / "tools/pe_plo4_lane_a.c").read_bytes()).hexdigest(),
               "binary_sha256": sha256(binary.read_bytes()).hexdigest(),
               "platform": platform.platform(), "machine": platform.machine(),

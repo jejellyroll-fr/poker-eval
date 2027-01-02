@@ -10,6 +10,7 @@ from research.runout_locks.benchmark import (
 )
 from research.runout_locks.manifest import audit_manifest, verify_manifest
 from research.runout_locks.selector import resolve
+from research.strategic_constraints.analysis_contract import canonical_digest
 
 
 class ManifestTests(unittest.TestCase):
@@ -35,19 +36,35 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "counts"):
             audit_manifest({**self.resolution, "counts": altered_counts})
 
+    def test_rehashed_duplicate_or_misbound_occurrences_are_rejected(self):
+        rows = self.resolution["rows"]
+        self.assertTrue(rows)
+        for altered in ([*rows, rows[0]],
+                        [{**rows[0], "infoset_key": rows[0]["infoset_key"] + 1}, *rows[1:]]):
+            with self.assertRaisesRegex(ValueError, "occurrence"):
+                audit_manifest({**self.resolution, "rows": altered,
+                                "resolved_digest": canonical_digest(altered)})
+
     def test_receipt_identity_and_counts(self):
         receipt = {"schema": "pe-runout-lock-transaction/v1",
                    "backend": "pe-storage-f64-detached/v1",
                    "request_digest": self.resolution["request_digest"],
                    "resolved_digest": self.resolution["resolved_digest"],
                    "policy_digest": "sha256:" + "4" * 64, "policy_identity": "test",
-                   "revision": 1, "applied_infosets": 1, "applied_combos": 2,
+                   "revision": 1, "applied_infosets": 2, "applied_combos": 2,
                    "live_cfr": False}
         manifest = audit_manifest(self.resolution, receipt)
         self.assertEqual(manifest["counts"]["applied_locks"], 2)
         self.assertFalse(manifest["transaction"]["live_cfr"])
+        self.assertEqual(manifest, audit_manifest(self.resolution, receipt, policy_digest=receipt["policy_digest"]))
+        with self.assertRaisesRegex(ValueError, "policy digest"):
+            audit_manifest(self.resolution, receipt, policy_digest="sha256:" + "5" * 64)
+        with self.assertRaises(ValueError):
+            audit_manifest(self.resolution, policy_digest=receipt["policy_digest"])
         for field, value in (("request_digest", "stale"), ("resolved_digest", "stale"),
                              ("applied_combos", 999), ("applied_infosets", 0),
+                             ("applied_infosets", 1), ("policy_digest", "unbound"), ("revision", 0),
+                             ("policy_identity", ""), ("backend", "unknown"),
                              ("live_cfr", True)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 audit_manifest(self.resolution, {**receipt, field: value})

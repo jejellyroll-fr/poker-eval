@@ -2,9 +2,11 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess  # nosec B404
+import tempfile
 import unittest
 
-from .cpu_numeric_budget import build_and_run, evaluate, evaluate_updates, reduction_interval
+from .cpu_numeric_budget import KERNEL, ROOT, SOURCE, build_and_run, evaluate, evaluate_updates, reduction_interval
 from .numerical_budget import F32
 
 
@@ -94,6 +96,38 @@ class CpuNumericBudgetTests(unittest.TestCase):
             self.assertEqual({(row["weighted"], row["clamp"]) for row in kernel["updates"]},
                              {(False, False), (False, True), (True, False), (True, True)})
             self.assertTrue(all(row["observed_budget_pass"] for row in kernel["updates"]))
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
+    def test_native_probe_rejects_non_nearest_rounding(self):
+        # Run the real probe under a deliberately altered floating-point mode.
+        wrapper = '''
+#define main probe_main
+#include "cpu_numeric_probe.c"
+#undef main
+int main(int argc, char **argv) {
+    int mode = argc > 1 && argv[1][0] == 'u' ? FE_UPWARD : FE_DOWNWARD;
+    if (fesetround(mode)) return 77;
+    return probe_main(1, argv);
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="pac-rounding-") as temp:
+            source = Path(temp) / "rounding.c"
+            binary = Path(temp) / "rounding"
+            source.write_text(wrapper)
+            compiler = str(Path(shutil.which("cc")).resolve())
+            # Compile and execute only the temporary test fixture, without a shell.
+            subprocess.run([compiler, "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math",  # nosec B603  # nosemgrep
+                            "-I", str(ROOT / "include"), "-I", str(SOURCE.parent), str(source),
+                            str(KERNEL), "-lm", "-o", str(binary)], check=True)
+            for mode in ("up", "down"):
+                result = subprocess.run([str(binary), mode], input="1\n0x1p+0 0x1p+0\n",  # nosec B603  # nosemgrep
+                                        text=True, capture_output=True, check=False)
+                if result.returncode == 77:
+                    continue  # The host does not support this rounding mode.
+                self.assertEqual(result.returncode, 0, result.stderr)
+                observed = json.loads(result.stdout)
+                self.assertFalse(observed["round_nearest"])
+                self.assertEqual(evaluate([1.], [1.], observed)["status"], "unsupported_arithmetic_mode")
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
     def test_native_cpu_probe(self):

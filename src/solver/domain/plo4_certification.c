@@ -2779,6 +2779,24 @@ pe_solver_status_t pe_plo4_cert_solve_timed(
         NULL, 0u, NULL, NULL, NULL, timing, NULL, NULL, 0u);
 }
 
+pe_solver_status_t pe_plo4_cert_solve_timed_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *user, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing)
+{
+    if (!spec || !on_average_strategy_row || !out_result || !timing)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    if (spec->tree || mask_popcount(spec->board) != 5 ||
+        (use_delta_sweep != 0 && use_delta_sweep != 1))
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    memset(out_result, 0, sizeof(*out_result));
+    memset(timing, 0, sizeof(*timing));
+    return pe_plo4_cert_solve_impl(spec, config, NULL, use_delta_sweep,
+        &out_result->solve, &out_result->delta_sweep_used, out_result->delta_sweep,
+        NULL, 0u, NULL, on_average_strategy_row, user, timing, NULL, NULL, 0u);
+}
+
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)
 {
     switch (verdict)

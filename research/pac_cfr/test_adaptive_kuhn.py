@@ -37,6 +37,19 @@ class AdaptiveKuhnTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(1, scale=0)
 
+    def test_cumulative_budget_promotes_and_preserves_history(self):
+        budget = F(1, 10**7)
+        result = run(5, block_budget=budget)
+        self.assertEqual(F(result['cumulative_storage_budget']), budget)
+        self.assertLessEqual(F(result['max_block_accumulated_l1_error']), budget)
+        self.assertGreater(result['cumulative_budget_promotions'], 0)
+        self.assertGreater(result['tier_commits']['f64'], 0)
+        self.assertLessEqual(F(result['nashconv']), F(result['nashconv_upper_bound']))
+        with self.assertRaisesRegex(ValueError, 'no precision tier'):
+            run(2, block_budget=0)
+        with self.assertRaises(ValueError):
+            run(1, block_budget=-1)
+
 
 if __name__ == '__main__':
     unittest.main()

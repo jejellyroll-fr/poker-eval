@@ -75,7 +75,8 @@ jobs:
               `\`${run.head_sha}\`\n\n${lines.join('\n')}`;
             const issues = await github.paginate(github.rest.issues.listForRepo,
               { ...repo, state: 'open', per_page: 100 });
-            const issue = issues.find(item => !item.pull_request && item.body?.includes(marker));
+            const isReporter = item => item.user?.login === 'github-actions[bot]';
+            const issue = issues.find(item => !item.pull_request && isReporter(item) && item.body?.includes(marker));
             if (!issue) {
               await github.rest.issues.create({ ...repo, title: 'Master CI failures',
                 body: `${marker}\n${report}` });
@@ -83,7 +84,7 @@ jobs:
             }
             const comments = await github.paginate(github.rest.issues.listComments,
               { ...repo, issue_number: issue.number, per_page: 100 });
-            if (issue.body.includes(runMarker) || comments.some(c => c.body?.includes(runMarker))) {
+            if (issue.body.includes(runMarker) || comments.some(c => isReporter(c) && c.body?.includes(runMarker))) {
               core.info('This run attempt was already reported.');
               return;
             }

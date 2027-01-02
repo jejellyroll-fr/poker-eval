@@ -3,8 +3,9 @@
 A new push to a pull request must cancel the runs of the previous revision, and
 nothing else may ever be cancelled or dropped: not another pull request, not
 another workflow, not a re-run's neighbours, not a master, tag, scheduled,
-manual or publication run. The single exception is listed in
-`SUPERSEDING_PUSHES`.
+manual or publication run. Exceptions for superseding pushes are listed in
+`SUPERSEDING_PUSHES`. Read-only gate shadows can replace another shadow for
+the same pull request revision.
 
 The tests read the real workflow files, evaluate their `concurrency` expressions
 with a small evaluator and replay GitHub's queueing rules on simulated events:
@@ -57,7 +58,7 @@ TOKEN = re.compile(
     r"\s*(?:(?P<string>'(?:[^']|'')*')"
     r"|(?P<number>\d+(?:\.\d+)?)"
     r"|(?P<op>==|!=|&&|\|\||!|\(|\)|,)"
-    r"|(?P<name>[A-Za-z_][A-Za-z0-9_\-]*(?:\.[A-Za-z_][A-Za-z0-9_\-]*)*))"
+    r"|(?P<name>[A-Za-z_][A-Za-z0-9_\-]*(?:\[\d+\])?(?:\.[A-Za-z_][A-Za-z0-9_\-]*(?:\[\d+\])?)*))"
 )
 
 
@@ -194,7 +195,12 @@ def evaluate(source, context):
             raise ValueError(f"unsupported context: {root}")
         value = context.get(root)
         for part in path:
-            value = value.get(part) if isinstance(value, dict) else None
+            indexed = re.fullmatch(r"([^\[]+)\[(\d+)\]", part)
+            key = indexed.group(1) if indexed else part
+            value = value.get(key) if isinstance(value, dict) else None
+            if indexed:
+                index = int(indexed.group(2))
+                value = value[index] if isinstance(value, list) and index < len(value) else None
         return value
 
     result = either()
@@ -620,6 +626,27 @@ def check_workflow_run_consumers(workflows):
         for watched in config["workflows"]:
             if watched not in names:
                 problems.append(f"{filename}: watches unknown workflow {watched!r}")
+            if filename == "required-gate-shadow.yml":
+                # Only read-only shadow evaluations for the same revision may
+                # supersede each other. The underlying required jobs never do.
+                block = document.get("concurrency", {})
+                if block.get("cancel-in-progress") is not True or "queue" in block:
+                    problems.append(f"{filename}: shadow evaluations must supersede duplicates")
+                actions = Actions(workflows)
+                def shadow_event(run_id, pr=10, sha="abc", event="pull_request", source=watched):
+                    payload = workflow_run(run_id, source, event=event)
+                    payload["event"]["workflow_run"].update({
+                        "head_sha": sha, "pull_requests": [{"number": pr}] if pr else [],
+                    })
+                    return payload
+                other_source = next(name for name in config["workflows"] if name != watched)
+                for event in (shadow_event(1), shadow_event(2, source=other_source), shadow_event(3, sha="def"),
+                              shadow_event(4, pr=11), shadow_event(5, pr=None),
+                              shadow_event(6, event="push")):
+                    actions.deliver(event, only=filename)
+                if [run.state for run in actions.runs] != ["cancelled"] + ["running"] * 5:
+                    problems.append(f"{filename}: shadow revisions are not isolated")
+                continue
             if filename == "master-failure-report.yml":
                 # All reports share one issue. Serialize them without replacing
                 # pending reports from other runs.
@@ -889,6 +916,12 @@ MUTATIONS = (
     ("watcher cancelling its own inspections",
      lambda w: concurrency_of(w, "macos-arm64-stall-check.yml").update(
          {"group": "stall", "cancel-in-progress": True}),
+     check_workflow_run_consumers),
+    ("shadow evaluations share a group across revisions",
+     set_group("required-gate-shadow.yml", "required-gate-shadow", True),
+     check_workflow_run_consumers),
+    ("shadow evaluations no longer supersede duplicates",
+     set_group("required-gate-shadow.yml", "required-gate-shadow-${{ github.run_id }}", False),
      check_workflow_run_consumers),
     ("renamed watched workflow",
      set_key("macos-arm64.yml", "name", "macOS ARM"), check_workflow_run_consumers),
