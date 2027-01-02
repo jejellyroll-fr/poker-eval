@@ -383,6 +383,7 @@ static const enum_game_t py_supported_games[] = {
     game_a5_triple_draw, game_archie,        game_badugi,
     game_badugi_hilo,   game_drawmaha,       game_drawmaha49,
     game_drawmaha_zero, game_drawmaha_dugi,  game_soko,
+    game_pineapple, game_pineapple8, game_pineapple_crazy, game_pineapple_lazy,
 };
 
 static int py_game_is_supported(enum_game_t game)
@@ -460,6 +461,7 @@ static const enum_game_t py_core_enumerated_games[] = {
     game_archie,         game_badugi,         game_badugi_hilo,
     game_drawmaha,       game_drawmaha49,     game_drawmaha_zero,
     game_drawmaha_dugi,  game_soko,
+    game_pineapple, game_pineapple8, game_pineapple_crazy, game_pineapple_lazy,
 };
 
 static int py_game_uses_core_enumerator(enum_game_t game)

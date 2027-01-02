@@ -116,6 +116,11 @@ if(Python3_FOUND)
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
 
+        add_test(NAME test_python_pineapple
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_pineapple.py)
+        set_tests_properties(test_python_pineapple PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;POKER_PYTHON_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}")
+
         add_test(NAME test_python_draw_games
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/test_python_draw_games.py)
