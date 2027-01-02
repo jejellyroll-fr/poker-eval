@@ -30,13 +30,40 @@ class MinimaxSemanticHoldoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             minimax.oracle_for({"a": {"x": float("nan")}})
 
+    def test_exact_oracle_and_selected_witness(self):
+        matrix = {"a": {"x": 2**53, "y": 0}, "b": {"x": 2**53 + 1, "y": 1}}
+        independent = minimax.independent_minimax_regret(matrix, exact_certificate=True)
+        self.assertEqual(Fraction(independent["exact_certificate"]["regret_chips"]), 0)
+        result = minimax.fit({"a": {"x": 0.3}, "b": {"x": 0.5}}, {"x": 1.0})
+        self.assertEqual(result["weights"], {"b": "1"})
+        self.assertEqual(result["feasibility_witness"]["weights"], {"a": "0", "b": "1"})
+        self.assertEqual(Fraction(result["regret_by_full_oracle"]["x"]), Fraction(1, 2))
+
+    def test_source_validation_rejects_identity_and_numeric_drift(self):
+        import copy
+        data = ROOT / "research/strategy_generalization/results"
+        source = json.loads((data / "safety-semantic-holdout-v1/report.json").read_text())
+        rebuilt = copy.deepcopy(source)
+        rebuilt["training_ev"]["r0"][next(iter(rebuilt["training_ev"]["r0"]))] += 1e-10
+        minimax.validate_source(source, rebuilt)
+        rebuilt["training_tree"] = "changed"
+        with self.assertRaises(ValueError):
+            minimax.validate_source(source, rebuilt)
+        rebuilt = copy.deepcopy(source)
+        rebuilt["training_ev"]["r0"][next(iter(rebuilt["training_ev"]["r0"]))] += 0.01
+        with self.assertRaises(ValueError):
+            minimax.validate_source(source, rebuilt)
+
     def test_frozen_report_reproduces(self):
         data = ROOT / "research/strategy_generalization/results"
         source = json.loads((data / "safety-semantic-holdout-v1/report.json").read_text())
-        expected = json.loads((data / "minimax-semantic-holdout-v1/report.json").read_text())
+        expected = json.loads((data / "minimax-semantic-holdout-v2/report.json").read_text())
         actual = minimax.analyze(source)
         expected.pop("source_report_sha256")
         self.assertEqual(actual, expected)
+        self.assertEqual(Fraction(actual["heldout_mixing_penalty_vs_training_pure_chips"]), 0)
+        self.assertGreater(Fraction(actual["heldout_mixing_penalty_vs_hindsight_pure_chips"]), 0)
+        self.assertEqual(len(actual["prior_point_mass_sensitivity"]), 8)
 
 
 if __name__ == "__main__":
