@@ -96,7 +96,9 @@ def main():
                             "average_and_export_seconds", "exact_br_seconds", "variance_check_seconds",
                             "peak_rss_native", "peak_rss_unit", "checkpoint_bytes", "root_estimator_moments")
                     results.append({"game": game, "variant": variant, "baseline": baseline, "seed": seed,
-                                    "policy_sha256": policy_hash, **{k: report[k] for k in keys}})
+                                    "policy_sha256": policy_hash, **{k: report[k] for k in keys},
+                                    "policy_forward_seconds": report["policy_forward_seconds"],
+                                    "resource_sizes": report["resource_sizes"]})
                     (args.output / "summary.json").write_text(json.dumps({
                         "iterations": args.iterations, "traversals": args.traversals,
                         "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,

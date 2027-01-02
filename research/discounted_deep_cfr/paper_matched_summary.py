@@ -44,15 +44,26 @@ def summarize(discounted, predictive):
                         (game, baseline, variant)]
                 if sorted(r["seed"] for r in rows) != sorted(a["seeds"]):
                     raise ValueError("unmatched seeds")
+                extra = {
+                    "policy_forward_seconds": distribution([r.get("policy_forward_seconds") for r in rows]),
+                    **{k: distribution([(r.get("resource_sizes") or {}).get(k) for r in rows])
+                       for k in ("model_parameter_bytes", "strategy_replay_estimated_bytes",
+                                 "value_replay_estimated_bytes")},
+                }
                 groups.append({"game": game, "baseline": baseline, "variant": variant,
                                "metrics": {**{k: distribution([r[k] for r in rows]) for k in fields},
+                                           **{k: v for k, v in extra.items() if v["count"]},
                                            "peak_rss_bytes": distribution([
                                                r["peak_rss_native"] if r["peak_rss_unit"] == "bytes" else None
                                                for r in rows])}})
+    measured = any("resource_sizes" in r or "policy_forward_seconds" in r
+                   for summary in (a, b) for r in summary["runs"])
+    scope = ("Policy forward covers average-policy export only. Replay sizes are Python estimates; "
+             "parameter sizes exclude optimizer state." if measured else
+             "Separate inference time, replay-buffer bytes and model-only bytes were not measured.")
     return {"schema": "paper-alpha-matched-summary/v1", "alpha": a["alpha_by_variant"]["discounted"],
             "seeds": a["seeds"], "groups": groups,
-            "scope": "Same-alpha bounded runs. Export includes average-policy fitting. Separate inference time, "
-                     "replay-buffer bytes and model-only bytes were not measured."}
+            "scope": "Same-alpha bounded runs. Export includes average-policy fitting. " + scope}
 
 
 def main():

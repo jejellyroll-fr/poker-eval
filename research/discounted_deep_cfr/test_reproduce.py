@@ -68,6 +68,10 @@ class DiscountedRunnerTests(unittest.TestCase):
                     self.assertEqual(report["config"]["hidden_layers"], 3 if variant == "predictive" else 2)
                     self.assertEqual(report["strategy_sampling_correction"], "inverse_traverser_prefix_reach")
                     self.assertTrue(report["checkpoint_verified"])
+                    self.assertGreater(report["resource_sizes"]["model_parameter_bytes"], 0)
+                    self.assertGreater(report["resource_sizes"]["strategy_replay_estimated_bytes"], 0)
+                    self.assertGreater(report["resource_sizes"]["value_replay_estimated_bytes"], 0)
+                    self.assertGreaterEqual(report["policy_forward_seconds"], 0)
                     self.assertEqual(report["variance_reduction"], baseline == "learned")
                     self.assertTrue(math.isfinite(report["exploitability"]))
                     if baseline == "learned":

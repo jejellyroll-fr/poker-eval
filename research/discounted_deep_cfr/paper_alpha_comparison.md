@@ -61,6 +61,11 @@ replay-buffer bytes and model-only bytes were unavailable.
 
 These are median normalized exploitabilities over three seeds. The control
 uses the same bounded budget and does not establish a general advantage.
+The archived runs predate separate policy-export forward timings and replay
+and model parameter size estimates. New runs record these in each report and
+comparison row. Forward time covers exported average-policy inference only.
+Replay estimates count Python objects once per buffer and exclude allocator
+overhead outside those objects. Parameter bytes exclude optimizer state.
 
 ```sh
 R=research/discounted_deep_cfr

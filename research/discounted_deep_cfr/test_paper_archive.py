@@ -77,6 +77,16 @@ class PaperArchiveTest(unittest.TestCase):
         expected = json.loads((results / "paper-alpha-matched-summary-v2.json").read_text())
         expected.pop("archive_sha256")
         self.assertEqual(summarize(discounted, predictive), expected)
+        measured = copy.deepcopy(predictive)
+        for row in measured["summary"]["runs"]:
+            row["policy_forward_seconds"] = 0.25
+            row["resource_sizes"] = {"model_parameter_bytes": 64,
+                                     "strategy_replay_estimated_bytes": 128,
+                                     "value_replay_estimated_bytes": 256}
+        groups = summarize(discounted, measured)["groups"]
+        predictive_group = next(g for g in groups if g["variant"] == "predictive")
+        self.assertEqual(predictive_group["metrics"]["model_parameter_bytes"]["median"], 64)
+        self.assertEqual(predictive_group["metrics"]["policy_forward_seconds"]["median"], 0.25)
         predictive["summary"]["environment"]["torch"] = "different"
         with self.assertRaisesRegex(ValueError, "environment"):
             summarize(discounted, predictive)
