@@ -38,6 +38,10 @@ def hit(run, target):
     rows = run.get("checkpoints")
     if not rows:
         return "unverified", None
+    game = run.get("game_identity") or {}
+    blind, pot = game.get("big_blind"), game.get("pot")
+    if not number(blind) or not number(pot) or not blind or not pot:
+        return "unverified", None
     previous_iteration = previous_solve = previous_elapsed = 0
     br_total = 0
     first = None
@@ -49,6 +53,17 @@ def hit(run, target):
                 not all(number(v) for v in (solve, elapsed, br, quality)) or
                 solve < previous_solve or elapsed < previous_elapsed):
             return "unverified", None
+        nash, gaps = row.get("nash_conv"), row.get("br_gap")
+        if (not number(nash) or not isinstance(gaps, list) or len(gaps) != 2 or
+                not all(type(g) in (int, float) and math.isfinite(g) and g >= -1e-9 for g in gaps) or
+                not math.isclose(sum(gaps), nash, rel_tol=1e-9, abs_tol=1e-8) or
+                not math.isclose(quality, nash * 500. / blind, rel_tol=1e-9, abs_tol=1e-8)):
+            return "unverified", None
+        if "exploitability_pct_of_pot" in row:
+            pct = row["exploitability_pct_of_pot"]
+            if not number(pct) or not math.isclose(pct, quality * blind / (10. * pot),
+                                                   rel_tol=1e-9, abs_tol=1e-8):
+                return "unverified", None
         br_total += br
         if first is None and quality <= target:
             first = {"iteration": iteration, "solve_seconds": solve, "elapsed_seconds": elapsed,

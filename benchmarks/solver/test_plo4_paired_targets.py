@@ -14,9 +14,11 @@ def run(method, seed, solve=2):
             "cpu_threads": 1, "range_mode": "sampled", "br_mode": "exact", "guarantee": "nash",
             "checkpoints": [
                 {"iteration": 10, "solve_seconds": solve / 2, "elapsed_seconds": solve / 2 + .1,
-                 "br_seconds": .1, "exploitability_mbb_per_game": 1000},
+                 "br_seconds": .1, "exploitability_mbb_per_game": 1000,
+                 "nash_conv": 4, "br_gap": [2, 2]},
                 {"iteration": 20, "solve_seconds": solve, "elapsed_seconds": solve + .2,
-                 "br_seconds": .1, "exploitability_mbb_per_game": 1}]}
+                 "br_seconds": .1, "exploitability_mbb_per_game": 1,
+                 "nash_conv": .004, "br_gap": [.002, .002]}]}
 
 
 class PairedTargetTests(unittest.TestCase):
@@ -54,6 +56,19 @@ class PairedTargetTests(unittest.TestCase):
     def test_duplicate_runs_rejected(self):
         with self.assertRaises(ValueError):
             self.compare([*self.runs, self.runs[0]])
+
+    def test_inconsistent_quality_is_unverified_even_after_hit(self):
+        for field, value in (("nash_conv", 1), ("br_gap", [0, 0]),
+                             ("exploitability_pct_of_pot", 10)):
+            candidate = copy.deepcopy(self.runs[-1])
+            candidate["checkpoints"][-1][field] = value
+            with self.subTest(field=field):
+                self.assertEqual(paired.hit(candidate, 2000), ("unverified", None))
+
+    def test_missing_quality_evidence_is_unverified(self):
+        candidate = copy.deepcopy(self.runs[-1])
+        del candidate["checkpoints"][0]["br_gap"]
+        self.assertEqual(paired.hit(candidate, 2000), ("unverified", None))
 
 
 if __name__ == "__main__":
