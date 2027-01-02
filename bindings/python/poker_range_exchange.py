@@ -245,7 +245,11 @@ def validate_row(r, h, blocked, multiply, index):
     weight = number(r["weight"], path + ".weight", KINDS[kind][1])
     effective = weight
     for name in sorted(multiply):
-        effective *= number(f[name], path + ".factors." + name, name)
+        factor = number(f[name], path + ".factors." + name, name)
+        product = effective * factor
+        if effective > 0 and factor > 0 and product == 0:
+            fail("weight", path, "effective weight underflow")
+        effective = product
     if not math.isfinite(effective):
         fail("weight", path, "effective weight overflow")
     has_mass = kind != "action_frequency" or bool(multiply & {"multiplicity", "reach"})

@@ -120,6 +120,14 @@ class ExchangeTests(unittest.TestCase):
         h["weights"]["evidence"].pop("reach")
         self.assertCode("evidence", x.open_exchange, lines(h), verify_evidence=verify)
 
+    def test_positive_weight_underflow_is_rejected(self):
+        h = header(strategy=True)
+        r = row(["As", "Kd"], 1e-300, generation="g1", factors={"action_frequency": 1e-100})
+        self.assertCode("weight", x.read_exchange, lines(h, r), verify_evidence=verify)
+        r["weight"] = 0
+        _, result = x.read_exchange(lines(h, r), verify_evidence=verify)
+        self.assertEqual(result[0].status, "zero")
+
     def test_frequency_is_not_mass(self):
         h = header()
         h["context"]["action"] = "call"
