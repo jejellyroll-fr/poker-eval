@@ -181,6 +181,11 @@ rules:
     inputs: [bench-baseline]
     domains: [benchmarks]
     references: true
+  - name: benchmark-profiles
+    # Recorded evidence is not a build input. Follow any file readers.
+    match: ["benchmarks/profiles/**"]
+    domains: [benchmarks]
+    references: true
   - name: benchmark-scripts
     match: ["scripts/benchmarks/**"]
     domains: [benchmarks]
@@ -263,6 +268,8 @@ jobs:
      consumes: [native-library, gpu, test-source]}
   - {workflow: ci.yml, job: test-debug-sanitizers, check: "Debug + Sanitizers (Weekly)",
      when: schedule, consumes: [native-library, examples, ctest-data]}
+  - {workflow: ci.yml, job: test-debug-sanitizer-quarantine, check: "Debug + Sanitizers (Quarantined Tests)",
+     when: schedule, consumes: [native-library, test-source, ctest-data]}
   - {workflow: ci.yml, job: benchmark-performance, check: "Performance Benchmarks",
      when: schedule, consumes: [native-library, examples]}
 
@@ -324,6 +331,10 @@ jobs:
      check: "install-test-static (macos-26-intel)", consumes: [native-library, installed-notices]}
 
   # Release Build Check
+  - {workflow: release-check.yml, job: macos-release-candidate,
+     check: "macOS release candidate evidence (macos-15)", always: true}
+  - {workflow: release-check.yml, job: macos-release-candidate,
+     check: "macOS release candidate evidence (macos-15-intel)", always: true}
   - {workflow: release-check.yml, job: wheels, check: "Wheel (ubuntu-latest)",
      consumes: [native-library, python-binding, wheel-tests, wheel-config, installed-notices]}
   - {workflow: release-check.yml, job: wheels, check: "Wheel (macos-26-intel)",

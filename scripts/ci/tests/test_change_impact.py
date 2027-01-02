@@ -59,12 +59,15 @@ STALL = "Script verdicts"
 METAL = "Metal parity (arm64)"
 INSTALLED_WHEEL = "installed-wheel"
 RELEASE_CANDIDATE = "Linux x86_64 release candidate evidence"
+MAC_RELEASE = {"macOS release candidate evidence (macos-15)",
+               "macOS release candidate evidence (macos-15-intel)"}
 OMAHA = "PLO6 n=2000 fingerprint and time envelope"
 SBOM, SEQ = "research image SBOM", "Kuhn mutations and AKQ exact value"
 SMOKE = "Cross-variant deterministic smoke"
 ORACLE = "Detect solver oracle mutations"
 A_REL, A_NAT, A_WHEEL = "CMake Release (arm64)", "Native Tests (arm64)", "Wheel (arm64)"
 WEEKLY_SAN, WEEKLY_BENCH = "Debug + Sanitizers (Weekly)", "Performance Benchmarks"
+QUARANTINE = "Debug + Sanitizers (Quarantined Tests)"
 
 REQUIRED = {GCC, CLANG, MSVC, MINGW, NATIVE_ARM, RELEASE, ASAN}
 # Jobs that run the whole ctest suite.
@@ -89,6 +92,7 @@ NATIVE = (FULL_SUITE | PARTIAL_TESTS | GPU_SET | EXAMPLES_SET | PACKAGED
 # A referrer tree that does not depend on the repository contents.
 CORPUS = {
     "tests/test_reader.py":
+        'PROFILE = "benchmarks/profiles/issue-285-gpu-gate/metal-cfr.json"\n'
         'DOC = ROOT / "docs" / "used.md"\nfrom research.pkg.mod import run\n'
         "# see docs/comment.md\n"
         "# rebuilt from benchmarks/baseline/c.json\n"
@@ -159,6 +163,9 @@ GOLDEN = {
         (FULL_SUITE | PARTIAL_TESTS | {SMOKE}, {"benchmarks"}, False),
     "benchmarks/baseline/a.json": ({RELEASE}, {"benchmarks"}, False),
     "benchmarks/baseline/c.json": (FULL_SUITE, {"benchmarks"}, False),
+    "benchmarks/profiles/issue-285-gpu-gate/metal-cfr.json":
+        (FULL_SUITE, {"benchmarks"}, False),
+    "benchmarks/other/a.c": (PARTIAL_TESTS, set(), False),
     "benchmarks/equity/fixture.json": (FULL_SUITE | {METAL}, {"benchmarks"}, False),
     "docs/infra.md": (set(), {"documentation"}, True),
     "docs/macro.md": (FULL_SUITE, {"documentation"}, False),
@@ -206,7 +213,8 @@ for path in (
     "tools/pe_a.c", "tests/test_a.c", "tests/unity", "tests/test_a.py",
     "tests/test_python_rng_seed.py", "tests/fixtures/wave1-ranking-v1.json",
     "bindings/CMakeLists.txt", "benchmarks/solver/a.py", "benchmarks/solver/a.c",
-    "benchmarks/baseline/c.json", "docs/macro.md", "scripts/research/generate_stud_draw_a.py",
+    "benchmarks/baseline/c.json", "benchmarks/profiles/issue-285-gpu-gate/metal-cfr.json",
+    "docs/macro.md", "scripts/research/generate_stud_draw_a.py",
     "scripts/run_gpu_multigame_validation.sh", "docs/used.md", "docs/fixture.md",
     "docs/chain/evidence.md", "research/pkg/mod.py", "research/pkg/sibling.json",
     "examples/nlhe_hu/a.json", "examples/nlhe_hu/b.json",
@@ -229,9 +237,10 @@ for path in (
 
 # Schedule-only jobs are reported, never selected.
 GOLDEN_SCHEDULE = {
-    "src/core/a.c": {WEEKLY_SAN, WEEKLY_BENCH},
+    "src/core/a.c": {WEEKLY_SAN, WEEKLY_BENCH, QUARANTINE},
     "src/examples/a.c": {WEEKLY_SAN, WEEKLY_BENCH},
-    "tests/test_a.py": {WEEKLY_SAN},
+    "tests/test_a.py": {WEEKLY_SAN, QUARANTINE},
+    "benchmarks/other/a.c": {QUARANTINE},
     "docs/guide.md": set(),
 }
 ARM = ("macos-arm64",)
@@ -267,8 +276,8 @@ def golden_failures(module, config, workflows, first_only=False) -> list:
         if set(plan["impacted_domains"]) != domains:
             failures.append(f"{path}: domains={plan['impacted_domains']}")
         labelled = {A_REL, A_NAT, A_WHEEL}  # the plan is computed with the label
-        if not full and selected != jobs | REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE} | labelled:
-            failures.append(f"{path}: selection differs from impact+required+inventory")
+        if not full and selected != jobs | REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE} | MAC_RELEASE | labelled:
+            failures.append(f"{path}: selection differs from impact+required+unconditional")
         if full and not (NATIVE | {INVENTORY, OMAHA, SMOKE, ORACLE, SEQ, SBOM, STALL}
                          | CACHE) - GONE <= selected:
             failures.append(f"{path}: a full plan is missing jobs")
@@ -278,7 +287,7 @@ def golden_failures(module, config, workflows, first_only=False) -> list:
         if unstarted != GOLDEN_UNSTARTED.get(path, set()):
             failures.append(f"{path}: unstarted jobs {sorted(unstarted)}")
         if path in GOLDEN_SCHEDULE:
-            weekly = {name for name in (WEEKLY_SAN, WEEKLY_BENCH)
+            weekly = {name for name in (WEEKLY_SAN, WEEKLY_BENCH, QUARANTINE)
                       if any(v.startswith(name)
                              for v in plan["complementary_validations"])}
             if weekly != GOLDEN_SCHEDULE[path]:
@@ -413,7 +422,7 @@ def git_failures(module, repos, first_only=False) -> list:
     base = repos.base
     scenario("docs only", lambda: (lambda p: not p["full_validation"] and not impacted(p)
                                    and {j["check"] for j in p["required_jobs"]}
-                                   == REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE})(plan(base, repos.docs)))
+                                   == REQUIRED | {INVENTORY, METAL, RELEASE_CANDIDATE} | MAC_RELEASE)(plan(base, repos.docs)))
     scenario("fixture doc", lambda: GCC in impacted(plan(base, repos.used))
              and INST.isdisjoint(impacted(plan(base, repos.used))))
     scenario("deleted fixture", lambda: GCC in impacted(plan(base, repos.delete)))
