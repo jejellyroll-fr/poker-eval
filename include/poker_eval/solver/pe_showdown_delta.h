@@ -79,7 +79,8 @@ pe_solver_status_t pe_showdown_delta_rebuild(pe_showdown_delta_t *state);
 
 /* Copy gross showdown shares and compatible masses into caller-sized output
  * arrays. These have the same semantics as pe_showdown_wide_mass(). The
- * mutable state is single-threaded; callers synchronize concurrent access. */
+ * mutable state is single-threaded; callers synchronize concurrent access.
+ * Output buffers must be disjoint, including the metrics structure. */
 pe_solver_status_t pe_showdown_delta_snapshot(
     const pe_showdown_delta_t *state,
     double *out_share,

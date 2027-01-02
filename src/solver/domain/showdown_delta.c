@@ -567,6 +567,8 @@ pe_solver_status_t pe_showdown_delta_rebuild(pe_showdown_delta_t *state)
     return update_reach(state, state->opponent_reach, 1);
 }
 
+static int output_overlap(const void *a, size_t na, const void *b, size_t nb);
+
 pe_solver_status_t pe_showdown_delta_snapshot(
     const pe_showdown_delta_t *state,
     double *out_share,
@@ -578,6 +580,11 @@ pe_solver_status_t pe_showdown_delta_snapshot(
     if (!state || !out_share || !out_mass || !out_metrics)
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     if (share_capacity < state->hero_count || mass_capacity < state->hero_count)
+        return PE_SOLVER_ERR_INVALID_CONFIG;
+    size_t bytes = state->hero_count * sizeof(double);
+    if (output_overlap(out_share, bytes, out_mass, bytes) ||
+        output_overlap(out_share, bytes, out_metrics, sizeof(*out_metrics)) ||
+        output_overlap(out_mass, bytes, out_metrics, sizeof(*out_metrics)))
         return PE_SOLVER_ERR_INVALID_CONFIG;
     for (size_t index = 0u; index < state->hero_count; ++index)
         if ((state->mass[index] < 0.0 &&

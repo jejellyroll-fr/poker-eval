@@ -422,6 +422,13 @@ static void test_conditional_bounds(void)
         reach, 0u, 6., 4u, &config);
     CHECK(status == PE_SOLVER_OK, "conditional fixture create failed");
     if (status != PE_SOLVER_OK) return;
+    {
+        pe_showdown_delta_metrics_t metrics;
+        low[0] = -9.;
+        CHECK(pe_showdown_delta_snapshot(state, low, 2u, low, 2u, &metrics) ==
+                  PE_SOLVER_ERR_INVALID_CONFIG && low[0] == -9.,
+              "overlapping snapshot outputs accepted or modified");
+    }
     status = pe_showdown_delta_conditional_bounds(state, low, 2u, high, 2u,
                                                     defined, 2u);
     CHECK(status == PE_SOLVER_OK && defined[0] && defined[1],
