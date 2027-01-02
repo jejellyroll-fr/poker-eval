@@ -357,6 +357,15 @@ int main(int argc, char **argv)
     plan.traversal = PE_TRAVERSAL_EXTERNAL_SAMPLING;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     plan.traversal = PE_TRAVERSAL_FULL_VECTOR;
+    plan.stages.update = PE_COMPUTE_CUDA;
+    cfg.device_available = 1;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.verdict == PE_PREFLIGHT_FITS &&
+          report.device_peak_bytes >= report.plan.slots * (2u * sizeof(float) + sizeof(uint32_t)));
+    cfg.device_budget_bytes = report.device_peak_bytes - 1u;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_EXCEEDS);
+    cfg.device_budget_bytes = 0;
+    cfg.device_available = 0;
     plan.stages.update = PE_COMPUTE_METAL;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     cfg.device_available = 1;

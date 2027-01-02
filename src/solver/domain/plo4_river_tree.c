@@ -1454,6 +1454,14 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
         config->shared_bytes == UINT64_MAX) return 0;
     out->host_peak_bytes = out->plan.host_bytes;
     out->device_peak_bytes = out->plan.device_bytes;
+    /* CUDA/HIP allocate a slot index and two float deltas per update.
+       The reduced batch contains at most one update per planned slot. */
+    if (plan->stages.update == PE_COMPUTE_CUDA || plan->stages.update == PE_COMPUTE_HIP)
+    {
+        const uint64_t update_slot_bytes = sizeof(uint32_t) + 2u * sizeof(float);
+        if (out->plan.slots > UINT64_MAX / update_slot_bytes ||
+            preflight_add(&out->device_peak_bytes, out->plan.slots * update_slot_bytes)) return 0;
+    }
     out->checkpoint_bytes = config->checkpoint_bytes;
     out->thread_scratch_bytes = config->thread_scratch_bytes;
     out->locked_bytes = config->locked_bytes;
