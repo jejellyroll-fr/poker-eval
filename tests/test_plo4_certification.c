@@ -2409,8 +2409,31 @@ static void test_native_partial_combo_lock(void)
           "partial policy matches independent BR evaluation");
 }
 
+static void test_weighted_ecfr(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_solve_result_t result;
+    if (setup_fixture(&fixture, 0)) { CHECK(0, "ECFR fixture"); return; }
+    config.algorithm.preset = PE_PRESET_ECFR;
+    config.max_iterations = 2u;
+    config.exploitability_interval = 1u;
+    for (size_t p = 0u; p < 2u; ++p)
+        for (size_t i = 0u; i < fixture.count[p]; ++i)
+            fixture.combos[p][i].weight = 2.0;
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    CHECK(pe_plo4_cert_solve(&spec, &config, &result) == PE_SOLVER_OK,
+          "uniform scaled ECFR priors must be supported");
+    fixture.combos[0][0].weight = 3.0;
+    CHECK(pe_plo4_cert_solve(&spec, &config, &result) == PE_SOLVER_OK,
+          "nonuniform ECFR priors must be supported");
+}
+
 int main(void)
 {
+    test_weighted_ecfr();
     test_timed_frozen_export();
     test_native_range_lock();
     test_native_partial_combo_lock();

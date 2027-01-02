@@ -18,6 +18,7 @@
 #include <poker_eval/solver/pe_showdown_delta.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_solver.h>
+#include <poker_eval/solver/pe_solver_plan.h>
 #include <poker_eval/solver/pe_storage_port.h>
 
 #include <poker_eval/deck/deck_std.h>
@@ -2404,6 +2405,14 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
          * counterpart has the same regret and averaging rules. */
         if (cfg.algorithm.preset == PE_PRESET_CFR)
             cfg.algorithm.preset = PE_PRESET_CFR_VECTOR;
+        else if (cfg.algorithm.preset == PE_PRESET_ECFR)
+        {
+            /* ECFR has no vector preset. Preserve its expanded axes while
+               selecting the weighted full-vector traversal. */
+            if (pe_preset_expand(cfg.algorithm.preset, &cfg.algorithm))
+                return PE_SOLVER_ERR_INVALID_CONFIG;
+            cfg.algorithm.preset = PE_PRESET_CUSTOM;
+        }
         cfg.algorithm.traversal = PE_TRAVERSAL_FULL_VECTOR;
     }
     if (lock_count && cfg.execution.precision != PE_PREC_F64)
