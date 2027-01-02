@@ -38,3 +38,21 @@ The input digest and frozen score certificates are checked. CRLF and LF
 line endings are normalized before hashing the source. The source
 root-EV and native certificate audit is documented in
 [safety root-EV audit](safety_root_ev_audit.md).
+
+## Independent verification
+
+The standalone certificate checker recomputes scores directly from the pinned
+source using rational arithmetic. It checks mixture distributions, risk
+constraints at knots and throughout each interval, all-prior EV lines and
+envelopes, and scores for the reported sensitivity generators. Affine
+dominance at both endpoints establishes dominance throughout each interval.
+It verifies the reported segment and scores, and does not establish that the
+generators form the complete optimal frontier.
+
+```sh
+R=research/strategy_generalization/results
+python3 research/strategy_generalization/safety_frontier_certificate.py \
+  --source "$R/safety-semantic-holdout-v1/report.json" \
+  --report "$R/safety-frontier-transfer-v3.json"
+python3 -m unittest discover -s tests/game_theory -p test_safety_frontier_certificate.py
+```

@@ -1717,6 +1717,38 @@ int pe_abstraction_model_matches(const pe_abstraction_model_t *model,
     return 0;
 }
 
+int pe_abstraction_model_matches_hands(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, const mask_t *hands, size_t hand_count)
+{
+    const EvalConfig *config;
+    uint32_t *counts;
+    int result = -1;
+    if (!model || !ctx || !hands || !model->provenance_available ||
+        (model->policy_id != PE_ABSTRACTION_POLICY_NONE &&
+         model->policy_id != PE_ABSTRACTION_POLICY_LOSSLESS_SUIT) ||
+        hand_count != model->training_hand_count || !model->bucket_count ||
+        !model->bucket_distribution) return -1;
+    config = eval_context_get_config(ctx);
+    if (!config || config->deck_type != model->deck_type || config->rules != model->rules)
+        return -1;
+    counts = (uint32_t *)calloc(model->bucket_count, sizeof(*counts));
+    if (!counts) return -1;
+    for (size_t i = 0u; i < hand_count; ++i)
+    {
+        int bucket;
+        if (mask_popcount(hands[i]) != model->hole_cards ||
+            !abstraction_cards_valid(ctx, hands[i], model->board)) goto done;
+        bucket = identity_bucket_index(model, hands[i]);
+        if (bucket < 0 || counts[bucket] == UINT32_MAX) goto done;
+        ++counts[bucket];
+    }
+    if (memcmp(counts, model->bucket_distribution,
+               (size_t)model->bucket_count * sizeof(*counts)) == 0) result = 0;
+done:
+    free(counts);
+    return result;
+}
+
 int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,
     const EvalContext *ctx, mask_t board, uint32_t hole_cards,
     const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint)

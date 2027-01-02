@@ -143,3 +143,12 @@ number of training hands. Seed, sample limits and iteration count must match.
 For identity and suit policies, pass a null options pointer. A failed check
 leaves the output model unchanged. `pe_abstraction_model_matches_options`
 performs the same check on an existing model.
+
+## Checking the training hand multiset
+
+After checked loading, call `pe_abstraction_model_matches_hands` to compare
+the supplied training hands with the stored multiset. The input order does not
+matter. Identity models compare exact hands. Suit models compare canonical
+orbit multiplicities, so suit-equivalent hands can replace one another.
+The function rejects strength models because they do not retain training hands.
+Use the plan and options checks separately for the evaluator and policy contract.

@@ -898,5 +898,49 @@ class GlobTest(unittest.TestCase):
         self.assertTrue(ci.matches_any("CMakeLists.txt", ["**/CMakeLists.txt"]))
 
 
+class TrustedPolicyWorkflowTest(unittest.TestCase):
+    def test_shadow_step_uses_base_planner_rules_and_workflows(self):
+        import yaml
+
+        workflow = yaml.safe_load((WORKFLOWS / "licensing-inventory.yml").read_text())
+        steps = workflow["jobs"]["inventory"]["steps"]
+        command = next(step["run"] for step in steps
+                       if step.get("name") == "Change-impact plan (shadow, informational)")
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            runner = Path(temp) / "runner"
+            repo.mkdir()
+            runner.mkdir()
+            git(repo, "init", "-q")
+            write(repo, "scripts/ci/change_impact.py", '''import argparse, json, pathlib
+p = argparse.ArgumentParser()
+for key in ("root", "base", "head", "base-ref", "head-repo", "base-repo", "output", "summary", "label"):
+    p.add_argument("--" + key)
+a = p.parse_args()
+root = pathlib.Path(a.root)
+result = ["base planner", (root / ".github/ci/change-impact.yml").read_text(),
+          (root / ".github/workflows/test.yml").read_text()]
+pathlib.Path(a.output).write_text(json.dumps(result))
+''')
+            write(repo, ".github/ci/change-impact.yml", "base rules")
+            write(repo, ".github/workflows/test.yml", "base workflow")
+            base = commit(repo)
+            write(repo, "scripts/ci/change_impact.py", 'raise RuntimeError("head planner executed")\n')
+            write(repo, ".github/ci/change-impact.yml", "head rules")
+            write(repo, ".github/workflows/test.yml", "head workflow")
+            head = commit(repo)
+            git(repo, "remote", "add", "origin", str(repo))
+            git(repo, "update-ref", "refs/pull/42/head", head)
+            env = {**GIT_ENV, "RUNNER_TEMP": str(runner), "GITHUB_STEP_SUMMARY": str(runner / "summary"),
+                   "BASE_SHA": base, "HEAD_SHA": head, "BASE_REF": "master", "HEAD_REPO": "o/r",
+                   "BASE_REPO": "o/r", "PR_NUMBER": "42", "PR_LABELS": ""}
+            result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", command], cwd=repo,
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads((runner / "change-impact.json").read_text()),
+                             ["base planner", "base rules", "base workflow"])
+            self.assertEqual(list(runner.glob("ci-policy.*")), [])
+
+
 if __name__ == "__main__":
     unittest.main()
